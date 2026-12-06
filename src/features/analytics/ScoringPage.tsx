@@ -1,0 +1,154 @@
+import {
+  CONFIDENCE_FACTOR,
+  EVIDENCE_TARGET_WEIGHT,
+  FRESHNESS_MAX_HALF_LIFE_DAYS,
+  FRESHNESS_MIN_HALF_LIFE_DAYS,
+  HINT_FACTOR,
+  HINT_FLOOR,
+  INCIDENT_SCORE,
+  LAB_AUTO_SHARE,
+  MASTERY_THRESHOLDS,
+  RECENT_ATTEMPT_WEIGHTS,
+  SELF_ASSESSMENT_CAP,
+  SRS,
+  WEAKNESS_QUOTA,
+} from '@/domain/constants'
+import { CONFIDENCE_LABEL, percent } from '@/ui/labels'
+import { Card, PageHeader } from '@/ui/primitives'
+import type { Confidence } from '@/domain/types'
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card className="p-5">
+      <h2 className="mb-2 text-base font-semibold">{title}</h2>
+      <div className="space-y-2 text-[14px] leading-relaxed [&_code]:rounded [&_code]:bg-surface-2 [&_code]:px-1 [&_li]:ml-5 [&_li]:list-disc">{children}</div>
+    </Card>
+  )
+}
+
+/** Plain-language documentation of every formula. The numbers are read from the same constants the code uses. */
+export function ScoringPage() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <PageHeader
+        title="How scores work"
+        description="Every number in this application is derived from your answer history with the rules below. Nothing is a prediction of how an interview will go; these are indicators to direct study."
+      />
+
+      <Section title="1. Score for one answer">
+        <p>Each answer gets a score between 0 and 1.</p>
+        <ul>
+          <li>
+            <strong>Automatically graded:</strong> correctness × confidence factor × hint factor.
+          </li>
+          <li>
+            Confidence factors:{' '}
+            {(Object.keys(CONFIDENCE_FACTOR) as Confidence[]).map((c, i) => (
+              <span key={c}>
+                {i > 0 && ', '}
+                {CONFIDENCE_LABEL[c].toLowerCase()} {CONFIDENCE_FACTOR[c]}
+              </span>
+            ))}
+            . A correct guess earns a quarter, roughly the chance rate on a four-option question, so it is never mistaken for understanding. Choosing “I didn’t know” and then answering correctly is treated as a guess.
+          </li>
+          <li>
+            Each hint multiplies the score by {HINT_FACTOR}, down to at least {HINT_FLOOR}.
+          </li>
+          <li>Partial answers: multiple choice and line selection score (correct picks − wrong picks) ÷ correct options; ordering scores the share of item pairs in the right relative order; numeric answers get full credit within the stated tolerance and half credit within a wider factor.</li>
+          <li>
+            <strong>Self-assessed</strong> (open questions): the weighted share of rubric criteria you ticked, capped at {percent(SELF_ASSESSMENT_CAP)}, because marking your own work tends to be generous.
+          </li>
+          <li>
+            <strong>System Design Lab:</strong> {LAB_AUTO_SHARE} × automatic part (capacity estimates and the structural checklist) + {1 - LAB_AUTO_SHARE} × {SELF_ASSESSMENT_CAP} × your rubric self-assessment.
+          </li>
+          <li>
+            <strong>Incident Simulator:</strong> 100 points: investigation {INCIDENT_SCORE.investigation}, root cause {INCIDENT_SCORE.rootCause} (a contributing cause earns {INCIDENT_SCORE.contributingCause}), mitigation {INCIDENT_SCORE.mitigation}, permanent fix {INCIDENT_SCORE.fix}. A harmful mitigation or fix scores zero for that part. Without a root-cause fix the fix part is capped at {INCIDENT_SCORE.fixWithoutRootCap}.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="2. Independent attempts">
+        <p>
+          An answer given within 18 hours of seeing the correct answer to the same item is a <em>repeat</em>. Repeats count toward “repeat accuracy” but not toward mastery or review scheduling, because they measure short-term memory, not retention. This is what stops mastery from being
+          inflated by answering the same easy question over and over.
+        </p>
+      </Section>
+
+      <Section title="3. Mastery">
+        <p>Mastery is computed per subtopic and has two parts.</p>
+        <ul>
+          <li>
+            <strong>Item quality</strong> is the weighted mean of an item’s last three independent scores (weights {RECENT_ATTEMPT_WEIGHTS.join(', ')}, most recent first).
+          </li>
+          <li>
+            <strong>Freshness</strong> halves over a half-life of twice the item’s current review interval, kept between {FRESHNESS_MIN_HALF_LIFE_DAYS} and {FRESHNESS_MAX_HALF_LIFE_DAYS} days. Old evidence counts for less.
+          </li>
+          <li>
+            <strong>Proficiency</strong> is the mean item quality, weighted by difficulty (foundational 1, intermediate 2, advanced 3, expert 4) and freshness.
+          </li>
+          <li>
+            <strong>Evidence</strong> is the total weight of tested items divided by the smaller of the subtopic’s total weight and {EVIDENCE_TARGET_WEIGHT}. One easy question answered perfectly forever gives very little evidence.
+          </li>
+          <li>
+            <strong>Mastery = proficiency × evidence.</strong>
+          </li>
+        </ul>
+        <p>States, shown separately from the number:</p>
+        <ul>
+          <li>Untested: no attempts. Untested is not weak.</li>
+          <li>Thin evidence: evidence below {percent(MASTERY_THRESHOLDS.thinEvidence)}.</li>
+          <li>Weak: proficiency below {percent(MASTERY_THRESHOLDS.weakBelow)}.</li>
+          <li>
+            Strong: proficiency at least {percent(MASTERY_THRESHOLDS.strongFrom)} with evidence at least {percent(MASTERY_THRESHOLDS.strongMinEvidence)}.
+          </li>
+          <li>Developing: everything in between.</li>
+          <li>Stale (a flag): time has removed a large part of the evidence.</li>
+        </ul>
+        <p>New questions added to the bank join the subtopic’s total weight, so mastery can drop slightly when content grows. Your attempts are never reset. If an existing question’s answer key changes, attempts on the old version stay in your history but stop counting.</p>
+      </Section>
+
+      <Section title="4. Review schedule">
+        <p>Reviews follow a softened SM-2 schedule rebuilt from your history every time, so a rule change applies retroactively.</p>
+        <ul>
+          <li>Each independent attempt gets a grade from 0 to 5. Confident and wrong is grade 0, the worst outcome. A correct guess is grade 2 and brings the item back in {SRS.guessIntervalDays} days.</li>
+          <li>
+            Successful reviews space out: {SRS.firstIntervalDays} day, then {SRS.secondIntervalDays} days, then the previous interval × ease. Ease starts at {SRS.initialEase} and stays between {SRS.minEase} and {SRS.maxEase}. Intervals never exceed {SRS.maxIntervalDays} days.
+          </li>
+          <li>A failed review resets the item to {SRS.lapseIntervalDays} day.</li>
+          <li>If you set an interview date, intervals are capped at half the days remaining, so everything comes back before the interview.</li>
+          <li>The study day rolls over at 04:00 local time. Intervals of four days or more get a fixed ±10% spread so reviews do not bunch up.</li>
+          <li>Flashcard grades affect the schedule only, never mastery.</li>
+        </ul>
+      </Section>
+
+      <Section title="5. Weakness trainer">
+        <p>Candidates are ranked: confident mistakes first, then incorrect answers, overdue reviews, correct guesses, uncertain answers and untested items (higher for untested items in subtopics you are weak at).</p>
+        <p>
+          A session reserves {percent(WEAKNESS_QUOTA.failed)} for mistakes, {percent(WEAKNESS_QUOTA.due)} for due reviews, {percent(WEAKNESS_QUOTA.lowConfidence)} for low-confidence answers and {percent(WEAKNESS_QUOTA.untested)} for untested items, takes at most three items from one subtopic and 40% from
+          one module, and leaves out anything you saw in the last 18 hours.
+        </p>
+      </Section>
+
+      <Section title="6. Suggested next activity">
+        <p>The first rule that applies wins:</p>
+        <ol className="ml-5 list-decimal">
+          <li className="list-decimal">No diagnostic yet: take a diagnostic.</li>
+          <li className="list-decimal">Ten or more reviews due: clear them in the weakness trainer.</li>
+          <li className="list-decimal">Three or more confident mistakes: revisit them.</li>
+          <li className="list-decimal">A stage of the accelerated track is incomplete: continue it.</li>
+          <li className="list-decimal">No mock interview in the last seven days: run one.</li>
+          <li className="list-decimal">Otherwise: sit a timed exam.</li>
+        </ol>
+      </Section>
+
+      <Section title="7. What these numbers cannot tell you">
+        <ul>
+          <li>Recognising the right option is easier than producing an answer under questioning. Practise open questions aloud.</li>
+          <li>Self-assessed scores are only as honest as your marking.</li>
+          <li>The structural checks in the System Design Lab see component types and connections, not the reasoning behind a design.</li>
+          <li>The question bank is a sample of what interviews cover, not all of it.</li>
+        </ul>
+      </Section>
+    </div>
+  )
+}

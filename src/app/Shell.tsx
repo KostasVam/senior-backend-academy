@@ -1,0 +1,175 @@
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { cn } from '@/ui/cn'
+import { Icon } from '@/ui/Icon'
+import { Button, Kbd } from '@/ui/primitives'
+import { useHotkeys } from '@/ui/useHotkeys'
+import { CommandPalette } from './CommandPalette'
+import { NAV, SECONDARY_NAV, type NavEntry } from './nav'
+import { updateSettings, useApp } from './store'
+
+function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => void }) {
+  return (
+    <NavLink
+      to={entry.to}
+      end={entry.to === '/' || entry.to === '/analytics'}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        cn('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium', isActive ? 'bg-accent-soft text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')
+      }
+    >
+      <Icon name={entry.icon} />
+      <span className="truncate">{entry.label}</span>
+    </NavLink>
+  )
+}
+
+function ThemeToggle() {
+  const theme = useApp((s) => s.settings.theme)
+  const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
+  const label = { light: 'Light theme', dark: 'Dark theme', system: 'System theme' }[theme]
+  return (
+    <button type="button" onClick={() => updateSettings({ theme: next })} className="inline-flex h-8 items-center gap-1.5 rounded px-2 text-[13px] text-muted hover:bg-surface-2 hover:text-fg" title={`${label}. Click for ${next}.`}>
+      <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
+      <span>{label}</span>
+    </button>
+  )
+}
+
+function StorageBanner() {
+  const storage = useApp((s) => s.storage)
+  const saveError = useApp((s) => s.saveError)
+  if (saveError) {
+    return (
+      <div role="alert" className="border-b border-bad bg-bad-soft px-4 py-2 text-[13px]">
+        <strong>Saving failed:</strong> {saveError} Export your progress from Settings to keep a copy.
+        <button type="button" className="ml-2 underline" onClick={() => useApp.setState({ saveError: null })}>
+          Dismiss
+        </button>
+      </div>
+    )
+  }
+  if (storage === 'memory') {
+    return (
+      <div role="status" className="border-b border-warn bg-warn-soft px-4 py-2 text-[13px]">
+        <strong>Progress is not being saved.</strong> This browser refused local storage (some private-browsing modes do this). Everything is lost when the tab closes unless you export it from Settings.
+      </div>
+    )
+  }
+  return null
+}
+
+export function Shell() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const main = useRef<HTMLElement>(null)
+  const pendingG = useRef(0)
+
+  // Move focus to the page on navigation so screen-reader users hear the new page.
+  useEffect(() => {
+    setMenuOpen(false)
+    main.current?.focus({ preventScroll: true })
+    window.scrollTo?.({ top: 0 })
+  }, [location.pathname])
+
+  const keys: Record<string, () => void> = {
+    'mod+k': () => setSearchOpen(true),
+    '/': () => setSearchOpen(true),
+    g: () => {
+      pendingG.current = Date.now()
+    },
+  }
+  useHotkeys(keys)
+  // "g" followed by a letter jumps to a page. Handled separately so it never clashes with page shortcuts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!pendingG.current || Date.now() - pendingG.current > 1200 || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key.toLowerCase() === 'g') return
+      const target = [...NAV, ...SECONDARY_NAV].find((n) => n.key === e.key.toLowerCase())
+      pendingG.current = 0
+      if (target) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        navigate(target.to)
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [navigate])
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <div className="flex h-14 items-center gap-2.5 px-4">
+        <img src="./favicon.svg" alt="" width={24} height={24} />
+        <span className="text-sm font-semibold tracking-tight">Senior Backend Academy</span>
+      </div>
+      <button
+        type="button"
+        onClick={() => setSearchOpen(true)}
+        className="mx-3 mb-3 flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-[13px] text-muted hover:border-line-strong"
+      >
+        <Icon name="search" />
+        <span className="flex-1 text-left">Search</span>
+        <Kbd>Ctrl K</Kbd>
+      </button>
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
+        <ul className="space-y-0.5">
+          {NAV.map((entry) => (
+            <li key={entry.to}>
+              <NavItem entry={entry} onNavigate={() => setMenuOpen(false)} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 mb-1 px-2.5 text-[11px] font-semibold tracking-wide text-muted uppercase">More</p>
+        <ul className="space-y-0.5">
+          {SECONDARY_NAV.map((entry) => (
+            <li key={entry.to}>
+              <NavItem entry={entry} onNavigate={() => setMenuOpen(false)} />
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="border-t border-line px-3 py-2">
+        <ThemeToggle />
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <a href="#main" onClick={(e) => (e.preventDefault(), main.current?.focus())} className="sr-only z-50 rounded bg-accent px-3 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        Skip to content
+      </a>
+      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">{sidebar}</aside>
+
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 lg:hidden">
+        <Button variant="ghost" size="sm" icon="menu" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} />
+        <span className="flex-1 truncate text-sm font-semibold">Senior Backend Academy</span>
+        <Button variant="ghost" size="sm" icon="search" aria-label="Search" onClick={() => setSearchOpen(true)} />
+      </header>
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-line bg-surface shadow-xl">
+            <div className="absolute top-3 right-3">
+              <Button variant="ghost" size="sm" icon="close" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />
+            </div>
+            {sidebar}
+          </div>
+        </div>
+      )}
+
+      <div className="min-w-0">
+        <StorageBanner />
+        <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+          <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
+      {searchOpen && <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />}
+    </div>
+  )
+}

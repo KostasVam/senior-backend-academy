@@ -74,7 +74,7 @@ export default defineQuestions('testing', 'async-reliability', [
       },
       {
         id: 'offset-reset',
-        text: 'The consumer group has no committed offset, so the consumer starts at the end of the partition and never sees a record written before its assignment.',
+        text: 'With no committed offset the consumer starts at the end of the partition, so a record written before its assignment is skipped.',
         rationale:
           'Correct. With no committed offset, `auto.offset.reset` decides the starting position, and its default is `latest`. When the send wins the race against the listener\'s group join, the record lies before the starting offset and is skipped for good.',
       },

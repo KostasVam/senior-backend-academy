@@ -142,6 +142,8 @@ export interface DesignWorkspace {
   startedAt: number
   updatedAt: number
   attemptId?: string
+  /** When the reference was revealed; the start of the 18-hour independence window. */
+  revealedAt?: number
 }
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -152,7 +154,7 @@ export interface Settings {
   interviewDate?: string
   dailyReviewCap: number
   activeTrackId?: string
-  /** Set when the learner has dismissed the "storage is not persistent" notice. */
+  /** When progress was last exported, for the "not backed up" reminder. */
   lastExportAt?: number
 }
 

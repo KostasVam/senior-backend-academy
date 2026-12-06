@@ -1,0 +1,184 @@
+import { useRef, useState } from 'react'
+import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useContent } from '@/app/store'
+import { now } from '@/domain/clock'
+import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPreview } from '@/domain/persistence/exportImport'
+import type { Theme } from '@/domain/types'
+import { formatDate, formatDateTime } from '@/ui/labels'
+import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented, Select } from '@/ui/primitives'
+
+const APP_VERSION = '0.1.0'
+
+function download(filename: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function SettingsPage() {
+  const content = useContent()
+  const settings = useApp((s) => s.settings)
+  const storage = useApp((s) => s.storage)
+  const attempts = useApp((s) => s.attempts.length)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [preview, setPreview] = useState<ImportPreview | null>(null)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState('')
+
+  const exportProgress = () => {
+    flushWrites()
+    const file = buildExport(currentSnapshot(), APP_VERSION, new Date(now()))
+    download(`senior-backend-academy-progress-${new Date(now()).toISOString().slice(0, 10)}.json`, JSON.stringify(file, null, 1))
+    updateSettings({ lastExportAt: now() })
+    setMessage({ tone: 'ok', text: 'Progress exported. Keep the file somewhere safe: it is the only copy outside this browser.' })
+  }
+
+  const readFile = async (file: File) => {
+    setMessage(null)
+    setPreview(null)
+    try {
+      setPreview(parseImport(await file.text()))
+    } catch (error) {
+      setMessage({ tone: 'bad', text: error instanceof ImportError ? error.message : 'The file could not be read.' })
+    } finally {
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  const applyImport = async (mode: 'replace' | 'merge') => {
+    if (!preview) return
+    flushWrites()
+    const next = mode === 'replace' ? preview.snapshot : mergeSnapshots(currentSnapshot(), preview.snapshot)
+    await replaceAllData(next)
+    setPreview(null)
+    setMessage({ tone: 'ok', text: mode === 'replace' ? 'Progress replaced with the imported file.' : 'Imported progress merged with the progress already here.' })
+  }
+
+  const deleteAll = async () => {
+    await replaceAllData({ ...emptySnapshot(), settings: { ...settings } })
+    setConfirmDelete('')
+    setMessage({ tone: 'info', text: 'All progress was deleted. Settings were kept.' })
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title="Settings" />
+      {message && <Callout tone={message.tone}>{message.text}</Callout>}
+
+      <Card>
+        <CardHeader title="Appearance" />
+        <div className="p-4">
+          <Segmented<Theme>
+            label="Theme"
+            value={settings.theme}
+            onChange={(theme) => updateSettings({ theme })}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'Follow the system' },
+            ]}
+          />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Study plan" />
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <Field label="Interview date" hint="Optional. Review intervals are capped so everything comes back before this date.">
+            <Input type="date" value={settings.interviewDate ?? ''} onChange={(e) => updateSettings({ interviewDate: e.target.value || undefined })} />
+          </Field>
+          <Field label="Study track" hint="Used by the dashboard’s suggestions.">
+            <Select value={settings.activeTrackId ?? content.tracks[0]?.id ?? ''} onChange={(e) => updateSettings({ activeTrackId: e.target.value || undefined })}>
+              {content.tracks.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+              {!content.tracks.length && <option value="">No tracks available</option>}
+            </Select>
+          </Field>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Your data" description={storage === 'indexeddb' ? 'Stored in this browser’s IndexedDB. Nothing is sent anywhere.' : 'This browser refused persistent storage, so progress lives in memory only.'} />
+        <div className="space-y-4 p-4">
+          <p className="text-[13px] text-muted">
+            {attempts} attempts recorded.{' '}
+            {settings.lastExportAt ? `Last export: ${formatDateTime(settings.lastExportAt)}.` : 'Never exported.'} Clearing browser data, or using a different browser or device, starts from scratch unless you import an export.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button icon="download" onClick={exportProgress}>
+              Export progress
+            </Button>
+            <Button icon="upload" onClick={() => fileInput.current?.click()}>
+              Import progress…
+            </Button>
+            <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" aria-label="Choose a progress file" onChange={(e) => e.target.files?.[0] && void readFile(e.target.files[0])} />
+          </div>
+
+          {preview && (
+            <Callout tone="info" title="Import this file?">
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                <li>
+                  Exported {formatDateTime(Date.parse(preview.exportedAt))} by version {preview.appVersion}
+                  {preview.fromDataVersion !== 1 ? ` (data format ${preview.fromDataVersion}, upgraded on import)` : ''}.
+                </li>
+                <li>
+                  {preview.counts.attempts} attempts
+                  {preview.firstAttemptAt && preview.lastAttemptAt ? ` from ${formatDate(preview.firstAttemptAt)} to ${formatDate(preview.lastAttemptAt)}` : ''}, {preview.counts.sessions} sessions, {preview.counts.bookmarks} bookmarks, {preview.counts.notes} notes, {preview.counts.designs} design workspaces.
+                </li>
+              </ul>
+              <p className="mt-2">
+                <strong>Merge</strong> keeps everything here and adds what is new in the file. <strong>Replace</strong> discards the progress in this browser first.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button variant="primary" onClick={() => void applyImport('merge')}>
+                  Merge
+                </Button>
+                <Button variant="danger" onClick={() => void applyImport('replace')}>
+                  Replace
+                </Button>
+                <Button onClick={() => setPreview(null)}>Cancel</Button>
+              </div>
+            </Callout>
+          )}
+
+          <div className="border-t border-line pt-4">
+            <h3 className="text-sm font-semibold">Delete all progress</h3>
+            <p className="mt-1 text-[13px] text-muted">Removes attempts, sessions, bookmarks, notes and design workspaces from this browser. Export first if you might want them back. Type DELETE to confirm.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Input className="max-w-40" value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} aria-label="Type DELETE to confirm" placeholder="DELETE" />
+              <Button variant="danger" icon="trash" disabled={confirmDelete !== 'DELETE'} onClick={() => void deleteAll()}>
+                Delete everything
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="About and privacy" />
+        <div className="space-y-2 p-4 text-[13px]">
+          <p>
+            Senior Backend Academy is a static site. It has no server, no accounts and no analytics. All progress stays in this browser until you export it. It does not execute code, and free-text answers are never graded automatically.
+          </p>
+          <p>
+            If this site is published (for example on GitHub Pages), <strong>anyone with the address can open it</strong>, even when the source repository is private. There is no login, because a client-side password on a static site would not protect anything. Do not
+            put confidential information in notes if the site is public: notes stay in your browser, but the site itself is not access-controlled.
+          </p>
+          <p className="text-muted">
+            Version {APP_VERSION} · {content.questions.length} questions · {content.designs.length} design scenarios · {content.incidents.length} incidents · {content.concepts.length} flashcard concepts
+          </p>
+          <p className="text-muted">
+            Keyboard: <kbd>Ctrl K</kbd> or <kbd>/</kbd> to search; <kbd>g</kbd> then a letter to jump (d dashboard, a diagnostic, m modules, l lab, i incidents, v interviews, e exam, w trainer, f flashcards, b bookmarks, n analytics, s settings, t track); <kbd>?</kbd> in a session for its shortcuts.
+          </p>
+        </div>
+      </Card>
+    </div>
+  )
+}

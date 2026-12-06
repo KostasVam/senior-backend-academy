@@ -221,13 +221,13 @@ export default defineQuestions('testing', 'integration-contracts', [
     options: [
       {
         id: 'more-stubs',
-        text: 'The consumer adds WireMock stubs for every documented field and error code of the provider.',
+        text: 'The consumer extends its WireMock stubs to cover every documented field and error code of the provider, and reviews them every sprint.',
         rationale:
           'Hand-written stubs are the consumer\'s own picture of the provider. However complete, nothing compares them with what the provider really returns, so they stay green when the provider changes.',
       },
       {
         id: 'consumer-driven',
-        text: 'The consumer publishes the requests and response fields it relies on as a contract, and the provider\'s pipeline verifies each published contract against the real provider.',
+        text: 'The consumer publishes what it relies on as a contract, and the provider\'s pipeline verifies each contract against the real provider.',
         rationale:
           'Correct. The consumer\'s expectation ("the response has a numeric `balance`") is replayed against the actual provider code in the provider\'s build. The rename breaks that verification, so the provider team learns about the consumer before releasing.',
       },

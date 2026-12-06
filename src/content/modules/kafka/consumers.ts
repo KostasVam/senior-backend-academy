@@ -391,7 +391,7 @@ export default defineQuestions('kafka', 'consumers', [
     options: [
       {
         id: 'more-partitions',
-        text: 'Increase the topic to 12 partitions and run 12 instances, accepting that keyed records map to different partitions from then on.',
+        text: 'Increase the topic to 12 partitions and run 12 instances.',
         rationale:
           'Correct. Within a consumer group a partition is read by one member, so six partitions cap the group at six working instances, each needing 200 records per second and managing 150. With 12 partitions each receives about 100 per second, below the capacity of one instance, and the backlog drains.',
       },

@@ -423,15 +423,15 @@ export default defineDesign({
     },
     {
       id: 'store-behind-service',
-      title: 'Clients reach stored data only through a service',
+      title: 'Clients reach stored data only through a service or worker',
       check: {
         t: 'all-paths-through',
         from: { kind: 'client' },
         to: { kind: ['sql-db', 'nosql-db', 'replica', 'shard'] },
-        through: { kind: 'service' },
+        through: { kind: ['service', 'worker'] },
       },
       severity: 'required',
-      rationale: 'Validation, abuse checks and the redirect response all live in the service. A path around it has none of them.',
+      rationale: 'Validation, abuse checks and the redirect response live in application code. A path to the data that goes around it has none of them. (A job that aggregates CDN logs into the statistics store counts as such code.)',
     },
     {
       id: 'no-direct-store',

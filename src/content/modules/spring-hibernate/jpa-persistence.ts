@@ -226,7 +226,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
       {
         id: 'sequence',
-        text: 'Generate the ids from a database sequence (`GenerationType.SEQUENCE`) with an allocation size such as 50.',
+        text: 'Switch the id to `GenerationType.SEQUENCE` with an allocation size of 50.',
         rationale:
           'Correct. With a sequence Hibernate knows each id before the insert, so it can defer all inserts to flush time and group them into batches of 50. With an allocation size of 50 it needs only one sequence call per 50 entities.',
       },

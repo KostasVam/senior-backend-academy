@@ -182,7 +182,12 @@ function BooleanRenderer({ question, response, onChange, disabled, reveal }: Ren
 function FillBlanksRenderer({ question, response, onChange, disabled, reveal, seed, shuffle }: RendererProps<'fill-blanks'>) {
   const parts = question.template.code.split(/(\{\{[a-z0-9-]+\}\})/g)
   const blankById = new Map(question.blanks.map((b) => [b.id, b]))
-  let blankNumber = 0
+  // Number blanks by their position in the template, computed up front rather than counted during render.
+  const numberAt = new Map<number, number>()
+  parts.forEach((part, i) => {
+    const id = /^\{\{([a-z0-9-]+)\}\}$/.exec(part)?.[1]
+    if (id && blankById.has(id)) numberAt.set(i, numberAt.size + 1)
+  })
   return (
     <div className="space-y-3">
       <p className="text-[13px] text-muted">Choose a value for each numbered blank.</p>
@@ -193,7 +198,7 @@ function FillBlanksRenderer({ question, response, onChange, disabled, reveal, se
               const id = /^\{\{([a-z0-9-]+)\}\}$/.exec(part)?.[1]
               const blank = id ? blankById.get(id) : undefined
               if (!blank) return <Fragment key={i}>{part}</Fragment>
-              blankNumber++
+              const blankNumber = numberAt.get(i) ?? 0
               const value = response.values[blank.id] ?? ''
               const correct = value === blank.answer
               return (

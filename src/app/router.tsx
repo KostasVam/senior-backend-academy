@@ -1,0 +1,93 @@
+import { lazy, type ComponentType } from 'react'
+import { createHashRouter, Link, useRouteError } from 'react-router'
+import { Shell } from './Shell'
+
+/** Each page is its own chunk, loaded on first visit. */
+function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] }))
+}
+
+const Dashboard = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const Diagnostic = page(() => import('@/features/diagnostic/DiagnosticPage'), 'DiagnosticPage')
+const Modules = page(() => import('@/features/modules/ModulesPage'), 'ModulesPage')
+const ModuleDetail = page(() => import('@/features/modules/ModuleDetailPage'), 'ModuleDetailPage')
+const QuestionPage = page(() => import('@/features/modules/QuestionPage'), 'QuestionPage')
+const Session = page(() => import('@/features/session/SessionPage'), 'SessionPage')
+const SessionReport = page(() => import('@/features/session/ReportPage'), 'ReportPage')
+const Exam = page(() => import('@/features/exam/ExamPage'), 'ExamPage')
+const Trainer = page(() => import('@/features/trainer/TrainerPage'), 'TrainerPage')
+const Flashcards = page(() => import('@/features/flashcards/FlashcardsPage'), 'FlashcardsPage')
+const Bookmarks = page(() => import('@/features/bookmarks/BookmarksPage'), 'BookmarksPage')
+const Analytics = page(() => import('@/features/analytics/AnalyticsPage'), 'AnalyticsPage')
+const Scoring = page(() => import('@/features/analytics/ScoringPage'), 'ScoringPage')
+const Settings = page(() => import('@/features/settings/SettingsPage'), 'SettingsPage')
+const Labs = page(() => import('@/features/lab/LabListPage'), 'LabListPage')
+const Lab = page(() => import('@/features/lab/LabPage'), 'LabPage')
+const Incidents = page(() => import('@/features/incident/IncidentListPage'), 'IncidentListPage')
+const Incident = page(() => import('@/features/incident/IncidentPage'), 'IncidentPage')
+const Interviews = page(() => import('@/features/mock/MockListPage'), 'MockListPage')
+const Interview = page(() => import('@/features/mock/MockPage'), 'MockPage')
+const Track = page(() => import('@/features/track/TrackPage'), 'TrackPage')
+const Coverage = page(() => import('@/features/coverage/CoveragePage'), 'CoveragePage')
+
+function RouteError() {
+  const error = useRouteError()
+  const message = error instanceof Error ? error.message : (error as { statusText?: string } | null)?.statusText
+  return (
+    <div className="mx-auto max-w-xl py-16 text-center">
+      <h1 className="text-xl font-semibold">Something went wrong on this page</h1>
+      {message && <p className="mt-2 font-mono text-sm text-muted">{message}</p>}
+      <p className="mt-4 text-sm">
+        Your progress is stored separately and is not affected. <Link className="text-accent underline" to="/">Back to the dashboard</Link>
+      </p>
+    </div>
+  )
+}
+
+function NotFound() {
+  return (
+    <div className="py-16 text-center">
+      <h1 className="text-xl font-semibold">Page not found</h1>
+      <p className="mt-2 text-sm">
+        <Link className="text-accent underline" to="/">Back to the dashboard</Link>
+      </p>
+    </div>
+  )
+}
+
+export const routes = [
+  {
+    path: '/',
+    element: <Shell />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: 'diagnostic', element: <Diagnostic /> },
+      { path: 'modules', element: <Modules /> },
+      { path: 'modules/:moduleId', element: <ModuleDetail /> },
+      { path: 'question/:id', element: <QuestionPage /> },
+      { path: 'session/:id', element: <Session /> },
+      { path: 'session/:id/report', element: <SessionReport /> },
+      { path: 'exam', element: <Exam /> },
+      { path: 'trainer', element: <Trainer /> },
+      { path: 'flashcards', element: <Flashcards /> },
+      { path: 'bookmarks', element: <Bookmarks /> },
+      { path: 'analytics', element: <Analytics /> },
+      { path: 'analytics/scoring', element: <Scoring /> },
+      { path: 'settings', element: <Settings /> },
+      { path: 'lab', element: <Labs /> },
+      { path: 'lab/:id', element: <Lab /> },
+      { path: 'incidents', element: <Incidents /> },
+      { path: 'incidents/:id', element: <Incident /> },
+      { path: 'interviews', element: <Interviews /> },
+      { path: 'interviews/:id', element: <Interview /> },
+      { path: 'track', element: <Track /> },
+      { path: 'coverage', element: <Coverage /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]
+
+export function createAppRouter() {
+  return createHashRouter(routes)
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useApp, useContent } from '@/app/store'
 import { now } from '@/domain/clock'
@@ -7,8 +7,9 @@ import { shouldShuffle } from '@/domain/presentation'
 import { WEAKNESS_REASON_LABEL, type WeaknessReason } from '@/domain/sessions/weakness'
 import type { Confidence, Response, SessionRecord } from '@/domain/types'
 import { cn } from '@/ui/cn'
+import { Countdown } from '@/ui/Countdown'
 import { Icon } from '@/ui/Icon'
-import { formatClock, MODE_LABEL } from '@/ui/labels'
+import { MODE_LABEL } from '@/ui/labels'
 import { Badge, Button, ButtonLink, Callout, Card, EmptyState, Kbd } from '@/ui/primitives'
 import { CONFIDENCE_KEY, ConfidencePicker } from '@/ui/question/ConfidencePicker'
 import { Feedback } from '@/ui/question/Feedback'
@@ -19,35 +20,6 @@ import { useHotkeys } from '@/ui/useHotkeys'
 import { useStopwatch } from '@/ui/useStopwatch'
 import { draftAnswered, draftOf, finishSession, gradeNow, outcomeOf, patchDraft, responseOf, submitAll } from './engine'
 import { saveSession, toggleBookmark } from '@/app/store'
-
-function useNow(intervalMs: number, enabled: boolean): number {
-  const [value, setValue] = useState(() => now())
-  useEffect(() => {
-    if (!enabled) return
-    const id = setInterval(() => setValue(now()), intervalMs)
-    return () => clearInterval(id)
-  }, [intervalMs, enabled])
-  return value
-}
-
-function Countdown({ deadlineAt, onExpire }: { deadlineAt: number; onExpire: () => void }) {
-  const t = useNow(1000, true)
-  const remaining = deadlineAt - t
-  useEffect(() => {
-    if (remaining <= 0) onExpire()
-  }, [remaining, onExpire])
-  const minutes = Math.ceil(remaining / 60_000)
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded border px-2 py-1 font-mono text-sm tabular-nums', remaining < 300_000 ? 'border-bad bg-bad-soft' : 'border-line')}>
-      <Icon name="clock" size={14} />
-      <span aria-hidden="true">{formatClock(remaining)}</span>
-      {/* Announced once a minute, not every second. */}
-      <span className="sr-only" role="timer" aria-live={minutes <= 5 ? 'polite' : 'off'}>
-        {minutes} minute{minutes === 1 ? '' : 's'} remaining
-      </span>
-    </span>
-  )
-}
 
 function Navigator({ session, questions, onJump }: { session: SessionRecord; questions: Question[]; onJump: (index: number) => void }) {
   return (

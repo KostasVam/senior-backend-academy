@@ -142,23 +142,6 @@ export default defineIncident({
       },
     },
     {
-      category: 'kafka-metrics',
-      caption: 'Committed offsets and log end offsets of three partitions at two points in time, from `kafka-consumer-groups.sh --describe --group dispatch-planner`.',
-      exhibit: {
-        id: 'group-offsets',
-        kind: 'table',
-        title: 'Group dispatch-planner: offsets at 09:45 and at 10:05',
-        columns: ['Partition', 'Committed 09:45', 'Committed 10:05', 'Log end 09:45', 'Log end 10:05', 'Lag 09:45', 'Lag 10:05'],
-        rows: [
-          ['shipment-requests-3', 1841207, 1841207, 1841612, 1843012, 405, 1805],
-          ['shipment-requests-4', 1839955, 1839955, 1840331, 1841731, 376, 1776],
-          ['shipment-requests-5', 1840310, 1840310, 1840718, 1842118, 408, 1808],
-          ['All 12 partitions', '', '', '', '', 4720, 21520],
-        ],
-        caption: 'At 10:05 the tool also printed: "Warning: Consumer group \'dispatch-planner\' is rebalancing."',
-      },
-    },
-    {
       category: 'config',
       caption: 'Consumer configuration as logged by the Kafka client at startup (selected lines), and the HTTP client settings from application.yml.',
       exhibit: {
@@ -304,11 +287,11 @@ export default defineIncident({
     },
     {
       id: 'group-state',
-      label: 'Inspect the consumer group: coordinator log on the broker and committed offsets over time',
+      label: 'Inspect the consumer group on the broker side: the group coordinator log',
       costMinutes: 4,
-      reveals: ['coordinator-log', 'group-offsets'],
+      reveals: ['coordinator-log'],
       value: 'key',
-      rationale: 'Shows that this is the whole group and not one unlucky pod: every member leaves with the same client reason, generations climb from 57 to 62 in 18 minutes, and the committed offsets have not moved at all since 09:42. It also shows that every departure is an explicit LeaveGroup, not a heartbeat expiry.',
+      rationale: 'Shows that this is the whole group and not one unlucky pod: every member leaves with the same client reason, the group is empty for a while, and generations climb from 57 to 62 in 18 minutes with one or three members instead of four. It also shows that every departure is an explicit LeaveGroup, not a heartbeat expiry. Together with the flat "offsets committed" line it means no generation lived long enough to commit anything.',
     },
     {
       id: 'config-code',

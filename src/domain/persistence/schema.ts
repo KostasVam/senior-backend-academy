@@ -101,6 +101,7 @@ export const DesignWorkspaceSchema = z.object({
   startedAt: Timestamp,
   updatedAt: Timestamp,
   attemptId: z.string().optional(),
+  revealedAt: Timestamp.optional(),
 })
 
 export const SettingsSchema = z.object({

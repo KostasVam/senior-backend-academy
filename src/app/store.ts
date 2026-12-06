@@ -216,9 +216,11 @@ export function deleteDesign(id: string): void {
   persist(adapter.deleteDesign(id))
 }
 
-export function updateSettings(patch: Partial<Settings>): void {
-  const next = { ...useApp.getState().settings, ...patch }
-  for (const key of Object.keys(next) as (keyof Settings)[]) if (next[key] === undefined) delete next[key]
+/** Patch the settings. An explicit `undefined` clears an optional setting. */
+export function updateSettings(patch: { [K in keyof Settings]?: Settings[K] | undefined }): void {
+  const merged: Record<string, unknown> = { ...useApp.getState().settings, ...patch }
+  for (const key of Object.keys(merged)) if (merged[key] === undefined) delete merged[key]
+  const next = merged as unknown as Settings
   useApp.setState({ settings: next })
   if (patch.theme) applyTheme(patch.theme)
   persist(adapter.putSettings(next))

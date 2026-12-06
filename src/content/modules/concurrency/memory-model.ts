@@ -65,6 +65,15 @@ export default defineQuestions('concurrency', 'memory-model', [
       'The field has to be volatile. The first null check runs outside the lock, so without volatile there is no happens-before edge between the thread that assigns the instance and the thread that reads it. The reader can see a non-null reference and still not see the constructor\'s writes, which is the null rates field. Declaring the field volatile makes the write happen-before later reads, and that carries the constructor\'s writes with it. Honestly, I would not write this by hand: for a static singleton I would use the holder-class idiom, which gets lazy and safe initialisation from class loading.',
     followUps: [
       {
+        prompt: 'Rewrite this without `volatile` or explicit locking.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Initialisation-on-demand holder: a private static nested class with a static final field',
+          'Class initialisation is lazy and guarded by the JVM, giving safe publication',
+          'An enum singleton is an alternative when lazy loading is not required',
+        ],
+      },
+      {
         prompt: 'Why does making all fields of `RateTable` final also remove the symptom, and why is that a weaker fix?',
         difficulty: 'expert',
         keyPoints: [
@@ -72,15 +81,6 @@ export default defineQuestions('concurrency', 'memory-model', [
           'It depends on the published class, which the holder does not control',
           'Threads may still see null and take the lock more often than necessary, though correctness holds',
           'The guarantee covers only what is reachable through final fields as of the end of construction',
-        ],
-      },
-      {
-        prompt: 'Rewrite this without `volatile` or explicit locking.',
-        difficulty: 'intermediate',
-        keyPoints: [
-          'Initialisation-on-demand holder: a private static nested class with a static final field',
-          'Class initialisation is lazy and guarded by the JVM, giving safe publication',
-          'An enum singleton is an alternative when lazy loading is not required',
         ],
       },
     ],
