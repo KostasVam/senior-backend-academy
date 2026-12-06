@@ -37,6 +37,11 @@ jobs:
         run: npm test
       - name: Validate content
         run: npm run content:validate
+      - name: Set up Python 3.11
+        # The version the snippet outputs were verified with; error message wording changes between releases.
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
