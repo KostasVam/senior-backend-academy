@@ -1,0 +1,157 @@
+/** Records persisted on the learner's device. They hold raw facts only; every score is derived. */
+import type { ArchGraph, Difficulty, ModuleId, SectionKey } from './content/schema'
+
+export type Confidence = 'knew' | 'uncertain' | 'guessed' | 'did-not-know'
+export const CONFIDENCES: readonly Confidence[] = ['knew', 'uncertain', 'guessed', 'did-not-know']
+
+export type StudyMode = 'diagnostic' | 'practice' | 'weakness' | 'mock' | 'exam' | 'flashcards' | 'lab' | 'incident'
+export type ItemKind = 'question' | 'design' | 'incident' | 'flashcard'
+
+/** The learner's answer, by interaction. */
+export type Response =
+  | { interaction: 'single'; choice: string | null }
+  | { interaction: 'multi'; choices: string[] }
+  | { interaction: 'boolean'; value: boolean | null }
+  | { interaction: 'fill-blanks'; values: Record<string, string> }
+  | { interaction: 'matching'; pairs: Record<string, string> }
+  | { interaction: 'ordering'; order: string[] }
+  | { interaction: 'line-select'; lines: number[] }
+  | { interaction: 'numeric'; value: number | null }
+  | {
+      interaction: 'open'
+      text: string
+      /** Follow-up answers by index (mock interviews). */
+      followUps?: Record<string, string>
+      /** Rubric criteria the learner ticked after seeing the reference. */
+      rubric?: Record<string, boolean>
+      /** Follow-up key points ticked, keyed `${followUpIndex}:${pointIndex}`. */
+      followUpPoints?: Record<string, boolean>
+    }
+
+export interface Grading {
+  /** `auto`: deterministic. `self`: rubric self-assessment. `blended`: a final score mixing both. */
+  kind: 'auto' | 'self' | 'blended'
+  /** Correctness between 0 and 1, before confidence and hints are applied. */
+  raw: number
+  /** True only for a fully correct automatic result. */
+  correct: boolean
+}
+
+export interface Attempt {
+  id: string
+  itemId: string
+  itemKind: ItemKind
+  /** Revision of the item's answer key at the time of the attempt. */
+  itemRev: number
+  /** Snapshot of the item's classification, so history survives content changes. */
+  module: ModuleId
+  subtopic: string
+  difficulty: Difficulty
+  sessionId: string
+  mode: StudyMode
+  startedAt: number
+  answeredAt: number
+  /** When the learner saw the correct answer. Equals the submit time in exams and diagnostics. */
+  feedbackAt: number
+  /** Time the item was on screen in a visible tab. */
+  activeMs: number
+  response: unknown
+  grading: Grading
+  confidence: Confidence
+  hintsUsed: number
+  /** The learner gave up and revealed the answer. */
+  revealed: boolean
+}
+
+export interface DraftAnswer {
+  response?: Response
+  confidence?: Confidence
+  hintsUsed: number
+  startedAt?: number
+  answeredAt?: number
+  activeMs: number
+  flagged?: boolean
+  /** Attempt written for this answer, once graded. */
+  attemptId?: string
+  revealed?: boolean
+}
+
+export interface SessionConfig {
+  feedback: 'immediate' | 'delayed'
+  shuffleOptions: boolean
+  hintsAllowed: boolean
+  /** Free-form description of how the session was built, shown in history. */
+  summary: string
+  /** Mode-specific parameters, kept for the report. */
+  params: Record<string, unknown>
+}
+
+export interface SessionRecord {
+  id: string
+  mode: StudyMode
+  status: 'active' | 'submitted' | 'abandoned'
+  seed: string
+  title: string
+  config: SessionConfig
+  itemIds: string[]
+  cursor: number
+  answers: Record<string, DraftAnswer>
+  /** Mode-specific state (mock interview phase, incident investigation). */
+  state?: Record<string, unknown>
+  startedAt: number
+  deadlineAt?: number
+  submittedAt?: number
+  updatedAt: number
+}
+
+export interface ItemState {
+  itemId: string
+  bookmarked: boolean
+  note?: string
+  /** Flashcards the learner chose not to see again. */
+  suspended?: boolean
+  updatedAt: number
+}
+
+export interface InjectionWork {
+  graph: ArchGraph
+  explanation: string
+  /** The learner claims the baseline design already handles this. */
+  alreadyHandled: boolean
+  rubric?: Record<string, boolean>
+}
+
+export interface DesignWorkspace {
+  /** Equal to the scenario id: one workspace per scenario. */
+  id: string
+  scenarioId: string
+  scenarioRev: number
+  phase: 'draft' | 'baseline-locked' | 'revealed'
+  sectionAnswers: Partial<Record<SectionKey, string>>
+  capacityAnswers: Record<string, number>
+  /** Capacity steps the learner has locked in, which reveals their worked solution. */
+  capacityLocked: string[]
+  graph: ArchGraph
+  injections: Record<string, InjectionWork>
+  /** Structural checks the learner marked "my design handles this differently". */
+  overriddenChecks: string[]
+  /** Rubric criteria ticked after the reveal, keyed `${sectionKey}:${criterionId}`. */
+  selfAssessment: Record<string, boolean>
+  startedAt: number
+  updatedAt: number
+  attemptId?: string
+}
+
+export type Theme = 'light' | 'dark' | 'system'
+
+export interface Settings {
+  theme: Theme
+  /** Optional interview date (ISO). Caps review intervals so everything is seen again in time. */
+  interviewDate?: string
+  dailyReviewCap: number
+  activeTrackId?: string
+  /** Set when the learner has dismissed the "storage is not persistent" notice. */
+  lastExportAt?: number
+}
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'system', dailyReviewCap: 30 }

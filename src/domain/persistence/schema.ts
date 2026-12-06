@@ -1,0 +1,128 @@
+/** Zod schemas for persisted data. Used when importing a file and after a migration. */
+import { z } from 'zod'
+import { ArchGraphSchema, DifficultySchema, ModuleIdSchema } from '@/domain/content/schema'
+
+const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
+const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident'])
+const Timestamp = z.number().finite().nonnegative()
+
+export const AttemptSchema = z.object({
+  id: z.string().min(1),
+  itemId: z.string().min(1),
+  itemKind: z.enum(['question', 'design', 'incident', 'flashcard']),
+  itemRev: z.number().int().positive(),
+  module: ModuleIdSchema,
+  subtopic: z.string(),
+  difficulty: DifficultySchema,
+  sessionId: z.string(),
+  mode: ModeSchema,
+  startedAt: Timestamp,
+  answeredAt: Timestamp,
+  feedbackAt: Timestamp,
+  activeMs: z.number().finite().nonnegative(),
+  response: z.unknown(),
+  grading: z.object({ kind: z.enum(['auto', 'self', 'blended']), raw: z.number().min(0).max(1), correct: z.boolean() }),
+  confidence: ConfidenceSchema,
+  hintsUsed: z.number().int().nonnegative(),
+  revealed: z.boolean(),
+})
+
+const DraftAnswerSchema = z.object({
+  response: z.unknown().optional(),
+  confidence: ConfidenceSchema.optional(),
+  hintsUsed: z.number().int().nonnegative(),
+  startedAt: Timestamp.optional(),
+  answeredAt: Timestamp.optional(),
+  activeMs: z.number().finite().nonnegative(),
+  flagged: z.boolean().optional(),
+  attemptId: z.string().optional(),
+  revealed: z.boolean().optional(),
+})
+
+export const SessionRecordSchema = z.object({
+  id: z.string().min(1),
+  mode: ModeSchema,
+  status: z.enum(['active', 'submitted', 'abandoned']),
+  seed: z.string(),
+  title: z.string(),
+  config: z.object({
+    feedback: z.enum(['immediate', 'delayed']),
+    shuffleOptions: z.boolean(),
+    hintsAllowed: z.boolean(),
+    summary: z.string(),
+    params: z.record(z.string(), z.unknown()),
+  }),
+  itemIds: z.array(z.string()),
+  cursor: z.number().int().nonnegative(),
+  answers: z.record(z.string(), DraftAnswerSchema),
+  state: z.record(z.string(), z.unknown()).optional(),
+  startedAt: Timestamp,
+  deadlineAt: Timestamp.optional(),
+  submittedAt: Timestamp.optional(),
+  updatedAt: Timestamp,
+})
+
+export const ItemStateSchema = z.object({
+  itemId: z.string().min(1),
+  bookmarked: z.boolean(),
+  note: z.string().optional(),
+  suspended: z.boolean().optional(),
+  updatedAt: Timestamp,
+})
+
+// Graphs drawn by the learner may be mid-edit (empty labels), so only the shape is checked.
+const LooseGraphSchema = z.object({
+  nodes: z.array(z.object({ id: z.string(), kind: z.string(), label: z.string(), instances: z.number().optional(), pos: z.tuple([z.number(), z.number()]) })),
+  edges: z.array(z.object({ id: z.string(), from: z.string(), to: z.string(), kind: z.string(), label: z.string().optional() })),
+})
+void ArchGraphSchema
+
+export const DesignWorkspaceSchema = z.object({
+  id: z.string().min(1),
+  scenarioId: z.string().min(1),
+  scenarioRev: z.number().int().positive(),
+  phase: z.enum(['draft', 'baseline-locked', 'revealed']),
+  sectionAnswers: z.record(z.string(), z.string()),
+  capacityAnswers: z.record(z.string(), z.number()),
+  capacityLocked: z.array(z.string()),
+  graph: LooseGraphSchema,
+  injections: z.record(
+    z.string(),
+    z.object({
+      graph: LooseGraphSchema,
+      explanation: z.string(),
+      alreadyHandled: z.boolean(),
+      rubric: z.record(z.string(), z.boolean()).optional(),
+    }),
+  ),
+  overriddenChecks: z.array(z.string()),
+  selfAssessment: z.record(z.string(), z.boolean()),
+  startedAt: Timestamp,
+  updatedAt: Timestamp,
+  attemptId: z.string().optional(),
+})
+
+export const SettingsSchema = z.object({
+  theme: z.enum(['light', 'dark', 'system']),
+  interviewDate: z.string().optional(),
+  dailyReviewCap: z.number().int().positive(),
+  activeTrackId: z.string().optional(),
+  lastExportAt: Timestamp.optional(),
+})
+
+export const SnapshotSchema = z.object({
+  dataVersion: z.number().int().positive(),
+  attempts: z.array(AttemptSchema),
+  sessions: z.array(SessionRecordSchema),
+  itemState: z.array(ItemStateSchema),
+  designs: z.array(DesignWorkspaceSchema),
+  settings: SettingsSchema,
+})
+
+export const ExportFileSchema = z.object({
+  format: z.literal('sba-progress'),
+  dataVersion: z.number().int().positive(),
+  appVersion: z.string(),
+  exportedAt: z.string(),
+  data: z.unknown(),
+})

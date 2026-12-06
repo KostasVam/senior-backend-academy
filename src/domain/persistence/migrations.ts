@@ -1,0 +1,51 @@
+/**
+ * Progress-data migrations.
+ *
+ * One pipeline serves both cases where old data meets a newer application:
+ * opening the app after an upgrade, and importing an export file made by an
+ * older version. A migration is a pure function from the snapshot shape of
+ * version N to the shape of version N + 1.
+ *
+ * To change the persisted shape:
+ *   1. bump DATA_VERSION in adapter.ts;
+ *   2. add `MIGRATIONS[previousVersion]`;
+ *   3. add an export made with the previous version to tests/fixtures/exports/.
+ * Fixtures are never deleted, so every historical format stays loadable.
+ */
+import { DATA_VERSION, type Snapshot } from './adapter'
+import { SnapshotSchema } from './schema'
+
+export type Migration = (snapshot: Record<string, unknown>) => Record<string, unknown>
+
+/** Keyed by the version the migration upgrades FROM. Empty while only version 1 exists. */
+export const MIGRATIONS: Record<number, Migration> = {}
+
+export class MigrationError extends Error {}
+
+export function migrateSnapshot(
+  raw: unknown,
+  migrations: Record<number, Migration> = MIGRATIONS,
+  targetVersion: number = DATA_VERSION,
+): Snapshot {
+  if (!raw || typeof raw !== 'object') throw new MigrationError('The data is not an object.')
+  let current = raw as Record<string, unknown>
+  let version = typeof current.dataVersion === 'number' ? current.dataVersion : NaN
+  if (!Number.isInteger(version) || version < 1) throw new MigrationError('The data has no valid version number.')
+  if (version > targetVersion) {
+    throw new MigrationError(
+      `The data was written by a newer version of the application (data version ${version}; this version understands up to ${targetVersion}). Update the application first.`,
+    )
+  }
+  while (version < targetVersion) {
+    const step = migrations[version]
+    if (!step) throw new MigrationError(`No migration is defined from data version ${version}.`)
+    current = { ...step(current), dataVersion: version + 1 }
+    version++
+  }
+  const parsed = SnapshotSchema.safeParse(current)
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]
+    throw new MigrationError(`The data does not match the expected shape: ${first?.path.join('.') ?? ''} ${first?.message ?? ''}`.trim())
+  }
+  return parsed.data as Snapshot
+}

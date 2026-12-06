@@ -1,0 +1,35 @@
+/**
+ * Storage abstraction. The application talks to this interface only, so the
+ * IndexedDB implementation can be swapped for the in-memory one in tests and
+ * when the browser refuses persistent storage (some private-browsing modes).
+ */
+import type { Attempt, DesignWorkspace, ItemState, SessionRecord, Settings } from '@/domain/types'
+
+/** Version of the persisted data shape. Bump it together with a migration in migrations.ts. */
+export const DATA_VERSION = 1
+
+export interface Snapshot {
+  dataVersion: number
+  attempts: Attempt[]
+  sessions: SessionRecord[]
+  itemState: ItemState[]
+  designs: DesignWorkspace[]
+  settings: Settings
+}
+
+export interface PersistenceAdapter {
+  readonly kind: 'indexeddb' | 'memory'
+  /** Reads everything. `dataVersion` is what was last written, or the current version for an empty store. */
+  load(): Promise<Snapshot>
+  putAttempts(attempts: readonly Attempt[]): Promise<void>
+  putSession(session: SessionRecord): Promise<void>
+  deleteSession(id: string): Promise<void>
+  putItemState(state: ItemState): Promise<void>
+  putDesign(workspace: DesignWorkspace): Promise<void>
+  deleteDesign(id: string): Promise<void>
+  putSettings(settings: Settings): Promise<void>
+  /** Replaces all data in one transaction. */
+  replaceAll(snapshot: Snapshot): Promise<void>
+  /** Keeps a copy of the data as it was before a migration (the last two are retained). */
+  backup(raw: unknown): Promise<void>
+}
