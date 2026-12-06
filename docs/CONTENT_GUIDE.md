@@ -1,0 +1,200 @@
+# Content authoring guide
+
+This guide is for anyone adding questions, system design scenarios, incident scenarios or flashcards.
+Adding content never requires touching UI code: put a file in the right folder and it is discovered.
+
+## Where things live
+
+| Content | Location | Helper |
+|---|---|---|
+| Questions | `src/content/modules/<module-id>/<subtopic-id>.ts` | `defineQuestions(module, subtopic, [...])` |
+| Flashcard concepts | `src/content/concepts/<module-id>.ts` | `defineConcepts(module, [...])` |
+| System design scenarios | `src/content/designs/<name>.ts` | `defineDesign({...})` |
+| Incident scenarios | `src/content/incidents/<name>.ts` | `defineIncident({...})` |
+| Study tracks | `src/content/tracks/<name>.ts` | `defineTrack({...})` |
+
+Each file has one default export. Module and subtopic ids are defined in `src/content/curriculum.ts`.
+The schema, with comments on every field, is `src/domain/content/schema.ts`. Read it before writing.
+
+Finished examples of every kind:
+
+- `src/content/modules/collections-streams/aggregation.ts` (single choice, predict the output, runnable snippet)
+- `src/content/modules/kafka/producers.ts` (multiple choice)
+- `src/content/modules/spring-hibernate/transactions.ts` (true/false)
+- `src/content/modules/financial/numeric-precision.ts` (fill in the blanks)
+- `src/content/modules/distributed-systems/resilience.ts` (matching)
+- `src/content/modules/databases/migrations.ts` (ordering)
+- `src/content/modules/concurrency/memory-model.ts` (line selection)
+- `src/content/modules/system-design/requirements-estimation.ts` (numeric)
+- `src/content/modules/financial/interest-accrual.ts` (open-ended with rubric)
+- `src/content/modules/databases/indexing-plans.ts` (execution plan with exhibits)
+- `src/content/designs/distributed-rate-limiter.ts` (system design scenario)
+- `src/content/incidents/hikari-pool-exhaustion.ts` (incident scenario)
+- `src/content/concepts/spring-hibernate.ts` (flashcard concepts)
+
+## Validate your work
+
+```
+npm run content:validate -- --only modules/kafka     # only files whose path contains the fragment
+npm run content:validate                              # everything, including cross-file checks
+npm run content:report                                # also regenerates docs/COVERAGE.md
+npm run content:snippets                              # runs every snippet that declares expectedOutput
+```
+
+The validator must report zero errors for your files. Warnings should be read and either fixed or understood.
+
+## Ids
+
+- Lowercase kebab-case, unique across all content, never reused and never renamed.
+- Questions: `<module-short>-<subtopic-short>-<nnn>`, for example `kafka-consumers-004`.
+- Designs: `design-<name>`. Incidents: `incident-<name>`. Concepts: `concept-<module-short>-<name>`.
+- Progress is stored against ids. If the **answer key** of an existing item changes, bump its `rev`.
+  Do not bump `rev` for wording fixes.
+
+## What makes a good item
+
+The audience is an experienced backend engineer preparing for Senior, Lead and Staff interviews.
+They have used these technologies in production. They may have gaps in internals and theory.
+
+1. **Test reasoning, not recall.** Prefer "what happens when", "why does this fail", "which change fixes it"
+   over "what is the default value of". Difficulty must come from depth of reasoning, never from obscure
+   terminology or trick wording.
+2. **One unambiguous correct answer** for auto-graded items. If a senior engineer could reasonably argue
+   for another option, rewrite the question or the option. State the assumptions that matter
+   (versions, isolation level, configuration) in the prompt.
+3. **Plausible distractors.** Every wrong option must be something a competent engineer might believe.
+   No joke options, no "all of the above", no "none of the above".
+4. **No length tell.** The correct option must not be systematically the longest or the most qualified.
+5. **Every option has a rationale** that explains why it is right or wrong in its own terms.
+6. **No unsupported absolutes.** Avoid "always", "never", "guarantees" unless the specification says so.
+7. **Version-aware.** Fill `versions` whenever behaviour depends on a version. Do not present behaviour of
+   old versions as current. Be especially careful with: Java virtual threads and pinning (changed in
+   Java 24), Kafka KRaft and the newer consumer rebalance protocol, Hibernate 6 and later, Spring Boot 3,
+   Python free-threaded builds (3.13 and later), PostgreSQL version differences.
+8. **Generic and fictional.** No real company's internal systems, no real people, no personal data.
+   Use invented service and company names.
+9. **English only.**
+
+### Difficulty
+
+| Level | Meaning |
+|---|---|
+| foundational | A fact or mechanism a mid-level engineer should know. Use sparingly. |
+| intermediate | Applying a mechanism to a concrete situation. |
+| advanced | Combining mechanisms, reasoning about failure or trade-offs. |
+| expert | Subtle interactions, specification-level reasoning, staff-level judgement. |
+
+Most items should be intermediate or advanced. Keep foundational items below about 15% of a module.
+
+### Choosing format and interaction
+
+`format` is the pedagogical label; `interaction` is how the learner answers. Allowed pairs are in
+`FORMAT_INTERACTIONS` in the schema. Use the full range. In a module of 9 or more questions, use at
+least 5 different interactions.
+
+| Interaction | Use it for | Notes |
+|---|---|---|
+| `single` | One best answer | 4 or 5 options is the norm |
+| `multi` | Several correct statements | Say "select all that apply"; 2 to 4 correct out of 5 to 7 |
+| `boolean` | One precise statement | The statement must be clearly true or clearly false as written |
+| `fill-blanks` | Completing code | `{{blankId}}` placeholders; each blank is a dropdown with its own options |
+| `matching` | Concept to definition, problem to pattern | Add one or two unused items on the right |
+| `ordering` | Procedures, lifecycles, request flows | 4 to 7 steps with exactly one defensible order |
+| `line-select` | Find the faulty line | 1-based line numbers; add `lineNotes` for tempting lines |
+| `numeric` | Estimation, complexity counts | Give a tolerance; show the worked calculation in the explanation |
+| `open` | Interview questions, case studies, behavioural | Rubric, red flags, structured follow-ups with model answers |
+
+Every module needs at least two `open` questions, because mock interviews are built from them.
+On `open` questions every follow-up needs a `modelAnswer`, and follow-ups must not get easier.
+
+### Fields that people get wrong
+
+- `title`: a short neutral label for lists. It must not reveal the answer.
+- `prompt`: self-contained. Put code, plans and logs in `exhibits`, not in the prompt text.
+- `explanation`: teach the mechanism. Someone who got it wrong should understand why after reading it.
+- `productionImplications`: what this means when running real systems: failure modes, tuning, monitoring.
+- `misconceptions`: beliefs people really hold, with corrections. These become flashcards.
+- `modelAnswer`: how a strong candidate would say it aloud, in first person, in under a minute for
+  ordinary questions. Not a copy of the explanation.
+- `followUps`: what an interviewer would ask next, with the key points of a good answer.
+- `prerequisites`: short phrases naming concepts, not ids.
+- `estimatedSeconds`: realistic for a prepared candidate. Auto-graded items are normally 45 to 180.
+- `hints`: optional, at most three, from gentle to strong. Using a hint reduces the score.
+- `flags.shuffle: false`: only when option order carries meaning.
+
+### Text formatting
+
+Text fields accept a small Markdown subset: paragraphs separated by a blank line, `**bold**`, `*italic*`,
+`` `inline code` ``, `[links](https://…)`, bullet lists (`- `), numbered lists (`1. `) and fenced code
+blocks. No headings, tables, HTML or nested lists.
+
+Write code with the `code` template tag so it can be indented naturally:
+
+```ts
+import { code, defineQuestions } from '@/content/define'
+
+exhibits: [{ id: 'program', kind: 'code', language: 'java', code: code`
+  public class Example {
+      public static void main(String[] args) { System.out.println("hi\n"); }
+  }
+` }]
+```
+
+Inside `code`, backslashes are kept as written. The only escapes are `` \` `` for a backtick and `\${`
+for a literal `${`.
+
+### Runnable snippets
+
+"Predict the output" items must be correct by execution, not by reasoning. When an exhibit is a complete
+program (a Java file with `main`, or a Python script), set `expectedOutput` to its exact standard output.
+`npm run content:snippets` runs it and compares. Set `requires: 'java21'` (or a Python version) when the
+snippet needs something newer than Java 17 or Python 3.11. Set `review.method` to `executed` only if you
+really ran it. The application never executes code and tells the learner so.
+
+### References
+
+- At least one per item. Prefer official documentation, specifications (JLS, RFCs), JEPs, KIPs and PEPs,
+  and well-known books. For books give a `locator` (chapter or section) and no `url`.
+- Only `https://` URLs. Prefer stable pages (versioned API docs, numbered proposals) over blog posts.
+- `npm run content:links` checks every URL. Do not invent URLs: a missing link is better than a wrong one.
+
+### Review status
+
+New items start as `review: { status: 'draft', on: 'YYYY-MM-DD' }`. A second reader who checks the answer
+key and the facts sets `reviewed`. `verified` is for items whose key was confirmed by execution or against
+the primary source, with `method` saying which.
+
+## System design scenarios
+
+A scenario has fifteen sections (`problem` … `cost`). Each section has:
+
+- `brief`: shown before submission. For `problem` this is the problem statement. For the others it tells
+  the learner what to produce, without giving the answer.
+- `prompts`: what the learner writes about.
+- `reference`: revealed after submission. One sound answer; never claim it is the only one.
+- `rubric`: self-assessment criteria (`must`, `senior`, `staff`).
+
+Also required:
+
+- `capacity`: givens and numeric steps with worked solutions.
+- `variants`: at least two architectures as graphs. The first is the primary reference. Each states when
+  to prefer it and what it costs. Lay nodes out left to right with about 220 px between columns and
+  120 px between rows.
+- `checks`: structural rules evaluated on the learner's diagram (see `src/domain/lab/checks.ts`).
+  They can only see node kinds and connections. Keep them few and defensible. The primary reference must
+  pass every `required` and `anti-pattern` check; the validator enforces this.
+- `injections`: at least three failure injections chosen from the fixed list of kinds, each with a
+  narrative, a question, a reference adaptation, a rubric and tempting wrong turns.
+
+## Incident scenarios
+
+An incident is an investigation, not a quiz. The learner sees the alert and the `initialEvidence`, spends
+a time budget on diagnostic `steps` that reveal more evidence, then commits to a root cause, mitigations
+and permanent fixes.
+
+- Evidence must be internally consistent: timestamps, counts and names must agree across exhibits.
+- The alert and captions describe; they never interpret.
+- Include at least one tempting but low-value or misleading step, and wrong hypotheses that the evidence
+  specifically rules out. Say how in `why`.
+- Exactly one hypothesis is the `root`. A trigger that is true but not the cause is `contributing`.
+- All data is fictional.

@@ -1,0 +1,107 @@
+/**
+ * Loads all content files and builds the in-memory index.
+ *
+ * Content is discovered with import.meta.glob, so adding a file under
+ * src/content/ is enough: no registry and no UI code needs to change.
+ * Each file becomes its own lazy chunk; all are fetched in parallel at start-up.
+ */
+import type {
+  ConceptCard,
+  IncidentScenario,
+  ModuleId,
+  Question,
+  SystemDesignScenario,
+  Track,
+} from '@/domain/content/schema'
+import { subtopicKey } from './curriculum'
+
+type Loader<T> = () => Promise<{ default: T }>
+
+const questionFiles = import.meta.glob('./modules/*/*.ts') as Record<string, Loader<Question[]>>
+const conceptFiles = import.meta.glob('./concepts/*.ts') as Record<string, Loader<ConceptCard[]>>
+const designFiles = import.meta.glob('./designs/*.ts') as Record<string, Loader<SystemDesignScenario>>
+const incidentFiles = import.meta.glob('./incidents/*.ts') as Record<string, Loader<IncidentScenario>>
+const trackFiles = import.meta.glob('./tracks/*.ts') as Record<string, Loader<Track>>
+
+export interface RawContent {
+  questions: Question[]
+  concepts: ConceptCard[]
+  designs: SystemDesignScenario[]
+  incidents: IncidentScenario[]
+  tracks: Track[]
+  /** Source file of each top-level item id, for validator messages. */
+  sources: Record<string, string>
+}
+
+async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Promise<[string, T][]> {
+  const entries = Object.entries(files)
+    .filter(([path]) => !only || path.includes(only))
+    .sort(([a], [b]) => a.localeCompare(b))
+  return Promise.all(entries.map(async ([path, load]) => [path, (await load()).default] as [string, T]))
+}
+
+/** @param only optional path fragment; when given, only matching files are loaded. */
+export async function loadRawContent(only?: string): Promise<RawContent> {
+  const [q, c, d, i, t] = await Promise.all([
+    loadAll(questionFiles, only),
+    loadAll(conceptFiles, only),
+    loadAll(designFiles, only),
+    loadAll(incidentFiles, only),
+    loadAll(trackFiles, only),
+  ])
+  const sources: Record<string, string> = {}
+  const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
+    pairs.flatMap(([path, value]) => {
+      const list = Array.isArray(value) ? value : [value]
+      for (const item of list) if (item && typeof item === 'object' && 'id' in item) sources[item.id] ??= path
+      return list
+    })
+  return {
+    questions: flat(q),
+    concepts: flat(c),
+    designs: flat(d),
+    incidents: flat(i),
+    tracks: flat(t),
+    sources,
+  }
+}
+
+export interface ContentIndex extends RawContent {
+  questionById: Map<string, Question>
+  designById: Map<string, SystemDesignScenario>
+  incidentById: Map<string, IncidentScenario>
+  conceptById: Map<string, ConceptCard>
+  questionsByModule: Map<ModuleId, Question[]>
+  /** Keyed by `module/subtopic`. */
+  questionsBySubtopic: Map<string, Question[]>
+}
+
+export function buildIndex(raw: RawContent): ContentIndex {
+  const questionsByModule = new Map<ModuleId, Question[]>()
+  const questionsBySubtopic = new Map<string, Question[]>()
+  for (const q of raw.questions) {
+    const m = questionsByModule.get(q.module)
+    if (m) m.push(q)
+    else questionsByModule.set(q.module, [q])
+    const key = subtopicKey(q.module, q.subtopic)
+    const s = questionsBySubtopic.get(key)
+    if (s) s.push(q)
+    else questionsBySubtopic.set(key, [q])
+  }
+  return {
+    ...raw,
+    questionById: new Map(raw.questions.map((q) => [q.id, q])),
+    designById: new Map(raw.designs.map((d) => [d.id, d])),
+    incidentById: new Map(raw.incidents.map((i) => [i.id, i])),
+    conceptById: new Map(raw.concepts.map((c) => [c.id, c])),
+    questionsByModule,
+    questionsBySubtopic,
+  }
+}
+
+let cached: Promise<ContentIndex> | undefined
+
+export function loadContent(): Promise<ContentIndex> {
+  cached ??= loadRawContent().then(buildIndex)
+  return cached
+}
