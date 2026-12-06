@@ -13,7 +13,7 @@ export default defineIncident({
 
   context: {
     summary:
-      'Harbourline is an online shop. A cart request passes through four services: `storefront-bff` asks `cart-service` for the cart, `cart-service` asks `offer-service` to price each line, and `offer-service` asks `inventory-service` whether the items are in stock. `inventory-service` is shared: `search-service` and fulfilment call it too. All services are Spring Boot 3 on Java 21 with virtual threads enabled, so none of them has a fixed pool of request threads. `inventory-service` runs 10 pods and handles about 100 requests per second per pod at full CPU; normal load is 650 requests per second (400 from `offer-service`, 250 from the other callers). Its PostgreSQL database has a primary and a standby.',
+      'The company in this exercise is a fictional online shop. A cart request passes through four services: `storefront-bff` asks `cart-service` for the cart, `cart-service` asks `offer-service` to price each line, and `offer-service` asks `inventory-service` whether the items are in stock. `inventory-service` is shared: `search-service` and fulfilment call it too. All services are Spring Boot 3 on Java 21 with virtual threads enabled, so none of them has a fixed pool of request threads. `inventory-service` runs 10 pods and handles about 100 requests per second per pod at full CPU; normal load is 650 requests per second (400 from `offer-service`, 250 from the other callers). Its PostgreSQL database has a primary and a standby.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Web and mobile clients', pos: [0, 140] },
@@ -556,5 +556,5 @@ export default defineIncident({
     { title: 'Bronson, Aghayev, Charapko, Zhu: Metastable Failures in Distributed Systems', kind: 'paper', locator: 'HotOS 2021' },
     { title: 'Resilience4j documentation: Retry', url: 'https://resilience4j.readme.io/docs/retry', kind: 'official' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

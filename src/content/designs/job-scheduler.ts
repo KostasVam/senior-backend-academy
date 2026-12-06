@@ -581,5 +581,5 @@ export default defineDesign({
     { title: 'Kubernetes documentation: CronJob (concurrency policy, starting deadline, time zones)', url: 'https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/', kind: 'official' },
     { title: 'Varghese and Lauck: Hashed and Hierarchical Timing Wheels', kind: 'paper', locator: 'ACM SOSP 1987' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

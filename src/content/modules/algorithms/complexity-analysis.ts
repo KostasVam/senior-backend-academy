@@ -102,7 +102,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['How does `ArrayList.contains` find an element?', 'How many times is it called?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'algorithms-complexity-002',
@@ -164,7 +164,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['At which sizes does a resize happen?', 'Add up the number of elements copied at each resize. What kind of series is it?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'algorithms-complexity-003',
@@ -243,7 +243,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['Write the number of calls for a role as a function of the number of calls for one role in the layer above.', 'How many layers are above the bottom layer?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'algorithms-complexity-004',
@@ -344,6 +344,6 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['How many times can `left += 1` execute during the whole call?', 'Can `left` ever decrease or pass `right`?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

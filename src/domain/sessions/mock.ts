@@ -39,6 +39,11 @@ function blockBudget(q: Open): { budgetSeconds: number; followUps: number } {
   return { budgetSeconds: q.estimatedSeconds + followUps * MOCK.secondsPerFollowUp, followUps }
 }
 
+/** A block's time at one follow-up, the least that fitToBudget can trim it to. */
+function minimumBudget(q: Open): number {
+  return q.estimatedSeconds + Math.min(1, q.followUps.length) * MOCK.secondsPerFollowUp
+}
+
 function weightedPick(candidates: readonly Open[], weightOf: (q: Open) => number, rng: Rng): Open | undefined {
   const total = candidates.reduce((sum, q) => sum + weightOf(q), 0)
   if (!candidates.length) return undefined
@@ -49,6 +54,25 @@ function weightedPick(candidates: readonly Open[], weightOf: (q: Open) => number
     if (roll <= 0) return q
   }
   return candidates[candidates.length - 1]
+}
+
+/**
+ * Shrinks a plan that overruns the interview length: first fewer follow-ups (never
+ * below one per question, latest questions first), then fewer deep-dives from the end.
+ */
+function fitToBudget(blocks: MockBlock[], totalSeconds: number): void {
+  const total = () => blocks.reduce((sum, b) => sum + b.budgetSeconds, 0)
+  while (total() > totalSeconds) {
+    const block = [...blocks].reverse().find((b) => b.followUps > 1)
+    if (!block) break
+    block.followUps -= 1
+    block.budgetSeconds -= MOCK.secondsPerFollowUp
+  }
+  while (total() > totalSeconds) {
+    const index = blocks.findLastIndex((b) => b.role === 'deep-dive')
+    if (index < 0 || blocks.length <= 2) break
+    blocks.splice(index, 1)
+  }
 }
 
 export function buildMock(
@@ -89,20 +113,29 @@ export function buildMock(
   const available = (list: readonly Open[]) => list.filter((q) => !used.has(q.id) && !usedModules.has(q.module))
 
   // Fixed blocks first, so that time pressure removes deep-dives rather than these.
-  const behavioural = weightedPick(pool.filter((q) => q.module === 'leadership'), need, rng)
+  // Warm-up and behavioural questions should leave room for deep-dives: prefer ones that take at most a third of the time.
+  const short = (list: readonly Open[]) => {
+    const fitting = list.filter((q) => minimumBudget(q) <= totalSeconds / 3)
+    return fitting.length ? fitting : list
+  }
+  const behavioural = weightedPick(short(pool.filter((q) => q.module === 'leadership')), need, rng)
   const design = minutes >= 45 ? weightedPick(pool.filter((q) => q.module === 'system-design' || q.format === 'case-study').filter((q) => q.module !== 'leadership'), need, rng) : undefined
-  const reserved = [behavioural, design].filter((q): q is Open => Boolean(q)).reduce((sum, q) => sum + blockBudget(q).budgetSeconds, 0)
 
   const warmUps = available(technical).filter((q) => rank(q) <= 1)
-  add(weightedPick(warmUps.length ? warmUps : available(technical), need, rng), 'warm-up')
+  add(weightedPick(short(warmUps.length ? warmUps : available(technical)), need, rng), 'warm-up')
 
   const target = MOCK.blocksByDuration[minutes] ?? 4
   const deepDiveSlots = Math.max(0, target - 1 - (behavioural ? 1 : 0) - (design ? 1 : 0))
   for (let i = 0; i < deepDiveSlots; i++) {
-    const candidates = available(technical).filter((q) => rank(q) >= 2)
-    const next = weightedPick(candidates.length ? candidates : available(technical), need, rng)
+    // Prefer questions that still fit in the time left; a long question is skipped rather than overrunning.
+    const minimum = minimumBudget
+    const plannedMinimum = blocks.reduce((sum, b) => sum + minimum(pool.find((x) => x.id === b.itemId)!), 0)
+    const reservedMinimum = [behavioural, design].filter((x): x is Open => Boolean(x)).reduce((sum, x) => sum + minimum(x), 0)
+    const fits = (q: Open) => plannedMinimum + reservedMinimum + minimum(q) <= totalSeconds
+    const open = available(technical).filter(fits)
+    const candidates = open.filter((q) => rank(q) >= 2)
+    const next = weightedPick(candidates.length ? candidates : open, need, rng)
     if (!next) break
-    if (planned + reserved + blockBudget(next).budgetSeconds > totalSeconds * 0.9 && blocks.length >= 2) break
     add(next, 'deep-dive')
   }
   // Deep-dives get harder as the interview goes on.
@@ -115,5 +148,6 @@ export function buildMock(
   if (design && !used.has(design.id)) add(design, 'design')
   if (behavioural && !used.has(behavioural.id)) add(behavioural, 'behavioural')
 
+  fitToBudget(blocks, totalSeconds)
   return { blocks, durationSeconds: totalSeconds }
 }

@@ -61,7 +61,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     answer: 'no-finally',
     explanation:
-      'A `ThreadLocal` value belongs to the **thread**, and in a pool the thread lives far longer than a request. Whatever one request leaves in it is inherited by whichever request that thread serves next.\n\nHere the clean-up is on the normal path only. If a controller throws, `chain.doFilter` propagates the exception and `TENANT.remove()` never runs. The thread returns to the pool still carrying, say, `tenant-42`. The next request on it that has no header skips the `set`, and its queries are scoped to tenant 42.\n\nTwo changes are needed, and each alone already closes the hole:\n\n```java\nTENANT.remove();                 // start clean, whatever happened before\ntry {\n    if (header != null) TENANT.set(header);\n    chain.doFilter(req, res);\n} finally {\n    TENANT.remove();             // always clean up\n}\n```\n\nThe rule: every `set` on a pooled thread is paired with a `remove` in a `finally` block.',
+      'A `ThreadLocal` value belongs to the **thread**, and in a pool the thread lives far longer than a request. Whatever one request leaves in it is inherited by whichever request that thread serves next.\n\nHere the clean-up is on the normal path only. If a controller throws, `chain.doFilter` propagates the exception and `TENANT.remove()` never runs. The thread returns to the pool still carrying, say, `tenant-42`. The next request on it that has no header skips the `set`, and its queries are scoped to tenant 42.\n\nTwo changes make the filter robust, and either one alone already closes this particular hole:\n\n```java\nTENANT.remove();                 // start clean, whatever happened before\ntry {\n    if (header != null) TENANT.set(header);\n    chain.doFilter(req, res);\n} finally {\n    TENANT.remove();             // always clean up\n}\n```\n\nThe rule: every `set` on a pooled thread is paired with a `remove` in a `finally` block.',
     productionImplications:
       'A leaked thread-local is a data-isolation incident when it holds a tenant, user or security context, and it is nearly impossible to reproduce: it needs a failing request followed by a header-less request on the same one of 200 threads. The same mechanism causes memory leaks. Values stay strongly reachable for as long as the thread lives, so a large object or anything that references an application class loader can be pinned for the lifetime of the pool. The mechanism also fails in the other direction: the value does **not** follow work that is handed to another executor, `@Async` method or `CompletableFuture` stage unless it is propagated explicitly.',
     misconceptions: [
@@ -118,7 +118,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['How long does a pool thread live compared with a request?', 'Which statement is skipped when the handler throws?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-coordination-002',
@@ -251,7 +251,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['What happens to the platform thread underneath a virtual thread that blocks inside `synchronized` on JDK 21?', 'How many carrier threads does the scheduler have by default?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-coordination-003',
@@ -352,6 +352,6 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
       { title: 'Semaphore (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html', kind: 'official' },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

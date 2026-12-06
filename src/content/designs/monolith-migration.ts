@@ -648,5 +648,5 @@ export default defineDesign({
     { title: 'Sam Newman, Monolith to Microservices', kind: 'book', locator: 'Chapter 3, Splitting the Monolith; Chapter 4, Decomposing the Database' },
     { title: 'Eric Evans, Domain-Driven Design', kind: 'book', locator: 'Chapter 14, Maintaining Model Integrity (Anticorruption Layer)' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

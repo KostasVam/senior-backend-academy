@@ -13,7 +13,7 @@ export default defineIncident({
 
   context: {
     summary:
-      '`rate-quote-service` computes shipping quotes for Parcelo, a parcel broker. It is a Spring Boot 3 application on Java 21 (G1), running 6 pods with 4 CPUs and an 8Gi memory limit each. JVM options: `-Xms6g -Xmx6g -Xlog:gc:file=/var/log/app/gc.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps -XX:+ExitOnOutOfMemoryError`. Each pod keeps the carrier tariff tables in memory (about 0.9 GiB) and calls `carrier-adapter` for live carrier rates. Shippers request quotes from their own systems around the clock: about 110 requests per second in total, close to constant through the week.',
+      '`rate-quote-service` computes shipping quotes for a parcel broker (fictional). It is a Spring Boot 3 application on Java 21 (G1), running 6 pods with 4 CPUs and an 8Gi memory limit each. JVM options: `-Xms6g -Xmx6g -Xlog:gc:file=/var/log/app/gc.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps -XX:+ExitOnOutOfMemoryError`. Each pod keeps the carrier tariff tables in memory (about 0.9 GiB) and calls `carrier-adapter` for live carrier rates. Shippers request quotes from their own systems around the clock: about 110 requests per second in total, close to constant through the week.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Shipper systems', pos: [0, 140] },
@@ -163,12 +163,12 @@ export default defineIncident({
           -------------------------------------------------------
              1:      26331548     1756035872  [B (java.base@21.0.5)
              2:      41552490     1662099600  java.math.BigDecimal (java.base@21.0.5)
-             3:      20766040      830641600  com.parcelo.rating.quote.CarrierOption
+             3:      20766040      830641600  com.example.rating.quote.CarrierOption
              4:      26299360      631184640  java.lang.String (java.base@21.0.5)
-             5:       4208516      235676896  com.parcelo.rating.tariff.TariffRule
+             5:       4208516      235676896  com.example.rating.tariff.TariffRule
              6:       4454982      196240320  [Ljava.lang.Object; (java.base@21.0.5)
              7:       4403431      140909792  java.util.concurrent.ConcurrentHashMap$Node (java.base@21.0.5)
-             8:       4153208      132902656  com.parcelo.rating.quote.RateQuote
+             8:       4153208      132902656  com.example.rating.quote.RateQuote
              9:       4333610      104006640  java.util.ArrayList (java.base@21.0.5)
             10:       4163693       99928632  java.time.Instant (java.base@21.0.5)
             11:       3104220       99335040  java.util.HashMap$Node (java.base@21.0.5)
@@ -187,8 +187,8 @@ export default defineIncident({
         title: 'java_pid1.hprof: biggest objects by retained size',
         columns: ['Object', 'Shallow heap (bytes)', 'Retained heap (bytes)', 'Share', 'Referenced from'],
         rows: [
-          ['java.util.concurrent.ConcurrentHashMap @ 0x680a31c58 (4,159,777 entries, table of 8,388,608 slots)', 64, '5,358,069,072', '84.72%', 'static field QUOTE_CACHE of class com.parcelo.rating.quote.QuoteCalculator'],
-          ['com.parcelo.rating.tariff.TariffRegistry @ 0x6801f4410', 32, '702,012,468', '11.10%', 'Spring singleton bean tariffRegistry'],
+          ['java.util.concurrent.ConcurrentHashMap @ 0x680a31c58 (4,159,777 entries, table of 8,388,608 slots)', 64, '5,358,069,072', '84.72%', 'static field QUOTE_CACHE of class com.example.rating.quote.QuoteCalculator'],
+          ['com.example.rating.tariff.TariffRegistry @ 0x6801f4410', 32, '702,012,468', '11.10%', 'Spring singleton bean tariffRegistry'],
           ['200 x org.apache.tomcat.util.threads.TaskThread (http-nio-8080-exec-*)', '27,200', '38,579,063', '0.61%', 'Thread roots'],
           ['Everything else', '', '225,776,047', '3.57%', ''],
           ['Total', '', '6,324,436,650', '100%', ''],
@@ -513,5 +513,5 @@ export default defineIncident({
     { title: 'The jcmd Command (GC.class_histogram, GC.heap_dump)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html', kind: 'official' },
     { title: 'Caffeine wiki: Eviction', url: 'https://github.com/ben-manes/caffeine/wiki/Eviction', kind: 'official' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

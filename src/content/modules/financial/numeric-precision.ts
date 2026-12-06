@@ -35,7 +35,7 @@ export default defineQuestions('financial', 'numeric-precision', [
             id: 'double',
             text: '`new BigDecimal(0.0375)`',
             rationale:
-              'The double constructor captures the binary approximation of the literal: 0.037499999999999998667732370449812151491641998291015625. The error then flows into every fee.',
+              'The double constructor captures the binary approximation of the literal: 0.037499999999999998612221219218554324470460414886474609375. The error then flows into every fee.',
           },
           {
             id: 'float-literal',
@@ -211,7 +211,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     explanation:
       'Python\'s `Decimal` is a decimal **floating-point** type. The context precision is the number of **significant digits** kept in the result of each arithmetic operation. It is not a number of decimal places, and it does not apply to construction.\n\n- `Decimal("250000.75")` is stored exactly, eight digits, whatever the context says.\n- `opening + interest` is exactly 250013.09, which has eight significant digits. The context allows six, so the result is rounded (half-even by default) to `250013`.\n- `closing - opening` is 250013 − 250000.75 = 12.25, four digits, exact.\n\nThe program therefore reports interest of 12.25 where 12.34 was added, and no exception is raised: by default the `Inexact` and `Rounded` signals only set flags.\n\nThe tools for money are different ones. Leave the precision high (the default is 28 significant digits) so that arithmetic is exact for realistic magnitudes, and fix the number of decimal places explicitly with `quantize`, for example `amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)`.',
     productionImplications:
-      'A context is per thread (and per asyncio task through context variables), so a library or a colleague\'s module that changes `getcontext().prec` changes your results too, and worker threads start from the default context, not from the one the main thread modified. A calculation engine should not depend on ambient state: run each calculation inside `localcontext()` with an explicit, generous precision and rounding mode, and enable `traps[Inexact]` in tests, or around steps that must be exact, so that silent rounding becomes a failure. Check the headroom: the digits before the decimal point of the largest balance plus the digits of intermediate scale must fit in `prec`. Also note that `quantize` raises `InvalidOperation` if the result would need more digits than the precision, which is a loud failure and therefore the better one.',
+      'A context is per thread (and per asyncio task through context variables), so a library or a colleague\'s module that changes `getcontext().prec` changes your results too, and whether a worker thread starts from `DefaultContext` or from a copy of the starting thread\'s context depends on `sys.flags.thread_inherit_context` (Python 3.14+, on by default only in free-threaded builds). A calculation engine should not depend on ambient state: run each calculation inside `localcontext()` with an explicit, generous precision and rounding mode, and enable `traps[Inexact]` in tests, or around steps that must be exact, so that silent rounding becomes a failure. Check the headroom: the digits before the decimal point of the largest balance plus the digits of intermediate scale must fit in `prec`. Also note that `quantize` raises `InvalidOperation` if the result would need more digits than the precision, which is a loud failure and therefore the better one.',
     misconceptions: [
       {
         claim: '`getcontext().prec = 2` gives two decimal places.',
@@ -248,14 +248,17 @@ export default defineQuestions('financial', 'numeric-precision', [
       },
     ],
     prerequisites: ['Significant digits versus decimal places', 'Python `Decimal` construction'],
-    versions: [{ tech: 'Python', range: '3.x', note: 'The default context has prec=28 and ROUND_HALF_EVEN.' }],
+    versions: [
+      { tech: 'Python', range: '3.x', note: 'The default context has prec=28 and ROUND_HALF_EVEN.' },
+      { tech: 'Python', range: '3.14+', note: 'sys.flags.thread_inherit_context (default on in free-threaded builds) makes new threads start with a copy of the caller\'s context.' },
+    ],
     references: [
       { title: 'decimal: context objects, signals and quantize', url: 'https://docs.python.org/3/library/decimal.html#context-objects', kind: 'official' },
       { title: 'decimal: Decimal FAQ', url: 'https://docs.python.org/3/library/decimal.html#decimal-faq', kind: 'official' },
     ],
     hints: ['Does the context apply when a `Decimal` is constructed from a string?', 'Count the significant digits of the exact sum.'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'financial-precision-003',
@@ -265,7 +268,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     interaction: 'multi',
     title: 'Integer minor units versus decimal amounts for a multi-currency system',
     prompt:
-      'A fictional payments company, Paylane, stores every amount as `BIGINT amount_cents` and divides by 100 for display. It now adds Japanese yen (JPY, no decimals), Kuwaiti dinar (KWD, three decimals) and currency conversion. Two proposals are on the table:\n\n- **A:** keep integers, but define them as *minor units of the amount\'s currency*.\n- **B:** switch to a decimal type (`NUMERIC(19,4)` in the database, `BigDecimal` or `Decimal` in code) with a currency column.\n\nSelect **all** statements that are correct.',
+      'A fictional payments company stores every amount as `BIGINT amount_cents` and divides by 100 for display. It now adds Japanese yen (JPY, no decimals), Kuwaiti dinar (KWD, three decimals) and currency conversion. Two proposals are on the table:\n\n- **A:** keep integers, but define them as *minor units of the amount\'s currency*.\n- **B:** switch to a decimal type (`NUMERIC(19,4)` in the database, `BigDecimal` or `Decimal` in code) with a currency column.\n\nSelect **all** statements that are correct.',
     options: [
       {
         id: 'exponent',
@@ -355,6 +358,6 @@ export default defineQuestions('financial', 'numeric-precision', [
       { title: 'PostgreSQL: Numeric types', url: 'https://www.postgresql.org/docs/current/datatype-numeric.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -558,5 +558,5 @@ export default defineDesign({
     { title: 'PostgreSQL documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html', kind: 'official' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 7 (preventing lost updates) and Chapter 9 (atomic commit and two-phase commit)' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

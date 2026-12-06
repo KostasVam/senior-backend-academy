@@ -158,7 +158,7 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-locks-002',
@@ -278,7 +278,7 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
     ],
     hints: ['When did the lease of worker-a end, and where was worker-a at that moment?', 'Which component is in a position to refuse the late write?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-locks-003',
@@ -366,6 +366,6 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
     ],
     hints: ['For each algorithm, construct the worst arrival pattern and count what is accepted in the busiest 60 seconds.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

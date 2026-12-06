@@ -125,7 +125,7 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['When is `currency` looked up: when the lambda is created or when it is called?', 'What is the value of the enclosing variable at the time of the calls?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-functions-002',
@@ -285,7 +285,7 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['Write out what `@retry(times=3)` expands to as an assignment.', 'Which object carries the name and docstring you want to keep?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-functions-003',
@@ -405,6 +405,6 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['When does the body of a generator function start to run?', 'What value does the paused `yield` expression take when the caller uses `next` instead of `send`?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

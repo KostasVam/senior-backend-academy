@@ -40,7 +40,7 @@ export default defineConcepts('databases', [
     id: 'concept-databases-pgbouncer-transaction-pooling',
     subtopic: 'internals-operations',
     front: 'What stops working when an application connects through PgBouncer in transaction pooling mode?',
-    back: 'A server connection is assigned only for the duration of a transaction, so anything tied to the **session** breaks: session-level `SET`, `LISTEN`, session advisory locks, `WITH HOLD` cursors, temporary tables that outlive the transaction and SQL-level `PREPARE`. Use the transaction-scoped forms instead: `SET LOCAL`, `pg_advisory_xact_lock`, `ON COMMIT DROP`. Protocol-level prepared statements work only from PgBouncer 1.21 with `max_prepared_statements` set above zero.',
+    back: 'A server connection is assigned only for the duration of a transaction, so anything tied to the **session** breaks: session-level `SET`, `LISTEN`, session advisory locks, `WITH HOLD` cursors, temporary tables that outlive the transaction and SQL-level `PREPARE`. Use the transaction-scoped forms instead: `SET LOCAL`, `pg_advisory_xact_lock`, `ON COMMIT DROP`. Protocol-level prepared statements work only from PgBouncer 1.21 with `max_prepared_statements` set above zero (the default was 0 until 1.24 raised it to 200).',
     tags: ['pgbouncer', 'connection-pooling', 'postgresql'],
   },
 ])

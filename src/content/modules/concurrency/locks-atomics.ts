@@ -125,7 +125,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['In which order does each of the two threads acquire the two monitors?', 'What would have to be true for a cycle of waiting threads to be impossible?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-locks-002',
@@ -281,7 +281,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
       { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Chapter 15, Atomic Variables and Nonblocking Synchronization' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'concurrency-locks-003',
@@ -381,7 +381,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['Which of the two counters needs the value it just produced?', 'What does `LongAdder.sum()` promise while other threads are incrementing?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-locks-004',
@@ -509,6 +509,6 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['What would happen if two readers both waited to become the writer?', '`tryLock()` never blocks: it reports whether the lock could be taken right now.'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

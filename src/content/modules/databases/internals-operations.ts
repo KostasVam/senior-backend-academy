@@ -123,7 +123,7 @@ export default defineQuestions('databases', 'internals-operations', [
     ],
     hints: ['How many tuples did the vacuum run remove, and how many did it find dead?', 'Look for the number 918223741 in both exhibits.'],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-ops-002',
@@ -212,7 +212,7 @@ export default defineQuestions('databases', 'internals-operations', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 5, Problems with Replication Lag' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-ops-003',
@@ -283,6 +283,6 @@ export default defineQuestions('databases', 'internals-operations', [
     ],
     hints: ['Which has to be on disk at commit: the data page or the WAL?', 'With `synchronous_commit = on`, does the primary wait for the standby to flush or to replay?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -82,7 +82,7 @@ export default defineQuestions('infrastructure', 'containers', [
     ],
     hints: ['Which instruction has inputs that change with every commit?', 'What happens to the layers after a cache miss?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-containers-002',
@@ -144,7 +144,7 @@ export default defineQuestions('infrastructure', 'containers', [
         id: 'shell-form',
         text: 'Use the shell form `ENTRYPOINT /app/entrypoint.sh`, so that `/bin/sh -c` passes signals on to the script and its children.',
         rationale:
-          'The shell form adds another shell in front of the script. Shells do not forward signals to their children, so this moves the JVM further away from PID 1.',
+          'The shell form runs the script through `/bin/sh -c`. At best that shell replaces itself with the script, which leaves the situation unchanged; at worst it adds another shell in front of it. Shells do not forward signals to their children, so the JVM is still not PID 1.',
       },
       {
         id: 'prestop',
@@ -205,7 +205,7 @@ export default defineQuestions('infrastructure', 'containers', [
     ],
     hints: ['Which process is PID 1 in this container?', 'Exit code 137 is 128 + 9. Who sent signal 9, and why did it have to?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-containers-003',
@@ -251,7 +251,7 @@ export default defineQuestions('infrastructure', 'containers', [
       'Optimises only for size and ignores cache structure, patching and shutdown behaviour',
     ],
     explanation:
-      'The single-stage Dockerfile has four separate problems, and each has its own fix.\n\n**Build tools ship to production.** An image is a stack of immutable layers, so everything the build needed (Maven, a full JDK, the local repository, the sources) is in the final image. A **multi-stage build** fixes this: a first stage based on a JDK and Maven image produces the jar, and a second stage starts from a small JRE image and uses `COPY --from=build` to take only the artefact. The size drops to roughly the JRE plus the application, and most scanner findings disappear with the tooling.\n\n**Every change rebuilds everything.** `COPY . .` before `mvn package` invalidates the cache on any source change, so all dependencies are downloaded again. In the build stage, copy `pom.xml` first and resolve dependencies, then copy `src`. A BuildKit cache mount for `~/.m2` keeps downloads even when the POM changes.\n\n**Every push is the whole application.** A fat jar is one file, so a one-line change produces a new layer of a hundred megabytes or more. Extract it into layers ordered by change frequency: dependencies, loader, snapshot dependencies, application classes. Spring Boot supports this directly (`java -Djarmode=tools -jar app.jar extract --layers`), and Jib and Cloud Native Buildpacks do the equivalent without a Dockerfile. A code change then pushes and pulls only the small application layer.\n\n**Runtime hygiene.** Run as a non-root user. Use the exec form (`ENTRYPOINT ["java", "-jar", "application.jar"]`) so the JVM is PID 1 and receives SIGTERM; the shell form in the current file prevents graceful shutdown. Let the JVM size its heap from the container limit with `-XX:MaxRAMPercentage` instead of a fixed `-Xmx` that drifts away from the manifest.\n\nFinally, treat the base image as a dependency: pin it by digest, have automation propose updates, rebuild on a schedule even without code changes, scan in CI, and deploy by digest so that what was scanned is what runs.',
+      'The single-stage Dockerfile has four separate problems, and each has its own fix.\n\n**Build tools ship to production.** An image is a stack of immutable layers, so everything the build needed (Maven, a full JDK, the local repository, the sources) is in the final image. A **multi-stage build** fixes this: a first stage based on a JDK and Maven image produces the jar, and a second stage starts from a small JRE image and uses `COPY --from=build` to take only the artefact. The size drops to roughly the JRE plus the application, and most scanner findings disappear with the tooling.\n\n**Every change rebuilds everything.** `COPY . .` before `mvn package` invalidates the cache on any source change, so all dependencies are downloaded again. In the build stage, copy `pom.xml` first and resolve dependencies, then copy `src`. A BuildKit cache mount for `~/.m2` keeps downloads even when the POM changes.\n\n**Every push is the whole application.** A fat jar is one file, so a one-line change produces a new layer of a hundred megabytes or more. Extract it into layers ordered by change frequency: dependencies, loader, snapshot dependencies, application classes. Spring Boot supports this directly (`java -Djarmode=tools -jar app.jar extract --layers`), and Jib and Cloud Native Buildpacks do the equivalent without a Dockerfile. A code change then pushes and pulls only the small application layer.\n\n**Runtime hygiene.** Run as a non-root user. Use the exec form (`ENTRYPOINT ["java", "-jar", "application.jar"]`) so the JVM is PID 1 and receives SIGTERM; the shell form in the current file runs through `/bin/sh -c`, and unless that shell happens to replace itself with the command, the shell is PID 1 and the JVM never sees SIGTERM. Let the JVM size its heap from the container limit with `-XX:MaxRAMPercentage` instead of a fixed `-Xmx` that drifts away from the manifest.\n\nFinally, treat the base image as a dependency: pin it by digest, have automation propose updates, rebuild on a schedule even without code changes, scan in CI, and deploy by digest so that what was scanned is what runs.',
     productionImplications:
       'Image structure shows up in operations. Large images slow down scale-out and node replacement, because a new node must pull the whole image before the first Pod starts, and they slow rollbacks in the same way. Layers shared between versions are pulled once per node, so a well-layered image makes a deployment nearly instant on warm nodes. A smaller runtime image also reduces the patching workload: fewer packages means fewer findings to triage. The trade-off of very small images is debugging: without a shell you rely on ephemeral debug containers and on good telemetry, which the team must have practised before an incident.',
     misconceptions: [
@@ -319,6 +319,6 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'OWASP Docker Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

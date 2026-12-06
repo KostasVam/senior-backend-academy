@@ -106,7 +106,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Python standard library: heapq', url: 'https://docs.python.org/3/library/heapq.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'algorithms-structures-002',
@@ -202,7 +202,7 @@ export default defineQuestions('algorithms', 'core-structures', [
     ],
     hints: ['Take a range with exactly one element left, `hi - lo == 1`. What is `mid`?', 'Which branch fails to make the range smaller in that case?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'algorithms-structures-003',
@@ -295,6 +295,6 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Algorithms, 4th edition (Sedgewick, Wayne)', kind: 'book', locator: 'Section 4.2, Directed Graphs: topological sort and cycle detection' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -120,7 +120,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Add up the committed column without the heap.', 'Who terminates the process when a container exceeds its memory limit, and does the JVM get a say?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'java-runtime-002',
@@ -226,7 +226,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Draw the reference chain from an object to its class loader.', 'For each option ask: does something that outlives the plugin hold the reference?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'java-runtime-003',
@@ -302,7 +302,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       {
         tech: 'Java',
         range: '8+',
-        note: 'Tiered compilation is the default since Java 8. AppCDS: JDK 10 (JEP 310). Ahead-of-time class loading and linking: JDK 24 (JEP 483).',
+        note: 'Tiered compilation is the default since Java 8. AppCDS: JDK 10 (JEP 310). Ahead-of-time class loading and linking: JDK 24 (JEP 483). Method profiles in the ahead-of-time cache: JDK 25 (JEP 515).',
       },
     ],
     references: [
@@ -316,6 +316,6 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       { title: 'Java Performance, 2nd edition (Oaks)', kind: 'book', locator: 'Chapter 4: Working with the JIT Compiler' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

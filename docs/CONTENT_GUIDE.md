@@ -154,7 +154,7 @@ really ran it. The application never executes code and tells the learner so.
 ### References
 
 - At least one per item. Prefer official documentation, specifications (JLS, RFCs), JEPs, KIPs and PEPs,
-  and well-known books. For books give a `locator` (chapter or section) and no `url`.
+  and well-known books. For books give a `locator` (chapter or section); add a `url` only when the publisher offers the full text free online, as with the Google SRE books, where the chapter can go in the title instead.
 - Only `https://` URLs. Prefer stable pages (versioned API docs, numbered proposals) over blog posts.
 - `npm run content:links` checks every URL. Do not invent URLs: a missing link is better than a wrong one.
 

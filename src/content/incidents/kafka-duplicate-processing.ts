@@ -13,14 +13,14 @@ export default defineIncident({
 
   context: {
     summary:
-      '`order-service` publishes an `OrderConfirmed` event to the Kafka topic `order-confirmed` (24 partitions, about 12 events per second at peak) when a customer confirms an order. `payment-capture` (6 pods, consumer group `payment-capture`, a plain `KafkaConsumer` loop per pod) consumes the events, captures the previously authorised amount through the HTTP API of Corvus Payments, an external payment provider, and stores a row in its `captures` table. Brokers and clients run Apache Kafka 3.7. `payment-capture` is deployed with a Kubernetes rolling update several times a week.',
+      '`order-service` publishes an `OrderConfirmed` event to the Kafka topic `order-confirmed` (24 partitions, about 12 events per second at peak) when a customer confirms an order. `payment-capture` (6 pods, consumer group `payment-capture`, a plain `KafkaConsumer` loop per pod) consumes the events, captures the previously authorised amount through the HTTP API of an external payment provider (fictional, called PSP below), and stores a row in its `captures` table. Brokers and clients run Apache Kafka 3.7. `payment-capture` is deployed with a Kubernetes rolling update several times a week.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Shop front end', pos: [0, 140] },
         { id: 'orders', kind: 'service', label: 'order-service', instances: 4, pos: [220, 140] },
         { id: 'kafka', kind: 'kafka', label: 'Kafka: order-confirmed (24 partitions)', pos: [440, 140] },
         { id: 'capture', kind: 'worker', label: 'payment-capture (6 pods)', instances: 6, pos: [680, 140] },
-        { id: 'psp', kind: 'external', label: 'Corvus Payments (external API)', pos: [920, 60] },
+        { id: 'psp', kind: 'external', label: 'Payment provider (external API)', pos: [920, 60] },
         { id: 'pg', kind: 'sql-db', label: 'PostgreSQL (captures)', pos: [920, 220] },
         { id: 'mon', kind: 'monitoring', label: 'Prometheus, lag exporter, tracing', pos: [440, 290] },
       ],
@@ -133,10 +133,10 @@ export default defineIncident({
           { id: 'tx', parent: 'root', service: 'postgresql (orders)', op: 'UPDATE orders SET status = CONFIRMED; COMMIT', startMs: 12, durMs: 58 },
           { id: 'send', parent: 'root', service: 'order-service', op: 'order-confirmed send (partition 7, offset 88412)', startMs: 76, durMs: 6 },
           { id: 'proc1', parent: 'send', service: 'payment-capture (pod 5f7c9d-7xk2p)', op: 'order-confirmed process', startMs: 128, durMs: 135 },
-          { id: 'psp1', parent: 'proc1', service: 'corvus-payments', op: 'HTTP POST /v1/captures (201)', startMs: 131, durMs: 118 },
+          { id: 'psp1', parent: 'proc1', service: 'psp-api', op: 'HTTP POST /v1/captures (201)', startMs: 131, durMs: 118 },
           { id: 'ins1', parent: 'proc1', service: 'postgresql (captures)', op: 'INSERT captures', startMs: 252, durMs: 5 },
           { id: 'proc2', parent: 'send', service: 'payment-capture (pod 84b6f5-m4q8z)', op: 'order-confirmed process', startMs: 51912, durMs: 131 },
-          { id: 'psp2', parent: 'proc2', service: 'corvus-payments', op: 'HTTP POST /v1/captures (201)', startMs: 51915, durMs: 116 },
+          { id: 'psp2', parent: 'proc2', service: 'psp-api', op: 'HTTP POST /v1/captures (201)', startMs: 51915, durMs: 116 },
           { id: 'ins2', parent: 'proc2', service: 'postgresql (captures)', op: 'INSERT captures', startMs: 52034, durMs: 5 },
         ],
       },
@@ -223,7 +223,7 @@ export default defineIncident({
                           event.amount(), event.currency(), record.topic(), record.partition(), record.offset());
 
                   // POST /v1/captures {"authorization": "...", "amount": ..., "currency": "..."}
-                  CaptureResult result = corvus.capture(event.authorizationId(), event.amount(), event.currency());
+                  CaptureResult result = psp.capture(event.authorizationId(), event.amount(), event.currency());
 
                   captures.save(new Capture(UUID.randomUUID(), event.orderId(), event.eventId(),
                           result.captureId(), event.amount(), event.currency()));
@@ -270,8 +270,8 @@ export default defineIncident({
               session.timeout.ms = 45000
 
           # payment-capture: application.yml
-          corvus:
-            base-url: https://api.corvus-payments.example
+          psp:
+            base-url: https://api.psp.example
             connect-timeout: 2s
             read-timeout: 5s
             retry:
@@ -388,7 +388,7 @@ export default defineIncident({
     },
     {
       id: 'psp-ticket',
-      label: 'Open a priority ticket with Corvus Payments asking whether they processed requests twice',
+      label: 'Open a priority ticket with the payment provider asking whether they processed requests twice',
       costMinutes: 8,
       reveals: [],
       value: 'misleading',
@@ -426,7 +426,7 @@ export default defineIncident({
     },
     {
       id: 'provider-double',
-      statement: 'Corvus Payments processed a single capture request twice.',
+      statement: 'The payment provider processed a single capture request twice.',
       verdict: 'wrong',
       why: 'The trace shows two separate HTTP requests from two pods 52 seconds apart, each answered with 201 and its own capture id (`cap_9f3k2m7q`, `cap_2h8w4x1d`). The provider did what it was asked, twice.',
     },
@@ -547,5 +547,5 @@ export default defineIncident({
     { title: 'IETF HTTP API working group draft: The Idempotency-Key HTTP Header Field', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/', kind: 'spec' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 11, "Stream Processing": fault tolerance, idempotence, exactly-once (effectively-once) processing' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

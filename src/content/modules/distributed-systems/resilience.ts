@@ -94,7 +94,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     id: 'distsys-resilience-002',
     tags: ['retries', 'retry-amplification', 'cascading-failure', 'retry-budget'],
     difficulty: 'intermediate',
-    format: 'complexity',
+    format: 'estimation',
     interaction: 'numeric',
     title: 'Counting the calls that one tap sends to a failing dependency',
     prompt:
@@ -163,7 +163,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     ],
     hints: ['Start at the bottom: how many bank calls does one request to the payment adapter cause?', 'Each attempt at a layer triggers the whole retry sequence of the layer below.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'distsys-resilience-003',
@@ -204,7 +204,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     options: [
       {
         id: 'deadline',
-        text: 'Send the request\'s deadline with every downstream call, allow each call at most the time that remains, and stop working when it has passed.',
+        text: 'Propagate the request\'s deadline downstream, so that each hop uses only the time that remains and stops once it has passed.',
         rationale:
           'Correct. With a deadline at 2,000 ms the pricing query would be cancelled at that point instead of running to 2,880 ms, and `quote-service` would not start the risk call at 2,930 ms at all.',
       },
@@ -289,7 +289,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     ],
     hints: ['Which spans are still running, or have not yet started, when the root span ends?', 'Compare each timeout in the table with that of its caller.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'distsys-resilience-004',
@@ -392,6 +392,6 @@ export default defineQuestions('distributed-systems', 'resilience', [
       },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

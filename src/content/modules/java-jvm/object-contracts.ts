@@ -66,7 +66,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
         difficulty: 'intermediate',
         keyPoints: [
           'Equal objects get different identity hash codes and usually land in different buckets',
-          'HashSet and HashMap lookups fail almost always, while List.contains and TreeSet still work',
+          'HashSet and HashMap lookups fail almost always, while List.contains still works and a TreeSet with a Comparator is unaffected, since it uses neither method',
           'The behaviour looks random because it depends on bucket placement',
           'The contract: equal objects must have equal hash codes; the reverse is not required',
         ],
@@ -94,7 +94,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Which `equals` method does `HashSet` call?', 'Compare the parameter type with `Object.equals`.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'java-contracts-002',
@@ -220,7 +220,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Check the constructor and the getters separately.', 'Which of the collection factory calls creates a copy, and which creates a view?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'java-contracts-003',
@@ -359,6 +359,6 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['In which order are several resources closed?', 'Are the resources closed before or after the `catch` block runs?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

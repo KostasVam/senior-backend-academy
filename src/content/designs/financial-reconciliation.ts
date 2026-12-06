@@ -614,5 +614,5 @@ export default defineDesign({
     { title: 'Amazon S3 documentation: Using S3 Object Lock', url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html', kind: 'official' },
     { title: 'Microservices.io: Transactional outbox pattern', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

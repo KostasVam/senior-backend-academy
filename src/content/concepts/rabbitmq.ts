@@ -12,7 +12,7 @@ export default defineConcepts('rabbitmq', [
     id: 'concept-rabbitmq-prefetch-window',
     subtopic: 'reliability',
     front: 'What does `basic.qos(20)` limit, and what happens to deliveries that are never settled?',
-    back: 'It limits a consumer to 20 unacknowledged deliveries. A delivery that is neither acked nor rejected keeps its slot until the channel closes. Leak 20 of them and the broker sends nothing more, while the consumer still looks connected.',
+    back: 'It limits a consumer to 20 unacknowledged deliveries. A delivery that is neither acked nor rejected keeps its slot until the channel closes (or, where it applies, the 30-minute delivery acknowledgement timeout fires). Leak 20 of them and the broker sends nothing more, while the consumer still looks connected.',
     tags: ['prefetch', 'consumer-acknowledgements'],
   },
   {

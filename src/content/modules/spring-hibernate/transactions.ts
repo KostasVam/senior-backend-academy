@@ -75,7 +75,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     prerequisites: ['Spring AOP proxies', 'Transaction propagation'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x', note: 'Applies to the default proxy mode.' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x', note: 'Applies to the default proxy mode.' }],
     references: [
       {
         title: 'Spring Framework reference: Understanding the Spring Framework’s Declarative Transaction Implementation',
@@ -174,7 +174,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     prerequisites: ['Declarative transactions', 'Database savepoints', 'Connection pools'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }],
     references: [
       {
         title: 'Spring Framework reference: Transaction Propagation',
@@ -188,7 +188,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 110,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-transactions-003',
@@ -317,7 +317,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     prerequisites: ['Transaction propagation', 'Spring AOP proxies', 'Default rollback rules'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x', note: 'Log messages quoted from AbstractPlatformTransactionManager.' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x', note: 'Log messages quoted from AbstractPlatformTransactionManager.' }],
     references: [
       {
         title: 'Spring Framework reference: Transaction Propagation (rollback-only marker and UnexpectedRollbackException)',
@@ -335,7 +335,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       'Which proxy does the exception pass through before it reaches the `catch` block?',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-transactions-004',
@@ -431,6 +431,6 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

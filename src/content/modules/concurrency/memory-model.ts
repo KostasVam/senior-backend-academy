@@ -200,7 +200,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which statement both reads and writes the same shared field?', 'How many separate memory actions does `x++` perform?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-jmm-003',
@@ -340,7 +340,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Are any two accesses to `stage` able to run at the same time?', 'What does the specification promise about `Thread.start()` and `Thread.join()`?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'concurrency-jmm-004',
@@ -439,6 +439,6 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which line makes the object reachable from another thread?', 'Has the constructor finished at that point?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

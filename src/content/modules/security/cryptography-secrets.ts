@@ -96,7 +96,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
     ],
     hints: ['After a leak, how does an attacker actually recover a password from a salted hash?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'security-crypto-002',
@@ -185,7 +185,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
         keyPoints: [
           'No forward secrecy: anyone who recorded the traffic can decrypt it once the server key leaks',
           'RSA encryption padding in TLS was the source of repeated padding-oracle attacks',
-          'TLS 1.3 keeps only ephemeral Diffie-Hellman key exchange, optionally combined with pre-shared keys',
+          'TLS 1.3 removes static RSA and static Diffie-Hellman: full handshakes use ephemeral (EC)DHE, and only pre-shared-key resumption may skip it (psk_ke mode, without forward secrecy)',
           'Certificates are then used only for authentication by signature',
         ],
       },
@@ -199,7 +199,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'OWASP Transport Layer Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'security-crypto-003',
@@ -299,6 +299,6 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'The Twelve-Factor App: III. Config', url: 'https://12factor.net/config', kind: 'article' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

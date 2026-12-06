@@ -74,7 +74,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['The resize check happens after the new entry is in place.', 'Treeification is decided at the moment the node is appended.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'collections-map-002',
@@ -197,7 +197,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['When does a HashMap compute the bucket of an entry?', 'A lookup needs both the right bucket and a successful `equals`.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-map-003',
@@ -236,7 +236,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
         id: 'recursive',
         text: '`connect` may itself call `clients.computeIfAbsent` for another tenant, provided the two keys are different.',
         rationale:
-          'The mapping function must not update any other mapping of the same map. Doing so can throw `IllegalStateException: Recursive update` or, when the keys share a bin, never complete.',
+          'The documentation says the mapping function must not modify the map. On Java 9 and later a nested update that lands in the same bin throws `IllegalStateException: Recursive update`; one in a different bin may appear to work, so the bug depends on how keys hash. On Java 8 such calls could loop forever.',
       },
       {
         id: 'null-result',
@@ -246,7 +246,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     answer: ['once', 'same-bin'],
     explanation:
-      '`ConcurrentHashMap` locks individual **bins** (table slots) for updates and does not lock at all for reads. `computeIfAbsent` gives a strong guarantee for one key: the whole check-then-create step is atomic, so the mapping function is applied at most once and all callers see the same value.\n\nThat guarantee is paid for with a lock held **while the function runs**:\n\n- Callers for the same absent key wait for the result, which is intended.\n- Updates of other keys that hash to the same bin wait too, and so does a resize that needs to move that bin. With a two-second function this is a real stall for unrelated tenants.\n- Reads never block.\n\nThe function must also be well behaved: it must not modify other mappings of the same map (recursive updates are detected in some cases and hang in others), a thrown exception leaves the key absent, and a `null` result means "no mapping".\n\nSince Java 9, a call for a key that is **already present** returns without locking, so the steady-state cost is the same as `get`.',
+      '`ConcurrentHashMap` locks individual **bins** (table slots) for updates and does not lock at all for reads. `computeIfAbsent` gives a strong guarantee for one key: the whole check-then-create step is atomic, so the mapping function is applied at most once and all callers see the same value.\n\nThat guarantee is paid for with a lock held **while the function runs**:\n\n- Callers for the same absent key wait for the result, which is intended.\n- Updates of other keys that hash to the same bin wait too, and so does a resize that needs to move that bin. With a two-second function this is a real stall for unrelated tenants.\n- Reads never block.\n\nThe function must also be well behaved: it must not modify other mappings of the same map (on Java 9 and later a recursive update in the same bin is detected and throws, while one in another bin may silently appear to work), a thrown exception leaves the key absent, and a `null` result means "no mapping".\n\nSince Java 9, a call for a key that is **already present** returns without locking when that key is the first node of its bin, which is the usual case, so the steady-state cost is close to that of `get`. A present key further down a collision chain still takes the bin lock.',
     productionImplications:
       'Putting slow work such as I/O inside the mapping function ties the latency of unrelated keys to the slowest initialisation, and a hanging `connect` blocks its bin indefinitely. For expensive values, store a future or a memoizing supplier instead, so that the function only installs a cheap placeholder and the slow work happens outside the bin lock, or use a cache library such as Caffeine that is designed for asynchronous loading. Also decide what happens on failure: with a cached future, a failed handshake must be removed, or every later request receives the same failed result.',
     misconceptions: [
@@ -260,7 +260,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
       },
     ],
     modelAnswer:
-      'Two are true. computeIfAbsent is atomic per key, so for the same new tenant the handshake runs once and both callers get the same client. And because the function runs while the bin is locked, an insert for a different tenant that lands in the same bin waits for those two seconds. Reads are not affected, since get never locks. If connect throws, the exception reaches the caller and nothing is stored, so the next call retries. Returning null stores nothing either. And the function must not touch other mappings of the same map; that can throw a recursive update exception or hang. With a two-second handshake I would not do the work inside the function at all: I would store a future or use a loading cache, so the map only holds the lock for the time it takes to install a placeholder.',
+      'Two are true. computeIfAbsent is atomic per key, so for the same new tenant the handshake runs once and both callers get the same client. And because the function runs while the bin is locked, an insert for a different tenant that lands in the same bin waits for those two seconds. Reads are not affected, since get never locks. If connect throws, the exception reaches the caller and nothing is stored, so the next call retries. Returning null stores nothing either. And the function must not touch other mappings of the same map; depending on where the keys hash, that throws a recursive update exception or appears to work, which is worse. With a two-second handshake I would not do the work inside the function at all: I would store a future or use a loading cache, so the map only holds the lock for the time it takes to install a placeholder.',
     followUps: [
       {
         prompt: 'Rewrite the lazy creation so that the handshake does not run under the bin lock but still happens once per tenant.',
@@ -285,7 +285,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     prerequisites: ['ConcurrentHashMap basics', 'Check-then-act race conditions'],
     versions: [
-      { tech: 'Java', range: '9+', note: 'In Java 8, computeIfAbsent locked the bin even when the key was present; Java 9 added a lock-free fast path.' },
+      { tech: 'Java', range: '9+', note: 'In Java 8, computeIfAbsent locked the bin even when the key was present; Java 9 added a lock-free fast path for a present key at the head of its bin, and detection of some recursive updates.' },
     ],
     references: [
       {
@@ -297,7 +297,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['What does the map have to hold while the function runs in order to guarantee "at most once"?', 'Do reads in ConcurrentHashMap acquire locks?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'collections-map-004',
@@ -422,6 +422,6 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['How does a TreeMap decide that a key is already present?', 'Whose `contains` method does `x.equals(y)` use when both are sets?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

@@ -86,7 +86,7 @@ export default defineQuestions('testing', 'strategy-design', [
       },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-strategy-002',
@@ -176,7 +176,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'xUnit Test Patterns (Gerard Meszaros)', kind: 'book', locator: 'Chapter 11, Using Test Doubles' },
     ],
     estimatedSeconds: 80,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-strategy-003',
@@ -309,6 +309,6 @@ export default defineQuestions('testing', 'strategy-design', [
     ],
     hints: ['For which input do `>=` and `>` return different results?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

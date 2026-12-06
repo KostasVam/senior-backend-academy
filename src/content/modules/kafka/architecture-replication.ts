@@ -98,7 +98,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
           'acks=all producers get NotEnoughReplicasException (retriable), so writes stop',
           'Consumers keep reading what is already committed',
           'Producers with acks=1 or acks=0 are still accepted, which is why acks must be all for the guarantee',
-          'With Eligible Leader Replicas (KIP-966, Kafka 4.x) the high watermark does not advance while the ISR is smaller than min.insync.replicas',
+          'With Eligible Leader Replicas enabled (KIP-966: preview in 4.0, on by default for new clusters from 4.1) the high watermark does not advance while the ISR is smaller than min.insync.replicas',
         ],
       },
     ],
@@ -106,7 +106,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     versions: [
       { tech: 'Apache Kafka', range: '0.9+', note: 'ISR membership is time-based only (replica.lag.max.messages was removed).' },
       { tech: 'Apache Kafka', range: '2.5+', note: 'replica.lag.time.max.ms defaults to 30 seconds (10 seconds before).' },
-      { tech: 'Apache Kafka', range: '4.0+', note: 'Eligible Leader Replicas (KIP-966) add a strict rule: no high watermark advance below min.insync.replicas.' },
+      { tech: 'Apache Kafka', range: '4.0+', note: 'Eligible Leader Replicas (KIP-966) add a strict rule: no high watermark advance below min.insync.replicas. Preview and opt-in in 4.0; enabled by default on new clusters from 4.1.' },
     ],
     references: [
       { title: 'Apache Kafka documentation: Design, Replication', url: 'https://kafka.apache.org/documentation/#replication', kind: 'official' },
@@ -115,7 +115,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['Which replicas must hold a record before it counts as committed?', 'Compare 12 seconds of lag with the 30-second limit before deciding whether broker 3 still counts.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'kafka-replication-002',
@@ -133,11 +133,11 @@ export default defineQuestions('kafka', 'architecture-replication', [
       { id: 'ask', text: 'Broker 1 asks the leader where epoch 5 ends in the leader log and is told: offset 103.' },
       { id: 'truncate', text: 'Broker 1 truncates its log to offset 103, discarding its own records at offsets 103 and 104.' },
       { id: 'fetch', text: 'Broker 1 fetches from offset 103 and receives the records that were written in epoch 6.' },
-      { id: 'rejoin', text: 'Broker 1 reaches the leader log end offset and is added back to the ISR.' },
+      { id: 'rejoin', text: 'Broker 1 catches up to the leader high watermark and is added back to the ISR.' },
     ],
     order: ['elect', 'write', 'restart', 'ask', 'truncate', 'fetch', 'rejoin'],
     explanation:
-      'Every time the controller appoints a leader for a partition it increments the **leader epoch**. Each record batch carries the epoch of the leader that wrote it, and each replica keeps a small table of *epoch → first offset written in that epoch*.\n\n1. Broker 2 is elected from the ISR with epoch 6. It has every committed record, because the high watermark never exceeded 103.\n2. Broker 2 starts epoch 6 at offset 103. From now on offsets 103 and 104 mean different records on broker 1 and broker 2.\n3. Broker 1 returns as a follower. It must not simply continue fetching from its own log end offset 105: its log has **diverged**.\n4. It therefore asks the leader for the end offset of the last epoch it knows, epoch 5. The leader answers with the first offset of its next epoch: 103.\n5. Broker 1 truncates to 103. Its two extra records were never committed.\n6. It then replicates epoch 6 from offset 103.\n7. Only when it has caught up to the leader log end does it re-enter the ISR.\n\nThe records lost on broker 1 were above the high watermark. A producer using `acks=all` never received an acknowledgement for them and retries them against the new leader. A producer using `acks=1` *was* acknowledged and has silently lost them.\n\nBefore KIP-101 (Kafka 0.11) a restarted follower truncated to its own high watermark instead. Because a follower learns the leader high watermark one fetch late, that could delete records that were in fact committed, or leave two replicas with different data at the same offset. Originally the question in step 4 was a separate `OffsetsForLeaderEpoch` request; newer brokers get the same answer as a diverging-epoch field in the fetch response.',
+      'Every time the controller appoints a leader for a partition it increments the **leader epoch**. Each record batch carries the epoch of the leader that wrote it, and each replica keeps a small table of *epoch → first offset written in that epoch*.\n\n1. Broker 2 is elected from the ISR with epoch 6. It has every committed record, because the high watermark never exceeded 103.\n2. Broker 2 starts epoch 6 at offset 103. From now on offsets 103 and 104 mean different records on broker 1 and broker 2.\n3. Broker 1 returns as a follower. It must not simply continue fetching from its own log end offset 105: its log has **diverged**.\n4. It therefore asks the leader for the end offset of the last epoch it knows, epoch 5. The leader answers with the first offset of its next epoch: 103.\n5. Broker 1 truncates to 103. Its two extra records were never committed.\n6. It then replicates epoch 6 from offset 103.\n7. Only when its log end offset has reached the leader high watermark (with records from the current epoch) does the leader add it back to the ISR.\n\nThe records lost on broker 1 were above the high watermark. A producer using `acks=all` never received an acknowledgement for them and retries them against the new leader. A producer using `acks=1` *was* acknowledged and has silently lost them.\n\nBefore KIP-101 (Kafka 0.11) a restarted follower truncated to its own high watermark instead. Because a follower learns the leader high watermark one fetch late, that could delete records that were in fact committed, or leave two replicas with different data at the same offset. Originally the question in step 4 was a separate `OffsetsForLeaderEpoch` request; newer brokers get the same answer as a diverging-epoch field in the fetch response.',
     productionImplications:
       'Truncation on a returning leader is normal and appears in the broker log as a truncation message for the partition; it is only data loss for writes that were acknowledged without waiting for the ISR. That is the concrete cost of `acks=1`. It also explains why unclean leader election is dangerous: an out-of-sync replica that becomes leader starts a new epoch at *its* log end, and every other replica then truncates committed records to match it. Consumers are protected the same way: fetch and commit carry the leader epoch, so a consumer whose position was beyond the new leader log gets a truncation error instead of silently reading different records.',
     misconceptions: [
@@ -194,7 +194,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['The new leader must be writing before the old one can compare logs with it.', 'A replica compares histories before it copies anything.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'kafka-replication-003',
@@ -282,6 +282,6 @@ export default defineQuestions('kafka', 'architecture-replication', [
       { title: 'KIP-595: A Raft Protocol for the Metadata Quorum', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-595%3A+A+Raft+Protocol+for+the+Metadata+Quorum', kind: 'spec' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

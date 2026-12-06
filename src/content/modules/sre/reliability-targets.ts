@@ -75,7 +75,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       'Convert "20% failing for 45 minutes" into the equivalent number of minutes of complete outage.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-targets-002',
@@ -156,7 +156,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       'Then treat the three tiers as a chain in which every link is required.',
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-targets-003',
@@ -325,6 +325,6 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

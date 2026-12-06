@@ -100,7 +100,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
         difficulty: 'advanced',
         keyPoints: [
           'It runs while the bin is locked, so it must be short and must not block',
-          'It must not modify the same map (risk of deadlock or IllegalStateException for recursive update)',
+          'It must not modify the same map: since Java 9 a nested update in the same bin throws IllegalStateException ("Recursive update"), and one in another bin may silently succeed, so the outcome depends on hashing (Java 8 could hang instead)',
           'It is applied at most once per invocation, so it is atomic, unlike CAS-retry style replace loops',
         ],
       },
@@ -251,7 +251,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
     ],
     hints: ['Which of the two methods receives a value, and which a recipe for a value?', 'What does each method return when it inserts?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-aggregation-003',
@@ -426,7 +426,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
     ],
     hints: ['Which argument of `groupingBy` decides the kind of map that is returned?', 'When is the third argument of `toMap` called, and with which two values?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-aggregation-004',
@@ -515,6 +515,6 @@ export default defineQuestions('collections-streams', 'aggregation', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11: Stream Processing, idempotence and exactly-once effects' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

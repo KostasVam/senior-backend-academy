@@ -26,7 +26,7 @@ export default defineConcepts('testing', [
     id: 'concept-testing-data-jpa-slice',
     subtopic: 'integration-contracts',
     front: 'What does `@DataJpaTest` set up, and which default should you change when testing against a real database?',
-    back: 'It loads only the JPA slice (entities, repositories, `EntityManager`), not services or controllers, and wraps each test in a transaction that is rolled back. By default it also replaces your `DataSource` with an embedded in-memory database. Add `@AutoConfigureTestDatabase(replace = Replace.NONE)` so that it uses the configured one, for example a Testcontainers PostgreSQL.',
+    back: 'It loads only the JPA slice (entities, repositories, `EntityManager`), not services or controllers, and wraps each test in a transaction that is rolled back. It may also replace your `DataSource` with an embedded in-memory database. Up to Spring Boot 3.3 it always does, so a real database needs `@AutoConfigureTestDatabase(replace = Replace.NONE)`. From 3.4 the default (`Replace.NON_TEST`) keeps a `DataSource` that already points at a test database, such as a Testcontainers `@ServiceConnection`, a `@DynamicPropertySource` URL or a `jdbc:tc:` URL, but it still replaces one configured for any other server, so `Replace.NONE` is needed there.',
     tags: ['spring-boot-test', 'test-slices', 'testcontainers'],
   },
   {

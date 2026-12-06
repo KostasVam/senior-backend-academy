@@ -141,7 +141,7 @@ export default defineQuestions('testing', 'async-reliability', [
       'What decides whether the record is before or after that position?',
     ],
     estimatedSeconds: 130,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-async-002',
@@ -226,7 +226,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Gil Tene: How NOT to Measure Latency', kind: 'talk', locator: 'Section on the coordinated omission problem' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-async-003',
@@ -378,6 +378,6 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Martin Fowler: Eradicating Non-Determinism in Tests', url: 'https://martinfowler.com/articles/nonDeterminism.html', kind: 'article' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

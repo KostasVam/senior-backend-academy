@@ -13,7 +13,7 @@ export default defineIncident({
 
   context: {
     summary:
-      '`catalog-api` is a Spring Boot 3 application on Java 21, running 8 pods (Tomcat with 200 request threads and a HikariCP pool of 30 connections per pod). It serves category listing pages and product details for the Meridian Market web shop. Listing pages are expensive to build (ranking, prices, stock and facet counts in one PostgreSQL query of about 440 ms), so they are cached in Redis 7 (`catalog-cache`, one primary and one replica, 8 GB) with the cache-aside pattern. PostgreSQL 16 runs on a 16 vCPU primary with one read replica used by batch jobs. At midday the API receives about 1,400 requests per second, about 900 of them for listings.',
+      '`catalog-api` is a Spring Boot 3 application on Java 21, running 8 pods (Tomcat with 200 request threads and a HikariCP pool of 30 connections per pod). It serves category listing pages and product details for a web shop (fictional). Listing pages are expensive to build (ranking, prices, stock and facet counts in one PostgreSQL query of about 440 ms), so they are cached in Redis 7 (`catalog-cache`, one primary and one replica, 8 GB) with the cache-aside pattern. PostgreSQL 16 runs on a 16 vCPU primary with one read replica used by batch jobs. At midday the API receives about 1,400 requests per second, about 900 of them for listings.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Web shop and mobile apps', pos: [0, 140] },
@@ -555,5 +555,5 @@ export default defineIncident({
     { title: 'Vattani, Chierichetti, Lowenstein: Optimal Probabilistic Cache Stampede Prevention', kind: 'paper', locator: 'Proceedings of the VLDB Endowment, volume 8, issue 8 (2015)' },
     { title: 'Caffeine wiki: Refresh', url: 'https://github.com/ben-manes/caffeine/wiki/Refresh', kind: 'official' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

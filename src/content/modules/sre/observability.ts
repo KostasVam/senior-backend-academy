@@ -134,7 +134,7 @@ export default defineQuestions('sre', 'observability', [
       'Compare that with the number of slow requests instance `d` produces on its own.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-observability-002',
@@ -286,7 +286,7 @@ export default defineQuestions('sre', 'observability', [
       { title: 'W3C Recommendation: Trace Context', url: 'https://www.w3.org/TR/trace-context/', kind: 'spec' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-observability-003',
@@ -389,6 +389,6 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

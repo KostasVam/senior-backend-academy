@@ -139,7 +139,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Refactoring, 2nd edition (Fowler)', kind: 'book', locator: 'Chapter 3, Bad Smells in Code: Speculative Generality' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-applied-002',
@@ -235,6 +235,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
     prerequisites: ['JPA entity lifecycle', 'Spring transaction management', 'Aggregates'],
     versions: [
       { tech: 'Spring Boot', range: '3.x', note: 'Jakarta Persistence 3.1 with Hibernate 6. The mechanisms described are the same in earlier JPA versions.' },
+      { tech: 'Spring Boot', range: '4.x', note: 'Jakarta Persistence 3.2 with Hibernate 7. The persistence context, dirty checking and merge semantics described here are unchanged.' },
     ],
     references: [
       { title: 'Martin Fowler: Unit of Work (Patterns of Enterprise Application Architecture catalog)', url: 'https://martinfowler.com/eaaCatalog/unitOfWork.html', kind: 'article' },
@@ -244,7 +245,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Spring Data JPA reference: Persisting entities', url: 'https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html', kind: 'official' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-applied-003',
@@ -335,7 +336,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
     ],
     prerequisites: ['Spring bean container basics', 'GoF pattern vocabulary'],
     versions: [
-      { tech: 'Spring Framework', range: '6.x', note: 'The statements also hold for 5.x. Generated subclass names changed to $$SpringCGLIB$$ in 6.0.' },
+      { tech: 'Spring Framework', range: '6.x', note: 'The statements also hold for 5.x and 7.x. Generated subclass names changed to $$SpringCGLIB$$ in 6.0.' },
     ],
     references: [
       { title: 'Spring Framework reference: Proxying mechanisms', url: 'https://docs.spring.io/spring-framework/reference/core/aop/proxying.html', kind: 'official' },
@@ -345,6 +346,6 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Spring Framework reference: Bean scopes', url: 'https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

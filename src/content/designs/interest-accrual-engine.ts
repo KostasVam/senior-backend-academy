@@ -585,5 +585,5 @@ export default defineDesign({
     { title: 'ISDA, 2006 ISDA Definitions', kind: 'spec', locator: 'Section 4.16, Day Count Fraction (Actual/365 Fixed, Actual/360, 30/360, 30E/360, Actual/Actual)' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 10, "Batch Processing": immutable inputs, deterministic jobs and fault tolerance by re-execution' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

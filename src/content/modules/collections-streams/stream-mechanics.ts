@@ -131,7 +131,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     ],
     hints: ['Does any lambda run before `collect` is called?', 'Can `sorted` emit its first element before it has seen the last one?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-stream-002',
@@ -220,7 +220,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Item 48: Use caution when making streams parallel' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'collections-stream-003',
@@ -300,6 +300,6 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     ],
     hints: ['How long is the accumulated string when the i-th word is added?', 'Sum an arithmetic series: 1 + 2 + … + n = n(n + 1) / 2.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

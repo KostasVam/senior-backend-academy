@@ -579,5 +579,5 @@ export default defineDesign({
     { title: 'Redis documentation: WAIT command (consistency caveats)', url: 'https://redis.io/docs/latest/commands/wait/', kind: 'official' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 12, "The End-to-End Argument for Databases"' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

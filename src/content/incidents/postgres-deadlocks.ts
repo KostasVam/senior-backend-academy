@@ -84,7 +84,7 @@ export default defineIncident({
             Detail: Process 48211 waits for ShareLock on transaction 918273645; blocked by process 48877.
           Process 48877 waits for ShareLock on transaction 918273702; blocked by process 48211.
             Hint: See server log for query details.
-            Where: while updating tuple (812,14) in relation "stock_level"] [update stock_level set reserved = reserved + ?, updated_at = now() where sku_id = ? and on_hand - reserved >= ?]
+            Where: while updating tuple (812,14) in relation "stock_level"] [update stock_level set reserved = reserved + ?, updated_at = now() where sku_id = ? and on_hand - reserved >= ?]; SQL [update stock_level set reserved = reserved + ?, updated_at = now() where sku_id = ? and on_hand - reserved >= ?]
             Caused by: org.hibernate.exception.LockAcquisitionException: could not execute statement [ERROR: deadlock detected ...]
             Caused by: org.postgresql.util.PSQLException: ERROR: deadlock detected
         `,
@@ -543,5 +543,5 @@ export default defineIncident({
     { title: 'PostgreSQL documentation: Appendix A, PostgreSQL Error Codes (40P01 deadlock_detected)', url: 'https://www.postgresql.org/docs/current/errcodes-appendix.html', kind: 'official' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 7, "Transactions": weak isolation levels, two-phase locking and deadlocks' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

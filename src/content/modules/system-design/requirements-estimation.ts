@@ -5,17 +5,17 @@ export default defineQuestions('system-design', 'requirements-estimation', [
     id: 'sysdesign-estimation-001',
     tags: ['capacity-estimation', 'peak-traffic'],
     difficulty: 'foundational',
-    format: 'complexity',
+    format: 'estimation',
     interaction: 'numeric',
     title: 'Peak requests per second from a daily volume',
     prompt:
       'A payments API receives **50 million requests per day**. Traffic is not flat: the busiest hour runs at about **3 times** the daily average rate.\n\nEstimate the request rate the system must be sized for at peak, in requests per second.',
     unit: 'requests/second',
     expected: 1736,
-    fullWithinPct: 10,
+    fullWithinPct: 15,
     partialWithinFactor: 1.5,
     explanation:
-      'A day has 86,400 seconds, which interviewers expect you to round to about 100,000 for mental arithmetic.\n\n- Average rate: 50,000,000 / 86,400 ≈ 579 requests/second (or about 500 with the rounded day).\n- Peak rate: 579 × 3 ≈ 1,736 requests/second.\n\nAnything between roughly 1,500 and 1,900 shows the right method. What matters is that you size for the peak, not the average, and that you say which multiplier you assumed and why.',
+      'A day has 86,400 seconds, which interviewers expect you to round to about 100,000 for mental arithmetic.\n\n- Average rate: 50,000,000 / 86,400 ≈ 579 requests/second (or about 500 with the rounded day).\n- Peak rate: 579 × 3 ≈ 1,736 requests/second (or 1,500 with the rounded day).\n\nAnything between roughly 1,500 and 2,000 shows the right method. What matters is that you size for the peak, not the average, and that you say which multiplier you assumed and why.',
     productionImplications:
       'Capacity planned on the daily average fails every day at the busiest hour. Connection pools, partition counts, autoscaling thresholds and rate limits all have to be derived from peak load plus headroom, and the peak factor should come from real traffic data rather than a guess once the system is live.',
     misconceptions: [
@@ -138,7 +138,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       'Multiply in this order: bytes per second, seconds per day, days, replicas. Then apply the fill limit.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sysdesign-estimation-003',
@@ -188,7 +188,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
         difficulty: 'advanced',
         keyPoints: [
           'Still 24 instances needed after one zone is lost, now spread over three surviving zones: 8 per zone',
-          '8 × 4 = 32 instances, a reserve of one third instead of one half',
+          '8 × 4 = 32 instances: 8 above the 24 needed, an overhead of one third instead of one half',
           'In general the overhead is N / (N − 1) for N zones',
           'More zones mean more cross-zone traffic cost and more complex data replication',
         ],
@@ -213,6 +213,6 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       'Those instances are spread over two zones. How many does that put in each zone?',
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

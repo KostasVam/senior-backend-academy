@@ -111,7 +111,7 @@ export default defineQuestions('networking-api', 'api-styles-evolution', [
     ],
     hints: ['After the five inserts, at which position is the article that used to be row 36?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-api-002',
@@ -210,7 +210,7 @@ export default defineQuestions('networking-api', 'api-styles-evolution', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 4, Encoding and Evolution' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-api-003',
@@ -295,6 +295,6 @@ export default defineQuestions('networking-api', 'api-styles-evolution', [
       { title: 'Building Microservices, 2nd edition (Newman)', kind: 'book', locator: 'Chapter 5, Implementing Microservice Communication' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

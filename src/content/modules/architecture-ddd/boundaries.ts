@@ -107,7 +107,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Building Microservices, 2nd edition (Newman)', kind: 'book', locator: 'Chapter 2, How to Model Microservices' },
     ],
     estimatedSeconds: 1200,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-boundaries-002',
@@ -197,7 +197,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 14, Maintaining Model Integrity: Bounded Context' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-boundaries-003',
@@ -295,7 +295,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'DDD Crew: Context Mapping', url: 'https://github.com/ddd-crew/context-mapping', kind: 'article' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-boundaries-004',
@@ -390,6 +390,6 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     ],
     hints: ['Where must the name be stored for one query to sort and paginate by it?', 'Which options still read the `person` table directly?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

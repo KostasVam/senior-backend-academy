@@ -100,7 +100,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
     ],
     hints: ['Which members give code outside the class a way to change the lines?', 'What exactly does the caller of `lines()` receive?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-tactical-002',
@@ -205,7 +205,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Martin Fowler: Anemic Domain Model', url: 'https://martinfowler.com/bliki/AnemicDomainModel.html', kind: 'article' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-tactical-003',
@@ -307,6 +307,6 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Microservices.io: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

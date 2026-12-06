@@ -116,7 +116,7 @@ export default defineQuestions('databases', 'sql-modeling', [
     ],
     hints: ['What do rows 9002 and 9003 have in common in the column the window is ordered by?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-sql-002',
@@ -197,7 +197,7 @@ export default defineQuestions('databases', 'sql-modeling', [
     ],
     hints: ['What does `1 <> NULL` evaluate to?', 'Which rows does `WHERE` keep when the condition is neither true nor false?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-sql-003',
@@ -306,6 +306,6 @@ export default defineQuestions('databases', 'sql-modeling', [
     ],
     hints: ['Count how many times the CTE name appears after its definition.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -21,7 +21,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     ],
     order: ['tcp', 'client-hello', 'server-hello', 'server-auth', 'server-finished', 'client-finished', 'app-data'],
     explanation:
-      'TLS runs on top of an established TCP connection, so the TCP handshake comes first.\n\nTLS 1.3 completes in **one round trip** because the client does not wait to learn which key exchange the server prefers. It guesses, and sends an ephemeral Diffie-Hellman **key share** in its very first message.\n\n1. `ClientHello`: versions, cipher suites, SNI and the key share, in clear text.\n2. `ServerHello`: the server picks the parameters and returns its key share. From these two shares both sides compute a shared secret and derive **handshake keys**. Everything after `ServerHello` is encrypted.\n3. `Certificate` and `CertificateVerify`: the certificate says who the server claims to be; the signature over the transcript proves that it holds the matching private key and binds that proof to this handshake.\n4. Server `Finished`: a MAC over the transcript, which confirms the keys and that nothing was altered in transit.\n5. The client verifies all of this and sends its `Finished`.\n6. Application data flows under separate **application traffic keys**. The client can put its request in the same flight as its `Finished`.\n\nThe server sends `ServerHello`, certificate messages and `Finished` together in one flight, which is why the client needs only one round trip before sending the request.\n\nCompared with TLS 1.2: one round trip less, the certificate is encrypted instead of visible on the wire, and key exchange is always ephemeral, so recording traffic today and stealing the server\'s private key later does not reveal past sessions (forward secrecy).',
+      'TLS runs on top of an established TCP connection, so the TCP handshake comes first.\n\nTLS 1.3 completes in **one round trip** because the client does not wait to learn which key exchange the server prefers. It guesses, and sends an ephemeral Diffie-Hellman **key share** in its very first message.\n\n1. `ClientHello`: versions, cipher suites, SNI and the key share, in clear text.\n2. `ServerHello`: the server picks the parameters and returns its key share. From these two shares both sides compute a shared secret and derive **handshake keys**. Everything after `ServerHello` is encrypted, starting with `EncryptedExtensions` (the remaining negotiated parameters, such as ALPN).\n3. `Certificate` and `CertificateVerify`: the certificate says who the server claims to be; the signature over the transcript proves that it holds the matching private key and binds that proof to this handshake.\n4. Server `Finished`: a MAC over the transcript, which confirms the keys and that nothing was altered in transit.\n5. The client verifies all of this and sends its `Finished`.\n6. Application data flows under separate **application traffic keys**. The client can put its request in the same flight as its `Finished`.\n\nThe server sends `ServerHello`, certificate messages and `Finished` together in one flight, which is why the client needs only one round trip before sending the request.\n\nCompared with TLS 1.2: one round trip less, the certificate is encrypted instead of visible on the wire, and key exchange is always ephemeral, so recording traffic today and stealing the server\'s private key later does not reveal past sessions (forward secrecy).',
     productionImplications:
       'A new HTTPS connection costs one round trip for TCP and one for TLS 1.3 before the first request byte, plus certificate verification CPU. Across regions that is easily 100 to 300 ms, which is why connection reuse and pooling matter more than almost any other client setting, and why a pool that reconnects per request shows up as latency and CPU on both sides. Resumption with a pre-shared key allows 0-RTT early data, but early data can be replayed by an attacker, so it must be limited to idempotent requests. Operationally, handshake failures come from certificate chain or name problems, expired certificates and protocol or cipher mismatch after one side is hardened; monitor certificate expiry and handshake error rates separately from HTTP errors.',
     misconceptions: [
@@ -71,7 +71,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     ],
     hints: ['Which message has to arrive before either side can encrypt anything?', 'The server proves its identity before the client sends anything confidential.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-transport-002',
@@ -134,7 +134,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     ],
     hints: ['At which layer do HTTP/2 streams exist, and what does TCP know about them?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-transport-003',
@@ -258,6 +258,6 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     ],
     hints: ['Group the log lines by how long the connection had been idle.', 'Which component has a timeout that separates the successes from the failures?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

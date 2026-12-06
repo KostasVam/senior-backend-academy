@@ -9,7 +9,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
     interaction: 'single',
     title: 'Classifying a wrapper class around a payment SDK',
     prompt:
-      '`PaymentGateway` is the interface that the checkout code already uses. `AcmePayClient` comes from a third-party SDK and cannot be modified.\n\nEach option below describes a pattern correctly. Which one describes `AcmePayGateway`?',
+      '`PaymentGateway` is the interface that the checkout code already uses. `ExamplePayClient` comes from a third-party SDK and cannot be modified.\n\nEach option below describes a pattern correctly. Which one describes `ExamplePayGateway`?',
     exhibits: [
       {
         id: 'wrapper',
@@ -21,14 +21,14 @@ export default defineQuestions('design-patterns', 'creational-structural', [
           }
 
           // Third-party SDK, not under our control
-          public class AcmePayClient {
-              public AcmePayResponse submitSale(String account, long minorUnits, String isoCurrency) { /* ... */ }
+          public class ExamplePayClient {
+              public ExamplePayResponse submitSale(String account, long minorUnits, String isoCurrency) { /* ... */ }
           }
 
-          public class AcmePayGateway implements PaymentGateway {
-              private final AcmePayClient client;
+          public class ExamplePayGateway implements PaymentGateway {
+              private final ExamplePayClient client;
 
-              public AcmePayGateway(AcmePayClient client) {
+              public ExamplePayGateway(ExamplePayClient client) {
                   this.client = client;
               }
 
@@ -37,7 +37,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
                   long minorUnits = amount.amount()
                           .movePointRight(amount.currency().getDefaultFractionDigits())
                           .longValueExact();
-                  AcmePayResponse response = client.submitSale(
+                  ExamplePayResponse response = client.submitSale(
                           customerId, minorUnits, amount.currency().getCurrencyCode());
                   return new PaymentResult("OK".equals(response.status), response.txnRef);
               }
@@ -56,13 +56,13 @@ export default defineQuestions('design-patterns', 'creational-structural', [
         id: 'decorator',
         text: 'Decorator: it wraps an object and adds behaviour while keeping that object\'s own interface.',
         rationale:
-          'A decorator implements the same interface as the object it wraps, so decorators can be stacked. Here the wrapped object is an `AcmePayClient`, which is not a `PaymentGateway`, and no behaviour is added.',
+          'A decorator implements the same interface as the object it wraps, so decorators can be stacked. Here the wrapped object is an `ExamplePayClient`, which is not a `PaymentGateway`, and no behaviour is added.',
       },
       {
         id: 'proxy',
         text: 'Proxy: it stands in for the real object behind the same interface and controls access to it.',
         rationale:
-          'A proxy and its subject share one interface, and the proxy manages access: lazy creation, remoting, permission checks. This class does not share an interface with `AcmePayClient` and does not control access.',
+          'A proxy and its subject share one interface, and the proxy manages access: lazy creation, remoting, permission checks. This class does not share an interface with `ExamplePayClient` and does not control access.',
       },
       {
         id: 'facade',
@@ -79,7 +79,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
     ],
     answer: 'adapter',
     explanation:
-      'Adapter, Decorator and Proxy have almost the same class diagram: an object that holds a reference to another object and forwards calls. They are told apart by intent, and the most reliable clue is the **relationship between the wrapper\'s interface and the wrapped object\'s interface**.\n\n- **Adapter**: the interfaces differ. The wrapper exists to convert one into the other.\n- **Decorator**: the interfaces are the same. The wrapper adds a responsibility (metrics, retries, compression) and can wrap any implementation, including another decorator.\n- **Proxy**: the interfaces are the same. The wrapper controls access to one particular subject: creating it lazily, calling it remotely, checking permissions.\n\n`AcmePayGateway` wraps a class with a different method name, different parameter types (minor units as `long`, currency as a string) and a different result type, and it converts in both directions. That is conversion of an interface and nothing more.\n\nIn a hexagonal architecture this is the usual shape of a driven adapter, and it is also where an anti-corruption layer starts: the SDK\'s vocabulary stops at this class.',
+      'Adapter, Decorator and Proxy have almost the same class diagram: an object that holds a reference to another object and forwards calls. They are told apart by intent, and the most reliable clue is the **relationship between the wrapper\'s interface and the wrapped object\'s interface**.\n\n- **Adapter**: the interfaces differ. The wrapper exists to convert one into the other.\n- **Decorator**: the interfaces are the same. The wrapper adds a responsibility (metrics, retries, compression) and can wrap any implementation, including another decorator.\n- **Proxy**: the interfaces are the same. The wrapper controls access to one particular subject: creating it lazily, calling it remotely, checking permissions.\n\n`ExamplePayGateway` wraps a class with a different method name, different parameter types (minor units as `long`, currency as a string) and a different result type, and it converts in both directions. That is conversion of an interface and nothing more.\n\nIn a hexagonal architecture this is the usual shape of a driven adapter, and it is also where an anti-corruption layer starts: the SDK\'s vocabulary stops at this class.',
     productionImplications:
       'An adapter is the single place where a vendor\'s API is known, which is what makes replacing the vendor or testing the checkout without the SDK feasible. It is also where translation bugs concentrate. In this example the conversion to minor units depends on the currency\'s number of fraction digits; hard-coding a factor of 100 would be wrong for currencies with zero or three decimal places. Error translation belongs here too: vendor status codes and exceptions should become the client\'s result and exception types, otherwise vendor concepts leak through the interface. Keep policy such as retries or metrics out of the adapter and add it with decorators around the `PaymentGateway`.',
     misconceptions: [
@@ -127,7 +127,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
     ],
     hints: ['Compare the methods of `PaymentGateway` with the methods of the wrapped class.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-creational-002',
@@ -248,7 +248,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Refactoring.Guru: Singleton', url: 'https://refactoring.guru/design-patterns/singleton', kind: 'article' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-creational-003',
@@ -362,6 +362,6 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Refactoring.Guru: Builder', url: 'https://refactoring.guru/design-patterns/builder', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -91,7 +91,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'Kubernetes documentation: Deployments, Strategy', url: 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-delivery-002',
@@ -259,7 +259,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
     ],
     hints: ['Write down the two bounds a rolling update maintains in terms of replicas, maxSurge and maxUnavailable.', 'In which direction is each percentage rounded?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-delivery-003',
@@ -342,6 +342,6 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'Fundamentals of Software Architecture (Richards, Ford)', kind: 'book', locator: 'Chapter 19, Architecture Decisions' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

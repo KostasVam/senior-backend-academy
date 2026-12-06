@@ -640,5 +640,5 @@ export default defineDesign({
     { title: 'Chip Huyen, Designing Machine Learning Systems', kind: 'book', locator: 'Chapter 7, Model Deployment and Prediction Service; Chapter 8, Data Distribution Shifts and Monitoring' },
     { title: 'Michael T. Nygard, Release It! (2nd edition)', kind: 'book', locator: 'Chapter 5, Stability Patterns: Timeouts, Circuit Breaker, Bulkheads' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

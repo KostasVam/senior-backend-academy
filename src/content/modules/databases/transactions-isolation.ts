@@ -104,7 +104,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     prerequisites: ['Isolation levels', 'MVCC snapshots', 'Row-level locks'],
     versions: [
       { tech: 'PostgreSQL', range: '9.1+', note: 'REPEATABLE READ is snapshot isolation; SERIALIZABLE uses Serializable Snapshot Isolation since 9.1.' },
-      { tech: 'Oracle Database', range: '12c to 23ai', note: 'SERIALIZABLE is snapshot isolation and permits write skew.' },
+      { tech: 'Oracle Database', range: '12c and later', note: 'SERIALIZABLE is snapshot isolation and permits write skew.' },
     ],
     references: [
       { title: 'PostgreSQL documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html', kind: 'official' },
@@ -113,7 +113,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     ],
     hints: ['Do the two UPDATE statements touch the same row?', 'What does snapshot isolation compare when it looks for conflicts: reads or writes?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-tx-002',
@@ -211,7 +211,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     prerequisites: ['Dirty, non-repeatable and phantom reads', 'MVCC basics'],
     versions: [
       { tech: 'PostgreSQL', range: '9.1+', note: 'Three distinct levels; SERIALIZABLE uses SSI since 9.1.' },
-      { tech: 'Oracle Database', range: '12c to 23ai', note: 'READ COMMITTED and SERIALIZABLE (snapshot isolation), plus read-only transactions.' },
+      { tech: 'Oracle Database', range: '12c and later', note: 'READ COMMITTED and SERIALIZABLE (snapshot isolation), plus read-only transactions.' },
     ],
     references: [
       { title: 'PostgreSQL documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html', kind: 'official' },
@@ -219,7 +219,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
       { title: 'A Critique of ANSI SQL Isolation Levels (Berenson et al., 1995)', kind: 'paper', locator: 'Section 4, Snapshot Isolation' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-tx-003',
@@ -321,6 +321,6 @@ export default defineQuestions('databases', 'transactions-isolation', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 7, Preventing Lost Updates' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

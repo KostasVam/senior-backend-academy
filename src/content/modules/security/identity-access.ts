@@ -93,7 +93,7 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'OpenID Connect Core 1.0', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'security-identity-002',
@@ -222,7 +222,7 @@ export default defineQuestions('security', 'identity-access', [
     ],
     hints: ['Which inputs to `verify` come from the token itself?', 'The provider issues tokens for many recipients with the same keys. What tells them apart?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'security-identity-003',
@@ -320,6 +320,6 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'OWASP Session Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

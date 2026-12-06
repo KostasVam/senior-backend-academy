@@ -195,7 +195,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'JEP 441: Pattern Matching for switch', url: 'https://openjdk.org/jeps/441', kind: 'spec' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-behavioral-002',
@@ -297,7 +297,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Spring Security reference: Servlet architecture', url: 'https://docs.spring.io/spring-security/reference/servlet/architecture.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'patterns-behavioral-003',
@@ -379,6 +379,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
     prerequisites: ['Observer pattern', 'Transaction commit and rollback', 'Java reachability and garbage collection'],
     versions: [
       { tech: 'Spring Framework', range: '4.2+', note: 'The second follow-up refers to @TransactionalEventListener, introduced in 4.2.' },
+      { tech: 'Spring Framework', range: '6.1+', note: 'A @Transactional annotation on a @TransactionalEventListener method must declare REQUIRES_NEW propagation (NOT_SUPPORTED is also accepted in later 6.x releases); other propagation is rejected at startup.' },
     ],
     references: [
       { title: 'Design Patterns (Gamma, Helm, Johnson, Vlissides)', kind: 'book', locator: 'Chapter 5, Observer: Consequences and Implementation' },
@@ -388,6 +389,6 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Microservices.io: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

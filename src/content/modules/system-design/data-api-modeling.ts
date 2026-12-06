@@ -76,7 +76,7 @@ export default defineQuestions('system-design', 'data-api-modeling', [
       'Add the large tenant\'s own writes to that partition\'s share of everybody else\'s writes.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sysdesign-modeling-002',
@@ -174,7 +174,7 @@ export default defineQuestions('system-design', 'data-api-modeling', [
     ],
     hints: ['What must be true on the server before it is allowed to promise that the work will happen?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sysdesign-modeling-003',
@@ -184,7 +184,7 @@ export default defineQuestions('system-design', 'data-api-modeling', [
     interaction: 'open',
     title: 'Choosing a data store from four access patterns',
     prompt:
-      'You are designing storage for `Parcelo`, a parcel-tracking platform. The known access patterns are:\n\n1. Fetch one shipment by id: 20,000 requests per second at peak.\n2. Append tracking events (about 1,000 per second on average, 5,000 at peak) and list the latest 50 events of one shipment.\n3. Operations staff search shipments by arbitrary combinations of customer, status, carrier and date range: about 50 queries per second.\n4. Monthly billing: aggregate shipments per customer, joined with contracts and tariffs, and write invoices that must be consistent with what was aggregated.\n\nEvent data grows by about 6 TB per year. One colleague says: "everything in a wide-column NoSQL store, because it scales". Another says: "everything in PostgreSQL, because we know it".\n\nHow do you decide? Compare the approaches, say what you would recommend, and say what would change your recommendation.',
+      'You are designing storage for a parcel-tracking platform (fictional). The known access patterns are:\n\n1. Fetch one shipment by id: 20,000 requests per second at peak.\n2. Append tracking events (about 1,000 per second on average, 5,000 at peak) and list the latest 50 events of one shipment.\n3. Operations staff search shipments by arbitrary combinations of customer, status, carrier and date range: about 50 queries per second.\n4. Monthly billing: aggregate shipments per customer, joined with contracts and tariffs, and write invoices that must be consistent with what was aggregated.\n\nEvent data grows by about 6 TB per year. One colleague says: "everything in a wide-column NoSQL store, because it scales". Another says: "everything in PostgreSQL, because we know it".\n\nHow do you decide? Compare the approaches, say what you would recommend, and say what would change your recommendation.',
     rubric: [
       {
         id: 'patterns-first',
@@ -330,6 +330,6 @@ export default defineQuestions('system-design', 'data-api-modeling', [
       },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

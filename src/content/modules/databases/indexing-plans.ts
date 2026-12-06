@@ -240,7 +240,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['Compare the number of buffers with the number of rows returned.', 'In which order are the entries of this index sorted?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-plans-003',
@@ -376,6 +376,6 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['For each node, put the estimated and the actual row count side by side.', 'What does `loops=160247` do to the time shown on that node?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

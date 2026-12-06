@@ -13,7 +13,7 @@ export default defineIncident({
 
   context: {
     summary:
-      '`statement-export` renders monthly account statements as PDF for Lumen Ledger and uploads them to object storage. It is a Spring Boot 3 application on Java 21 (G1), running 5 pods on a shared Kubernetes cluster (nodes with 8 CPUs and 32 GB). Each pod has 2 CPUs and a 4Gi memory limit, with requests equal to limits. Rendering is done by a pool of worker threads; statement data is read from a PostgreSQL read replica. The service had run without restarts for months.',
+      '`statement-export` renders monthly account statements as PDF for a billing provider (fictional) and uploads them to object storage. It is a Spring Boot 3 application on Java 21 (G1), running 5 pods on a shared Kubernetes cluster (nodes with 8 CPUs and 32 GB). Each pod has 2 CPUs and a 4Gi memory limit, with requests equal to limits. Rendering is done by a pool of worker threads; statement data is read from a PostgreSQL read replica. The service had run without restarts for months.',
     graph: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Back office and customer portal', pos: [0, 140] },
@@ -63,7 +63,7 @@ export default defineIncident({
           Controlled By:    ReplicaSet/statement-export-7b6d9c5f48
           Containers:
             app:
-              Image:          registry.lumen-ledger.example/billing/statement-export:5.2.0
+              Image:          registry.example/billing/statement-export:5.2.0
               Port:           8080/TCP
               State:          Running
                 Started:      Tue, 17 Nov 2026 13:41:52 +0000
@@ -86,7 +86,7 @@ export default defineIncident({
           Events:
             Type    Reason   Age                  From     Message
             ----    ------   ----                 ----     -------
-            Normal  Pulled   2m47s (x6 over 23h)  kubelet  Container image "registry.lumen-ledger.example/billing/statement-export:5.2.0" already present on machine
+            Normal  Pulled   2m47s (x6 over 23h)  kubelet  Container image "registry.example/billing/statement-export:5.2.0" already present on machine
             Normal  Created  2m47s (x6 over 23h)  kubelet  Created container app
             Normal  Started  2m47s (x6 over 23h)  kubelet  Started container app
         `,
@@ -211,7 +211,7 @@ export default defineIncident({
               spec:
                 containers:
                   - name: app
-                    image: registry.lumen-ledger.example/billing/statement-export:5.2.0
+                    image: registry.example/billing/statement-export:5.2.0
                     resources:
                       requests:
                         cpu: "2"
@@ -563,5 +563,5 @@ export default defineIncident({
     { title: 'Java SE 21 HotSpot Virtual Machine Guide: Native Memory Tracking', url: 'https://docs.oracle.com/en/java/javase/21/vm/native-memory-tracking.html', kind: 'official' },
     { title: 'The java Command (MaxRAMPercentage, MaxDirectMemorySize, AlwaysPreTouch)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html', kind: 'official' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

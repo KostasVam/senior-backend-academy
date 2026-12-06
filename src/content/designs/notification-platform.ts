@@ -601,5 +601,5 @@ export default defineDesign({
     { title: 'Michael T. Nygard, Release It! (2nd edition)', kind: 'book', locator: 'Chapter 5, "Stability Patterns" (timeouts, circuit breaker, bulkheads)' },
     { title: 'Alex Xu, System Design Interview: An Insider\'s Guide', kind: 'book', locator: 'Chapter 10, "Design a Notification System"' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

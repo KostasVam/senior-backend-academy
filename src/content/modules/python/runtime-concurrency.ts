@@ -108,7 +108,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
       { title: 'Python experimental support for free threading (HOWTO)', url: 'https://docs.python.org/3/howto/free-threading-python.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'python-runtime-002',
@@ -203,7 +203,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
     ],
     hints: ['Which lines give control back to the event loop, and which do not?', 'The library cannot change, so the fix has to be at a call site.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-runtime-003',
@@ -213,7 +213,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
     interaction: 'open',
     title: 'Choosing a concurrency model for a slow nightly batch',
     prompt:
-      'A nightly Python job at a fictional lender, Northwind Credit, processes 20,000 partner statement files. For each file it:\n\n1. downloads the file over HTTPS from a partner API (about 300 ms, almost all of it waiting; the partner allows 20 concurrent requests);\n2. parses it and recalculates fees with `Decimal` arithmetic in pure Python (about 200 ms of CPU);\n3. writes about 50 rows to PostgreSQL.\n\nThe job is sequential, takes about three hours, and must finish within one hour next quarter. It runs on CPython 3.12 on an 8-core host.\n\nHow do you restructure it? Explain which concurrency mechanism you use for which stage, what each one costs, and how you keep the job correct and restartable.',
+      'A nightly Python job at a fictional lender processes 20,000 partner statement files. For each file it:\n\n1. downloads the file over HTTPS from a partner API (about 300 ms, almost all of it waiting; the partner allows 20 concurrent requests);\n2. parses it and recalculates fees with `Decimal` arithmetic in pure Python (about 200 ms of CPU);\n3. writes about 50 rows to PostgreSQL.\n\nThe job is sequential, takes about three hours, and must finish within one hour next quarter. It runs on CPython 3.12 on an 8-core host.\n\nHow do you restructure it? Explain which concurrency mechanism you use for which stage, what each one costs, and how you keep the job correct and restartable.',
     rubric: [
       { id: 'classify', text: 'Classifies each stage as I/O-bound or CPU-bound and derives the mechanism from that, instead of applying one tool to everything', weight: 3, level: 'must' },
       { id: 'io-concurrency', text: 'Uses threads or asyncio for the downloads, bounded to the partner limit of 20 concurrent requests, with timeouts and retries', weight: 3, level: 'must' },
@@ -287,6 +287,6 @@ export default defineQuestions('python', 'runtime-concurrency', [
       { title: 'What\'s New in Python 3.14: multiprocessing', url: 'https://docs.python.org/3/whatsnew/3.14.html', kind: 'official' },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

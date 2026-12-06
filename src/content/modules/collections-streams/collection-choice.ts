@@ -76,7 +76,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
         prompt: 'Which operations are amortised O(1) on an ArrayList, and what does "amortised" mean here?',
         difficulty: 'intermediate',
         keyPoints: [
-          'add at the end, get and set by index',
+          'Only add at the end is amortised O(1); get and set by index are O(1) in the worst case, not just on average',
           'An occasional append triggers a copy into a larger array (growth by about 50%)',
           'Geometric growth makes the total copying over n appends O(n), so the average per append is constant',
           'A single append can still take O(n), which matters for latency-sensitive paths; presize when the size is known',
@@ -108,7 +108,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['Split one insert into "find the position" and "make room or link".'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-choice-002',
@@ -192,7 +192,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['Try the comparator by hand with 1,000 and 3,000,000,000.', 'What is the largest value an `int` can hold?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'collections-choice-003',
@@ -301,6 +301,6 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['Which iterator method performs the modification check, `hasNext()` or `next()`?', 'After removing index `i` in an indexed loop, which element is at index `i`?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

@@ -674,5 +674,5 @@ export default defineDesign({
     { title: 'H3 documentation: hexagonal hierarchical geospatial indexing system', url: 'https://h3geo.org/docs/', kind: 'official' },
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 11, Stream Processing (reasoning about time, stream joins, fault tolerance)' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

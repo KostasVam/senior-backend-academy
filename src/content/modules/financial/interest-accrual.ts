@@ -160,7 +160,7 @@ export default defineQuestions('financial', 'interest-accrual', [
     ],
     hints: ['How many actual days are there from 1 March up to, but not including, 1 June?', 'Which denominator makes one day a larger share of the year?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'financial-accrual-003',
@@ -251,6 +251,6 @@ export default defineQuestions('financial', 'interest-accrual', [
     ],
     hints: ['Compute one day\'s accrual to six decimals before rounding anything.', 'In which direction does each daily rounding move the value, and how many times does that happen?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

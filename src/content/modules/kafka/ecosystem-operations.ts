@@ -123,7 +123,7 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
     ],
     hints: ['Decide which schema plays the reader and which the writer under BACKWARD.', 'What does a reader do with a field it expects but the data does not contain?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-operations-002',
@@ -207,7 +207,7 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Partitioning: skewed workloads and relieving hot spots' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-operations-003',
@@ -298,6 +298,6 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
     ],
     hints: ['What would happen to disk usage if delete markers were kept for ever?', 'Compare the length of the outage with the one duration mentioned in the configuration.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

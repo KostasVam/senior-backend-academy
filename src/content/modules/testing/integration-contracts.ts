@@ -87,7 +87,7 @@ export default defineQuestions('testing', 'integration-contracts', [
     prerequisites: ['Integration testing', 'Schema migrations', 'SQL dialects'],
     versions: [
       { tech: 'Spring Boot', range: '3.1+', note: 'Service connections simplify wiring Testcontainers into tests.' },
-      { tech: 'Testcontainers for Java', range: '1.x' },
+      { tech: 'Testcontainers for Java', range: '1.x and 2.x' },
     ],
     references: [
       { title: 'Testcontainers for Java: PostgreSQL module', url: 'https://java.testcontainers.org/modules/databases/postgres/', kind: 'official' },
@@ -96,7 +96,7 @@ export default defineQuestions('testing', 'integration-contracts', [
     ],
     hints: ['Which of the options executes the migration scripts, and on which engine?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-integration-002',
@@ -189,7 +189,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       },
     ],
     prerequisites: ['Entity states: managed and detached', 'First-level cache', 'Spring test transactions'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x' }, { tech: 'Spring Data JPA', range: '2.x and 3.x', note: 'Repository read methods run in their own read-only transaction when none exists.' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }, { tech: 'Spring Data JPA', range: '2.x to 4.x', note: 'Repository read methods run in their own read-only transaction when none exists.' }],
     references: [
       {
         title: 'Spring Framework reference: Transaction Management in the TestContext framework (false positives with ORM code)',
@@ -207,7 +207,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       'Does the last `findById` in the test execute any SQL?',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'testing-integration-003',
@@ -300,6 +300,6 @@ export default defineQuestions('testing', 'integration-contracts', [
     ],
     hints: ['Whose expectations need to be checked, and against whose code?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

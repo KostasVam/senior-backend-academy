@@ -142,7 +142,7 @@ export default defineQuestions('kafka', 'consumers', [
     ],
     hints: ['Where is the consumer position after `poll` returns?', 'What does a committed offset of 42 tell the next consumer to read first?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-consumers-002',
@@ -239,7 +239,7 @@ export default defineQuestions('kafka', 'consumers', [
       { title: 'Apache Kafka documentation: Consumer Rebalance Protocol', url: 'https://kafka.apache.org/documentation/#consumer_rebalance_protocol', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-consumers-003',
@@ -299,7 +299,7 @@ export default defineQuestions('kafka', 'consumers', [
       '33': 'Waiting for the polling thread to finish is necessary: without it the JVM could exit before the consumer has left the group.',
     },
     explanation:
-      'Line 32 must be `consumer.wakeup();`.\n\n`KafkaConsumer` is not thread-safe. Every public method checks that no other thread is inside the consumer and throws `ConcurrentModificationException` otherwise. The single exception is `wakeup()`, which exists for this purpose: it may be called from any thread and makes a blocking call such as `poll` on the owning thread throw `WakeupException`.\n\nHere the shutdown hook thread calls `close()` while the polling thread is almost always inside `poll`. The hook thread gets the `ConcurrentModificationException` and dies. If it happens to arrive while the polling thread is inside the handler, the close succeeds and the next `commitSync` on the polling thread fails with "already been closed". In both cases the loop never ends in an orderly way, the JVM exits, and the member disappears without telling the coordinator. The group only notices when the session timeout (45 seconds by default) expires, and the last batch is redelivered because its commit never happened.\n\nWith `wakeup()`, the polling thread leaves the loop through the `WakeupException`, the `finally` block closes the consumer on the thread that owns it, the member leaves the group at once, and the latch releases the shutdown hook.',
+      'Line 32 must be `consumer.wakeup();`.\n\n`KafkaConsumer` is not thread-safe. Every public method checks that no other thread is inside the consumer and throws `ConcurrentModificationException` otherwise. The single exception is `wakeup()`, which exists for this purpose: it may be called from any thread and makes a blocking call such as `poll` on the owning thread throw `WakeupException`.\n\nHere the shutdown hook thread calls `close()` while the polling thread is almost always inside `poll`. The hook thread gets the `ConcurrentModificationException` and dies. If it happens to arrive while the polling thread is inside the handler, the close succeeds and the next `commitSync` on the polling thread fails with "already been closed", so the batch just handled is never committed. In the common first case the loop never ends in an orderly way, the JVM exits, and the member disappears without telling the coordinator. The group only notices when the session timeout (45 seconds by default) expires, and the last batch is redelivered because its commit never happened.\n\nWith `wakeup()`, the polling thread leaves the loop through the `WakeupException`, the `finally` block closes the consumer on the thread that owns it, the member leaves the group at once, and the latch releases the shutdown hook.',
     productionImplications:
       'An unclean consumer shutdown turns every deployment into a small outage per pod: partitions idle for the session timeout, then a rebalance, then redelivery of the uncommitted batch. Multiply by the number of pods in a rolling update. The fix is the standard pattern: `wakeup()` from the signal handler, close on the polling thread, and a bounded wait in the hook that is shorter than the pod termination grace period. Frameworks such as Spring Kafka implement this for you; the bug appears in hand-written loops and in code that shares one consumer between a worker thread and a management or health-check thread.',
     misconceptions: [
@@ -337,14 +337,17 @@ export default defineQuestions('kafka', 'consumers', [
       },
     ],
     prerequisites: ['Consumer poll loop', 'Consumer group membership'],
-    versions: [{ tech: 'Apache Kafka clients', range: '0.9+', note: 'Single-threaded access rule and wakeup() apply to all versions of the Java consumer.' }],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '0.9+', note: 'Single-threaded access rule and wakeup() apply to all versions of the Java consumer.' },
+      { tech: 'Apache Kafka clients', range: '3.0+', note: 'session.timeout.ms defaults to 45 seconds (10 seconds before, KIP-735).' },
+    ],
     references: [
       { title: 'KafkaConsumer (Kafka 4.0 API): Multi-threaded Processing', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html', kind: 'official' },
       { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 4, Kafka Consumers: But How Do We Exit?' },
     ],
     hints: ['Which thread executes `shutdown()`, and which thread owns the consumer?', 'One consumer method is documented as safe to call from another thread.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-consumers-004',
@@ -424,7 +427,7 @@ export default defineQuestions('kafka', 'consumers', [
     explanation:
       'A consumer group divides **partitions**, not records, among its members, and each partition has exactly one owner in the group at a time. With six partitions the seventh, eighth and ninth members receive nothing, which the `--members` output shows as `#PARTITIONS 0`. They are hot standbys, useful for failover and nothing else.\n\nThe arithmetic then explains the lag. Each partition receives 1,200 / 6 = 200 records per second and its single owner processes 150, so every partition falls behind by 50 records per second, about 180,000 per hour. Scaling pods changed none of those numbers.\n\nTo raise the ceiling, either the number of partitions or the throughput per partition owner has to go up. Twelve partitions bring the inflow per partition to 100 records per second, under the capacity of one instance, so new data is handled and the old backlog drains at about 50 per second per original partition. The alternative, not offered here, is to make each owner faster: concurrent or batched HTTP calls inside the instance, with care for ordering and for committing only completed work.\n\nAdding partitions is one-way and changes the key-to-partition mapping, which matters if consumers rely on per-key order.',
     productionImplications:
-      'Size partition counts for the consumer parallelism you may need later, because partitions cannot be removed and adding them reshuffles keys. Alert on the member count exceeding the partition count; an autoscaler driven by lag will otherwise keep adding idle pods. Read lag per partition, not as a group total: uniform growth points at capacity, a single lagging partition points at key skew or a stuck record. Lag in records is also less useful than lag in time, since a backlog of 400,000 means 45 minutes here and seconds elsewhere.',
+      'Size partition counts for the consumer parallelism you may need later, because partitions cannot be removed and adding them reshuffles keys. Alert on the member count exceeding the partition count; an autoscaler driven by lag will otherwise keep adding idle pods. Read lag per partition, not as a group total: uniform growth points at capacity, a single lagging partition points at key skew or a stuck record. Lag in records is also less useful than lag in time, since a backlog of 420,000 records means about 35 minutes of production here and seconds elsewhere.',
     misconceptions: [
       {
         claim: 'Adding consumers to a group always adds throughput.',
@@ -471,6 +474,6 @@ export default defineQuestions('kafka', 'consumers', [
     ],
     hints: ['Look at the second table before the first.', 'How many records per second arrive in one partition, and how many can its owner handle?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

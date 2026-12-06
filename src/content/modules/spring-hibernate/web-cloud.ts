@@ -83,7 +83,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     hints: ['Spring Security is installed as a servlet filter. What does that imply about its position relative to `DispatcherServlet`?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-web-002',
@@ -193,7 +193,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     prerequisites: ['Thread pools', 'Blocking versus non-blocking I/O', 'Reactor basics'],
     versions: [
-      { tech: 'Spring Framework', range: '5.x and 6.x' },
+      { tech: 'Spring Framework', range: '5.x to 7.x' },
       { tech: 'Reactor Netty', range: '1.x', note: 'Default event-loop worker count is the number of processors, minimum 4.' },
       { tech: 'Java', range: '21+', note: 'Virtual threads, mentioned as an alternative.' },
     ],
@@ -211,7 +211,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     hints: ['Divide the number of busy threads by the duration of one query.', 'On which thread does a `map` operator run when nothing in the chain switches threads?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-web-003',
@@ -294,6 +294,6 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     hints: ['Which of the two aspects is the outer one by default?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

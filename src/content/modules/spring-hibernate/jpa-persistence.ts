@@ -145,7 +145,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     ],
     hints: ['After a join with `order_line`, what does one row of the result represent?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-jpa-002',
@@ -306,7 +306,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     ],
     hints: ['At what moment does Hibernate learn the id of an entity whose key is an identity column?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-jpa-003',
@@ -401,7 +401,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-jpa-004',
@@ -510,6 +510,6 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       'Which version value does Hibernate put in the `WHERE` clause of the update?',
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

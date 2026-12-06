@@ -97,7 +97,7 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
     ],
     hints: ['Is the order lost in the queue or after delivery?', 'How many consumers may work on one account at a time, and how many accounts are there?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-models-002',
@@ -196,7 +196,7 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
     ],
     hints: ['What is the smallest unit each system lets a consumer mark as done?', 'Which listed requirement would Kafka retention help with?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-models-003',
@@ -283,6 +283,6 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Messaging systems: partitioned logs and replaying old messages' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

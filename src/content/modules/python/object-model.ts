@@ -119,7 +119,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['When is the expression `[]` in the signature evaluated?', 'How many list objects does the program create in total?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-object-002',
@@ -246,7 +246,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['Which dunder methods does a plain `@dataclass` generate?', 'What does Python do to `__hash__` when a class defines `__eq__` only?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-object-003',
@@ -331,7 +331,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['Which objects exist once, and which exist once per call?', 'Compare what line 6 and line 8 write to.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'python-object-004',
@@ -423,6 +423,6 @@ export default defineQuestions('python', 'object-model', [
       { title: 'Martin Fowler: Money (Patterns of Enterprise Application Architecture catalog)', url: 'https://martinfowler.com/eaaCatalog/money.html', kind: 'article' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -86,7 +86,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       { title: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-http-002',
@@ -124,7 +124,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       },
       {
         id: 'retry',
-        text: 'A client or proxy may automatically retry an idempotent request after a connection failure, but should not do so for a `POST` unless it knows that request to be idempotent.',
+        text: 'A client or proxy may automatically retry an idempotent request after a connection failure, but should not do so for a `POST` unless it knows that request to be idempotent or knows that the original was never applied.',
         rationale:
           'Correct. This is the practical consequence of the property: after a failure the sender cannot tell whether the request was processed, and only for idempotent requests is repeating it harmless.',
       },
@@ -137,7 +137,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
     ],
     answer: ['put', 'delete-404', 'retry'],
     explanation:
-      'Two separate properties:\n\n- **Safe**: the method\'s defined semantics are read-only. The client does not ask for, and cannot be held responsible for, a state change. `GET`, `HEAD`, `OPTIONS` and `TRACE` are safe. Servers may still log, count or cache.\n- **Idempotent**: the intended effect of several identical requests is the same as that of one. All safe methods are idempotent, and so are `PUT` and `DELETE`.\n\n`POST` and `PATCH` are neither. `PUT` is idempotent because it carries the complete new state; `PATCH` carries a change, and whether repeating a change is harmless depends on the change.\n\nIdempotency is about **effect, not response**. The second `DELETE` may return 404 and the method is still idempotent. Likewise a server may log each request or bump a version history.\n\nWhy it matters: when a connection breaks after a request was sent, the sender does not know whether the server processed it. Clients, proxies and load balancers are allowed to resend idempotent requests automatically. For a non-idempotent request, an automatic resend can duplicate the effect, so it is permitted only when the sender knows that particular request is idempotent, which is what an idempotency key provides.',
+      'Two separate properties:\n\n- **Safe**: the method\'s defined semantics are read-only. The client does not ask for, and cannot be held responsible for, a state change. `GET`, `HEAD`, `OPTIONS` and `TRACE` are safe. Servers may still log, count or cache.\n- **Idempotent**: the intended effect of several identical requests is the same as that of one. All safe methods are idempotent, and so are `PUT` and `DELETE`.\n\n`POST` and `PATCH` are neither. `PUT` is idempotent because it carries the complete new state; `PATCH` carries a change, and whether repeating a change is harmless depends on the change.\n\nIdempotency is about **effect, not response**. The second `DELETE` may return 404 and the method is still idempotent. Likewise a server may log each request or bump a version history.\n\nWhy it matters: when a connection breaks after a request was sent, the sender does not know whether the server processed it. Clients, proxies and load balancers are allowed to resend idempotent requests automatically. For a non-idempotent request, an automatic resend can duplicate the effect, so it is permitted only when the sender knows that particular request is idempotent, which is what an idempotency key provides, or can tell that the original request was never applied.',
     productionImplications:
       'Infrastructure relies on these definitions. HTTP client libraries, service meshes and load balancers retry `GET`, `PUT` and `DELETE` on connection errors by default or on request, so a `GET` handler that changes state ("GET /unsubscribe?id=...") will be executed by retries, link prefetchers and crawlers. Conversely, modelling an operation as `PUT` to a client-chosen URL makes it retry-safe for free, where a `POST` needs an idempotency key. Check what your gateway and client actually retry and on which methods, and make `PATCH` handlers conditional on `If-Match` when a blind repeat would be harmful.',
     misconceptions: [
@@ -185,7 +185,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       { title: 'RFC 5789: PATCH Method for HTTP', url: 'https://www.rfc-editor.org/rfc/rfc5789', kind: 'spec', locator: 'Section 2' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'networking-http-003',
@@ -285,6 +285,6 @@ export default defineQuestions('networking-api', 'http-semantics', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 12, The End-to-End Argument for Databases' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
 ])

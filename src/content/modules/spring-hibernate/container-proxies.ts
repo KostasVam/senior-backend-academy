@@ -110,7 +110,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
     ],
     prerequisites: ['Dependency injection', 'Bean scopes', 'Shared mutable state'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }],
     references: [
       {
         title: 'Spring Framework reference: Bean Scopes (singleton beans with prototype-bean dependencies, scoped proxies)',
@@ -125,7 +125,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['How many times does Spring resolve the constructor argument of a singleton?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-container-002',
@@ -269,7 +269,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['Think of the proxy as a subclass written by a tool. Which of these methods could that subclass override?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'spring-container-003',
@@ -330,7 +330,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
     ],
     prerequisites: ['Dependency injection', 'Spring AOP proxies'],
-    versions: [{ tech: 'Spring Framework', range: '5.x and 6.x' }, { tech: 'Spring Boot', range: '3.x', note: 'ApplicationRunner is a Spring Boot concept.' }],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }, { tech: 'Spring Boot', range: '3.x and 4.x', note: 'ApplicationRunner is a Spring Boot concept.' }],
     references: [
       {
         title: 'Spring Framework reference: Customizing the Nature of a Bean (lifecycle callbacks)',
@@ -345,6 +345,6 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['Does the proxy wrap a bean that is still being initialised, or a finished one?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

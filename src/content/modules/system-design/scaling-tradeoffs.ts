@@ -152,7 +152,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       'Divide the volume IOPS by the completed requests per second at each step.',
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sysdesign-scaling-002',
@@ -263,7 +263,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sysdesign-scaling-003',
@@ -429,6 +429,6 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

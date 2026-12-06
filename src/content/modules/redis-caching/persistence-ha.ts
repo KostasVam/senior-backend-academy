@@ -76,7 +76,7 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
       { title: 'Redis documentation: WAIT', url: 'https://redis.io/docs/latest/commands/wait/', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-ha-002',
@@ -165,7 +165,7 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
     ],
     hints: ['What decides which slot a key belongs to, and can you control which part of the key is hashed?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-ha-003',
@@ -251,6 +251,6 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
       { title: 'Redis documentation: WAIT', url: 'https://redis.io/docs/latest/commands/wait/', kind: 'official' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

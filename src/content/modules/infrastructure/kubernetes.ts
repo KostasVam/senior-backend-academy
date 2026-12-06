@@ -172,7 +172,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       'Compare the 21 seconds between Started and Finished with the liveness probe settings.',
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-kubernetes-002',
@@ -268,7 +268,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
     ],
     hints: ['Is SIGTERM sent before, during or after the preStop hook?', 'From which moment are the 45 seconds counted?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'infra-kubernetes-003',
@@ -389,6 +389,6 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Node-pressure Eviction', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

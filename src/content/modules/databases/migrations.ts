@@ -145,14 +145,14 @@ export default defineQuestions('databases', 'migrations', [
     prerequisites: ['Versioned schema migrations', 'Flyway basics'],
     versions: [
       { tech: 'Flyway', range: '7 to 11', note: 'validateOnMigrate defaults to true.' },
-      { tech: 'Spring Boot', range: '2.x and 3.x', note: 'Flyway migrates during application startup when it is on the classpath.' },
+      { tech: 'Spring Boot', range: '2.x to 4.x', note: 'Flyway migrates during application startup. Up to 3.x flyway-core on the classpath is enough; from 4.0 the auto-configuration lives in its own module, so add spring-boot-starter-flyway.' },
     ],
     references: [
       { title: 'Redgate Flyway documentation: Validate On Migrate setting', url: 'https://documentation.red-gate.com/fd/flyway-validate-on-migrate-setting-277579048.html', kind: 'official' },
       { title: 'Refactoring Databases: Evolutionary Database Design (Ambler, Sadalage)', kind: 'book', locator: 'Chapter 3, The Process of Database Refactoring' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'databases-migrations-003',
@@ -245,8 +245,8 @@ export default defineQuestions('databases', 'migrations', [
     ],
     prerequisites: ['Expand and contract migrations', 'PostgreSQL lock modes', 'Rolling deployments'],
     versions: [
-      { tech: 'PostgreSQL', range: '12 to 17', note: 'ADD COLUMN with a constant default is metadata-only from 11; SET NOT NULL uses a validated CHECK constraint from 12.' },
-      { tech: 'Oracle Database', range: '12c to 23ai', note: 'Applies to the Oracle follow-up.' },
+      { tech: 'PostgreSQL', range: '12+', note: 'ADD COLUMN with a constant default is metadata-only from 11; SET NOT NULL uses a validated CHECK constraint from 12. PostgreSQL 18 also accepts a NOT NULL constraint added as NOT VALID and validated later, which replaces the CHECK workaround.' },
+      { tech: 'Oracle Database', range: '12c and later', note: 'Applies to the Oracle follow-up.' },
     ],
     references: [
       { title: 'PostgreSQL documentation: ALTER TABLE', url: 'https://www.postgresql.org/docs/current/sql-altertable.html', kind: 'official' },
@@ -255,6 +255,6 @@ export default defineQuestions('databases', 'migrations', [
       { title: 'PostgreSQL documentation: Client Connection Defaults (lock_timeout)', url: 'https://www.postgresql.org/docs/current/runtime-config-client.html', kind: 'official' },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

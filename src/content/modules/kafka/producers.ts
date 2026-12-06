@@ -184,7 +184,7 @@ export default defineQuestions('kafka', 'producers', [
     ],
     answer: 'raise-linger',
     explanation:
-      'The producer collects records per partition into batches, and the sender thread groups ready batches into one request per broker. A batch becomes ready when it reaches `batch.size` **or** when it has waited `linger.ms`, whichever comes first.\n\nWith `linger.ms=0` a batch is ready immediately, so batching only happens by accident: when records arrive while the sender is busy. The metrics show how little that is here. 20,000 records in 9,400 requests is about 2.1 records per request, and the average batch is 310 bytes, roughly one and a half records, against a limit of 16,384.\n\nEvery request has fixed costs on the broker (network handling, a log append per batch, replication fetches, a response), which is where the 18% idle figure comes from. Compression is applied to a whole batch, so batches of one or two records barely compress.\n\nA linger of 10 to 20 ms at this rate gathers a few dozen records per partition per batch. The request rate falls to a few hundred per second, the compression ratio improves, and broker load drops. `batch.size` only becomes relevant once batches start hitting it; then it is worth raising it together with the linger.',
+      'The producer collects records per partition into batches, and the sender thread groups ready batches into one request per broker. A batch becomes ready when it reaches `batch.size` **or** when it has waited `linger.ms`, whichever comes first.\n\nWith `linger.ms=0` a batch is ready immediately, so batching only happens by accident: when records arrive while the sender is busy. The metrics show how little that is here. 20,000 records in 9,400 requests is about 2.1 records per request, and the average batch is 310 bytes, roughly one and a half records, against a limit of 16,384.\n\nEvery request has fixed costs on the broker (network handling, a log append per batch, replication fetches, a response), which is where the 18% idle figure comes from. Compression is applied to a whole batch, so batches of one or two records barely compress.\n\nA linger of 10 to 20 ms at this rate (about 1,670 records per second per partition) gathers roughly 15 to 35 records per partition per batch. The request rate falls to a few hundred per second, the compression ratio improves, and broker load drops. `batch.size` only becomes relevant once batches start hitting it; then it is worth raising it together with the linger.',
     productionImplications:
       'Check `records-per-request-avg`, `batch-size-avg` and `compression-rate-avg` before adding brokers or partitions: a producer fleet that does not batch can saturate request handlers at a modest byte rate. Under real load a small linger often *reduces* end-to-end latency, because brokers spend less time on per-request overhead; that reasoning is why the default became 5 ms in Kafka 4.0. Remember that the linger applies per partition, so with many partitions and low per-partition rates batches stay small regardless, and that `delivery.timeout.ms` must cover the linger plus retries.',
     misconceptions: [
@@ -237,7 +237,7 @@ export default defineQuestions('kafka', 'producers', [
     ],
     hints: ['Divide the record rate by the request rate.', 'Which setting makes the producer wait, and which one only sets a ceiling?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'kafka-producers-003',
@@ -290,7 +290,7 @@ export default defineQuestions('kafka', 'producers', [
     explanation:
       'When idempotence is enabled the producer obtains a **producer id** and an epoch from the cluster and numbers the batches it sends to each partition with a **sequence**. The partition leader remembers the last few batches per producer id (five, hence the limit on in-flight requests) and that state is part of the replicated log, so it survives a leader change.\n\nFrom this follow exactly two guarantees, and both are about the client library retrying *its own* requests:\n\n- A retry of a batch that was already appended is detected and not appended again.\n- A batch that arrives ahead of an earlier, still missing batch is rejected, so retries cannot reorder records within a partition.\n\nEverything else is outside its view. The broker deduplicates on (producer id, epoch, partition, sequence), never on message content or key. A new `send()` call, a restarted process or a second instance produces new sequence numbers or a new producer id. Duplicates created by consumers reprocessing a record are unrelated to the producer altogether.',
     productionImplications:
-      'Idempotence removes one class of duplicates cheaply and should stay on, which is the default since Kafka 3.0. It does not remove the need for idempotent consumers or for a deterministic event id that downstream systems can deduplicate on. Treat an expired `delivery.timeout.ms` as "outcome unknown": resending may duplicate, not resending may lose, so decide per use case and carry an event id either way. Setting `acks=1` conflicts with idempotence and silently disables it when idempotence was only on by default. More than five in-flight requests did the same before 4.0 and is rejected as a configuration error from 4.0. Check the effective configuration after any tuning.',
+      'Idempotence removes one class of duplicates cheaply and should stay on, which is the default since Kafka 3.0. It does not remove the need for idempotent consumers or for a deterministic event id that downstream systems can deduplicate on. Treat an expired `delivery.timeout.ms` as "outcome unknown": resending may duplicate, not resending may lose, so decide per use case and carry an event id either way. Setting `acks=1` or more than five in-flight requests conflicts with idempotence and silently disables it when idempotence was only on by default; only an explicit `enable.idempotence=true` turns the conflict into a configuration error. Check the effective configuration after any tuning.',
     misconceptions: [
       {
         claim: 'An idempotent producer guarantees that each business event appears once in the topic.',
@@ -332,7 +332,7 @@ export default defineQuestions('kafka', 'producers', [
     versions: [
       { tech: 'Apache Kafka', range: '0.11+', note: 'Idempotent producer introduced (KIP-98).' },
       { tech: 'Apache Kafka clients', range: '3.0+', note: 'enable.idempotence=true and acks=all are the defaults.' },
-      { tech: 'Apache Kafka clients', range: '4.0+', note: 'More than five in-flight requests no longer silently disables default idempotence; the configuration is rejected.' },
+      { tech: 'Apache Kafka clients', range: '3.2+', note: 'Idempotence on by default is silently disabled by a conflicting setting (acks other than all, more than five in flight); if enable.idempotence=true is set explicitly, the conflict raises a ConfigException.' },
     ],
     references: [
       { title: 'KIP-98: Exactly Once Delivery and Transactional Messaging', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging', kind: 'spec' },
@@ -340,6 +340,6 @@ export default defineQuestions('kafka', 'producers', [
       { title: 'Apache Kafka documentation: Message delivery semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
 ])

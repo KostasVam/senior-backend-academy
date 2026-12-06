@@ -128,7 +128,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     ],
     hints: ['Look at the import statements of the application service.', 'Which package should own the abstraction that the service calls?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-styles-002',
@@ -214,7 +214,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Monolith to Microservices (Newman)', kind: 'book', locator: 'Chapter 3, Pattern: Strangler Fig Application' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'arch-styles-003',
@@ -318,6 +318,6 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Michael Nygard: Documenting Architecture Decisions', url: 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions', kind: 'article' },
     ],
     estimatedSeconds: 900,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

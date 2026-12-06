@@ -92,7 +92,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
       { title: 'RabbitMQ tutorials: AMQP 0-9-1 Model Explained', url: 'https://www.rabbitmq.com/tutorials/amqp-concepts', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-routing-002',
@@ -191,7 +191,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
     ],
     hints: ['Count the words in the routing key first.', 'One wildcard can match nothing at all.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-routing-003',
@@ -280,6 +280,6 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
     ],
     hints: ['Does the routing key match the new binding key?', 'What exactly does the broker promise when it confirms a publish?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

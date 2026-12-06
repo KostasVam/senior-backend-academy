@@ -99,7 +99,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Fault tolerance: idempotence and exactly-once message processing' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-delivery-002',
@@ -134,6 +134,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
           [7044, 'order-service', 'none', '09:09:58'],
           [7051, 'returns-service', 'none', '09:09:57'],
         ],
+        caption: 'Simplified: the real tool prints epoch timestamps and -1 for no open transaction, and has no client column; client names were added by matching producer ids.',
       },
     ],
     options: [
@@ -141,7 +142,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
         id: 'open-transaction',
         text: 'Producer 7012 has an open transaction starting at offset 41,877. Until it ends, `read_committed` readers receive nothing from that offset on, whoever wrote it.',
         rationale:
-          'Correct. The last stable offset is the first offset of the oldest open transaction, and a `read_committed` fetch stops there because records are delivered in offset order. Records from other producers behind it wait too. With a 15-minute transaction timeout the coordinator would abort it around 09:17 if the producer does nothing.',
+          'Correct. The last stable offset is the first offset of the oldest open transaction, and a `read_committed` fetch stops there because records are delivered in offset order. Records from other producers behind it wait too. The stall began about eight minutes ago, when the transaction started, so with a 15-minute transaction timeout the coordinator would abort it around 09:17 if the producer does nothing.',
       },
       {
         id: 'aborted-filtering',
@@ -170,7 +171,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     ],
     answer: 'open-transaction',
     explanation:
-      'A partition has two read limits. The **high watermark** bounds every consumer: it is how far the in-sync replicas have replicated. The **last stable offset** (LSO) additionally bounds `read_committed` consumers: it is the offset of the first record of the oldest transaction that is still open, or the high watermark when no transaction is open.\n\nThe exhibit shows the high watermark at the log end (58,210) and the LSO at 41,877, which is exactly the transaction start offset of producer 7012. That producer last wrote at 09:02:11 and has neither committed nor aborted.\n\nA `read_committed` consumer must return records in offset order and may only return transactional records whose outcome is known. It therefore cannot pass 41,877, even though most of the 16,333 records behind it come from non-transactional producers or from transactions that have since committed. `order-analytics` uses `read_uncommitted`, so it reads up to the high watermark and sees no delay (it would also see records of transactions that later abort).\n\nThe situation ends when the transaction completes. If the producer is hung, the transaction coordinator aborts it once `transaction.timeout.ms` has elapsed; here that is 15 minutes after the transaction began, around 09:17. The default is one minute, and the broker caps it with `transaction.max.timeout.ms` (15 minutes by default) precisely because long transactions stall readers.',
+      'A partition has two read limits. The **high watermark** bounds every consumer: it is how far the in-sync replicas have replicated. The **last stable offset** (LSO) additionally bounds `read_committed` consumers: it is the offset of the first record of the oldest transaction that is still open, or the high watermark when no transaction is open.\n\nThe exhibit shows the high watermark at the log end (58,210) and the LSO at 41,877, which is exactly the transaction start offset of producer 7012. That producer last wrote at 09:02:11 and has neither committed nor aborted.\n\nA `read_committed` consumer must return records in offset order and may only return transactional records whose outcome is known. It therefore cannot pass 41,877, even though most of the 16,333 records behind it come from non-transactional producers or from transactions that have since committed. `order-analytics` uses `read_uncommitted`, so it reads up to the high watermark and sees no delay (it would also see records of transactions that later abort).\n\nThe situation ends when the transaction completes. If the producer is hung, the transaction coordinator aborts it once `transaction.timeout.ms` has elapsed; here that is 15 minutes after the transaction began. The consumer has been stalled since about 09:02, which is when the transaction opened at offset 41,877, so the abort would come around 09:17. The default is one minute, and the broker caps it with `transaction.max.timeout.ms` (15 minutes by default) precisely because long transactions stall readers.',
     productionImplications:
       'One slow or stuck transactional producer delays every `read_committed` consumer of every partition it has written to in that transaction, including consumers interested only in other producers. Keep transactions short, do not call external systems inside them, and resist raising `transaction.timeout.ms`. Lag tools compare the committed position with the log end offset, so this shows up as growing lag on a healthy consumer; comparing with a `read_uncommitted` reader or inspecting producer state with `kafka-transactions.sh` separates it from a slow consumer. Restarting the stuck producer with the same `transactional.id` aborts the open transaction during `initTransactions`.',
     misconceptions: [
@@ -223,7 +224,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     ],
     hints: ['Two offsets in the first table are equal and one is not. Which producer row matches the odd one?', 'In what order must a consumer deliver the records of one partition?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'kafka-delivery-003',
@@ -316,6 +317,6 @@ export default defineQuestions('kafka', 'delivery-semantics', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Messaging systems: acknowledgments and redelivery' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

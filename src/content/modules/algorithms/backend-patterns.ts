@@ -157,7 +157,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Caffeine: a high performance caching library for Java', url: 'https://github.com/ben-manes/caffeine', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'algorithms-patterns-002',
@@ -234,7 +234,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
     ],
     hints: ['After a record has been removed from the heap, which segment is no longer represented in it?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'algorithms-patterns-003',
@@ -331,6 +331,6 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Apache Kafka documentation: Message Delivery Semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' },
     ],
     estimatedSeconds: 900,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

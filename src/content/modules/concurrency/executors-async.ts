@@ -136,7 +136,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['What does the executor try after the core threads are busy: a new thread or the queue?', 'What does `execute` do when neither a thread nor a queue slot is available?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'concurrency-executors-002',
@@ -233,7 +233,7 @@ export default defineQuestions('concurrency', 'executors-async', [
       { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 8.3.3, Saturation policies' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'concurrency-executors-003',
@@ -352,7 +352,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Does `thenApply` take an executor, or have a default one?', 'What if the future is already complete when the stage is attached?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'concurrency-executors-004',
@@ -483,6 +483,6 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Which stage types are invoked when the previous stage failed?', 'Does `whenComplete` return a value that could replace the failure?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

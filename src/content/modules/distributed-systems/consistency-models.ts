@@ -110,7 +110,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
     ],
     hints: ['Which pairs of operations do not overlap in time?', 'What does B\'s result tell you about when the write took effect?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'distsys-consistency-002',
@@ -204,7 +204,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'distsys-consistency-003',
@@ -303,6 +303,6 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Jepsen: Consistency models', url: 'https://jepsen.io/consistency', kind: 'article' },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

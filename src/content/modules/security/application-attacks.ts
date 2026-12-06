@@ -92,7 +92,7 @@ export default defineQuestions('security', 'application-attacks', [
     ],
     hints: ['Which parts of the statement text can differ between two requests?', 'Can a column name be passed as a bind parameter?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'security-attacks-002',
@@ -193,7 +193,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'Fetch Standard (CORS protocol)', url: 'https://fetch.spec.whatwg.org/', kind: 'spec' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'security-attacks-003',
@@ -312,6 +312,6 @@ export default defineQuestions('security', 'application-attacks', [
     ],
     hints: ['Compare the destinations and response times of `u-99204` with those of the other users.', 'From where can the address 169.254.169.254 be reached?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

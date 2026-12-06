@@ -103,7 +103,7 @@ export default defineQuestions('sre', 'incident-recovery', [
     ],
     hints: ['Which of the two do users care about during the outage: the explanation or the recovery?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-incidents-002',
@@ -202,7 +202,7 @@ export default defineQuestions('sre', 'incident-recovery', [
     versions: [
       {
         tech: 'PostgreSQL',
-        range: '12 to 17',
+        range: '12 to 18',
         note: 'Terminology (WAL archiving, base backup, synchronous standby) is PostgreSQL; the reasoning applies to other databases.',
       },
     ],
@@ -224,7 +224,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'sre-incidents-003',
@@ -347,6 +347,6 @@ export default defineQuestions('sre', 'incident-recovery', [
       'Compare the share of slow requests with the number of pods.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

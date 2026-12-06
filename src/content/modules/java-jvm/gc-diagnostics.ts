@@ -97,7 +97,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       { title: 'JEP 439: Generational ZGC', url: 'https://openjdk.org/jeps/439', kind: 'spec' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'java-gc-002',
@@ -169,7 +169,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     answer: 'humongous',
     explanation:
-      'G1 divides the heap into equal regions. By default the region size is the heap size divided by 2048, rounded to a power of two between 1 and 32 MB: 4 MB for an 8 GB heap. An object of **half a region or more** (here 2 MB) is **humongous**. It is allocated directly in the old generation, in its own contiguous regions, and the unused tail of the last region is wasted.\n\nAn `ArrayList` of 500,000 to 700,000 elements has a backing `Object[]` of 2 to 2.8 MB (4 bytes per reference with compressed pointers), and growing the list allocates several such arrays on the way.\n\nReading the log:\n\n- The pause cause is **G1 Humongous Allocation**, and the pause is a **Concurrent Start**: a humongous allocation found old-generation occupancy above the marking threshold and started a concurrent cycle. Old plus humongous regions are 929 of 2048, just over 45%, the default initial value of that threshold.\n- The young pause does not free any humongous regions (541 before and after). In JDK 17 only dead humongous arrays of primitives can be reclaimed during a young pause; an array of references has to wait until marking proves it dead.\n- **Remark** then frees about 2 GB of regions that marking found completely empty of live objects.\n- **Old regions** stay flat, so nothing is leaking.\n\nSeven seconds later the pattern repeats. The collector is permanently marking the whole heap to clean up short-lived arrays.',
+      'G1 divides the heap into equal regions. By default the region size is the heap size divided by 2048, rounded to a power of two between 1 and 32 MB: 4 MB for an 8 GB heap. An object of **half a region or more** (here 2 MB) is **humongous**. It is allocated directly in the old generation, in its own contiguous regions, and the unused tail of the last region is wasted.\n\nAn `ArrayList` grows its backing `Object[]` by half each time it is full, so a list that reaches 500,000 to 700,000 elements ends with an array of 540,217 or 810,325 slots: about 2.1 to 3.1 MiB at 4 bytes per reference with compressed pointers, above the 2 MiB threshold. Even a list presized to its exact row count is humongous from about 525,000 rows. With 8 MB regions the threshold becomes 4 MiB, and these arrays are ordinary young objects.\n\nReading the log:\n\n- The pause cause is **G1 Humongous Allocation**, and the pause is a **Concurrent Start**: a humongous allocation found old-generation occupancy above the marking threshold and started a concurrent cycle. Old plus humongous regions are 929 of 2048, just over 45%, the default initial value of that threshold.\n- The young pause does not free any humongous regions (541 before and after). In JDK 17 (and up to JDK 25) only dead humongous arrays of primitives can be reclaimed eagerly during a young pause; an array of references has to wait until marking proves it dead.\n- **Remark** then frees about 2 GB of regions that marking found completely empty of live objects.\n- **Old regions** stay flat, so nothing is leaking.\n\nSeven seconds later the pattern repeats. The collector is permanently marking the whole heap to clean up short-lived arrays.',
     productionImplications:
       'Humongous allocation is a common cause of unexplained G1 CPU usage, of heap that looks half empty yet triggers collections, and in the worst case of full collections when no contiguous run of free regions can be found. Look for "Humongous" in the pause cause and in the region summary before tuning anything else. The durable fix is in the code: stream or page large results, and reuse or chunk big buffers. Raising the region size is a quick mitigation with a cost, because fewer and larger regions make collection coarser. JFR allocation events with stack traces show which code allocates the large arrays.',
     misconceptions: [
@@ -210,7 +210,8 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     prerequisites: ['G1 regions and generations', 'Concurrent marking', 'Reading unified GC logs'],
     versions: [
-      { tech: 'Java', range: '11 to 21', note: 'Log wording is from JDK 17. Later JDKs can reclaim more kinds of humongous object during young pauses.' },
+      { tech: 'Java', range: '17 to 25', note: 'Log wording is from JDK 17. Through JDK 25, eager reclaim at young pauses covers only humongous primitive arrays.' },
+      { tech: 'Java', range: '26+', note: 'G1 can also eagerly reclaim humongous objects that contain references (JDK-8048180), so dead reference arrays like these may be freed at young pauses.' },
     ],
     references: [
       {
@@ -226,7 +227,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     hints: ['Read the text in parentheses after "Pause Young".', 'Compare the humongous region count with the old region count, and see which GC phase frees memory.'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'java-gc-003',
@@ -311,7 +312,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       { title: 'JEP 328: Flight Recorder', url: 'https://openjdk.org/jeps/328', kind: 'spec' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'java-gc-004',
@@ -337,19 +338,19 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
                   at sun.nio.ch.NioSocketImpl.implRead(java.base@17.0.9/NioSocketImpl.java:312)
                   at sun.nio.ch.NioSocketImpl.read(java.base@17.0.9/NioSocketImpl.java:350)
                   ...
-                  at com.novapay.fx.RateClient.fetch(RateClient.java:74)
-                  at com.novapay.fx.RateCache.refresh(RateCache.java:41)
-                  - locked <0x00000006c2a41f90> (a com.novapay.fx.RateCache)
-                  at com.novapay.fx.RateCache.get(RateCache.java:29)
-                  at com.novapay.payments.QuoteService.quote(QuoteService.java:63)
+                  at com.example.fx.RateClient.fetch(RateClient.java:74)
+                  at com.example.fx.RateCache.refresh(RateCache.java:41)
+                  - locked <0x00000006c2a41f90> (a com.example.fx.RateCache)
+                  at com.example.fx.RateCache.get(RateCache.java:29)
+                  at com.example.payments.QuoteService.quote(QuoteService.java:63)
                   ...
 
           "http-nio-8080-exec-3" #44 daemon prio=5 os_prio=0 cpu=96.10ms elapsed=5120.47s tid=0x00007f3a2c1c2800 nid=0x4f0d waiting for monitor entry  [0x00007f39d91ff000]
              java.lang.Thread.State: BLOCKED (on object monitor)
-                  at com.novapay.fx.RateCache.refresh(RateCache.java:38)
-                  - waiting to lock <0x00000006c2a41f90> (a com.novapay.fx.RateCache)
-                  at com.novapay.fx.RateCache.get(RateCache.java:29)
-                  at com.novapay.payments.QuoteService.quote(QuoteService.java:63)
+                  at com.example.fx.RateCache.refresh(RateCache.java:38)
+                  - waiting to lock <0x00000006c2a41f90> (a com.example.fx.RateCache)
+                  at com.example.fx.RateCache.get(RateCache.java:29)
+                  at com.example.payments.QuoteService.quote(QuoteService.java:63)
                   ...
 
           (198 further request threads have the same stack as "http-nio-8080-exec-3")
@@ -390,7 +391,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     answer: 'io-under-lock',
     explanation:
-      'Three facts in the dump fit together:\n\n1. `exec-17` shows `- locked <0x00000006c2a41f90> (a com.novapay.fx.RateCache)` under the frame `RateCache.refresh`. It **owns** that monitor, which means `refresh` is `synchronized` (or contains a `synchronized` block).\n2. Above that frame it is in `SocketDispatcher.read0`, a native blocking read. HotSpot reports such a thread as `RUNNABLE` because, as far as the JVM is concerned, it is running native code. It is not using CPU: `cpu=412ms` over an elapsed 5,120 s.\n3. The other threads are `BLOCKED (on object monitor)` and `waiting to lock` the **same address**.\n\nSo a remote call is made while holding a lock that every request needs. When the remote rate service becomes slow or stops answering, one request waits for the network and all others wait for that request. The frame not moving across three dumps shows that the read has no effective timeout.\n\nThe fix has two parts: do not hold the lock across I/O (refresh outside the lock and swap the value in, or let one thread refresh while the others keep using the stale value), and give the client call a read timeout.',
+      'Three facts in the dump fit together:\n\n1. `exec-17` shows `- locked <0x00000006c2a41f90> (a com.example.fx.RateCache)` under the frame `RateCache.refresh`. It **owns** that monitor, which means `refresh` is `synchronized` (or contains a `synchronized` block).\n2. Above that frame it is in `SocketDispatcher.read0`, a native blocking read. HotSpot reports such a thread as `RUNNABLE` because, as far as the JVM is concerned, it is running native code. It is not using CPU: `cpu=412ms` over an elapsed 5,120 s.\n3. The other threads are `BLOCKED (on object monitor)` and `waiting to lock` the **same address**.\n\nSo a remote call is made while holding a lock that every request needs. When the remote rate service becomes slow or stops answering, one request waits for the network and all others wait for that request. The frame not moving across three dumps shows that the read has no effective timeout.\n\nThe fix has two parts: do not hold the lock across I/O (refresh outside the lock and swap the value in, or let one thread refresh while the others keep using the stale value), and give the client call a read timeout.',
     productionImplications:
       'I/O under a lock turns a slow dependency into a full outage with idle CPU, which autoscaling on CPU will never notice. When reading dumps, group threads by stack, find the largest group, and follow its `waiting to lock` address to the thread that shows `locked` with the same address; what that owner is doing is the cause. Take several dumps a few seconds apart to separate "stuck" from "busy". Every remote call needs connect and read timeouts, and caches should refresh without blocking readers, for example asynchronously with stale values served in the meantime.',
     misconceptions: [
@@ -443,6 +444,6 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     hints: ['Which thread shows `locked` with the address the others are `waiting to lock`?', 'What is that thread\'s top frame, and how much CPU has it used?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -132,13 +132,18 @@ const LocalIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'local ids are lo
 const Md = z.string().trim().min(1)
 const ShortText = z.string().trim().min(1)
 
-export const ReferenceSchema = z.strictObject({
-  title: ShortText,
-  /** Omit for books; use `locator` (chapter, section) instead. */
-  url: z.url().startsWith('https://').optional(),
-  kind: z.enum(['official', 'spec', 'paper', 'book', 'article', 'talk']),
-  locator: ShortText.optional(),
-})
+export const ReferenceSchema = z
+  .strictObject({
+    title: ShortText,
+    /** For books, only when the publisher offers the full text free online (for example the Google SRE books). */
+    url: z.url().startsWith('https://').optional(),
+    kind: z.enum(['official', 'spec', 'paper', 'book', 'article', 'talk']),
+    /** Chapter or section. Required for a book without a free full-text link. */
+    locator: ShortText.optional(),
+  })
+  .refine((r) => r.kind !== 'book' || Boolean(r.locator) || Boolean(r.url), {
+    message: 'a book reference needs a locator (chapter or section) or a link to the free full text',
+  })
 export type Reference = z.infer<typeof ReferenceSchema>
 
 export const RubricCriterionSchema = z.strictObject({

@@ -126,7 +126,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['What makes a switch exhaustive when there is no `default`?', 'Does a `default` branch care how many subtypes exist?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'java-lang-002',
@@ -299,7 +299,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['For each parameter, ask: does the method read from it or write to it?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
   {
     id: 'java-lang-003',
@@ -406,7 +406,7 @@ export default defineQuestions('java-jvm', 'language-types', [
       { title: 'JEP 394: Pattern Matching for instanceof', url: 'https://openjdk.org/jeps/394', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'java-lang-004',
@@ -545,6 +545,6 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['What is the retention policy of an annotation that does not declare one?', 'Which kinds of program element does `@Inherited` affect?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
 ])

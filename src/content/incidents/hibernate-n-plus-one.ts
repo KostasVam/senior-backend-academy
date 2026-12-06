@@ -2,6 +2,7 @@ import { code, defineIncident } from '@/content/define'
 
 export default defineIncident({
   id: 'incident-hibernate-n-plus-one',
+  rev: 2,
   title: 'Order list latency creeps up for the largest merchants',
   module: 'spring-hibernate',
   subtopic: 'jpa-persistence',
@@ -308,7 +309,7 @@ export default defineIncident({
       label: 'Switch on Hibernate SQL logging and session statistics on one pod and capture one request',
       costMinutes: 5,
       reveals: ['sql-log'],
-      value: 'key',
+      value: 'supporting',
       rationale: 'Confirms the statement count per request from inside the application: 413 JDBC statements in one session for a response of 412 orders. Useful when no tracing is available, and it gives the number you will later assert on in a test.',
     },
     {
@@ -503,5 +504,5 @@ export default defineIncident({
     { title: 'PostgreSQL documentation: pg_stat_statements', url: 'https://www.postgresql.org/docs/current/pgstatstatements.html', kind: 'official' },
     { title: 'Vlad Mihalcea, High-Performance Java Persistence', kind: 'book', locator: 'Part II, chapter "Fetching": the N+1 query problem, DTO projections, batch fetching' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

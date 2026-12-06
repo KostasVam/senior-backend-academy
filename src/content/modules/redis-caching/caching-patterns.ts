@@ -97,7 +97,7 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
     ],
     hints: ['The database ordered the two updates correctly. What orders the two cache writes?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-patterns-002',
@@ -194,7 +194,7 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
       { title: 'Redis documentation: Key eviction', url: 'https://redis.io/docs/latest/develop/reference/eviction/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-patterns-003',
@@ -288,7 +288,7 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'redis-patterns-004',
@@ -380,6 +380,6 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
       { title: 'Redis documentation: Redis replication', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/replication/', kind: 'official' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

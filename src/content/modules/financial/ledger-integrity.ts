@@ -92,7 +92,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
       { title: 'Martin Fowler: Accounting Patterns', url: 'https://martinfowler.com/eaaDev/AccountingNarrative.html', kind: 'article' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'financial-ledger-002',
@@ -176,7 +176,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
       { title: 'Monolith to Microservices (Sam Newman)', kind: 'book', locator: 'Chapter 4, Decomposing the Database' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'financial-ledger-003',
@@ -186,7 +186,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
     interaction: 'open',
     title: 'Making ledger postings safe to retry',
     prompt:
-      'You own the ledger service of a fictional payments company, Brightpay. Other services call `POST /postings` to record money movements, and a Kafka consumer posts settlement events. Last month a network incident caused clients to time out and retry: 212 movements were posted twice, and one retry that carried a *different amount* under the same client reference was also accepted.\n\nDesign the posting path so that a retry can never create a second posting. Cover the API contract, what is stored and in which transaction, concurrent duplicates, a reused key with a different payload, the Kafka path, and how you would prove it works.',
+      'You own the ledger service of a fictional payments company. Other services call `POST /postings` to record money movements, and a Kafka consumer posts settlement events. Last month a network incident caused clients to time out and retry: 212 movements were posted twice, and one retry that carried a *different amount* under the same client reference was also accepted.\n\nDesign the posting path so that a retry can never create a second posting. Cover the API contract, what is stored and in which transaction, concurrent duplicates, a reused key with a different payload, the Kafka path, and how you would prove it works.',
     rubric: [
       { id: 'client-key', text: 'Requires a caller-supplied idempotency key that identifies the business operation and is stable across retries, and explains why a server-generated id cannot do this', weight: 3, level: 'must' },
       { id: 'atomic-with-effect', text: 'Records the key in the same database transaction as the ledger entries, protected by a unique constraint, so key and effect commit or roll back together', weight: 3, level: 'must' },
@@ -261,7 +261,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
       { title: 'Stripe API reference: Idempotent requests', url: 'https://docs.stripe.com/api/idempotent_requests', kind: 'official' },
     ],
     estimatedSeconds: 780,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
   {
     id: 'financial-ledger-004',
@@ -339,6 +339,6 @@ export default defineQuestions('financial', 'ledger-integrity', [
       { title: 'Designing Data-Intensive Applications (Martin Kleppmann)', kind: 'book', locator: 'Chapter 11, Databases and Streams: State, Streams, and Immutability' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
 ])

@@ -611,5 +611,5 @@ export default defineDesign({
     { title: 'Martin Kleppmann, Designing Data-Intensive Applications', kind: 'book', locator: 'Chapter 12, "Aiming for Correctness": exactly-once execution, operation identifiers and the end-to-end argument' },
     { title: 'PCI Security Standards Council, PCI DSS v4.0', kind: 'spec', locator: 'Scope of PCI DSS requirements; Requirement 3 (protect stored account data)' },
   ],
-  review: { status: 'draft', on: '2026-12-06' },
+  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
 })

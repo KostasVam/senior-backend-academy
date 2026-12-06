@@ -32,7 +32,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
       {
         id: 'queue-state',
         kind: 'table',
-        title: 'Queue invoice.render, 40 minutes after the last restart',
+        title: 'Queue invoice.render, 20 minutes after the last restart',
         columns: ['Metric', 'Value'],
         rows: [
           ['Ready', 14200],
@@ -84,7 +84,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
     misconceptions: [
       {
         claim: 'If a consumer does not acknowledge a message, the broker redelivers it after a short while.',
-        correction: 'An unacknowledged delivery stays assigned to that consumer until it is settled or the channel closes. Redelivery is triggered by a requeue or a closed channel, not by the passing of a few seconds.',
+        correction: 'An unacknowledged delivery stays assigned to that consumer until it is settled or the channel closes. Redelivery is triggered by a requeue or a closed channel, not by the passing of a few seconds; the only timer is the delivery acknowledgement timeout (30 minutes by default) where it applies.',
       },
       {
         claim: 'Prefetch only affects throughput.',
@@ -131,7 +131,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
     ],
     hints: ['Compare the "Unacked" figure with a number in the code.', 'Follow a message through the catch block: who tells the broker what happened to it?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-reliability-002',
@@ -207,7 +207,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
     ],
     hints: ['A rejected message is republished by the queue it was in.', 'What must be true of a message before a queue TTL can remove it?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
   {
     id: 'rabbitmq-reliability-003',
@@ -295,6 +295,6 @@ export default defineQuestions('rabbitmq', 'reliability', [
       { title: 'RabbitMQ documentation: Quorum Queues', url: 'https://www.rabbitmq.com/docs/quorum-queues', kind: 'official' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
 ])

@@ -61,7 +61,9 @@ export function scoreLab(scenario: SystemDesignScenario, workspace: DesignWorksp
   const capacityFraction = capacity.length ? capacity.reduce((sum, c) => sum + c.credit, 0) / capacity.length : 0
   const checks = evaluateChecks(workspace.graph, scenario.checks)
   const checklist = summarizeChecks(checks, workspace.overriddenChecks)
-  const automatic = (capacityFraction + checklist.fraction) / 2
+  // Anti-pattern rules pass vacuously on an empty canvas, so an empty diagram earns no checklist credit.
+  const checklistFraction = workspace.graph.nodes.length ? checklist.fraction : 0
+  const automatic = (capacityFraction + checklistFraction) / 2
 
   const criteria = allRubricCriteria(scenario)
   const selfAssessed = rubricFraction(
