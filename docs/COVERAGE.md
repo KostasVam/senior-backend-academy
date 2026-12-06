@@ -9,28 +9,28 @@ Flashcard concepts are listed separately and are not counted as items.
 
 | # | Module | Questions | Designs | Incidents | Items | Target | Coverage | Subtopics with content | Concept cards |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Core Java and JVM | 10 |  | 1 | 11 | 40 | 28% | 3 of 4 | 0 |
-| 2 | Collections and Streams | 1 |  |  | 1 | 30 | 3% | 1 of 4 | 0 |
-| 3 | Concurrency and Java Memory Model | 15 |  |  | 15 | 35 | 43% | 4 of 4 | 0 |
-| 4 | Spring Boot and Hibernate | 14 |  | 2 | 16 | 40 | 40% | 4 of 4 | 2 |
-| 5 | Python | 10 |  |  | 10 | 30 | 33% | 3 of 4 | 0 |
-| 6 | Databases, SQL, PostgreSQL and Oracle | 15 |  |  | 15 | 40 | 38% | 5 of 5 | 0 |
-| 7 | Apache Kafka | 6 |  | 1 | 7 | 40 | 18% | 2 of 5 | 0 |
-| 8 | RabbitMQ and Messaging | 0 |  |  | 0 | 20 | 0% | 0 of 3 | 0 |
-| 9 | Redis and Caching | 10 |  | 1 | 11 | 25 | 44% | 3 of 4 | 0 |
-| 10 | Distributed Systems | 7 |  |  | 7 | 40 | 18% | 3 of 5 | 0 |
-| 11 | System Design | 9 | 11 |  | 20 | 40 | 50% | 4 of 4 | 6 |
+| 1 | Core Java and JVM | 14 |  | 1 | 15 | 40 | 38% | 4 of 4 | 6 |
+| 2 | Collections and Streams | 14 |  |  | 14 | 30 | 47% | 4 of 4 | 6 |
+| 3 | Concurrency and Java Memory Model | 15 |  |  | 15 | 35 | 43% | 4 of 4 | 6 |
+| 4 | Spring Boot and Hibernate | 14 |  | 2 | 16 | 40 | 40% | 4 of 4 | 6 |
+| 5 | Python | 10 |  |  | 10 | 30 | 33% | 3 of 4 | 6 |
+| 6 | Databases, SQL, PostgreSQL and Oracle | 15 |  | 1 | 16 | 40 | 40% | 5 of 5 | 6 |
+| 7 | Apache Kafka | 16 |  | 2 | 18 | 40 | 45% | 5 of 5 | 8 |
+| 8 | RabbitMQ and Messaging | 9 |  |  | 9 | 20 | 45% | 3 of 3 | 4 |
+| 9 | Redis and Caching | 10 |  | 1 | 11 | 25 | 44% | 3 of 4 | 5 |
+| 10 | Distributed Systems | 14 |  | 2 | 16 | 40 | 40% | 4 of 5 | 7 |
+| 11 | System Design | 9 | 16 |  | 25 | 40 | 63% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 10 |  |  | 10 | 35 | 29% | 3 of 4 | 6 |
 | 13 | Design Patterns | 9 |  |  | 9 | 25 | 36% | 3 of 3 | 6 |
-| 14 | Networking and API Design | 3 |  |  | 3 | 25 | 12% | 1 of 3 | 0 |
-| 15 | Infrastructure and Cloud | 9 |  |  | 9 | 30 | 30% | 3 of 3 | 0 |
-| 16 | Security | 3 |  |  | 3 | 25 | 12% | 1 of 3 | 0 |
-| 17 | Testing and Quality | 3 |  |  | 3 | 25 | 12% | 1 of 3 | 0 |
+| 14 | Networking and API Design | 9 |  |  | 9 | 25 | 36% | 3 of 3 | 6 |
+| 15 | Infrastructure and Cloud | 9 |  | 1 | 10 | 30 | 33% | 3 of 3 | 6 |
+| 16 | Security | 9 |  |  | 9 | 25 | 36% | 3 of 3 | 6 |
+| 17 | Testing and Quality | 9 |  |  | 9 | 25 | 36% | 3 of 3 | 6 |
 | 18 | Production Engineering and SRE | 9 |  |  | 9 | 25 | 36% | 3 of 3 | 6 |
-| 19 | Algorithms and Data Structures | 4 |  |  | 4 | 30 | 13% | 1 of 3 | 0 |
-| 20 | Financial Computing | 10 |  |  | 10 | 20 | 50% | 3 of 3 | 0 |
-| 21 | Technical Leadership and Behavioral | 6 |  |  | 6 | 20 | 30% | 2 of 3 | 0 |
-| | **Total** | **163** | **11** | **5** | **179** | **640** | **28%** | | **26** |
+| 19 | Algorithms and Data Structures | 10 |  |  | 10 | 30 | 33% | 3 of 3 | 6 |
+| 20 | Financial Computing | 10 |  |  | 10 | 20 | 50% | 3 of 3 | 6 |
+| 21 | Technical Leadership and Behavioral | 9 |  |  | 9 | 20 | 45% | 3 of 3 | 6 |
+| | **Total** | **233** | **16** | **10** | **259** | **640** | **40%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -38,29 +38,29 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Difficulty | Count | Share |
 |---|---|---|
-| foundational | 3 | 2% |
-| intermediate | 65 | 40% |
-| advanced | 78 | 48% |
-| expert | 17 | 10% |
+| foundational | 4 | 2% |
+| intermediate | 91 | 39% |
+| advanced | 112 | 48% |
+| expert | 26 | 11% |
 
 ## Formats (questions)
 
 | Format | Count |
 |---|---|
-| open-ended | 22 |
-| single-choice | 19 |
-| order-steps | 14 |
-| multiple-choice | 13 |
-| match-concepts | 12 |
-| case-study | 11 |
-| predict-output | 11 |
-| compare-approaches | 10 |
-| identify-bug | 9 |
-| logs-metrics | 9 |
-| complete-code | 7 |
+| open-ended | 31 |
+| single-choice | 24 |
+| order-steps | 19 |
+| match-concepts | 19 |
+| case-study | 18 |
+| compare-approaches | 18 |
+| multiple-choice | 18 |
+| identify-bug | 17 |
+| predict-output | 15 |
+| logs-metrics | 14 |
+| complete-code | 11 |
+| estimation | 8 |
 | complexity | 6 |
 | sql-analysis | 5 |
-| estimation | 5 |
 | concurrency-issue | 4 |
 | execution-plan | 3 |
 | true-false | 3 |
@@ -69,16 +69,16 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Interaction | Count |
 |---|---|
-| single | 56 |
-| open | 35 |
-| multi | 15 |
-| matching | 14 |
-| ordering | 14 |
-| line-select | 10 |
-| numeric | 9 |
-| fill-blanks | 7 |
+| single | 78 |
+| open | 53 |
+| matching | 23 |
+| multi | 20 |
+| ordering | 19 |
+| line-select | 15 |
+| fill-blanks | 11 |
+| numeric | 11 |
 | boolean | 3 |
 
-Automatically graded questions: 128 of 163. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 180 of 233. The rest are open-ended and self-assessed against a rubric.
 
-Answer-length tell: in 52% of single-choice questions the correct option is the longest one (chance level is about 25% to 33%).
+Answer-length tell: in 45% of single-choice questions the correct option is the longest one (chance level is about 25% to 33%).

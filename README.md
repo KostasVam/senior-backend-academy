@@ -1,0 +1,191 @@
+# Senior Backend Academy
+
+An interactive study platform for experienced Java and Python backend engineers
+preparing for Senior, Lead and Staff interviews. It is a static single-page app: no
+backend, no account and no AI service. All progress stays in your browser.
+
+It includes:
+
+- **Question bank:** 233 questions across 21 modules, in 18 pedagogical formats and 9
+  answer types. Every option explains why it is right or wrong.
+- **Study modes:**
+  - diagnostic: 20, 40 or 60 items
+  - topic practice: immediate or delayed feedback
+  - weakness trainer: spaced repetition
+  - mock interviews: 30, 45 or 60 minutes, with follow-up chains
+  - timed exams
+  - flashcards
+  - bookmarks
+- **System Design Lab:** 16 scenarios, each with 15 sections, a visual architecture
+  editor and a keyboard outline editor, capacity exercises, structural checks, failure
+  injections, alternative designs with trade-offs, and a reference that stays hidden
+  until you commit.
+- **Incident Simulator:** 10 production incidents. You spend a time budget on
+  diagnostic steps that reveal evidence, write your own hypothesis before you see any
+  candidates, then choose a root cause, a mitigation and a fix.
+- **Analytics:** confidence-aware mastery, calibration, weekly trends and a
+  spaced-repetition schedule. All formulas are documented in
+  [docs/ALGORITHMS.md](docs/ALGORITHMS.md) and on the in-app "How scores work" page.
+- **Accelerated track:** ordered stages over the priority areas, plus five rehearsable
+  interview scenarios.
+
+Scores are learning indicators, not predictions of interview outcomes.
+
+## Privacy and access: read this before deploying
+
+- **A GitHub Pages site is public, even when the repository is private.** Anyone with
+  the URL can open the app. The app has no login and no access control, and does not
+  pretend to have any. (Private Pages with access control exists only on GitHub
+  Enterprise Cloud.)
+- The content is generic and fictional. It contains no credentials, personal data,
+  employer information or real production architecture. Company names in the scenarios
+  are deliberately generic.
+- Your progress is stored in your browser's IndexedDB and never leaves the device.
+  Clearing site data deletes it. Use **Settings → Export progress** to keep a backup,
+  and **Import** to restore it or move it to another browser. If IndexedDB is not
+  available (some private-browsing modes), the app runs in memory, shows a "not saved"
+  banner, and loses progress when the tab closes.
+- The page makes no network calls at runtime. Fonts are self-hosted, and there is no
+  analytics or tracking.
+
+## Getting started
+
+You need Node.js 24 or later.
+
+```bash
+npm ci
+npm run dev          # http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Type check, then production build into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run typecheck` | TypeScript, strict mode |
+| `npm run lint` | oxlint |
+| `npm test` | Unit and integration tests (Vitest, jsdom, fake IndexedDB) |
+| `npm run e2e` | Playwright smoke tests against the production build |
+| `npm run content:validate` | Validate the whole content bank (`-- --only kafka` for part of it) |
+| `npm run content:report` | Validate, then regenerate [docs/COVERAGE.md](docs/COVERAGE.md) |
+| `npm run content:snippets` | Run every code exhibit that declares an expected output and compare it |
+| `npm run content:links` | Check every reference URL |
+| `npm run check` | typecheck, lint, test, content validation and build, in that order |
+
+Playwright uses an installed browser: Edge by default on Windows (`PW_CHANNEL=chrome` to
+switch). Elsewhere, run `npx playwright install chromium` and set `PW_CHANNEL=` to an
+empty value. Snippets that need Java 21 run with the JDK at `JAVA21_HOME`; without it
+they are skipped. Python snippets use `python` (Windows) or `python3`; set `PYTHON` to
+override.
+
+## Architecture
+
+```
+src/
+  app/            shell, routing (hash router, one lazy chunk per page), Zustand store, navigation
+  content/        curriculum (21 modules and their subtopics), question files per module and subtopic,
+                  design scenarios, incidents, flashcard concepts, tracks, and the repository that loads them
+  content-tools/  validators and the coverage report
+  domain/         pure TypeScript, no React or DOM:
+    content/      Zod schema for all content (the single source of types)
+    assess/       one deterministic assessment strategy per answer type
+    scoring.ts    attempt scores and the independence rule
+    srs.ts        spaced repetition
+    mastery.ts    proficiency × evidence per subtopic and module
+    replay.ts     derives schedules, mastery, history and weaknesses from raw attempts
+    sessions/     diagnostic, exam, practice, weakness, mock and flashcard builders, recommendation
+    lab/          structural checks and lab scoring
+    incident/     incident scoring
+    persistence/  IndexedDB and memory adapters, migrations, export and import
+  features/       one folder per page
+  ui/             primitives, charts (accessible SVG with table alternatives), answer renderers, exhibits
+scripts/          content CLI, snippet verification, link checker
+tests/            unit/, integration/, e2e/, fixtures/exports/ (a golden export per data version)
+docs/             ALGORITHMS.md, CONTENT_GUIDE.md, COVERAGE.md (generated)
+```
+
+Key decisions:
+
+- **Raw facts only in storage.** Attempts, sessions, bookmarks and notes, design
+  workspaces and settings are stored. Everything else is computed by replaying attempts,
+  so a formula change applies to all past data and an import merge is just a replay.
+- **Registries keyed by answer type.** Renderers and assessment strategies are looked
+  up by `interaction`, so adding a question never needs UI changes.
+- **Stable ids and revisions.** Item ids are never reused. An item's `rev` goes up only
+  when its answer key changes. Older attempts then stay in history but stop counting
+  toward mastery. New content never resets progress.
+- **Versioned persisted data.** Stored and exported data carry `dataVersion`. One
+  migration pipeline (`src/domain/persistence/migrations.ts`) upgrades both stored data,
+  after writing a backup, and imported files. Files from a newer app version are refused.
+- **Hash routing with `base: './'`.** The build works under any GitHub Pages project
+  path without hard-coding the repository name, and deep links survive a reload.
+
+## Deployment to GitHub Pages
+
+`.github/workflows/ci.yml` runs lint, type check, tests, content validation, snippet
+verification, the build and the smoke tests on every push and pull request. On pushes
+to `main` it then deploys `dist/` to Pages. `.github/workflows/links.yml` checks
+reference links weekly.
+
+To deploy:
+
+1. Push the repository to GitHub.
+2. Under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to `main`. The site appears at `https://<owner>.github.io/<repository>/`.
+
+Pages for a private repository needs a paid GitHub plan (Pro, Team or Enterprise). Even
+then the site is public (see above).
+
+## Adding content
+
+Read [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md) first. In short:
+
+1. Add the item to the file for its module and subtopic under
+   `src/content/modules/<module>/`, or add a new file there. Design scenarios go in
+   `src/content/designs/`, incidents in `src/content/incidents/`, flashcards in
+   `src/content/concepts/`. Files are discovered automatically.
+2. Give it a new, never-used id. Fill in every required field: explanation, rationale
+   per option, misconceptions, a model answer, follow-ups, version notes and references.
+3. Run `npm run content:validate -- --only <path fragment>`. The validator checks:
+   - the schema, and duplicate ids
+   - that answers refer to real options, and that every option has a rationale
+   - that the format and answer type agree
+   - near-duplicate prompts
+   - subtopic references, and design and incident integrity (exhibits, steps, ideal paths,
+     the reference passing its checks)
+4. If a code exhibit declares `expectedOutput`, run `npm run content:snippets`.
+5. Run `npm run content:report` to update the coverage document.
+
+Changing an answer key means bumping `rev`. Fixing wording does not.
+
+## Tests
+
+- **Unit tests:**
+  - every question's keyed answer earns full credit, and a wrong answer does not
+  - scoring, SRS, and mastery, including the "repeat one easy question" and "new content
+    added" cases
+  - session builders with fixed seeds, and mock plans fitting their duration
+  - persistence against a golden v1 export, round-trip and merge
+  - structural checks: every reference design passes its own checks
+  - incident scoring: every incident's ideal run scores at least 90
+  - graph editing
+- **Integration tests:** every navigation entry renders, a full practice session, a
+  diagnostic run, persistence across a reload with IndexedDB, and keyboard-only
+  diagram editing.
+- **Playwright:** connecting components on the canvas and submitting a design, a
+  complete incident, and export then import of progress.
+
+## Known limitations
+
+- **Content:**
+  - About 259 of a planned 640 items exist; see [docs/COVERAGE.md](docs/COVERAGE.md).
+  - Every module has content, but depth varies.
+  - Items have been reviewed by a second reader, but most are marked `reviewed`, not
+    `verified` by execution or against a primary source.
+- **Grading:**
+  - There is no code execution in the browser. "Predict the output" items are static;
+    their outputs were verified when authored.
+  - Free-text answers are self-assessed against a rubric, and self-assessment is capped
+    at 85% credit.
+  - Structural checks in the lab see only component kinds and connections.
+- **Platform:** there is no sync between devices; use export and import.

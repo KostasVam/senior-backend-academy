@@ -54,7 +54,7 @@ function runtimeFor(exhibit: CodeExhibit): { command: string; fileName: string }
   if (exhibit.language === 'python') {
     if (exhibit.requires === 'python3.12') return process.env.PYTHON312 ? { command: process.env.PYTHON312, fileName: 'snippet.py' } : 'skip'
     if (exhibit.requires === 'python3.13') return process.env.PYTHON313 ? { command: process.env.PYTHON313, fileName: 'snippet.py' } : 'skip'
-    return { command: 'python', fileName: 'snippet.py' }
+    return { command: process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3'), fileName: 'snippet.py' }
   }
   return 'unsupported'
 }

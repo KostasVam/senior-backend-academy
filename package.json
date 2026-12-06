@@ -51,5 +51,8 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Interview preparation platform for Senior, Lead and Staff backend engineers"
+  "description": "Interview preparation platform for Senior, Lead and Staff backend engineers",
+  "engines": {
+    "node": ">=24"
+  }
 }

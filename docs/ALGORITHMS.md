@@ -1,0 +1,222 @@
+# How scores, mastery and scheduling work
+
+Every number on this page is defined in `src/domain/constants.ts`. The in-app page
+"How scores work" (`/analytics/scoring`) renders the same constants, so the two cannot
+drift apart. All scores are **learning indicators**. They are not predictions of how an
+interview will go.
+
+The stores keep only raw facts: attempts, sessions, bookmarks and notes, design
+workspaces, and settings. Review schedules, mastery and analytics are computed by
+replaying the attempt history (`src/domain/replay.ts`). A change to a formula therefore
+applies to all past data, and merging an imported file is just another replay.
+
+## 1. One attempt
+
+**Confidence** is chosen before feedback is shown: *Sure*, *Uncertain*, *Guessing* or
+*Don't know*.
+
+| Grading | Attempt score |
+|---|---|
+| Automatic (choice, ordering, numeric, line selection…) | correctness × confidence factor × hint factor |
+| Self-assessed (open answers, rubric ticks) | rubric fraction × 0.85 |
+| Blended (design lab, incident) | the blended score as computed by the lab or incident model |
+| Answer revealed ("I don't know: show the answer") | 0 |
+
+- Confidence factor: Sure 1.0, Uncertain 0.75, Guessing 0.25, Don't know 0.
+- If you say *Don't know* and then answer correctly, the answer counts as a guess (0.25).
+  A correct guess is never treated as understanding.
+- Hint factor: each hint multiplies the score by 0.75, down to a floor of 0.5.
+- Partial credit:
+  - **Multiple choice:** (correct picks − wrong picks) ÷ number of correct options, floored at 0.
+  - **Line selection:** scored the same way.
+  - **Fill in the blanks and matching:** the share of blanks or pairs that are right.
+  - **Ordering:** the share of item pairs in the right relative order (concordance).
+  - **Numeric:** full credit within a stated percentage of the expected value, and half
+    credit within a stated factor (for example between half and double).
+- Open answers combine the main rubric (60%) with any follow-ups you answered (40%,
+  scored by the key points you tick). If you answered no follow-ups, only the main rubric
+  counts.
+
+## 2. Independent evidence
+
+An attempt that comes less than **18 hours** after you last saw feedback on the same item
+is a *repeat*. A repeat shows in repeat accuracy, but it does not count toward mastery or
+change the review schedule. The window restarts at every feedback, so answering the same
+question over and over in one evening adds nothing.
+
+When an item's answer key changes, its `rev` goes up. Attempts made against the older
+`rev` stay in your history but stop counting toward mastery.
+
+## 3. Mastery
+
+Mastery is computed per **subtopic** and then rolled up per module.
+
+For each item you have attempted:
+
+- **Quality**: the weighted mean of its last three independent attempt scores, newest
+  first, with weights 0.6, 0.3 and 0.1.
+- **Freshness**: 2^(−age ÷ half-life), where age is the days since the last independent
+  attempt. The half-life is twice the item's current review interval, clamped between 21
+  and 120 days.
+- **Weight** by difficulty: foundational 1, intermediate 2, advanced 3, expert 4.
+
+For a subtopic:
+
+- **Target** = min(total weight of its items, 16).
+- **Evidence** = min(1, Σ weight × freshness ÷ target). This is how much of the subtopic
+  has been tested, recently.
+- **Proficiency** = Σ weight × freshness × quality ÷ Σ weight × freshness. This is how
+  well you did on what was tested.
+- **Mastery** = proficiency × evidence.
+
+Repeating one foundational question perfectly gives a proficiency near 100% but evidence
+of at most 1 ÷ 16 ≈ 6%, so mastery stays near 6%. A unit test covers this case
+(`tests/unit/mastery.test.ts`).
+
+**States**, checked in this order:
+
+| State | Rule |
+|---|---|
+| No content yet | the subtopic has no items |
+| Untested | no item attempted. This is not the same as weak. |
+| Thin evidence | evidence < 0.25 |
+| Weak | proficiency < 0.5 |
+| Strong | proficiency ≥ 0.75 and evidence ≥ 0.6 |
+| Developing | everything else |
+
+A subtopic is also marked **stale** when evidence lost to time reaches 0.3. Adding new
+questions to a subtopic never deletes progress. It can lower evidence, because the
+target may grow.
+
+Module mastery is the mean of its subtopics that have content. Module proficiency is
+the evidence-weighted mean over tested subtopics. Every view also shows the
+**self-assessed share**: how much of the evidence rests on your own rubric ticks.
+
+## 4. Spaced repetition
+
+The scheduler is a variant of SM-2. Each independent attempt maps to a grade from 0 to 5:
+
+| Outcome | Grade |
+|---|---|
+| Wrong while sure | 0 (the worst outcome: a misconception) |
+| Wrong, or answer revealed | 1 |
+| Correct but guessed | 2 |
+| Correct with a hint, or at least 80% correct | 3 |
+| Correct and uncertain | 4 |
+| Correct and sure | 5 |
+| Self-assessed: rubric ≥ 0.85 / ≥ 0.6 / ≥ 0.3 / below | 5 (if sure) or 4 / 3 / 2 / 1 |
+| Flashcards: Again / Hard / Good / Easy | 1 / 3 / 4 / 5 |
+
+Each grade then sets the next interval:
+
+- **Grades 4 and 5:** 1 day, then 3 days, then the previous interval × ease.
+- **Grade 3:** previous interval × 1.2 (at least 1 day).
+- **Grade 2:** 2 days, and the repetition count resets.
+- **Grades 0 and 1:** 1 day, and the item counts as a lapse.
+
+Ease starts at 2.5, stays between 1.3 and 2.8, and changes by −0.3, −0.2, −0.15, −0.14, 0
+or +0.1 for grades 0 to 5.
+
+The interval follows a few more rules:
+
+- It never exceeds 60 days.
+- With an interview date set, it never exceeds half the days remaining.
+- An interval of 4 days or more gets a deterministic ±10% fuzz, so reviews do not bunch up.
+- A success long before the due date does not lengthen the interval.
+- Due dates fall on a study day that rolls over at 04:00 local time.
+
+Flashcard grades affect only scheduling, never mastery.
+
+## 5. Session builders
+
+All builders are seeded, so a session can be reproduced from its seed.
+
+**Diagnostic** (20, 40 or 60 items):
+- Uses only auto-graded items of at most 3 minutes.
+- Items are spread across modules, with a difficulty mix of 20/40/30/10% (foundational to
+  expert).
+- Avoids items you saw in the last 14 days where the pool allows.
+- A 20-item run reports by domain, because 20 items cannot cover 21 modules. Larger runs
+  report by module.
+- Leadership has only self-assessed items, so it is listed as not assessed.
+
+**Exam:**
+- Uses auto-graded items with a difficulty mix of 10/35/40/15%.
+- The time limit is the sum of the items' estimated times × 1.1, unless you set it.
+- The deadline is absolute and survives a reload.
+
+**Weakness trainer:**
+- Candidates are ranked by:
+  - misconception (wrong while sure): 100
+  - failed: 80
+  - due for review: 60 to 80 by how overdue
+  - guessed: 50
+  - uncertain: 40
+  - untested items in a tested subtopic: 30 to 60
+  - untested subtopics: 35
+- Quotas per session: failed 40%, due 25%, low confidence 15%, untested 20%. Unused
+  share spills over by priority.
+- At most 3 items per subtopic and 40% per module.
+- Items seen in the last 18 hours are skipped.
+- Each item shows why it was chosen.
+
+**Mock interview** (30, 45 or 60 minutes):
+- Uses open questions only, in this order: a warm-up, deep-dives aimed at weak or untested
+  areas, a design question (45 and 60 minutes), and a behavioural question.
+- Each block's budget is the question's estimated time plus 2 minutes per follow-up, with
+  up to 3 follow-ups.
+- The plan always fits the chosen duration. It prefers questions that fit, then trims
+  follow-ups (never below one), then drops the last deep-dives.
+- Questions used in the last 30 days are avoided.
+
+**Recommendation** (the dashboard's "suggested next"), first rule that applies:
+1. no diagnostic yet → diagnostic
+2. 10 or more reviews due → weakness trainer
+3. 3 or more open misconceptions → weakness trainer
+4. a track stage not yet complete → that stage
+5. no mock interview in 7 days → mock interview
+6. otherwise → a timed exam
+
+## 6. System Design Lab score
+
+**Automatic part (40% of the score):**
+- It averages two fractions:
+  - **Capacity:** the steps graded within their tolerance bands.
+  - **Structural checklist:** required checks passed plus anti-patterns avoided, divided
+    by the number of required and anti-pattern checks.
+- Recommended checks are shown but do not count.
+- A check you mark "my design handles this differently" is left out.
+- An empty diagram earns no checklist credit.
+
+**Self-assessed part (60%):** the rubric fraction over all sections and failure scenarios,
+capped at 0.85.
+
+**Lab score** = 0.4 × automatic + 0.6 × 0.85 × self-assessed.
+
+The structural checks see only component kinds and connections. They cannot judge the
+reasoning behind a design, and the checklist panel says so. Every scenario's primary
+reference design passes its own required checks and avoids its anti-patterns; a unit
+test (`tests/unit/lab-incident.test.ts`) verifies this.
+
+## 7. Incident score (100 points)
+
+**Investigation (30 points):**
+- Up to 20 points for the share of key diagnostic steps taken.
+- 10 more if you took all key steps before committing to a hypothesis.
+- Minus 2 for each low-value or misleading step beyond the first two.
+- Minus 5 if you went over the time budget.
+
+**Root cause (30 points):** 30 for the root cause, 12 for a contributing cause, 0 for a
+wrong one.
+
+**Mitigation (20 points):**
+- 20 × (the strength of your best pick ÷ the strongest available), where "resolves"
+  counts 2 and "reduces" counts 1.
+- Any harmful mitigation gives 0.
+
+**Permanent fix (20 points):**
+- Scored by the fixes you chose: root fixes count 2, defences 1.
+- Any harmful fix gives 0.
+- Without a root fix, at most 10.
+
+Your written analysis is self-assessed against a checklist and shown separately.

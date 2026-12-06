@@ -104,6 +104,8 @@ least 5 different interactions.
 | `numeric` | Estimation, complexity counts | Give a tolerance; show the worked calculation in the explanation |
 | `open` | Interview questions, case studies, behavioural | Rubric, red flags, structured follow-ups with model answers |
 
+Choose the format by what the number measures. Use `complexity` when it is an operation count or cost that follows from an algorithm (for example the characters copied by a naive string join). Use `estimation` for back-of-the-envelope sizing: traffic, storage, replicas, retry fan-out, quorum sizes. Set `fullWithinPct` wide enough to accept the rounding the explanation itself teaches, such as rounding a day to 100,000 seconds.
+
 Every module needs at least two `open` questions, because mock interviews are built from them.
 On `open` questions every follow-up needs a `modelAnswer`, and follow-ups must not get easier.
 
