@@ -20,5 +20,7 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
     css: false,
+    // Integration tests load lazy route chunks and the whole question bank.
+    testTimeout: 30_000,
   },
 })

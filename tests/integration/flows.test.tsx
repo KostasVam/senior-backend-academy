@@ -1,0 +1,156 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it } from 'vitest'
+import { flushWrites, useApp } from '@/app/store'
+import type { ArchGraph, QuestionOf } from '@/domain/content/schema'
+import { IndexedDbAdapter } from '@/domain/persistence/idb'
+import { OutlineEditor } from '@/features/lab/OutlineEditor'
+import { startCustomPractice } from '@/features/session/create'
+import { testContent } from '../helpers'
+import { bootApp, renderAt } from './harness'
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const keyedText = (q: QuestionOf<'single'>) => q.options.find((o) => o.id === q.answer)!.text
+
+/** A question whose keyed option is plain text, so its radio can be found by accessible name. */
+async function singleQuestion(): Promise<QuestionOf<'single'>> {
+  const content = await testContent()
+  return content.questions.find((q): q is QuestionOf<'single'> => q.interaction === 'single' && /^[A-Za-z0-9 ,.;:'()-]+$/.test(keyedText(q)))!
+}
+
+/** The radio button of the keyed option. */
+const keyedRadio = (q: QuestionOf<'single'>) => screen.findByRole('radio', { name: new RegExp(escape(keyedText(q).slice(0, 40))) }, { timeout: 5000 })
+
+describe('practice session', () => {
+  it('answers a question, records the attempt with confidence and shows the report', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const q = await singleQuestion()
+    const started = startCustomPractice('Integration practice', [q.id])
+    if (!started.ok) throw new Error(started.reason)
+    const { router } = renderAt(`/session/${started.session.id}`)
+
+    await user.click(await keyedRadio(q))
+    const check = screen.getByRole('button', { name: 'Check answer' })
+    expect(check).toBeDisabled()
+    await user.click(screen.getByText('Sure'))
+    expect(check).toBeEnabled()
+    await user.click(check)
+
+    expect(await screen.findByRole('button', { name: 'Finish session' })).toBeInTheDocument()
+    const attempts = useApp.getState().attempts
+    expect(attempts).toHaveLength(1)
+    expect(attempts[0]).toMatchObject({ itemId: q.id, confidence: 'knew', grading: { kind: 'auto', raw: 1, correct: true } })
+
+    await user.click(screen.getByRole('button', { name: 'Finish session' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${started.session.id}/report`))
+    expect(useApp.getState().sessions[started.session.id]?.status).toBe('submitted')
+  })
+
+  it('records "show the answer" as revealed with no credit', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const q = await singleQuestion()
+    const started = startCustomPractice('Reveal', [q.id])
+    if (!started.ok) throw new Error(started.reason)
+    renderAt(`/session/${started.session.id}`)
+    await user.click(await screen.findByRole('button', { name: /show the answer/ }, { timeout: 5000 }))
+    await waitFor(() => expect(useApp.getState().attempts).toHaveLength(1))
+    expect(useApp.getState().attempts[0]).toMatchObject({ revealed: true, grading: { correct: false } })
+  })
+})
+
+describe('diagnostic', () => {
+  it('starts a 20-question diagnostic and reports unanswered items honestly', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const { router } = renderAt('/diagnostic')
+    await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    await user.click(screen.getByRole('radio', { name: /20/ }))
+    await user.click(screen.getByRole('button', { name: /Start/ }))
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/session\//))
+    const session = Object.values(useApp.getState().sessions).find((s) => s.mode === 'diagnostic')!
+    expect(session.mode).toBe('diagnostic')
+    expect(session.itemIds).toHaveLength(20)
+    expect(session.config.feedback).toBe('delayed')
+
+    await user.click(await screen.findByRole('button', { name: 'Submit…' }))
+    await user.click(screen.getByRole('button', { name: 'Submit and see the report' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${session.id}/report`))
+    expect(useApp.getState().sessions[session.id]?.status).toBe('submitted')
+    // Nothing was answered, so nothing counts as an attempt.
+    expect(useApp.getState().attempts).toHaveLength(0)
+  })
+})
+
+describe('persistence across reload', () => {
+  it('restores attempts, bookmarks and settings from IndexedDB', async () => {
+    const name = `reload-${Math.random()}`
+    await bootApp(await IndexedDbAdapter.open(name))
+    expect(useApp.getState().storage).toBe('indexeddb')
+    const q = await singleQuestion()
+    const started = startCustomPractice('Persist', [q.id])
+    if (!started.ok) throw new Error(started.reason)
+    const user = userEvent.setup()
+    renderAt(`/session/${started.session.id}`)
+    await user.click(await keyedRadio(q))
+    await user.click(screen.getByText('Sure'))
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    await screen.findByRole('button', { name: 'Finish session' })
+    await user.click(screen.getByRole('button', { name: /bookmark/i }))
+    act(() => flushWrites())
+    // Give the IndexedDB transactions a moment to commit.
+    await new Promise((r) => setTimeout(r, 50))
+
+    // "Reload": a fresh adapter on the same database and a fresh bootstrap.
+    useApp.setState({ attempts: [], sessions: {}, itemState: {} })
+    await bootApp(await IndexedDbAdapter.open(name))
+    const state = useApp.getState()
+    expect(state.attempts.map((a) => a.itemId)).toEqual([q.id])
+    expect(state.sessions[started.session.id]).toBeDefined()
+    expect(state.itemState[q.id]?.bookmarked).toBe(true)
+  })
+})
+
+describe('lab outline editor', () => {
+  function Harness({ initial, onGraph }: { initial: ArchGraph; onGraph: (g: ArchGraph) => void }) {
+    const [graph, setGraph] = useState(initial)
+    return (
+      <OutlineEditor
+        graph={graph}
+        onChange={(g) => {
+          setGraph(g)
+          onGraph(g)
+        }}
+      />
+    )
+  }
+
+  it('builds a diagram from the keyboard alone', async () => {
+    const user = userEvent.setup()
+    let latest: ArchGraph = { nodes: [], edges: [] }
+    render(<Harness initial={latest} onGraph={(g) => (latest = g)} />)
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Kind of new component' }), 'service')
+    await user.type(screen.getByRole('textbox', { name: 'Label of new component' }), 'Orders API')
+    await user.click(screen.getByRole('button', { name: 'Add component' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Kind of new component' }), 'sql-db')
+    await user.type(screen.getByRole('textbox', { name: 'Label of new component' }), 'Orders DB')
+    await user.click(screen.getByRole('button', { name: 'Add component' }))
+    expect(latest.nodes.map((n) => n.label)).toEqual(['Orders API', 'Orders DB'])
+
+    const connections = screen.getByRole('region', { name: 'Connections' })
+    await user.selectOptions(within(connections).getByRole('combobox', { name: 'From' }), latest.nodes[0]!.id)
+    await user.selectOptions(within(connections).getByRole('combobox', { name: 'To' }), latest.nodes[1]!.id)
+    await user.click(within(connections).getByRole('button', { name: 'Add connection' }))
+    expect(latest.edges).toHaveLength(1)
+    expect(latest.edges[0]).toMatchObject({ from: latest.nodes[0]!.id, to: latest.nodes[1]!.id })
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Label of Orders API' }), { target: { value: 'Order service' } })
+    expect(latest.nodes[0]!.label).toBe('Order service')
+    await user.click(screen.getByRole('button', { name: 'Remove Orders DB' }))
+    expect(latest.nodes).toHaveLength(1)
+    expect(latest.edges).toHaveLength(0)
+  })
+})
