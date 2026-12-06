@@ -32,7 +32,7 @@ export function BarList({ rows, className, emptyDisplay = 'no data' }: { rows: r
               <div className="h-full rounded-r-sm" style={{ width: `${Math.max(0.5, Math.min(1, row.value) * 100)}%`, background: 'var(--series-1)' }} />
             )}
           </div>
-          <div className={cn('w-16 text-right tabular-nums', row.value === null && 'text-muted')}>{row.value === null ? emptyDisplay : row.display}</div>
+          <div className={cn('min-w-16 whitespace-nowrap text-right tabular-nums', row.value === null && 'text-muted')}>{row.value === null ? emptyDisplay : row.display}</div>
         </li>
       ))}
     </ul>

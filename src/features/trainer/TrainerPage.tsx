@@ -77,7 +77,7 @@ export function TrainerPage() {
               return (
                 <li key={w.itemId}>
                   <Link to={`/question/${q.id}`} className="flex flex-wrap items-center gap-3 px-4 py-2 text-[13px] hover:bg-surface-2">
-                    <span className="min-w-0 flex-1 truncate">{q.title}</span>
+                    <span className="min-w-0 flex-1 truncate max-sm:basis-full">{q.title}</span>
                     <span className="text-xs text-muted">{moduleDef(q.module).short}</span>
                     <Badge tone={w.reason === 'misconception' || w.reason === 'failed' ? 'bad' : w.reason === 'due' ? 'accent' : 'warn'}>{WEAKNESS_REASON_LABEL[w.reason]}</Badge>
                   </Link>

@@ -188,7 +188,10 @@ export function DashboardPage() {
                   <Meter value={mm.mastery} label={`${m.title} mastery`} className="max-sm:hidden" />
                   <span className="flex items-center gap-2">
                     <span className="w-10 text-right tabular-nums">{mm.itemsAttempted ? percent(mm.mastery) : ''}</span>
-                    <MasteryBadge state={mm.state} stale={mm.stale} />
+                    {/* Fixed width so bars and percentages line up whatever the badge says. */}
+                    <span className="w-36 max-sm:w-auto">
+                      <MasteryBadge state={mm.state} stale={mm.stale} />
+                    </span>
                   </span>
                 </Link>
               </li>

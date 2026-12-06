@@ -197,7 +197,7 @@ export function DesignEditor({ graph, onChange, readOnly, title, exportName }: {
             Add component
           </Button>
           <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-          <label className="flex items-center gap-2 text-[13px] text-muted">
+          <label className="flex items-center gap-2 whitespace-nowrap text-[13px] text-muted">
             New connections are
             <Select className="h-8 w-40 text-[13px]" value={edgeKind} onChange={(e) => setEdgeKind(e.target.value as EdgeKind)}>
               {EDGE_KINDS.map((k) => (

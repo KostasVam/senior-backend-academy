@@ -126,7 +126,7 @@ export function LabPage() {
         </Callout>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <nav aria-label="Lab sections" className="lg:sticky lg:top-4 lg:self-start">
           <ol className="space-y-0.5 text-[13px] max-lg:flex max-lg:gap-1 max-lg:overflow-x-auto max-lg:pb-2">
             {SECTION_KEYS.map((k, i) => (

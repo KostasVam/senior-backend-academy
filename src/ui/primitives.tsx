@@ -142,22 +142,31 @@ export function EmptyState({ title, children, action }: { title: string; childre
   )
 }
 
-const FIELD = 'w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-muted disabled:opacity-60'
+const FIELD = 'rounded-md border border-line-strong bg-surface px-3 text-fg placeholder:text-muted disabled:opacity-60'
+
+/**
+ * Default width, height and text size for form fields, unless the caller sets its own.
+ * Without this, `w-full` and `w-44` would both apply and the stylesheet order would decide.
+ */
+function fieldSize(className: string | undefined, height: string): string {
+  const has = (pattern: RegExp) => Boolean(className && pattern.test(className))
+  return cn(!has(/(^|\s)w-/) && 'w-full', !has(/(^|\s)h-/) && height, !has(/(^|\s)text-(xs|sm|base|lg|\[)/) && 'text-sm')
+}
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(FIELD, 'h-10', className)} {...rest} />
+  return <input className={cn(FIELD, fieldSize(className, 'h-10'), className)} {...rest} />
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(FIELD, 'h-10 pr-8', className)} {...rest}>
+    <select className={cn(FIELD, fieldSize(className, 'h-10'), 'pr-8', className)} {...rest}>
       {children}
     </select>
   )
 }
 
 export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn(FIELD, 'min-h-28 py-2 leading-relaxed', className)} {...rest} />
+  return <textarea className={cn(FIELD, fieldSize(className, 'min-h-28'), 'py-2 leading-relaxed', className)} {...rest} />
 }
 
 export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
