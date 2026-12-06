@@ -37,6 +37,7 @@ const DraftAnswerSchema = z.object({
   flagged: z.boolean().optional(),
   attemptId: z.string().optional(),
   revealed: z.boolean().optional(),
+  referenceShownAt: Timestamp.optional(),
 })
 
 export const SessionRecordSchema = z.object({

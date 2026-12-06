@@ -1,0 +1,560 @@
+import { code, defineIncident } from '@/content/define'
+
+export default defineIncident({
+  id: 'incident-retry-storm-cascade',
+  title: 'Shop-wide outage that outlives a 38-second database switchover',
+  module: 'distributed-systems',
+  subtopic: 'resilience',
+  difficulty: 'expert',
+  tags: ['retries', 'retry-storm', 'metastable-failure', 'timeouts', 'load-shedding', 'cascading-failure'],
+
+  alert:
+    '**PagerDuty, 14:06 UTC:** `edge-gateway` 5xx rate is 64% on `/cart`, `/checkout` and `/search` and has been above 50% for 3 minutes. `storefront-bff`, `cart-service`, `offer-service` and `inventory-service` all report error-rate and latency alerts. Customers cannot add items to the cart or check out.',
+
+  context: {
+    summary:
+      'Harbourline is an online shop. A cart request passes through four services: `storefront-bff` asks `cart-service` for the cart, `cart-service` asks `offer-service` to price each line, and `offer-service` asks `inventory-service` whether the items are in stock. `inventory-service` is shared: `search-service` and fulfilment call it too. All services are Spring Boot 3 on Java 21 with virtual threads enabled, so none of them has a fixed pool of request threads. `inventory-service` runs 10 pods and handles about 100 requests per second per pod at full CPU; normal load is 650 requests per second (400 from `offer-service`, 250 from the other callers). Its PostgreSQL database has a primary and a standby.',
+    graph: {
+      nodes: [
+        { id: 'client', kind: 'client', label: 'Web and mobile clients', pos: [0, 140] },
+        { id: 'gw', kind: 'api-gateway', label: 'edge-gateway', pos: [200, 140] },
+        { id: 'bff', kind: 'service', label: 'storefront-bff (8 pods)', instances: 8, pos: [420, 140] },
+        { id: 'cart', kind: 'service', label: 'cart-service (12 pods)', instances: 12, pos: [640, 140] },
+        { id: 'offer', kind: 'service', label: 'offer-service (12 pods)', instances: 12, pos: [860, 140] },
+        { id: 'inventory', kind: 'service', label: 'inventory-service (10 pods)', instances: 10, pos: [1080, 140] },
+        { id: 'search', kind: 'service', label: 'search-service (6 pods)', instances: 6, pos: [860, 20] },
+        { id: 'pg', kind: 'sql-db', label: 'inventory-db (PostgreSQL, primary and standby)', instances: 2, pos: [1300, 140] },
+        { id: 'mon', kind: 'monitoring', label: 'Prometheus, tracing', pos: [640, 290] },
+      ],
+      edges: [
+        { id: 'e1', from: 'client', to: 'gw', kind: 'sync' },
+        { id: 'e2', from: 'gw', to: 'bff', kind: 'sync', label: 'timeout 30 s' },
+        { id: 'e3', from: 'bff', to: 'cart', kind: 'sync' },
+        { id: 'e4', from: 'cart', to: 'offer', kind: 'sync' },
+        { id: 'e5', from: 'offer', to: 'inventory', kind: 'sync' },
+        { id: 'e6', from: 'search', to: 'inventory', kind: 'sync' },
+        { id: 'e7', from: 'gw', to: 'search', kind: 'sync' },
+        { id: 'e8', from: 'inventory', to: 'pg', kind: 'sync' },
+        { id: 'e9', from: 'mon', to: 'inventory', kind: 'observes' },
+      ],
+    },
+  },
+
+  timeline: [
+    { at: '11:20', text: 'inventory-service 3.9.1 deployed (rolling). No alerts.' },
+    { at: '14:02:11', text: 'Planned switchover of inventory-db to its upgraded standby begins. Announced impact: "under one minute".' },
+    { at: '14:02:49', text: 'New primary accepts connections. The DBA verifies replication and closes the maintenance at 14:03.' },
+    { at: '14:06', text: 'Gateway 5xx alert fires. Errors have not subsided since the switchover.' },
+    { at: '14:11', text: 'Kubernetes has restarted six inventory-service pods after failed liveness probes. Error rates unchanged.' },
+    { at: '14:20', text: 'Incident commander asks for a diagnosis. The outage has lasted 18 minutes; the switchover lasted 38 seconds.' },
+  ],
+
+  evidence: [
+    {
+      category: 'logs',
+      caption: 'storefront-bff application log, one request thread, 14:19:37 to 14:20:07.',
+      exhibit: {
+        id: 'bff-log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'storefront-bff log',
+        code: code`
+          14:19:47.206 WARN  [tomcat-handler-48211] c.h.bff.cart.CartClient : GET http://cart-service/carts/c-5f02e1 attempt 1 of 3 failed: java.net.http.HttpTimeoutException: request timed out
+          14:19:57.306 WARN  [tomcat-handler-48211] c.h.bff.cart.CartClient : GET http://cart-service/carts/c-5f02e1 attempt 2 of 3 failed: java.net.http.HttpTimeoutException: request timed out
+          14:20:07.406 WARN  [tomcat-handler-48211] c.h.bff.cart.CartClient : GET http://cart-service/carts/c-5f02e1 attempt 3 of 3 failed: java.net.http.HttpTimeoutException: request timed out
+          14:20:07.415 ERROR [tomcat-handler-48211] c.h.bff.api.CartController : GET /cart failed after 30214 ms
+            org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://cart-service/carts/c-5f02e1": request timed out
+            Caused by: java.net.http.HttpTimeoutException: request timed out
+        `,
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Service overview at 14:20, with normal values for comparison.',
+      exhibit: {
+        id: 'status-overview',
+        kind: 'table',
+        title: 'Service status at 14:20',
+        columns: ['Service', 'Pods ready', 'Errors seen by its callers', 'p99 latency', 'CPU (% of limit)', 'Normal p99'],
+        rows: [
+          ['edge-gateway', '6 of 6', '64% (mostly 504)', '30.0 s', '21%', '310 ms'],
+          ['storefront-bff', '8 of 8', '78%', '30.2 s', '38%', '240 ms'],
+          ['cart-service', '12 of 12', '89%', '15.2 s', '55%', '160 ms'],
+          ['offer-service', '12 of 12', '94%', '6.1 s', '71%', '90 ms'],
+          ['search-service', '6 of 6', '41%', '2.1 s', '44%', '120 ms'],
+          ['inventory-service', '4 of 10', '98% (timeouts at the callers)', '2.0 s (caller timeout)', '100%', '35 ms'],
+          ['inventory-db', 'primary and standby', '0%', '4.2 ms', '14%', '4 ms'],
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'HTTP requests per second sent from each layer to the next (client-side `http_client_requests` counters), 13:50 to 14:25.',
+      exhibit: {
+        id: 'request-rates',
+        kind: 'series',
+        title: 'Request rate between layers on the cart path',
+        xLabel: 'minutes after 13:50',
+        unit: 'requests/s',
+        series: [
+          { name: 'gateway to storefront-bff (user requests)', points: [[0, 400], [10, 402], [12, 398], [13, 410], [15, 455], [18, 500], [20, 515], [25, 520], [30, 520], [35, 518]] },
+          { name: 'storefront-bff to cart-service', points: [[0, 400], [12, 400], [12.5, 900], [13, 1180], [14, 1290], [16, 1380], [20, 1430], [25, 1440], [30, 1440], [35, 1435]] },
+          { name: 'cart-service to offer-service', points: [[0, 400], [12, 400], [12.5, 1900], [13, 3300], [14, 3650], [16, 3900], [20, 4110], [25, 4150], [30, 4150], [35, 4140]] },
+          { name: 'offer-service to inventory-service', points: [[0, 400], [12, 400], [12.5, 1200], [13, 10400], [14, 10900], [16, 11500], [20, 12100], [25, 12200], [30, 12200], [35, 12180]] },
+        ],
+        markers: [
+          { x: 12.2, label: 'switchover starts' },
+          { x: 12.8, label: 'switchover complete' },
+          { x: 16, label: 'alert' },
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'Resilience4j retry counters (`resilience4j_retry_calls_total` by `kind`, as rates) and HTTP attempts for the three clients on the cart path.',
+      exhibit: {
+        id: 'retry-metrics',
+        kind: 'table',
+        title: 'Retry outcomes per client, calls per second',
+        columns: ['Client (service, retry instance)', 'Metric', '13:55', '14:20'],
+        rows: [
+          ['storefront-bff, cart', 'successful_without_retry', 400, 40],
+          ['storefront-bff, cart', 'successful_with_retry', 'below 1', 72],
+          ['storefront-bff, cart', 'failed_with_retry', 0, 408],
+          ['storefront-bff, cart', 'HTTP attempts sent', 400, '1,440'],
+          ['cart-service, offer', 'successful_without_retry', 400, 57],
+          ['cart-service, offer', 'successful_with_retry', 'below 1', 107],
+          ['cart-service, offer', 'failed_with_retry', 0, '1,276'],
+          ['cart-service, offer', 'HTTP attempts sent', 400, '4,150'],
+          ['offer-service, inventory', 'successful_without_retry', 400, 83],
+          ['offer-service, inventory', 'successful_with_retry', 'below 1', 161],
+          ['offer-service, inventory', 'failed_with_retry', 0, '3,906'],
+          ['offer-service, inventory', 'HTTP attempts sent', 400, '12,200'],
+        ],
+        caption: 'A "call" is one logical operation of the client, including all its attempts. `failed_without_retry` is 0 for all three clients.',
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'inventory-service and its database, 13:50 to 14:25.',
+      exhibit: {
+        id: 'inventory-saturation',
+        kind: 'series',
+        title: 'inventory-service saturation and inventory-db load',
+        xLabel: 'minutes after 13:50',
+        unit: '%',
+        series: [
+          { name: 'inventory-service CPU, ready pods (% of limit)', points: [[0, 33], [10, 34], [12, 34], [12.4, 12], [12.8, 60], [13, 100], [15, 100], [20, 100], [25, 100], [30, 100], [35, 100]] },
+          { name: 'Requests answered within the caller timeout of 2 s', points: [[0, 100], [12, 100], [12.3, 0], [12.8, 0], [13, 6], [15, 4], [18, 3], [20, 2], [25, 2], [30, 2], [35, 2]] },
+          { name: 'inventory-db primary CPU', points: [[0, 22], [12, 22], [12.3, 1], [12.8, 6], [13, 28], [15, 21], [18, 16], [20, 14], [25, 14], [30, 13], [35, 14]] },
+          { name: 'inventory-service pods ready (% of 10)', points: [[0, 100], [12, 100], [14, 100], [15, 90], [17, 70], [19, 50], [21, 40], [25, 50], [28, 30], [30, 40], [35, 40]] },
+        ],
+        markers: [
+          { x: 12.2, label: 'switchover starts' },
+          { x: 12.8, label: 'switchover complete' },
+        ],
+      },
+    },
+    {
+      category: 'config',
+      caption: 'Timeout and retry settings on the cart path, from the gateway route and the three application.yml files.',
+      exhibit: {
+        id: 'client-config',
+        kind: 'code',
+        language: 'yaml',
+        title: 'Client configuration, layer by layer',
+        code: code`
+          # edge-gateway: route /cart/** -> storefront-bff
+          response-timeout: 30s
+          retries: 0
+          ---
+          # storefront-bff: application.yml (client for cart-service)
+          spring.threads.virtual.enabled: true
+          clients:
+            cart:
+              connect-timeout: 1s
+              read-timeout: 10s
+          resilience4j:
+            retry:
+              instances:
+                cart:
+                  max-attempts: 3
+                  wait-duration: 100ms
+                  retry-exceptions:
+                    - org.springframework.web.client.ResourceAccessException
+                    - org.springframework.web.client.HttpServerErrorException
+          ---
+          # cart-service: application.yml (client for offer-service)
+          spring.threads.virtual.enabled: true
+          clients:
+            offer:
+              connect-timeout: 1s
+              read-timeout: 5s
+          resilience4j:
+            retry:
+              instances:
+                offer:
+                  max-attempts: 3
+                  wait-duration: 100ms
+                  retry-exceptions:
+                    - org.springframework.web.client.ResourceAccessException
+                    - org.springframework.web.client.HttpServerErrorException
+          ---
+          # offer-service: application.yml (client for inventory-service)
+          spring.threads.virtual.enabled: true
+          clients:
+            inventory:
+              connect-timeout: 1s
+              read-timeout: 2s
+          resilience4j:
+            retry:
+              instances:
+                inventory:
+                  max-attempts: 3
+                  wait-duration: 50ms
+                  retry-exceptions:
+                    - org.springframework.web.client.ResourceAccessException
+                    - org.springframework.web.client.HttpServerErrorException
+          # None of the three files has a circuitbreaker, bulkhead, ratelimiter or timelimiter section.
+        `,
+      },
+    },
+    {
+      category: 'traces',
+      caption: 'Trace of one `GET /cart` request at 14:19:37. Only the subtree of the first cart-service call is expanded; the second and third have the same shape.',
+      exhibit: {
+        id: 'trace-cart',
+        kind: 'trace',
+        title: 'Trace c07d…41a, GET /cart, 504 after 30.0 s (25 of 55 spans shown)',
+        spans: [
+          { id: 'gw', service: 'edge-gateway', op: 'GET /cart', startMs: 0, durMs: 30000, error: true },
+          { id: 'bff', parent: 'gw', service: 'storefront-bff', op: 'GET /cart', startMs: 3, durMs: 30214, error: true },
+          { id: 'a1', parent: 'bff', service: 'storefront-bff', op: 'GET cart-service /carts/{id} (attempt 1)', startMs: 5, durMs: 10000, error: true },
+          { id: 'c1', parent: 'a1', service: 'cart-service', op: 'GET /carts/{id}', startMs: 9, durMs: 15212, error: true },
+          { id: 'b1', parent: 'c1', service: 'cart-service', op: 'POST offer-service /offers/price (attempt 1)', startMs: 12, durMs: 5000, error: true },
+          { id: 'o1', parent: 'b1', service: 'offer-service', op: 'POST /offers/price', startMs: 15, durMs: 6104, error: true },
+          { id: 'i1', parent: 'o1', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 1)', startMs: 17, durMs: 2000, error: true },
+          { id: 's1', parent: 'i1', service: 'inventory-service', op: 'POST /stock/batch', startMs: 6412, durMs: 21 },
+          { id: 'i2', parent: 'o1', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 2)', startMs: 2067, durMs: 2000, error: true },
+          { id: 'i3', parent: 'o1', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 3)', startMs: 4117, durMs: 2000, error: true },
+          { id: 'b2', parent: 'c1', service: 'cart-service', op: 'POST offer-service /offers/price (attempt 2)', startMs: 5112, durMs: 5000, error: true },
+          { id: 'o2', parent: 'b2', service: 'offer-service', op: 'POST /offers/price', startMs: 5115, durMs: 6104, error: true },
+          { id: 'i4', parent: 'o2', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 1)', startMs: 5117, durMs: 2000, error: true },
+          { id: 'i5', parent: 'o2', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 2)', startMs: 7167, durMs: 2000, error: true },
+          { id: 'i6', parent: 'o2', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 3)', startMs: 9217, durMs: 2000, error: true },
+          { id: 'b3', parent: 'c1', service: 'cart-service', op: 'POST offer-service /offers/price (attempt 3)', startMs: 10212, durMs: 5000, error: true },
+          { id: 'o3', parent: 'b3', service: 'offer-service', op: 'POST /offers/price', startMs: 10215, durMs: 6104, error: true },
+          { id: 'i7', parent: 'o3', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 1)', startMs: 10217, durMs: 2000, error: true },
+          { id: 'i8', parent: 'o3', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 2)', startMs: 12267, durMs: 2000, error: true },
+          { id: 'i9', parent: 'o3', service: 'offer-service', op: 'POST inventory-service /stock/batch (attempt 3)', startMs: 14317, durMs: 2000, error: true },
+          { id: 'a2', parent: 'bff', service: 'storefront-bff', op: 'GET cart-service /carts/{id} (attempt 2)', startMs: 10105, durMs: 10000, error: true },
+          { id: 'c2', parent: 'a2', service: 'cart-service', op: 'GET /carts/{id} (13 child spans not shown)', startMs: 10109, durMs: 15212, error: true },
+          { id: 'a3', parent: 'bff', service: 'storefront-bff', op: 'GET cart-service /carts/{id} (attempt 3)', startMs: 20205, durMs: 10000, error: true },
+          { id: 'c3', parent: 'a3', service: 'cart-service', op: 'GET /carts/{id} (13 child spans not shown)', startMs: 20209, durMs: 15212, error: true },
+          { id: 's9', parent: 'i9', service: 'inventory-service', op: 'POST /stock/batch', startMs: 21730, durMs: 24 },
+        ],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'inventory-service pods at 14:20 and the events of one of them.',
+      exhibit: {
+        id: 'inventory-pods',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'kubectl get pods / describe pod, namespace shop',
+        code: code`
+          $ kubectl get pods -n shop -l app=inventory-service
+          NAME                                 READY   STATUS    RESTARTS        AGE
+          inventory-service-6c8f7d9b5d-2hx9q   0/1     Running   3 (41s ago)     179m
+          inventory-service-6c8f7d9b5d-4kzvw   1/1     Running   2 (3m12s ago)   179m
+          inventory-service-6c8f7d9b5d-7pd8n   0/1     Running   3 (2m5s ago)    178m
+          inventory-service-6c8f7d9b5d-b6m2c   1/1     Running   1 (9m41s ago)   178m
+          inventory-service-6c8f7d9b5d-cq5tj   0/1     Running   2 (58s ago)     178m
+          inventory-service-6c8f7d9b5d-f9wzl   0/1     Running   3 (104s ago)    178m
+          inventory-service-6c8f7d9b5d-jn4rv   1/1     Running   2 (4m27s ago)   177m
+          inventory-service-6c8f7d9b5d-k2s7h   0/1     Running   2 (16s ago)     177m
+          inventory-service-6c8f7d9b5d-r8xgd   1/1     Running   0               176m
+          inventory-service-6c8f7d9b5d-t3vbq   0/1     Running   3 (2m51s ago)   176m
+
+          $ kubectl describe pod inventory-service-6c8f7d9b5d-2hx9q -n shop | tail -6
+          Events:
+            Type     Reason     Age                 From     Message
+            ----     ------     ----                ----     -------
+            Warning  Unhealthy  71s (x9 over 15m)   kubelet  Liveness probe failed: Get "http://10.44.9.14:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+            Normal   Killing    71s (x3 over 14m)   kubelet  Container app failed liveness probe, will be restarted
+            Warning  Unhealthy  6s (x58 over 17m)   kubelet  Readiness probe failed: Get "http://10.44.9.14:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+        `,
+      },
+    },
+    {
+      category: 'db-metrics',
+      caption: 'inventory-db at 14:20.',
+      exhibit: {
+        id: 'db-status',
+        kind: 'table',
+        title: 'inventory-db: state after the switchover',
+        columns: ['Metric', 'Value at 14:20', 'Normal range'],
+        rows: [
+          ['Current primary', 'inventory-db-2 (promoted 14:02:49)', 'inventory-db-1 until today'],
+          ['Unavailable', '14:02:11 to 14:02:49 (38 s)', 'n/a'],
+          ['CPU utilisation', '14%', '20 to 25%'],
+          ['Transactions per second', '1,230', '1,900 to 2,100'],
+          ['Connections from inventory-service', '164 of 300', '200 (10 pods x 20)'],
+          ['  state = active', 6, '5 to 10'],
+          ['Query p99 (pg_stat_statements)', '4.2 ms', '3 to 5 ms'],
+          ['Lock waits', 0, '0'],
+          ['Replication lag of the new standby', '0 s', '0 s'],
+          ['Buffer cache hit ratio', '99.1%', '99.6%'],
+        ],
+      },
+    },
+    {
+      category: 'deploys',
+      caption: 'Deployments and maintenance in the last four weeks that touch the cart path.',
+      exhibit: {
+        id: 'deploy-history',
+        kind: 'deploys',
+        title: 'Change history',
+        entries: [
+          { at: '23 days ago', service: 'platform-http-starter', version: '4.0.0', summary: 'Service-to-service HTTP clients retry failed calls by default (3 attempts); adopted since by storefront-bff, cart-service and offer-service' },
+          { at: 'Yesterday 16:10', service: 'storefront-bff', version: '8.3.0', summary: 'New cart summary widget' },
+          { at: 'Today 11:20', service: 'inventory-service', version: '3.9.1', summary: 'Batch stock lookup returns a per-warehouse breakdown' },
+          { at: 'Today 14:02', service: 'inventory-db', version: 'PostgreSQL 16 minor update', summary: 'Planned switchover to the upgraded standby; unavailable 14:02:11 to 14:02:49; maintenance closed at 14:03' },
+        ],
+      },
+    },
+  ],
+
+  initialEvidence: ['bff-log', 'status-overview'],
+  budgetMinutes: 28,
+
+  steps: [
+    {
+      id: 'request-rates',
+      label: 'Compare request rates between the layers, from the gateway down to inventory-service',
+      costMinutes: 4,
+      reveals: ['request-rates'],
+      value: 'key',
+      rationale: 'The decisive graph. User traffic rose from 400 to 520 requests per second, yet inventory-service is being sent 12,200. Each hop multiplies the rate by a little less than three, the multiplication began at the switchover, and it did not stop when the switchover did. The load is generated inside the platform.',
+    },
+    {
+      id: 'retry-metrics',
+      label: 'Look at the retry counters of the HTTP clients in each layer',
+      costMinutes: 3,
+      reveals: ['retry-metrics'],
+      value: 'key',
+      rationale: 'Identifies the multiplier. In every layer nearly all calls end as `failed_with_retry`, and attempts are 2.8 to 2.9 times the calls. Three layers of three attempts: up to 27 requests to inventory-service for one user request.',
+    },
+    {
+      id: 'client-config',
+      label: 'Read the timeout and retry configuration of the three calling services',
+      costMinutes: 5,
+      reveals: ['client-config'],
+      value: 'key',
+      rationale: 'Explains why the storm sustains itself: three attempts everywhere with a fixed wait of 50 to 100 ms, no backoff, no jitter, no budget, no circuit breaker. Each callee can spend longer on its three attempts (6.1 s, 15.2 s) than its caller waits for one (5 s, 10 s), so callers give up and retry while the previous work is still running.',
+    },
+    {
+      id: 'inventory-saturation',
+      label: 'Look at inventory-service saturation and its database over the last 35 minutes',
+      costMinutes: 3,
+      reveals: ['inventory-saturation'],
+      value: 'supporting',
+      rationale: 'Separates the trigger from the present state: the database dipped for 38 seconds and has been underused since, while inventory-service went to 100% CPU and answers 2% of requests in time. It also shows capacity shrinking as pods fail their probes.',
+    },
+    {
+      id: 'trace',
+      label: 'Open a distributed trace of a failed GET /cart request',
+      costMinutes: 4,
+      reveals: ['trace-cart'],
+      value: 'supporting',
+      rationale: 'Makes the fan-out visible for one request: 3 calls to cart-service, 9 to offer-service, 27 to inventory-service. It also shows inventory-service starting work on a request 4.4 seconds after its caller had timed out, and cart-service still working after the gateway has returned 504.',
+    },
+    {
+      id: 'pods',
+      label: 'List the inventory-service pods and read their events',
+      costMinutes: 3,
+      reveals: ['inventory-pods'],
+      value: 'supporting',
+      rationale: 'Shows the second feedback loop: overloaded pods fail liveness and readiness probes, are restarted or taken out of rotation, and the remaining pods receive even more of the same load. Restarts are part of the problem here, not a remedy.',
+    },
+    {
+      id: 'deploys',
+      label: 'Review recent deployments and maintenance',
+      costMinutes: 2,
+      reveals: ['deploy-history'],
+      value: 'supporting',
+      rationale: 'Confirms the trigger and its end time, and shows where the retries came from: a shared client library that turned them on by default in every layer three weeks ago.',
+    },
+    {
+      id: 'db-check',
+      label: 'Check the inventory database after the switchover',
+      costMinutes: 5,
+      reveals: ['db-status'],
+      value: 'low',
+      rationale: 'The switchover started the incident, so the database is the first suspect. It is healthy and doing less work than on a normal day, which the overview table already suggested. Worth knowing, but it does not explain why nothing recovered.',
+    },
+    {
+      id: 'scale-inventory',
+      label: 'Scale inventory-service from 10 to 20 pods and watch',
+      costMinutes: 8,
+      reveals: [],
+      value: 'misleading',
+      rationale: 'The saturated service looks like the one that needs capacity. Twenty pods handle about 2,000 requests per second against 12,900 offered, and 20 pools of 20 connections exceed the 300 connections the database allows. New pods fail their probes as soon as they receive traffic. Eight minutes later nothing has changed.',
+    },
+    {
+      id: 'restart-chain',
+      label: 'Restart offer-service, then cart-service, then storefront-bff, one at a time',
+      costMinutes: 10,
+      reveals: [],
+      value: 'misleading',
+      rationale: 'Restarting one layer drops its in-flight calls for a moment. The layer above treats that as failures and retries, the layer below is still overloaded, and the restarted pods come back into the same storm. The loop has to be broken at its input, not at one of its stages.',
+    },
+  ],
+
+  hypotheses: [
+    {
+      id: 'retry-amplification',
+      statement:
+        'Three layers each retry three times without backoff, budget or deadline, so failures at inventory-service are amplified up to 27 times; the retry load alone exceeds its capacity, which keeps it failing and keeps the retries coming.',
+      verdict: 'root',
+      why: 'User traffic is 520 requests per second; inventory-service is sent 12,200 from this path, more than twelve times what its 10 pods can handle. Retry counters show about 2.9 attempts per call in each layer. Since 98% of attempts time out, the amplification stays near its maximum, and the service spends its capacity on requests whose callers have already given up. The state sustains itself although the trigger ended at 14:02:49.',
+    },
+    {
+      id: 'db-switchover',
+      statement: 'The switchover of inventory-db made inventory-service unavailable.',
+      verdict: 'contributing',
+      why: 'True for 38 seconds, and it is the trigger: it produced the first wave of timeouts. It is not the cause of an 18-minute outage. The database has been healthy since 14:02:49 and is now at 14% CPU. A system without the amplification would have recovered within seconds of the switchover completing.',
+    },
+    {
+      id: 'db-degraded',
+      statement: 'The new database primary is still degraded (cold cache, replication, locks), so inventory-service remains slow.',
+      verdict: 'wrong',
+      why: 'Query p99 is 4.2 ms, there are no lock waits, replication lag is zero and CPU is below its normal range. The database executes fewer transactions than usual because inventory-service completes less work, not because it cannot keep up.',
+    },
+    {
+      id: 'traffic-surge',
+      statement: 'A surge of external traffic (campaign, bot, attack) is overloading the platform.',
+      verdict: 'wrong',
+      why: 'The gateway forwards 520 requests per second, 30% above normal, and that increase began after the errors did: users reloading the page. The rate multiplies between internal layers, by 2.77, 2.88 and 2.94, which no external client can cause.',
+    },
+    {
+      id: 'inventory-regression',
+      statement: 'inventory-service 3.9.1, deployed this morning, has a performance regression or is under-provisioned.',
+      verdict: 'wrong',
+      why: 'It served 650 requests per second at 33% CPU for more than two and a half hours after the deployment. It is now being sent about 12,900 requests per second, twenty times its normal load. Any version at any reasonable size fails under that.',
+    },
+    {
+      id: 'network',
+      statement: 'A network or service-mesh fault is dropping calls to inventory-service.',
+      verdict: 'wrong',
+      why: 'The requests arrive: the trace contains server spans in inventory-service for them, starting seconds after the caller timed out, and the ready pods are at 100% CPU. Calls time out because the server is too busy to answer in 2 seconds, not because packets are lost.',
+    },
+  ],
+
+  mitigations: [
+    {
+      id: 'shed-load',
+      text: 'Shed load at the gateway: reject all but about 5% of cart and search traffic with a fast 503, wait until all inventory-service pods are ready, then ramp up in steps',
+      effect: 'resolves',
+      why: 'Breaks the loop at its input. With offered load below capacity, pods pass their probes and answer in time; successful calls are not retried, so the amplification collapses to about one. Ramping in steps keeps the system on the healthy side. Users see a clean error page for a few minutes instead of a 30-second hang.',
+    },
+    {
+      id: 'disable-retries',
+      text: 'Set max-attempts to 1 for the three clients (storefront-bff, cart-service, offer-service) and roll the change out',
+      effect: 'resolves',
+      why: 'Removes the multiplier. Without retries inventory-service is sent about 520 requests per second from this path plus the other callers, below its capacity. It must be done in all three layers: disabling retries only in offer-service still leaves 9 attempts per user request, around 4,150 requests per second. Slower than shedding, because it needs three rollouts.',
+    },
+    {
+      id: 'scale-inventory',
+      text: 'Scale inventory-service from 10 to 20 pods',
+      effect: 'neutral',
+      why: 'Doubles a capacity that is short by a factor of twelve. The additional connection pools (400 in total) also exceed the 300 connections of the database, so some new pods cannot start cleanly.',
+    },
+    {
+      id: 'rolling-restart',
+      text: 'Restart the services one at a time, starting with inventory-service',
+      effect: 'neutral',
+      why: 'Kubernetes has been restarting inventory-service pods for fifteen minutes with no effect. A fresh pod receives its share of 12,200 requests per second the moment it is ready. Nothing about the load changes.',
+    },
+    {
+      id: 'raise-timeouts',
+      text: 'Raise the offer-service to inventory-service timeout from 2 s to 10 s so that calls can complete',
+      effect: 'harmful',
+      why: 'Requests then wait longer in an overloaded service while cart-service still gives up after 5 seconds and retries. More requests are in flight at once, more of the completed work is discarded, and recovery moves further away.',
+    },
+    {
+      id: 'fail-back',
+      text: 'Switch the database back to the old primary',
+      effect: 'harmful',
+      why: 'The database is healthy. Another switchover is another 38 seconds of total unavailability, a fresh wave of timeouts on top of the storm, and a move onto the server that was just taken out for maintenance.',
+    },
+  ],
+
+  fixes: [
+    {
+      id: 'retry-budget-one-layer',
+      text: 'Retry in one layer only, with a retry budget (for example at most 10% additional calls per client) and exponential backoff with jitter',
+      quality: 'root',
+      why: 'Removes the multiplication. A budget caps the extra load at a fraction of normal traffic whatever the failure rate; retrying in a single layer, the one that knows whether the operation is safe to repeat, removes the exponent; backoff with jitter spreads what is left over time. Worst-case amplification drops from 27 to about 1.1.',
+    },
+    {
+      id: 'deadline-propagation',
+      text: 'Propagate deadlines: send the remaining time budget with each call, and stop working on a request when its deadline has passed',
+      quality: 'defense',
+      why: 'Stops the waste. Today offer-service starts a third attempt for a caller that timed out a second earlier, and inventory-service processes requests nobody is waiting for. With a propagated deadline a service refuses or abandons such work, and its timeouts and attempts always fit inside the caller\'s.',
+    },
+    {
+      id: 'circuit-breakers',
+      text: 'Add circuit breakers to the three clients',
+      quality: 'defense',
+      why: 'When most calls to a dependency fail, an open breaker fails fast and sends only probe traffic. That gives the dependency the breathing room it needs and gives users a quick answer. It limits the damage once failure is widespread, but does not address the multiplication at lower failure rates.',
+    },
+    {
+      id: 'server-load-shedding',
+      text: 'Protect inventory-service with admission control: bounded concurrency, a short queue, and cheap early rejection when full',
+      quality: 'defense',
+      why: 'A service should keep its goodput when overloaded. With virtual threads there is no accidental limit any more, so it has to be explicit: accept what can be served within the deadline, reject the rest immediately with a 503. Health probes should be answered outside that queue so that overload does not turn into restarts.',
+    },
+    {
+      id: 'autoscale',
+      text: 'Give inventory-service twice the pods and CPU-based autoscaling',
+      quality: 'cosmetic',
+      why: 'More headroom makes small incidents less likely to tip over. It does not survive a multiplier of 27, autoscaling reacts in minutes while a retry storm forms in seconds, and the database connection limit caps how far it can scale.',
+    },
+    {
+      id: 'more-retries',
+      text: 'Raise max-attempts to 5 in each layer so that calls ride out a 40-second switchover',
+      quality: 'harmful',
+      why: 'Three layers of five attempts is a multiplier of 125. Five immediate attempts span a few seconds, not 40, so they would not have bridged the switchover anyway. Planned maintenance is handled by draining or by one patient retry with backoff at the edge.',
+    },
+  ],
+
+  notesRubric: [
+    { id: 'amplification', text: 'Quantifies the amplification: three layers of three attempts, up to 27 calls per user request, and cites the measured rates per layer', weight: 3, level: 'must' },
+    { id: 'trigger-vs-cause', text: 'Separates the trigger (38-second switchover, long over) from the cause (retry amplification that sustains the overload)', weight: 3, level: 'must' },
+    { id: 'metastable', text: 'Explains why the system does not recover on its own: failures cause retries, retries cause overload, overload causes failures', weight: 2, level: 'senior' },
+    { id: 'wasted-work', text: 'Explains the timeout mismatch: a callee with retries can take longer than its caller waits, so work continues for callers that have given up', weight: 2, level: 'senior' },
+    { id: 'break-loop', text: 'Chooses a mitigation that breaks the feedback loop (shed load or disable retries in all layers) and explains why scaling, restarting and longer timeouts do not', weight: 2, level: 'senior' },
+    { id: 'design', text: 'Proposes structural fixes: retry budget, retries in one layer, backoff with jitter, deadline propagation, circuit breakers, server-side load shedding', weight: 2, level: 'staff' },
+  ],
+
+  debrief: {
+    narrative:
+      'At 14:02:11 the inventory database was switched over to its standby. For 38 seconds every call to `inventory-service` hung and timed out. That was planned, announced and uneventful on the database side.\n\nThree weeks earlier a shared client library had turned on retries by default: three attempts, a fixed wait of 50 to 100 ms. `storefront-bff`, `cart-service` and `offer-service` each adopted it. Nobody multiplied the numbers. When calls to `inventory-service` began to fail, `offer-service` sent each one three times; `cart-service`, seeing `offer-service` fail, called it three times; `storefront-bff` did the same to `cart-service`. One user request became up to 27 requests at the bottom. Within a minute `inventory-service` was being sent more than 10,000 requests per second from a path that normally sends 400.\n\nWhen the database came back at 14:02:49, the service faced over twelve times its capacity. It could not answer within 2 seconds, so the callers timed out and retried, so the load stayed. The timeouts made it worse: `offer-service` needs up to 6.1 seconds for its three attempts, but `cart-service` waits only 5; `cart-service` needs 15.2 seconds, `storefront-bff` waits 10. Each layer abandons a call and starts a new one while the old one is still fanning out below. `inventory-service` ended up processing requests whose callers had left seconds earlier, at 100% CPU, with 2% of answers arriving in time. Overloaded pods failed their health probes, were restarted or removed from rotation, and left more load for the rest. Users reloading the page added another 30%.\n\nThis is a metastable failure: a system pushed by a brief trigger into a state that feeds itself. Removing the trigger does not help, because the trigger is no longer what keeps it there. Only reducing the load below capacity does, by shedding traffic at the edge or switching the retries off.',
+    idealPath: ['deploys', 'request-rates', 'retry-metrics', 'client-config', 'inventory-saturation'],
+    prevention:
+      '- Decide where retries live. One layer retries, preferably the one closest to the user that knows the operation is idempotent; the others fail fast.\n- Give every client a retry budget, so that retries can add at most a small fraction to normal load, and use exponential backoff with jitter.\n- Propagate deadlines end to end and drop work whose deadline has passed. Derive each timeout from the caller\'s remaining budget, including the callee\'s retries.\n- Put circuit breakers on calls to shared dependencies, and admission control in front of every service: bounded concurrency, short queues, cheap rejection.\n- Keep health probes independent of request load, so that overload does not become a restart loop.\n- Treat shared client defaults as architecture decisions. A library that enables retries everywhere changes the worst-case load of every shared service.\n- Rehearse: inject a 30-second outage of a shared dependency in a test environment and check that load on it stays near normal and that the system recovers by itself.',
+    interviewAngle:
+      'This incident tests whether you think in feedback loops. Weak answers chase the trigger (the database) or the victim (scale inventory-service). Strong answers notice that the bottom of the stack receives more than twenty times the user traffic, compute 3 x 3 x 3, and state the defining property of a metastable failure: the cause that started it is gone, and the system stays down anyway. They mitigate by cutting load at the edge, accept a short, clean partial outage to end a long, messy one, and then discuss design: retry budgets, a single retrying layer, deadline propagation, and services that protect their own goodput. Staff-level candidates also ask how a platform default reached three layers without anyone computing the product.',
+  },
+
+  references: [
+    { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+    { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
+    { title: 'Amazon Builders\' Library: Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/', kind: 'article' },
+    { title: 'Bronson, Aghayev, Charapko, Zhu: Metastable Failures in Distributed Systems', kind: 'paper', locator: 'HotOS 2021' },
+    { title: 'Resilience4j documentation: Retry', url: 'https://resilience4j.readme.io/docs/retry', kind: 'official' },
+  ],
+  review: { status: 'draft', on: '2026-12-06' },
+})

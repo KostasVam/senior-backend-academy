@@ -1,0 +1,138 @@
+/** Builds and starts each kind of question session. Each returns the new session, or a reason it could not be built. */
+import { getDerived, useApp } from '@/app/store'
+import { moduleDef, subtopicDef } from '@/content/curriculum'
+import { now } from '@/domain/clock'
+import type { ModuleId } from '@/domain/content/schema'
+import { createRng, newSeed } from '@/domain/rng'
+import { buildDiagnostic, type DiagnosticSize } from '@/domain/sessions/diagnostic'
+import { buildExam, type ExamOptions } from '@/domain/sessions/exam'
+import { buildPractice, type PracticeOptions } from '@/domain/sessions/practice'
+import { buildWeaknessSession } from '@/domain/sessions/weakness'
+import type { SessionRecord } from '@/domain/types'
+import { startSession } from './engine'
+
+export type StartResult = { ok: true; session: SessionRecord } | { ok: false; reason: string }
+
+function content() {
+  const c = useApp.getState().content
+  if (!c) throw new Error('Content is not loaded yet')
+  return c
+}
+
+export function startPractice(options: PracticeOptions, feedback: 'immediate' | 'delayed'): StartResult {
+  const seed = newSeed()
+  // Open questions need the reference answer straight away, so they are left out when feedback is delayed.
+  const effective = feedback === 'delayed' ? { ...options, includeOpen: false } : options
+  const itemIds = buildPractice(content().questions, getDerived().history, effective, createRng(seed))
+  if (!itemIds.length) return { ok: false, reason: 'No questions match these filters.' }
+  const scope = options.module
+    ? `${moduleDef(options.module).short}${options.subtopic ? `: ${subtopicDef(options.module, options.subtopic)?.title ?? options.subtopic}` : ''}`
+    : 'All modules'
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'practice',
+      title: `Practice · ${scope}`,
+      itemIds,
+      seed,
+      config: {
+        feedback,
+        shuffleOptions: true,
+        hintsAllowed: feedback === 'immediate',
+        summary: `${itemIds.length} questions, ${feedback} feedback`,
+        params: { ...options },
+      },
+    }),
+  }
+}
+
+/** A practice session over an explicit list of questions (bookmarks, a diagnostic's gaps, a track scenario). */
+export function startCustomPractice(title: string, itemIds: string[]): StartResult {
+  const known = itemIds.filter((id) => content().questionById.has(id))
+  if (!known.length) return { ok: false, reason: 'There are no questions to practise.' }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'practice',
+      title,
+      itemIds: known,
+      config: { feedback: 'immediate', shuffleOptions: true, hintsAllowed: true, summary: `${known.length} selected questions`, params: {} },
+    }),
+  }
+}
+
+export function startDiagnostic(size: DiagnosticSize): StartResult {
+  const seed = newSeed()
+  const state = useApp.getState()
+  const previous = new Set(
+    Object.values(state.sessions)
+      .filter((s) => s.mode === 'diagnostic')
+      .flatMap((s) => s.itemIds),
+  )
+  const plan = buildDiagnostic(content().questions, getDerived().history, size, createRng(seed), now(), previous)
+  if (!plan.itemIds.length) return { ok: false, reason: 'There are no automatically graded questions to build a diagnostic from.' }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'diagnostic',
+      title: `Diagnostic · ${plan.itemIds.length} questions`,
+      itemIds: plan.itemIds,
+      seed,
+      config: {
+        feedback: 'delayed',
+        shuffleOptions: true,
+        hintsAllowed: false,
+        summary: `${plan.itemIds.length} questions sampled across ${plan.level === 'domain' ? 'domains' : 'modules'}`,
+        params: { size, level: plan.level, notAssessed: plan.notAssessed, allocation: plan.allocation },
+      },
+    }),
+  }
+}
+
+export function startExam(options: ExamOptions): StartResult {
+  const seed = newSeed()
+  const plan = buildExam(content().questions, getDerived().history, options, createRng(seed), now())
+  if (!plan.itemIds.length) return { ok: false, reason: 'No questions match these filters.' }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'exam',
+      title: `Exam · ${plan.itemIds.length} questions`,
+      itemIds: plan.itemIds,
+      seed,
+      durationSeconds: plan.durationSeconds,
+      config: {
+        feedback: 'delayed',
+        shuffleOptions: true,
+        hintsAllowed: false,
+        summary: `${plan.itemIds.length} questions in ${Math.round(plan.durationSeconds / 60)} minutes`,
+        params: { ...options, durationSeconds: plan.durationSeconds },
+      },
+    }),
+  }
+}
+
+export function startWeakness(count: number, module?: ModuleId): StartResult {
+  const seed = newSeed()
+  const derived = getDerived()
+  const questions = module ? content().questions.filter((q) => q.module === module) : content().questions
+  const ranked = module ? derived.weaknesses.filter((w) => content().questionById.get(w.itemId)?.module === module) : derived.weaknesses
+  const picked = buildWeaknessSession(questions, ranked, count, createRng(seed))
+  if (!picked.length) return { ok: false, reason: 'Nothing needs attention right now. Items answered in the last 18 hours are left out on purpose.' }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'weakness',
+      title: `Weakness trainer · ${picked.length} questions`,
+      itemIds: picked.map((p) => p.itemId),
+      seed,
+      config: {
+        feedback: 'immediate',
+        shuffleOptions: true,
+        hintsAllowed: true,
+        summary: `${picked.length} questions chosen from your history`,
+        params: { reasons: Object.fromEntries(picked.map((p) => [p.itemId, p.reason])) },
+      },
+    }),
+  }
+}

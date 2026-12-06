@@ -1,0 +1,269 @@
+/**
+ * Application state: loaded content plus the learner's raw records.
+ * Every change is written through the persistence adapter immediately.
+ */
+import { useMemo } from 'react'
+import { create } from 'zustand'
+import { loadContent, type ContentIndex } from '@/content/repository'
+import { now } from '@/domain/clock'
+import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
+import { IndexedDbAdapter } from '@/domain/persistence/idb'
+import { MemoryAdapter } from '@/domain/persistence/memory'
+import { migrateSnapshot } from '@/domain/persistence/migrations'
+import { derive, type Derived } from '@/domain/replay'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Theme } from '@/domain/types'
+
+export interface AppState {
+  status: 'loading' | 'ready' | 'error'
+  error: string | null
+  /** `memory` means the browser refused persistent storage: progress is lost when the tab closes. */
+  storage: 'indexeddb' | 'memory'
+  /** Set when a write failed after start-up. */
+  saveError: string | null
+  content: ContentIndex | null
+  attempts: Attempt[]
+  sessions: Record<string, SessionRecord>
+  itemState: Record<string, ItemState>
+  designs: Record<string, DesignWorkspace>
+  settings: Settings
+}
+
+export const useApp = create<AppState>(() => ({
+  status: 'loading',
+  error: null,
+  storage: 'memory',
+  saveError: null,
+  content: null,
+  attempts: [],
+  sessions: {},
+  itemState: {},
+  designs: {},
+  settings: { ...DEFAULT_SETTINGS },
+}))
+
+let adapter: PersistenceAdapter = new MemoryAdapter()
+
+function persist(write: Promise<void>): void {
+  write.catch((error: unknown) => {
+    useApp.setState({ saveError: error instanceof Error ? error.message : 'The browser refused to save.' })
+  })
+}
+
+function applySnapshot(snapshot: Snapshot): void {
+  useApp.setState({
+    attempts: snapshot.attempts,
+    sessions: Object.fromEntries(snapshot.sessions.map((s) => [s.id, s])),
+    itemState: Object.fromEntries(snapshot.itemState.map((s) => [s.itemId, s])),
+    designs: Object.fromEntries(snapshot.designs.map((d) => [d.id, d])),
+    settings: { ...DEFAULT_SETTINGS, ...snapshot.settings },
+  })
+}
+
+export function currentSnapshot(): Snapshot {
+  const s = useApp.getState()
+  return {
+    dataVersion: DATA_VERSION,
+    attempts: s.attempts,
+    sessions: Object.values(s.sessions),
+    itemState: Object.values(s.itemState),
+    designs: Object.values(s.designs),
+    settings: s.settings,
+  }
+}
+
+export function applyTheme(theme: Theme): void {
+  if (typeof document === 'undefined') return
+  const dark = theme === 'dark' || (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
+  document.documentElement.classList.toggle('dark', dark)
+  try {
+    localStorage.setItem('sba-theme', theme)
+  } catch {
+    // The theme is also kept in settings; localStorage only avoids a flash on load.
+  }
+}
+
+/** Loads content and stored progress. Safe to call more than once in tests with explicit arguments. */
+export async function bootstrap(options: { adapter?: PersistenceAdapter; content?: ContentIndex } = {}): Promise<void> {
+  try {
+    const content = options.content ?? (await loadContent())
+    if (options.adapter) {
+      adapter = options.adapter
+    } else {
+      try {
+        adapter = await IndexedDbAdapter.open()
+      } catch {
+        adapter = new MemoryAdapter()
+      }
+    }
+    const stored = await adapter.load()
+    let snapshot = stored
+    if (stored.dataVersion !== DATA_VERSION) {
+      // Keep a copy of the data exactly as it was, then upgrade it.
+      await adapter.backup(stored)
+      snapshot = migrateSnapshot(stored)
+      await adapter.replaceAll(snapshot)
+    }
+    applySnapshot(snapshot)
+    applyTheme(snapshot.settings.theme)
+    useApp.setState({ status: 'ready', content, storage: adapter.kind, error: null })
+  } catch (error) {
+    useApp.setState({ status: 'error', error: error instanceof Error ? error.message : String(error) })
+  }
+}
+
+// --- actions ---------------------------------------------------------------
+
+export function recordAttempts(attempts: readonly Attempt[]): void {
+  if (!attempts.length) return
+  const ids = new Set(attempts.map((a) => a.id))
+  useApp.setState((s) => ({ attempts: [...s.attempts.filter((a) => !ids.has(a.id)), ...attempts] }))
+  persist(adapter.putAttempts(attempts))
+}
+
+/**
+ * Sessions and design workspaces change on every keystroke, so their writes are
+ * coalesced: state updates at once, storage follows within 300 ms, and anything
+ * pending is flushed when the page is hidden.
+ */
+const pendingWrites = new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>()
+
+function schedule(key: string, run: () => void): void {
+  const existing = pendingWrites.get(key)
+  if (existing) clearTimeout(existing.timer)
+  const fire = () => {
+    pendingWrites.delete(key)
+    run()
+  }
+  pendingWrites.set(key, { timer: setTimeout(fire, 300), run: fire })
+}
+
+export function flushWrites(): void {
+  for (const { timer, run } of [...pendingWrites.values()]) {
+    clearTimeout(timer)
+    run()
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushWrites()
+  })
+  window.addEventListener('pagehide', flushWrites)
+}
+
+export function saveSession(session: SessionRecord): SessionRecord {
+  const next = { ...session, updatedAt: now() }
+  useApp.setState((s) => ({ sessions: { ...s.sessions, [next.id]: next } }))
+  schedule(`session:${next.id}`, () => {
+    const latest = useApp.getState().sessions[next.id]
+    if (latest) persist(adapter.putSession(latest))
+  })
+  return next
+}
+
+export function deleteSession(id: string): void {
+  useApp.setState((s) => {
+    const { [id]: _removed, ...rest } = s.sessions
+    return { sessions: rest }
+  })
+  const pending = pendingWrites.get(`session:${id}`)
+  if (pending) {
+    clearTimeout(pending.timer)
+    pendingWrites.delete(`session:${id}`)
+  }
+  persist(adapter.deleteSession(id))
+}
+
+function patchItemState(itemId: string, patch: Partial<Omit<ItemState, 'itemId' | 'updatedAt'>>): void {
+  const previous = useApp.getState().itemState[itemId] ?? { itemId, bookmarked: false, updatedAt: 0 }
+  const next: ItemState = { ...previous, ...patch, updatedAt: now() }
+  useApp.setState((s) => ({ itemState: { ...s.itemState, [itemId]: next } }))
+  persist(adapter.putItemState(next))
+}
+
+export function toggleBookmark(itemId: string): void {
+  patchItemState(itemId, { bookmarked: !useApp.getState().itemState[itemId]?.bookmarked })
+}
+
+export function setNote(itemId: string, note: string): void {
+  patchItemState(itemId, { note })
+}
+
+export function setSuspended(itemId: string, suspended: boolean): void {
+  patchItemState(itemId, { suspended })
+}
+
+export function saveDesign(workspace: DesignWorkspace): DesignWorkspace {
+  const next = { ...workspace, updatedAt: now() }
+  useApp.setState((s) => ({ designs: { ...s.designs, [next.id]: next } }))
+  schedule(`design:${next.id}`, () => {
+    const latest = useApp.getState().designs[next.id]
+    if (latest) persist(adapter.putDesign(latest))
+  })
+  return next
+}
+
+export function deleteDesign(id: string): void {
+  useApp.setState((s) => {
+    const { [id]: _removed, ...rest } = s.designs
+    return { designs: rest }
+  })
+  const pending = pendingWrites.get(`design:${id}`)
+  if (pending) {
+    clearTimeout(pending.timer)
+    pendingWrites.delete(`design:${id}`)
+  }
+  persist(adapter.deleteDesign(id))
+}
+
+export function updateSettings(patch: Partial<Settings>): void {
+  const next = { ...useApp.getState().settings, ...patch }
+  for (const key of Object.keys(next) as (keyof Settings)[]) if (next[key] === undefined) delete next[key]
+  useApp.setState({ settings: next })
+  if (patch.theme) applyTheme(patch.theme)
+  persist(adapter.putSettings(next))
+}
+
+/** Replaces all stored progress (import, or "delete all data"). */
+export async function replaceAllData(snapshot: Snapshot): Promise<void> {
+  for (const { timer } of pendingWrites.values()) clearTimeout(timer)
+  pendingWrites.clear()
+  await adapter.replaceAll(snapshot)
+  applySnapshot(snapshot)
+  applyTheme(snapshot.settings.theme)
+}
+
+export function emptySnapshot(): Snapshot {
+  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], settings: { ...DEFAULT_SETTINGS } }
+}
+
+// --- hooks -----------------------------------------------------------------
+
+export function useContent(): ContentIndex {
+  const content = useApp((s) => s.content)
+  if (!content) throw new Error('Content is not loaded yet')
+  return content
+}
+
+let derivedCache: { content: ContentIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived } | undefined
+
+/** Progress derived from the attempt history. Recomputed when attempts change, and every ten minutes. */
+export function getDerived(): Derived {
+  const s = useApp.getState()
+  if (!s.content) throw new Error('Content is not loaded yet')
+  const t = now()
+  const bucket = Math.floor(t / 600_000)
+  const c = derivedCache
+  if (c && c.content === s.content && c.attempts === s.attempts && c.interviewDate === s.settings.interviewDate && c.bucket === bucket) return c.value
+  const value = derive(s.content, s.attempts, s.settings.interviewDate, t)
+  derivedCache = { content: s.content, attempts: s.attempts, interviewDate: s.settings.interviewDate, bucket, value }
+  return value
+}
+
+export function useDerived(): Derived {
+  const content = useApp((s) => s.content)
+  const attempts = useApp((s) => s.attempts)
+  const interviewDate = useApp((s) => s.settings.interviewDate)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the inputs are read from the store inside getDerived
+  return useMemo(() => getDerived(), [content, attempts, interviewDate])
+}

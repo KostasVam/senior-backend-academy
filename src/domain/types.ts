@@ -74,6 +74,8 @@ export interface DraftAnswer {
   /** Attempt written for this answer, once graded. */
   attemptId?: string
   revealed?: boolean
+  /** Open questions: when the reference answer was shown, before self-assessment. */
+  referenceShownAt?: number
 }
 
 export interface SessionConfig {

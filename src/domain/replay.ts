@@ -1,0 +1,51 @@
+/**
+ * Everything the application shows about progress is derived here from the raw
+ * attempt history. Nothing derived is stored, so a change to a formula applies
+ * to past data as well, and importing or merging data is just a replay.
+ */
+import type { ContentIndex } from '@/content/repository'
+import { historyByItem, summarize, type AnalyticsSummary, type ItemHistory } from './analytics/selectors'
+import { buildCatalog, computeMastery, type CatalogItem, type MasteryReport } from './mastery'
+import { rankWeaknesses, type WeaknessCandidate } from './sessions/weakness'
+import { replayReviews, type ReviewState } from './srs'
+import type { Attempt } from './types'
+
+export interface Derived {
+  catalog: CatalogItem[]
+  catalogById: Map<string, CatalogItem>
+  /** Attempts on the current revision of items that still exist, plus flashcard attempts. */
+  attempts: Attempt[]
+  history: Map<string, ItemHistory>
+  reviews: Map<string, ReviewState>
+  mastery: MasteryReport
+  summary: AnalyticsSummary
+  weaknesses: WeaknessCandidate[]
+  computedAt: number
+}
+
+export function derive(content: ContentIndex, allAttempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
+  const catalog = buildCatalog(content)
+  const catalogById = new Map(catalog.map((c) => [c.id, c]))
+  // An attempt on an older revision of an item answered a different question; it stays in storage but is not counted.
+  const attempts = allAttempts.filter((a) => {
+    if (a.itemKind === 'flashcard') return true
+    const item = catalogById.get(a.itemId)
+    return item !== undefined && item.rev === a.itemRev
+  })
+  const interviewAt = interviewDate ? Date.parse(`${interviewDate}T09:00:00`) : NaN
+  const reviews = replayReviews(attempts, Number.isFinite(interviewAt) ? { interviewAt } : {})
+  const graded = attempts.filter((a) => a.itemKind !== 'flashcard')
+  const history = historyByItem(graded)
+  const mastery = computeMastery(catalog, graded, reviews, now)
+  return {
+    catalog,
+    catalogById,
+    attempts,
+    history,
+    reviews,
+    mastery,
+    summary: summarize(graded, now),
+    weaknesses: rankWeaknesses(content.questions, history, reviews, mastery, now),
+    computedAt: now,
+  }
+}
