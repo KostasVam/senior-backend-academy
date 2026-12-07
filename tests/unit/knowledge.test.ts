@@ -176,12 +176,18 @@ describe('foundations report', () => {
       [
         { domain: 'data-structures', id: 'hash-tables', title: 'Hash tables', audit: { coverage: 'partial', found: [], note: 'n' }, concepts: ['hash-table'] },
         { domain: 'data-structures', id: 'tries', title: 'Tries', audit: { coverage: 'none', found: [], note: 'n' }, concepts: [] },
+        { domain: 'data-structures', id: 'skip-lists', title: 'Skip lists', audit: { coverage: 'none', found: [], note: 'n' }, concepts: [], deferred: 'Rarely asked; deferred after the core structures.' },
       ],
     )
     const md = renderFoundationsMarkdown(r)
-    expect(md).toContain('| Data structures | 2 | 1 | 0 | 1 | 0 | 1 | 1 |')
+    // Topics, none, advanced only, partial, foundational, mapped, taught and assessed, deferred, concepts.
+    expect(md).toContain('| Data structures | 3 | 2 | 0 | 1 | 0 | 1 | 0 | 1 | 1 |')
     expect(md).toContain('Assessable items mapped to at least one concept: 1 of 4.')
-    expect(md).toContain('| Tries | None | - | not modelled | n |')
-    expect(md).toContain('| hash-table | Data structures | - | 1 | L1 | recognition 1 | - | draft | recall, mechanism, application, transfer |')
+    expect(md).toContain('| Tries | None | - | not modelled | Not covered | n |')
+    expect(md).toContain('| Skip lists | None | - | not modelled | Deferred: Rarely asked; deferred after the core structures. | n |')
+    expect(md).toContain('| Hash tables | Partial | - | hash-table | Mapped, not yet substantive | n |')
+    expect(md).toContain(
+      '| hash-table | Data structures | - | 1 | L1 | recognition 1 | - | draft | recall, mechanism, application, transfer | draft; nothing teaches it; 1 question(s); Test Out needs 2 |',
+    )
   })
 })

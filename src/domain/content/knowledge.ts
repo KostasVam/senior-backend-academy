@@ -182,6 +182,11 @@ export const FoundationTopicSchema = z.strictObject({
   }),
   /** Registered concepts that cover the topic. Empty means not yet modelled. */
   concepts: z.array(ConceptIdSchema).default([]),
+  /**
+   * Why the topic is deliberately not covered yet, for a topic with no concept. A deferred topic
+   * is reported as deferred, never as covered.
+   */
+  deferred: ShortText.min(20).max(300).optional(),
 })
 export type FoundationTopicInput = z.input<typeof FoundationTopicSchema>
 export type FoundationTopic = z.infer<typeof FoundationTopicSchema>

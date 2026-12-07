@@ -11,11 +11,12 @@
 import { FOUNDATION_DOMAINS, type Concept, type FoundationTopic, type Level } from '@/domain/content/knowledge'
 import { RELEVANCE_RANK } from '@/domain/content/goal'
 import type { ModuleId } from '@/domain/content/schema'
+import { TEST_OUT_MIN_QUESTIONS } from '@/domain/content/substance'
 import { conceptActions, type ConceptContext } from './next'
 import { conceptState, type ConceptState, type ConceptStateResult } from './states'
 
 /** A Test Out can only show a concept with at least this many mapped questions. */
-export const TEST_OUT_MIN_QUESTIONS = 2
+export { TEST_OUT_MIN_QUESTIONS }
 
 export interface FoundationConcept {
   concept: Concept

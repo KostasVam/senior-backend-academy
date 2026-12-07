@@ -4,6 +4,7 @@ import { useContent } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { LEVEL_LABEL } from '@/domain/content/knowledge'
 import { foundationsOverview, type FoundationConcept } from '@/domain/concepts/foundations'
+import { substanceByConcept, topicStatus } from '@/domain/content/substance'
 import { CONCEPT_STATE_LABEL, type ConceptState } from '@/domain/concepts/states'
 import { Badge, Button, Callout, Card, CardHeader, PageHeader } from '@/ui/primitives'
 import { STATE_TONE, useConceptContext, useRunTarget } from '../concepts/useConceptActions'
@@ -40,7 +41,15 @@ export function FoundationsPage() {
   const ctx = useConceptContext()
   const { run, error } = useRunTarget()
   const overview = useMemo(() => foundationsOverview(content.knowledge, content.foundations, ctx), [content, ctx])
-  const modelled = content.foundations.filter((t) => t.concepts.length > 0).length
+  const coverage = useMemo(() => {
+    const substance = substanceByConcept(content.knowledge, content.lessons)
+    const status = content.foundations.map((t) => topicStatus(t, substance))
+    return {
+      mapped: content.foundations.filter((t) => t.concepts.length > 0).length,
+      taught: status.filter((s) => s === 'substantive').length,
+      deferred: status.filter((s) => s === 'deferred').length,
+    }
+  }, [content])
   const sequence = overview.sequence.slice(0, SEQUENCE_SHOWN)
 
   return (
@@ -50,8 +59,10 @@ export function FoundationsPage() {
         description="The computer science foundations the advanced modules build on. Counts show what your answers have demonstrated so far. A concept you have not answered on is “not assessed”, which says nothing about what you know."
       />
       <p className="text-[13px] text-muted">
-        {content.knowledge.length} concepts model {modelled} of the {content.foundations.length} topics in the
-        foundations checklist. The other topics have no concept here yet.
+        {content.knowledge.length} concepts model {coverage.mapped} of the {content.foundations.length} topics in the
+        foundations checklist, and {coverage.taught} of those are both taught and assessed here.
+        {coverage.deferred > 0 && ` ${coverage.deferred} topics are deliberately deferred.`} The other topics have no
+        concept here yet.
       </p>
       {error && <Callout tone="warn">{error}</Callout>}
 

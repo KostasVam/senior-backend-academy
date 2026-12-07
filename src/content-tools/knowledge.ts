@@ -18,6 +18,7 @@ import {
   type ResourceRef,
 } from '@/domain/content/knowledge'
 import type { Difficulty } from '@/domain/content/schema'
+import { substanceByConcept, topicStatus, TOPIC_STATUS_LABEL, type ConceptSubstance, type TopicStatus } from '@/domain/content/substance'
 
 interface Finding {
   level: 'error' | 'warning'
@@ -236,6 +237,7 @@ export function validateKnowledge(raw: RawContent, add: (f: Finding) => void, op
       if (problem) add({ level: 'error', where, message: `audit: ${problem}` })
     }
     if (crossFile) for (const id of t.concepts) if (!ids.has(id)) add({ level: 'error', where, message: `unknown concept "${id}"` })
+    if (t.deferred && t.concepts.length) add({ level: 'error', where, message: 'a topic modelled by a concept cannot also be deferred' })
   }
   return { concepts, topics }
 }
@@ -265,6 +267,17 @@ function missingDimensions(c: Concept): DeclarableDimension[] {
   return (['recall', 'mechanism', 'application', 'transfer'] as const).filter((d) => !have.has(d))
 }
 
+/** Why a concept is not substantive, or "-" when it is. */
+function shortfall(s: ConceptSubstance | undefined): string {
+  if (!s) return '-'
+  const why: string[] = []
+  if (!s.reviewed) why.push('draft')
+  if (!s.instruction) why.push('nothing teaches it')
+  if (s.assessedObjectives < s.objectives) why.push(`${s.objectives - s.assessedObjectives} objective(s) unassessed`)
+  if (!s.testOut) why.push(`${s.questions} question(s); Test Out needs 2`)
+  return why.length ? why.join('; ') : '-'
+}
+
 export function renderFoundationsMarkdown(raw: RawContent): string {
   const concepts = raw.knowledge
   const byId = new Map(concepts.map((c) => [c.id, c]))
@@ -272,6 +285,9 @@ export function renderFoundationsMarkdown(raw: RawContent): string {
   const lines: string[] = []
   const totalItems = raw.questions.length + raw.exercises.length + raw.designs.length + raw.incidents.length
   const mapped = new Set(concepts.flatMap((c) => c.assessments.map((a) => `${a.kind}:${a.id}`)))
+  const substance = substanceByConcept(concepts, raw.lessons, new Set(raw.questions.map((q) => q.id)))
+  const status = new Map(topics.map((t) => [t, topicStatus(t, substance)]))
+  const countStatus = (ts: readonly FoundationTopic[], s: TopicStatus) => ts.filter((t) => status.get(t) === s).length
 
   lines.push(
     '# Foundations curriculum mapping',
@@ -285,22 +301,25 @@ export function renderFoundationsMarkdown(raw: RawContent): string {
     '  - `foundational`: it is directly assessed and explained at an introductory level.',
     '- **Concepts** are the registry entries that now model the topic. A topic without concepts is not yet modelled.',
     '- **Assessment** counts are mappings of existing items to a concept objective, by evidence dimension. A mapping is an editorial judgement and carries the concept\'s review record.',
+    '- **Mapped** topics have at least one concept. Mapping alone says nothing about teaching.',
+    '- **Taught and assessed** topics have only concepts that are reviewed, are taught by a lesson or a linked primer, have every objective assessed, and have at least two questions for Test Out. This is computed from metadata: whether the linked instruction really teaches each objective is checked in review, not computed.',
+    '- **Deferred** topics are deliberately not covered yet, each with its reason.',
     '',
     '## Summary',
     '',
-    '| Domain | Topics | None | Advanced only | Partial | Foundational | Topics modelled | Concepts |',
-    '|---|---|---|---|---|---|---|---|',
+    '| Domain | Topics | None | Advanced only | Partial | Foundational | Mapped | Taught and assessed | Deferred | Concepts |',
+    '|---|---|---|---|---|---|---|---|---|---|',
   )
   for (const d of FOUNDATION_DOMAINS) {
     const ts = topics.filter((t) => t.domain === d.id)
     const count = (c: keyof typeof COVERAGE_LABEL) => ts.filter((t) => t.audit.coverage === c).length
     lines.push(
-      `| ${d.title} | ${ts.length} | ${count('none')} | ${count('advanced-only')} | ${count('partial')} | ${count('foundational')} | ${ts.filter((t) => t.concepts.length).length} | ${concepts.filter((c) => c.domain === d.id).length} |`,
+      `| ${d.title} | ${ts.length} | ${count('none')} | ${count('advanced-only')} | ${count('partial')} | ${count('foundational')} | ${ts.filter((t) => t.concepts.length).length} | ${countStatus(ts, 'substantive')} | ${countStatus(ts, 'deferred')} | ${concepts.filter((c) => c.domain === d.id).length} |`,
     )
   }
   const all = (c: keyof typeof COVERAGE_LABEL) => topics.filter((t) => t.audit.coverage === c).length
   lines.push(
-    `| **All** | **${topics.length}** | **${all('none')}** | **${all('advanced-only')}** | **${all('partial')}** | **${all('foundational')}** | **${topics.filter((t) => t.concepts.length).length}** | **${concepts.length}** |`,
+    `| **All** | **${topics.length}** | **${all('none')}** | **${all('advanced-only')}** | **${all('partial')}** | **${all('foundational')}** | **${topics.filter((t) => t.concepts.length).length}** | **${countStatus(topics, 'substantive')}** | **${countStatus(topics, 'deferred')}** | **${concepts.length}** |`,
     '',
     `Assessable items mapped to at least one concept: ${mapped.size} of ${totalItems}. Unmapped items keep counting toward subtopic mastery exactly as before.`,
     '',
@@ -309,13 +328,15 @@ export function renderFoundationsMarkdown(raw: RawContent): string {
   for (const d of FOUNDATION_DOMAINS) {
     const ts = topics.filter((t) => t.domain === d.id)
     if (!ts.length) continue
-    lines.push(`## ${d.title}`, '', '| Topic | Audit coverage | Existing content found | Concepts | Audit note |', '|---|---|---|---|---|')
+    lines.push(`## ${d.title}`, '', '| Topic | Audit coverage | Existing content found | Concepts | Status | Audit note |', '|---|---|---|---|---|---|')
     for (const t of ts) {
       const kinds = new Map<string, number>()
       for (const r of t.audit.found) kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1)
       const found = kinds.size ? [...kinds].map(([k, n]) => `${n} ${k}${n === 1 ? '' : 's'}`).join(', ') : '-'
       const cs = t.concepts.length ? t.concepts.map((id) => byId.get(id)?.title ?? id).join(', ') : 'not modelled'
-      lines.push(`| ${t.title} | ${COVERAGE_LABEL[t.audit.coverage]} | ${found} | ${cs} | ${t.audit.note.replace(/\|/g, '\\|')} |`)
+      const st = status.get(t) ?? 'open'
+      const label = (st === 'deferred' ? `Deferred: ${t.deferred ?? ''}` : TOPIC_STATUS_LABEL[st]).replace(/\|/g, '\\|')
+      lines.push(`| ${t.title} | ${COVERAGE_LABEL[t.audit.coverage]} | ${found} | ${cs} | ${label} | ${t.audit.note.replace(/\|/g, '\\|')} |`)
     }
     lines.push('')
   }
@@ -323,8 +344,8 @@ export function renderFoundationsMarkdown(raw: RawContent): string {
   lines.push(
     '## Concepts',
     '',
-    '| Concept | Domain | Prerequisites | Objectives | Levels | Assessment by dimension | Exercises | Review | Missing evidence |',
-    '|---|---|---|---|---|---|---|---|---|',
+    '| Concept | Domain | Prerequisites | Objectives | Levels | Assessment by dimension | Exercises | Review | Missing evidence | Not yet substantive because |',
+    '|---|---|---|---|---|---|---|---|---|---|',
   )
   for (const c of [...concepts].sort((a, b) => FOUNDATION_DOMAINS.findIndex((d) => d.id === a.domain) - FOUNDATION_DOMAINS.findIndex((d) => d.id === b.domain) || a.id.localeCompare(b.id))) {
     const domain = FOUNDATION_DOMAINS.find((d) => d.id === c.domain)?.title ?? c.domain
@@ -332,7 +353,7 @@ export function renderFoundationsMarkdown(raw: RawContent): string {
     const exercises = c.assessments.filter((a) => a.kind === 'exercise').length
     const missing = missingDimensions(c)
     lines.push(
-      `| ${c.title} | ${domain} | ${prereq} | ${c.objectives.length} | ${levelRange(c.objectives.map((o) => o.level))} | ${dimensionSummary(c)} | ${exercises || '-'} | ${c.review.status} | ${missing.length ? missing.join(', ') : '-'} |`,
+      `| ${c.title} | ${domain} | ${prereq} | ${c.objectives.length} | ${levelRange(c.objectives.map((o) => o.level))} | ${dimensionSummary(c)} | ${exercises || '-'} | ${c.review.status} | ${missing.length ? missing.join(', ') : '-'} | ${shortfall(substance.get(c.id))} |`,
     )
   }
   lines.push('')
