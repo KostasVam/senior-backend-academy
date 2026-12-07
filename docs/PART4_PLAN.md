@@ -180,9 +180,9 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 |---|---|---|
 | P4.1 | Audit, `LEARNING_SCIENCE.md`, this plan, the Part 5 boundary | done (`53ff27c`) |
 | P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | done (`7364a3b`) |
-| P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done |
-| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | next |
-| P4.5 | The six reference lesson families end to end, with verified content | |
+| P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done (`5a12f55`) |
+| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | done |
+| P4.5 | The six reference lesson families end to end, with verified content | next |
 | P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | |
 | P4.7 | Goals and tracks, interview relevance, daily plans | |
 | P4.8 | Fill the foundation gaps that P4.2 identified | |
@@ -241,6 +241,33 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
   - 918 unit and integration tests, including 23 for evidence, plans, progress, validation and the resource contract, and 3 lesson UI flows.
   - 10 Playwright tests.
 - **Resume point:** P4.4, prerequisite evaluation, Test Out and adaptive recommendations.
+
+## P4.4 result: Test Out, concept pages and next actions (2026-12-07)
+
+- **Test Out** is a new session mode, `test-out` (`src/domain/concepts/testOut.ts`, `docs/ALGORITHMS.md` section 11).
+  - It can be started from a concept page, from a lesson (its own concepts, or its missing prerequisites), or for a whole domain from the concept list.
+  - It draws distinct questions per concept into recall (asked recall-first), mechanism, application and misconception slots, and leaves out questions answered in the last 18 hours.
+  - The report shows a per-concept outcome: not assessed, unfamiliar, partially understood, understood but not independently demonstrated, demonstrated, retained.
+  - Demonstrated needs two or more correct questions beyond recognition, with at least one graded automatically. Retained also needs a correct answer at least 7 days earlier. Repeats within 18 hours count neither way.
+- **Prerequisite evaluation.**
+  - Lesson prerequisites now show "answered correctly", "not yet correct" or "no evidence yet", the same wording as the concept page, and link to the concepts.
+  - Missing prerequisites can be tested out in one session.
+- **Concept next actions** (`src/domain/concepts/next.ts`, section 12): seven ordered rules, each with a reason.
+  - After a confident mistake or repeated failure, the suggestion is a lower-level explanation or the worked example, never the same question again.
+  - "Not now" records a `recommendation-overridden` event with the rule and an optional reason, and that rule stays quiet for the concept for 7 days. The event gained an optional `rule` field, which is compatible with data version 2.
+- **Minimal concept pages** (`/concepts`, `/concepts/:id`). They show:
+  - objectives with level, relevance and whether each is shown;
+  - prerequisites with their evidence;
+  - suggested next actions;
+  - evidence by dimension, with independent, distinct, self-assessed and assisted counts;
+  - lessons, study material, and the mapped items with their dimensions;
+  - related and alternative concepts, and readings.
+
+  The list groups concepts by foundation domain, with a plain evidence summary (not a mastery state) and the first suggestion.
+- **Not done here:**
+  - the dashboard's global "suggested next activity" ladder is unchanged; daily plans (P4.7) bring the two together;
+  - concept learning states and retention views are P4.6.
+- **Resume point:** P4.5, the six reference lesson families.
 
 ### What the pilot families lack (input for P4.5)
 

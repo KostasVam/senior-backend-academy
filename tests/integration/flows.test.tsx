@@ -247,3 +247,39 @@ describe('lessons', () => {
     expect(await screen.findByText(/Hash and spread\./)).toBeInTheDocument()
   })
 })
+
+describe('concepts and Test Out', () => {
+  it('starts a Test Out from a concept page and reports per-concept outcomes', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const { router } = renderAt('/concepts/java-hashmap')
+    expect(await screen.findByRole('heading', { name: 'What to do next' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getAllByText('No evidence yet').length).toBeGreaterThan(0)
+
+    await user.click(screen.getAllByRole('button', { name: 'Test out' })[0]!)
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/session\//))
+    const session = Object.values(useApp.getState().sessions).find((s) => s.mode === 'test-out')!
+    expect(session).toMatchObject({ config: { feedback: 'immediate', hintsAllowed: false, params: { testOut: ['java-hashmap'] } } })
+    expect(session.itemIds.length).toBeGreaterThanOrEqual(2)
+
+    await user.click(await screen.findByRole('button', { name: 'End session' }, { timeout: 5000 }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${session.id}/report`))
+    expect(await screen.findByText('Test Out results')).toBeInTheDocument()
+    expect(screen.getByText('Not assessed')).toBeInTheDocument()
+  })
+
+  it('records setting a suggestion aside, with its rule and reason', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    renderAt('/concepts/hash-table')
+    await user.click((await screen.findAllByRole('button', { name: 'Not now' }, { timeout: 5000 }))[0]!)
+    await user.type(screen.getByLabelText('Reason for setting this aside'), 'Covered at university')
+    await user.click(screen.getByRole('button', { name: 'Set aside for a week' }))
+    expect(useApp.getState().events.find((e) => e.type === 'recommendation-overridden')).toMatchObject({
+      conceptId: 'hash-table',
+      rule: 'no-evidence',
+      reason: 'Covered at university',
+    })
+    expect(useApp.getState().attempts).toHaveLength(0)
+  })
+})

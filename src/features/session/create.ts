@@ -8,6 +8,7 @@ import { buildDiagnostic, type DiagnosticSize } from '@/domain/sessions/diagnost
 import { buildExam, type ExamOptions } from '@/domain/sessions/exam'
 import { buildPractice, type PracticeOptions } from '@/domain/sessions/practice'
 import { buildWeaknessSession } from '@/domain/sessions/weakness'
+import { buildTestOut } from '@/domain/concepts/testOut'
 import type { SessionRecord } from '@/domain/types'
 import { startSession } from './engine'
 
@@ -165,6 +166,38 @@ export function startLessonPractice(input: {
         hintsAllowed: input.stage === 'guided',
         summary: `Lesson step (${input.stage})`,
         params: { lessonId: input.lessonId, segmentId: input.segmentId, stage: input.stage, recallFirst: input.stage === 'recall' },
+      },
+    }),
+  }
+}
+
+/**
+ * Test Out on one or more registry concepts: a short independent check with immediate
+ * feedback and no hints. Recall items are asked recall-first.
+ */
+export function startTestOut(conceptIds: string[]): StartResult {
+  const index = content()
+  const concepts = conceptIds.map((id) => index.knowledgeById.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
+  if (!concepts.length) return { ok: false, reason: 'These concepts no longer exist.' }
+  const seed = newSeed()
+  const plan = buildTestOut(concepts, index.questionById, useApp.getState().attempts, now(), createRng(seed))
+  if (!plan.itemIds.length) {
+    return { ok: false, reason: 'Every question on this concept was answered in the last 18 hours. Answers that soon after feedback are not independent; try again tomorrow.' }
+  }
+  const names = concepts.map((c) => c.title)
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'test-out',
+      title: `Test Out · ${names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ')}`,
+      itemIds: plan.itemIds,
+      seed,
+      config: {
+        feedback: 'immediate',
+        shuffleOptions: true,
+        hintsAllowed: false,
+        summary: `${plan.itemIds.length} questions on ${concepts.length} concept${concepts.length === 1 ? '' : 's'}`,
+        params: { testOut: concepts.map((c) => c.id), recallItems: plan.recallItems, slots: plan.slots, tooFewItems: plan.tooFewItems },
       },
     }),
   }

@@ -345,3 +345,66 @@ available; the engine only labels each one, with a one-sentence reason:
 - **Learning events** (lesson started, step completed, example viewed, recall attempted,
   step skipped with an optional reason) are stored apart from attempts and never create
   evidence.
+
+## 11. Test Out
+
+Test Out is a short independent check on one concept, a lesson's concepts, a lesson's
+missing prerequisites or a whole domain (`src/domain/concepts/testOut.ts`). It is for a
+learner who believes they already know the material. Feedback is immediate and hints are
+off.
+
+**Selection.** For each concept, distinct questions mapped to it fill these slots, in order:
+
+1. **recall:** a choice question asked recall-first, or an open question;
+2. **mechanism:** a question mapped with the mechanism dimension;
+3. **application:** a question mapped with application, troubleshooting or transfer;
+4. **misconception check:** a question the learner once answered wrongly while sure of it;
+   otherwise the unused question on the highest-level objective.
+
+Free places are then filled with any other mapped question. Up to 4 questions are drawn for
+one concept; with several concepts, up to 3 each and 12 in all. Questions answered in the
+last 18 hours are left out, because their answers would not be independent.
+
+**Outcome, per concept.** Only independent answers given in the test count:
+
+| Outcome | When |
+|---|---|
+| Not assessed | no independent answer on the concept in this test |
+| Unfamiliar | no correct answer (a correct guess is not correct) |
+| Partially understood | some correct and some wrong |
+| Understood, not yet independently demonstrated | all correct, but one question only, or only recognising an option, or only self-assessed |
+| Demonstrated | all correct, on two or more questions, at least one beyond recognition and one graded automatically |
+| Retained | demonstrated, and a correct independent answer on the concept at least 7 days before the test |
+
+A single correct choice answer never gives Demonstrated. A concept with fewer than two
+questions cannot be demonstrated by Test Out, and the report says so. The outcome describes
+the test, not the learner, and is not stored: the answers are, and they feed concept
+evidence (section 9) like any other attempts, which is how they make lesson steps optional.
+
+## 12. What to do next on a concept
+
+Each concept page lists suggested activities, each with the rule that produced it and its
+reason (`src/domain/concepts/next.ts`). In priority order:
+
+| Rule | When | Suggests |
+|---|---|---|
+| misconception | the latest independent answer was wrong although "I knew it" | the lesson's worked example, or the primer; never the same question again |
+| repeated-failure | two or more independent wrong answers, no correct one | the foundational explanation, or the primer |
+| prerequisite-gap | a wrong answer here, and a prerequisite with no correct answer | the prerequisite's concept page |
+| no-evidence | no independent answer yet | Test Out (if there are two or more questions) and the lesson or primer |
+| objectives-open | an assessable objective has no correct independent answer | a question on that objective not answered in the last 18 hours, or the lesson |
+| narrow-evidence | every correct answer only recognised an option | a question mapped beyond recognition |
+| retention-check | the last correct answer is 21 days old or more | a short Test Out |
+
+- **No evidence is not failure.** The no-evidence rule offers both paths, and its reason
+  says so.
+- **Confidence alone never counts:** only correct independent answers satisfy a rule.
+- **Overrides:** "Not now" records a learning event with the rule and an optional reason.
+  That rule is not suggested again for the concept for 7 days.
+- The concept list shows each concept's first suggestion, and a plain evidence summary:
+  - no evidence yet;
+  - not yet shown;
+  - partly shown;
+  - objectives shown.
+
+  Learning states with retention come with P4.6.

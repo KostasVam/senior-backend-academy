@@ -145,3 +145,33 @@ export function hasIndependentSuccess(e: ConceptEvidence | undefined): boolean {
 export function hasIndependentEvidence(e: ConceptEvidence | undefined): boolean {
   return Boolean(e && Object.values(e.byDimension).some((d) => d.independent > 0))
 }
+
+export type EvidenceSummary = 'none' | 'not-yet' | 'some' | 'all'
+
+export const EVIDENCE_SUMMARY_LABEL: Record<EvidenceSummary, string> = {
+  none: 'No evidence yet',
+  'not-yet': 'Not yet shown',
+  some: 'Partly shown',
+  all: 'Objectives shown',
+}
+
+/**
+ * A plain description of the evidence, not a mastery state: whether the assessable
+ * objectives (those with at least one mapped item) have an independent correct answer.
+ * Learning states with retention come in P4.6.
+ */
+export function evidenceSummary(
+  concept: Concept,
+  e: ConceptEvidence | undefined,
+): { summary: EvidenceSummary; shown: number; assessable: number } {
+  const assessable = concept.objectives.filter((o) => concept.assessments.some((m) => m.objective === o.id))
+  const shown = assessable.filter((o) => e?.objectivesDemonstrated.includes(o.id)).length
+  const summary: EvidenceSummary = !hasIndependentEvidence(e)
+    ? 'none'
+    : shown === 0
+      ? 'not-yet'
+      : shown < assessable.length
+        ? 'some'
+        : 'all'
+  return { summary, shown, assessable: assessable.length }
+}

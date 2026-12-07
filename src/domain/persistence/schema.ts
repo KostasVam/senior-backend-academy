@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { ArchGraphSchema, DifficultySchema, ModuleIdSchema } from '@/domain/content/schema'
 
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
-const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code'])
+const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code', 'test-out'])
 const Timestamp = z.number().finite().nonnegative()
 const RecallSchema = z.object({
   text: z.string(),
@@ -154,6 +154,8 @@ export const LearningEventSchema = z.object({
   conceptId: z.string().optional(),
   itemId: z.string().optional(),
   reason: z.string().max(500).optional(),
+  /** For a recommendation override: the rule whose suggestion was set aside. */
+  rule: z.string().max(60).optional(),
 })
 
 export const SettingsSchema = z.object({

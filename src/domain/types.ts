@@ -4,7 +4,7 @@ import type { ArchGraph, Difficulty, ModuleId, SectionKey } from './content/sche
 export type Confidence = 'knew' | 'uncertain' | 'guessed' | 'did-not-know'
 export const CONFIDENCES: readonly Confidence[] = ['knew', 'uncertain', 'guessed', 'did-not-know']
 
-export type StudyMode = 'diagnostic' | 'practice' | 'weakness' | 'mock' | 'exam' | 'flashcards' | 'lab' | 'incident' | 'code'
+export type StudyMode = 'diagnostic' | 'practice' | 'weakness' | 'mock' | 'exam' | 'flashcards' | 'lab' | 'incident' | 'code' | 'test-out'
 export type ItemKind = 'question' | 'design' | 'incident' | 'flashcard' | 'exercise'
 
 /** The learner's answer, by interaction. */
@@ -208,6 +208,8 @@ export interface LearningEvent {
   itemId?: string
   /** For skips and overrides: the reason the learner gave. */
   reason?: string
+  /** For a recommendation override: the rule whose suggestion was set aside. */
+  rule?: string
 }
 
 export type Theme = 'light' | 'dark' | 'system'

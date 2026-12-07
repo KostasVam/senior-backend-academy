@@ -18,6 +18,8 @@ import { Exhibits } from '@/ui/exhibits/Exhibit'
 import { CodeBlock } from '@/ui/CodeBlock'
 import { Badge, Button, ButtonLink, Callout, Card, EmptyState, Textarea, type Tone } from '@/ui/primitives'
 import { RichText } from '@/ui/RichText'
+import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { useRunTarget } from '../concepts/useConceptActions'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { startLessonPractice } from '../session/create'
 
@@ -129,6 +131,23 @@ function PracticeStep({
         <p className="text-[13px] text-muted">Your result there is recorded as an ordinary attempt on that item.</p>
       )}
       {error && <Callout tone="bad">{error}</Callout>}
+    </div>
+  )
+}
+
+/** Starts a Test Out; its answers then make the matching lesson steps optional. */
+function TestOutButton({ conceptIds, label }: { conceptIds: string[]; label: string }) {
+  const { run, error } = useRunTarget()
+  return (
+    <div>
+      <Button size="sm" onClick={() => run({ kind: 'test-out', conceptIds }, label)}>
+        {label}
+      </Button>
+      {error && (
+        <Callout tone="warn" className="mt-2">
+          {error}
+        </Callout>
+      )}
     </div>
   )
 }
@@ -269,24 +288,36 @@ function SegmentBody({
   const concepts = useContent().knowledgeById
   const derived = useDerived()
   switch (segment.type) {
-    case 'prerequisites':
+    case 'prerequisites': {
+      const missing = segment.concepts.filter((id) => !hasIndependentSuccess(derived.conceptEvidence.get(id)))
       return (
-        <ul className="space-y-1.5 text-sm">
-          {segment.concepts.map((id) => {
-            const e = derived.conceptEvidence.get(id)
-            const ok = Boolean(e && e.objectivesDemonstrated.length)
-            const tried = Boolean(e && e.timeline.length)
-            return (
-              <li key={id} className="flex flex-wrap items-center gap-2">
-                <Badge tone={ok ? 'ok' : tried ? 'warn' : 'neutral'}>
-                  {ok ? 'Demonstrated' : tried ? 'Not yet demonstrated' : 'No evidence yet'}
-                </Badge>
-                {concepts.get(id)?.title ?? id}
-              </li>
-            )
-          })}
-        </ul>
+        <div className="space-y-3">
+          <ul className="space-y-1.5 text-sm">
+            {segment.concepts.map((id) => {
+              const e = derived.conceptEvidence.get(id)
+              const ok = hasIndependentSuccess(e)
+              const tried = hasIndependentEvidence(e)
+              return (
+                <li key={id} className="flex flex-wrap items-center gap-2">
+                  <Badge tone={ok ? 'ok' : tried ? 'warn' : 'neutral'}>
+                    {ok ? 'Answered correctly' : tried ? 'Not yet correct' : 'No evidence yet'}
+                  </Badge>
+                  <Link to={`/concepts/${id}`} className="underline">
+                    {concepts.get(id)?.title ?? id}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+          {missing.length > 0 && (
+            <TestOutButton
+              conceptIds={missing}
+              label={`Test out of ${missing.length === 1 ? 'it' : `these ${missing.length}`}`}
+            />
+          )}
+        </div>
       )
+    }
     case 'explanation':
       return <Explanation segment={segment} initial={planned.depth} />
     case 'diagram':
@@ -459,6 +490,14 @@ export function LessonPage() {
               <p className="mt-2 text-[12px] text-muted">
                 {plan.objectivesDemonstrated} of {plan.objectivesTotal} already shown in your independent answers.
               </p>
+              {plan.objectivesDemonstrated < plan.objectivesTotal && (
+                <div className="mt-2">
+                  <TestOutButton
+                    conceptIds={[...new Set(lesson.objectives.map((o) => o.concept))]}
+                    label="Already know this? Test out"
+                  />
+                </div>
+              )}
             </div>
           )}
           <div className="mt-4">

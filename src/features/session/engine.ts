@@ -79,7 +79,9 @@ export function lessonContextOf(session: SessionRecord): AttemptContext | undefi
 
 /** Whether a choice question in this session is asked recall-first. */
 export function isRecallFirst(session: SessionRecord, question: Question): boolean {
-  return session.config.params.recallFirst === true && question.interaction !== 'open'
+  if (question.interaction === 'open') return false
+  const { recallFirst, recallItems } = session.config.params as { recallFirst?: unknown; recallItems?: unknown }
+  return recallFirst === true || (Array.isArray(recallItems) && recallItems.includes(question.id))
 }
 
 function toAttempt(session: SessionRecord, question: Question, draft: DraftAnswer, feedbackAt: number, options: { revealed?: boolean; confidence?: Confidence } = {}): Attempt {

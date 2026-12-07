@@ -14,6 +14,7 @@ import { QuestionView } from '@/ui/question/QuestionView'
 import { shouldShuffle } from '@/domain/presentation'
 import { outcomeOf, responseOf } from './engine'
 import { startCustomPractice, startDiagnostic } from './create'
+import { TestOutReport } from './TestOutReport'
 
 const GAP_LABEL = { incorrect: 'Incorrect', guessed: 'Correct guess', 'did-not-know': 'Did not know', unanswered: 'Not answered' } as const
 
@@ -97,7 +98,9 @@ export function ReportPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {session.mode === 'test-out' && <TestOutReport session={session} />}
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Correct (auto-graded)" value={auto.length ? `${correct} / ${auto.length}` : '–'} hint={auto.length ? percent(correct / auto.length) : 'No auto-graded answers'} />
         <Stat label="Confident and wrong" value={confidentWrong.length} hint="The most valuable items to revisit" />
         <Stat label="Correct guesses" value={lucky.length} hint="Not counted as understanding" />

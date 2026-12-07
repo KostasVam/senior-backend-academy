@@ -13,6 +13,7 @@ export const NAV: NavEntry[] = [
   { to: '/diagnostic', label: 'Diagnostic Assessment', icon: 'diagnostic', key: 'a' },
   { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
   { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },
+  { to: '/concepts', label: 'Concepts', icon: 'table', key: 'p' },
   { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
   { to: '/lab', label: 'System Design Lab', icon: 'lab', key: 'l' },
   { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },

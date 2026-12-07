@@ -39,6 +39,10 @@ It includes:
   transfer on your own. Steps your answers already cover are marked optional, and any
   step can be skipped; reading and skipping never count as evidence. The first lesson
   covers hash tables and Java's HashMap.
+- **Concepts and Test Out:** a page per concept with its objectives, prerequisites, the
+  evidence your answers give by kind, and a suggested next step with its reason. Test Out
+  checks a concept, a lesson or a whole domain in a few questions; its result describes
+  the test, and one correct answer is never enough to count as demonstrated.
 - **Recall before options:** an optional setting asks choice questions from memory
   first; the options appear after you write an answer or say you do not know.
 - **Primers:** a short orientation for each subtopic (what it is about, what

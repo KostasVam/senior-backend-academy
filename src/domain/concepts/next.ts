@@ -1,0 +1,222 @@
+/**
+ * What to do next on one registry concept: a ranked list of suggested activities, each with
+ * the rule that produced it and a one-sentence reason.
+ *
+ * The rules, in priority order:
+ *  1. misconception       a confident wrong answer is the latest independent answer
+ *                         -> study the worked example or explanation, not the same item again
+ *  2. repeated-failure    two or more independent wrong answers and no correct one
+ *                         -> the foundational explanation, or the primer
+ *  3. prerequisite-gap    a wrong answer here, and a prerequisite with no correct answer
+ *                         -> look at the prerequisite first
+ *  4. no-evidence         no independent attempt yet (never treated as failure)
+ *                         -> Test Out if it may be known already, the lesson if it is new
+ *  5. objectives-open     some assessable objective has no independent correct answer
+ *                         -> a question on that objective, or the lesson
+ *  6. narrow-evidence     correct answers only recognised an option
+ *                         -> a question that asks for the mechanism or an application
+ *  7. retention-check     the last correct answer is three weeks old or more
+ *                         -> a short Test Out
+ * Confidence alone never counts: only correct independent answers do.
+ *
+ * A suggestion the learner sets aside is recorded as a learning event, and that rule is not
+ * suggested again for the concept for a week. Pure: the same inputs give the same list.
+ */
+import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
+import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
+import type { Lesson } from '@/domain/content/lesson'
+import type { Attempt, LearningEvent } from '@/domain/types'
+import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
+
+export type ConceptRule =
+  | 'misconception'
+  | 'repeated-failure'
+  | 'prerequisite-gap'
+  | 'no-evidence'
+  | 'objectives-open'
+  | 'narrow-evidence'
+  | 'retention-check'
+
+export type ConceptActionTarget =
+  | { kind: 'lesson'; lessonId: string; segmentId?: string }
+  | { kind: 'primer'; id: string }
+  | { kind: 'test-out'; conceptIds: string[] }
+  | { kind: 'practice'; itemIds: string[] }
+  | { kind: 'concept'; conceptId: string }
+
+export interface ConceptAction {
+  rule: ConceptRule
+  title: string
+  reason: string
+  target: ConceptActionTarget
+}
+
+export const OVERRIDE_QUIET_MS = 7 * 24 * 3_600_000
+export const RETENTION_CHECK_MS = 21 * 24 * 3_600_000
+const BEYOND_RECOGNITION: readonly DeclarableDimension[] = [
+  'recall',
+  'mechanism',
+  'application',
+  'troubleshooting',
+  'transfer',
+  'communication',
+]
+
+export interface ConceptContext {
+  concepts: ReadonlyMap<string, Concept>
+  evidence: ReadonlyMap<string, ConceptEvidence>
+  lessons: readonly Lesson[]
+  /** Question ids that exist, for picking practice and judging whether Test Out can work. */
+  questionIds: ReadonlySet<string>
+  attempts: readonly Attempt[]
+  events: readonly LearningEvent[]
+  now: number
+}
+
+export function lessonsTeaching(conceptId: string, lessons: readonly Lesson[]): Lesson[] {
+  return lessons.filter((l) => l.objectives.some((o) => o.concept === conceptId))
+}
+
+export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAction[] {
+  const e = ctx.evidence.get(concept.id)
+  const lesson = lessonsTeaching(concept.id, ctx.lessons)[0]
+  const primer = concept.resources.find((r) => r.kind === 'primer')
+  const questions = concept.assessments.filter((m) => m.kind === 'question' && ctx.questionIds.has(m.id))
+  const recent = new Set(
+    ctx.attempts.filter((a) => ctx.now - (a.feedbackAt ?? a.answeredAt) < INDEPENDENCE_WINDOW_MS).map((a) => a.itemId),
+  )
+  const out: ConceptAction[] = []
+
+  const study = (rule: ConceptRule, reason: string, prefer: 'worked-example' | 'explanation') => {
+    if (lesson) {
+      const segment =
+        lesson.segments.find((s) => s.type === prefer) ?? lesson.segments.find((s) => s.type === 'explanation')
+      out.push({
+        rule,
+        title: `Study “${lesson.title}”`,
+        reason,
+        target: { kind: 'lesson', lessonId: lesson.id, ...(segment ? { segmentId: segment.id } : {}) },
+      })
+    } else if (primer) {
+      out.push({ rule, title: 'Read the primer', reason, target: { kind: 'primer', id: primer.id } })
+    }
+  }
+
+  const timeline = e?.timeline ?? []
+  const wrong = timeline.filter((t) => !t.correct).length
+  const success = hasIndependentSuccess(e)
+  const latest = timeline.at(-1)
+  const confidentWrong = e ? Object.values(e.byDimension).some((d) => d.confidentWrong > 0) : false
+
+  if (latest && !latest.correct && confidentWrong) {
+    study(
+      'misconception',
+      'Your latest answer here was wrong although you were sure of it. A misconception is corrected by studying why, not by retrying the same question.',
+      'worked-example',
+    )
+  } else if (!success && wrong >= 2) {
+    study(
+      'repeated-failure',
+      `${wrong} answers on this concept were wrong. Start again from the foundational explanation rather than repeating the same questions.`,
+      'explanation',
+    )
+  }
+
+  if (wrong > 0) {
+    for (const id of concept.prerequisites) {
+      if (hasIndependentSuccess(ctx.evidence.get(id))) continue
+      const p = ctx.concepts.get(id)
+      if (!p) continue
+      const none = !hasIndependentEvidence(ctx.evidence.get(id))
+      out.push({
+        rule: 'prerequisite-gap',
+        title: `Check the prerequisite “${p.title}”`,
+        reason: none
+          ? `This concept builds on ${p.title}, where there is no evidence yet. Checking it first may explain the mistakes here.`
+          : `This concept builds on ${p.title}, where no answer is correct yet.`,
+        target: { kind: 'concept', conceptId: id },
+      })
+    }
+  }
+
+  if (!hasIndependentEvidence(e)) {
+    const reason = 'There is no evidence on this concept yet. That is not a failure: '
+    if (questions.length >= 2)
+      out.push({
+        rule: 'no-evidence',
+        title: 'Test out',
+        reason: `${reason}if you already know it, a short Test Out shows it.`,
+        target: { kind: 'test-out', conceptIds: [concept.id] },
+      })
+    study('no-evidence', `${reason}if it is new to you, start with the explanation.`, 'explanation')
+    return dedupe(filterOverridden(concept.id, out, ctx))
+  }
+
+  const assessable = concept.objectives.filter((o) => questions.some((m) => m.objective === o.id))
+  const open = assessable.filter((o) => !e!.objectivesDemonstrated.includes(o.id))
+  if (open.length) {
+    const objective = open[0]!
+    const item = questions.find((m) => m.objective === objective.id && !recent.has(m.id))
+    if (item) {
+      out.push({
+        rule: 'objectives-open',
+        title: 'Answer a question on an objective not yet shown',
+        reason: `No correct independent answer yet for: ${objective.text}`,
+        target: { kind: 'practice', itemIds: [item.id] },
+      })
+    } else study('objectives-open', `No correct independent answer yet for: ${objective.text}`, 'explanation')
+  } else if (e) {
+    const deeper = Object.entries(e.byDimension).some(
+      ([d, x]) => BEYOND_RECOGNITION.includes(d as DeclarableDimension) && x.independentCorrect > 0,
+    )
+    if (!deeper) {
+      const item = questions.find((m) => m.dimensions.some((d) => BEYOND_RECOGNITION.includes(d)) && !recent.has(m.id))
+      if (item) {
+        out.push({
+          rule: 'narrow-evidence',
+          title: 'Show the mechanism, not only the right option',
+          reason:
+            'Every correct answer so far recognised an option. A question on the mechanism or an application shows deeper understanding.',
+          target: { kind: 'practice', itemIds: [item.id] },
+        })
+      }
+    }
+  }
+
+  const lastCorrect = e ? Math.max(0, ...Object.values(e.byDimension).map((d) => d.lastCorrectAt ?? 0)) : 0
+  if (success && lastCorrect && ctx.now - lastCorrect >= RETENTION_CHECK_MS && questions.length >= 2) {
+    out.push({
+      rule: 'retention-check',
+      title: 'Check that it has lasted',
+      reason: `The last correct answer was ${Math.floor((ctx.now - lastCorrect) / (24 * 3_600_000))} days ago. A short Test Out shows whether it is retained.`,
+      target: { kind: 'test-out', conceptIds: [concept.id] },
+    })
+  }
+  return dedupe(filterOverridden(concept.id, out, ctx))
+}
+
+function filterOverridden(conceptId: string, actions: ConceptAction[], ctx: ConceptContext): ConceptAction[] {
+  const quiet = new Set(
+    ctx.events
+      .filter(
+        (ev) =>
+          ev.type === 'recommendation-overridden' &&
+          ev.conceptId === conceptId &&
+          ev.rule &&
+          ctx.now - ev.at < OVERRIDE_QUIET_MS &&
+          ev.at <= ctx.now,
+      )
+      .map((ev) => ev.rule!),
+  )
+  return actions.filter((a) => !quiet.has(a.rule))
+}
+
+function dedupe(actions: ConceptAction[]): ConceptAction[] {
+  const seen = new Set<string>()
+  return actions.filter((a) => {
+    const key = JSON.stringify(a.target)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}

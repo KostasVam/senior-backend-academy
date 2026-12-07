@@ -161,7 +161,19 @@ export function ScoringPage() {
         <p>Passing shows the code is right for those inputs, not that it is efficient or well written. Grading runs in your tab, so it is built to catch honest mistakes, not to resist deliberate cheating.</p>
       </Section>
 
-      <Section title="8. What these numbers cannot tell you">
+      <Section title="8. Concepts and Test Out">
+        <p>
+          Each concept keeps your evidence apart by kind (recognition, recall, mechanism, application, troubleshooting, transfer, communication). Only independent answers count; guided practice and repeats within 18 hours are shown as assisted. An objective counts as shown once you
+          answer a question on it correctly on your own.
+        </p>
+        <p>
+          A Test Out asks up to four distinct questions per concept: one from memory before the options, one on the mechanism, one applying it, and one checking a common misconception. Its result describes the test, not you. Demonstrated needs every answer correct, on at least two
+          questions, beyond recognising an option. Retained also needs a correct answer at least a week earlier. A single correct answer is never enough.
+        </p>
+        <p>Suggestions on a concept page come from fixed rules, each shown with its reason. No evidence is never treated as failure. “Not now” is recorded, and that suggestion stays quiet for a week.</p>
+      </Section>
+
+      <Section title="9. What these numbers cannot tell you">
         <ul>
           <li>Recognising the right option is easier than producing an answer under questioning. Practise open questions aloud.</li>
           <li>Self-assessed scores are only as honest as your marking.</li>

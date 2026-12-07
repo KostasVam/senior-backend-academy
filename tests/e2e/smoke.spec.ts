@@ -209,3 +209,15 @@ test('Lessons: reading progress is stored as events and survives a reload', asyn
   await page.reload()
   await expect(page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('button').first()).toContainText('✓')
 })
+
+test('Concepts: a concept page offers Test Out, which starts a recall-first session', async ({ page }) => {
+  await open(page, '/concepts')
+  await page.getByRole('link', { name: 'Java HashMap internals' }).first().click()
+  await expect(page.getByRole('heading', { name: 'What to do next' })).toBeVisible()
+  await page.getByRole('button', { name: 'Test out', exact: true }).first().click()
+  await expect(page).toHaveURL(/#\/session\//)
+  await expect(page.getByText('Test Out', { exact: true }).first()).toBeVisible()
+  // The first question fills the recall slot: no options until an answer from memory.
+  await expect(page.getByLabel('Answer from memory first')).toBeVisible()
+  await expect(page.getByRole('radio')).toHaveCount(0)
+})

@@ -47,6 +47,7 @@ export const MODE_LABEL: Record<StudyMode, string> = {
   lab: 'System Design Lab',
   incident: 'Incident Simulator',
   code: 'Code Lab',
+  'test-out': 'Test Out',
 }
 
 export const MASTERY_TONE: Record<MasteryState, Tone> = {

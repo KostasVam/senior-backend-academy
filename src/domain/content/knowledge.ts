@@ -74,6 +74,16 @@ export const EVIDENCE_DIMENSIONS = [
   'retention',
 ] as const
 export type EvidenceDimension = (typeof EVIDENCE_DIMENSIONS)[number]
+export const DIMENSION_LABEL: Record<EvidenceDimension, string> = {
+  recognition: 'Recognition',
+  recall: 'Recall',
+  mechanism: 'Mechanism',
+  application: 'Application',
+  troubleshooting: 'Troubleshooting',
+  transfer: 'Transfer',
+  communication: 'Communication',
+  retention: 'Retention',
+}
 export const DECLARABLE_DIMENSIONS = EVIDENCE_DIMENSIONS.filter((d) => d !== 'retention') as Exclude<EvidenceDimension, 'retention'>[]
 export type DeclarableDimension = Exclude<EvidenceDimension, 'retention'>
 const DeclarableDimensionSchema = z.enum(DECLARABLE_DIMENSIONS as [DeclarableDimension, ...DeclarableDimension[]])
@@ -82,6 +92,7 @@ const DeclarableDimensionSchema = z.enum(DECLARABLE_DIMENSIONS as [DeclarableDim
 export const RELEVANCE = ['essential', 'expected', 'advanced', 'specialist'] as const
 export type Relevance = (typeof RELEVANCE)[number]
 export const RelevanceSchema = z.enum(RELEVANCE)
+export const RELEVANCE_LABEL: Record<Relevance, string> = { essential: 'Essential', expected: 'Expected', advanced: 'Advanced', specialist: 'Specialist' }
 
 /**
  * Every kind of educational resource a concept or a lesson can point to. Part 5 adds
