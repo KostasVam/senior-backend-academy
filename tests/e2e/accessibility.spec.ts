@@ -26,6 +26,8 @@ const ROUTES = [
   '/visualizers',
   '/visualizers/kafka-consumer-groups',
   '/visualizers/kafka-delivery-semantics',
+  '/visualizers/transactions-isolation',
+  '/visualizers/locks-deadlocks',
   '/lessons',
   '/lessons/hash-tables-and-hashmap?segment=how-it-works',
   '/lessons/hash-tables-and-hashmap?segment=bucket-picture',

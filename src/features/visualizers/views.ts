@@ -18,4 +18,6 @@ export type AnyStateView = ComponentType<StateViewProps<any, any>>
 export const VIEWS: Record<string, () => Promise<AnyStateView>> = {
   'kafka-consumer-groups': () => import('./KafkaViews').then((m) => m.ConsumerGroupView as AnyStateView),
   'kafka-delivery-semantics': () => import('./KafkaViews').then((m) => m.DeliveryView as AnyStateView),
+  'transactions-isolation': () => import('./PostgresViews').then((m) => m.IsolationView as AnyStateView),
+  'locks-deadlocks': () => import('./PostgresViews').then((m) => m.LocksView as AnyStateView),
 }

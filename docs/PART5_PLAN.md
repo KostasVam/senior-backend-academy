@@ -96,7 +96,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done        |
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done        |
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done        |
-| P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | not started |
+| P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done        |
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | not started |
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | not started |
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | not started |
@@ -280,3 +280,37 @@ interface SimModel<Config, State, Action, Observation> {
   narration line in the consumer-group model (it implied stickiness), which the coordinator
   fixed. Neither simulation was compared with a running Kafka cluster; that is stated.
 - The navigation gains "Interactive Visualizers" under Engineering Labs.
+
+### P5B.3: Transactions and isolation; locks and deadlocks
+
+- **Verification method.** Before writing either model, the coordinator ran experiments against
+  a throwaway PostgreSQL 17.2 cluster (local, trust authentication, deleted afterwards) with two
+  or three concurrent psql sessions driven step by step. Observed:
+  - read committed: read-compute-write loses the first update (final 90); a second read sees a
+    newer commit (100, then 150); a blocked `x = x + 5` re-reads the committed row (115);
+  - repeatable read: the same writes fail with "could not serialize access due to concurrent
+    update", immediately or when the holder commits; if the holder rolls back the waiter
+    proceeds (105); the snapshot is taken by the first statement, not by BEGIN;
+  - write skew on two rows commits under repeatable read; under serializable the second
+    committer fails with "could not serialize access due to read/write dependencies among
+    transactions";
+  - a failed statement releases the transaction's row locks at once, before the client's
+    ROLLBACK;
+  - deadlocks: with `deadlock_timeout` at 1 s, the transaction that started waiting first was
+    aborted in each two-way case (in both orders), in the three-way cycle and in the
+    share-lock upgrade; a wait without a cycle ended when the holder committed.
+- `tests/unit/simPostgres.test.ts` replays each experiment's interleaving in the models and
+  expects what the server did. These are model tests against recorded results; the
+  experiments are not rerun in CI.
+- **Transactions and isolation** (`transactions-isolation`): two transactions, three levels,
+  eight scenarios (lost update, colliding increments and repeated reads at read committed and
+  repeatable read; write skew at repeatable read and serializable), eight predictions. The
+  serializable check is reduced to the two-transaction read/write cycle, as declared.
+- **Locks and deadlocks** (`locks-deadlocks`): FOR SHARE and FOR UPDATE, a drawn waits-for
+  graph with a list equivalent, the deadlock check as an explicit step, four scenarios
+  (opposite order, same order, three-way cycle, share-lock upgrade), five predictions. The
+  victim rule is stated as what the experiments showed, not as a PostgreSQL guarantee.
+- Review: a second model checked both entries against the PostgreSQL 17 documentation and the
+  recorded outputs. It removed an unsupported Oracle remark, corrected a section number,
+  noted that UPDATE takes FOR NO KEY UPDATE or FOR UPDATE depending on the columns, and
+  tightened four explanations. It found no problem in the models' narration.
