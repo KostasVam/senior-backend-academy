@@ -185,8 +185,8 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.5 | The six reference lesson families end to end, with verified content | done (`4398e45`) |
 | P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done (`3350069`) |
 | P4.7 | Goals and tracks, interview relevance, daily plans | done |
-| P4.8 | Fill the foundation gaps that P4.2 identified | in progress |
-| P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
+| P4.8 | Fill the foundation gaps that P4.2 identified | done |
+| P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | next |
 | P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
 
 **Order of work.** P4.2 to P4.6 are built around the six pilot families: hash tables, processes and memory, transactions, the request lifecycle, messaging, and money. The whole workflow is shown working on them before P4.8 expands the curriculum.
@@ -407,7 +407,7 @@ Each line says what no existing item assesses. The P4.5 lessons fill these gaps 
 - **Tests:** 20 unit tests for budgets, coherence, ordering, horizons, goal scope and relevance, plan actions, stability and completion, and an integration flow for setup, skip with reason and pause. The route smoke test includes `/plan`, and a Playwright test reaches the plan by keyboard (g h), checks that a 15-minute plan holds one activity, and that the settings survive a reload. That test found a real bug, now fixed: during setup each change saved the plan at once, and "Use these settings" then reset it to the defaults.
 - **Resume point:** P4.8, filling the foundation gaps.
 
-## P4.8 result: foundation gaps (in progress)
+## P4.8 result: foundation gaps
 
 P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 
@@ -429,7 +429,44 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
   - Nothing is human-reviewed or `verified`.
   - The agents ran prettier over whole files. Those files were rebuilt as their previous text plus the new items, with a check that the rebuilt and the agent versions format identically.
   - Version ranges an agent had picked without checking ("Linux 2.6 and later", "current at authoring") were removed.
-- **Result:** no objective is unassessed. The concept next-action test now includes the iteration-order item among the items that show every objective of the HashMap concept.
+- **Result:** no objective is unassessed (`3d63d70`). The concept next-action test now includes the iteration-order item among the items that show every objective of the HashMap concept.
+
+**Phase B: new foundation concepts where nothing existed.** Of the 42 checklist topics the audit found with no coverage, the ones that advanced material depends on were chosen, not a quota:
+
+| Concept | Domain | Checklist topics it models | Connected to |
+|---|---|---|---|
+| `system-call` | Operating systems | system calls, blocking and non-blocking I/O | the server thread pool, timeouts |
+| `file-descriptor` | Operating systems | file descriptors | the server thread pool and connection pools ("Too many open files") |
+| `file-permissions` | Linux and infrastructure | permissions | containers, running as a non-root user |
+| `tcp-flow-congestion` | Networking | flow control, congestion control | the request lifecycle, warm connections |
+| `nat` | Networking | NAT | connection pools (idle timeouts), containers |
+| `memory-hierarchy` | Computer architecture | memory hierarchy, CPU caches, cache locality | false sharing, data layout |
+| `binary-search-tree` | Data structures | binary trees | ordered maps, B-tree indexes; alternative to the hash table |
+| `set-operations` | Discrete mathematics | sets and set operations | SQL set operators and joins |
+| `boolean-logic` | Discrete mathematics | propositional logic, boolean algebra | SQL three-valued logic and NULL |
+| `counting-and-collisions` | Discrete mathematics | basic combinatorics | identifier and short-code sizing |
+
+- Each concept has two objectives with a level and an interview relevance. Each objective has one assessment: 18 new questions, plus the existing `databases-sql-002`, mapped to the SQL NULL objective. Concepts link to existing modules and concepts through `modules`, `related`, `alternatives` and prerequisites. The existing connection-pool, thread-pool and request-lifecycle concepts now link back.
+- **How they were made and checked.**
+  - Three bounded Sonnet agents drafted the items. They computed every number in Python and ran every SQL result in SQLite.
+  - Three separate Sonnet agents reviewed them against the cited pages and applied fixes.
+  - **Errors found and fixed:**
+    - a descriptor-leak exhibit whose counts did not add up and whose command could not produce its output;
+    - a raised file limit above the hard limit shown;
+    - a latency ordering that was ambiguous, because a same-data-center round trip can be faster or slower than an SSD read. It now uses a cross-region round trip;
+    - zero-window and idle-restart statements that RFC 9293 and RFC 5681 contradict;
+    - a TreeMap cost claim the Javadoc does not make;
+    - a non-root container prompt that did not match its exhibit.
+  - The items are `reviewed` by a second model, as in Phase A; the concepts stay `draft`.
+- **Still not modelled** (no content and no concept):
+  - **Lower priority for backend interviews:** predicates and quantifiers, relations and functions, induction, proof by contradiction, CPU instructions, registers, arithmetic logic units, processor pipelines, the hardware and software boundary, Ethernet.
+  - **Worth adding later:**
+    - git fundamentals, shell commands, pipes and redirection, networking tools, files and directories, package management;
+    - routing, relational algebra, tables and rows;
+    - access modifiers, Python modules and packages, tries, equivalence partitioning.
+  - `docs/FOUNDATIONS.md` lists each, and nothing claims they are covered.
+- **Coverage now:** 74 of 269 checklist topics are modelled by 60 concepts (61 by 50 before P4.8). Every objective has at least one assessment.
+- **Resume point:** P4.9, navigation, the foundations dashboard, the concept interface, analytics and session summaries.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

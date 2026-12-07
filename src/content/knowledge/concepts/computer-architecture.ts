@@ -207,4 +207,61 @@ export default defineKnowledge([
         'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
     },
   },
+  {
+    id: 'memory-hierarchy',
+    title: 'The memory hierarchy and locality',
+    aliases: ['CPU cache', 'cache line', 'spatial locality', 'false sharing', 'latency numbers', 'cache miss'],
+    domain: 'computer-architecture',
+    summary:
+      'Storage is arranged in levels that get bigger and slower: registers, CPU caches, main memory, solid-state storage and then the network. Memory moves through the caches in cache lines, so access patterns that stay close together run much faster than scattered ones.',
+    modules: [
+      { module: 'concurrency', subtopic: 'memory-model' },
+      { module: 'collections-streams', subtopic: 'collection-choice' },
+      { module: 'algorithms', subtopic: 'complexity-analysis' },
+    ],
+    objectives: [
+      {
+        id: 'memhier-order',
+        level: 1,
+        text: 'Order registers, CPU caches, main memory, solid-state storage and a network round trip by access latency, in orders of magnitude.',
+        relevance: 'expected',
+      },
+      {
+        id: 'memhier-locality',
+        level: 3,
+        text: 'Explain cache lines and spatial locality, why scanning an array is faster than following a linked list, and why counters updated by different threads on one cache line slow each other down.',
+        relevance: 'advanced',
+      },
+    ],
+    related: ['array', 'shared-mutable-state'],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'algorithms-complexity-013',
+        objective: 'memhier-order',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'algorithms-complexity-014',
+        objective: 'memhier-locality',
+        dimensions: ['recognition', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Linux kernel documentation: Avoiding and Debugging False Sharing',
+        url: 'https://docs.kernel.org/kernel-hacking/false-sharing.html',
+        kind: 'official',
+        locator: 'What is False Sharing and Possible Mitigations',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
 ])

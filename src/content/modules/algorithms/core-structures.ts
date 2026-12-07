@@ -1217,4 +1217,181 @@ export default defineQuestions('algorithms', 'core-structures', [
         'Buckets, load factor and rehashing checked against the HashMap Javadoc. Chaining, open addressing and tombstones are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'algorithms-structures-014',
+    tags: ['binary-search-tree', 'tree-height', 'degenerate-tree', 'ordering-invariant', 'lookup-cost'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Lookup cost in a binary search tree',
+    prompt:
+      'A small in-memory index stores orders in a plain binary search tree (no balancing) keyed by order number. Orders are inserted in the order they arrive, with increasing numbers, and the index now holds one million of them. Which statement about the tree and the cost of a lookup is correct?',
+    options: [
+      {
+        id: 'chain-linear',
+        text: 'Left subtrees hold smaller keys, right ones larger, so a lookup costs the tree height. Increasing inserts all go right, so the tree is a chain and lookups are linear.',
+        rationale:
+          'Correct. The invariant lets a lookup discard one subtree at each node, so the work is the length of one root-to-node path. Height is logarithmic only when the tree is balanced, and sorted inserts into a plain tree give the worst case.',
+      },
+      {
+        id: 'always-log',
+        text: 'A lookup costs about 20 comparisons, because each comparison halves the remaining keys in any binary search tree, whatever the insertion order is.',
+        rationale:
+          'The halving holds only for a balanced tree. In a plain tree filled in sorted order each comparison removes a single key, not half of them.',
+      },
+      {
+        id: 'auto-balance',
+        text: 'The tree rebalances itself as keys arrive, because the ordering invariant forces nodes to spread out evenly, so lookups stay logarithmic.',
+        rationale:
+          'The ordering invariant says nothing about the shape. Only self-balancing variants such as red-black trees restructure themselves, and a plain tree keeps whatever shape the insertion order produces.',
+      },
+      {
+        id: 'local-only',
+        text: 'The invariant relates a node only to its direct children, so a lookup may have to search both subtrees at many levels.',
+        rationale:
+          'The invariant covers whole subtrees: all keys on the left are smaller and all on the right larger. That is why one comparison can safely discard one entire side.',
+      },
+      {
+        id: 'traversal',
+        text: 'A lookup needs an in-order traversal of the tree, so it costs time proportional to the number of keys even when the tree is balanced.',
+        rationale:
+          'Traversal visits every node, and a lookup does not. It descends one path and stops when it finds the key or reaches an empty child.',
+      },
+    ],
+    answer: 'chain-linear',
+    explanation:
+      'A binary search tree stores each key in a node with up to two children, and keeps one **ordering invariant**: all keys in the left subtree are smaller than the key of the node, and all keys in the right subtree are larger. To find a key, compare it with the root and go left or right, discarding the other subtree, and repeat. A lookup therefore visits one path from the root, and its cost is proportional to the **height** of the tree.\n\nIf the tree is balanced, its height is about log2 of the number of keys, so a million keys need about 20 steps. If keys arrive in increasing order into a plain tree, each new key is larger than all earlier ones and becomes the right child of the last node. The tree is a linked list of height one million and lookups take up to a million steps. The ordering invariant says nothing about the height, so a self-balancing variant, such as the red-black tree used by Java TreeMap, rotates nodes on insertion to keep the height logarithmic.',
+    productionImplications:
+      'Do not write or accept a plain unbalanced tree for keys that can arrive in sorted order, such as timestamps and sequence numbers. Use a standard library sorted map such as TreeMap, which documents guaranteed log(n) get, put and remove, and treat O(log n) as a property of the balancing, not of the word tree. Inputs that are almost sorted, or an attacker choosing the keys, can degrade a naive tree.',
+    misconceptions: [
+      {
+        claim: 'A binary search tree always has O(log n) lookups.',
+        correction:
+          'Lookup costs O(h) for height h. Only balanced trees have h close to log n, and a plain tree built from sorted input is a chain with h equal to n.',
+      },
+      {
+        claim: 'The ordering invariant only relates a node to its two children.',
+        correction:
+          'It applies to every key in the left and right subtrees. This is what allows a lookup to skip a whole subtree with one comparison.',
+      },
+    ],
+    modelAnswer:
+      'In a binary search tree, everything in a node left subtree is smaller than the node and everything in the right subtree is larger. A lookup compares and goes one way, so its cost is proportional to the height. For a balanced tree that is logarithmic, about 20 steps for a million keys. But if keys arrive in increasing order into a plain tree, each one goes to the right, the tree degenerates into a list and a lookup is linear. That is why real implementations such as Java TreeMap use a self-balancing red-black tree.',
+    followUps: [
+      {
+        prompt: 'How do self-balancing trees keep the height logarithmic, and what does it cost?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'They restructure the tree with rotations during insert and delete so the height stays within a constant factor of log n',
+          'Insert, delete and lookup are all O(log n) in the worst case',
+          'The cost is more complex code and some extra work and bookkeeping on each update',
+        ],
+      },
+    ],
+    prerequisites: ['Big O notation', 'Recursion', 'Trees'],
+    versions: [],
+    references: [
+      {
+        title: 'TreeMap (Java SE 21 API): red-black tree and log(n) cost of get, put and remove',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '59e96eebfedd6dc4',
+      limitations:
+        'Checked against the TreeMap Javadoc. Degenerate trees on sorted input are the standard model. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'algorithms-structures-015',
+    tags: ['sorted-map', 'treemap', 'range-query', 'b-tree', 'hash-table'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'What an ordered structure offers that a hash table does not',
+    prompt:
+      'Match each need with the structure and the feature that serves it. One entry on the right is not used.',
+    left: [
+      { id: 'range', text: 'Return all orders placed between two dates, in date order' },
+      { id: 'nearest', text: 'Find the latest price change that started on or before a given date' },
+      { id: 'disk', text: 'Keep an index of billions of keys on disk, so that a lookup reads few pages' },
+      { id: 'exact', text: 'Find one session by its exact token, with no ordering needed' },
+    ],
+    right: [
+      { id: 'r-range', text: 'A sorted map such as Java TreeMap: subMap returns a view of the entries in a key range, iterated in key order.' },
+      { id: 'r-nearest', text: 'A sorted map such as Java TreeMap: floorKey returns the greatest key less than or equal to the given key.' },
+      { id: 'r-btree', text: 'A B-tree: each node holds many keys, so the tree is shallow and a lookup touches few pages.' },
+      { id: 'r-hash', text: 'A hash table: expected constant-time lookup of an exact key, with no order.' },
+      { id: 'r-bin', text: 'A binary tree with one key per node stored on disk: the fewest page reads because each node is small.' },
+    ],
+    pairs: { range: 'r-range', nearest: 'r-nearest', disk: 'r-btree', exact: 'r-hash' },
+    explanation:
+      'A hash table finds an exact key quickly but scatters keys by hash, so it keeps no order. An ordered structure, a balanced search tree such as the red-black tree behind Java TreeMap, keeps keys sorted, and that gives three things a hash table cannot: **range queries** (subMap, headMap, tailMap return views of the entries in a range), **ordered iteration** and **nearest-key lookups** (floorKey returns the greatest key at or below the given key, ceilingKey the least key at or above it). The TreeMap Javadoc guarantees log(n) cost for containsKey, get, put and remove and states no cost for floorKey or subMap; in a balanced tree they are a logarithmic descent (standard model, not stated on that page). For exact lookups only, a hash table is simpler and usually faster.\n\nDatabases keep indexes on disk, where the cost is the number of pages read. A balanced binary tree has two children per node, so a billion keys would need around 30 levels, and each level could be a separate page read. A **B-tree** puts many keys in each node, one node per page, so the tree has few levels. PostgreSQL B-tree indexes are multi-level trees of pages, and the documentation says they handle equality and range queries and can retrieve data in sorted order, while hash indexes handle only simple equality comparisons. The one-key-per-node binary tree on disk is the unused entry: it would need the most page reads.',
+    productionImplications:
+      'Choose the structure by the queries you need. Use a hash map for exact lookups and a sorted map when you need ranges, sorted output or the nearest key, such as effective-dated rates or time windows. In databases, a B-tree index serves equality, range and sorted retrieval on the indexed column, and a hash index serves only equality. The page-oriented design is also why index column order and key size matter, since smaller keys mean more keys per page and fewer levels (the standard model; the PostgreSQL page does not state a fan-out).',
+    misconceptions: [
+      {
+        claim: 'A hash table can answer a range query if you iterate its keys.',
+        correction:
+          'It has no order, so a range query means scanning every entry and filtering, which costs time proportional to the whole table instead of the size of the range plus a logarithmic search.',
+      },
+      {
+        claim: 'Databases use binary trees for indexes because they are the simplest search trees.',
+        correction:
+          'Disk access is by page, and a binary node holds one key, so the tree would be deep. B-trees fill each page with many keys to keep the number of page reads small.',
+      },
+    ],
+    modelAnswer:
+      'A hash table gives me exact lookup but no order. A sorted map such as TreeMap keeps keys ordered, so I get range queries with subMap, ordered iteration and nearest-key lookups like floorKey, typically at logarithmic cost in a balanced tree. For databases the cost that matters is page reads, so they use B-trees: many keys per node, one node per page, a very shallow tree, instead of a binary tree that would be deep and read a page per level.',
+    followUps: [
+      {
+        prompt: 'A billing service must find the tax rate in force on any date from a schedule of start dates. Which structure do you use and why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A sorted map keyed by start date, with floorEntry or floorKey for the greatest start date at or before the given date',
+          'A hash map cannot answer this without scanning, because the date asked for is rarely an existing key',
+          'Handle the case of no entry, where the lookup returns null',
+        ],
+      },
+    ],
+    prerequisites: ['Hash tables', 'Binary search trees', 'Database indexes'],
+    versions: [],
+    references: [
+      {
+        title: 'TreeMap (Java SE 21 API): subMap, floorKey, ceilingKey, headMap, tailMap',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Index Types (B-tree and Hash)',
+        url: 'https://www.postgresql.org/docs/16/indexes-types.html',
+        kind: 'official',
+        locator: 'Sections 11.2.1 and 11.2.2',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: B-Tree Structure',
+        url: 'https://www.postgresql.org/docs/16/btree-implementation.html',
+        kind: 'official',
+        locator: 'Section 67.4.1 (the page does not state the fan-out; many keys per page is the standard model)',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'd438239bd6a27140',
+      limitations:
+        'Checked against the TreeMap Javadoc and the PostgreSQL 16 pages on index types and the B-tree implementation. B-tree fan-out and the cost of floorKey and subMap are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

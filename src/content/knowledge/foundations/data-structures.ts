@@ -161,6 +161,7 @@ export default defineFoundations('data-structures', [
       found: [{ kind: 'primer', id: 'algorithms/core-structures' }],
       note: 'Only a primer sentence on tree height and a heap as complete binary tree; no traversal, height or structure questions.',
     },
+    concepts: ['binary-search-tree'],
   },
   {
     id: 'binary-search-trees',

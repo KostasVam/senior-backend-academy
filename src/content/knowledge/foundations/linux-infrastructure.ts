@@ -17,6 +17,7 @@ export default defineFoundations('linux-infrastructure', [
     id: 'permissions',
     title: 'Permissions',
     audit: { coverage: 'none', found: [], note: 'Nothing covers file modes, ownership or chmod/umask.' },
+    concepts: ['file-permissions'],
   },
   {
     id: 'shell-commands',

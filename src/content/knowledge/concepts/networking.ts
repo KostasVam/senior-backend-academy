@@ -382,4 +382,127 @@ export default defineKnowledge([
         'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
     },
   },
+  {
+    id: 'tcp-flow-congestion',
+    title: 'TCP flow control and congestion control',
+    aliases: ['receive window', 'congestion window', 'cwnd', 'slow start', 'rwnd', 'TCP throughput'],
+    domain: 'networking',
+    summary:
+      'TCP limits what a sender may have in flight with two separate values: the window the receiver advertises protects a slow receiver, and the congestion window kept by the sender protects the network. A new connection starts with a small congestion window and grows it, and loss shrinks it.',
+    modules: [{ module: 'networking-api', subtopic: 'transport-protocols' }],
+    objectives: [
+      {
+        id: 'flowcc-distinguish',
+        level: 1,
+        text: "Distinguish flow control, where the receiver's advertised window protects a slow receiver, from congestion control, where the sender's congestion window protects the network.",
+        relevance: 'expected',
+      },
+      {
+        id: 'flowcc-slow-start',
+        level: 3,
+        text: 'Explain why a new connection starts slowly and why packet loss reduces throughput, and relate this to the value of reusing warm connections.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['tcp-connection'],
+    related: ['tcp-connection', 'db-connection-pool', 'timeouts'],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-017',
+        objective: 'flowcc-distinguish',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-018',
+        objective: 'flowcc-slow-start',
+        dimensions: ['recognition', 'mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 5681: TCP Congestion Control',
+        url: 'https://www.rfc-editor.org/rfc/rfc5681',
+        kind: 'spec',
+        locator: 'Section 3.1, Slow Start and Congestion Avoidance; Section 4.1, Restarting Idle Connections',
+      },
+      {
+        title: 'RFC 9293: Transmission Control Protocol (TCP)',
+        url: 'https://www.rfc-editor.org/rfc/rfc9293',
+        kind: 'spec',
+        locator: 'Section 3.1 (Window field) and Section 3.8.6 (Managing the Window)',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
+  {
+    id: 'nat',
+    title: 'Network address translation',
+    aliases: ['NAT', 'NAPT', 'NAT gateway', 'port forwarding', 'conntrack', 'SNAT', 'connection tracking'],
+    domain: 'networking',
+    summary:
+      'A NAT device rewrites the addresses and ports of packets that cross it and keeps a translation table so replies find their way back. Hosts behind it can open outbound connections, but cannot receive new inbound ones without a forwarding rule, and idle entries are forgotten after a timeout.',
+    modules: [
+      { module: 'networking-api', subtopic: 'transport-protocols' },
+      { module: 'infrastructure', subtopic: 'containers' },
+    ],
+    objectives: [
+      {
+        id: 'nat-define',
+        level: 1,
+        text: 'Explain how NAT rewrites addresses and ports and keeps a translation table, and why a host behind NAT cannot receive new inbound connections without port forwarding.',
+        relevance: 'expected',
+      },
+      {
+        id: 'nat-idle-timeout',
+        level: 3,
+        text: 'Diagnose long-lived idle connections silently dropped by a NAT or firewall idle timeout, and choose between keepalives and a shorter pool idle or lifetime limit.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['tcp-connection'],
+    related: ['tcp-connection', 'db-connection-pool', 'timeouts', 'reverse-proxy'],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-019',
+        objective: 'nat-define',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-020',
+        objective: 'nat-idle-timeout',
+        dimensions: ['recognition', 'troubleshooting', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 3022: Traditional IP Network Address Translator (Traditional NAT)',
+        url: 'https://www.rfc-editor.org/rfc/rfc3022',
+        kind: 'spec',
+        locator: 'Section 2 (Overview), Section 2.2 (NAPT) and Section 3.1 (Address binding)',
+      },
+      {
+        title: 'RFC 5382: NAT Behavioral Requirements for TCP',
+        url: 'https://www.rfc-editor.org/rfc/rfc5382',
+        kind: 'spec',
+        locator: 'Section 5, REQ-5',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
 ])

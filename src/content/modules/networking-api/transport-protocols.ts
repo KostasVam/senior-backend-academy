@@ -1413,4 +1413,377 @@ public class PricingClient {
         'The order is a simplified dependency model. The stages were checked against RFC 9846, RFC 1034, the Tomcat 10.1 connector documentation and the HikariCP README. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'networking-transport-017',
+    tags: ['tcp', 'flow-control', 'congestion-control', 'receive-window', 'congestion-window'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Who limits a TCP sender: receiver window and congestion window',
+    prompt:
+      'A TCP sender is limited by more than one value. Match each term with what it is and what it protects. One entry on the right is not used.',
+    left: [
+      { id: 'rwnd', text: 'Receiver advertised window' },
+      { id: 'cwnd', text: 'Congestion window' },
+      { id: 'ssthresh', text: 'Slow start threshold' },
+      { id: 'zero', text: 'Zero window advertisement' },
+    ],
+    right: [
+      { id: 'r-rwnd', text: 'Announced by the receiver to say how much more data it can accept; protects a slow receiver (flow control).' },
+      { id: 'r-cwnd', text: 'Kept by the sender and adjusted from network feedback such as loss; protects the network (congestion control).' },
+      { id: 'r-ssthresh', text: 'A sender value that decides whether the congestion window still grows by slow start or by the slower congestion avoidance.' },
+      { id: 'r-zero', text: 'The receiver tells the sender to stop sending data, apart from occasional small probes, until it announces free space again.' },
+      { id: 'r-lb', text: 'A cap set by a load balancer on the number of simultaneous connections per client.' },
+    ],
+    pairs: { rwnd: 'r-rwnd', cwnd: 'r-cwnd', ssthresh: 'r-ssthresh', zero: 'r-zero' },
+    explanation:
+      'A TCP sender may have only so much unacknowledged data in flight, and two different limits apply. The **receiver advertised window** is a value in every segment the receiver sends: it states how much data the receiver is willing to accept next, so a slow application that has not drained its buffer can slow the sender down (flow control). A window of zero asks the sender to stop sending data; it may only send small probes until the receiver announces space again (RFC 9293, Zero-Window Probing). The **congestion window** is different: the receiver never sees it. The sender keeps it as a state variable and changes it according to what the network seems to do, growing while acknowledgements arrive and shrinking after loss (congestion control). RFC 5681 states that the minimum of the congestion window and the receiver window governs transmission. The **slow start threshold** is a sender value: below it the congestion window grows by slow start, above it by congestion avoidance.\n\nThe load balancer entry is unused: a connection limit is an application or proxy setting and has nothing to do with either window.',
+    productionImplications:
+      'When a transfer is slow, ask which limit is binding. A receiver that reads slowly (a busy consumer, a small receive buffer) shows small or zero advertised windows in packet captures. A healthy receiver on a lossy or long path shows a congestion window that stays small. The fixes differ: speed up the reader or enlarge buffers in the first case, reduce loss or reuse warm connections in the second.',
+    misconceptions: [
+      {
+        claim: 'Flow control and congestion control are two names for the same thing.',
+        correction:
+          'Flow control protects the receiver and is driven by the window the receiver advertises. Congestion control protects the network and is driven by the sender from its own estimate of congestion.',
+      },
+      {
+        claim: 'A larger receive buffer on the client removes the speed limit of a new connection.',
+        correction:
+          'The sender is limited by the smaller of the two windows. A larger receiver window does nothing while the congestion window is the smaller one.',
+      },
+    ],
+    modelAnswer:
+      'TCP has two separate brakes. The receiver advertises a window to say how much more it can take, which is flow control and protects a slow receiver. The sender keeps its own congestion window, which grows while acknowledgements come back and shrinks on loss, which is congestion control and protects the network. The sender may have at most the smaller of the two in flight. A zero window means the receiver wants it to pause, and the slow start threshold decides how fast the congestion window grows.',
+    followUps: [
+      {
+        prompt: 'A download is slow although the network is idle and loss is zero. How do you tell whether the receiver or the sender side is the limit?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Look at the advertised window in a capture: small or zero values point at a slow reader or small buffer',
+          'If the advertised window is large and data in flight stays small, the congestion window or the application sending rate is the limit',
+          'Fix the reader or buffers in the first case, and connection reuse or the path in the second',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connections', 'Acknowledgements'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 5681: TCP Congestion Control',
+        url: 'https://www.rfc-editor.org/rfc/rfc5681',
+        kind: 'spec',
+        locator: 'Section 2 (definitions of cwnd and rwnd) and Section 3.1',
+      },
+      {
+        title: 'RFC 9293: Transmission Control Protocol (TCP)',
+        url: 'https://www.rfc-editor.org/rfc/rfc9293',
+        kind: 'spec',
+        locator: 'Section 3.1 (Window field) and Section 3.8.6 (Managing the Window, Zero-Window Probing)',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'e38e9f4a24a782ea',
+      limitations:
+        'Checked against RFC 5681 section 3.1 and RFC 9293 section 3.8.6. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-018',
+    tags: ['tcp', 'slow-start', 'congestion-control', 'connection-reuse', 'packet-loss'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Why a fresh connection transfers slowly',
+    prompt:
+      'A report service in one region downloads 2 MB files from a storage service in a distant region over HTTPS. The link has plenty of spare capacity and the storage service is lightly loaded. The service currently opens a new connection for each file. Measured after the TCP and TLS handshakes have finished, the transfer on a new connection takes much longer than the same transfer on a connection that has just finished another download. Which explanation and remedy are correct?',
+    options: [
+      {
+        id: 'cwnd-reuse',
+        text: 'A new connection starts with a small congestion window that grows as acknowledgements return, and loss cuts it again, so keep and reuse warm connections through a pool.',
+        rationale:
+          'Correct. The sender may not have more than its congestion window in flight, and a new connection starts with only a few segments. Over a long round trip each growth step takes a full round trip, so the early part of a transfer is slow. A warm connection has already grown its window.',
+      },
+      {
+        id: 'rwnd-buffer',
+        text: 'The receiver advertises a window of zero on new connections and opens it slowly, so enlarge the receive buffer of the report service.',
+        rationale:
+          'A receiver normally advertises free buffer space from the start. Slow growth at the beginning comes from the sender congestion window, which a bigger receive buffer does not change.',
+      },
+      {
+        id: 'stop-and-wait',
+        text: 'On a new connection TCP sends one segment and waits for its acknowledgement before the next, so enable HTTP pipelining.',
+        rationale:
+          'TCP sends several segments before the first acknowledgement arrives. The initial window is a few segments, not one, and HTTP pipelining sits above TCP and does not change how the window grows.',
+      },
+      {
+        id: 'tls-cost',
+        text: 'The TLS handshake is the whole difference, so enable session tickets on the storage service.',
+        rationale:
+          'The measurement starts after the handshakes finished, so handshake cost is excluded. Session tickets would shorten setup, but they do not explain a slower transfer.',
+      },
+      {
+        id: 'priority',
+        text: 'The network gives new connections lower priority until they have sent a minimum number of bytes, so mark the traffic with a higher priority class.',
+        rationale:
+          'Ordinary TCP behaviour needs no such rule in the network. The ramp-up is a decision of the sending TCP endpoint, which controls how much it puts into the network.',
+      },
+    ],
+    answer: 'cwnd-reuse',
+    explanation:
+      'TCP does not know how much capacity the path has, so the sender probes it. RFC 5681 describes **slow start**: the congestion window begins small (RFC 5681 limits the initial window to between two and four segments, depending on the segment size; RFC 6928 is an experimental specification that allows up to ten) and grows by at most one segment size for each acknowledgement of new data, which makes the window grow quickly but only as acknowledgements come back, one round trip at a time. Above the slow start threshold it switches to **congestion avoidance**, which grows the window by about one segment per round trip. When loss is detected, the sender reduces the threshold and the window. A retransmission timeout resets the window to one segment and starts slow start again.\n\nFor a 2 MB file over a long round trip, many round trips are spent with a window far below what the link could carry, which is why the transfer on a new connection looks slow even on an idle network. A connection that has just finished a transfer has already grown its window, so the next transfer starts faster. This holds for a connection in active use: RFC 5681 Section 4.1 says that after the sender has been idle for longer than a retransmission timeout it SHOULD reduce the window to the restart window, no more than the initial window.',
+    productionImplications:
+      'Reuse pays off beyond saving handshakes: connections that are in steady use also keep a grown congestion window (a connection idle for longer than a retransmission timeout falls back toward the initial window, RFC 5681 Section 4.1, so the gain is for back-to-back transfers). Use connection pools or HTTP/2 multiplexing for repeated calls to the same remote service, and be careful with settings that close connections quickly. Throughput on high-latency paths and on lossy paths is limited by the congestion window, not by link bandwidth, so adding bandwidth does not help. Watch retransmissions as well as latency.',
+    misconceptions: [
+      {
+        claim: 'A fast link means every TCP connection uses its full speed from the first byte.',
+        correction:
+          'Each connection ramps up from a small window. On a long round trip the ramp-up can take many round trips, so short transfers may never reach the link speed.',
+      },
+      {
+        claim: 'Packet loss only costs the retransmission of the lost packet.',
+        correction:
+          'The sender also treats loss as a sign of congestion and shrinks its window, so the throughput stays lower for some time afterwards.',
+      },
+    ],
+    modelAnswer:
+      'A new TCP connection starts with a small congestion window and grows it as acknowledgements arrive, one round trip at a time, so the early part of a transfer is slow, especially over a long round trip. Loss makes the sender shrink the window again. A reused connection has already grown its window. So I would keep warm connections in a pool, and I would look at retransmissions rather than at link bandwidth.',
+    followUps: [
+      {
+        prompt: 'The service must stay stateless and may only open a few connections per hour. What else reduces the cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Fetch several files over one connection with HTTP/2 or keep-alive instead of one connection per file',
+          'Place the service or a cache closer, which shortens the round trip and so every growth step',
+          'Review settings of the TCP stack such as initial window only with measurements and the path in mind',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connections', 'Round-trip time', 'Connection pooling'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 5681: TCP Congestion Control',
+        url: 'https://www.rfc-editor.org/rfc/rfc5681',
+        kind: 'spec',
+        locator: 'Section 3.1, Slow Start and Congestion Avoidance; Section 4.1, Restarting Idle Connections',
+      },
+      {
+        title: 'RFC 6928: Increasing TCP\'s Initial Window (experimental)',
+        url: 'https://www.rfc-editor.org/rfc/rfc6928',
+        kind: 'spec',
+        locator: 'Section 2 (initial window of up to 10 segments)',
+      },
+    ],
+    hints: ['Which limit grows over time on a connection, the receiver window or the congestion window?'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '27df47fae9ca5f51',
+      limitations:
+        'Checked against RFC 5681 sections 3.1 and 4.1 and RFC 6928. Growth by one round trip at a time is the standard analysis. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-019',
+    tags: ['nat', 'napt', 'port-forwarding', 'translation-table', 'inbound-connections'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What network address translation does with addresses and ports',
+    prompt:
+      'Forty application servers with private addresses reach a partner API through one NAT gateway that has a single public address. Nobody on the internet can open a connection to those servers. Select all statements that are true.',
+    options: [
+      {
+        id: 'rewrite-table',
+        text: 'For an outbound connection the gateway rewrites the source address and port and stores the pair of old and new values in a translation table, which it uses to translate the replies back.',
+        rationale:
+          'Correct. This is the core of address and port translation as RFC 3022 describes it: a binding is created when the first outgoing packet of a session passes, and later packets in both directions use it.',
+      },
+      {
+        id: 'no-entry',
+        text: 'A packet arriving from outside for which no table entry exists has no known internal host, so a new inbound connection fails unless a port forwarding rule maps that port to a host.',
+        rationale:
+          'Correct. Traditional NAT treats sessions as outbound only. Inbound access needs a static mapping, which is what port forwarding configures.',
+      },
+      {
+        id: 'share-address',
+        text: 'Many internal hosts can share the single public address because the gateway assigns different external ports to different internal address and port pairs.',
+        rationale:
+          'Correct. This is address and port translation: the transport port is part of what identifies a mapping, so connections from different hosts stay apart.',
+      },
+      {
+        id: 'ports-unchanged',
+        text: 'The gateway changes only the address; port numbers pass through unchanged.',
+        rationale:
+          'Port translation is what lets many hosts share one address. If ports were never changed, two hosts using the same source port to the same destination would collide.',
+      },
+      {
+        id: 'known-address',
+        text: 'An outside host that knows the public address and a port of the gateway can always open a connection to a server behind it, because the gateway forwards whatever it receives.',
+        rationale:
+          'Without a matching mapping or a forwarding rule the gateway has nowhere to send the packet. Knowing the public address is not enough.',
+      },
+      {
+        id: 'udp-only',
+        text: 'Port forwarding is needed only for UDP, because the TCP handshake lets the gateway learn which internal host should receive an inbound connection.',
+        rationale:
+          'A TCP handshake started from outside is the very case with no mapping. The gateway cannot learn the target host from a first inbound packet, for TCP or UDP.',
+      },
+    ],
+    answer: ['rewrite-table', 'no-entry', 'share-address'],
+    explanation:
+      'Network address translation sits between a private network and the outside. For an outbound packet it replaces the private source address, and with port translation also the source port, by an address and port of its own, and it records the mapping in a **translation table**. RFC 3022 describes a binding being created when the first outgoing session starts, and later packets of the session in both directions being translated with it. Because ports are part of the mapping, many internal hosts can share one public address.\n\nThe table also explains why a host behind NAT cannot receive new inbound connections: an inbound packet that matches no entry has no internal destination. RFC 3022 notes that in traditional NAT sessions are outbound from the private network, with inbound sessions possible only through static mappings for chosen hosts. Port forwarding is such a static mapping from a public port to an internal host and port.',
+    productionImplications:
+      'Servers behind a NAT gateway can call out freely, but a service that must accept inbound connections needs a forwarding rule or a load balancer with a public address. Because all outbound connections share the gateway public addresses, a very large number of connections to one destination can run out of the ports available on a public address (this is a general practical consequence of port translation, not a figure from RFC 3022), and the translation table state also means that connections depend on the gateway remembering them.',
+    misconceptions: [
+      {
+        claim: 'NAT only swaps the IP address.',
+        correction:
+          'Address and port translation also rewrites the transport port, which is what allows many hosts to share one public address.',
+      },
+      {
+        claim: 'Anything that can reach the gateway public address can reach the hosts behind it.',
+        correction:
+          'Inbound packets without a table entry or a forwarding rule are not delivered to any internal host.',
+      },
+    ],
+    modelAnswer:
+      'The gateway rewrites the source address and port of outbound packets and remembers the mapping in a translation table, so it can translate the replies back. Because ports are part of the mapping, many hosts share one public address. A new inbound connection matches no table entry, so it goes nowhere unless a port forwarding rule maps a public port to a specific internal host.',
+    followUps: [
+      {
+        prompt: 'Two hundred hosts call the same partner endpoint through one NAT gateway and some calls fail at peak. What do you check?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The number of simultaneous mappings to one destination address and port is limited by the ports available per public address',
+          'Add public addresses to the gateway, or reuse connections with pooling so fewer mappings exist',
+          'Look at gateway metrics for port allocation errors before changing the application',
+        ],
+      },
+    ],
+    prerequisites: ['IP addresses and ports', 'TCP connections'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 3022: Traditional IP Network Address Translator (Traditional NAT)',
+        url: 'https://www.rfc-editor.org/rfc/rfc3022',
+        kind: 'spec',
+        locator: 'Section 2 (Overview, outbound sessions and static maps), Section 2.2 (NAPT) and Section 3.1 (Address binding)',
+      },
+    ],
+    estimatedSeconds: 110,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '8aeb3c69d57abe15',
+      limitations:
+        'Checked against RFC 3022. Port exhaustion is described as a practical consequence, not from a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-020',
+    tags: ['nat', 'idle-timeout', 'keep-alive', 'connection-pool', 'silent-drop'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'First request after a quiet period hangs until the read timeout',
+    prompt:
+      'A batch service reaches a partner API through a NAT gateway. Its HTTP client pool keeps connections for reuse, with a pool idle limit of 30 minutes. The gateway documentation says it forgets a TCP mapping after **300 seconds** without traffic. Traffic comes in bursts. Opening a new connection to the partner costs about 100 ms, which the team accepts.\n\nAfter a quiet period of 10 minutes or more, the first request on a pooled connection hangs until the 30 s read timeout and then fails. Nothing is logged on the partner side. A retry on a new connection succeeds at once, and no connection reset is ever seen. Which change fits best?',
+    options: [
+      {
+        id: 'short-idle',
+        text: 'Set the pool idle limit to 120 seconds, below the gateway timeout of 300 seconds.',
+        rationale:
+          'Correct. The gateway silently dropped the mapping, so neither endpoint was told. The client believes the connection is open and its packets are discarded. Closing idle connections earlier than the gateway forgets them removes the stale connections, and opening a new one costs only 100 ms.',
+      },
+      {
+        id: 'default-keepalive',
+        text: 'Enable TCP keepalives on the pooled connections and leave the operating system defaults in place.',
+        rationale:
+          'TCP keepalive defaults are typically hours: RFC 5382 notes, citing RFC 1122, that keepalive packets are by default sent every 2 hours when enabled. That is far longer than 300 seconds, so the mapping would already be gone before the first probe. Keepalives with an interval below 300 seconds would work, but the option leaves the defaults in place.',
+      },
+      {
+        id: 'long-read',
+        text: 'Raise the read timeout from 30 seconds to 5 minutes so the response has more time to arrive.',
+        rationale:
+          'The response will never arrive: the gateway discards the packets of the dead mapping. A longer read timeout only makes each failure last longer.',
+      },
+      {
+        id: 'bigger-pool',
+        text: 'Double the pool size so that more connections are available after a quiet period of 10 minutes.',
+        rationale:
+          'More pooled connections are just as stale after a quiet period. The failure depends on how long a connection has been idle, not on how many connections exist.',
+      },
+      {
+        id: 'retry-only',
+        text: 'Keep the settings and add an automatic retry for read timeouts.',
+        rationale:
+          'The retry hides the failure but adds the full 30 s wait to every affected request, and retrying non-idempotent calls can duplicate effects. The stale connection is still the cause.',
+      },
+    ],
+    answer: 'short-idle',
+    explanation:
+      'A NAT gateway keeps state for each connection. RFC 5382 allows a NAT to abandon a connection it cannot tell is active, and it leaves open whether the NAT then sends a reset or silently drops packets. It also requires the idle timeout for established connections to be at least 2 hours 4 minutes, so the 300 seconds of this gateway is much shorter than that RFC requires; real gateways and firewalls are often configured with short timeouts anyway, and the scenario gives the value as a fact. Here the gateway drops silently: the symptom is a hang until the read timeout, with no reset and nothing in the partner log, and a fresh connection works. The failing connections are those idle for more than 300 seconds.\n\nThere are two designs. **Keepalives** send a small packet before the idle limit of the middlebox expires, which keeps the mapping alive; the interval must be below the gateway timeout, and the usual OS default of two hours is far too long. A **shorter pool idle or lifetime limit** closes connections before the mapping can vanish. It is the better choice when connections are cheap to open, as stated here, and when the bursts are far apart, because keepalives would then keep many connections alive for nothing. Keepalives win when connections are expensive to establish or must stay open, such as long-lived streams.',
+    productionImplications:
+      'Look up the idle timeout of every middlebox on the path (NAT gateways, firewalls, load balancers) and configure pools below the smallest one, with some margin. Silent drops show up as read timeouts rather than resets, which makes them easy to misdiagnose as slow servers. Check whether failures correlate with idle time, as the 10 minute pattern did here. For connections that must remain open, set keepalive intervals well below the timeout and tune them in the client, not only in the OS.',
+    misconceptions: [
+      {
+        claim: 'If a connection is dropped, the client always receives a reset or a close.',
+        correction:
+          'A middlebox may discard the state without informing either endpoint. The next packets are then dropped and the client sees only silence until a timeout.',
+      },
+      {
+        claim: 'Turning on TCP keepalives always protects idle connections from middleboxes.',
+        correction:
+          'Only when the probe interval is shorter than the idle timeout of the middlebox. Operating system defaults are usually hours.',
+      },
+    ],
+    modelAnswer:
+      'The symptom is a hang without a reset, and only after more than five minutes of idleness, which matches the gateway forgetting the mapping silently. Since a new connection costs only 100 ms, I would set the pool idle limit below the gateway timeout, for example two minutes. Keepalives would also work, but only with an interval under 300 seconds, not the OS default of hours, and they are better for connections that must stay open.',
+    followUps: [
+      {
+        prompt: 'The same service now holds a long-lived streaming connection through the gateway that is idle for minutes at a time. What do you do?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Closing the connection is not an option, so send application-level or TCP keepalives with an interval clearly below the gateway timeout',
+          'Detect dead peers with a timeout on missing replies or heartbeats and reconnect with backoff',
+          'Check every other device on the path for its own idle limit, and use the smallest value',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connections', 'Connection pooling', 'NAT'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 5382: NAT Behavioral Requirements for TCP',
+        url: 'https://www.rfc-editor.org/rfc/rfc5382',
+        kind: 'spec',
+        locator: 'Section 5, REQ-5',
+      },
+    ],
+    hints: ['No reset and nothing in the partner log: who still knows about the connection?'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '5e504d9094adf43f',
+      limitations:
+        'Checked against RFC 5382 REQ-5. The 300 second gateway timeout is a fictional setting, shorter than RFC 5382 requires; that real gateways are often configured shorter is practice. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

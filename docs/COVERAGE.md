@@ -9,28 +9,28 @@ Flashcard concepts are listed separately and are not counted as items.
 
 | # | Module | Questions | Designs | Incidents | Items | Target | Coverage | Subtopics with content | Concept cards |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Core Java and JVM | 49 |  | 1 | 50 | 40 | 125% | 4 of 4 | 6 |
+| 1 | Core Java and JVM | 53 |  | 1 | 54 | 40 | 135% | 4 of 4 | 6 |
 | 2 | Collections and Streams | 31 |  |  | 31 | 30 | 103% | 4 of 4 | 6 |
 | 3 | Concurrency and Java Memory Model | 39 |  |  | 39 | 35 | 111% | 4 of 4 | 6 |
 | 4 | Spring Boot and Hibernate | 41 |  | 2 | 43 | 40 | 108% | 4 of 4 | 6 |
 | 5 | Python | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
-| 6 | Databases, SQL, PostgreSQL and Oracle | 51 |  | 1 | 52 | 40 | 130% | 5 of 5 | 6 |
+| 6 | Databases, SQL, PostgreSQL and Oracle | 54 |  | 1 | 55 | 40 | 138% | 5 of 5 | 6 |
 | 7 | Apache Kafka | 40 |  | 2 | 42 | 40 | 105% | 5 of 5 | 8 |
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
 | 10 | Distributed Systems | 41 |  | 2 | 43 | 40 | 108% | 5 of 5 | 7 |
-| 11 | System Design | 24 | 16 |  | 40 | 40 | 100% | 4 of 4 | 6 |
+| 11 | System Design | 26 | 16 |  | 42 | 40 | 105% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 35 |  |  | 35 | 35 | 100% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
-| 14 | Networking and API Design | 31 |  |  | 31 | 25 | 124% | 3 of 3 | 6 |
-| 15 | Infrastructure and Cloud | 30 |  | 1 | 31 | 30 | 103% | 3 of 3 | 6 |
+| 14 | Networking and API Design | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
+| 15 | Infrastructure and Cloud | 32 |  | 1 | 33 | 30 | 110% | 3 of 3 | 6 |
 | 16 | Security | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
 | 17 | Testing and Quality | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
 | 18 | Production Engineering and SRE | 26 |  |  | 26 | 25 | 104% | 3 of 3 | 6 |
-| 19 | Algorithms and Data Structures | 36 |  |  | 36 | 30 | 120% | 3 of 3 | 6 |
+| 19 | Algorithms and Data Structures | 40 |  |  | 40 | 30 | 133% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **677** | **16** | **10** | **703** | **640** | **110%** | | **126** |
+| | **Total** | **696** | **16** | **10** | **722** | **640** | **113%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -38,30 +38,30 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Difficulty | Count | Share |
 |---|---|---|
-| foundational | 106 | 16% |
-| intermediate | 257 | 38% |
-| advanced | 240 | 35% |
+| foundational | 110 | 16% |
+| intermediate | 270 | 39% |
+| advanced | 242 | 35% |
 | expert | 74 | 11% |
 
 ## Formats (questions)
 
 | Format | Count |
 |---|---|
-| multiple-choice | 69 |
-| single-choice | 66 |
+| multiple-choice | 72 |
+| single-choice | 69 |
 | predict-output | 61 |
 | identify-bug | 60 |
+| match-concepts | 58 |
 | open-ended | 58 |
-| match-concepts | 54 |
 | case-study | 52 |
-| order-steps | 42 |
-| logs-metrics | 39 |
+| order-steps | 43 |
+| logs-metrics | 42 |
 | true-false | 36 |
-| complete-code | 34 |
-| estimation | 32 |
+| complete-code | 35 |
+| estimation | 34 |
 | compare-approaches | 31 |
+| sql-analysis | 15 |
 | concurrency-issue | 13 |
-| sql-analysis | 13 |
 | complexity | 9 |
 | execution-plan | 8 |
 
@@ -69,30 +69,30 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Interaction | Count |
 |---|---|
-| single | 212 |
+| single | 219 |
 | open | 117 |
-| multi | 79 |
-| matching | 60 |
+| multi | 83 |
+| matching | 64 |
 | line-select | 59 |
-| ordering | 42 |
-| numeric | 38 |
+| ordering | 43 |
+| numeric | 40 |
 | boolean | 36 |
-| fill-blanks | 34 |
+| fill-blanks | 35 |
 
-Automatically graded questions: 560 of 677. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 579 of 696. The rest are open-ended and self-assessed against a rubric.
 
 
 ## Answer cues
 
 Cues that let a test-wise reader pick the answer without knowing the subject. Lower is better unless stated.
 
-- **Correct option is the longest** (single choice): 36%. Chance level is about 25% to 33%.
+- **Correct option is the longest** (single choice): 37%. Chance level is about 25% to 33%.
 - **Correct option is clearly the longest** (at least 25% longer than every other option): 0%, 0 questions.
-- **Multiple choice, correct options longer on average than wrong ones:** 37% of 79 questions. About 50% is neutral.
+- **Multiple choice, correct options longer on average than wrong ones:** 40% of 83 questions. About 50% is neutral.
 - **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 0.97. 1.00 is neutral.
-- **Multiple choice, longest option is correct:** 34 of 79 questions; about 39 would be expected if length carried no information.
+- **Multiple choice, longest option is correct:** 38 of 83 questions; about 41 would be expected if length carried no information.
 - **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 22% of wrong options and 22% of correct ones. A large gap teaches "absolute means wrong".
-- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 169, position 2: 18, position 3: 18, position 4: 7.
+- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 176, position 2: 18, position 3: 18, position 4: 7.
 - **Option texts repeated in three or more questions:** none.
 
 How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.

@@ -147,6 +147,7 @@ export default defineFoundations('networking', [
       ],
       note: 'Only named in one primer sentence and a flashcard; no item or explanation of the receive window.',
     },
+    concepts: ['tcp-flow-congestion'],
   },
   {
     id: 'congestion-control',
@@ -159,6 +160,7 @@ export default defineFoundations('networking', [
       ],
       note: 'Only named in one primer sentence and a flashcard; no item or explanation of slow start or congestion windows.',
     },
+    concepts: ['tcp-flow-congestion'],
   },
   {
     id: 'dns',
@@ -237,6 +239,7 @@ export default defineFoundations('networking', [
       found: [],
       note: 'No content on NAT, source address translation or its effect on connection tracking.',
     },
+    concepts: ['nat'],
   },
   {
     id: 'connection-pooling',

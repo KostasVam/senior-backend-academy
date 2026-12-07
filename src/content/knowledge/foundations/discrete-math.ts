@@ -12,11 +12,13 @@ export default defineFoundations('discrete-math', [
     id: 'propositional-logic',
     title: 'Propositional logic',
     audit: { coverage: 'none', found: [], note: 'No item covers connectives, truth tables or equivalences.' },
+    concepts: ['boolean-logic'],
   },
   {
     id: 'boolean-algebra',
     title: 'Boolean algebra',
     audit: { coverage: 'none', found: [], note: 'Nothing covers Boolean laws, simplification or normal forms.' },
+    concepts: ['boolean-logic'],
   },
   {
     id: 'predicates-and-quantifiers',
@@ -31,6 +33,7 @@ export default defineFoundations('discrete-math', [
       found: [],
       note: 'No item assesses set algebra (union, intersection, complement, power set); only Java collection Sets appear.',
     },
+    concepts: ['set-operations'],
   },
   {
     id: 'relations-and-functions',
@@ -109,6 +112,7 @@ export default defineFoundations('discrete-math', [
       found: [],
       note: 'No item covers counting, permutations, combinations or pigeonhole as maths; only exponential growth in complexity items.',
     },
+    concepts: ['counting-and-collisions'],
   },
   {
     id: 'probability-fundamentals',

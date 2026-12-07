@@ -91,6 +91,7 @@ export default defineFoundations('computer-architecture', [
     id: 'memory-hierarchy',
     title: 'Memory hierarchy',
     audit: { coverage: 'none', found: [], note: 'Nothing explains registers/cache/RAM/disk latency tiers as a topic.' },
+    concepts: ['memory-hierarchy'],
   },
   {
     id: 'cpu-caches',
@@ -103,6 +104,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'Cache-line bouncing under contended atomics and LongAdder padding appear in one advanced item; cache levels, coherence and line size are not taught.',
     },
+    concepts: ['memory-hierarchy'],
   },
   {
     id: 'cache-locality',
@@ -116,6 +118,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'Cache-line cost of binary-search probes is mentioned in an explanation and false sharing in an advanced item; spatial/temporal locality and array vs linked-structure traversal are not assessed.',
     },
+    concepts: ['memory-hierarchy'],
   },
   {
     id: 'main-memory',

@@ -1110,4 +1110,171 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
         'Checked against the ArrayList Javadoc, and the arithmetic was recomputed. The fixed-step and expected-cost arguments are the standard analysis without a cited source; OpenJDK growth factors were not checked. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'algorithms-complexity-013',
+    tags: ['memory-hierarchy', 'latency', 'cpu-cache', 'ssd', 'network-round-trip'],
+    difficulty: 'foundational',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Access latency from registers to the network',
+    prompt:
+      'Put these places a program can get a value from in order of access latency, from the fastest to the slowest. The typical latencies differ by orders of magnitude, so use the typical order of magnitude and not exact measurements, which vary by hardware.\n\nThe network entry is a round trip between two distant regions. (A round trip inside one data center is often of the same order as an SSD read, so it is deliberately not ranked here.)',
+    items: [
+      { id: 'reg', text: 'A CPU register (well under a nanosecond)' },
+      { id: 'cache', text: 'A CPU cache (about one to a few tens of nanoseconds, depending on the level)' },
+      { id: 'ram', text: 'Main memory (about a hundred nanoseconds)' },
+      { id: 'ssd', text: 'A random read from a solid-state drive (about tens to hundreds of microseconds)' },
+      { id: 'net', text: 'A network round trip between two distant regions (about tens of milliseconds to a hundred)' },
+    ],
+    order: ['reg', 'cache', 'ram', 'ssd', 'net'],
+    explanation:
+      'Each step down the hierarchy is bigger, cheaper per byte and slower. The figures below are approximate orders of magnitude for typical current hardware, not measurements or guarantees.\n\n1. **Registers**: part of the CPU core, accessed within the instruction, well under a nanosecond.\n2. **CPU caches**: small, on the chip, roughly one nanosecond for the first level to a few tens of nanoseconds for the last level.\n3. **Main memory**: roughly a hundred nanoseconds, roughly ten to a hundred times slower than the caches.\n4. **Solid-state drive**: tens to hundreds of microseconds for a random read, hundreds to a thousand times slower than memory.\n5. **Network round trip between distant regions**: tens of milliseconds to about a hundred, limited largely by distance and the speed of light in fibre. Inside one data center a round trip is commonly quoted as around half a millisecond, but on fast networks it can be well below that, so it can fall on either side of an SSD read and is not ranked here.\n\nThe point is the ratios. One trip to memory costs as much as many cache hits, and one cross-region network call costs as much as hundreds of thousands of memory accesses.',
+    productionImplications:
+      'These ratios explain why batching, caching and locality matter. A loop that makes one remote call per item is dominated by round trips even when the code is fast. Memory-bound code speeds up when data is laid out so that the cache is used well, and an in-process cache is orders of magnitude cheaper than a remote one. The same-data-center round trip, often quoted at around half a millisecond, is a rough figure that varies a lot with the network. Use the numbers for judgement and back-of-the-envelope estimates, and measure on the real hardware before deciding.',
+    misconceptions: [
+      {
+        claim: 'Reading from memory and reading from a CPU cache cost about the same.',
+        correction:
+          'A cache hit is one to two orders of magnitude faster than a trip to main memory, which is why programs that reuse nearby data run much faster.',
+      },
+      {
+        claim: 'A call to a service in the same data center is nearly free compared with reading from disk.',
+        correction:
+          'A round trip inside a data center is often of the same order as a random read from a solid-state drive (the exact order depends on the hardware and the network), and thousands of times more than a memory access.',
+      },
+    ],
+    modelAnswer:
+      'From fastest to slowest: registers, then the CPU caches, then main memory, then an SSD read, then a cross-region network round trip. Roughly, a register is below a nanosecond, a cache is a nanosecond to tens of nanoseconds, memory is around a hundred nanoseconds, an SSD random read is tens to hundreds of microseconds and a round trip between distant regions is tens of milliseconds. These are orders of magnitude, so the practical lesson is that each step down is roughly ten to a thousand times slower, so I batch remote calls and keep hot data close.',
+    followUps: [
+      {
+        prompt: 'A request handler makes 50 sequential calls to another service in the same data center. Roughly what latency does that add, and what do you change?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'About 50 times the round trip time; with an assumed 0.5 ms per call that is tens of milliseconds, even if the other service is fast',
+          'Batch the calls, run them in parallel or cache results to cut the number of round trips',
+          'Treat the figure as an estimate and measure the real round trip time',
+        ],
+      },
+    ],
+    prerequisites: ['Orders of magnitude', 'What a CPU cache is'],
+    versions: [],
+    references: [
+      {
+        title: 'Linux kernel documentation: Avoiding and Debugging False Sharing (cache lines in CPU caches)',
+        url: 'https://docs.kernel.org/kernel-hacking/false-sharing.html',
+        kind: 'official',
+        locator: 'What is False Sharing (cache lines in CPU caches; the latency figures are the standard approximate model and are not taken from this page)',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims'],
+      fingerprint: '36b54c59f658e67f',
+      limitations:
+        'The latency figures are approximate orders of magnitude from the standard model, without a cited source; the same-data-center round trip is deliberately not ranked against an SSD read. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'algorithms-complexity-014',
+    tags: ['cache-line', 'spatial-locality', 'false-sharing', 'linked-list', 'array'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Cache lines: array scans, linked lists and shared counters',
+    prompt:
+      'Two services handle large volumes of data. Service A sums 10 million numbers, once stored in an array and once in a linked list with one node per number. Service B keeps one 8-byte counter per worker thread in an array, and each thread updates only its own counter. Select all statements that are true on a typical current CPU.',
+    options: [
+      {
+        id: 'line-neighbours',
+        text: 'Memory is moved into the CPU cache in cache lines of typically 64 bytes, so reading one array element also brings its neighbours into the cache.',
+        rationale:
+          'Correct. A cache line holds a block of adjacent bytes (usually 64 bytes or more). A scan over an array finds the next elements already in the cache, which is spatial locality.',
+      },
+      {
+        id: 'list-misses',
+        text: 'Scanning the array is usually much faster than following the list, although both do 10 million steps, because list nodes can be scattered in memory and each hop may need a new cache line from memory.',
+        rationale:
+          'Correct. Both are O(n), but big O ignores the cost per step. The array step is mostly a cache hit, the list step is often a slow trip to main memory, and the next address is only known after the current node is loaded.',
+      },
+      {
+        id: 'false-sharing',
+        text: 'The eight counters can share one cache line, and then each write by one thread invalidates the line in the caches of the other cores, which slows all threads although they use different counters.',
+        rationale:
+          'Correct. This is false sharing: the variables are independent, but the hardware keeps caches consistent per line, so a write to any byte of the line takes ownership of the whole line away from the other cores.',
+      },
+      {
+        id: 'same-speed',
+        text: 'Both scans take about the same time, because both are O(n) and so do the same amount of work.',
+        rationale:
+          'Big O counts steps, not how long each step takes. A step that misses the cache can cost tens of times more than one that hits.',
+      },
+      {
+        id: 'sharing-bug',
+        text: 'The counters on one cache line are a data race, so the sums can be wrong unless the counter updates are synchronized.',
+        rationale:
+          'Each thread writes only its own counter, so there is no race on any variable and each value is correct. The problem is speed, not correctness, which is why it is hard to notice.',
+      },
+      {
+        id: 'pointer-size',
+        text: 'The list is slower than the array only because each node also stores a pointer, so it uses more memory in total.',
+        rationale:
+          'The extra memory plays a part, but the main effect is the access pattern. Even a list whose nodes took the same space as the array would suffer when its nodes are scattered.',
+      },
+    ],
+    answer: ['line-neighbours', 'list-misses', 'false-sharing'],
+    explanation:
+      'The CPU does not fetch single bytes from memory. It fetches a **cache line**, typically 64 bytes (the Linux kernel documentation says "usually 64 bytes or more"). After the first access to an array element, the following elements are in the cache already, so a sequential scan mostly hits the cache. That is **spatial locality**. Linked list nodes are allocated separately and may lie far apart, and the address of the next node is stored in the current one, so each hop may be a miss that waits for main memory, which is roughly tens to a hundred times slower than a first-level cache hit (approximate; it varies by hardware). Big O hides this constant factor.\n\nThe same line granularity causes **false sharing**. In the standard coherence model, caches keep a line consistent by letting only one core write it at a time. If eight per-thread counters sit next to each other in one 64-byte line, each increment moves the line to the writing core and invalidates the copies in the others, so the threads slow each other down even though they share no variable. The kernel documentation describes this effect with one line held in several CPU caches. Padding or separating hot data into its own line removes it, at the cost of memory.',
+    productionImplications:
+      'Prefer arrays and contiguous structures for hot scans, and treat large pointer-based structures with suspicion in performance-sensitive code. When per-thread counters or statistics show poor scaling, suspect false sharing and measure with a profiler that reports cache misses. The Java class LongAdder is designed for counters updated by many threads. Padding costs memory, so apply it only to proven hot spots.',
+    misconceptions: [
+      {
+        claim: 'Two algorithms with the same big O take about the same time.',
+        correction:
+          'Big O ignores constant factors such as cache behaviour. A contiguous scan and a pointer chase over the same number of elements can differ by a large factor.',
+      },
+      {
+        claim: 'Threads that write different variables cannot slow each other down.',
+        correction:
+          'If the variables share a cache line, each write invalidates the line for the other cores, so independent variables can still interfere.',
+      },
+    ],
+    modelAnswer:
+      'The CPU loads memory in cache lines, typically 64 bytes, so an array scan gets neighbouring elements for free, which is spatial locality. A linked list has the same O(n) steps, but its nodes may be scattered, so many hops miss the cache and wait for main memory. For the counters, if they sit on one cache line, every write by one thread invalidates that line for the other cores, so they slow each other down without any shared variable. That is false sharing, and I fix it by separating the hot counters onto their own lines.',
+    followUps: [
+      {
+        prompt: 'Per-thread counters scale badly on a 32-core machine. How do you confirm false sharing and what do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Check whether the counters are adjacent in memory and measure cache misses or coherence traffic with a profiler',
+          'Separate the counters onto distinct cache lines with padding or alignment, or use a structure designed for contention such as LongAdder',
+          'Re-measure, since padding costs memory and helps only for hot variables',
+        ],
+      },
+    ],
+    prerequisites: ['Arrays and linked lists', 'Big O notation', 'Threads'],
+    versions: [],
+    references: [
+      {
+        title: 'Linux kernel documentation: Avoiding and Debugging False Sharing',
+        url: 'https://docs.kernel.org/kernel-hacking/false-sharing.html',
+        kind: 'official',
+        locator: 'What is False Sharing and Possible Mitigations',
+      },
+    ],
+    estimatedSeconds: 130,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'eccea44965f2dc78',
+      limitations:
+        'Cache lines and false sharing checked against the kernel documentation on false sharing. Latency ratios and the coherence rule are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

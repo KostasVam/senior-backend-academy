@@ -587,4 +587,138 @@ export default defineQuestions('system-design', 'requirements-estimation', [
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric'], by: 'second-model', limitations: 'Mostly interview guidance and judgement, not verified fact. Requirements-as-SLOs was checked in the SRE Workbook. Example figures are illustrative. The DDIA chapter reference was not re-read.', fingerprint: '23fdf7f530390eb4' },
   },
+  {
+    id: 'sysdesign-estimation-009',
+    tags: ['counting', 'product-rule', 'short-codes', 'identifiers'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Size of a short-code space',
+    prompt:
+      'A link shortener identifies each link by a code of **exactly 7 characters**. Each character can be any of the 62 symbols `a-z`, `A-Z` and `0-9`, independently of the other positions, and uppercase differs from lowercase.\n\nHow many distinct codes exist? Answer in billions.',
+    unit: 'billion codes',
+    expected: 3521.6,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'The **product rule**: when a code is built by making independent choices in sequence, the number of outcomes is the product of the number of choices at each step. Each of the 7 positions has 62 choices, so the number of codes is 62^7.\n\n62^7 = 3,521,614,606,208, which is about 3,522 billion (3.5 trillion). A whiteboard estimate works too: 62^2 is about 3,800, 62^3 about 238,000, and 62^7 lands near 3.5 trillion.\n\nCommon wrong turns are adding instead of multiplying (62 × 7 = 434) and exchanging base and exponent (7^62, an astronomically large number). A code of length n over an alphabet of k symbols gives k^n codes, so each extra character multiplies the space by k. The product rule is standard mathematics; the values here were computed with Python.',
+    productionImplications:
+      'The size of the code space bounds how many links a shortener can ever issue, and it is the N in every collision estimate. Growing the length by one character multiplies the space by 62, which is the cheap way to buy headroom. Case-sensitive codes also matter for users: they are easy to mistype and cannot be read aloud reliably. Dropping case leaves 36 symbols, and 36^7 is about 78 billion, roughly 45 times smaller than 62^7.',
+    misconceptions: [
+      {
+        claim: 'The number of codes is the code length times the alphabet size, 7 × 62.',
+        correction: 'Each position is chosen independently, so the choices multiply. 7 × 62 counts the symbols across positions, not the codes.',
+      },
+      {
+        claim: 'A space of several trillion codes means random codes will practically never collide.',
+        correction: 'Size alone does not decide it. The chance that two of n random codes match grows with the square of n, which a separate estimate shows.',
+      },
+    ],
+    modelAnswer:
+      'It is the product rule: seven independent positions with sixty-two choices each, so sixty-two to the seventh. Sixty-two squared is about 3,800, cubed is about 238,000, and so on up to about 3.5 trillion. That is the full space, so if I need more headroom I add a character, which multiplies it by sixty-two.',
+    followUps: [
+      {
+        prompt: 'If the first character must be a letter, how many codes are there?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Apply the product rule per position: 52 choices for the first, 62 for each of the other 6',
+          '52 × 62^6 = 2,953,612,250,368, about 2,954 billion',
+          'It is not 62^7 minus a correction: build the count position by position',
+        ],
+      },
+      {
+        prompt: 'A version 4 UUID has 122 random bits. How does the number of its values compare with the 7-character code space?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '2^122 is about 5.3 × 10^36',
+          'That is about 1.5 × 10^24 times larger than 62^7, which is about 3.5 × 10^12',
+          'Bits add up while the space doubles per bit: each extra base62 character adds about 6 bits',
+        ],
+      },
+    ],
+    prerequisites: ['Powers and exponents', 'Independent choices'],
+    versions: [],
+    references: [
+      { title: 'RFC 9562: Universally Unique IDentifiers (UUIDs)', url: 'https://www.rfc-editor.org/rfc/rfc9562', kind: 'spec' },
+    ],
+    hints: ['How many choices does one position have, and how do independent choices combine?'],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims'],
+      fingerprint: '6ea765e3526c5480',
+      limitations:
+        'The product rule is standard mathematics; numbers recomputed in Python. The 122 random bits of a version 4 UUID were checked against RFC 9562. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-010',
+    tags: ['counting', 'birthday-bound', 'collision-probability', 'identifiers', 'short-codes'],
+    difficulty: 'advanced',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Collision chance of randomly drawn short codes',
+    prompt:
+      'A link shortener draws each new 7-character code uniformly at random from the 62^7 ≈ 3.52 × 10^12 possible codes (case-sensitive, letters and digits). It does **not** check whether a code already exists.\n\nAfter **100,000 links**, estimate the probability, in percent, that at least two links share a code.',
+    unit: 'percent',
+    expected: 0.142,
+    fullWithinPct: 10,
+    partialWithinFactor: 3,
+    explanation:
+      'This is the **birthday problem**. Among `n` values drawn uniformly at random from `N` possibilities there are about n²/2 pairs, and each pair matches with probability 1/N, so for small results\n\nP(collision) ≈ n² / (2N).\n\nHere n = 100,000 and N = 62^7 ≈ 3.52 × 10^12:\n\n- n² = 10^10\n- 2N ≈ 7.04 × 10^12\n- P ≈ 10^10 / 7.04 × 10^12 ≈ 0.00142, which is **0.142%**, about 1 in 700.\n\nThe exact value, 1 − ∏(1 − i/N), is 0.1419% (computed numerically), so the approximation is excellent here. It is valid when n is much smaller than N, so that the result is small. A better form is 1 − e^(−n²/(2N)). At 1,000,000 links the approximation gives 14.2%, while the better value is 13.2%, and beyond about n = √N (1.9 million links here) the chance climbs fast and n²/(2N) is no longer a usable probability.\n\nThe square matters: ten times as many links means a hundred times the collision probability. The birthday approximation is standard mathematics; the figures here were computed with Python.',
+    productionImplications:
+      'Collisions among random identifiers show up long before the space is full: the first is expected around √N draws, not N. To keep collisions negligible, choose N so that n²/(2N) is far below the tolerated probability. For 10^8 identifiers and a target of 10^-6 you need N ≥ n²/(2p) = 5 × 10^21, which is at least 73 bits. A 122-bit random UUID gives about 10^-19 at 10^9 identifiers. If the identifier must be short, do not rely on chance: enforce uniqueness with a constraint and retry on conflict, or generate codes from a counter and encode them. The unique constraint is the safety net either way.',
+    misconceptions: [
+      {
+        claim: 'A collision is unlikely until the space is mostly used up.',
+        correction: 'Collisions among random draws become likely around √N draws. Here that is under 2 million links out of 3.5 trillion codes.',
+      },
+      {
+        claim: 'The collision probability is n / N, the chance that one new code hits an existing one.',
+        correction: 'That is the chance for one new draw at the end. The chance that any pair matches adds up over all draws, which gives about n² / (2N).',
+      },
+    ],
+    modelAnswer:
+      'It is a birthday problem. There are about n squared over two pairs of links, each matching with probability one over N, so the chance is roughly n squared over two N. With a hundred thousand links that is ten to the tenth over about seven times ten to the twelfth, around 0.14 percent. That approximation holds while n is much smaller than N, and it grows with the square, so a million links is already about thirteen percent. So I would not rely on random short codes without a unique constraint and a retry.',
+    followUps: [
+      {
+        prompt: 'About how many links can the shortener issue before the collision probability reaches 50%?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Solve 1 − e^(−n²/(2N)) = 0.5, so n ≈ 1.18 × √N',
+          'With √N ≈ 1.88 million, that is about 2.2 million links',
+          'The plain n²/(2N) formula is not valid here because the probability is not small',
+        ],
+      },
+      {
+        prompt: 'You will generate 10^12 random identifiers of 122 random bits, as in version 4 UUIDs. Is the collision probability below 10^-9?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'n²/(2N) = 10^24 / (2 × 2^122) ≈ 9.4 × 10^-14, far below 10^-9',
+          'n is far smaller than N, so the approximation is valid',
+          'This assumes a correct random source; keep a unique constraint as a guard against bugs and weak generators',
+        ],
+      },
+    ],
+    prerequisites: ['Probability of independent events', 'Counting pairs', 'Powers of 2 and 10'],
+    versions: [],
+    references: [
+      { title: 'RFC 9562: Universally Unique IDentifiers (UUIDs)', url: 'https://www.rfc-editor.org/rfc/rfc9562', kind: 'spec' },
+    ],
+    hints: ['The birthday approximation is n² / (2N).', 'Compute n² first and divide by 2N, where N = 62^7.'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims'],
+      fingerprint: '32e7045766091fa0',
+      limitations:
+        'The birthday approximation is standard mathematics; the approximate and exact values were recomputed in Python. The unique-constraint advice is design judgement. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

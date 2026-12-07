@@ -206,7 +206,7 @@ export default defineKnowledge([
       },
     ],
     prerequisites: ['thread', 'http-semantics'],
-    related: ['timeouts', 'db-connection-pool'],
+    related: ['timeouts', 'db-connection-pool', 'system-call', 'file-descriptor'],
     resources: [
       {
         kind: 'primer',
@@ -350,7 +350,7 @@ export default defineKnowledge([
       },
     ],
     prerequisites: ['tcp-connection', 'server-thread-pool'],
-    related: ['timeouts', 'transaction-acid'],
+    related: ['timeouts', 'transaction-acid', 'nat', 'file-descriptor'],
     resources: [
       {
         kind: 'primer',
@@ -507,7 +507,7 @@ export default defineKnowledge([
       'server-thread-pool',
       'db-connection-pool',
     ],
-    related: ['timeouts', 'retries-backoff'],
+    related: ['timeouts', 'retries-backoff', 'tcp-flow-congestion'],
     resources: [
       {
         kind: 'primer',

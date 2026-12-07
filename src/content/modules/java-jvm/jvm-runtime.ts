@@ -1357,4 +1357,410 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
         'Checked against proc_pid_status(5), mmap(2), the Java 17 garbage collection tuning guide and the kernel memory management concepts page. Page-fault handling and container memory accounting were not checked against a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'java-runtime-014',
+    tags: ['system-call', 'kernel-boundary', 'buffering', 'io-cost'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Why one-byte writes are slow',
+    prompt:
+      'A fictional `report-export` service on Linux streams a 1 MiB CSV to a file. Version A wraps the file in a buffer of 8 KiB and flushes when the buffer is full. Version B writes every byte straight to an unbuffered stream. Both produce identical files, but B takes many times longer and a profiler shows most of its time in the kernel. Which explanation is correct?',
+    options: [
+      {
+        id: 'mode-switch',
+        text: 'Every write is a system call, a request to the kernel. Each one switches the CPU into kernel mode and back, so B pays that fixed price about a million times and A only about 128 times.',
+        rationale:
+          'Correct. A system call is how a process asks the kernel for a service, and entering the kernel is much more expensive than an ordinary call inside the process. Buffering amortises that cost over many bytes.',
+      },
+      {
+        id: 'disk-wait',
+        text: 'Every write call blocks until its byte has reached the physical disk, whereas the buffered version lets the disk write a whole block in one operation.',
+        rationale:
+          'Normally a write returns once the kernel has accepted the data into its own buffers; it does not wait for the disk unless the file was opened or flushed with explicit synchronisation. The time in B is spent entering the kernel, not waiting for the platter or flash.',
+      },
+      {
+        id: 'wrapper',
+        text: 'The C library function that wraps `write` adds a large number of extra function frames and copies on every call, and the kernel itself does only a trivial amount of work.',
+        rationale:
+          'The library wrapper is thin: it places the arguments and triggers the transition into the kernel. The profiler shows time in the kernel, and the expensive part is the transition and the kernel entry work, not extra user-space frames.',
+      },
+      {
+        id: 'new-thread',
+        text: 'Each system call makes the kernel create a new thread to serve it, and creating about a million short-lived threads dominates the run time.',
+        rationale:
+          'The kernel runs the system call on behalf of the calling thread, in kernel mode. It does not create a thread per call. The cost is the crossing itself.',
+      },
+      {
+        id: 'copy-slow',
+        text: 'The kernel copies data slowly when the request is small, because its copy routine is optimised only for blocks of at least 4 KiB.',
+        rationale:
+          'Copying one byte is trivially cheap. The cost that dominates small requests is the fixed overhead per call, which does not depend on how many bytes are transferred.',
+      },
+    ],
+    answer: 'mode-switch',
+    explanation:
+      'A **system call** is the interface through which a process asks the kernel for something only the kernel may do: `open`, `read`, `write`, `fork`, `mmap` and so on. User code cannot touch files, sockets or page tables directly; it asks, and the kernel does it on its behalf.\n\nThat is why a system call costs more than a function call. A function call jumps to code in the same process at the same privilege. A system call makes the CPU change to kernel mode, switch to a kernel stack, validate the arguments (for example that the buffer address belongs to the process) and later return. This overhead is paid per call and does not depend on the size of the request. (This account of the mode switch, kernel stack and argument checks is the standard model of how system calls work; the cited manual page defines the interface but gives no cost figures.)\n\nWriting one byte at a time therefore pays the fixed price about 1,048,576 times, while an 8 KiB buffer pays it 128 times. The practical rule: make fewer, larger system calls.',
+    productionImplications:
+      'Unbuffered or tiny reads and writes show up as high system CPU time rather than user CPU time. Tools that count system calls per process, such as `strace -c`, are the usual way to see the pattern (common practice, not taken from the cited page). Buffered streams, batching log writes, larger socket buffers and bulk APIs are the usual remedies. Containers do not change this: containerised processes use the same kernel and the same system call interface.',
+    misconceptions: [
+      {
+        claim: 'A system call is just a normal library function, so it costs about the same as any other function.',
+        correction:
+          'The library function is a thin wrapper around a request to the kernel. Crossing into the kernel, with its privilege change and argument checks, is what makes it costlier than a call inside the process.',
+      },
+      {
+        claim: 'Small writes are slow because the data is written to disk each time.',
+        correction:
+          'Writes normally complete once the kernel holds the data in its buffers. The slowness of tiny writes comes mostly from the number of calls.',
+      },
+    ],
+    modelAnswer:
+      'A system call is how a process asks the kernel to do something privileged, like writing to a file. Going into the kernel means a privilege change and a check of the arguments, so each call has a fixed cost much higher than a normal method call, whatever the size of the data. Writing byte by byte pays that cost a million times for a megabyte. With an 8 KiB buffer it is about a hundred and twenty-eight times. So I would buffer, and I would confirm with a system call count that the number of calls dropped.',
+    followUps: [
+      {
+        prompt: 'How would you confirm on a running Linux host that a service issues far too many small system calls?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Look at user versus system CPU time for the process',
+          'Count and time system calls with a tracer such as strace -c, for a short period because tracing slows the process',
+          'Compare the call count with the bytes transferred to see the average size per call',
+        ],
+      },
+    ],
+    prerequisites: ['Process and address space', 'User mode and kernel mode'],
+    versions: [],
+    references: [
+      {
+        title: 'syscalls(2), Linux manual page: "the fundamental interface between an application and the Linux kernel"',
+        url: 'https://man7.org/linux/man-pages/man2/syscalls.2.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '1a3ab04420f9464d',
+      limitations:
+        'Checked against syscalls(2). The cost of entering the kernel is the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'java-runtime-015',
+    tags: ['blocking-io', 'thread-per-request', 'read-timeout', 'socket'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Threads stuck in a blocking socket read',
+    prompt:
+      'A fictional `quote-api` is a Java 17 service that uses one thread per request from a pool of 200 threads. Each request calls a partner over a plain socket and reads the reply with a blocking `read`. No read timeout is configured. The partner stops answering but keeps its connections open. Within a minute the service stops responding to every request, yet its CPU use is close to idle. **Select all that apply:** which statements are true?',
+    options: [
+      {
+        id: 'suspended',
+        text: 'A `read` on a socket with no data waiting suspends the calling thread, and the kernel resumes it only when data arrives, the peer closes the connection or an error occurs.',
+        rationale:
+          'Correct. A blocking call hands the thread to the kernel, which keeps it off the CPU until the condition it waits for is met. That explains why the stuck threads use almost no CPU.',
+      },
+      {
+        id: 'pool-gone',
+        text: 'Each request that waits on the partner keeps its thread, so once 200 requests are stuck there is no thread left to start new requests.',
+        rationale:
+          'Correct. In a thread-per-request design, concurrency is the number of threads, and a blocked thread cannot do other work. The pool is used up by waiting, not by computing.',
+      },
+      {
+        id: 'timeout',
+        text: 'Setting a read timeout on the socket makes the blocked call fail after the chosen interval, so the thread returns to the pool and the failure can be handled.',
+        rationale:
+          'Correct. In Java, `Socket.setSoTimeout` with a positive value makes `read` block for at most that time and then throw `SocketTimeoutException`. The default of zero means wait forever.',
+      },
+      {
+        id: 'spin',
+        text: 'Blocked threads keep spinning in a loop that polls for data, which is why the service becomes unresponsive.',
+        rationale:
+          'A blocked thread is not polling. The kernel parks it, and it uses no CPU until it is woken. If threads were spinning, CPU use would be high, not idle.',
+      },
+      {
+        id: 'zero',
+        text: 'With no data available, `read` returns 0 immediately, and the service then retries in a tight loop.',
+        rationale:
+          'A return value of zero from `read` means end of file, not "no data yet". Without non-blocking mode, `read` waits instead of returning. Only a descriptor marked non-blocking fails at once, with an error such as EAGAIN.',
+      },
+      {
+        id: 'bigger-pool',
+        text: 'Raising the pool from 200 to 2,000 threads removes the problem, because the stuck requests no longer use up all the threads.',
+        rationale:
+          'A larger pool only delays exhaustion, and every extra thread costs memory for its stack. While the partner stays silent, requests keep arriving and the pool still fills. A timeout, plus a limit on concurrent calls to that partner, addresses the cause.',
+      },
+    ],
+    answer: ['suspended', 'pool-gone', 'timeout'],
+    explanation:
+      'A **blocking** system call such as `read` on a socket does not return until it can: when data is available, when the peer closes the connection (end of file), or when an error occurs. Until then the kernel keeps the calling thread suspended. It consumes no CPU, which is why the symptom is "everything hangs, CPU idle". (That a blocked thread is suspended and off the CPU is the standard operating-system model; the cited read(2) page describes only the non-blocking case and the end-of-file result.)\n\nIn a **thread-per-request** server that has two consequences. First, the thread is committed to the request for as long as the call blocks. Second, the number of threads caps how many requests can wait at once. When the partner goes silent, every request that reaches it holds a thread, the pool fills with waiting threads, and unrelated endpoints starve too.\n\nA **timeout** bounds the wait: with a read timeout the call fails after the interval, and the thread can return an error and go back to the pool. A descriptor in non-blocking mode would instead fail immediately with EAGAIN, but then the program must use a readiness mechanism to know when to read again; that is the model behind event-loop servers.',
+    productionImplications:
+      'Always set connect and read timeouts on every outbound call and keep them shorter than the caller\'s own deadline. Cap concurrent calls per dependency (a bulkhead) so that one slow partner cannot take every thread. A thread dump of the hung service shows most request threads in socket-read frames, and such threads can be reported as RUNNABLE, because the Java definition of that state is a thread executing in the JVM that may be waiting for resources from the operating system; read the stack frames rather than trusting the state name. Idle CPU with unresponsive requests is the signature of threads waiting, not computing.',
+    misconceptions: [
+      {
+        claim: 'A thread blocked in `read` burns CPU while it waits.',
+        correction: 'The kernel suspends it. It uses no CPU until it is woken by data, a closed connection or an error.',
+      },
+      {
+        claim: 'A bigger thread pool is a fix for slow dependencies.',
+        correction: 'It postpones exhaustion at the price of more memory. Timeouts and per-dependency limits bound the damage.',
+      },
+    ],
+    modelAnswer:
+      'A blocking read on a socket suspends the calling thread in the kernel until data arrives, the peer closes, or an error occurs, so a silent partner holds the thread indefinitely and uses no CPU. With one thread per request, the pool size is the limit on concurrent waits, so two hundred stuck calls leave nothing to serve new requests. I would set connect and read timeouts, shorter than our own deadline, and cap concurrent calls to that partner so the failure stays contained. A bigger pool just moves the cliff.',
+    followUps: [
+      {
+        prompt: 'How do event-loop servers or virtual threads change this picture, and what stays the same?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'They avoid dedicating an operating-system thread to each waiting request, so many more waits fit in the same memory',
+          'The request still waits for the partner, so timeouts and limits on outstanding work are still needed',
+          'Without a timeout the resources held by the waiting request, such as connections and memory, still leak away',
+        ],
+      },
+    ],
+    prerequisites: ['Process and thread', 'Thread pools', 'Sockets and timeouts'],
+    versions: [],
+    references: [
+      {
+        title: 'Java SE 17 API: Socket.setSoTimeout(int), a read blocks for at most the timeout, zero means infinite',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html#setSoTimeout(int)',
+        kind: 'official',
+      },
+      {
+        title: 'read(2), Linux manual page: EAGAIN on a non-blocking descriptor, zero at end of file',
+        url: 'https://man7.org/linux/man-pages/man2/read.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 17 API: Thread.State, RUNNABLE is a thread executing in the JVM that may be waiting for operating-system resources',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.State.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '028ecea55b0fe6c3',
+      limitations:
+        'Checked against read(2), the Socket.setSoTimeout and Thread.State Javadoc. That a blocked thread is suspended off the CPU is the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'java-runtime-016',
+    tags: ['file-descriptor', 'stdin-stdout-stderr', 'process-resources'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching descriptor numbers to what they refer to',
+    prompt:
+      'Match each item on the left, as seen by one Linux process, with its meaning on the right. One entry on the right matches nothing.',
+    left: [
+      { id: 'fd0', text: 'File descriptor 0 of a process started from a shell' },
+      { id: 'fd1', text: 'File descriptor 1 of a process started from a shell' },
+      { id: 'fd2', text: 'File descriptor 2 of a process started from a shell' },
+      { id: 'open-result', text: 'The number returned by a successful `open` of a file' },
+    ],
+    right: [
+      { id: 'stdin', text: 'Standard input' },
+      { id: 'stdout', text: 'Standard output' },
+      { id: 'stderr', text: 'Standard error' },
+      { id: 'lowest', text: 'The lowest-numbered descriptor not currently open in this process; it is meaningful only inside this process' },
+      { id: 'global', text: 'A system-wide file identifier that any process can use to reach the same open file' },
+    ],
+    pairs: { fd0: 'stdin', fd1: 'stdout', fd2: 'stderr', 'open-result': 'lowest' },
+    explanation:
+      'A **file descriptor** is a small non-negative integer that a process uses to refer to something it has open: a regular file, a socket, a pipe or a terminal. It is an index into the process\'s own table of open descriptors.\n\nBy convention a process starts with three descriptors already open: **0** is standard input, **1** is standard output and **2** is standard error. A shell sets them up before it starts a program, which is how redirection such as `> out.log` works. When the process opens something new, the kernel returns the lowest-numbered descriptor that is not currently open in that process.\n\nBecause the number indexes a per-process table, the same number in two processes can refer to different files. The number is not a global identifier; sharing a file between processes needs inheritance across `fork` or passing the descriptor explicitly.',
+    productionImplications:
+      'Sockets and pipes use descriptors just as files do, so one limit and one set of tools cover all of them. Writing logs to descriptors 1 and 2 and letting the platform collect them is a common practice (not taken from the cited pages). Knowing that descriptors are per-process also explains why a child process inherits the open sockets of its parent unless they are closed or marked close-on-exec.',
+    misconceptions: [
+      {
+        claim: 'A file descriptor is a global handle, so descriptor 5 means the same file in every process.',
+        correction: 'It indexes the table of one process. Descriptor 5 in two processes usually refers to different things.',
+      },
+      {
+        claim: 'Descriptors only exist for files on disk.',
+        correction: 'Sockets, pipes and terminals are also referred to through descriptors.',
+      },
+    ],
+    modelAnswer:
+      'A file descriptor is a small integer, an index into the per-process table of open files, sockets and pipes. Every process normally starts with 0 for standard input, 1 for standard output and 2 for standard error, and new opens get the lowest free number. The number only means something inside its own process.',
+    followUps: [
+      {
+        prompt: 'What does `cmd > out.log 2>&1` do to descriptors 1 and 2 of `cmd`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Descriptor 1 is pointed at the file out.log before the command starts',
+          'Descriptor 2 is then made to refer to the same place as descriptor 1',
+          'The program itself is unaware of the redirection and keeps writing to 1 and 2',
+        ],
+      },
+    ],
+    prerequisites: ['Process and address space', 'System calls'],
+    versions: [],
+    references: [
+      {
+        title: 'open(2), Linux manual page: the returned descriptor is a small nonnegative integer, the lowest-numbered one not currently open',
+        url: 'https://man7.org/linux/man-pages/man2/open.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'stdin(3), Linux manual page: the descriptors of stdin, stdout and stderr are 0, 1 and 2',
+        url: 'https://man7.org/linux/man-pages/man3/stdin.3.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 60,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'fc83ef136cb478f6',
+      limitations:
+        'Checked against open(2) and stdin(3). Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'java-runtime-017',
+    tags: ['file-descriptor', 'too-many-open-files', 'resource-leak', 'rlimit'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A service failing with "Too many open files"',
+    prompt:
+      'A fictional `notify-worker` (Java 17, Linux, process 4127) starts failing after about 40 minutes of running. Restarting it cures the problem for another 40 minutes. The host has plenty of free memory and disk space. The exhibit shows what an engineer collected during one failure. Which conclusion and first action are the most justified?',
+    exhibits: [
+      {
+        id: 'evidence',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Evidence from process 4127 at the time of the failure',
+        code: code`
+          # error in the application log
+          java.net.SocketException: Too many open files
+
+          $ ls /proc/4127/fd | wc -l
+          1024
+
+          $ grep "open files" /proc/4127/limits
+          Max open files   1024   524288   files
+
+          $ ls -l /proc/4127/fd | tail -n +2 | awk '{print $NF}' \
+              | sed -E 's/^(socket|pipe|anon_inode):.*/\1/; s/.*\.jar$/jar file/' \
+              | sort | uniq -c | sort -rn
+            988 socket
+             14 jar file
+             14 anon_inode
+              5 /dev/null
+              3 pipe
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'leak',
+        text: 'The process is at its limit of 1024 descriptors and nearly all are sockets, so some path opens them without closing; find it and fix it.',
+        rationale:
+          'Correct. The count equals the soft limit, so new opens fail with this error, and the listing shows that sockets make up almost all of it. Restarting frees them, which matches a leak that grows with time.',
+      },
+      {
+        id: 'raise',
+        text: 'The soft limit of 1024 is too low for a service of this size, so raise it to 65,536 and the failures stop for good.',
+        rationale:
+          'A higher limit would delay the failure, but the cause is a descriptor count that keeps growing. With 988 sockets and a restart cycle of 40 minutes, the process would simply run longer before failing, and hold many more resources meanwhile.',
+      },
+      {
+        id: 'host',
+        text: 'The host as a whole ran out of file handles, so other processes probably fail too; increase the system-wide limit.',
+        rationale:
+          'The error is raised when this process hits its own per-process limit, and the evidence shows the process at exactly 1024 of 1024. Nothing in the exhibit points to a system-wide limit.',
+      },
+      {
+        id: 'jars',
+        text: 'The many jar files opened by the class loader exhaust the descriptors, so merge all the dependencies into a single jar.',
+        rationale:
+          'Only 14 of the 1024 entries are jar files. The listing shows that almost all descriptors are sockets, so merging jars would not change the count meaningfully.',
+      },
+      {
+        id: 'threads',
+        text: 'The service runs too many threads and each thread uses a descriptor of its own, so the pool size has to be reduced.',
+        rationale:
+          'Threads of a process share its descriptor table, and a thread does not use a descriptor by itself. The descriptors in use are sockets, not threads.',
+      },
+    ],
+    answer: 'leak',
+    explanation:
+      'Every process has a limit on how many descriptors it can have open at once. On Linux it is the resource limit `RLIMIT_NOFILE`; when a call that creates a descriptor, such as `open`, `pipe` or `dup`, would exceed it, the call fails with `EMFILE`, which the JVM surfaces as "Too many open files". Socket creation and `accept` are subject to the same per-process limit in the standard model. The soft limit is the one the kernel enforces, and `/proc/<pid>/limits` shows it next to the hard limit.\n\nThe diagnosis uses the process directory. `/proc/<pid>/fd` has one entry per open descriptor, and sockets and pipes appear as `socket:[inode]` and `pipe:[inode]`. Here the count is 1024, equal to the soft limit, and 988 of the entries are sockets. The count that keeps growing until a restart is the signature of a **leak**: something opens sockets and does not close them on every path, typically a path through an exception, or a client object created per request and never closed.\n\nThe fix is to close the resource on every path (in Java, try-with-resources) and to reuse connections through a client or a pool. Raising the limit is a reasonable tuning step for a service that really needs many connections at once, but it is not a cure for a leak.',
+    productionImplications:
+      'Alert on the number of open descriptors as a fraction of the limit, so a leak is noticed hours before the outage. Check the limit that the process really has: a container or service manager can set a limit different from your login shell. During an incident, count entries by type to see what leaks, and compare two samples a few minutes apart to see the rate. A leak of sockets also leaves connections open on the remote side, which can exhaust the partner\'s capacity too.',
+    misconceptions: [
+      {
+        claim: 'The fix for "Too many open files" is to raise the limit.',
+        correction: 'That helps only when the process legitimately needs more descriptors. If the count grows without bound, a bigger limit only postpones the failure.',
+      },
+      {
+        claim: 'The limit applies to the whole machine.',
+        correction: 'The error comes from the per-process limit. The machine can have a separate system-wide limit, but that is a different failure.',
+      },
+    ],
+    modelAnswer:
+      'Each process has a limit on open descriptors, and when it is reached the next open or socket call fails with "Too many open files". The evidence shows 1024 open out of a limit of 1024, and 988 of them are sockets, with a restart curing it. So it is a socket leak. I would sample the descriptor count over time to confirm it grows, find the code that creates the sockets, usually an error path or a client created per request, and close it in a try-with-resources. I might also raise the limit as a safety margin, but not as the fix.',
+    followUps: [
+      {
+        prompt: 'How would you find which code path leaks the sockets?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Look at the remote endpoints of the leaked sockets, for example with a socket listing tool, to see which dependency they point to',
+          'Review code that opens connections for paths that skip the close, especially exception paths',
+          'Use the application metrics for client or pool connection counts, and a heap or thread dump for objects that hold sockets',
+        ],
+      },
+    ],
+    prerequisites: ['File descriptors', 'Resource limits', 'Try-with-resources'],
+    versions: [],
+    references: [
+      {
+        title: 'getrlimit(2), Linux manual page: RLIMIT_NOFILE and EMFILE',
+        url: 'https://man7.org/linux/man-pages/man2/getrlimit.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'open(2), Linux manual page: EMFILE, the per-process limit has been reached',
+        url: 'https://man7.org/linux/man-pages/man2/open.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'proc_pid_fd(5), Linux manual page: one entry per open descriptor, sockets shown as socket:[inode]',
+        url: 'https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html',
+        kind: 'official',
+      },
+      {
+        title: 'proc_pid_limits(5), Linux manual page: soft and hard limit of each resource',
+        url: 'https://man7.org/linux/man-pages/man5/proc_pid_limits.5.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'fd78bcecc18ff4b0',
+      limitations:
+        'Checked against getrlimit(2), proc_pid_fd(5), proc_pid_limits(5), open(2) and pthreads(7); the exhibit counts were recomputed. EMFILE from socket and accept, and leak-hunting practice, are not checked against a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

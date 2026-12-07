@@ -321,4 +321,246 @@ export default defineQuestions('infrastructure', 'containers', [
     estimatedSeconds: 540,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'infra-containers-010',
+    tags: ['file-permissions', 'octal-mode', 'chmod', 'ownership'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Reading an ls -l permission string',
+    prompt:
+      'A fictional backup script on a Linux host has the listing below. Complete the description of what the mode allows. The user `alice` owns the file and `ops` is its group. `bob` is a member of `ops`; `carol` is in neither group.',
+    template: {
+      language: 'plaintext',
+      code: code`
+        $ ls -l backup.sh
+        -rwxr-x--- 1 alice ops 812 Dec  1 09:00 backup.sh
+
+        Octal mode of the file:               {{octal}}
+        alice (the owner) may:                {{owner}}
+        bob (member of ops) may:              {{group}}
+        carol (everyone else) may:            {{other}}
+        On a directory with the same mode,
+        bob could:                            {{dir}}
+      `,
+    },
+    blanks: [
+      {
+        id: 'octal',
+        options: [
+          { id: 'o750', text: '750', rationale: 'Correct. Owner rwx is 4+2+1 = 7, group r-x is 4+0+1 = 5, others --- is 0.' },
+          { id: 'o755', text: '755', rationale: 'That would give others r-x. The string ends in three dashes, so others have no permissions at all.' },
+          { id: 'o570', text: '570', rationale: 'The classes are written in the order owner, group, others. 570 would give the owner r-x and the group rwx, which is the reverse.' },
+          { id: 'o640', text: '640', rationale: 'That would be rw-r-----. The owner here has the execute bit too, and the group has execute but not write.' },
+        ],
+        answer: 'o750',
+      },
+      {
+        id: 'owner',
+        options: [
+          { id: 'rwx', text: 'read, write and execute', rationale: 'Correct. The first three characters after the file type are rwx.' },
+          { id: 'rx', text: 'read and execute, but not write', rationale: 'That is the group class. The owner class is the first triplet, rwx, and includes write.' },
+          { id: 'r', text: 'read only', rationale: 'The owner triplet is rwx, which includes write and execute.' },
+        ],
+        answer: 'rwx',
+      },
+      {
+        id: 'group',
+        options: [
+          { id: 'g-rx', text: 'read and run it, but not change it', rationale: 'Correct. The group triplet is r-x: read and execute, with the write bit unset.' },
+          { id: 'g-rwx', text: 'read, change and run it', rationale: 'The group triplet is r-x. There is no w, so bob cannot modify the file.' },
+          { id: 'g-none', text: 'do nothing with it', rationale: 'That describes the others class. bob matches the group class, which is r-x.' },
+        ],
+        answer: 'g-rx',
+      },
+      {
+        id: 'other',
+        options: [
+          { id: 'o-none', text: 'do nothing with it', rationale: 'Correct. The last triplet is ---, so a user who is neither the owner nor in the group has no access.' },
+          { id: 'o-r', text: 'read it, but not run or change it', rationale: 'That would need an r in the last triplet. It reads ---.' },
+          { id: 'o-rx', text: 'read and run it', rationale: 'That would be the case for mode 755. This file has no bits set for others.' },
+        ],
+        answer: 'o-none',
+      },
+      {
+        id: 'dir',
+        options: [
+          { id: 'd-list-enter', text: 'list the names in it and enter it, but not create or delete entries', rationale: 'Correct. On a directory, r lets you list the names, x (search) lets you open entries by name and pass through, and the missing w forbids creating, renaming or deleting entries.' },
+          { id: 'd-all', text: 'list, enter, and create or delete entries', rationale: 'Creating or deleting entries needs write permission on the directory, and the group triplet r-x has none.' },
+          { id: 'd-nothing', text: 'nothing, because execute only matters for files', rationale: 'On a directory, the execute bit means search permission: it is what allows entering it and reaching the entries inside.' },
+        ],
+        answer: 'd-list-enter',
+      },
+    ],
+    explanation:
+      'After the file type character, `ls -l` shows three triplets of **r** (read), **w** (write) and **x** (execute): first for the **owner**, then for the **group**, then for **others**. In octal each triplet is a digit: r is 4, w is 2 and x is 1, added together. So `rwx r-x ---` is 7, 5, 0, which is **750**.\n\nThe kernel applies only one class to a given process: the owner class if its user is the file\'s owner, otherwise the group class if it belongs to the file\'s group, otherwise the others class. So `alice` gets rwx, `bob` gets r-x and `carol` gets nothing (root, or a process holding a capability such as CAP_DAC_OVERRIDE, can bypass these checks). For a directory the bits mean something different: read lists the names, write allows creating and deleting entries, and execute is **search** permission, needed to reach anything inside.',
+    productionImplications:
+      'A common cause of "Permission denied" in deployments is reading these three triplets wrong: the account the process runs as is not the owner, not in the group, and so falls into the others class. Check with `ls -ld` on the directory itself, and remember that every directory along a path needs the search bit. Avoid fixing such errors by setting 777, which gives every account on the host write access.',
+    misconceptions: [
+      {
+        claim: 'The most permissive class always wins, so a user who is in the group and also "other" gets both sets of rights.',
+        correction: 'Only one class applies: owner first, then group, then others. The rights are not added together.',
+      },
+      {
+        claim: 'The execute bit on a directory lets you run it.',
+        correction: 'On a directory it is search permission: the right to access entries inside by name.',
+      },
+    ],
+    modelAnswer:
+      'The string has three triplets for owner, group and others. rwx r-x --- gives 7, 5 and 0, so mode 750. The owner can read, write and execute, members of the group can read and execute but not modify, and everyone else has no access. On a directory the same mode would let the group list it and enter it, but not create or delete entries.',
+    followUps: [
+      {
+        prompt: 'A service account is the owner of a file with mode 040 and also a member of its group. Can it read the file?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Only one class is applied, and the owner class is chosen first when the user owns the file',
+          'The owner triplet is 0, so the read fails even though the group class would allow it',
+          'This is why checking ownership matters as much as reading the mode',
+        ],
+      },
+    ],
+    prerequisites: ['Users and groups', 'Reading ls -l output'],
+    versions: [],
+    references: [
+      {
+        title: 'chmod(1p), POSIX Programmer\'s Manual: octal modes and the user, group and other parts of the mode',
+        url: 'https://man7.org/linux/man-pages/man1/chmod.1p.html',
+        kind: 'official',
+      },
+      {
+        title: 'path_resolution(7), Linux manual page: owner, group and other classes; search permission on directories',
+        url: 'https://man7.org/linux/man-pages/man7/path_resolution.7.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'bd3c6547c75ddbe4',
+      limitations:
+        'Checked against POSIX chmod and path_resolution(7). Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'infra-containers-011',
+    tags: ['non-root', 'least-privilege', 'volume-ownership', 'permission-denied'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A non-root container that cannot write to its volume',
+    prompt:
+      'A fictional `export-worker` image sets `USER 10001:10001`, as the team\'s policy requires. In production its container writes CSV files to `/data/exports`, which is a mounted volume. Every write fails with "Permission denied", while reading existing files works. The exhibit shows the directory as the container sees it. Which change fixes the problem and keeps the container unprivileged?',
+    exhibits: [
+      {
+        id: 'listing',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Inside the container',
+        code: code`
+          $ id
+          uid=10001 gid=10001 groups=10001
+
+          $ ls -ld /data/exports
+          drwxr-xr-x 2 root root 4096 Dec  1 08:00 /data/exports
+
+          $ ls -l /data/exports
+          -rw-r--r-- 1 root root 1530 Dec  1 08:00 2026-11.csv
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'chown',
+        text: 'Make the volume directory owned by UID 10001 (for example with chown when the volume is prepared).',
+        rationale:
+          'Correct. The directory is owned by root with mode 755, so UID 10001 falls into the others class, which has only r-x. Giving that user ownership gives it the owner triplet, rwx, on this one directory and nothing more.',
+      },
+      {
+        id: 'chmod777',
+        text: 'Set the mode of the directory to 777 so that every user on the host can write to it.',
+        rationale:
+          'It would remove the error, but it also lets every account on the host, and every other container that mounts the volume, add and delete files. It trades the symptom for a wider exposure.',
+      },
+      {
+        id: 'remove-user',
+        text: 'Remove the `USER` instruction so the process runs as root, which can write to any directory.',
+        rationale:
+          'It works because root normally bypasses these permission checks (Linux does this through capabilities such as CAP_DAC_OVERRIDE), but it throws away the isolation the policy is there for: a compromise of the application then has root rights in the container, including on every mounted volume.',
+      },
+      {
+        id: 'u-w',
+        text: 'Run `chmod u+w /data/exports` when the volume is prepared, adding the write bit for the owner.',
+        rationale:
+          'The owner is root, not UID 10001. Adding write to the owner class helps root only, and the worker still falls into the others class, which has no write.',
+      },
+      {
+        id: 'readonly',
+        text: 'Mount the volume read-only and let the worker write the CSV files to the container\'s own filesystem instead.',
+        rationale:
+          'A read-only mount cannot be written at all, and files written to the container\'s own writable layer disappear with the container. It does not deliver the exports to the volume.',
+      },
+    ],
+    answer: 'chown',
+    explanation:
+      'Running as an unprivileged user means the kernel applies the normal owner, group and others rules to the process, without the bypass that root normally has. The worker runs as UID 10001 with group 10001. The directory belongs to `root` and `root` with mode 755, so for this process the **others** class applies: read and search, no write. That matches the symptom exactly: reading works and writing does not.\n\nThe least-privilege fix is to change what the user is allowed on the thing it needs, not to widen access for everyone. Making the directory owned by UID 10001 does that. Giving the volume a group that the process belongs to, with group write, is an alternative; on Kubernetes the `fsGroup` field of the security context does this for volumes that support ownership management, so the volume belongs to a group of which the container processes are members.\n\nRunning as root, or opening the directory to everyone, makes the error disappear and removes the protection that the policy wants: a compromised application can then do far more damage.',
+    productionImplications:
+      'Plan volume ownership together with the image user: choose a fixed numeric UID and GID, document them, and prepare volumes accordingly (an init step, the platform\'s group setting for volumes, or an image that creates the directory with the right owner). Numeric IDs matter because the host and the container share the kernel\'s numbers, not names. Check "Permission denied" with `id` and `ls -ld` inside the container, as in the exhibit. Verify also that the pipeline enforces non-root, so that the policy is not just a convention (the exact mechanism depends on the platform and is not covered by the cited pages).',
+    misconceptions: [
+      {
+        claim: 'Running as root is harmless inside a container, so it is a fine way to avoid permission problems.',
+        correction: 'Root in the container normally bypasses file permission checks on everything it can reach, including mounted volumes, and widens the impact of any application compromise.',
+      },
+      {
+        claim: 'chmod 777 is a safe quick fix because the volume only belongs to this container.',
+        correction: 'Volumes outlive containers and can be mounted by others. World-writable gives every account that can reach it write access.',
+      },
+    ],
+    modelAnswer:
+      'The container runs as UID 10001, and the directory is owned by root with mode 755, so my process is in the others class with read and execute only. That is why reads work and writes fail. I would not run as root or use 777. I would give the unprivileged user ownership of that one directory when the volume is prepared, or on Kubernetes use fsGroup so the volume is group-writable for the container. That way the service can write its exports and nothing else.',
+    followUps: [
+      {
+        prompt: 'The same image runs on a platform that assigns each Pod an arbitrary UID. How does that change your approach?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Ownership by one fixed UID no longer works, so use a group that all assigned processes share, such as through fsGroup',
+          'Files the image writes at build time must be group-accessible, not owned by a specific UID',
+          'The application must not assume a particular UID or a home directory that it cannot write',
+        ],
+      },
+    ],
+    prerequisites: ['File ownership and permissions', 'Container user and privileges', 'Volumes'],
+    versions: [],
+    references: [
+      {
+        title: 'Dockerfile reference: USER sets the default user and group for the rest of the stage and for the container at runtime',
+        url: 'https://docs.docker.com/reference/dockerfile/#user',
+        kind: 'official',
+      },
+      {
+        title: 'Kubernetes documentation: Configure a Security Context for a Pod or Container (runAsUser, fsGroup)',
+        url: 'https://kubernetes.io/docs/tasks/configure-pod-container/security-context/',
+        kind: 'official',
+      },
+      {
+        title: 'path_resolution(7), Linux manual page: owner, group and other classes',
+        url: 'https://man7.org/linux/man-pages/man7/path_resolution.7.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'aa35e590e40d7791',
+      limitations:
+        'Checked against path_resolution(7), the Dockerfile USER reference and the Kubernetes security context task page. Advice for platforms that assign arbitrary UIDs is practice without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

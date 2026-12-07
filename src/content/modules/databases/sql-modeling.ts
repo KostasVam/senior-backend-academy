@@ -952,4 +952,310 @@ export default defineQuestions('databases', 'sql-modeling', [
         'Checked against the PostgreSQL 16 constraints page. That a unique constraint cannot be raced, unlike an application check, is judgement. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'databases-sql-010',
+    tags: ['set-operations', 'union', 'intersect', 'except', 'sql'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Set operators on two small tables',
+    prompt:
+      'Two tables each hold a column `id` with no duplicate values. Their contents are shown in the exhibit.\n\nMatch each query with the result it returns, ignoring row order. Each result is used at most once, and one result is not used.',
+    exhibits: [
+      {
+        id: 'data',
+        kind: 'code',
+        language: 'sql',
+        title: 'Table contents',
+        code: code`
+          -- team_a.id: 1, 2, 3, 4
+          -- team_b.id: 3, 4, 5
+        `,
+      },
+    ],
+    left: [
+      { id: 'union', text: '`SELECT id FROM team_a UNION SELECT id FROM team_b`' },
+      { id: 'intersect', text: '`SELECT id FROM team_a INTERSECT SELECT id FROM team_b`' },
+      { id: 'a-except-b', text: '`SELECT id FROM team_a EXCEPT SELECT id FROM team_b`' },
+      { id: 'b-except-a', text: '`SELECT id FROM team_b EXCEPT SELECT id FROM team_a`' },
+    ],
+    right: [
+      { id: 'all-five', text: '1, 2, 3, 4, 5' },
+      { id: 'three-four', text: '3, 4' },
+      { id: 'one-two', text: '1, 2' },
+      { id: 'five', text: '5' },
+      { id: 'one-two-five', text: '1, 2, 5' },
+    ],
+    pairs: {
+      union: 'all-five',
+      intersect: 'three-four',
+      'a-except-b': 'one-two',
+      'b-except-a': 'five',
+    },
+    explanation:
+      'The three operators are the set operations on the rows of two query results:\n\n- **UNION** keeps the rows that are in either result: 1, 2, 3, 4, 5.\n- **INTERSECT** keeps the rows that are in both: 3 and 4.\n- **EXCEPT** keeps the rows of the first query that are not in the second, so it is not symmetric. `team_a EXCEPT team_b` is 1 and 2, while `team_b EXCEPT team_a` is 5.\n\nThe unused result, 1, 2 and 5, is the rows that are in exactly one table (the symmetric difference). SQL has no single operator for it; it is the union of the two EXCEPT queries.\n\nBoth queries must return the same number of columns with compatible types, and the operators compare whole rows, not single columns. The four queries were also run in SQLite, which returned exactly these results.',
+    productionImplications:
+      'EXCEPT and INTERSECT are a compact way to compare two result sets: rows present in a source but missing in a target after a migration, or customers who appear in two segments. EXCEPT depends on the order of its operands, so a reconciliation usually needs both directions. The operators compare entire rows. In standard SQL they treat two NULLs as not distinct, unlike an `=` comparison in a `WHERE` clause (standard behaviour that the cited PostgreSQL page does not state; a SQLite test behaved this way).',
+    misconceptions: [
+      {
+        claim: 'A EXCEPT B and B EXCEPT A return the same rows.',
+        correction: 'EXCEPT is a difference, not a symmetric comparison. It returns the rows of the first query that are missing from the second.',
+      },
+      {
+        claim: 'EXCEPT returns the rows that are in only one of the two queries.',
+        correction: 'That is the symmetric difference. EXCEPT removes from the first query the rows found in the second, and rows only in the second never appear.',
+      },
+    ],
+    modelAnswer:
+      'Union is every id from either table, one to five. Intersect is the ids in both, three and four. Except takes the first query and removes what is in the second, so a except b is one and two, and b except a is just five. Except is not symmetric, so to find rows that differ in either direction I run it both ways.',
+    followUps: [
+      {
+        prompt: 'How would you list the ids that are in exactly one of the two tables?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Union of the two EXCEPT queries: (a EXCEPT b) UNION (b EXCEPT a)',
+          'Or the union minus the intersection',
+          'Both queries must return the same number of columns of compatible types',
+        ],
+      },
+      {
+        prompt: 'Which of these operators can be rewritten as a join or an anti-join, and what changes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'INTERSECT is close to an inner join on all columns, EXCEPT to an anti-join with NOT EXISTS',
+          'Standard behaviour (not stated on the cited PostgreSQL page): the set operators treat NULLs as not distinct and remove duplicates, while a join condition with = never matches NULLs',
+          'Duplicates in either input change the number of rows a join returns',
+        ],
+      },
+    ],
+    prerequisites: ['Sets and membership', 'SELECT queries'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Combining Queries (UNION, INTERSECT, EXCEPT)', url: 'https://www.postgresql.org/docs/16/queries-union.html', kind: 'official' },
+    ],
+    hints: ['Which table does `EXCEPT` start from?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'a2f246eee7847ae1',
+      limitations:
+        'Checked against the PostgreSQL 16 page on combining queries, and the results were run in SQLite. That set operators treat NULLs as not distinct is standard SQL, not stated on the cited page. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-sql-011',
+    tags: ['bag-semantics', 'union-all', 'duplicates', 'join', 'sql'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'Row counts of a union, a union all and a join',
+    prompt:
+      'Two tables record scanned parcel codes, with no primary key or unique constraint. Their contents and three queries are in the exhibit.\n\nHow many rows do the queries return, in the order query 1 (UNION), query 2 (UNION ALL) and query 3 (JOIN)?',
+    exhibits: [
+      {
+        id: 'data',
+        kind: 'code',
+        language: 'sql',
+        title: 'Table contents and queries',
+        code: code`
+          -- scan_a.code: 'A', 'A', 'B'
+          -- scan_b.code: 'A', 'B', 'B'
+
+          SELECT code FROM scan_a UNION     SELECT code FROM scan_b;    -- query 1
+          SELECT code FROM scan_a UNION ALL SELECT code FROM scan_b;    -- query 2
+          SELECT a.code FROM scan_a a JOIN scan_b b ON b.code = a.code; -- query 3
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'two-six-four',
+        text: '2, 6 and 4',
+        rationale:
+          'Correct. UNION removes duplicate rows and leaves A and B. UNION ALL keeps all 3 + 3 rows. The join returns every matching pair: each of the two A rows of `scan_a` matches one A row (2 rows), and the one B row matches two B rows (2 rows).',
+      },
+      {
+        id: 'six-six-four',
+        text: '6, 6 and 4',
+        rationale: 'UNION removes duplicates by default; only UNION ALL keeps them. Query 1 returns the two distinct rows A and B.',
+      },
+      {
+        id: 'three-six-four',
+        text: '3, 6 and 4',
+        rationale:
+          'UNION removes every duplicate row of the combined result, including duplicates that come from the same input. A, A, B, A, B, B collapses to A and B.',
+      },
+      {
+        id: 'two-six-three',
+        text: '2, 6 and 3',
+        rationale:
+          'A join is not limited to one output row per row of the left table. When several rows on the right match, each pairing is returned, so the single B row of `scan_a` alone produces two rows.',
+      },
+      {
+        id: 'two-six-two',
+        text: '2, 6 and 2',
+        rationale:
+          'A join does not remove duplicates. It returns one row for each matching pair of rows, so the result can be larger than the number of distinct values.',
+      },
+    ],
+    answer: 'two-six-four',
+    explanation:
+      'In SQL a table and a query result are **bags** (multisets): the same row can occur several times, and the count matters. The operators differ in how they treat that:\n\n- `UNION` eliminates duplicate rows from its result, as `DISTINCT` does; `UNION ALL` does not, so its row count is the sum of the inputs. Here: 2, and 3 + 3 = 6.\n- A join returns one row for each pair of rows that satisfies the condition, so duplicates on both sides multiply: a value with `m` rows on the left and `n` on the right contributes `m × n` rows. Here A gives 2 × 1 and B gives 1 × 2, which makes 4.\n\nThe queries were also run in SQLite, which returned 2, 6 and 4. That UNION removes duplicates unless ALL is used is stated in the PostgreSQL 16 documentation; the join arithmetic is the standard definition of a join.',
+    productionImplications:
+      'Use `UNION ALL` when the inputs cannot overlap or duplicates are meaningful, because plain `UNION` has to remove duplicates from the whole result. Use `UNION` only when duplicates must go, and know that it also hides duplicates that were already inside one input. A join on a non-unique column silently multiplies rows, which inflates `COUNT(*)` and `SUM(...)` over the joined result: a classic cause of reports that double-count revenue. Check the cardinality of join keys, or aggregate before joining.',
+    misconceptions: [
+      {
+        claim: 'A join returns at most as many rows as the larger of its two tables.',
+        correction: 'When the join column has duplicates on both sides the rows multiply. With no unique key the result can approach the product of the table sizes.',
+      },
+      {
+        claim: 'UNION and UNION ALL differ only in speed.',
+        correction: 'They return different rows: UNION removes duplicates, UNION ALL keeps them. The speed difference follows from the extra work of removing duplicates.',
+      },
+    ],
+    modelAnswer:
+      'Tables and query results in SQL are bags, so duplicates count. Union removes duplicates, so I get A and B, two rows. Union all just concatenates, so six. The join pairs every matching row with every matching row, so A gives two times one and B gives one times two, four rows. That is why joining on a non-unique column inflates sums and counts, and why I use union all unless I really need the deduplication.',
+    followUps: [
+      {
+        prompt: 'A revenue report joins `orders` to `order_events` on `order_id` and the total is too high. What do you check?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Whether order_id is unique in order_events: several events per order repeat the order row',
+          'Count rows before and after the join to see the multiplication',
+          'Aggregate the events first, or join to a deduplicated subquery, or sum on the side that is unique',
+        ],
+      },
+      {
+        prompt: 'How does `INTERSECT ALL` treat duplicates compared with `INTERSECT`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The cited PostgreSQL page says only that duplicates are eliminated unless ALL is used',
+          'Standard multiset semantics: INTERSECT returns each common row once, INTERSECT ALL as many times as the smaller of its two counts',
+          'EXCEPT ALL subtracts the counts instead of removing the row entirely',
+          'These variants are bag operations, which is why plain SQL tables are not sets',
+        ],
+      },
+    ],
+    prerequisites: ['Sets versus multisets', 'Join semantics'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Combining Queries (UNION, INTERSECT, EXCEPT)', url: 'https://www.postgresql.org/docs/16/queries-union.html', kind: 'official' },
+    ],
+    hints: ['Count how many rows of `scan_b` match each row of `scan_a`.'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '84433051a857ccb6',
+      limitations:
+        'Checked against the PostgreSQL 16 page on combining queries, and the row counts were run in SQLite. INTERSECT ALL and EXCEPT ALL counts are standard multiset semantics, not run. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-sql-012',
+    tags: ['boolean-logic', 'de-morgan', 'negation', 'where-clause', 'sql'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'multi',
+    title: 'Negating a compound condition',
+    prompt:
+      'A report excludes accounts that are on the `PRO` plan and have more than 5 seats:\n\n`WHERE NOT (plan = \'PRO\' AND seats > 5)`\n\nAssume that `plan` and `seats` are declared `NOT NULL`, so no NULL appears. Select **all** conditions that return exactly the same rows as this one for every possible data set.',
+    options: [
+      {
+        id: 'flip-and',
+        text: '`plan <> \'PRO\' OR seats <= 5`',
+        rationale:
+          'Correct. De Morgan\'s law: the negation of `A AND B` is `NOT A OR NOT B`. The negation of `plan = \'PRO\'` is `plan <> \'PRO\'`, and the negation of `seats > 5` is `seats <= 5`.',
+      },
+      {
+        id: 'keep-and',
+        text: '`plan <> \'PRO\' AND seats <= 5`',
+        rationale:
+          'Each comparison is negated, but the AND is kept. That is the negation of `A OR B`. It wrongly drops a FREE account with 8 seats, which the original keeps.',
+      },
+      {
+        id: 'boundary',
+        text: '`plan <> \'PRO\' OR seats < 5`',
+        rationale:
+          'The negation of `seats > 5` is `seats <= 5`, not `seats < 5`. A PRO account with exactly 5 seats is kept by the original and dropped here.',
+      },
+      {
+        id: 'not-each',
+        text: '`NOT (plan = \'PRO\') OR NOT (seats > 5)`',
+        rationale: 'Correct. This is De Morgan\'s law written with explicit NOTs: the same rewrite as the first option, before simplifying each comparison.',
+      },
+      {
+        id: 'no-negate-plan',
+        text: '`plan = \'PRO\' OR seats <= 5`',
+        rationale: 'Only the second comparison is negated. A PRO account with 8 seats passes this condition, although the original excludes it.',
+      },
+      {
+        id: 'double-negation',
+        text: '`NOT (plan <> \'PRO\' OR seats <= 5)`',
+        rationale:
+          'This is the negation of the correct rewrite, so it keeps exactly the rows the original excludes: PRO accounts with more than 5 seats.',
+      },
+    ],
+    answer: ['flip-and', 'not-each'],
+    explanation:
+      '**De Morgan\'s laws** say that a negation turns AND into OR and OR into AND while negating each part:\n\n- `NOT (A AND B)` is `NOT A OR NOT B`\n- `NOT (A OR B)` is `NOT A AND NOT B`\n\nWith `A = (plan = \'PRO\')` and `B = (seats > 5)`:\n\n- The negation of `plan = \'PRO\'` is `plan <> \'PRO\'`.\n- The negation of `seats > 5` is `seats <= 5`. The boundary moves to the negated side: 5 is not greater than 5.\n\nSo the original condition equals `plan <> \'PRO\' OR seats <= 5`, and `NOT (plan = \'PRO\') OR NOT (seats > 5)` is the same rewrite before simplification. A condition is equivalent only if it agrees on every combination; both plan values (PRO and a non-PRO plan) with seat counts 0 to 9 were checked exhaustively, and the boundary value 5 is what separates `<=` from `<`.\n\nThe NOT NULL assumption keeps the question about plain Boolean logic. With NULLs, SQL uses three-valued logic, and the same rewrite still gives the same truth value (true, false or unknown) for every input.',
+    productionImplications:
+      'Inverting a filter is a routine change, such as turning an "include" rule into an "exclude" rule, or writing the complement of a query to find the rows a report misses. A wrong negation does not fail: it returns plausible rows. Check inverted conditions on a table of the combinations and on the boundary values.',
+    misconceptions: [
+      {
+        claim: 'To negate `A AND B` you negate each part and keep the AND.',
+        correction: 'Negating a conjunction gives a disjunction: `NOT A OR NOT B`. Keeping the AND negates `A OR B` instead.',
+      },
+      {
+        claim: 'The opposite of `seats > 5` is `seats < 5`.',
+        correction: 'The opposite is `seats <= 5`. A value of exactly 5 is not greater than 5, so it belongs to the negation.',
+      },
+    ],
+    modelAnswer:
+      'The rule is De Morgan: not of a and b is not a or not b. So the filter becomes plan not equal to pro, or seats at most five. Two things to watch: the and turns into an or, and negating greater than five gives less than or equal to five, not less than five, so the boundary of exactly five is on the kept side. I would confirm by checking the four combinations and the value five.',
+    followUps: [
+      {
+        prompt: 'Simplify `NOT (status = \'OPEN\' OR status = \'HOLD\')` and give a form with `IN`.',
+        difficulty: 'foundational',
+        keyPoints: [
+          'De Morgan: `status <> \'OPEN\' AND status <> \'HOLD\'`',
+          'Equivalent: `status NOT IN (\'OPEN\', \'HOLD\')`',
+          'With a nullable status, a NULL row is dropped by all three forms',
+        ],
+      },
+      {
+        prompt: 'The columns are nullable. Which rows disappear from both the filter and its complement, and how do you keep them?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A NULL seats count is neither more than 5 nor at most 5, so the comparison is unknown and WHERE drops the row',
+          'The rewritten condition and the original still agree on every input, but a filter and its complement together no longer cover the table',
+          'Test IS NULL explicitly or use IS DISTINCT FROM when such rows must be kept',
+        ],
+      },
+    ],
+    prerequisites: ['AND, OR and NOT', 'Comparison operators'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Logical Operators', url: 'https://www.postgresql.org/docs/16/functions-logical.html', kind: 'official' },
+    ],
+    hints: ['Write the cases for (PRO or not, more than 5 seats or not) and check each option on them.', 'Is a PRO account with exactly 5 seats kept by the original condition?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '6fbfdd20ca0fd03a',
+      limitations:
+        'Truth tables checked against the PostgreSQL 16 page on logical operators; the options were checked exhaustively in SQLite. De Morgan laws are standard mathematics. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

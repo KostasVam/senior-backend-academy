@@ -283,4 +283,69 @@ export default defineKnowledge([
         'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
     },
   },
+  {
+    id: 'binary-search-tree',
+    title: 'Binary search trees and ordered maps',
+    aliases: ['BST', 'sorted map', 'TreeMap', 'red-black tree', 'B-tree', 'ordered map'],
+    domain: 'data-structures',
+    summary:
+      'A binary search tree keeps keys ordered so that a lookup follows one path whose length is the tree height, logarithmic when balanced and linear when degenerate. Ordered structures support range queries and nearest-key lookups that a hash table cannot, and databases use wide B-tree nodes to keep the tree shallow on disk.',
+    modules: [
+      { module: 'algorithms', subtopic: 'core-structures' },
+      { module: 'collections-streams', subtopic: 'collection-choice' },
+      { module: 'databases', subtopic: 'indexing-plans' },
+    ],
+    objectives: [
+      {
+        id: 'bst-invariant',
+        level: 1,
+        text: 'Describe the ordering invariant of a binary search tree and why lookup costs time proportional to its height: logarithmic when balanced, linear when degenerate.',
+        relevance: 'essential',
+      },
+      {
+        id: 'bst-ordered-uses',
+        level: 2,
+        text: 'Explain what an ordered structure offers that a hash table does not (range queries, ordered iteration, nearest key), and why databases use wide B-tree nodes rather than binary trees.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['big-o-notation'],
+    related: ['hash-table', 'java-hashmap', 'array'],
+    alternatives: ['hash-table'],
+    resources: [{ kind: 'primer', id: 'algorithms/core-structures' }],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'algorithms-structures-014',
+        objective: 'bst-invariant',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'algorithms-structures-015',
+        objective: 'bst-ordered-uses',
+        dimensions: ['recognition', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'TreeMap (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Index Types (B-tree)',
+        url: 'https://www.postgresql.org/docs/16/indexes-types.html',
+        kind: 'official',
+        locator: 'Section 11.2.1',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
 ])

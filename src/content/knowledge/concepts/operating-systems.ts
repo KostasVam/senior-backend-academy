@@ -391,4 +391,140 @@ export default defineKnowledge([
         'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
     },
   },
+  {
+    id: 'system-call',
+    title: 'System calls: asking the kernel',
+    aliases: ['syscall', 'kernel call', 'user mode and kernel mode', 'blocking call'],
+    domain: 'operating-systems',
+    summary:
+      'A system call is how a process asks the kernel for a service it cannot perform itself, such as opening a file, reading a socket or creating a process. Entering the kernel has a fixed cost, and a blocking call suspends the calling thread until the kernel can complete it.',
+    modules: [
+      { module: 'java-jvm', subtopic: 'jvm-runtime' },
+      { module: 'concurrency', subtopic: 'executors-async' },
+      { module: 'distributed-systems', subtopic: 'resilience' },
+      { module: 'infrastructure', subtopic: 'containers' },
+    ],
+    objectives: [
+      {
+        id: 'syscall-define',
+        level: 1,
+        text: 'Define a system call as the interface through which a process asks the kernel for a service, such as open, read, write, fork or mmap, and explain why crossing into the kernel costs more than a function call.',
+        relevance: 'essential',
+      },
+      {
+        id: 'syscall-blocking',
+        level: 2,
+        text: 'Explain that a blocking call such as read on a socket suspends the calling thread until data or an error arrives, and relate this to thread-per-request servers and timeouts.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['thread', 'server-thread-pool', 'tcp-connection', 'timeouts', 'file-descriptor'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'java-runtime-014',
+        objective: 'syscall-define',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'java-runtime-015',
+        objective: 'syscall-blocking',
+        dimensions: ['recognition', 'mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'syscalls(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/syscalls.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'read(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/read.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 17 API: Socket.setSoTimeout(int)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html#setSoTimeout(int)',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
+  {
+    id: 'file-descriptor',
+    title: 'File descriptors and their limits',
+    aliases: ['fd', 'file handle', 'open files limit', 'ulimit -n', 'EMFILE', 'Too many open files'],
+    domain: 'operating-systems',
+    summary:
+      'A file descriptor is a small per-process integer that refers to an open file, socket or pipe. Each process can hold only a limited number of them, so code that opens sockets or files without closing them eventually fails with "Too many open files".',
+    modules: [
+      { module: 'java-jvm', subtopic: 'jvm-runtime' },
+      { module: 'java-jvm', subtopic: 'gc-diagnostics' },
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'fd-define',
+        level: 1,
+        text: 'Define a file descriptor as a small per-process integer that refers to an open file, socket or pipe, and name the standard descriptors 0, 1 and 2.',
+        relevance: 'essential',
+      },
+      {
+        id: 'fd-limits',
+        level: 2,
+        text: "Explain the per-process limit on open descriptors and diagnose a 'Too many open files' error caused by leaked sockets or files.",
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process', 'system-call'],
+    related: ['thread', 'tcp-connection', 'db-connection-pool'],
+    resources: [],
+    assessments: [
+      { kind: 'question', id: 'java-runtime-016', objective: 'fd-define', dimensions: ['recognition'] },
+      {
+        kind: 'question',
+        id: 'java-runtime-017',
+        objective: 'fd-limits',
+        dimensions: ['recognition', 'mechanism', 'troubleshooting'],
+      },
+    ],
+    readings: [
+      {
+        title: 'open(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/open.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'stdin(3), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man3/stdin.3.html',
+        kind: 'official',
+      },
+      {
+        title: 'getrlimit(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/getrlimit.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'proc_pid_fd(5), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+    },
+  },
 ])

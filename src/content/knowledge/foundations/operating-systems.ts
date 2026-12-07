@@ -103,6 +103,7 @@ export default defineFoundations('operating-systems', [
       found: [],
       note: 'Only a passing note that the GIL is released around blocking syscalls; nothing assesses syscalls themselves.',
     },
+    concepts: ['system-call'],
   },
   {
     id: 'virtual-memory',
@@ -174,6 +175,7 @@ export default defineFoundations('operating-systems', [
       found: [],
       note: 'Only passing mentions (open descriptors in merges and fork inheritance); nothing assesses them or the ulimit.',
     },
+    concepts: ['file-descriptor'],
   },
   {
     id: 'blocking-and-non-blocking-io',
@@ -190,6 +192,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'Blocking calls on event loops and pools, and thread-per-request vs event-loop models, are assessed; select/epoll, O_NONBLOCK and OS-level I/O are not.',
     },
+    concepts: ['system-call'],
   },
   {
     id: 'signals',
