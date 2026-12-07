@@ -55,7 +55,12 @@ function SequenceDiagram({ workflow, graph }: { workflow: DesignWorkflow; graph:
   const x = (id: string) => participants.indexOf(id) * COL + COL / 2
   const clip = (t: string) => (t.length > 26 ? `${t.slice(0, 25)}…` : t)
   return (
-    <div className="mt-3 overflow-x-auto rounded-md border border-line bg-surface-2 p-2">
+    <div
+      className="mt-3 overflow-x-auto rounded-md border border-line bg-surface-2 p-2"
+      tabIndex={0}
+      role="region"
+      aria-label={`Sequence drawing of ${workflow.title}, scrollable. The numbered steps above have the same content.`}
+    >
       <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true" className="text-fg">
         <defs>
           <marker

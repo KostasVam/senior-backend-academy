@@ -580,6 +580,15 @@ export type StructuralCheck = z.infer<typeof StructuralCheckSchema>
 
 export const INJECTION_KINDS = [
   'traffic-10x',
+  'broker-unavailable',
+  'hot-partition',
+  'cache-expiry-storm',
+  'connection-pool-exhaustion',
+  'service-crash',
+  'partial-deployment',
+  'retry-amplification',
+  'resource-saturation',
+  'duplicate-delivery',
   'db-primary-failure',
   'kafka-consumer-lag',
   'network-partition',
@@ -626,6 +635,22 @@ export const InjectionSchema = z.strictObject({
   rubric: z.array(RubricCriterionSchema).min(2),
   /** Tempting reactions that make things worse. */
   wrongTurns: z.array(z.strictObject({ text: ShortText, why: Md })).min(1),
+  /** Structured failure reasoning (System Design Studio pilots). */
+  studio: z
+    .strictObject({
+      /** Shown before the learner answers. */
+      initialState: Md,
+      trigger: Md,
+      symptoms: Md,
+      /** Components involved, in the scenario's own words. */
+      components: z.array(ShortText).min(1),
+      /** Revealed with the reference. */
+      reasoning: Md,
+      mitigation: Md,
+      correction: Md,
+      tradeoffs: Md,
+    })
+    .optional(),
 })
 export type Injection = z.infer<typeof InjectionSchema>
 
@@ -644,6 +669,24 @@ export const ScenarioStatementSchema = z.strictObject({
 
 export const ScenarioStudioSchema = z.strictObject({
   statements: z.array(ScenarioStatementSchema).min(1),
+  /** Reference invariants, revealed with the reference. */
+  invariants: z.array(Md).min(1),
+  /** Reference critical workflows as numbered steps, revealed with the reference. */
+  workflows: z.array(z.strictObject({ title: ShortText, steps: z.array(ShortText).min(2) })).min(1),
+  /** Decisions worth recording in this scenario, with what a sound record considers. */
+  decisions: z
+    .array(
+      z.strictObject({
+        id: LocalIdSchema,
+        topic: ShortText,
+        /** Revealed with the reference: what a sound record weighs. Not an answer key. */
+        considerations: Md,
+        rubric: z.array(RubricCriterionSchema).min(2),
+      }),
+    )
+    .min(2),
+  /** Scenario-specific architectural judgment, assessed by the learner or an interviewer. */
+  judgment: z.array(RubricCriterionSchema).min(4),
 })
 export type ScenarioStudio = z.infer<typeof ScenarioStudioSchema>
 

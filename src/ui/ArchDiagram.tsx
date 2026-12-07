@@ -46,7 +46,8 @@ export function ArchDiagram({ graph, title, className }: { graph: ArchGraph; tit
 
   return (
     <figure className={cn('rounded-md border border-line bg-surface-2', className)}>
-      <div className="overflow-x-auto p-2">
+      {/* Focusable so keyboard users can scroll a diagram wider than the page. */}
+      <div className="overflow-x-auto p-2" tabIndex={0} role="region" aria-label={`${title}: diagram, scrollable`}>
         <svg viewBox={`${minX} ${minY} ${width} ${height}`} width={width} height={height} role="img" aria-label={`${title}. A text description follows.`} className="mx-auto block" style={{ minWidth: Math.min(width, 560), maxWidth: '100%', height: 'auto' }}>
           <defs>
             <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

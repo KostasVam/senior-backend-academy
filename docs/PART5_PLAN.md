@@ -101,7 +101,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done        |
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done        |
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done        |
-| P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | not started |
+| P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done        |
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | not started |
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | not started |
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | not started |
@@ -422,3 +422,33 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
   text fields), for the editing session, merging rapid edits to one label into one step.
 - Annotations, boundaries and workflows freeze with the baseline; register entries and
   calculations stay editable and are marked when changed after the lock.
+
+### P5C.3: Decisions, failure reasoning and review
+
+- **Decision records** (`src/domain/studio/decisions.ts`): context, problem, constraints,
+  chosen approach, alternatives, reasoning, consequences, risks, open questions and revisit
+  conditions. Records written before the lock belong to the baseline and freeze with it;
+  afterwards a decision is revised by superseding it, so the original and the revision both
+  remain, linked, and a revision can name the failure scenario that prompted it. Starting
+  titles come from the scenario (for enriched scenarios) and from six common decisions. A
+  unit test caught, and the fix prevents, a revision inheriting the original's id when the
+  original record was used to prefill the form.
+- **Failure reasoning**: each failure scenario takes structured analysis (symptoms,
+  mitigation, permanent correction, trade-offs) beside the free answer and the revised
+  diagram. Enriched injections state the initial state, trigger and symptoms up front and the
+  components, expected reasoning, mitigation, correction and trade-offs with the reference.
+  The page says these are reasoning exercises and that designs are not simulated. Nine
+  injection kinds were added for the pilots (broker unavailable, hot partition, cache expiry
+  storm, connection pool exhaustion, service crash, partial deployment, retry amplification,
+  resource saturation, duplicate delivery).
+- **Review**: the results separate the deterministic structural checklist from architectural
+  judgment, which is ticked by the learner or by someone acting as interviewer, against
+  scenario-specific criteria or a general set. Decision records are compared with the
+  scenario's considerations, or with a general record checklist. None of this enters the lab
+  score; a test checks that the score is identical with and without Studio work and ticks.
+  The saved result records the judgment count, the assessor and the number of decisions.
+- **Export**: a Markdown design and decision summary (register with challenges, capacity
+  estimates labelled as estimates, components and connections with annotations, boundaries,
+  workflows, written answers, decisions with their history, failure analyses).
+- Accessibility: the results page is now in the automated run, which found that the existing
+  reference-diagram scroller was not keyboard-reachable; it is now a focusable region.

@@ -123,6 +123,44 @@ test('System Design Studio: capacity workbench, undo and redo, and a critical wo
   await expect(page.getByLabel('Step 1: what happens')).toHaveValue('POST /links')
 })
 
+test('System Design Studio: a decision is recorded, locked with the baseline, revised after a failure, and exported', async ({ page }) => {
+  await open(page, '/lab/design-url-shortener?stage=decisions')
+  await page.getByRole('button', { name: 'Record a decision' }).click()
+  await page.getByLabel('Decision', { exact: true }).fill('Key generation: counter or hash')
+  await page.getByLabel('Chosen approach').fill('Pre-allocated counter ranges per instance')
+  await page.getByRole('button', { name: 'Record the decision' }).click()
+  await expect(page.getByText('Baseline decision')).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page.getByRole('combobox', { name: 'Component to add' }).selectOption('service')
+  await page.getByRole('button', { name: 'Add component' }).first().click()
+  await page.getByRole('button', { name: 'Lock baseline design' }).last().click()
+
+  // After the lock the baseline decision cannot be edited, only superseded.
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Decisions and trade-offs$/ }).click()
+  await expect(page.getByRole('button', { name: /^Edit the decision/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Revise the decision Key generation: counter or hash' }).click()
+  await page.getByLabel('Chosen approach').fill('Random keys with a uniqueness check')
+  await page.getByRole('button', { name: 'Record the revision' }).click()
+  await expect(page.getByText('Superseded', { exact: true })).toBeVisible()
+  await expect(page.getByText('Revision', { exact: true })).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: 'Failure scenarios' }).click()
+  await page.getByLabel('Mitigation now').first().fill('Shed load at the edge')
+  await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
+
+  await expect(page.getByRole('heading', { name: 'Architectural judgment' })).toBeVisible()
+  await page.getByRole('radio', { name: 'An interviewer' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Design summary (Markdown)' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('design-url-shortener-summary.md')
+  const text = await readFile((await file.path())!, 'utf8')
+  expect(text).toContain('Random keys with a uniqueness check')
+  expect(text).toContain('Replaces “Key generation: counter or hash”')
+  expect(text).toContain('**Mitigation:** Shed load at the edge')
+})
+
 test('Incident Simulator: investigate, diagnose and read the debrief', async ({ page }) => {
   await open(page, '/incidents/incident-redis-cache-stampede')
   await page.getByRole('button', { name: 'Start the investigation' }).click()

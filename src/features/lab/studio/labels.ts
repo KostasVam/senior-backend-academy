@@ -1,4 +1,5 @@
 import type { GroupKind, RegisterCategory, RegisterKind, WorkflowStepKind } from '@/domain/types'
+import type { DecisionField } from '@/domain/studio/decisions'
 
 export const REGISTER_KIND_LABEL: Record<RegisterKind, string> = {
   requirement: 'Requirement',
@@ -37,4 +38,17 @@ export const STEP_KIND_LABEL: Record<WorkflowStepKind, string> = {
   timeout: 'Timeout',
   compensation: 'Compensation',
   failure: 'Failure branch',
+}
+
+export const DECISION_FIELD_LABEL: Record<DecisionField, string> = {
+  context: 'Context',
+  problem: 'Problem',
+  constraints: 'Constraints',
+  chosen: 'Chosen approach',
+  alternatives: 'Alternatives considered',
+  reasoning: 'Reasoning',
+  consequences: 'Consequences',
+  risks: 'Risks',
+  openQuestions: 'Open questions',
+  revisitWhen: 'Revisit when',
 }

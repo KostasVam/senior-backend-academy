@@ -18,7 +18,8 @@ import {
   switchMode,
   type Stage,
 } from '@/domain/studio/stages'
-import type { Attempt, DesignWorkspace, InjectionWork, StudioWork } from '@/domain/types'
+import { DECISION_RUBRIC, GENERAL_JUDGMENT } from '@/domain/studio/decisions'
+import type { Attempt, DesignWorkspace, InjectionAnalysis, InjectionWork, StudioWork } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { emptyGraph } from '@/ui/arch'
 import { cn } from '@/ui/cn'
@@ -44,7 +45,9 @@ import { FollowUps, References, RubricChecklist } from '@/ui/question/Feedback'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { RichText } from '@/ui/RichText'
 import { DesignEditor } from './DesignEditor'
+import { DecisionBody, DecisionsPanel } from './studio/DecisionsPanel'
 import { AnnotationsPanel, GroupsPanel } from './studio/DiagramPanels'
+import { SummaryDownload } from './studio/SummaryDownload'
 import { InterviewClock, ModeNotice, NotesPanel, RegisterPanel } from './studio/StudioPanels'
 import { WorkbenchPanel } from './studio/WorkbenchPanel'
 import { WorkflowsPanel } from './studio/WorkflowsPanel'
@@ -289,8 +292,12 @@ export function LabPage() {
               openInjections={() => setView('injections')}
             />
           )}
-          {view === 'injections' && <InjectionsView scenario={scenario} ws={ws} update={update} />}
-          {view === 'results' && revealed && <ResultsView scenario={scenario} ws={ws} update={update} />}
+          {view === 'injections' && (
+            <InjectionsView scenario={scenario} ws={ws} update={update} updateStudio={updateStudio} />
+          )}
+          {view === 'results' && revealed && (
+            <ResultsView scenario={scenario} ws={ws} update={update} updateStudio={updateStudio} />
+          )}
           {locked && (view === 'results' || view === 'injections') && (
             <CopyForAi label="Copy my design for AI review" build={() => designPrompt(scenario, ws, SECTION_LABEL)} />
           )}
@@ -375,6 +382,14 @@ function StageView({
           <AnnotationsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
           <GroupsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
         </>
+      )}
+      {stage.panels.includes('decisions') && (
+        <DecisionsPanel scenario={scenario} ws={ws} studio={studio} update={updateStudio} />
+      )}
+      {stage.panels.includes('decisions') && (
+        <div className="flex justify-end">
+          <SummaryDownload scenario={scenario} ws={ws} />
+        </div>
       )}
       {stage.panels.includes('workflows') && (
         <WorkflowsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
@@ -664,14 +679,23 @@ function ChecklistPanel({
   )
 }
 
+const ANALYSIS_FIELDS: readonly { key: keyof InjectionAnalysis; label: string }[] = [
+  { key: 'symptoms', label: 'What users and dashboards show' },
+  { key: 'mitigation', label: 'Mitigation now' },
+  { key: 'correction', label: 'Permanent correction' },
+  { key: 'tradeoffs', label: 'Trade-offs of your response' },
+]
+
 function InjectionsView({
   scenario,
   ws,
   update,
+  updateStudio,
 }: {
   scenario: SystemDesignScenario
   ws: DesignWorkspace
   update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+  updateStudio: (s: StudioWork) => void
 }) {
   const revealed = ws.phase === 'revealed'
   const [editing, setEditing] = useState<string | null>(null)
@@ -689,6 +713,11 @@ function InjectionsView({
           Interviewers probe exactly this: what breaks, what the user sees, and what you change.{' '}
           {revealed ? '' : 'You can reveal the reference at any point.'}
         </p>
+        <p className="mt-2 text-[13px] text-muted">
+          These are reasoning exercises: your design is not simulated, and nothing here claims to predict how an
+          arbitrary architecture behaves. Your locked baseline stays as it was; revised diagrams and revision decisions
+          are kept separately.
+        </p>
       </Card>
       {scenario.injections.map((inj, i) => {
         const work = workOf(inj.id)
@@ -704,6 +733,28 @@ function InjectionsView({
               {work.alreadyHandled && <Badge>Baseline already handles it</Badge>}
             </div>
             <RichText text={inj.narrative} className="mt-2" />
+            {inj.studio && (
+              <dl className="mt-3 grid gap-3 text-[14px] md:grid-cols-3">
+                <div>
+                  <dt className="text-[13px] font-semibold">Before it happens</dt>
+                  <dd>
+                    <RichText text={inj.studio.initialState} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] font-semibold">Trigger</dt>
+                  <dd>
+                    <RichText text={inj.studio.trigger} />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[13px] font-semibold">What is observed</dt>
+                  <dd>
+                    <RichText text={inj.studio.symptoms} />
+                  </dd>
+                </div>
+              </dl>
+            )}
             <div className="mt-2 rounded-md border-l-2 border-accent bg-surface-2 px-3 py-2">
               <RichText text={inj.ask} />
             </div>
@@ -727,6 +778,30 @@ function InjectionsView({
                 disabled={revealed}
                 onChange={(e) => setWork(inj.id, { explanation: e.target.value })}
               />
+              <div className="grid gap-3 sm:grid-cols-2">
+                {ANALYSIS_FIELDS.map((f) => (
+                  <label key={f.key} className="block">
+                    <span className="mb-1 block text-[13px] font-medium">{f.label}</span>
+                    <Textarea
+                      rows={2}
+                      value={work.analysis?.[f.key] ?? ''}
+                      disabled={revealed}
+                      onChange={(e) =>
+                        setWork(inj.id, {
+                          analysis: {
+                            symptoms: '',
+                            mitigation: '',
+                            correction: '',
+                            tradeoffs: '',
+                            ...work.analysis,
+                            [f.key]: e.target.value,
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
               {!revealed && !work.alreadyHandled && (
                 <Button size="sm" onClick={() => setEditing(editing === inj.id ? null : inj.id)}>
                   {editing === inj.id
@@ -745,11 +820,38 @@ function InjectionsView({
                 />
               )}
               {revealed && revised && <ArchDiagram graph={work.graph} title="Your revised design" />}
+              <DecisionsPanel
+                scenario={scenario}
+                ws={ws}
+                studio={studioOf(ws)}
+                update={updateStudio}
+                injectionId={inj.id}
+              />
             </div>
             {revealed && (
               <div className="mt-4 space-y-3 border-t border-line pt-4">
                 <h4 className="text-sm font-semibold">Reference</h4>
                 <RichText text={inj.reference} />
+                {inj.studio && (
+                  <dl className="grid gap-3 text-[14px] md:grid-cols-2">
+                    {(
+                      [
+                        ['Components involved', inj.studio.components.join(', ')],
+                        ['Expected reasoning', inj.studio.reasoning],
+                        ['Mitigation', inj.studio.mitigation],
+                        ['Permanent correction', inj.studio.correction],
+                        ['Trade-offs', inj.studio.tradeoffs],
+                      ] as const
+                    ).map(([label, text]) => (
+                      <div key={label}>
+                        <dt className="text-[13px] font-semibold">{label}</dt>
+                        <dd>
+                          <RichText text={text} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 <h4 className="pt-1 text-sm font-semibold">Tempting moves that make it worse</h4>
                 <ul className="space-y-2">
                   {inj.wrongTurns.map((w, j) => (
@@ -779,12 +881,19 @@ function ResultsView({
   scenario,
   ws,
   update,
+  updateStudio,
 }: {
   scenario: SystemDesignScenario
   ws: DesignWorkspace
   update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+  updateStudio: (s: StudioWork) => void
 }) {
   const score = scoreLab(scenario, ws)
+  const studio = studioOf(ws)
+  const judgment = scenario.studio?.judgment ?? GENERAL_JUDGMENT
+  const judgmentTicked = judgment.filter((c) => ws.selfAssessment[`judgment:${c.id}`]).length
+  const assessor = studio.assessor ?? 'self'
+  const liveDecisions = studio.decisions.filter((d) => d.status !== 'superseded')
   const savedAttempt = useApp((s) => (ws.attemptId ? s.attempts.find((a) => a.id === ws.attemptId) : undefined))
 
   const save = () => {
@@ -812,6 +921,9 @@ function ResultsView({
         rubricTicked: score.rubricTicked,
         rubricTotal: score.rubricTotal,
         studioMode: recordedMode(ws),
+        // Recorded for the learner's history; not part of the score.
+        judgment: { assessor, ticked: judgmentTicked, total: judgment.length },
+        decisions: studio.decisions.length,
       },
       grading: { kind: 'blended', raw: score.score, correct: false },
       confidence: 'uncertain',
@@ -869,8 +981,136 @@ function ResultsView({
                 : 'guided'}
             .
           </span>
+          <SummaryDownload scenario={scenario} ws={ws} />
         </div>
       </Card>
+
+      <Card className="p-5">
+        <h2 className="text-base font-semibold">Architectural judgment</h2>
+        <p className="mt-1 text-[13px] text-muted">
+          The structural checklist below is deterministic: it reads component kinds and connections. Judgment is not: it
+          is assessed here by you or by someone reviewing your design as an interviewer. Using Kafka, Redis or
+          microservices earns nothing by itself, and a simpler design that meets the requirements satisfies every
+          criterion. These ticks are recorded with the saved result but are not part of the lab score.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Segmented
+            label="Assessed by"
+            value={assessor}
+            options={[
+              { value: 'self', label: 'Myself' },
+              { value: 'interviewer', label: 'An interviewer' },
+            ]}
+            onChange={(a) => updateStudio({ ...studio, assessor: a })}
+          />
+          <span className="text-[13px] text-muted">
+            {judgmentTicked} of {judgment.length} criteria met
+            {scenario.studio ? ' (criteria written for this scenario)' : ' (general criteria)'}
+          </span>
+        </div>
+        <div className="mt-3">
+          <RubricChecklist
+            rubric={judgment}
+            ticked={ws.selfAssessment}
+            idPrefix="judgment:"
+            onChange={(selfAssessment) => update({ selfAssessment })}
+          />
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-base font-semibold">Decisions</h2>
+        {studio.decisions.length === 0 && (
+          <p className="mt-1 text-[13px] text-muted">
+            You recorded no decisions. Open the “Decisions and trade-offs” stage to see how they work; the design is now
+            closed, so new records are not possible in this attempt.
+          </p>
+        )}
+        {scenario.studio ? (
+          <>
+            <p className="mt-1 text-[13px] text-muted">
+              For each decision this scenario turns on, read what a sound record weighs and tick what your records
+              covered. The considerations are not an answer key: a different choice with sound reasoning meets them.
+            </p>
+            {studio.decisions.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {studio.decisions.map((d) => (
+                  <li key={d.id}>
+                    <Collapsible
+                      title={`${d.title}${d.status === 'superseded' ? ' (superseded)' : d.phase === 'revision' ? ' (revision)' : ''}`}
+                    >
+                      <DecisionBody d={d} />
+                    </Collapsible>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-4 space-y-5">
+              {scenario.studio.decisions.map((c) => (
+                <section key={c.id} className="space-y-2">
+                  <h3 className="font-semibold">{c.topic}</h3>
+                  <RichText text={c.considerations} />
+                  <RubricChecklist
+                    rubric={c.rubric}
+                    ticked={ws.selfAssessment}
+                    idPrefix={`decision:${c.id}:`}
+                    onChange={(selfAssessment) => update({ selfAssessment })}
+                  />
+                </section>
+              ))}
+            </div>
+          </>
+        ) : (
+          liveDecisions.length > 0 && (
+            <>
+              <p className="mt-1 text-[13px] text-muted">
+                This scenario uses the general Studio workflow, so each record is checked against what any sound
+                decision record does.
+              </p>
+              <div className="mt-3 space-y-5">
+                {liveDecisions.map((d) => (
+                  <section key={d.id} className="space-y-2">
+                    <h3 className="font-semibold">{d.title}</h3>
+                    <Collapsible title="Your record">
+                      <DecisionBody d={d} />
+                    </Collapsible>
+                    <RubricChecklist
+                      rubric={DECISION_RUBRIC}
+                      ticked={ws.selfAssessment}
+                      idPrefix={`adr:${d.id}:`}
+                      onChange={(selfAssessment) => update({ selfAssessment })}
+                    />
+                  </section>
+                ))}
+              </div>
+            </>
+          )
+        )}
+      </Card>
+
+      {scenario.studio && (
+        <Card className="p-5">
+          <h2 className="text-base font-semibold">Reference invariants and workflows</h2>
+          <h3 className="mt-3 text-sm font-semibold">Invariants</h3>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {scenario.studio.invariants.map((inv, i) => (
+              <li key={i}>
+                <RichText text={inv} />
+              </li>
+            ))}
+          </ul>
+          {scenario.studio.workflows.map((w) => (
+            <section key={w.title} className="mt-4">
+              <h3 className="text-sm font-semibold">{w.title}</h3>
+              <ol className="mt-1 list-decimal space-y-1 pl-5 text-[14px]">
+                {w.steps.map((st, i) => (
+                  <li key={i}>{st}</li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </Card>
+      )}
 
       <Card className="p-5">
         <h2 className="mb-3 text-base font-semibold">Your design and the reference</h2>

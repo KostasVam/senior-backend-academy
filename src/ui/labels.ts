@@ -79,6 +79,15 @@ export const SECTION_LABEL: Record<SectionKey, string> = {
 
 export const INJECTION_LABEL: Record<InjectionKind, string> = {
   'traffic-10x': 'Traffic increases 10×',
+  'broker-unavailable': 'The message broker becomes unavailable',
+  'hot-partition': 'One partition becomes hot',
+  'cache-expiry-storm': 'Many cache entries expire at once',
+  'connection-pool-exhaustion': 'A connection pool is exhausted',
+  'service-crash': 'A service instance crashes mid-request',
+  'partial-deployment': 'A deployment is only partly rolled out',
+  'retry-amplification': 'Retries amplify a slowdown',
+  'resource-saturation': 'A resource saturates',
+  'duplicate-delivery': 'A message is delivered twice',
   'db-primary-failure': 'Primary database fails',
   'kafka-consumer-lag': 'Kafka consumer lag grows',
   'network-partition': 'Network partition',

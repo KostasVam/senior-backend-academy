@@ -184,7 +184,7 @@
         "id": "design-bank-transfer",
         "scenarioId": "design-bank-transfer",
         "scenarioRev": 1,
-        "phase": "baseline-locked",
+        "phase": "revealed",
         "sectionAnswers": {
           "functional": "Initiate internal and external transfers; show pending and settled states."
         },
@@ -244,7 +244,9 @@
           }
         },
         "overriddenChecks": [],
-        "selfAssessment": {},
+        "selfAssessment": {
+          "judgment:consistency": true
+        },
         "startedAt": 1781200000000,
         "updatedAt": 1781203600000,
         "studio": {
@@ -376,7 +378,8 @@
             }
           ],
           "assessor": "self"
-        }
+        },
+        "revealedAt": 1781204000000
       }
     ],
     "settings": {
