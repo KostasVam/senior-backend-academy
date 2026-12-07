@@ -1,4 +1,4 @@
-import type { RegisterCategory, RegisterKind } from '@/domain/types'
+import type { GroupKind, RegisterCategory, RegisterKind, WorkflowStepKind } from '@/domain/types'
 
 export const REGISTER_KIND_LABEL: Record<RegisterKind, string> = {
   requirement: 'Requirement',
@@ -19,4 +19,22 @@ export const REGISTER_CATEGORY_LABEL: Record<RegisterCategory, string> = {
   recovery: 'Recovery',
   cost: 'Cost',
   other: 'Other',
+}
+
+export const GROUP_KIND_LABEL: Record<GroupKind, string> = {
+  trust: 'Trust boundary',
+  consistency: 'Consistency boundary',
+  failure: 'Failure domain',
+  ownership: 'Ownership',
+}
+
+export const STEP_KIND_LABEL: Record<WorkflowStepKind, string> = {
+  request: 'Request',
+  response: 'Response',
+  transaction: 'Database transaction',
+  message: 'Asynchronous message',
+  retry: 'Retry',
+  timeout: 'Timeout',
+  compensation: 'Compensation',
+  failure: 'Failure branch',
 }

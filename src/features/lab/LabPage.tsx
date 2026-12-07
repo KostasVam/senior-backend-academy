@@ -44,7 +44,10 @@ import { FollowUps, References, RubricChecklist } from '@/ui/question/Feedback'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { RichText } from '@/ui/RichText'
 import { DesignEditor } from './DesignEditor'
+import { AnnotationsPanel, GroupsPanel } from './studio/DiagramPanels'
 import { InterviewClock, ModeNotice, NotesPanel, RegisterPanel } from './studio/StudioPanels'
+import { WorkbenchPanel } from './studio/WorkbenchPanel'
+import { WorkflowsPanel } from './studio/WorkflowsPanel'
 
 type View = string
 
@@ -366,6 +369,16 @@ function StageView({
           update={update}
         />
       ))}
+      {stage.panels.includes('workbench') && <WorkbenchPanel studio={studio} update={updateStudio} />}
+      {stage.panels.includes('groups') && (
+        <>
+          <AnnotationsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
+          <GroupsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
+        </>
+      )}
+      {stage.panels.includes('workflows') && (
+        <WorkflowsPanel graph={ws.graph} studio={studio} update={updateStudio} locked={locked} />
+      )}
       {stage.register && <RegisterPanel scenario={scenario} stage={stage} studio={studio} update={updateStudio} />}
       {stage.panels.includes('notes') && (
         <NotesPanel stage={stage} studio={studio} update={updateStudio} locked={locked} />

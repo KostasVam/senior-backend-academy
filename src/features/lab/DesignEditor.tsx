@@ -13,8 +13,10 @@ import {
   type NodeChangeset,
   type NodeProps,
 } from '@xyflow/react'
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { now } from '@/domain/clock'
 import { EDGE_KINDS, NODE_KINDS, type ArchGraph, type EdgeKind, type NodeKind } from '@/domain/content/schema'
+import { emptyHistory, record, redo, undo } from '@/domain/studio/history'
 import { EDGE_DASH, EDGE_KIND_LABEL, FAMILY_COLOR, NODE_FAMILY, NODE_HEIGHT, NODE_KIND_LABEL, NODE_KIND_TAG, NODE_WIDTH } from '@/ui/arch'
 import { Button, Callout, Collapsible, Select } from '@/ui/primitives'
 import { addEdge, addNode, moveNode, removeEdges, removeNodes, updateNode } from './graphOps'
@@ -77,7 +79,9 @@ function toFlowEdge(e: ArchGraph['edges'][number], selected: boolean): Edge {
  * the canvas keeps only selection and in-flight drag positions. Everything the canvas
  * can do is also possible in the outline below it, by keyboard.
  */
-export function DesignEditor({ graph, onChange, readOnly, title, exportName }: { graph: ArchGraph; onChange: (g: ArchGraph) => void; readOnly?: boolean | undefined; title: string; exportName: string }) {
+export function DesignEditor({ graph, onChange: emit, readOnly, title, exportName }: { graph: ArchGraph; onChange: (g: ArchGraph) => void; readOnly?: boolean | undefined; title: string; exportName: string }) {
+  // Undo history for this editing session. Every change goes through `onChange`, which records it.
+  const [history, setHistory] = useState(emptyHistory)
   const [nodes, setNodes] = useState<FlowNode[]>(() => graph.nodes.map((n) => toFlowNode(n)))
   const [selectedEdges, setSelectedEdges] = useState<string[]>([])
   const [newKind, setNewKind] = useState<NodeKind>('service')
@@ -91,6 +95,29 @@ export function DesignEditor({ graph, onChange, readOnly, title, exportName }: {
     graphRef.current = graph
   })
   const canvasRef = useRef<HTMLDivElement>(null)
+  const onChange = (g: ArchGraph) => {
+    const before = graphRef.current
+    graphRef.current = g
+    setHistory((h) => record(h, before, g, now()))
+    emit(g)
+  }
+  const step = (direction: 'undo' | 'redo') => {
+    const r = direction === 'undo' ? undo(history, graphRef.current) : redo(history, graphRef.current)
+    if (!r) return
+    graphRef.current = r.graph
+    setHistory(r.history)
+    emit(r.graph)
+  }
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (readOnly || !(e.ctrlKey || e.metaKey)) return
+    // Text fields keep their own undo.
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+    const key = e.key.toLowerCase()
+    if (key === 'z' && !e.shiftKey) step('undo')
+    else if (key === 'y' || (key === 'z' && e.shiftKey)) step('redo')
+    else return
+    e.preventDefault()
+  }
 
   // Follow outside changes (outline edits, imports) while keeping measurements and selection.
   // Done during render when the graph's node list changes, rather than in an effect.
@@ -186,9 +213,16 @@ export function DesignEditor({ graph, onChange, readOnly, title, exportName }: {
   const nudge = (dx: number, dy: number) => selectedNode && onChange(moveNode(graph, selectedNode.id, dx, dy))
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" onKeyDown={onKeyDown}>
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="ghost" onClick={() => step('undo')} disabled={!history.past.length} aria-keyshortcuts="Control+Z">
+            Undo
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => step('redo')} disabled={!history.future.length} aria-keyshortcuts="Control+Y Control+Shift+Z">
+            Redo
+          </Button>
+          <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
           <Select className="h-8 w-44 text-[13px]" aria-label="Component to add" value={newKind} onChange={(e) => setNewKind(e.target.value as NodeKind)}>
             {NODE_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -245,7 +279,7 @@ export function DesignEditor({ graph, onChange, readOnly, title, exportName }: {
       {exportError && <Callout tone="warn">{exportError}</Callout>}
       {!readOnly && (
         <p className="text-xs text-muted">
-          Drag from a component’s edge dot to another component to connect them. Select a component or connection and press Delete to remove it. The kind of each part matters: the structural checklist reads kinds and connections, not labels.
+          Drag from a component’s edge dot to another component to connect them. Select a component or connection and press Delete to remove it. Ctrl+Z undoes and Ctrl+Y redoes changes to the diagram made since you opened it. The kind of each part matters: the structural checklist reads kinds and connections, not labels.
         </p>
       )}
       {!readOnly && selectedNode && (

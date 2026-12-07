@@ -88,6 +88,41 @@ test('System Design Studio: record and revise an assumption, challenge a given, 
   await expect(guidance).toBeVisible()
 })
 
+test('System Design Studio: capacity workbench, undo and redo, and a critical workflow', async ({ page }) => {
+  await open(page, '/lab/design-url-shortener?stage=capacity')
+  await page.getByRole('button', { name: 'Add the calculation' }).click()
+  // Defaults: 10 million users × 20 requests a day, peak 3× → 6,944 per second.
+  await expect(page.getByText('6,944 per second', { exact: true })).toBeVisible()
+  const users = page.getByLabel('Daily active users', { exact: true })
+  await users.fill('20')
+  await expect(page.getByText('13.9 thousand per second', { exact: true })).toBeVisible()
+  await page.getByLabel('Peak factor over the daily average', { exact: true }).fill('0.5')
+  await expect(page.getByText('Must be at least 1.')).toBeVisible()
+  await expect(page.getByText('No result until every input is valid.')).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  const kind = page.getByRole('combobox', { name: 'Component to add' })
+  await kind.selectOption('client')
+  await page.getByRole('button', { name: 'Add component' }).first().click()
+  await kind.selectOption('service')
+  await page.getByRole('button', { name: 'Add component' }).first().click()
+  await expect(page.locator('.react-flow__node')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.locator('.react-flow__node')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(page.locator('.react-flow__node')).toHaveCount(2)
+
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Critical workflows$/ }).click()
+  await page.getByLabel('New workflow').fill('Create a short link')
+  await page.getByRole('button', { name: 'Add the workflow' }).click()
+  await page.getByRole('button', { name: 'Add a step' }).click()
+  await page.getByLabel('Step 1: what happens').fill('POST /links')
+  await expect(page.getByText('Not connected in the diagram')).toBeVisible()
+  await page.waitForTimeout(500)
+  await page.reload()
+  await expect(page.getByLabel('Step 1: what happens')).toHaveValue('POST /links')
+})
+
 test('Incident Simulator: investigate, diagnose and read the debrief', async ({ page }) => {
   await open(page, '/incidents/incident-redis-cache-stampede')
   await page.getByRole('button', { name: 'Start the investigation' }).click()

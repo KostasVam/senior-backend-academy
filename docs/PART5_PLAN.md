@@ -100,7 +100,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done        |
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done        |
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done        |
-| P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | not started |
+| P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done        |
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | not started |
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | not started |
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | not started |
@@ -396,3 +396,29 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
   work. The 3 → 4 migration changes nothing; the version 3 golden export migrates unchanged and
   a version 4 golden export round-trips.
 - Navigation and page titles say System Design Studio; `/lab` routes are unchanged.
+
+### P5C.2: Capacity workbench, annotations, workflows, undo and redo
+
+- **Capacity workbench** (`src/domain/studio/capacity.ts`): nine deterministic calculators
+  covering request rate (average and peak), read/write split, daily event volume, storage
+  growth with retention, overhead and replication, network throughput and replication traffic,
+  cache hit rate and database load (including the load with the cache down), concurrency by
+  Little's law, queue backlog and drain time, and consumer capacity against the partition
+  count. Each shows its inputs with selectable units, the formula, every intermediate step, the
+  results, its assumptions and what it leaves out. Impossible inputs (negative values, ratios
+  above 100%, fractional copies, a peak factor below 1, units of the wrong kind) are rejected
+  with a reason and produce no result. Results are labelled as estimates; the graded capacity
+  steps are unchanged and separate. Tests check unit conversions and every calculator against
+  hand-worked figures.
+- **Annotations and boundaries**: owner, replication, partitioning and throughput on
+  components; protocol, synchronous or asynchronous, data carried and throughput on
+  connections; trust, consistency, failure and ownership boundaries as groups of components.
+  They live beside the graph, so the graph format and the structural checks are unchanged.
+- **Critical workflows**: ordered steps (request, response, transaction, message, retry,
+  timeout, compensation, failure) between diagram components, reordered by buttons, with a
+  sequence drawing whose content is the same as the list. Each step reports whether the
+  diagram connects its two components (directly, through others, or not at all).
+- **Undo and redo** in the diagram editor (buttons, Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z outside
+  text fields), for the editing session, merging rapid edits to one label into one step.
+- Annotations, boundaries and workflows freeze with the baseline; register entries and
+  calculations stay editable and are marked when changed after the lock.
