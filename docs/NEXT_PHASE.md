@@ -6,7 +6,8 @@ learning features) to what already exists, so that they extend the current syste
 instead of duplicating them. Nothing here is implemented yet. Which part owns each former
 Part 3 backlog item is recorded in `docs/IMPLEMENTATION_PLAN.md`, "Superseded Part 3 backlog".
 Part 4 owns the concept model, the learning architecture and the integration contracts
-that Part 5 uses.
+that Part 5 uses. The plan of record for Part 4 is `docs/PART4_PLAN.md`; where the two
+differ, that plan wins.
 
 ## What exists and should be reused
 

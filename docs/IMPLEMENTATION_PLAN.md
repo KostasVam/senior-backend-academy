@@ -174,6 +174,8 @@ as `origin/main` when the work started on 2026-12-07.
   - Fencing was sourced to PostgreSQL 26.3.
 - **Resume point:** nothing outstanding in P0.8. The remaining unverified claims are listed in each batch file's "Unverified" section. The two draft primers can be raised once someone checks them against the Gang of Four text.
 
+> **Part 4 is planned and tracked in `docs/PART4_PLAN.md`.** Its learning-science rationale is in `docs/LEARNING_SCIENCE.md`. This file stays the record of Parts 1 to 3.
+
 ## Priority 0 closure (accepted by the owner on 2026-12-07)
 
 Priority 0 is closed. These limitations are accepted and stay documented. They are not release blockers:

@@ -1,0 +1,202 @@
+# Part 4 plan: Foundations Academy and evidence-based learning
+
+This is the plan of record for Part 4.
+- Part 3's history and its closed Priority 0 are in `IMPLEMENTATION_PLAN.md`.
+- The learning-science rationale is in `LEARNING_SCIENCE.md`.
+
+Each work package below records its status, what it changed and where to resume.
+
+## P4.1 Baseline audit (2026-12-07)
+
+### Status of Part 3
+- **Priority 0 is closed.** The release baseline is `v1.0.0` (commit `bada93a`).
+- **Content verification is complete.** Two primers stay `draft`: `design-patterns/creational-structural` and `design-patterns/behavioral`. Their Gang of Four definitions could not be checked against the book.
+- **Accepted limitations:**
+  - residual answer-length bias;
+  - grading in the browser can be changed by the learner;
+  - the documented Code Lab isolation limits;
+  - one historical commit that does not build;
+  - some references that were not independently verified.
+- **No unresolved Priority 0 blocker remains.**
+
+### What exists and will be reused
+
+| System | Where | What it gives Part 4 | Limits found |
+|---|---|---|---|
+| Curriculum | `src/content/curriculum.ts` | 21 modules, 77 subtopics with scope texts, 8 domains, track weights | Organised by technology, not by computer science foundation; no levels |
+| Questions | `src/content/modules/` | 648 questions with `module`, `subtopic`, `tags`, `difficulty` (100 foundational, 238 intermediate, 236 advanced, 74 expert), `format`, `interaction`, misconceptions, follow-ups and references | `prerequisites` is free text; nothing says which concept an item assesses, or at what level |
+| Primers | `src/content/primers/` | One per subtopic: summary, key points, pitfalls, interview angle | Written for experienced readers; no foundational or refresher depths |
+| Flashcard concepts | `src/content/concepts/` | 126 front/back cards per subtopic | Named "concepts" in code. The new concept registry must not be confused with them (see the decisions below) |
+| Code Lab | `src/content/exercises/`, `src/features/code/` | 29 graded SQL and Python exercises, with wrong solutions that grading rejects | None for Part 4 |
+| Labs | System Design Lab (16 scenarios), Incident Simulator (10) | Scored attempts in the same attempt pipeline | None for Part 4 |
+| Attempts | `src/domain/types.ts`, `persistence/` | Raw facts: response, grading kind (auto, self, blended), confidence before feedback, hints, reveal, times | No record of how the item was presented (recall first or options first), or of learning events that are not attempts |
+| Independence | `scoring.ts` | An attempt within 18 hours of feedback on the same item does not count | Per item only. A different item on the same concept is independent, which is right |
+| Mastery | `mastery.ts` | Per subtopic: proficiency × evidence, freshness, difficulty weights, self-assessed share, states | One dimension: it cannot tell recognition from recall or application |
+| Spaced repetition | `srs.ts` | Softened SM-2 per item, replayed from attempts; capped by the interview date | Per item; no concept-level retention |
+| Roadmap | `roadmap.ts` | Per subtopic: fix, learn, strengthen, maintain, with reasons, mistakes and reading | Prerequisites are free text; no concept order |
+| Recommendation | `sessions/recommend.ts` | A fixed, explained rule ladder | Session-level only |
+| Tracks | `TrackSchema`, one track | Stages over modules, subtopics and tags, plus designs and incidents | One goal; no time budget |
+| Persistence | IndexedDB, `DATA_VERSION = 1`, migration pipeline, golden export fixture | Versioned migrations, import and merge, schema checks | No migration has been needed yet; the first one will come with learning events |
+| Review provenance | `ReviewSchema`, `docs/verification/` | Checks, reviewer, fingerprint, limitations | Applies to every new content type from the start |
+
+Everything shown to the learner is already derived by replaying raw attempts (`replay.ts`). Part 4 keeps this rule: new evidence, states and plans are pure functions over attempts, learning events and content.
+
+### Gaps against the Part 4 specification
+1. **No concept registry.** Items are grouped by subtopic and tags only. There are no learning objectives, levels, prerequisite links between concepts, or assessment objectives.
+2. **No foundations layer.** Several foundation domains are missing or have only advanced-level material:
+   - discrete mathematics;
+   - computer architecture;
+   - operating systems;
+   - basic networking;
+   - Linux;
+   - programming fundamentals.
+
+   P4.2 produces the full mapping.
+3. **No lessons.** There are no worked-example or guided-practice formats, and only one depth of explanation.
+4. **One evidence dimension.** An attempt is scored as a whole. Recognition, recall, application, transfer and retention cannot be told apart.
+5. **No recall-before-options presentation.**
+6. **No Test Out.**
+7. **No concept-level recommendation, daily plan or time budget.**
+8. **Flat navigation** of 16 entries, not grouped into Academy, Labs and Interview Preparation.
+
+## Design decisions
+
+### Names
+- The new entity is a **concept**, and the collection is the **concept registry**. It lives in `src/content/knowledge/`.
+- The existing flashcard content keeps its folder (`src/content/concepts/`) and ids. In code and documentation it is called **concept cards** or flashcards. The UI already says "Flashcards".
+- No ids change.
+
+### Concept registry (P4.2)
+- **A concept** has:
+  - a stable id;
+  - a title and aliases;
+  - one primary foundation domain;
+  - related modules and subtopics;
+  - learning objectives by level (1 to 4);
+  - interview relevance by objective;
+  - prerequisite, related and alternative concept ids;
+  - references to primers, lessons, flashcards, exercises, designs, incidents and visualizers;
+  - reading resources;
+  - versions;
+  - a review record.
+- **Assessment objectives:** the registry, not the 648 question files, records which items assess a concept, at which level and in which evidence dimensions. This keeps question files and ids untouched, and makes the mapping reviewable in one place.
+
+  An item may assess several concepts. Each pair has its own objective, so an item gives evidence only for what it actually tests.
+- **Validation** checks:
+  - unique ids;
+  - that references resolve;
+  - that prerequisites exist;
+  - that the prerequisite graph has no cycles (related links may have them);
+  - level ranges;
+  - that assessment objectives point to real items with plausible dimensions for their interaction;
+  - concepts that nothing assesses, and content that maps to no concept, which are reported, not rejected.
+- **Foundations layer:** the 16 foundation domains of the specification become a list in the registry, not 16 new curriculum modules. A concept's primary domain is one of them, and existing modules link to the concepts they build on.
+
+  New curriculum subtopics are added only where content is genuinely missing, which P4.2 reports.
+
+### Evidence dimensions (P4.6, designed now)
+- **The eight dimensions:** recognition, recall, mechanism, application, troubleshooting, transfer, communication, retention.
+- **Defaults by interaction and format, which an assessment objective can override:**
+  - choice interactions → recognition (and mechanism for predict-output);
+  - open and recall-first → recall;
+  - numeric, Code Lab and lab capacity → application;
+  - identify-bug, line-select and incidents → troubleshooting.
+- **Transfer** comes only from items the registry marks as transfer for that concept.
+- **Retention** is derived: an independent, correct attempt on an item of the concept at least the retention interval after the concept was last demonstrated. It counts more when the item is not the one first used.
+- **Source of each piece of evidence:** objective (auto), self-assessed, interviewer-assessed (needs a new grading source on the attempt), or assisted (guided practice, hints, worked examples). Assisted evidence is shown, but never counts as independent.
+- **Weighting:** one attempt contributes once per concept-objective pair, and its weight is divided among the concepts it assesses rather than copied to each.
+- **Subtopic mastery stays as it is.** Concept evidence is a new view derived from the same attempts.
+
+### Concept states (P4.6)
+- **The states:**
+  - Not assessed;
+  - Learning;
+  - Needs practice;
+  - Demonstrated;
+  - Needs review;
+  - Retained;
+  - Not enough evidence, shown instead of a number.
+- **Per dimension:** the state is shown for each dimension, so "demonstrated in recognition, not assessed in recall" stays visible.
+- **Documentation:** the transition rules will be documented in `ALGORITHMS.md` and tested.
+
+### Lessons and learning events (P4.3)
+- **Lessons** are a validated content type in `src/content/lessons/`. A lesson is an ordered list of segments:
+  - objectives;
+  - prerequisite check;
+  - diagnostic;
+  - explanation, at one of four depths: refresher, foundational, mechanism, production;
+  - diagram;
+  - worked example;
+  - guided practice;
+  - recall;
+  - application;
+  - transfer;
+  - summary;
+  - review.
+
+  Practice segments reference existing items through the resource contract below, instead of copying them.
+- **Worked examples** are a segment type. Each has a problem, assumptions, steps (each with its reason), intermediate state, result, a common incorrect approach and a linked exercise. Steps can be hidden for completion problems.
+- **Learning events** are a new persisted store, separate from attempts. Examples are lesson started, segment completed, example viewed, hint used, recall attempted, activity skipped with a reason, and review completed.
+
+  They raise `DATA_VERSION` to 2, with a migration that adds an empty store and a golden fixture for version 1. Events never create mastery evidence by themselves.
+- **Recall before options** is recorded on the attempt as an optional `recall` field: the text, or "did not know", entered before the options were shown. The recognition answer that follows is graded as before. The recall part is self-assessed against the explanation, or left unassessed, and is kept separate.
+
+### Part 5 integration contract (P4.3, documented in P4.10)
+- **Resource reference:** a resource is referenced as `{ kind, id }`. The kind is one of primer, diagram, visualizer, worked-example, question, flashcard, exercise, design or incident.
+- **Resource descriptor:** a registry of descriptors declares, for each kind:
+  - how it is launched (a route);
+  - whether interaction produces mastery evidence;
+  - its assessment mode;
+  - its completion criteria.
+- **Labs:** a lesson launches an existing lab by route. It learns of completion from the attempt pipeline, because a lab attempt is already an attempt. Opening a resource gives no credit.
+- **What Part 5 does:** it adds visualizers and the full Concept Explorer as new kinds behind this contract. It does not change the concept or evidence model.
+
+### Recommendations, Test Out and plans (P4.4, P4.7)
+- **One deterministic engine.** It is a ranked list of candidate activities per concept, each with the rule that produced it and a one-sentence reason. Lack of evidence is never treated as failure, and confidence alone never counts as competence.
+- **Repeated failure:** after repeated failures on a concept, the engine offers a lower-level explanation or worked example instead of the same item.
+- **User overrides** are recorded as learning events.
+- **Test Out** is a session mode that draws distinct items for a concept or domain across recall, mechanism, application and a misconception check. Its outcomes are Unfamiliar, Partially understood, Understood but not independently demonstrated, Demonstrated, and Retained (only with delayed evidence).
+
+  A single correct choice answer never gives Demonstrated. A manual skip is recorded as a skip, not as competence.
+- **Daily plans** are derived from the settings (time budget, days, target, interview date, preferences) and the engine's candidates. They are packed into the budget, with a coherent single activity for short sessions, and never more required work than fits. Pause, replace and skip-with-reason are learning events.
+- **Tracks** become goals over the same registry. The existing accelerated track stays valid. Interview relevance (Essential, Expected, Advanced, Specialist) is editorial judgement, and a track can override it.
+
+### Navigation (P4.9)
+- **Three groups:** Academy (Foundations, Concepts, Lessons, Daily plan, Roadmap, Tracks), Engineering Labs (Code Lab, System Design Lab, Incident Simulator), and Interview Preparation (Diagnostic, Practice modules, Mock interviews, Exam, Weakness trainer, Flashcards, Story Bank, Drills).
+- **Routes:** every existing route keeps working.
+
+## Scope boundary with Part 5
+
+| Feature | Part 4 builds | Part 5 builds |
+|---|---|---|
+| Concepts | Registry, validation, mapping report, a minimal concept page: objectives, prerequisites, resources, evidence, next action | Concept Explorer and the visual engineering handbook, on the same registry |
+| Visual material | A few diagrams that lessons need (accessible SVG with text alternatives); the `visualizer` resource kind | The visualizer catalogue |
+| System Design Lab | Launch from lessons; its attempts feed concept evidence through the registry | System Design Studio (workflow, ADRs) |
+| Incident Simulator | The same | Production Incident Lab |
+| Code Lab | Used by lessons for application and worked examples | No change planned |
+
+## Work packages
+
+| Package | Scope | Status |
+|---|---|---|
+| P4.1 | Audit, `LEARNING_SCIENCE.md`, this plan, the Part 5 boundary | done with this commit |
+| P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | next |
+| P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | |
+| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | |
+| P4.5 | The six reference lesson families end to end, with verified content | |
+| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | |
+| P4.7 | Goals and tracks, interview relevance, daily plans | |
+| P4.8 | Fill the foundation gaps that P4.2 identified | |
+| P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
+| P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
+
+**Order of work.** P4.2 to P4.6 are built around the six pilot families: hash tables, processes and memory, transactions, the request lifecycle, messaging, and money. The whole workflow is shown working on them before P4.8 expands the curriculum.
+
+**Each package is a separate commit (or a few) that builds and passes all checks on its own.** Every package also:
+- updates the documentation and tests;
+- has its CI and deployment checked.
+
+## Risks
+- **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
+- **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.
+- **Time budget.** If the budget ends, the current package is finished and the resume point is recorded here.
