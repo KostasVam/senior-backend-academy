@@ -14,6 +14,8 @@ function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => voi
       to={entry.to}
       end={entry.to === '/' || entry.to === '/analytics'}
       onClick={onNavigate}
+      // aria-keyshortcuts cannot express a two-key sequence, so the keys go in the description.
+      {...(entry.key && { title: `Shortcut: G then ${entry.key.toUpperCase()}` })}
       className={({ isActive }) =>
         cn('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium', isActive ? 'bg-accent-soft text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg')
       }

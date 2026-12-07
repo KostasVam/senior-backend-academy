@@ -115,6 +115,7 @@ function ToolButton({
       onClick={onClick}
       {...(pressed !== undefined && { 'aria-pressed': pressed })}
       {...(expanded !== undefined && { 'aria-expanded': expanded })}
+      {...(compact && { title: srLabel ?? label })}
       className={cn('inline-flex h-8 items-center gap-1.5 rounded border px-2 text-[13px]', active ? 'border-accent bg-accent-soft' : 'border-line text-muted hover:bg-surface-2 hover:text-fg')}
     >
       <Icon name={icon} size={14} />

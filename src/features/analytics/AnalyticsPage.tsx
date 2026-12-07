@@ -94,6 +94,7 @@ export function AnalyticsPage() {
       </div>
 
       <ChartFrame
+        level={2}
         title="Weekly accuracy and score"
         description="Accuracy counts fully correct answers; score also accounts for confidence and hints"
         legend={[
@@ -119,12 +120,14 @@ export function AnalyticsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartFrame
+        level={2}
           title="Accuracy by difficulty"
           table={{ columns: ['Difficulty', 'Attempts', 'Correct', 'Accuracy'], rows: DIFFICULTIES.map((d) => [DIFFICULTY_LABEL[d], summary.byDifficulty[d].attempts, summary.byDifficulty[d].correct, percent(summary.byDifficulty[d].accuracy)]) }}
         >
           <BarList rows={DIFFICULTIES.map((d) => ({ key: d, label: DIFFICULTY_LABEL[d], value: summary.byDifficulty[d].accuracy, display: percent(summary.byDifficulty[d].accuracy), detail: `${summary.byDifficulty[d].attempts} attempts` }))} />
         </ChartFrame>
         <ChartFrame
+        level={2}
           title="Confidence calibration"
           description="Auto-graded answers only"
           table={{ columns: ['Confidence', 'Attempts', 'Correct', 'Accuracy'], rows: summary.calibration.map((c) => [CONFIDENCE_LABEL[c.confidence], c.attempts, c.correct, percent(c.accuracy)]) }}
@@ -136,6 +139,7 @@ export function AnalyticsPage() {
       <ConfidenceOutcomesCard outcomes={summary.confidenceOutcomes} />
 
       <ChartFrame
+        level={2}
         title="Accuracy by module"
         description="Bar length is accuracy; the detail line shows how many attempts it rests on"
         table={{ columns: ['Module', 'Attempts', 'Correct', 'Accuracy'], rows: CURRICULUM.map((m) => [m.title, summary.byModule[m.id].attempts, summary.byModule[m.id].correct, percent(summary.byModule[m.id].accuracy)]) }}

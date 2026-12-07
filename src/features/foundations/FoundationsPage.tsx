@@ -141,7 +141,7 @@ export function FoundationsPage() {
                       <Button
                         size="sm"
                         onClick={() => run({ kind: 'test-out', conceptIds: [item.concept.id] }, item.concept.title)}
-                        aria-label={`Check ${item.concept.title} again`}
+                        aria-label={`Check again: ${item.concept.title}`}
                       >
                         Check again
                       </Button>

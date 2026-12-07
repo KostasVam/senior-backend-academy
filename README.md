@@ -57,6 +57,12 @@ It includes:
   prerequisite gaps found in your answers, concepts due for review, Test Out where enough
   questions exist, and the advanced modules each domain is used in. The navigation is grouped
   into the Academy, the Engineering Labs and Interview Prep; every route and shortcut is unchanged.
+- **Lessons:** the lesson sidebar keeps the objectives, the concepts it builds on (with your
+  evidence for each), the minutes left for the recommended steps and the reference reading in
+  view on every step. Lessons can be bookmarked and annotated like questions.
+- **Accessibility:** WCAG 2.2 AA is the target; an automated axe-core check runs on the Academy
+  pages in both themes with learner data loaded. What is and is not covered is in
+  `docs/ACCESSIBILITY.md`.
 - **Concept analytics:** the analytics page adds foundations coverage by domain, evidence by
   dimension (recognition, recall, application, transfer and others), concepts recognised but
   not yet recalled, delayed retention, review workload for the coming week, prerequisite gaps and

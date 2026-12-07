@@ -486,6 +486,23 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - Each view is a count with its basis, and the bar charts keep their table alternative.
 - **Tests:** 3 unit tests for the selector; checked by screenshot with imported attempts.
 
+**Step 4: the concept learning interface** (specification section 27).
+- Already in place from P4.4 and P4.5: one segment at a time, a learning-stage badge, switching between the refresher, foundational, mechanism and production depths, a prerequisites step, practice actions, diagrams with text descriptions, and the arrow keys for moving between steps.
+- Added in the sidebar: the objectives and the concepts the lesson builds on (with the learner's evidence for each), on every step. Also the minutes left for the recommended steps, the reference reading of the taught concepts, and bookmark, note and problem report.
+- Lesson bookmarks and notes use the existing item state, not a new store. The lesson validator now rejects a lesson id that is also an item id, so the two cannot collide. The bookmarks page lists lessons.
+- **Tests:** remaining time and the id check (unit); objectives, bookmark and note, and the bookmarks link (integration).
+
+**Step 5: accessibility** (`docs/ACCESSIBILITY.md`).
+- A new end-to-end test runs axe-core (WCAG 2.2 A and AA) on 13 Academy pages, in both themes, with the v2 export fixture loaded. It found five problems, all fixed:
+  - a nested `main` landmark in the lesson page;
+  - an unnamed second sidebar landmark;
+  - listed links below the target spacing on the concept page;
+  - a button name that did not start with its visible text on Foundations;
+  - a skipped heading level on Analytics.
+- Navigation links now show their `G` shortcut.
+- `@axe-core/playwright` (MPL-2.0) is a development dependency only; nothing of it ships in the build.
+- Manual checks still outstanding are listed in the document: screen reader, 400 percent zoom, forced colours, the design canvas.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.

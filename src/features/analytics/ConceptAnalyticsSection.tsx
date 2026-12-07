@@ -56,6 +56,7 @@ export function ConceptAnalyticsSection() {
 
       <Card>
         <CardHeader
+          level={3}
           title="Foundations coverage"
           description="Concepts in each foundation domain, by state. See the Foundations page for the suggested order."
         />
@@ -74,6 +75,7 @@ export function ConceptAnalyticsSection() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader
+            level={3}
             title="Evidence by dimension"
             description="Recognition is choosing among options; recall is answering without them; application, troubleshooting and transfer use a concept in a situation. Each row counts concepts."
           />
@@ -105,6 +107,7 @@ export function ConceptAnalyticsSection() {
 
         <Card>
           <CardHeader
+            level={3}
             title="Delayed retention"
             description="A concept counts as retained only after a correct answer at least a week after it was first shown, on a question not seen before, and not straight after studying it."
           />
@@ -130,6 +133,7 @@ export function ConceptAnalyticsSection() {
 
         <Card>
           <CardHeader
+            level={3}
             title="Prerequisite gaps"
             description="A wrong answer on a concept whose prerequisite has no correct answer yet."
           />

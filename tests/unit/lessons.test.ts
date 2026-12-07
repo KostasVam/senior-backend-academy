@@ -5,7 +5,7 @@ import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import { ASSESSABLE_KINDS, RESOURCE_KINDS } from '@/domain/content/knowledge'
 import type { Lesson, Segment } from '@/domain/content/lesson'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
-import { lessonProgress, planLesson, segmentAttempts, stageOf } from '@/domain/lessons/engine'
+import { lessonProgress, planLesson, remainingMinutes, segmentAttempts, stageOf } from '@/domain/lessons/engine'
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { DAY, HOUR, makeAttempt, T0, testContent } from '../helpers'
 
@@ -102,6 +102,17 @@ describe('lesson plan', () => {
     expect(by('recall-capacity').advice).toBe('checkpoint')
     expect(p.prerequisites.every((x) => x.status === 'no-evidence')).toBe(true)
     expect(p.objectivesDemonstrated).toBe(0)
+  })
+
+  it('estimates the minutes left from the recommended steps not yet done', async () => {
+    const { lesson, plan } = await setup()
+    const p = plan([])
+    const perStep = lesson.minutes / lesson.segments.length
+    const recommended = p.segments.filter((s) => s.advice !== 'optional')
+    expect(remainingMinutes(lesson, p, new Set())).toBe(Math.round(perStep * recommended.length))
+    const done = new Set(recommended.slice(0, 2).map((s) => s.segment.id))
+    expect(remainingMinutes(lesson, p, done)).toBe(Math.round(perStep * (recommended.length - 2)))
+    expect(remainingMinutes(lesson, p, new Set(lesson.segments.map((s) => s.id)))).toBe(0)
   })
 
   it('tells a wrong prerequisite answer apart from no evidence', async () => {
@@ -205,6 +216,11 @@ describe('lesson validation', () => {
 
   it('accepts the reference lesson', async () => {
     expect(await check((l) => l)).toEqual([])
+  })
+
+  it('rejects a lesson id that is also an item id, since bookmarks and notes share one store', async () => {
+    const out = await check((l) => ({ ...l, id: 'collections-map-001' }))
+    expect(out.map((f) => f.message)).toContain('the lesson id is also an item id')
   })
 
   it('rejects unknown objectives and prerequisites', async () => {

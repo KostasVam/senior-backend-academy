@@ -322,7 +322,7 @@ export function ConceptPage() {
           {lessons.length > 0 && (
             <div>
               <p className="font-medium">Lessons</p>
-              <ul className="list-disc pl-5">
+              <ul className="list-disc space-y-2 pl-5">
                 {lessons.map((l) => (
                   <li key={l.id}>
                     <Link to={`/lessons/${l.id}`} className="underline">
@@ -336,7 +336,7 @@ export function ConceptPage() {
           {concept.resources.length > 0 && (
             <div>
               <p className="font-medium">Study material</p>
-              <ul className="list-disc pl-5">
+              <ul className="list-disc space-y-2 pl-5">
                 {concept.resources.map((r) => {
                   const to = resourceRoute(r)
                   const label = `${RESOURCE_DESCRIPTORS[r.kind].label}: ${r.kind === 'flashcard' ? r.id.replace(/^concept-/, '') : r.id}`
@@ -356,7 +356,7 @@ export function ConceptPage() {
             </div>
           )}
           <Collapsible title={`Questions and exercises that assess it (${concept.assessments.length})`}>
-            <ul className="list-disc pl-5">
+            <ul className="list-disc space-y-2 pl-5">
               {concept.assessments.map((m) => {
                 const title =
                   m.kind === 'question'

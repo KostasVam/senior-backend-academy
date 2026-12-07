@@ -23,10 +23,11 @@ export function BookmarksPage() {
         const d = content.designById.get(s.itemId)
         const i = content.incidentById.get(s.itemId)
         const e = content.exerciseById.get(s.itemId)
-        const title = q?.title ?? d?.title ?? i?.title ?? e?.title
+        const l = content.lessonById.get(s.itemId)
+        const title = q?.title ?? d?.title ?? i?.title ?? e?.title ?? l?.title
         if (!title) return []
-        const to = q ? `/question/${q.id}` : d ? `/lab/${d.id}` : e ? `/code/${e.id}` : `/incidents/${s.itemId}`
-        const where = q ? moduleDef(q.module).short : d ? 'System design' : e ? 'Code Lab' : 'Incident'
+        const to = q ? `/question/${q.id}` : d ? `/lab/${d.id}` : e ? `/code/${e.id}` : l ? `/lessons/${l.id}` : `/incidents/${s.itemId}`
+        const where = q ? moduleDef(q.module).short : d ? 'System design' : e ? 'Code Lab' : l ? 'Lesson' : 'Incident'
         const rev = q?.rev ?? d?.rev ?? i?.rev ?? e?.rev
         return [{ state: s, title, to, where, rev, isQuestion: Boolean(q) }]
       })
@@ -45,7 +46,13 @@ export function BookmarksPage() {
   )
   const reportText = reported
     .map((s) => {
-      const title = content.questionById.get(s.itemId)?.title ?? content.designById.get(s.itemId)?.title ?? content.incidentById.get(s.itemId)?.title ?? '(no longer in the content)'
+      const title =
+        content.questionById.get(s.itemId)?.title ??
+        content.designById.get(s.itemId)?.title ??
+        content.incidentById.get(s.itemId)?.title ??
+        content.exerciseById.get(s.itemId)?.title ??
+        content.lessonById.get(s.itemId)?.title ??
+        '(no longer in the content)'
       const rev = s.report?.rev ? ` rev ${s.report.rev}` : ''
       return `- ${s.itemId}${rev}, "${title}" (${formatDate(s.report?.at ?? 0)}):\n  ${s.report?.text.replace(/\n/g, '\n  ')}`
     })
@@ -133,7 +140,7 @@ export function BookmarksPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState title={Object.keys(itemState).length ? 'Nothing matches' : 'No bookmarks or notes yet'}>Bookmark questions while you practise, add notes, or use “Report a problem” when an answer looks wrong.</EmptyState>
+        <EmptyState title={Object.keys(itemState).length ? 'Nothing matches' : 'No bookmarks or notes yet'}>Bookmark questions and lessons while you study, add notes, or use “Report a problem” when an answer looks wrong.</EmptyState>
       )}
     </div>
   )

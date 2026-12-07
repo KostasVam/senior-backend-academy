@@ -1,0 +1,54 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+/**
+ * Automated WCAG 2.2 A and AA checks (axe-core) on the Academy pages, in both themes, with
+ * learner data loaded so that summaries, charts and states with content are checked too.
+ *
+ * Automated checks find only part of the accessibility problems a page can have; keyboard use,
+ * reading order and screen reader output still need a manual pass (docs/ACCESSIBILITY.md).
+ */
+const FIXTURE = fileURLToPath(new URL('../fixtures/exports/v2.json', import.meta.url))
+
+const ROUTES = [
+  '/',
+  '/today',
+  '/foundations',
+  '/concepts',
+  '/concepts/java-hashmap',
+  '/lessons',
+  '/lessons/hash-tables-and-hashmap?segment=how-it-works',
+  '/lessons/hash-tables-and-hashmap?segment=bucket-picture',
+  '/session/ses-1/report',
+  '/analytics',
+  '/bookmarks',
+  '/question/collections-map-001',
+  '/settings',
+]
+
+async function loadFixture(page: Page) {
+  await page.goto('./#/settings')
+  await page.getByLabel('Choose a progress file').setInputFiles(FIXTURE)
+  await page.getByRole('button', { name: 'Replace' }).click()
+  await expect(page.getByRole('button', { name: 'Replace' })).toBeHidden()
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Accessibility: no WCAG A or AA violations on the Academy pages (${theme} theme)`, async ({ page }) => {
+    test.setTimeout(180_000)
+    await page.addInitScript((t) => localStorage.setItem('sba-theme', t), theme)
+    await loadFixture(page)
+    const found: string[] = []
+    for (const route of ROUTES) {
+      await page.goto(`./#${route}`)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      const result = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      for (const v of result.violations)
+        found.push(`${route}: ${v.id} (${v.impact}) ${v.help} at ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    }
+    expect(found).toEqual([])
+  })
+}

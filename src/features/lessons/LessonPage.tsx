@@ -8,6 +8,7 @@ import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import {
   lessonProgress,
   planLesson,
+  remainingMinutes,
   segmentAttempts,
   stageOf,
   type PlannedSegment,
@@ -16,6 +17,8 @@ import {
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { Exhibits } from '@/ui/exhibits/Exhibit'
 import { CodeBlock } from '@/ui/CodeBlock'
+import { ItemTools } from '@/ui/question/ItemTools'
+import { References } from '@/ui/question/Feedback'
 import { Badge, Button, ButtonLink, Callout, Card, EmptyState, Textarea, type Tone } from '@/ui/primitives'
 import { RichText } from '@/ui/RichText'
 import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
@@ -409,6 +412,11 @@ export function LessonPage() {
   }
   const planned = plan.segments[index]!
   const segment = planned.segment
+  const left = remainingMinutes(lesson, plan, progress.done)
+  const taught = [...new Set(lesson.objectives.map((o) => o.concept))].flatMap(
+    (c) => content.knowledgeById.get(c) ?? [],
+  )
+  const readings = [...new Map(taught.flatMap((c) => c.readings).map((r) => [r.url ?? r.title, r])).values()]
   const isPractice = stageOf(segment) !== undefined
   const markDone = () => {
     const first = !progress.started
@@ -428,15 +436,19 @@ export function LessonPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[16rem_1fr]">
-      <aside className="order-2 lg:order-1">
+      <aside aria-label="Lesson outline" className="order-2 lg:order-1">
         <Card className="p-3">
           <p className="text-xs text-muted">Lesson</p>
           <h1 className="text-base font-semibold leading-snug">{lesson.title}</h1>
           <p className="mt-1 text-xs text-muted">
             Level {lesson.level}: {LEVEL_LABEL[lesson.level]} · about {plan.estimatedMinutes} of {lesson.minutes}{' '}
             minutes for the recommended steps
+            {progress.started && <>, about {left} left</>}
           </p>
-          <nav aria-label="Lesson steps" className="mt-3">
+          <div className="mt-2">
+            <ItemTools itemId={lesson.id} compact />
+          </div>
+          <nav aria-label="Lesson steps" className="mt-2">
             <ol className="space-y-1">
               {plan.segments.map((p, i) => (
                 <li key={p.segment.id}>
@@ -463,10 +475,55 @@ export function LessonPage() {
               ? 'Every checkpoint has been answered. Completing a lesson is study activity; your answers are the evidence.'
               : `${progress.checkpointsAttempted.length} of ${lesson.completion.attempt.length} checkpoints answered.`}
           </p>
+          <details open className="mt-3 text-[13px]">
+            <summary className="cursor-pointer">
+              <h2 className="inline text-xs font-medium text-muted">Objectives ({lesson.objectives.length})</h2>
+            </summary>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+              {lesson.objectives.map((o) => {
+                const obj = content.knowledgeById.get(o.concept)?.objectives.find((x) => x.id === o.objective)
+                return <li key={`${o.concept}:${o.objective}`}>{obj?.text ?? o.objective}</li>
+              })}
+            </ul>
+          </details>
+          {plan.prerequisites.length > 0 && (
+            <div className="mt-3 text-[13px]">
+              <h2 className="text-xs font-medium text-muted">Builds on</h2>
+              <ul className="mt-1 space-y-0.5">
+                {plan.prerequisites.map((p) => (
+                  <li key={p.conceptId}>
+                    <Link to={`/concepts/${p.conceptId}`} className="hover:underline">
+                      {p.title}
+                    </Link>
+                    <span className="text-xs text-muted">
+                      {' '}
+                      (
+                      {p.status === 'demonstrated'
+                        ? 'shown'
+                        : p.status === 'no-evidence'
+                          ? 'not assessed'
+                          : 'not yet shown'}
+                      )
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {readings.length > 0 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs font-medium text-muted">
+                Reference reading ({readings.length})
+              </summary>
+              <div className="mt-2">
+                <References references={readings} />
+              </div>
+            </details>
+          )}
         </Card>
       </aside>
 
-      <main className="order-1 min-w-0 lg:order-2">
+      <div className="order-1 min-w-0 lg:order-2">
         <Card className="p-4 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <Badge>{TYPE_LABEL[segment.type]}</Badge>
@@ -479,16 +536,9 @@ export function LessonPage() {
           <p className="mt-1 text-[13px] text-muted">{planned.reason}</p>
           {index === 0 && (
             <div className="mt-4 rounded-md bg-surface-2 p-3 text-sm">
-              <p className="font-medium">You will be able to</p>
-              <ul className="mt-1 list-disc pl-5">
-                {lesson.objectives.map((o) => {
-                  const c = content.knowledgeById.get(o.concept)
-                  const obj = c?.objectives.find((x) => x.id === o.objective)
-                  return <li key={`${o.concept}:${o.objective}`}>{obj?.text ?? o.objective}</li>
-                })}
-              </ul>
-              <p className="mt-2 text-[12px] text-muted">
-                {plan.objectivesDemonstrated} of {plan.objectivesTotal} already shown in your independent answers.
+              <p>
+                {plan.objectivesDemonstrated} of the lesson’s {plan.objectivesTotal} objectives already shown in your
+                independent answers.
               </p>
               {plan.objectivesDemonstrated < plan.objectivesTotal && (
                 <div className="mt-2">
@@ -552,7 +602,7 @@ export function LessonPage() {
             All lessons
           </Link>
         </p>
-      </main>
+      </div>
     </div>
   )
 }

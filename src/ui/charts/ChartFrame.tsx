@@ -68,7 +68,10 @@ export function ChartFrame({
   legend,
   table,
   children,
+  level = 3,
 }: {
+  /** The heading level, so the chart fits the outline of the page it is on. */
+  level?: 2 | 3
   title: string
   description?: ReactNode
   legend?: LegendItem[] | undefined
@@ -77,13 +80,14 @@ export function ChartFrame({
 }) {
   const [view, setView] = useState<'chart' | 'table'>('chart')
   const id = useId()
+  const Heading = level === 2 ? 'h2' : 'h3'
   return (
     <section aria-labelledby={id} className="rounded-lg border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3">
         <div className="min-w-0">
-          <h3 id={id} className="text-sm font-semibold">
+          <Heading id={id} className="text-sm font-semibold">
             {title}
-          </h3>
+          </Heading>
           {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
         </div>
         <button

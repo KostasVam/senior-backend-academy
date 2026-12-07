@@ -229,6 +229,27 @@ describe('lessons', () => {
     expect(await screen.findByText(/1 of 3 checkpoints answered/)).toBeInTheDocument()
   })
 
+  it('shows the objectives beside every step, and bookmarks and annotates the lesson', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    renderAt(`/lessons/${LESSON}?segment=how-it-works`)
+    expect(await screen.findByRole('heading', { name: /^Objectives \(\d+\)$/ }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Builds on' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Bookmark' }))
+    await user.click(screen.getByRole('button', { name: 'Add note' }))
+    await user.type(screen.getByLabelText('Personal note'), 'Revisit the treeification threshold.')
+    await user.tab()
+    expect(useApp.getState().itemState[LESSON]).toMatchObject({ bookmarked: true, note: 'Revisit the treeification threshold.' })
+    // A bookmark is not study activity and never evidence.
+    expect(useApp.getState().events).toHaveLength(0)
+    expect(useApp.getState().attempts).toHaveLength(0)
+
+    renderAt('/bookmarks')
+    const link = await screen.findByRole('link', { name: 'Hash tables, from buckets to Java HashMap' })
+    expect(link).toHaveAttribute('href', expect.stringContaining(`/lessons/${LESSON}`))
+  })
+
   it('records a skip with its reason and never as an attempt', async () => {
     await bootApp()
     const user = userEvent.setup()

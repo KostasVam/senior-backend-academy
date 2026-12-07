@@ -67,6 +67,11 @@ export function validateLessons(raw: RawContent, add: (f: Finding) => void, opti
     }
   }
 
+  // Bookmarks and notes share one store keyed by id, so a lesson id must not name an item too.
+  const itemIds = new Set([...raw.questions, ...raw.exercises, ...raw.designs, ...raw.incidents].map((x) => (x as { id: string }).id))
+  for (const lesson of lessons)
+    if (itemIds.has(lesson.id)) add({ level: 'error', where: `lesson:${lesson.id}`, message: 'the lesson id is also an item id' })
+
   for (const lesson of lessons) {
     const where = `lesson:${lesson.id}`
     const error = (message: string) => add({ level: 'error', where, message })

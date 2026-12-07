@@ -177,6 +177,16 @@ export function planLesson(
   }
 }
 
+/**
+ * Minutes left for the recommended steps not yet finished, at the lesson's average time per
+ * step. An estimate for planning, not a measure of anything.
+ */
+export function remainingMinutes(lesson: Lesson, plan: LessonPlan, done: ReadonlySet<string>): number {
+  const perStep = lesson.minutes / Math.max(1, lesson.segments.length)
+  const left = plan.segments.filter((s) => s.advice !== 'optional' && !done.has(s.segment.id)).length
+  return Math.round(perStep * left)
+}
+
 export interface LessonProgress {
   started: boolean
   /** When the lesson was first opened or answered from. */
