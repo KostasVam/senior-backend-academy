@@ -46,6 +46,10 @@ describe('practice session', () => {
     await user.click(screen.getByRole('button', { name: 'Finish session' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${started.session.id}/report`))
     expect(useApp.getState().sessions[started.session.id]?.status).toBe('submitted')
+    // The session summary keeps activity, evidence and what comes next apart.
+    expect(await screen.findByRole('heading', { name: 'Session summary' })).toBeInTheDocument()
+    for (const section of ['What you studied', 'Shown independently', 'Still uncertain', 'Misconceptions repaired', 'Raised for follow-up', 'Reviews scheduled'])
+      expect(screen.getByRole('heading', { name: section })).toBeInTheDocument()
   })
 
   it('records "show the answer" as revealed with no credit', async () => {

@@ -593,3 +593,19 @@ foundations checklist and the concept states (section 13). Nothing here is store
   is due (section 14).
 - **Test Out** is offered only for concepts with at least two mapped questions, the minimum a
   Test Out needs to demonstrate a concept.
+
+## 19. Study session summary
+
+`src/domain/sessions/summary.ts` adds a summary to every session report. It keeps three things
+apart: study activity (answers and time), learning evidence (independent correct answers) and
+long-term retention (judged only on a later day, section 14).
+
+| Part | Rule |
+|---|---|
+| What you studied | The concepts mapped by the questions answered, each with its state before the session and after it (section 13), the modules, the number of answers and the time. Answers on unmapped questions are counted. |
+| Shown independently | Concepts with an independent answer (section 3) that is correct, not revealed, not a guess, and scores at least 0.7. "Now demonstrated" names the concepts this session moved into the demonstrated state. A session never makes a concept retained. |
+| Still uncertain | Answers that were wrong, guessed, given with "I don't know", self-assessed, or correct but marked unsure. |
+| Misconceptions repaired | Questions whose latest earlier independent answer was wrong with confidence, now answered correctly and independently. |
+| Raised for follow-up | New confident mistakes and "I don't know" answers. |
+| Reviews scheduled | When the questions answered come up for spaced review (section 4): within a day, within a week, or later. |
+| Next | The first concept action (section 12) on a concept with a new confident mistake, then on the concept with the most uncertain answers. |

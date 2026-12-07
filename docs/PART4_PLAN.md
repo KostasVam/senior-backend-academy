@@ -475,6 +475,11 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - `/foundations` (g u) shows what specification section 26 asks for. The derivation is described in `docs/ALGORITHMS.md` section 18.
 - Untested concepts read "not assessed"; nothing is a percentage.
 
+**Step 2: study session summaries** (specification section 22, `docs/ALGORITHMS.md` section 19).
+- Every session report opens with a summary derived from the attempts: concepts studied with their state before and after, what was shown independently, what remains uncertain, misconceptions repaired, mistakes raised for follow-up, reviews scheduled, and a next action from the concept rules.
+- It replaces nothing. The rest of the report (correctness, calibration, question by question) is unchanged.
+- **Tests:** 6 unit tests, and the practice integration flow checks that every part is shown.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.

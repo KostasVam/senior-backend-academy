@@ -57,6 +57,10 @@ It includes:
   prerequisite gaps found in your answers, concepts due for review, Test Out where enough
   questions exist, and the advanced modules each domain is used in. The navigation is grouped
   into the Academy, the Engineering Labs and Interview Prep; every route and shortcut is unchanged.
+- **Session summaries:** every report now says what was studied (concepts with their state
+  before and after), what was shown independently, what remains uncertain, misconceptions
+  repaired, mistakes raised for follow-up, reviews scheduled and a suggested next action. Time
+  and answer counts are labelled as activity, not evidence; retention is only judged on a later day.
 - **Today (daily plan):** choose a goal (16, from computer science foundations to "interview
   tomorrow"), the minutes you have (15 to 120), study days, target role, priority technologies
   and the balance of theory and practice. The plan fits that time: one coherent activity for a
