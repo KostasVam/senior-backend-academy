@@ -9,13 +9,14 @@ import { classifyAttempts } from '@/domain/scoring'
 import golden from '../fixtures/exports/v1.json'
 import goldenV2 from '../fixtures/exports/v2.json'
 import goldenV3 from '../fixtures/exports/v3.json'
+import goldenV4 from '../fixtures/exports/v4.json'
 
 const goldenText = JSON.stringify(golden)
 
 describe('golden exports', () => {
   it('has a golden export for every data version up to the current one', () => {
     // When DATA_VERSION goes up, add tests/fixtures/exports/v<N>.json and a migration from N-1.
-    expect(DATA_VERSION).toBe(3)
+    expect(DATA_VERSION).toBe(4)
     for (let v = 1; v < DATA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function')
   })
 
@@ -51,9 +52,9 @@ describe('golden exports', () => {
     expect(preview.snapshot.events[1]!.reason).toBe('Already familiar')
   })
 
-  it('migrates version 2 to version 3 without changing any record', () => {
+  it('migrates version 2 to the current version without changing any record', () => {
     const preview = parseImport(JSON.stringify(goldenV2))
-    expect(preview.snapshot.dataVersion).toBe(3)
+    expect(preview.snapshot.dataVersion).toBe(DATA_VERSION)
     expect(preview.snapshot.events).toEqual(goldenV2.data.events)
     expect(preview.snapshot.attempts).toEqual(goldenV2.data.attempts)
     expect(preview.snapshot.designs).toEqual(goldenV2.data.designs)
@@ -65,6 +66,31 @@ describe('golden exports', () => {
     const prediction = preview.snapshot.events.find((e) => e.type === 'visualizer-prediction')!
     expect(prediction).toMatchObject({ visualizerId: 'kafka-consumer-groups', predictionId: 'who-gets-p2', correct: false })
     expect(preview.snapshot.attempts).toHaveLength(goldenV2.data.attempts.length)
+  })
+
+  it('migrates version 3 design workspaces to version 4 unchanged, with no Studio work invented', () => {
+    const preview = parseImport(JSON.stringify(goldenV3))
+    expect(preview.snapshot.dataVersion).toBe(DATA_VERSION)
+    expect(preview.snapshot.designs).toEqual(goldenV3.data.designs)
+    for (const d of preview.snapshot.designs) expect(d.studio).toBeUndefined()
+  })
+
+  it('imports the version 4 export with Studio work intact', () => {
+    const preview = parseImport(JSON.stringify(goldenV4))
+    expect(preview.fromDataVersion).toBe(4)
+    expect(preview.snapshot.designs).toEqual(goldenV4.data.designs)
+    const studio = preview.snapshot.designs.find((d) => d.id === 'design-bank-transfer')!.studio!
+    expect(studio.mode).toBe('interview')
+    expect(studio.register[0]!.history).toHaveLength(1)
+    expect(studio.challenges['given-1']!.note).toMatch(/business accounts/)
+    expect(studio.decisions[0]!.phase).toBe('baseline')
+    expect(preview.snapshot.designs[1]!.injections['duplicate-requests-and-confirmations']!.analysis!.mitigation).toMatch(/standby/)
+  })
+
+  it('rejects a version 4 workspace whose Studio record has an unknown register kind', () => {
+    const bad = structuredClone(goldenV4) as { data: { designs: { studio?: { register: { kind: string }[] } }[] } }
+    bad.data.designs[1]!.studio!.register[0]!.kind = 'wish'
+    expect(() => parseImport(JSON.stringify(bad))).toThrow(ImportError)
   })
 
   it('never counts a guided lesson attempt as independent evidence', () => {

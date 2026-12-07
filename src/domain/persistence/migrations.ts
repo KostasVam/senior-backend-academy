@@ -24,6 +24,10 @@ export const MIGRATIONS: Record<number, Migration> = {
   // 2 -> 3: two learning-event types for visualizers (experiments and formative predictions).
   // Nothing existing changes; the version marks data that older builds cannot read.
   2: (snapshot) => snapshot,
+  // 3 -> 4: optional System Design Studio fields on design workspaces (requirements register,
+  // capacity calculations, annotations, workflows, decision records, failure analysis).
+  // Existing workspaces are unchanged and read as Studio workspaces with nothing recorded.
+  3: (snapshot) => snapshot,
 }
 
 export class MigrationError extends Error {}

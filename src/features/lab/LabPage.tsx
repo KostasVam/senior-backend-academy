@@ -1,26 +1,57 @@
 import { useState } from 'react'
 import { designPrompt } from '@/domain/aiPrompt'
 import { CopyForAi } from '@/ui/CopyForAi'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { deleteDesign, recordAttempts, saveDesign, useApp, useContent } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { newId, now } from '@/domain/clock'
-import { SECTION_KEYS, type ArchGraph, type SectionKey, type SystemDesignScenario } from '@/domain/content/schema'
+import { type ArchGraph, type SectionKey, type SystemDesignScenario } from '@/domain/content/schema'
 import { evaluateChecks, summarizeChecks } from '@/domain/lab/checks'
 import { gradeCapacity, scoreLab } from '@/domain/lab/score'
-import type { Attempt, DesignWorkspace, InjectionWork } from '@/domain/types'
+import {
+  emptyStudio,
+  recordedMode,
+  STAGE_BY_ID,
+  STAGES,
+  stageTouched,
+  studioOf,
+  switchMode,
+  type Stage,
+} from '@/domain/studio/stages'
+import type { Attempt, DesignWorkspace, InjectionWork, StudioWork } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { emptyGraph } from '@/ui/arch'
 import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { DIFFICULTY_LABEL, formatDateTime, INJECTION_LABEL, percent, SECTION_LABEL } from '@/ui/labels'
-import { Badge, Button, ButtonLink, Callout, Card, CardHeader, Checkbox, Collapsible, EmptyState, Input, PageHeader, Stat, Textarea } from '@/ui/primitives'
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Callout,
+  Card,
+  CardHeader,
+  Checkbox,
+  Collapsible,
+  EmptyState,
+  Input,
+  PageHeader,
+  Segmented,
+  Stat,
+  Textarea,
+} from '@/ui/primitives'
 import { FollowUps, References, RubricChecklist } from '@/ui/question/Feedback'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { RichText } from '@/ui/RichText'
 import { DesignEditor } from './DesignEditor'
+import { InterviewClock, ModeNotice, NotesPanel, RegisterPanel } from './studio/StudioPanels'
 
-type View = SectionKey | 'injections' | 'results'
+type View = string
+
+const MODE_OPTIONS = [
+  { value: 'guided', label: 'Guided' },
+  { value: 'interview', label: 'Interview' },
+] as const
 
 function freshWorkspace(s: SystemDesignScenario): DesignWorkspace {
   const t = now()
@@ -46,7 +77,20 @@ export function LabPage() {
   const content = useContent()
   const scenario = content.designById.get(id)
   const stored = useApp((s) => s.designs[id])
-  const [view, setView] = useState<View>('problem')
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('stage') ?? 'problem'
+  const view: View =
+    STAGE_BY_ID.has(requested) || requested === 'injections' || requested === 'results' ? requested : 'problem'
+  const setView = (v: View) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p)
+        if (v === 'problem') next.delete('stage')
+        else next.set('stage', v)
+        return next
+      },
+      { replace: true },
+    )
   const [confirmReset, setConfirmReset] = useState(false)
 
   if (!scenario) {
@@ -58,21 +102,19 @@ export function LabPage() {
   }
   const ws = stored ?? freshWorkspace(scenario)
   const update = (patch: Partial<DesignWorkspace>) => saveDesign({ ...ws, ...patch })
+  const studio = studioOf(ws)
+  const updateStudio = (next: StudioWork) => update({ studio: next })
   const locked = ws.phase !== 'draft'
   const revealed = ws.phase === 'revealed'
-  const index = SECTION_KEYS.indexOf(view as SectionKey)
-  const views: View[] = [...SECTION_KEYS, 'injections', 'results']
+  const stage = STAGE_BY_ID.get(view)
+  const stageIndex = stage ? STAGES.indexOf(stage) : -1
+  const views: View[] = [...STAGES.map((s) => s.id), 'injections', 'results']
   const position = views.indexOf(view)
-
-  const sectionDone = (k: SectionKey): boolean => {
-    if (k === 'capacity') return scenario.capacity.steps.every((s) => ws.capacityLocked.includes(s.id))
-    if (k === 'architecture') return ws.graph.nodes.length > 0
-    return Boolean(ws.sectionAnswers[k]?.trim()) || scenario.sections[k].prompts.length === 0
-  }
-  const done = SECTION_KEYS.filter(sectionDone).length
+  const done = STAGES.filter((s) => stageTouched(scenario, ws, s)).length
 
   const lockBaseline = () => {
-    update({ phase: 'baseline-locked' })
+    const t = now()
+    update({ phase: 'baseline-locked', studio: { ...studio, baselineLockedAt: t } })
     setView('injections')
     window.scrollTo({ top: 0 })
   }
@@ -94,6 +136,12 @@ export function LabPage() {
         description={scenario.summary}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Segmented
+              label="Studio mode"
+              value={studio.mode}
+              options={MODE_OPTIONS}
+              onChange={(mode) => updateStudio(switchMode(ws.studio ?? emptyStudio(), mode, now(), !stored))}
+            />
             <ItemTools itemId={scenario.id} />
             {confirmReset ? (
               <>
@@ -120,39 +168,69 @@ export function LabPage() {
         {scenario.relatedModules.map((m) => (
           <Badge key={m}>{moduleDef(m).short}</Badge>
         ))}
-        <Badge tone={revealed ? 'ok' : locked ? 'accent' : 'neutral'}>{revealed ? 'Reference revealed' : locked ? 'Baseline locked' : 'Drafting'}</Badge>
+        <Badge tone={revealed ? 'ok' : locked ? 'accent' : 'neutral'}>
+          {revealed ? 'Reference revealed' : locked ? 'Baseline locked' : 'Drafting'}
+        </Badge>
+        {scenario.studio ? (
+          <Badge tone="accent">Enriched Studio scenario</Badge>
+        ) : (
+          <Badge>General Studio workflow</Badge>
+        )}
+        {studio.mode === 'interview' && studio.interviewStartedAt !== undefined && !revealed && (
+          <InterviewClock startedAt={studio.interviewStartedAt} minutes={scenario.estimatedMinutes} />
+        )}
       </div>
+      {!revealed && <ModeNotice studio={studio} />}
       {stored && stored.scenarioRev !== scenario.rev && (
         <Callout tone="warn" className="mb-4">
-          This scenario was revised after you started. Your work is kept, but some checks or rubric items may have changed.
+          This scenario was revised after you started. Your work is kept, but some checks or rubric items may have
+          changed.
         </Callout>
       )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav aria-label="Lab sections" className="lg:sticky lg:top-4 lg:self-start">
+        <nav aria-label="Studio workflow" className="lg:sticky lg:top-4 lg:self-start">
+          <p className="mb-1 px-2 text-xs text-muted max-lg:hidden">
+            Open the stages in any order and come back as the design changes.
+          </p>
           <ol className="space-y-0.5 text-[13px] max-lg:flex max-lg:gap-1 max-lg:overflow-x-auto max-lg:pb-2">
-            {SECTION_KEYS.map((k, i) => (
-              <li key={k} className="max-lg:shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setView(k)}
-                  aria-current={view === k ? 'step' : undefined}
-                  className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2', view === k && 'bg-surface-2 font-medium')}
-                >
-                  <span className={cn('inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px]', sectionDone(k) ? 'border-ok bg-ok-soft text-ok' : 'border-line-strong text-muted')}>
-                    {sectionDone(k) ? <Icon name="check" size={12} /> : i + 1}
-                  </span>
-                  <span className="truncate">{SECTION_LABEL[k]}</span>
-                </button>
-              </li>
-            ))}
+            {STAGES.map((st, i) => {
+              const touched = stageTouched(scenario, ws, st)
+              return (
+                <li key={st.id} className="max-lg:shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setView(st.id)}
+                    aria-current={view === st.id ? 'step' : undefined}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-surface-2',
+                      view === st.id && 'bg-surface-2 font-medium',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px]',
+                        touched ? 'border-ok bg-ok-soft text-ok' : 'border-line-strong text-muted',
+                      )}
+                    >
+                      {touched ? <Icon name="check" size={12} /> : i + 1}
+                      {touched && <span className="sr-only">Written: </span>}
+                    </span>
+                    <span className="truncate">{st.title}</span>
+                  </button>
+                </li>
+              )
+            })}
             <li className="mt-2 border-t border-line pt-2 max-lg:mt-0 max-lg:border-t-0 max-lg:pt-0 max-lg:shrink-0">
               <button
                 type="button"
                 disabled={!locked}
                 onClick={() => setView('injections')}
                 aria-current={view === 'injections' ? 'step' : undefined}
-                className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50', view === 'injections' && 'bg-surface-2 font-medium')}
+                className={cn(
+                  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+                  view === 'injections' && 'bg-surface-2 font-medium',
+                )}
               >
                 <Icon name="flag" size={14} /> Failure scenarios
               </button>
@@ -163,7 +241,10 @@ export function LabPage() {
                 disabled={!revealed}
                 onClick={() => setView('results')}
                 aria-current={view === 'results' ? 'step' : undefined}
-                className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50', view === 'results' && 'bg-surface-2 font-medium')}
+                className={cn(
+                  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50',
+                  view === 'results' && 'bg-surface-2 font-medium',
+                )}
               >
                 <Icon name="analytics" size={14} /> Reference and results
               </button>
@@ -171,10 +252,17 @@ export function LabPage() {
           </ol>
           <div className="mt-4 space-y-2 max-lg:hidden">
             <p className="text-xs text-muted">
-              {done} of {SECTION_KEYS.length} sections drafted
+              {done} of {STAGES.length} stages written
             </p>
             {!locked && (
-              <Button variant="primary" size="sm" className="w-full" icon="lock" onClick={lockBaseline} disabled={!ws.graph.nodes.length}>
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full"
+                icon="lock"
+                onClick={lockBaseline}
+                disabled={!ws.graph.nodes.length}
+              >
                 Lock baseline design
               </Button>
             )}
@@ -187,10 +275,22 @@ export function LabPage() {
         </nav>
 
         <div className="min-w-0 space-y-4">
-          {index >= 0 && <SectionView scenario={scenario} ws={ws} sectionKey={view as SectionKey} number={index + 1} update={update} />}
+          {stage && (
+            <StageView
+              scenario={scenario}
+              ws={ws}
+              stage={stage}
+              number={stageIndex + 1}
+              update={update}
+              updateStudio={updateStudio}
+              openInjections={() => setView('injections')}
+            />
+          )}
           {view === 'injections' && <InjectionsView scenario={scenario} ws={ws} update={update} />}
           {view === 'results' && revealed && <ResultsView scenario={scenario} ws={ws} update={update} />}
-          {locked && (view === 'results' || view === 'injections') && <CopyForAi label="Copy my design for AI review" build={() => designPrompt(scenario, ws, SECTION_LABEL)} />}
+          {locked && (view === 'results' || view === 'injections') && (
+            <CopyForAi label="Copy my design for AI review" build={() => designPrompt(scenario, ws, SECTION_LABEL)} />
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
             <Button variant="ghost" disabled={position <= 0} onClick={() => setView(views[position - 1]!)}>
@@ -198,7 +298,13 @@ export function LabPage() {
             </Button>
             <div className="flex flex-wrap gap-2">
               {!locked && (
-                <Button variant="primary" icon="lock" onClick={lockBaseline} disabled={!ws.graph.nodes.length} title={ws.graph.nodes.length ? undefined : 'Draw at least one component first'}>
+                <Button
+                  variant="primary"
+                  icon="lock"
+                  onClick={lockBaseline}
+                  disabled={!ws.graph.nodes.length}
+                  title={ws.graph.nodes.length ? undefined : 'Draw at least one component first'}
+                >
                   Lock baseline design
                 </Button>
               )}
@@ -207,14 +313,13 @@ export function LabPage() {
                   Reveal the reference
                 </Button>
               )}
-              {position < SECTION_KEYS.length - 1 && (
-                <Button onClick={() => setView(views[position + 1]!)}>Next →</Button>
-              )}
+              {position < STAGES.length - 1 && <Button onClick={() => setView(views[position + 1]!)}>Next →</Button>}
             </div>
           </div>
           {!locked && (
             <p className="text-xs text-muted">
-              Locking the baseline freezes your answers and diagram so the failure scenarios test the design you actually proposed. You can then work the scenarios or reveal the reference straight away.
+              Locking the baseline freezes your answers and diagram so the failure scenarios test the design you
+              actually proposed. You can then work the scenarios or reveal the reference straight away.
             </p>
           )}
         </div>
@@ -223,17 +328,90 @@ export function LabPage() {
   )
 }
 
-function SectionView({ scenario, ws, sectionKey, number, update }: { scenario: SystemDesignScenario; ws: DesignWorkspace; sectionKey: SectionKey; number: number; update: (p: Partial<DesignWorkspace>) => DesignWorkspace }) {
+function StageView({
+  scenario,
+  ws,
+  stage,
+  number,
+  update,
+  updateStudio,
+  openInjections,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  stage: Stage
+  number: number
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+  updateStudio: (s: StudioWork) => void
+  openInjections: () => void
+}) {
+  const studio = studioOf(ws)
+  const locked = ws.phase !== 'draft'
+  const guided = studio.mode === 'guided' || ws.phase === 'revealed'
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold">
+          {number}. {stage.title}
+        </h2>
+        {guided && <p className="mt-1 text-[14px] text-muted">{stage.guidance}</p>}
+      </div>
+      {stage.sections.map((k) => (
+        <SectionView
+          key={k}
+          scenario={scenario}
+          ws={ws}
+          sectionKey={k}
+          heading={stage.sections.length > 1 || SECTION_LABEL[k] !== stage.title ? SECTION_LABEL[k] : null}
+          update={update}
+        />
+      ))}
+      {stage.register && <RegisterPanel scenario={scenario} stage={stage} studio={studio} update={updateStudio} />}
+      {stage.panels.includes('notes') && (
+        <NotesPanel stage={stage} studio={studio} update={updateStudio} locked={locked} />
+      )}
+      {stage.panels.includes('injections') && (
+        <Card className="p-5 text-[14px]">
+          {locked ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>Your baseline is locked. Work through the scenario’s failure injections against it.</span>
+              <Button size="sm" icon="flag" onClick={openInjections}>
+                Open the failure scenarios
+              </Button>
+            </div>
+          ) : (
+            <span className="text-muted">
+              The failure scenarios open once you lock the baseline design, so they test the design you committed to.
+            </span>
+          )}
+        </Card>
+      )}
+    </div>
+  )
+}
+
+function SectionView({
+  scenario,
+  ws,
+  sectionKey,
+  heading,
+  update,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  sectionKey: SectionKey
+  heading: string | null
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+}) {
   const section = scenario.sections[sectionKey]
   const locked = ws.phase !== 'draft'
   const revealed = ws.phase === 'revealed'
+  const showPrompts = revealed || studioOf(ws).mode === 'guided'
   return (
     <Card className="p-5">
-      <h2 className="text-lg font-semibold">
-        {number}. {SECTION_LABEL[sectionKey]}
-      </h2>
-      <RichText text={section.brief} className="mt-2" />
-      {section.prompts.length > 0 && (
+      {heading && <h3 className="mb-2 text-base font-semibold">{heading}</h3>}
+      <RichText text={section.brief} />
+      {showPrompts && section.prompts.length > 0 && (
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px]">
           {section.prompts.map((p, i) => (
             <li key={i}>{p}</li>
@@ -243,17 +421,27 @@ function SectionView({ scenario, ws, sectionKey, number, update }: { scenario: S
       {sectionKey === 'capacity' && <CapacityPanel scenario={scenario} ws={ws} update={update} />}
       {sectionKey === 'architecture' && (
         <div className="mt-4 space-y-4">
-          <DesignEditor graph={ws.graph} onChange={(graph: ArchGraph) => update({ graph })} readOnly={locked} title="Your architecture" exportName={`${scenario.id}-design`} />
+          <DesignEditor
+            graph={ws.graph}
+            onChange={(graph: ArchGraph) => update({ graph })}
+            readOnly={locked}
+            title="Your architecture"
+            exportName={`${scenario.id}-design`}
+          />
           {locked ? (
             <ChecklistPanel scenario={scenario} ws={ws} update={update} />
           ) : (
-            <p className="text-[13px] text-muted">The structural checklist appears after you lock the baseline, so it judges the design you committed to.</p>
+            <p className="text-[13px] text-muted">
+              The structural checklist appears after you lock the baseline, so it judges the design you committed to.
+            </p>
           )}
         </div>
       )}
       {(section.prompts.length > 0 || sectionKey === 'architecture') && (
         <label className="mt-4 block">
-          <span className="mb-1 block text-[13px] font-medium">{sectionKey === 'architecture' ? 'Explain the main flows and why each component is there' : 'Your answer'}</span>
+          <span className="mb-1 block text-[13px] font-medium">
+            {sectionKey === 'architecture' ? 'Explain the main flows and why each component is there' : 'Your answer'}
+          </span>
           <Textarea
             rows={sectionKey === 'architecture' ? 5 : 7}
             value={ws.sectionAnswers[sectionKey] ?? ''}
@@ -270,7 +458,12 @@ function SectionView({ scenario, ws, sectionKey, number, update }: { scenario: S
           {section.rubric.length > 0 && (
             <>
               <h3 className="pt-2 text-sm font-semibold">Did your answer cover these?</h3>
-              <RubricChecklist rubric={section.rubric} ticked={ws.selfAssessment} idPrefix={`${sectionKey}:`} onChange={(selfAssessment) => update({ selfAssessment })} />
+              <RubricChecklist
+                rubric={section.rubric}
+                ticked={ws.selfAssessment}
+                idPrefix={`${sectionKey}:`}
+                onChange={(selfAssessment) => update({ selfAssessment })}
+              />
             </>
           )}
         </div>
@@ -279,8 +472,17 @@ function SectionView({ scenario, ws, sectionKey, number, update }: { scenario: S
   )
 }
 
-function CapacityPanel({ scenario, ws, update }: { scenario: SystemDesignScenario; ws: DesignWorkspace; update: (p: Partial<DesignWorkspace>) => DesignWorkspace }) {
+function CapacityPanel({
+  scenario,
+  ws,
+  update,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+}) {
   const results = gradeCapacity(scenario, ws.capacityAnswers)
+  const showWorked = ws.phase === 'revealed' || studioOf(ws).mode === 'guided'
   return (
     <div className="mt-4 space-y-4">
       <div className="rounded-md border border-line bg-surface-2 p-3">
@@ -322,17 +524,26 @@ function CapacityPanel({ scenario, ws, update }: { scenario: SystemDesignScenari
                     />
                     <span className="text-[13px] text-muted">{step.unit}</span>
                     {!isLocked && (
-                      <Button size="sm" icon="lock" disabled={value === undefined} onClick={() => update({ capacityLocked: [...ws.capacityLocked, step.id] })}>
+                      <Button
+                        size="sm"
+                        icon="lock"
+                        disabled={value === undefined}
+                        onClick={() => update({ capacityLocked: [...ws.capacityLocked, step.id] })}
+                      >
                         Lock in
                       </Button>
                     )}
                     {isLocked && (
                       <Badge tone={result.credit === 1 ? 'ok' : result.credit > 0 ? 'warn' : 'bad'}>
-                        {result.credit === 1 ? `Within ${step.fullWithinPct}%` : result.credit > 0 ? 'Right order of magnitude' : 'Off by more than the tolerance'}
+                        {result.credit === 1
+                          ? `Within ${step.fullWithinPct}%`
+                          : result.credit > 0
+                            ? 'Right order of magnitude'
+                            : 'Off by more than the tolerance'}
                       </Badge>
                     )}
                   </div>
-                  {isLocked && (
+                  {isLocked && showWorked && (
                     <div className="mt-3 rounded-md bg-surface-2 p-3">
                       <p className="mb-1 text-[13px] font-medium">
                         Worked solution: {step.expected.toLocaleString('en-GB')} {step.unit}
@@ -346,12 +557,25 @@ function CapacityPanel({ scenario, ws, update }: { scenario: SystemDesignScenari
           )
         })}
       </ol>
-      <p className="text-xs text-muted">Each estimate gets full credit within the stated tolerance and half credit within a wider factor. Locking a step shows its worked solution, so the next step starts from correct numbers.</p>
+      <p className="text-xs text-muted">
+        Each estimate gets full credit within the stated tolerance and half credit within a wider factor.{' '}
+        {showWorked
+          ? 'Locking a step shows its worked solution, so the next step starts from correct numbers.'
+          : 'In interview mode the worked solutions appear when you reveal the reference.'}
+      </p>
     </div>
   )
 }
 
-function ChecklistPanel({ scenario, ws, update }: { scenario: SystemDesignScenario; ws: DesignWorkspace; update: (p: Partial<DesignWorkspace>) => DesignWorkspace }) {
+function ChecklistPanel({
+  scenario,
+  ws,
+  update,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+}) {
   const results = evaluateChecks(ws.graph, scenario.checks)
   const summary = summarizeChecks(results, ws.overriddenChecks)
   const order = { required: 0, 'anti-pattern': 1, recommended: 2 } as const
@@ -368,14 +592,32 @@ function ChecklistPanel({ scenario, ws, update }: { scenario: SystemDesignScenar
           return (
             <li key={check.id} className="px-4 py-2.5 text-[13px]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={cn('inline-flex h-5 w-5 items-center justify-center rounded-full', passed ? 'bg-ok-soft text-ok' : overridden ? 'bg-surface-2 text-muted' : 'bg-bad-soft text-bad')} aria-hidden="true">
+                <span
+                  className={cn(
+                    'inline-flex h-5 w-5 items-center justify-center rounded-full',
+                    passed ? 'bg-ok-soft text-ok' : overridden ? 'bg-surface-2 text-muted' : 'bg-bad-soft text-bad',
+                  )}
+                  aria-hidden="true"
+                >
                   <Icon name={passed ? 'check' : 'x'} size={12} />
                 </span>
                 <span className="min-w-0 flex-1 font-medium">
-                  <span className="sr-only">{passed ? 'Satisfied: ' : overridden ? 'Overridden: ' : 'Not satisfied: '}</span>
+                  <span className="sr-only">
+                    {passed ? 'Satisfied: ' : overridden ? 'Overridden: ' : 'Not satisfied: '}
+                  </span>
                   {check.title}
                 </span>
-                <Badge tone={check.severity === 'required' ? 'accent' : check.severity === 'anti-pattern' ? 'warn' : 'neutral'}>{check.severity === 'anti-pattern' ? 'Anti-pattern to avoid' : check.severity === 'required' ? 'Required' : 'Recommended'}</Badge>
+                <Badge
+                  tone={
+                    check.severity === 'required' ? 'accent' : check.severity === 'anti-pattern' ? 'warn' : 'neutral'
+                  }
+                >
+                  {check.severity === 'anti-pattern'
+                    ? 'Anti-pattern to avoid'
+                    : check.severity === 'required'
+                      ? 'Required'
+                      : 'Recommended'}
+                </Badge>
               </div>
               <Collapsible title="Why this matters" className="mt-1 pl-7">
                 <RichText text={check.rationale} />
@@ -384,7 +626,13 @@ function ChecklistPanel({ scenario, ws, update }: { scenario: SystemDesignScenar
                 <div className="mt-1 pl-7">
                   <Checkbox
                     checked={overridden}
-                    onChange={(on) => update({ overriddenChecks: on ? [...ws.overriddenChecks, check.id] : ws.overriddenChecks.filter((x) => x !== check.id) })}
+                    onChange={(on) =>
+                      update({
+                        overriddenChecks: on
+                          ? [...ws.overriddenChecks, check.id]
+                          : ws.overriddenChecks.filter((x) => x !== check.id),
+                      })
+                    }
                   >
                     My design handles this differently (explain it in the architecture answer)
                   </Checkbox>
@@ -395,24 +643,38 @@ function ChecklistPanel({ scenario, ws, update }: { scenario: SystemDesignScenar
         })}
       </ul>
       <p className="border-t border-line px-4 py-2 text-xs text-muted">
-        The checklist reads component kinds and connections only. It cannot judge reasoning, and a design can be sound while failing a check, which is why each one can be overridden. It is reported separately from your self-assessment.
+        The checklist reads component kinds and connections only. It cannot judge reasoning, and a design can be sound
+        while failing a check, which is why each one can be overridden. It is reported separately from your
+        self-assessment.
       </p>
     </Card>
   )
 }
 
-function InjectionsView({ scenario, ws, update }: { scenario: SystemDesignScenario; ws: DesignWorkspace; update: (p: Partial<DesignWorkspace>) => DesignWorkspace }) {
+function InjectionsView({
+  scenario,
+  ws,
+  update,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+}) {
   const revealed = ws.phase === 'revealed'
   const [editing, setEditing] = useState<string | null>(null)
-  const workOf = (id: string): InjectionWork => ws.injections[id] ?? { graph: ws.graph, explanation: '', alreadyHandled: false }
-  const setWork = (id: string, patch: Partial<InjectionWork>) => update({ injections: { ...ws.injections, [id]: { ...workOf(id), ...patch } } })
+  const workOf = (id: string): InjectionWork =>
+    ws.injections[id] ?? { graph: ws.graph, explanation: '', alreadyHandled: false }
+  const setWork = (id: string, patch: Partial<InjectionWork>) =>
+    update({ injections: { ...ws.injections, [id]: { ...workOf(id), ...patch } } })
 
   return (
     <div className="space-y-4">
       <Card className="p-5">
         <h2 className="text-lg font-semibold">Failure scenarios</h2>
         <p className="mt-1 text-[14px]">
-          Each scenario hits your locked baseline. Either revise the diagram, or explain why the baseline already copes. Interviewers probe exactly this: what breaks, what the user sees, and what you change. {revealed ? '' : 'You can reveal the reference at any point.'}
+          Each scenario hits your locked baseline. Either revise the diagram, or explain why the baseline already copes.
+          Interviewers probe exactly this: what breaks, what the user sees, and what you change.{' '}
+          {revealed ? '' : 'You can reveal the reference at any point.'}
         </p>
       </Card>
       {scenario.injections.map((inj, i) => {
@@ -433,24 +695,41 @@ function InjectionsView({ scenario, ws, update }: { scenario: SystemDesignScenar
               <RichText text={inj.ask} />
             </div>
             <div className="mt-3 space-y-3">
-              <Checkbox checked={work.alreadyHandled} disabled={revealed} onChange={(alreadyHandled) => setWork(inj.id, { alreadyHandled })}>
+              <Checkbox
+                checked={work.alreadyHandled}
+                disabled={revealed}
+                onChange={(alreadyHandled) => setWork(inj.id, { alreadyHandled })}
+              >
                 My baseline already handles this
               </Checkbox>
               <Textarea
                 rows={5}
                 aria-label={`Your response to: ${INJECTION_LABEL[inj.kind]}`}
-                placeholder={work.alreadyHandled ? 'Explain which part of the design copes, and what the user sees meanwhile.' : 'What breaks, what the user sees, and what you change.'}
+                placeholder={
+                  work.alreadyHandled
+                    ? 'Explain which part of the design copes, and what the user sees meanwhile.'
+                    : 'What breaks, what the user sees, and what you change.'
+                }
                 value={work.explanation}
                 disabled={revealed}
                 onChange={(e) => setWork(inj.id, { explanation: e.target.value })}
               />
               {!revealed && !work.alreadyHandled && (
                 <Button size="sm" onClick={() => setEditing(editing === inj.id ? null : inj.id)}>
-                  {editing === inj.id ? 'Close the diagram' : revised ? 'Edit the revised diagram' : 'Revise the diagram'}
+                  {editing === inj.id
+                    ? 'Close the diagram'
+                    : revised
+                      ? 'Edit the revised diagram'
+                      : 'Revise the diagram'}
                 </Button>
               )}
               {editing === inj.id && !revealed && (
-                <DesignEditor graph={work.graph} onChange={(graph) => setWork(inj.id, { graph })} title={`Revised design: ${INJECTION_LABEL[inj.kind]}`} exportName={`${scenario.id}-${inj.id}`} />
+                <DesignEditor
+                  graph={work.graph}
+                  onChange={(graph) => setWork(inj.id, { graph })}
+                  title={`Revised design: ${INJECTION_LABEL[inj.kind]}`}
+                  exportName={`${scenario.id}-${inj.id}`}
+                />
               )}
               {revealed && revised && <ArchDiagram graph={work.graph} title="Your revised design" />}
             </div>
@@ -468,7 +747,12 @@ function InjectionsView({ scenario, ws, update }: { scenario: SystemDesignScenar
                   ))}
                 </ul>
                 <h4 className="pt-1 text-sm font-semibold">Did your response cover these?</h4>
-                <RubricChecklist rubric={inj.rubric} ticked={ws.selfAssessment} idPrefix={`injection:${inj.id}:`} onChange={(selfAssessment) => update({ selfAssessment })} />
+                <RubricChecklist
+                  rubric={inj.rubric}
+                  ticked={ws.selfAssessment}
+                  idPrefix={`injection:${inj.id}:`}
+                  onChange={(selfAssessment) => update({ selfAssessment })}
+                />
               </div>
             )}
           </Card>
@@ -478,7 +762,15 @@ function InjectionsView({ scenario, ws, update }: { scenario: SystemDesignScenar
   )
 }
 
-function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario; ws: DesignWorkspace; update: (p: Partial<DesignWorkspace>) => DesignWorkspace }) {
+function ResultsView({
+  scenario,
+  ws,
+  update,
+}: {
+  scenario: SystemDesignScenario
+  ws: DesignWorkspace
+  update: (p: Partial<DesignWorkspace>) => DesignWorkspace
+}) {
   const score = scoreLab(scenario, ws)
   const savedAttempt = useApp((s) => (ws.attemptId ? s.attempts.find((a) => a.id === ws.attemptId) : undefined))
 
@@ -506,6 +798,7 @@ function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario;
         overriddenChecks: ws.overriddenChecks,
         rubricTicked: score.rubricTicked,
         rubricTotal: score.rubricTotal,
+        studioMode: recordedMode(ws),
       },
       grading: { kind: 'blended', raw: score.score, correct: false },
       confidence: 'uncertain',
@@ -521,13 +814,26 @@ function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario;
       <Card className="p-5">
         <h2 className="text-lg font-semibold">Results</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Capacity estimates" value={percent(score.capacityFraction)} hint={`${score.capacity.filter((c) => c.credit === 1).length} of ${score.capacity.length} within tolerance`} />
-          <Stat label="Structural checklist" value={`${score.checklist.requiredPassed + score.checklist.antiPatternsAvoided} of ${score.checklist.requiredTotal + score.checklist.antiPatternsTotal}`} hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended`} />
-          <Stat label="Self-assessment" value={`${score.rubricTicked} of ${score.rubricTotal}`} hint="Rubric points you ticked" />
+          <Stat
+            label="Capacity estimates"
+            value={percent(score.capacityFraction)}
+            hint={`${score.capacity.filter((c) => c.credit === 1).length} of ${score.capacity.length} within tolerance`}
+          />
+          <Stat
+            label="Structural checklist"
+            value={`${score.checklist.requiredPassed + score.checklist.antiPatternsAvoided} of ${score.checklist.requiredTotal + score.checklist.antiPatternsTotal}`}
+            hint={`${score.checklist.recommendedPassed} of ${score.checklist.recommendedTotal} recommended`}
+          />
+          <Stat
+            label="Self-assessment"
+            value={`${score.rubricTicked} of ${score.rubricTotal}`}
+            hint="Rubric points you ticked"
+          />
           <Stat label="Lab score" value={percent(score.score)} hint="0.4 × automatic + 0.6 × 0.85 × self-assessed" />
         </div>
         <p className="mt-3 text-[13px] text-muted">
-          Tick the rubric under each section and failure scenario before saving: your self-assessment is 60% of the score. The automatic part sees only numbers and connections.{' '}
+          Tick the rubric under each section and failure scenario before saving: your self-assessment is 60% of the
+          score. The automatic part sees only numbers and connections.{' '}
           <Link className="underline" to="/analytics/scoring">
             How scores work
           </Link>
@@ -536,7 +842,20 @@ function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario;
           <Button variant="primary" onClick={save}>
             {savedAttempt ? 'Update the saved result' : 'Save this result'}
           </Button>
-          {savedAttempt && <span className="text-[13px] text-muted">Saved {formatDateTime(savedAttempt.answeredAt)} at {percent(savedAttempt.grading.raw)}.</span>}
+          {savedAttempt && (
+            <span className="text-[13px] text-muted">
+              Saved {formatDateTime(savedAttempt.answeredAt)} at {percent(savedAttempt.grading.raw)}.
+            </span>
+          )}
+          <span className="text-[13px] text-muted">
+            Mode:{' '}
+            {recordedMode(ws) === 'interview'
+              ? 'interview, with no guidance shown'
+              : ws.studio?.mode === 'interview'
+                ? 'guided (guidance was shown during an interview-mode attempt)'
+                : 'guided'}
+            .
+          </span>
         </div>
       </Card>
 
@@ -549,7 +868,10 @@ function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario;
           </div>
           <div>
             <p className="mb-2 text-[13px] font-medium">Reference: {scenario.variants[0]!.title}</p>
-            <ArchDiagram graph={scenario.variants[0]!.graph} title={`Reference design: ${scenario.variants[0]!.title}`} />
+            <ArchDiagram
+              graph={scenario.variants[0]!.graph}
+              title={`Reference design: ${scenario.variants[0]!.title}`}
+            />
           </div>
         </div>
         <ChecklistPanel scenario={scenario} ws={ws} update={update} />
@@ -557,7 +879,9 @@ function ResultsView({ scenario, ws, update }: { scenario: SystemDesignScenario;
 
       <Card className="p-5">
         <h2 className="mb-1 text-base font-semibold">Alternatives and trade-offs</h2>
-        <p className="mb-3 text-[13px] text-muted">The first design is the primary reference. The others are sound too; they suit different constraints.</p>
+        <p className="mb-3 text-[13px] text-muted">
+          The first design is the primary reference. The others are sound too; they suit different constraints.
+        </p>
         <div className="space-y-5">
           {scenario.variants.map((v, i) => (
             <section key={v.id} className="space-y-2">

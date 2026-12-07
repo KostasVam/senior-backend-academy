@@ -45,7 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Engineering Labs',
     entries: [
       { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },
-      { to: '/lab', label: 'System Design Lab', icon: 'lab', key: 'l' },
+      { to: '/lab', label: 'System Design Studio', icon: 'lab', key: 'l' },
       { to: '/incidents', label: 'Incident Simulator', icon: 'incident', key: 'i' },
       { to: '/visualizers', label: 'Interactive Visualizers', icon: 'play', key: 'g' },
       { to: '/drills', label: 'Skill Drills', icon: 'drill', key: 'k' },

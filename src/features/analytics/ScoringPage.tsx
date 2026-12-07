@@ -60,7 +60,7 @@ export function ScoringPage() {
             <strong>Self-assessed</strong> (open questions): the weighted share of rubric criteria you ticked, capped at {percent(SELF_ASSESSMENT_CAP)}, because marking your own work tends to be generous.
           </li>
           <li>
-            <strong>System Design Lab:</strong> {LAB_AUTO_SHARE} × automatic part (capacity estimates and the structural checklist) + {1 - LAB_AUTO_SHARE} × {SELF_ASSESSMENT_CAP} × your rubric self-assessment.
+            <strong>System Design Studio:</strong> {LAB_AUTO_SHARE} × automatic part (capacity estimates and the structural checklist) + {1 - LAB_AUTO_SHARE} × {SELF_ASSESSMENT_CAP} × your rubric self-assessment.
           </li>
           <li>
             <strong>Incident Simulator:</strong> 100 points: investigation {INCIDENT_SCORE.investigation}, root cause {INCIDENT_SCORE.rootCause} (a contributing cause earns {INCIDENT_SCORE.contributingCause}), mitigation {INCIDENT_SCORE.mitigation}, permanent fix {INCIDENT_SCORE.fix}. A harmful mitigation or fix scores zero for that part. Without a root-cause fix the fix part is capped at {INCIDENT_SCORE.fixWithoutRootCap}.
@@ -192,7 +192,7 @@ export function ScoringPage() {
         <ul>
           <li>Recognising the right option is easier than producing an answer under questioning. Practise open questions aloud.</li>
           <li>Self-assessed scores are only as honest as your marking.</li>
-          <li>The structural checks in the System Design Lab see component types and connections, not the reasoning behind a design.</li>
+          <li>The structural checks in the System Design Studio see component types and connections, not the reasoning behind a design.</li>
           <li>The question bank is a sample of what interviews cover, not all of it.</li>
         </ul>
       </Section>

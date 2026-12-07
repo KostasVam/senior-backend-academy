@@ -629,6 +629,24 @@ export const InjectionSchema = z.strictObject({
 })
 export type Injection = z.infer<typeof InjectionSchema>
 
+export const REGISTER_KINDS = ['requirement', 'exclusion', 'assumption', 'constraint'] as const
+export type RegisterKind = (typeof REGISTER_KINDS)[number]
+export const REGISTER_CATEGORIES = ['behaviour', 'traffic', 'data-volume', 'availability', 'latency', 'consistency', 'security', 'compliance', 'recovery', 'cost', 'other'] as const
+export type RegisterCategory = (typeof REGISTER_CATEGORIES)[number]
+
+/** A requirement, exclusion, assumption or constraint the scenario itself states. */
+export const ScenarioStatementSchema = z.strictObject({
+  id: LocalIdSchema,
+  kind: z.enum(REGISTER_KINDS),
+  category: z.enum(REGISTER_CATEGORIES),
+  text: ShortText,
+})
+
+export const ScenarioStudioSchema = z.strictObject({
+  statements: z.array(ScenarioStatementSchema).min(1),
+})
+export type ScenarioStudio = z.infer<typeof ScenarioStudioSchema>
+
 export const SystemDesignScenarioSchema = z.strictObject({
   id: ItemIdSchema,
   rev: z.number().int().positive().default(1),
@@ -657,6 +675,8 @@ export const SystemDesignScenarioSchema = z.strictObject({
   followUps: z.array(FollowUpSchema).min(2),
   references: z.array(ReferenceSchema).min(1),
   review: ReviewSchema,
+  /** System Design Studio enrichment. Scenarios without it use the general Studio workflow. */
+  studio: ScenarioStudioSchema.optional(),
 })
 export type SystemDesignScenario = z.infer<typeof SystemDesignScenarioSchema>
 

@@ -1,5 +1,5 @@
 /** Records persisted on the learner's device. They hold raw facts only; every score is derived. */
-import type { ArchGraph, Difficulty, ModuleId, SectionKey } from './content/schema'
+import type { ArchGraph, Difficulty, ModuleId, RegisterCategory, RegisterKind, SectionKey } from './content/schema'
 
 export type Confidence = 'knew' | 'uncertain' | 'guessed' | 'did-not-know'
 export const CONFIDENCES: readonly Confidence[] = ['knew', 'uncertain', 'guessed', 'did-not-know']
@@ -157,6 +157,142 @@ export interface InjectionWork {
   /** The learner claims the baseline design already handles this. */
   alreadyHandled: boolean
   rubric?: Record<string, boolean>
+  /** Structured failure reasoning (System Design Studio, data version 4). */
+  analysis?: InjectionAnalysis
+}
+
+export interface InjectionAnalysis {
+  symptoms: string
+  mitigation: string
+  correction: string
+  tradeoffs: string
+}
+
+// ---------------------------------------------------------------------------
+// System Design Studio (data version 4). Every field is optional on the workspace,
+// so a workspace written before version 4 is a valid Studio workspace with nothing recorded.
+// ---------------------------------------------------------------------------
+
+export type { RegisterCategory, RegisterKind }
+
+/** A requirement, exclusion, assumption or constraint the learner wrote. Never presented as a scenario fact. */
+export interface RegisterEntry {
+  id: string
+  kind: RegisterKind
+  category: RegisterCategory
+  text: string
+  /** Why the learner holds it; for an assumption, what changes if it turns out wrong. */
+  rationale: string
+  status: 'active' | 'withdrawn'
+  /** Earlier wordings, oldest first. Revising an entry appends the previous wording here. */
+  history: { text: string; rationale: string; at: number }[]
+  createdAt: number
+  updatedAt: number
+}
+
+/** The learner questions a statement the scenario makes. The statement itself is unchanged. */
+export interface Challenge {
+  note: string
+  at: number
+}
+
+/** One capacity-workbench calculation. Results are derived from the inputs, never stored. */
+export interface CapacityCalc {
+  id: string
+  calculator: string
+  label: string
+  inputs: Record<string, { value: number; unit: string }>
+  note: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface NodeAnnotation {
+  owner?: string
+  replication?: string
+  partitioning?: string
+  throughput?: string
+  note?: string
+}
+
+export interface EdgeAnnotation {
+  protocol?: string
+  mode?: 'sync' | 'async'
+  data?: string
+  throughput?: string
+  note?: string
+}
+
+export const GROUP_KINDS = ['trust', 'consistency', 'failure', 'ownership'] as const
+export type GroupKind = (typeof GROUP_KINDS)[number]
+
+/** A boundary drawn around components: a trust zone, a transaction, a failure domain, a team. */
+export interface DiagramGroup {
+  id: string
+  kind: GroupKind
+  label: string
+  nodes: string[]
+}
+
+export const WORKFLOW_STEP_KINDS = ['request', 'response', 'transaction', 'message', 'retry', 'timeout', 'compensation', 'failure'] as const
+export type WorkflowStepKind = (typeof WORKFLOW_STEP_KINDS)[number]
+
+/** A critical workflow as an ordered list of interactions between diagram components. */
+export interface DesignWorkflow {
+  id: string
+  title: string
+  steps: { id: string; kind: WorkflowStepKind; from: string; to: string; text: string }[]
+  createdAt: number
+  updatedAt: number
+}
+
+/** An architecture decision record. */
+export interface DecisionRecord {
+  id: string
+  title: string
+  status: 'proposed' | 'accepted' | 'superseded'
+  context: string
+  problem: string
+  constraints: string
+  chosen: string
+  alternatives: string
+  reasoning: string
+  consequences: string
+  risks: string
+  openQuestions: string
+  revisitWhen: string
+  /** `baseline` when written before the baseline was locked; `revision` afterwards. */
+  phase: 'baseline' | 'revision'
+  /** The failure scenario that prompted a revision, if any. */
+  injectionId?: string
+  /** The decision this one replaces. */
+  supersedes?: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface StudioWork {
+  /** Guided shows prompts, stage guidance and worked capacity solutions; interview hides them until the reveal. */
+  mode: 'guided' | 'interview'
+  /** When interview mode was chosen; the interview clock runs from here. */
+  interviewStartedAt?: number
+  /** When the baseline was locked. Work dated later is a revision, not part of the baseline. */
+  baselineLockedAt?: number
+  /** Set the first time an interview-mode workspace switches to guided; the saved result then records guided. */
+  guidanceUsedAt?: number
+  register: RegisterEntry[]
+  /** Keyed by the scenario statement's id (see `scenarioStatements`). */
+  challenges: Record<string, Challenge>
+  /** Free text for workflow stages that have no lab section, keyed by stage id. */
+  notes: Record<string, string>
+  calcs: CapacityCalc[]
+  nodeNotes: Record<string, NodeAnnotation>
+  edgeNotes: Record<string, EdgeAnnotation>
+  groups: DiagramGroup[]
+  workflows: DesignWorkflow[]
+  decisions: DecisionRecord[]
+  /** Who ticked the judgment rubric after the reveal. */
+  assessor?: 'self' | 'interviewer'
 }
 
 export interface DesignWorkspace {
@@ -180,6 +316,8 @@ export interface DesignWorkspace {
   attemptId?: string
   /** When the reference was revealed; the start of the 18-hour independence window. */
   revealedAt?: number
+  /** System Design Studio work (data version 4). Absent until the learner records any. */
+  studio?: StudioWork
 }
 
 /**

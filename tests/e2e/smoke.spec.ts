@@ -16,9 +16,9 @@ test('the dashboard loads with no console errors', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('System Design Lab: place and connect components on the canvas, then submit', async ({ page }) => {
+test('System Design Studio: place and connect components on the canvas, then submit', async ({ page }) => {
   await open(page, '/lab/design-url-shortener')
-  await page.getByRole('button', { name: /Architecture diagram/ }).click()
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
 
   const kind = page.getByRole('combobox', { name: 'Component to add' })
   await kind.selectOption('client')
@@ -43,7 +43,7 @@ test('System Design Lab: place and connect components on the canvas, then submit
   // The work survives a reload (autosave to IndexedDB).
   await page.waitForTimeout(500)
   await page.reload()
-  await page.getByRole('button', { name: /Architecture diagram/ }).click()
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
   await expect(page.locator('.react-flow__node')).toHaveCount(2)
   await expect(page.locator('.react-flow__edge')).toHaveCount(1)
 
@@ -51,6 +51,41 @@ test('System Design Lab: place and connect components on the canvas, then submit
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
   await page.getByRole('button', { name: 'Save this result' }).click()
   await expect(page.getByText(/^Saved .* at \d+%\.$/)).toBeVisible()
+})
+
+test('System Design Studio: record and revise an assumption, challenge a given, and work in interview mode', async ({ page }) => {
+  await open(page, '/lab/design-bank-transfer?stage=assumptions')
+  await expect(page.getByRole('heading', { name: /Assumptions/ })).toBeVisible()
+  await expect(page.getByText('Stated by the scenario')).toBeVisible()
+
+  // Challenge a capacity given: the statement itself stays as written.
+  await page.getByRole('button', { name: 'Challenge this' }).first().click()
+  await page.getByLabel('What you would question or confirm with the interviewer').fill('Is this the peak or the average?')
+  await page.getByRole('button', { name: 'Save the challenge' }).click()
+  await expect(page.getByText('Your challenge:')).toBeVisible()
+
+  // Add an assumption, then revise it: the earlier wording is kept.
+  await page.getByRole('button', { name: 'Add an entry' }).click()
+  await page.getByLabel('Statement').fill('Salary-day peak is eight times the average.')
+  await page.getByRole('button', { name: 'Add to the register' }).click()
+  await page.getByRole('button', { name: /^Revise: Salary-day/ }).click()
+  await page.getByLabel('Statement').fill('Salary-day peak is ten times the average.')
+  await page.getByRole('button', { name: 'Save the revision' }).click()
+  await expect(page.getByText('Revised once')).toBeVisible()
+
+  await page.waitForTimeout(500)
+  await page.reload()
+  await expect(page.getByText('Salary-day peak is ten times the average.')).toBeVisible()
+  await expect(page.getByText('Your challenge:')).toBeVisible()
+
+  // Interview mode hides the stage guidance and hint questions; guided shows them again.
+  const guidance = page.getByText(/Write down every number you are assuming/)
+  await expect(guidance).toBeVisible()
+  await page.getByRole('radio', { name: 'Interview' }).click()
+  await expect(guidance).toBeHidden()
+  await expect(page.getByText(/Interview mode: hint questions/)).toBeVisible()
+  await page.getByRole('radio', { name: 'Guided' }).click()
+  await expect(guidance).toBeVisible()
 })
 
 test('Incident Simulator: investigate, diagnose and read the debrief', async ({ page }) => {

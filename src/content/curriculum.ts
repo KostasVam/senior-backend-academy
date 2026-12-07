@@ -412,7 +412,7 @@ export const CURRICULUM: ModuleDef[] = [
     title: 'System Design',
     short: 'System design',
     description:
-      'The full interview process, from requirements and estimation to trade-offs, practised in the System Design Lab.',
+      'The full interview process, from requirements and estimation to trade-offs, practised in the System Design Studio.',
     target: 40,
     domain: 'distributed',
     weight: 1.5,
@@ -437,7 +437,7 @@ export const CURRICULUM: ModuleDef[] = [
       {
         id: 'full-designs',
         title: 'Full design challenges',
-        scope: 'End-to-end scenarios in the System Design Lab.',
+        scope: 'End-to-end scenarios in the System Design Studio.',
       },
     ],
   },

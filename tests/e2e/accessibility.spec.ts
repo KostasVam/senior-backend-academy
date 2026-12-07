@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
  * Automated checks find only part of the accessibility problems a page can have; keyboard use,
  * reading order and screen reader output still need a manual pass (docs/ACCESSIBILITY.md).
  */
-const FIXTURE = fileURLToPath(new URL('../fixtures/exports/v2.json', import.meta.url))
+const FIXTURE = fileURLToPath(new URL('../fixtures/exports/v4.json', import.meta.url))
 
 const ROUTES = [
   '/',
@@ -36,6 +36,10 @@ const ROUTES = [
   '/visualizers/graph-traversal',
   '/visualizers/process-memory',
   '/visualizers/request-lifecycle',
+  '/lab',
+  '/lab/design-bank-transfer',
+  '/lab/design-bank-transfer?stage=assumptions',
+  '/lab/design-bank-transfer?stage=functional',
   '/lessons',
   '/lessons/hash-tables-and-hashmap?segment=how-it-works',
   '/lessons/hash-tables-and-hashmap?segment=bucket-picture',

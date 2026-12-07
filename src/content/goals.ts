@@ -124,7 +124,7 @@ export const GOALS: readonly Goal[] = [
     id: 'system-design',
     title: 'System design',
     summary:
-      'Designing services end to end: capacity, data and messaging choices, consistency and failure handling, practised in the System Design Lab.',
+      'Designing services end to end: capacity, data and messaging choices, consistency and failure handling, practised in the System Design Studio.',
     kind: 'scope',
     scope: {
       domains: ['distributed-systems'],

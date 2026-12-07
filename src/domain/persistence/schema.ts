@@ -1,6 +1,7 @@
 /** Zod schemas for persisted data. Used when importing a file and after a migration. */
 import { z } from 'zod'
-import { ArchGraphSchema, DifficultySchema, ModuleIdSchema } from '@/domain/content/schema'
+import { ArchGraphSchema, DifficultySchema, ModuleIdSchema, REGISTER_CATEGORIES, REGISTER_KINDS } from '@/domain/content/schema'
+import { GROUP_KINDS, WORKFLOW_STEP_KINDS } from '@/domain/types'
 
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
 const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code', 'test-out'])
@@ -95,6 +96,81 @@ const LooseGraphSchema = z.object({
 })
 void ArchGraphSchema
 
+const Text = z.string()
+const StudioSchema = z.object({
+  mode: z.enum(['guided', 'interview']),
+  interviewStartedAt: Timestamp.optional(),
+  guidanceUsedAt: Timestamp.optional(),
+  baselineLockedAt: Timestamp.optional(),
+  register: z.array(
+    z.object({
+      id: z.string().min(1),
+      kind: z.enum(REGISTER_KINDS),
+      category: z.enum(REGISTER_CATEGORIES),
+      text: Text,
+      rationale: Text,
+      status: z.enum(['active', 'withdrawn']),
+      history: z.array(z.object({ text: Text, rationale: Text, at: Timestamp })),
+      createdAt: Timestamp,
+      updatedAt: Timestamp,
+    }),
+  ),
+  challenges: z.record(z.string(), z.object({ note: Text, at: Timestamp })),
+  notes: z.record(z.string(), Text),
+  calcs: z.array(
+    z.object({
+      id: z.string().min(1),
+      calculator: z.string().min(1),
+      label: Text,
+      inputs: z.record(z.string(), z.object({ value: z.number().finite(), unit: z.string() })),
+      note: Text,
+      createdAt: Timestamp,
+      updatedAt: Timestamp,
+    }),
+  ),
+  nodeNotes: z.record(
+    z.string(),
+    z.object({ owner: Text.optional(), replication: Text.optional(), partitioning: Text.optional(), throughput: Text.optional(), note: Text.optional() }),
+  ),
+  edgeNotes: z.record(
+    z.string(),
+    z.object({ protocol: Text.optional(), mode: z.enum(['sync', 'async']).optional(), data: Text.optional(), throughput: Text.optional(), note: Text.optional() }),
+  ),
+  groups: z.array(z.object({ id: z.string().min(1), kind: z.enum(GROUP_KINDS), label: Text, nodes: z.array(z.string()) })),
+  workflows: z.array(
+    z.object({
+      id: z.string().min(1),
+      title: Text,
+      steps: z.array(z.object({ id: z.string().min(1), kind: z.enum(WORKFLOW_STEP_KINDS), from: z.string(), to: z.string(), text: Text })),
+      createdAt: Timestamp,
+      updatedAt: Timestamp,
+    }),
+  ),
+  decisions: z.array(
+    z.object({
+      id: z.string().min(1),
+      title: Text,
+      status: z.enum(['proposed', 'accepted', 'superseded']),
+      context: Text,
+      problem: Text,
+      constraints: Text,
+      chosen: Text,
+      alternatives: Text,
+      reasoning: Text,
+      consequences: Text,
+      risks: Text,
+      openQuestions: Text,
+      revisitWhen: Text,
+      phase: z.enum(['baseline', 'revision']),
+      injectionId: z.string().optional(),
+      supersedes: z.string().optional(),
+      createdAt: Timestamp,
+      updatedAt: Timestamp,
+    }),
+  ),
+  assessor: z.enum(['self', 'interviewer']).optional(),
+})
+
 export const DesignWorkspaceSchema = z.object({
   id: z.string().min(1),
   scenarioId: z.string().min(1),
@@ -111,6 +187,7 @@ export const DesignWorkspaceSchema = z.object({
       explanation: z.string(),
       alreadyHandled: z.boolean(),
       rubric: z.record(z.string(), z.boolean()).optional(),
+      analysis: z.object({ symptoms: Text, mitigation: Text, correction: Text, tradeoffs: Text }).optional(),
     }),
   ),
   overriddenChecks: z.array(z.string()),
@@ -119,6 +196,7 @@ export const DesignWorkspaceSchema = z.object({
   updatedAt: Timestamp,
   attemptId: z.string().optional(),
   revealedAt: Timestamp.optional(),
+  studio: StudioSchema.optional(),
 })
 
 export const StorySchema = z.object({

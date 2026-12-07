@@ -99,7 +99,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done        |
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done        |
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done        |
-| P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | not started |
+| P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done        |
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | not started |
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | not started |
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | not started |
@@ -371,3 +371,28 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
   described as "smaller than half the gap", and an imprecise treeification threshold), which
   the coordinator corrected. Two book locators (CLRS chapters) were given from the table of
   contents without opening the book; the entry's review record says so.
+
+### P5C.1: Studio workflow, register and modes
+
+- **Workflow**: the lab's fifteen sections are grouped into the eighteen stages of the
+  specification (`src/domain/studio/stages.ts`). Stages without a lab section (constraints,
+  invariants, critical workflows, alternatives) have their own panels. Any stage opens at any
+  time, and the stage is kept in the URL (`?stage=`). "Written" marks only that something was
+  written; it carries no credit.
+- **Register** (`src/domain/studio/register.ts`): requirements, exclusions, assumptions and
+  constraints, each with an area (behaviour, traffic, data volume, availability, latency,
+  consistency, security, compliance, recovery, cost). Statements the scenario makes (its
+  capacity givens, and structured statements for enriched scenarios) are shown as the
+  scenario's and cannot be edited; the learner can attach a challenge, which never changes the
+  statement. Learner entries keep every earlier wording; entries changed after the baseline was
+  locked are marked.
+- **Modes**: guided shows hint questions, stage guidance and worked capacity solutions;
+  interview hides them until the reveal and shows an informational clock. A saved result
+  records interview mode only if it was chosen on a fresh workspace and never left. Scoring is
+  unchanged.
+- **Data version 4**: one optional `studio` record per workspace, designed for the whole of 5C
+  (register, challenges, notes, capacity calculations, node and edge annotations, groups,
+  workflows, decision records, assessor), and optional structured analysis on failure-injection
+  work. The 3 → 4 migration changes nothing; the version 3 golden export migrates unchanged and
+  a version 4 golden export round-trips.
+- Navigation and page titles say System Design Studio; `/lab` routes are unchanged.

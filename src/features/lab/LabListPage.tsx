@@ -7,7 +7,11 @@ import { DIFFICULTIES, type Difficulty } from '@/domain/content/schema'
 import { DIFFICULTY_LABEL, formatDate, percent } from '@/ui/labels'
 import { Badge, Card, PageHeader, Segmented } from '@/ui/primitives'
 
-const PHASE_LABEL = { draft: 'In progress', 'baseline-locked': 'Baseline locked', revealed: 'Reference revealed' } as const
+const PHASE_LABEL = {
+  draft: 'In progress',
+  'baseline-locked': 'Baseline locked',
+  revealed: 'Reference revealed',
+} as const
 
 export function LabListPage() {
   const content = useContent()
@@ -29,14 +33,20 @@ export function LabListPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="System Design Lab"
-        description="Work a design end to end: requirements, capacity estimates, a diagram, then failure scenarios. The reference architecture and its alternatives stay hidden until you submit."
+        title="System Design Studio"
+        description="Work a design the way an interview runs: clarify requirements and assumptions, estimate capacity, draw the architecture, walk the critical workflows, then test the design against failure scenarios. Choose guided mode for prompts and worked solutions, or interview mode to work unaided. The reference architecture and its alternatives stay hidden until you reveal them."
       />
       <Segmented
         label="Difficulty"
         value={difficulty}
         onChange={setDifficulty}
-        options={[{ value: 'all' as const, label: 'All' }, ...DIFFICULTIES.filter((d) => content.designs.some((s) => s.difficulty === d)).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))]}
+        options={[
+          { value: 'all' as const, label: 'All' },
+          ...DIFFICULTIES.filter((d) => content.designs.some((s) => s.difficulty === d)).map((d) => ({
+            value: d,
+            label: DIFFICULTY_LABEL[d],
+          })),
+        ]}
       />
       <div className="grid gap-4 md:grid-cols-2">
         {list.map((d) => {

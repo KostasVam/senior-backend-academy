@@ -44,7 +44,7 @@ export const MODE_LABEL: Record<StudyMode, string> = {
   mock: 'Mock interview',
   exam: 'Exam',
   flashcards: 'Flashcards',
-  lab: 'System Design Lab',
+  lab: 'System Design Studio',
   incident: 'Incident Simulator',
   code: 'Code Lab',
   'test-out': 'Test Out',
