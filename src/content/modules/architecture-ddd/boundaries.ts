@@ -737,9 +737,9 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     options: [
       {
         id: 'merge',
-        text: 'The boundary cuts through one aggregate; move order lines back into the order service so that an order and its lines are validated and stored in one local transaction.',
+        text: 'The boundary cuts through one aggregate; move the lines back into the order service so one local transaction stores them.',
         rationale:
-          'Correct. The header and lines share invariants (at least one line, total within the limit), so they form one consistency boundary. Placing them in two services is what makes partial orders possible.',
+          'Correct. With the lines back in the order service, an order and its lines are validated and stored in one local transaction. The header and lines share invariants (at least one line, total within the limit), so they form one consistency boundary. Placing them in two services is what makes partial orders possible.',
       },
       {
         id: 'parallel',

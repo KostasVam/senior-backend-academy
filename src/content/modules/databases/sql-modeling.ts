@@ -43,13 +43,13 @@ export default defineQuestions('databases', 'sql-modeling', [
     options: [
       {
         id: 'frame',
-        text: 'With `ORDER BY` and no frame clause, the frame runs to the last row that ties with the current row on `booked_on`. Order by `booked_on, id` and state `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.',
+        text: 'The default frame includes tied rows. Order by `booked_on, id` and use `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`.',
         rationale:
-          'Correct. The default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, and in `RANGE` mode the current row includes all its peers, meaning rows with an equal sort key. A `ROWS` frame counts physical rows, and the extra sort key makes their order deterministic.',
+          'Correct. With `ORDER BY` and no frame clause, the frame runs to the last row that ties with the current row on `booked_on`. The default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, and in `RANGE` mode the current row includes all its peers, meaning rows with an equal sort key. A `ROWS` frame counts physical rows, and the extra sort key makes their order deterministic.',
       },
       {
         id: 'partition',
-        text: 'The partition is too coarse. Use `PARTITION BY account_id, booked_on` so each day is summed separately.',
+        text: 'The partition is too coarse, so the sum covers rows it should not. Use `PARTITION BY account_id, booked_on` so each day is summed separately.',
         rationale:
           'That restarts the sum on every date. The result would be a per-day total (10000, -4500, -4500, 4000), not a running balance, and the two tied rows would still be equal.',
       },

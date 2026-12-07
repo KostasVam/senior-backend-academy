@@ -544,9 +544,9 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
     options: [
       {
         id: 'version-namespace',
-        text: 'Keep a per-store rules version in its own key and include it in every price key; a rules change increments it, and each page reads the version once before looking up its prices.',
+        text: 'Keep a per-store rules version in its own key, include it in each price key, and increment it on a rules change.',
         rationale:
-          'Correct. Incrementing the version is one atomic command, after which every reader computes new key names, so the switch is instantaneous and a page that read the version once uses one rule set throughout. Old entries are never read again and disappear through their TTLs or eviction.',
+          'Correct. Each page reads the version once before looking up its prices. Incrementing the version is one atomic command, after which every reader computes new key names, so the switch is instantaneous and a page that read the version once uses one rule set throughout. Old entries are never read again and disappear through their TTLs or eviction.',
       },
       {
         id: 'scan-unlink',
@@ -556,13 +556,13 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
       },
       {
         id: 'keys-del',
-        text: 'Run `KEYS price:{store-17}:*` and delete the result in one `DEL`.',
+        text: 'Run `KEYS price:{store-17}:*` on the owning master and delete the result in a single `DEL` call.',
         rationale:
           '`KEYS` walks the whole key space of the node in one call and blocks it, and a single `DEL` of 300,000 keys blocks again. This is the pattern the Redis documentation warns against in production.',
       },
       {
         id: 'flushdb',
-        text: 'Run `FLUSHDB ASYNC` on the master that owns the store\'s hash slot.',
+        text: 'Run `FLUSHDB ASYNC` on the master that owns the store\'s hash slot to clear its prices without blocking.',
         rationale:
           'It is fast and non-blocking, but it deletes every key on that master, including other stores that share its slots and unrelated data, and causes a cold-cache spike.',
       },

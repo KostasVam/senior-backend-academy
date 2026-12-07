@@ -393,9 +393,9 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     options: [
       {
         id: 'same-tx',
-        text: 'In one database transaction, insert `eventId` into a `processed_events` table with a unique key, skip the update on conflict, and update the balance. Commit the Kafka offset after the database commit.',
+        text: 'In one database transaction, insert `eventId` into a `processed_events` table with a unique key and update the balance; skip on conflict.',
         rationale:
-          'Correct. The marker and the effect are committed atomically, so after any crash either both exist or neither does. A redelivered event hits the unique key and is skipped. Committing the offset last only reduces redeliveries; correctness does not depend on it.',
+          'Correct. The Kafka offset is committed after the database commit. The marker and the effect are committed atomically, so after any crash either both exist or neither does. A redelivered event hits the unique key and is skipped. Committing the offset last only reduces redeliveries; correctness does not depend on it.',
       },
       {
         id: 'redis-check',
@@ -561,9 +561,9 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     options: [
       {
         id: 'generation',
-        text: 'The group coordinator rejects the offsets that instance 3 sends with its transaction, because the group metadata it passes belongs to a generation that is no longer current. Instance 3 cannot commit and has to abort, so its records are marked aborted.',
+        text: 'The group coordinator rejects the offsets that instance 3 sends with its transaction, because its group generation is no longer current.',
         rationale:
-          'Correct. Since KIP-447 the transactional offset commit carries the member id and generation. Instance 3 was removed from the group, so its commit is fenced, the transaction cannot complete, and `read_committed` consumers skip its aborted records.',
+          'Correct. The group metadata that instance 3 passes belongs to an old generation, so it cannot commit and has to abort, and its records are marked aborted. Since KIP-447 the transactional offset commit carries the member id and generation. Instance 3 was removed from the group, so its commit is fenced, the transaction cannot complete, and `read_committed` consumers skip its aborted records.',
       },
       {
         id: 'epoch-bump',

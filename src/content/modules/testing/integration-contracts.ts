@@ -314,29 +314,29 @@ export default defineQuestions('testing', 'integration-contracts', [
     options: [
       {
         id: 'mapping',
-        text: 'The API returns a field named `rate_value`, but `ExchangeRate` expects `rateValue`, so every real response is mapped with a `null` rate.',
+        text: 'The API returns `rate_value`, but `ExchangeRate` expects `rateValue`, so every real response is mapped with a `null` rate.',
         rationale:
           'Correct. With a mocked `RestClient`, the test hands back a finished object and JSON mapping never runs. Against WireMock the real client receives real bytes, so the mapping is exercised.',
       },
       {
         id: 'rounding',
-        text: 'The code that rounds the returned rate to four decimal places uses the wrong rounding mode.',
+        text: 'The code that rounds the returned rate to four decimal places uses the wrong rounding mode, so converted amounts are off by a cent.',
         rationale: 'That logic runs after the client returns, on an object either kind of test can supply. Both approaches can catch it, and a plain unit test is the cheapest.',
       },
       {
         id: 'provider-change',
-        text: 'The provider renames a field in its response format next month.',
+        text: 'The provider renames a field in its response format next month, and the deployed service starts receiving null rates.',
         rationale:
           'Neither catches this. WireMock replays stubs that you wrote, so it keeps returning the old format. Detecting provider changes needs contract tests with the provider or monitoring of real responses.',
       },
       {
         id: 'call-count',
-        text: 'The service calls the client twice for each incoming request instead of once.',
+        text: 'The service calls the client twice for each incoming request instead of once, which doubles the load on the provider.',
         rationale: 'Mockito can verify how often a mock was called, and so can WireMock. This is not something only the HTTP-level test can see.',
       },
       {
         id: 'peak-latency',
-        text: 'The provider\'s production servers respond slowly at peak hours.',
+        text: 'The provider\'s production servers respond slowly at peak hours, so requests would time out under real load.',
         rationale: 'A local stub server knows nothing about the real provider\'s latency. WireMock can simulate delays to test timeouts, but it cannot reveal how the real servers behave.',
       },
     ],

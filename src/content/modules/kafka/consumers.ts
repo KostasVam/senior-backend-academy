@@ -488,13 +488,13 @@ export default defineQuestions('kafka', 'consumers', [
     options: [
       {
         id: 'latest',
-        text: 'A group with no committed offsets starts where `auto.offset.reset` says, and the default is `latest`. Set it to `earliest` for this group before its first start, or reset the group\'s offsets to the earliest position.',
+        text: 'A group with no committed offsets starts where `auto.offset.reset` says, and the default is `latest`. Set it to `earliest` for this group.',
         rationale:
-          'Correct. The reset policy applies only when the group has no valid committed offset for a partition, which is exactly the situation of a brand-new group. With `latest` it starts at the log end, so the existing seven days are never read.',
+          'Correct. Set it before the group\'s first start, or reset the group\'s offsets to the earliest position. The reset policy applies only when the group has no valid committed offset for a partition, which is exactly the situation of a brand-new group. With `latest` it starts at the log end, so the existing seven days are never read.',
       },
       {
         id: 'seek-every-start',
-        text: 'Consumers always start at the log end. Call `seekToBeginning` on the assigned partitions every time the service starts.',
+        text: 'Consumers always start at the log end, so old records are skipped. Call `seekToBeginning` on the assigned partitions every time the service starts.',
         rationale:
           'The first sentence is wrong: an existing group resumes from its committed offsets. Seeking to the beginning on every start would also reprocess seven days of data after each deployment or rebalance.',
       },

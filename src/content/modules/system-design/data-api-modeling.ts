@@ -683,13 +683,13 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
     options: [
       {
         id: 'lsn-token',
-        text: 'After a write, return the primary\'s WAL position to the client as a token; serve that client\'s reads from a replica only once it has replayed that position, otherwise from the primary.',
+        text: 'After a write, return the primary\'s WAL position as a token; a replica serves that client\'s reads once it has replayed it, else the primary does.',
         rationale:
-          'Correct. The token states exactly how far a replica must be to include the user\'s writes. A replica compares it with `pg_last_wal_replay_lsn()`; when it is behind, the read goes to the primary or waits briefly. It works for any lag, covers lists as well as single orders, and costs nothing on the write path.',
+          'Correct. A replica serves a read only once it has replayed the token\'s position. The token states exactly how far a replica must be to include the user\'s writes. A replica compares it with `pg_last_wal_replay_lsn()`; when it is behind, the read goes to the primary or waits briefly. It works for any lag, covers lists as well as single orders, and costs nothing on the write path.',
       },
       {
         id: 'sticky-window',
-        text: 'For 5 seconds after a user writes anything, route all of that user\'s reads to the primary; after that, use the replicas again.',
+        text: 'For 5 seconds after a user writes anything, route all of that user\'s reads to the primary; after that, use the replicas again as normal.',
         rationale:
           'Wrong. It is a common approximation, but it guarantees read-your-writes only while lag stays below the window. With lag of up to 30 seconds during batch jobs, a read 6 seconds after the write can still miss it.',
       },

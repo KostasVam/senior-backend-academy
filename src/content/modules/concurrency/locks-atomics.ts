@@ -920,9 +920,9 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     options: [
       {
         id: 'use-before-validate',
-        text: '`latest()` indexes the array with values read optimistically before calling `validate`. A reader can see the new 8-element array from `compact` together with the old `size`, and the exception escapes before validation can detect the conflict.',
+        text: '`latest()` uses optimistically read values before `validate`: it can pair the new 8-element array from `compact` with the old `size` and throw.',
         rationale:
-          'Correct. Values read in optimistic mode may be mutually inconsistent until `validate` succeeds. Indexing with them can fail before the check runs. Copy the fields into locals, validate, and only then use them.',
+          'Correct. The exception escapes before validation can detect the conflict. Values read in optimistic mode may be mutually inconsistent until `validate` succeeds. Indexing with them can fail before the check runs. Copy the fields into locals, validate, and only then use them.',
       },
       {
         id: 'zero-stamp',

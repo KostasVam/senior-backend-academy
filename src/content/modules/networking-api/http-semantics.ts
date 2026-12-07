@@ -619,9 +619,9 @@ Cache-Control: {{secret}}`,
     options: [
       {
         id: 'preflight-auth',
-        text: 'The browser sends a CORS preflight, which never carries the `Authorization` header; the authentication filter rejects it with 401, and a failed preflight blocks the `PUT`. Answer preflights in the CORS filter before authentication.',
+        text: 'The CORS preflight carries no `Authorization` header, so the authentication filter rejects it with 401 and blocks the `PUT`. Answer preflights before authentication.',
         rationale:
-          'Correct. The method and headers make this a request that needs a preflight. The preflight lists `authorization` in `Access-Control-Request-Headers` but does not send its value, and the Fetch standard requires an ok (2xx) status plus the right `Access-Control-Allow-*` headers before the actual request is sent.',
+          'Correct. Handle preflights in the CORS filter, ahead of authentication. The method and headers make this a request that needs a preflight. The preflight lists `authorization` in `Access-Control-Request-Headers` but does not send its value, and the Fetch standard requires an ok (2xx) status plus the right `Access-Control-Allow-*` headers before the actual request is sent.',
       },
       {
         id: 'wildcard',
@@ -637,7 +637,7 @@ Cache-Control: {{secret}}`,
       },
       {
         id: 'method',
-        text: 'CORS only allows `GET`, `HEAD` and `POST` across origins. Change the endpoint to `POST` so that the browser accepts it.',
+        text: 'CORS only allows `GET`, `HEAD` and `POST` across origins, so the `PUT` is blocked. Change the endpoint to `POST` so that the browser accepts it.',
         rationale:
           'Wrong. Those three methods can be sent without a preflight, if headers allow; any other method is allowed after a successful preflight that lists it in `Access-Control-Allow-Methods`. With `application/json` and `Authorization`, even a `POST` would need a preflight.',
       },

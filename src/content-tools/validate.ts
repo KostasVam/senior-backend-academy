@@ -20,6 +20,7 @@ import {
 } from '@/domain/content/schema'
 import { ExerciseSchema } from '@/domain/content/exercise'
 import { PrimerSchema } from '@/domain/content/primer'
+import { fingerprint } from './fingerprint'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -117,6 +118,45 @@ function checkRubricIds(rubric: readonly { id: string }[], where: string, label:
   }
 }
 
+const CODE_CHECKS = ['compiled', 'executed', 'output'] as const
+
+/** The fingerprint a review of this item should record, or undefined for an unknown id. */
+export function fingerprintOf(raw: RawContent, id: string): string | undefined {
+  const item = reviewedItems(raw).find(([where]) => where === id)?.[1]
+  return item ? fingerprint(item) : undefined
+}
+
+/** Every item that carries a review record, with the name used for it in messages. Primers are named "primer:module/subtopic". */
+function reviewedItems(raw: RawContent): [string, { review?: unknown }][] {
+  return [
+    ...[...raw.questions, ...raw.designs, ...raw.incidents, ...raw.exercises].map((x): [string, { review?: unknown }] => [x.id, x]),
+    ...raw.primers.map((p): [string, { review?: unknown }] => [`primer:${p.module}/${p.subtopic}`, p]),
+  ]
+}
+
+/** Claims in a review record must be consistent with each other and with the item. */
+export function checkReview(where: string, item: { review?: unknown }, add: (f: Finding) => void) {
+  const review = item.review
+  if (!review || typeof review !== 'object') return
+  const r = review as { status?: string; checks?: string[]; by?: string; fingerprint?: string }
+  const error = (message: string) => add({ level: 'error', where, message })
+  if (r.checks) {
+    for (const c of duplicates(r.checks)) error(`review: check "${c}" is listed twice`)
+    if (r.status !== 'draft' && r.checks.length === 0) error(`review: status "${r.status}" with an empty list of checks`)
+    const json = JSON.stringify(item)
+    const hasCode = json.includes('```') || json.includes('"code":')
+    for (const c of CODE_CHECKS) if (r.checks.includes(c) && !hasCode) error(`review: claims "${c}" but the item has no code`)
+    if (r.checks.includes('output') && !r.checks.includes('executed')) error('review: claims "output" without "executed"')
+  }
+  if (r.status === 'verified' && r.by === 'second-model') error('review: a second model’s reading is not verification; use "reviewed"')
+  if (r.status === 'verified' && r.checks && !r.checks.some((c) => c === 'claims' || c === 'executed' || c === 'output')) {
+    error('review: "verified" needs a check against sources or by execution (claims, executed or output)')
+  }
+  if (r.fingerprint && r.fingerprint !== fingerprint(item)) {
+    error('review: the item changed after it was reviewed (fingerprint mismatch). Review it again, or set the status back to draft')
+  }
+}
+
 function checkQuestion(q: Question, add: (f: Finding) => void) {
   const where = q.id
   const error = (message: string) => add({ level: 'error', where, message })
@@ -144,6 +184,9 @@ function checkQuestion(q: Question, add: (f: Finding) => void) {
       const ids = q.options.map((o) => o.id)
       for (const id of duplicates(ids)) error(`duplicate option id "${id}"`)
       if (!ids.includes(q.answer)) error(`answer "${q.answer}" is not an option id`)
+      const correct = q.options.find((o) => o.id === q.answer)?.text.length ?? 0
+      const others = q.options.filter((o) => o.id !== q.answer).map((o) => o.text.length)
+      if (others.length && correct >= LENGTH_CUE * Math.max(...others)) warning('the correct option is clearly the longest; trim it or give the wrong options comparable detail (docs/CONTENT_GUIDE.md, "Answer cues")')
       break
     }
     case 'multi': {
@@ -254,6 +297,10 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     ...raw.exercises.map((e) => e?.id),
   ].filter((id): id is string => typeof id === 'string')
   for (const id of duplicates(allIds)) add({ level: 'error', where: id, message: 'duplicate item id' })
+
+  // --- Review records ------------------------------------------------------
+  // Run on the raw items, so the fingerprint is the one `content:fingerprint` prints.
+  for (const [where, item] of reviewedItems(raw)) checkReview(where, item, add)
 
   // --- Questions -----------------------------------------------------------
   for (const q of questions) checkQuestion(q, add)
@@ -452,6 +499,9 @@ export interface QualityMetrics {
   repeatedOptions: { text: string; count: number }[]
 }
 
+/** A correct option at least this many times longer than every other option is a cue. */
+export const LENGTH_CUE = 1.25
+
 const ABSOLUTE = /\b(always|never|only|all|none|every|guarantee[sd]?|impossible|cannot)\b/i
 
 function qualityMetrics(questions: RawContent['questions']): QualityMetrics {
@@ -459,7 +509,7 @@ function qualityMetrics(questions: RawContent['questions']): QualityMetrics {
   const clearly = singles.filter((q) => {
     const correct = q.options.find((o) => o.id === q.answer)?.text.length ?? 0
     const others = q.options.filter((o) => o.id !== q.answer).map((o) => o.text.length)
-    return correct >= 1.25 * Math.max(...others)
+    return correct >= LENGTH_CUE * Math.max(...others)
   })
   const position = tally(singles, (q) => String(q.options.findIndex((o) => o.id === q.answer)))
   let correctAbs = 0

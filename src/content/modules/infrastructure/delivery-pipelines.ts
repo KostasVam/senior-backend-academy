@@ -452,9 +452,9 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
     options: [
       {
         id: 'rebuild',
-        text: 'Production runs a different artefact: the rebuild six days later resolved the floating base tag and the open version ranges to newer releases. Build once, promote the tested digest, and pin dependencies with a lock file.',
+        text: 'Production runs a different artefact: the rebuild resolved the floating base tag and open version ranges to newer releases. Promote the tested digest.',
         rationale:
-          'Correct. The two digests differ although the commit is the same. `python:3.12-slim` and `pydantic>=2` resolve to whatever is newest at build time, so the production image can contain a newer library release with stricter validation that staging never tested.',
+          'Correct. Build once, promote the tested digest, and pin dependencies with a lock file. The rebuild six days later produced a different image. The two digests differ although the commit is the same. `python:3.12-slim` and `pydantic>=2` resolve to whatever is newest at build time, so the production image can contain a newer library release with stricter validation that staging never tested.',
       },
       {
         id: 'stale-cache',
@@ -470,7 +470,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       },
       {
         id: 'traffic',
-        text: 'Production traffic contains invoice data that staging never sees. Copy anonymised production data to staging and repeat the test day.',
+        text: 'Production traffic contains invoice data that staging never sees, so the bug stays hidden. Copy anonymised production data to staging and repeat the test day.',
         rationale:
           'Better test data is valuable, but it does not explain why the same commit behaves differently, and the evidence points elsewhere: the artefacts themselves differ. Testing a different image than the one deployed would remain the problem.',
       },

@@ -130,9 +130,9 @@ export default defineQuestions('redis-caching', 'data-structures-expiry', [
     options: [
       {
         id: 'sessions-evicted',
-        text: 'Redis evicts sessions, the only keys with a TTL, so users are logged out early; when no key with a TTL is left, writes that need memory fail with an out-of-memory error.',
+        text: 'Redis evicts sessions, the only keys with a TTL, so users are logged out early; once none is left, writes that need memory fail.',
         rationale:
-          'Correct. `volatile-lru` chooses victims only among keys with an expiry. The cache entries are no longer candidates, so sessions are evicted. If no candidate remains, the policy behaves like `noeviction` and rejects commands that add data.',
+          'Correct. The failure is an out-of-memory error. `volatile-lru` chooses victims only among keys with an expiry. The cache entries are no longer candidates, so sessions are evicted. If no candidate remains, the policy behaves like `noeviction` and rejects commands that add data.',
       },
       {
         id: 'cache-evicted',
@@ -142,7 +142,7 @@ export default defineQuestions('redis-caching', 'data-structures-expiry', [
       },
       {
         id: 'oom-immediately',
-        text: 'Every write is rejected with an out-of-memory error as soon as the limit is reached, because some keys have no TTL.',
+        text: 'Every write is rejected with an out-of-memory error as soon as the limit is reached, because some keys have no TTL and the policy cannot evict them.',
         rationale:
           'While keys with a TTL exist, Redis evicts among them to make room. Writes fail only when there is nothing left that the policy may evict.',
       },

@@ -62,19 +62,19 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     options: [
       {
         id: 'remote-call-under-lock',
-        text: 'One request thread holds the `RateCache` monitor while it waits for the partner HTTP response, and the other 199 queue for that monitor. Fetch outside the synchronized region (and give the call a timeout).',
+        text: 'One request thread holds the `RateCache` monitor during the partner HTTP call, and the other 199 queue for it. Fetch outside the synchronized region.',
         rationale:
-          'Correct. `exec-4` has `- locked <0x...e1b4c2a0> (a ...RateCache)` in `RateCache.get`, and its stack continues through `refresh` into `HttpClient.send`, parked on a `CompletableFuture`. The other 199 are `BLOCKED` on the same address. While the partner call is slow, every request that needs `RateCache` waits.',
+          'Correct. The call should also get a timeout. `exec-4` has `- locked <0x...e1b4c2a0> (a ...RateCache)` in `RateCache.get`, and its stack continues through `refresh` into `HttpClient.send`, parked on a `CompletableFuture`. The other 199 are `BLOCKED` on the same address. While the partner call is slow, every request that needs `RateCache` waits.',
       },
       {
         id: 'deadlock',
-        text: 'Two threads wait for each other\'s locks. Restart the service and acquire the locks in a fixed order.',
+        text: 'Two threads wait for each other\'s locks, so the requests never complete. Restart the service and acquire the locks in a fixed order.',
         rationale:
           'A deadlock needs a cycle. The holder is not waiting for any lock; it waits for a network response. The JVM reports a deadlock as "Found one Java-level deadlock", and none was reported.',
       },
       {
         id: 'raise-threads',
-        text: 'The request pool is exhausted. Raise the Tomcat maximum thread count so that more requests can be served.',
+        text: 'The request pool is exhausted because its limit is too low. Raise the Tomcat maximum thread count so that more requests can be served.',
         rationale:
           'The pool is exhausted because of the lock, not because the limit is too low. New threads would also block on the same monitor, and the service would just accumulate more stuck threads.',
       },
@@ -287,31 +287,31 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     options: [
       {
         id: 'promotion-outran-marking',
-        text: 'The import promoted data into the old generation faster than marking and mixed collections could free space, so G1 ran out of room to evacuate into and fell back to a full collection. Give marking more headroom and reduce promotion during the import. It is not a leak.',
+        text: 'The import promoted data into the old generation faster than marking and mixed collections could free it, so G1 ran out of space to evacuate into. It is not a leak.',
         rationale:
-          'Correct. After GC(902) the occupancy after each young pause climbs 3350, 4710, 6101 MB; the third pause logs `To-space exhausted`, and the full collection brings the heap down to 2704 MB, close to the 2650 MB floor before the import. The data was garbage, and it was promoted faster than the concurrent cycle (still running at GC(903)) could reclaim it.',
+          'Correct. G1 fell back to a full collection. Give marking more headroom and reduce promotion during the import. After GC(902) the occupancy after each young pause climbs 3350, 4710, 6101 MB; the third pause logs `To-space exhausted`, and the full collection brings the heap down to 2704 MB, close to the 2650 MB floor before the import. The data was garbage, and it was promoted faster than the concurrent cycle (still running at GC(903)) could reclaim it.',
       },
       {
         id: 'leak',
-        text: 'The old generation holds data that is never released. Take a heap dump before the next occurrence and raise `-Xmx` in the meantime.',
+        text: 'The old generation holds data that is never released, so occupancy keeps growing. Take a heap dump before the next occurrence and raise `-Xmx` in the meantime.',
         rationale:
           'The full collection reclaims 8186 MB down to 2704 MB, and the earlier mixed collections end at 2650 MB. The floor is flat, so the memory was reclaimable. A leak would show a floor that rises from one collection to the next.',
       },
       {
         id: 'pause-goal',
-        text: 'The default pause goal is too loose. Lower `-XX:MaxGCPauseMillis` so that G1 keeps every pause short.',
+        text: 'The default pause goal is too loose, so G1 lets pauses grow. Lower `-XX:MaxGCPauseMillis` so that G1 keeps pauses short.',
         rationale:
           'G1 is already exceeding its 200 ms goal because it is out of space, not because the goal is loose. A lower target makes the young generation smaller and the collector more aggressive, which raises the work per second and does not create free regions.',
       },
       {
         id: 'metaspace',
-        text: 'The full collection was triggered by Metaspace reaching its threshold after class loading during the import. Raise `-XX:MetaspaceSize`.',
+        text: 'The full collection was triggered by Metaspace reaching its threshold after class loading during the import. Raise `-XX:MetaspaceSize` to postpone it.',
         rationale:
           'A Metaspace-triggered collection logs "Metadata GC Threshold" as its cause. Here the full collection follows a `To-space exhausted` young pause at a heap that is 8186 MB full.',
       },
       {
         id: 'system-gc',
-        text: 'Something called `System.gc()` during the import. Disable explicit collections with `-XX:+DisableExplicitGC`.',
+        text: 'Something called `System.gc()` during the import, which forced the full collection. Disable explicit collections with `-XX:+DisableExplicitGC`.',
         rationale:
           'An explicit collection is labelled `Pause Full (System.gc())`. This one is a `G1 Compaction Pause`, preceded by an evacuation failure.',
       },

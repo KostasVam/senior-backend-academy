@@ -138,9 +138,9 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     options: [
       {
         id: 'humongous',
-        text: 'Large arrays are being allocated as humongous objects straight into the old generation, and only a marking cycle frees them. Raise `-XX:G1HeapRegionSize` to 8m, or stop materialising whole result sets.',
+        text: 'Large arrays are allocated as humongous objects straight into the old generation. Raise `-XX:G1HeapRegionSize` to 8m.',
         rationale:
-          'Correct. The pause cause is "G1 Humongous Allocation", more than 500 regions are humongous, and the Remark phase frees about 2 GB each time. With 4 MB regions, the lists\' backing arrays of 2 MB or more are humongous; with 8 MB regions they become ordinary young objects.',
+          'Correct. Only a marking cycle frees humongous objects. The other remedy is to stop materialising whole result sets. The pause cause is "G1 Humongous Allocation", more than 500 regions are humongous, and the Remark phase frees about 2 GB each time. With 4 MB regions, the lists\' backing arrays of 2 MB or more are humongous; with 8 MB regions they become ordinary young objects.',
       },
       {
         id: 'eden',
@@ -150,7 +150,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
       {
         id: 'leak',
-        text: 'The old generation is leaking, which keeps occupancy above the marking threshold. Capture a heap dump and look for the retained objects.',
+        text: 'The old generation is leaking, which keeps its occupancy above the marking threshold. Capture a heap dump and look for the retained objects.',
         rationale:
           'The old region count is flat at 388 to 389, and each cycle brings the heap from about 4.4 GB back to 2.3 GB. Garbage is being reclaimed in full; it is simply produced in the wrong place.',
       },

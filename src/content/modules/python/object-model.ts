@@ -179,7 +179,7 @@ export default defineQuestions('python', 'object-model', [
       },
       {
         id: 'd',
-        text: '`False`, `1`, `2`',
+        text: '`False`, `1`, `TypeError`',
         rationale:
           '`eq=True` is the default for `@dataclass`, frozen or not, so two instances with equal fields compare equal.',
       },

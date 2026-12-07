@@ -419,9 +419,9 @@ export default defineQuestions('security', 'cryptography-secrets', [
     options: [
       {
         id: 'both-lost',
-        text: 'Nonces repeat across replicas and restarts. Each repeated pair reveals the XOR of two plaintexts and lets an observer solve for the authentication subkey, after which forged ciphertexts pass verification.',
+        text: 'Nonces repeat across replicas and restarts. A repeated pair reveals the XOR of two plaintexts and exposes the authentication subkey, so forgeries verify.',
         rationale:
-          'Correct. Reusing a nonce under the same key breaks both properties GCM provides: confidentiality for the affected messages, and integrity for all messages under the key.',
+          'Correct. From two messages under one nonce an observer can solve for the authentication subkey, after which forged ciphertexts pass verification. Reusing a nonce under the same key breaks both properties GCM provides: confidentiality for the affected messages, and integrity for all messages under the key.',
       },
       {
         id: 'confidentiality-only',

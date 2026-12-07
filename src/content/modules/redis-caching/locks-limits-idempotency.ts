@@ -191,13 +191,13 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
     options: [
       {
         id: 'fencing',
-        text: 'Hand out an increasing number with every lock grant, send it with each write, and have the storage refuse a write whose number is lower than one it has already accepted.',
+        text: 'Hand out an increasing number with each lock grant and have the storage refuse writes numbered lower than one it already accepted.',
         rationale:
-          'Correct. `worker-a` would write with a lower number than `worker-b` and be refused. The check is made by the resource at the moment of the write, so it does not depend on the paused worker knowing that its lease has expired.',
+          'Correct. Each worker sends its number with every write. `worker-a` would write with a lower number than `worker-b` and be refused. The check is made by the resource at the moment of the write, so it does not depend on the paused worker knowing that its lease has expired.',
       },
       {
         id: 'longer-ttl',
-        text: 'Raise the lock TTL from 10 seconds to 60 seconds, comfortably above the longest pause observed so far.',
+        text: 'Raise the lock TTL from 10 seconds to 60 seconds, which is comfortably above the longest pause observed so far.',
         rationale:
           'This makes the event rarer, not impossible: pauses, slow I/O and network delays have no upper bound. It also means that after a real crash nobody can take the lock for a minute.',
       },

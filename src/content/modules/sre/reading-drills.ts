@@ -29,9 +29,9 @@ export default defineQuestions('sre', 'incident-recovery', [
     options: [
       {
         id: 'roll-back',
-        text: 'Roll back to 0% now. Connection use rises in proportion to the v2 share and has hit the limit, so both versions are failing the SLO, and going to 100% could not work. Fix the connection use of v2, then repeat the canary.',
+        text: 'Roll back to 0% now. Connection use rises with the v2 share and has hit the limit, so both versions fail the SLO. Fix v2, then repeat the canary.',
         rationale:
-          'Correct. Connections in use grow by about 1.1 per point of v2 share (41, 47, 69, 96) and reach 100 at 50% after the hold; v1 and v2 both breach the SLO there (0.92% and 0.97% errors, p99 above 400 ms). At 100% v2 would need about 151 connections against a maximum of 100.',
+          'Correct. Going to 100% could not work, and the fix is to reduce the connection use of v2. Connections in use grow by about 1.1 per point of v2 share (41, 47, 69, 96) and reach 100 at 50% after the hold; v1 and v2 both breach the SLO there (0.92% and 0.97% errors, p99 above 400 ms). At 100% v2 would need about 151 connections against a maximum of 100.',
       },
       {
         id: 'promote',
@@ -41,7 +41,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
       {
         id: 'hold-warmup',
-        text: 'Hold at 50% a little longer: the first minutes after a step are noisy, and caches and pools need time to warm up.',
+        text: 'Hold at 50% a little longer: the first minutes after a step are noisy, and caches and connection pools need time to warm up.',
         rationale:
           'Step 4 is that longer hold, and it is worse than step 3 on every column: 5xx up from 0.31%/0.38% to 0.92%/0.97%, p99 up by more than 100 ms, and the pool at its limit. There is no sign of settling.',
       },

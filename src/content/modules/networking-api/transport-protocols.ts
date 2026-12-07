@@ -178,7 +178,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     options: [
       {
         id: 'overload',
-        text: '`pricing-service` is overloaded and resets connections. Add instances and raise its accept backlog.',
+        text: '`pricing-service` is overloaded and resets connections under load. Add instances and raise its accept backlog.',
         rationale:
           'The failed requests never reach `pricing-service` (no access log entry), they fail within 1 to 2 ms, and they cluster in the quietest hours. None of that fits overload.',
       },
@@ -190,9 +190,9 @@ export default defineQuestions('networking-api', 'transport-protocols', [
       },
       {
         id: 'stale-idle',
-        text: 'The load balancer closes connections that are idle for 60 s, but the client keeps them for up to 300 s and reuses them unchecked. Make the client drop connections idle for less than 60 s, for example 45 s.',
+        text: 'The load balancer closes connections idle for 60 s, but the client reuses them unchecked for up to 300 s. Make the client drop connections idle for 45 s.',
         rationale:
-          'Correct. Every failure is on a connection that was idle for more than 60 s, every success on one idle for less. The load balancer has already closed its side; the client only finds out when it writes the next request and gets a reset.',
+          'Correct. Any idle limit below 60 s works. Every failure is on a connection that was idle for more than 60 s, every success on one idle for less. The load balancer has already closed its side; the client only finds out when it writes the next request and gets a reset.',
       },
       {
         id: 'backend-keepalive',
@@ -202,7 +202,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
       },
       {
         id: 'tls-resumption',
-        text: 'TLS session tickets expire after 60 s, forcing a renegotiation that the load balancer rejects. Extend the ticket lifetime.',
+        text: 'TLS session tickets expire after 60 s, forcing a renegotiation that the load balancer rejects. Extend the ticket lifetime beyond 60 s.',
         rationale:
           'Ticket lifetime affects only whether a **new** connection can resume an earlier session. It does not invalidate an established connection, and a failed resumption falls back to a full handshake, not to a reset.',
       },
@@ -644,9 +644,9 @@ public class PricingClient {
     options: [
       {
         id: 'l4-long-lived',
-        text: 'The Service balances TCP connections, not requests, and each client keeps one long-lived HTTP/2 connection carrying all its calls. Balance per request: client-side round robin over a headless Service, or an L7 proxy, plus a maximum connection age on the server.',
+        text: 'The Service balances TCP connections, not requests, and each client keeps one long-lived HTTP/2 connection. Balance per request, for example with an L7 proxy.',
         rationale:
-          'Correct. kube-proxy picks a backend when a connection is opened. The four clients opened their connections days ago and multiplex every RPC over them, so the new pods are never chosen. Per-request balancing fixes the distribution; a maximum connection age makes clients reconnect periodically and pick up new pods.',
+          'Correct. Client-side round robin over a headless Service also balances per request, and a maximum connection age on the server makes clients reconnect. kube-proxy picks a backend when a connection is opened. The four clients opened their connections days ago and multiplex every RPC over them, so the new pods are never chosen. Per-request balancing fixes the distribution; a maximum connection age makes clients reconnect periodically and pick up new pods.',
       },
       {
         id: 'readiness',

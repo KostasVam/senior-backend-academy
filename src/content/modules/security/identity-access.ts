@@ -556,9 +556,9 @@ export default defineQuestions('security', 'identity-access', [
     options: [
       {
         id: 'workload-not-user',
-        text: 'Unsafe. mTLS proves which workload is calling, not which user the request is for or whether that user may use the account. `ledger` still needs a user-level decision from a verifiable token, plus a policy on which workloads may call it.',
+        text: 'Unsafe. mTLS proves which workload is calling, not which user the request is for. `ledger` still needs a verifiable user token and a workload policy.',
         rationale:
-          'Correct. Mutual TLS answers "which service is on the other end?". It says nothing about the end user, so without the token check `ledger` would honour any account id sent by any workload that can reach it.',
+          'Correct. The user-level decision, including whether that user may use the account, must come from a verifiable token, and a policy must say which workloads may call `ledger`. Mutual TLS answers "which service is on the other end?". It says nothing about the end user, so without the token check `ledger` would honour any account id sent by any workload that can reach it.',
       },
       {
         id: 'redundant',
@@ -568,13 +568,13 @@ export default defineQuestions('security', 'identity-access', [
       },
       {
         id: 'encryption-only',
-        text: 'Unsafe, because mTLS only encrypts the traffic: it does not authenticate the client, so `ledger` cannot know which workload sent the request.',
+        text: 'Unsafe, because mTLS only encrypts the traffic: it does not authenticate the client, so `ledger` cannot know which workload sent the request or whether it is trusted.',
         rationale:
           'Wrong about mTLS. In mutual TLS the client presents a certificate that the server verifies, so the calling workload is authenticated. The flaw in the proposal lies elsewhere.',
       },
       {
         id: 'header-user',
-        text: 'Sound, provided `payments-api` sends the user id in a request header, which `ledger` can trust because the connection is mutually authenticated.',
+        text: 'Sound, provided `payments-api` sends the user id in a request header, which `ledger` can trust because the connection is mutually authenticated and encrypted.',
         rationale:
           'mTLS authenticates the sender of the header, not the truth of its value. Any workload able to reach `ledger` can set any user id, and nothing proves that the user approved the withdrawal.',
       },
@@ -648,19 +648,19 @@ export default defineQuestions('security', 'identity-access', [
     options: [
       {
         id: 'fixation',
-        text: 'Session fixation. Issue a new session identifier at login and at every privilege change, copying the basket into the new session.',
+        text: 'Session fixation. Issue a new session identifier at login, copying the basket into the new session.',
         rationale:
-          'Correct. An identifier that existed before authentication, and that someone else may know or have planted, becomes an authenticated session. A fresh identifier at login makes any earlier one worthless.',
+          'Correct. Issue a fresh identifier at every privilege change as well. An identifier that existed before authentication, and that someone else may know or have planted, becomes an authenticated session. A fresh identifier at login makes any earlier one worthless.',
       },
       {
         id: 'login-csrf',
-        text: 'Cross-site request forgery on the login form. An anti-CSRF token on the login form fixes the flow.',
+        text: 'Cross-site request forgery on the login form. An anti-CSRF token on the login form stops forged logins and fixes the flow.',
         rationale:
           'Login CSRF is a real but different issue: the attacker logs the victim into the attacker\'s account. A form token does nothing about an identifier that stays valid across authentication.',
       },
       {
         id: 'encrypt-cookie',
-        text: 'Cookie theft by script. The session identifier must be encrypted before it is stored in the cookie.',
+        text: 'Cookie theft by script. The session identifier must be encrypted before it is stored in the cookie, so that a stolen value is useless.',
         rationale:
           '`HttpOnly` already keeps the cookie away from scripts, and encrypting a random identifier adds nothing: the encrypted value is simply the new bearer secret.',
       },

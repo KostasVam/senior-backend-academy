@@ -204,9 +204,9 @@ export default defineQuestions('distributed-systems', 'resilience', [
     options: [
       {
         id: 'deadline',
-        text: 'Propagate the request\'s deadline downstream, so that each hop uses only the time that remains and stops once it has passed.',
+        text: 'Propagate the request\'s deadline downstream so that each hop uses only the time that remains.',
         rationale:
-          'Correct. With a deadline at 2,000 ms the pricing query would be cancelled at that point instead of running to 2,880 ms, and `quote-service` would not start the risk call at 2,930 ms at all.',
+          'Correct. Each hop stops once the deadline has passed. With a deadline at 2,000 ms the pricing query would be cancelled at that point instead of running to 2,880 ms, and `quote-service` would not start the risk call at 2,930 ms at all.',
       },
       {
         id: 'raise-gateway',
@@ -221,13 +221,13 @@ export default defineQuestions('distributed-systems', 'resilience', [
       },
       {
         id: 'breaker',
-        text: 'Add a circuit breaker in `quote-service` around its calls to `pricing-service`.',
+        text: 'Add a circuit breaker in `quote-service` around its calls to `pricing-service`, so that it stops calling a slow dependency.',
         rationale:
           'The pricing call returns in 2.9 seconds, inside the 5-second timeout, so `quote-service` counts it as a success and the breaker has nothing to trip on. The risk call would still be made after the caller has left.',
       },
       {
         id: 'parallel',
-        text: 'Call `pricing-service` and `risk-service` in parallel instead of one after the other.',
+        text: 'Call `pricing-service` and `risk-service` in parallel instead of one after the other, to cut the total latency.',
         rationale:
           'That shortens the request to about 2.9 seconds, still beyond what the client waits. The pricing work after 2,000 ms is still wasted, and the risk work is now always done.',
       },

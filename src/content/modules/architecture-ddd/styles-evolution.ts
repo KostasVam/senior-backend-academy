@@ -585,9 +585,9 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     options: [
       {
         id: 'outbox',
-        text: 'Write a change record to an outbox table in the same monolith transaction as each address update, and have a relay or log-based change data capture deliver the records, keyed by customer, to the profile service, which applies them idempotently.',
+        text: 'Write an outbox row in the same transaction as each address update; a relay delivers the rows, keyed by customer, to the profile service.',
         rationale:
-          'Correct. A record exists exactly when the update committed, delivery is at least once and ordered per customer, and idempotent application handles redelivery. Propagation takes seconds.',
+          'Correct. A log-based change data capture connector can replace the relay, and the profile service applies the records idempotently. A record exists exactly when the update committed, delivery is at least once and ordered per customer, and idempotent application handles redelivery. Propagation takes seconds.',
       },
       {
         id: 'dual-write',

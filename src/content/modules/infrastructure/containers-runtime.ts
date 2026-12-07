@@ -520,9 +520,9 @@ export default defineQuestions('infrastructure', 'containers', [
     options: [
       {
         id: 'sixteen',
-        text: '16. The JVM derives the count from the CPU quota, which no longer exists, and not from the request, so GC threads and default pools are sized for 16 CPUs while only 2 are reserved.',
+        text: '16. With no CPU quota set, the JVM falls back to the cpuset, so GC threads and default pools are sized for 16 CPUs.',
         rationale:
-          'Correct. Since JDK 19 (backported to 17.0.5 and 11.0.17), container detection uses the CPU quota and the cpuset, but no longer CPU shares or weight. Without a limit there is no quota, and the cpuset spans all 16 CPUs.',
+          'Correct. The JVM does not derive the count from the request, so it sizes for 16 CPUs while only 2 are reserved. Since JDK 19 (backported to 17.0.5 and 11.0.17), container detection uses the CPU quota and the cpuset, but no longer CPU shares or weight. Without a limit there is no quota, and the cpuset spans all 16 CPUs.',
       },
       {
         id: 'two-shares',

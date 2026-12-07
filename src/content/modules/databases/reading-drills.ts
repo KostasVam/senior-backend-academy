@@ -218,31 +218,31 @@ export default defineQuestions('databases', 'indexing-plans', [
     options: [
       {
         id: 'bind-long',
-        text: 'Bind the value as a `long` with `setLong`, or cast the parameter in SQL (`account_id = CAST(? AS bigint)`), so that the comparison is `bigint = bigint`.',
+        text: 'Bind the value as a `long` with `setLong`, so that the comparison is `bigint = bigint`.',
         rationale:
-          'Correct. `setBigDecimal` sends a `numeric` parameter. There is no cross-type `bigint = numeric` operator in the B-tree operator family, so PostgreSQL casts the column to `numeric` for every row: `Filter: ((account_id)::numeric = ...)`. Matching the types lets the index on `account_id` be used.',
+          'Correct. Casting the parameter in SQL (`account_id = CAST(? AS bigint)`) has the same effect. `setBigDecimal` sends a `numeric` parameter. There is no cross-type `bigint = numeric` operator in the B-tree operator family, so PostgreSQL casts the column to `numeric` for every row: `Filter: ((account_id)::numeric = ...)`. Matching the types lets the index on `account_id` be used.',
       },
       {
         id: 'analyze',
-        text: 'Run `ANALYZE payment`, because the estimate of 200,000 rows is far from the 12 returned.',
+        text: 'Run `ANALYZE payment`, because the planner\'s estimate of 200,000 rows is far from the 12 rows returned.',
         rationale:
           'The estimate is a default guess for a predicate on an expression (a cast) of the column, which has no statistics. Fresh column statistics for `account_id` would not apply to `(account_id)::numeric`, and statistics cannot make an index usable.',
       },
       {
         id: 'more-workers',
-        text: 'Increase `max_parallel_workers_per_gather` so that the table scan is divided among more workers.',
+        text: 'Increase `max_parallel_workers_per_gather` so that the sequential scan is divided among more parallel workers.',
         rationale:
           'Each additional worker reads a share of the same 666,700 pages. The query would still read the whole table to return 12 rows, at the price of more CPU and I/O for every lookup.',
       },
       {
         id: 'reindex',
-        text: 'The index on `account_id` is invalid or bloated. Rebuild it with `REINDEX INDEX CONCURRENTLY`.',
+        text: 'The index on `account_id` is invalid or bloated, so the planner skips it. Rebuild it with `REINDEX INDEX CONCURRENTLY`.',
         rationale:
           'An unusable index would leave the filter as `account_id = 88123456`. The filter shows `(account_id)::numeric = ...`, so the planner sees a usable index and cannot apply it to the cast.',
       },
       {
         id: 'alter-numeric',
-        text: 'Change the column type to `numeric` so that it matches the parameter the application sends.',
+        text: 'Change the column type to `numeric` so that it matches the `BigDecimal` parameter the application sends.',
         rationale:
           'This rewrites a 40-million-row table, makes the key larger and slower to compare, and fixes the symptom for one client only. Other clients that bind a `long` would then face the opposite mismatch.',
       },
@@ -510,31 +510,31 @@ export default defineQuestions('databases', 'indexing-plans', [
     options: [
       {
         id: 'old-snapshot',
-        text: 'A session that has been idle in a transaction since 03:41 holds back the cleanup horizon (xmin 91823011). Vacuum cannot remove the 3.4 million dead tuples or mark their pages all-visible. End or fix that session, and set `idle_in_transaction_session_timeout`.',
+        text: 'A session idle in a transaction since 03:41 holds back the cleanup horizon, so vacuum cannot remove the dead tuples. End it and set a timeout.',
         rationale:
-          'Correct. The vacuum\'s "removable cutoff" of 91823011 equals the `backend_xmin` of pid 18422, and 3,400,000 tuples are "dead but not yet removable". Pages with such tuples are not all-visible, so the index-only scan fetches the heap for all 3,104 rows.',
+          'Correct. Because of the horizon (xmin 91823011), vacuum cannot remove the 3.4 million dead tuples or mark their pages all-visible. End or fix that session, and set `idle_in_transaction_session_timeout` so that it cannot recur. The vacuum\'s "removable cutoff" of 91823011 equals the `backend_xmin` of pid 18422, and 3,400,000 tuples are "dead but not yet removable". Pages with such tuples are not all-visible, so the index-only scan fetches the heap for all 3,104 rows.',
       },
       {
         id: 'tune-autovacuum',
-        text: 'Autovacuum does not run often enough. Lower `autovacuum_vacuum_scale_factor` for `order_item` so that it vacuums sooner.',
+        text: 'Autovacuum does not run often enough to keep up with the updates. Lower `autovacuum_vacuum_scale_factor` for `order_item` so that it vacuums sooner.',
         rationale:
           'It ran at 09:41, nine minutes ago. More frequent runs would find the same dead tuples still not removable, because the horizon is held by the old snapshot; extra vacuum work only adds load.',
       },
       {
         id: 'include-columns',
-        text: 'The index does not cover the query, so every row needs the table. Add the missing columns with `INCLUDE`.',
+        text: 'The index does not cover the query, so every row needs a visit to the table. Add the missing columns to the index with `INCLUDE`.',
         rationale:
           'The planner chose an `Index Only Scan`, so the index holds every column the query needs. The heap visits are for visibility checks, not for missing columns.',
       },
       {
         id: 'reindex',
-        text: 'The index entries point at dead row versions. Rebuild the index with `REINDEX INDEX CONCURRENTLY`.',
+        text: 'The index entries point at dead row versions, so each lookup visits the heap. Rebuild the index with `REINDEX INDEX CONCURRENTLY`.',
         rationale:
           'A rebuilt index would point at the same heap pages, and their visibility map bits would remain unset while the old snapshot exists. The new index would show the same `Heap Fetches`.',
       },
       {
         id: 'vacuum-full',
-        text: 'Run `VACUUM FULL order_item` to rewrite the table and reset the visibility information.',
+        text: 'Run `VACUUM FULL order_item` to rewrite the table without dead tuples and reset the visibility information of its pages.',
         rationale:
           'The tuples are not removable because an old snapshot may still need them, and `VACUUM FULL` is bound by the same horizon. It also takes an `ACCESS EXCLUSIVE` lock on a busy table for the duration of the rewrite.',
       },

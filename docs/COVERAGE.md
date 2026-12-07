@@ -86,13 +86,9 @@ Automatically graded questions: 531 of 648. The rest are open-ended and self-ass
 
 Cues that let a test-wise reader pick the answer without knowing the subject. Lower is better unless stated.
 
-- **Correct option is the longest** (single choice): 47%. Chance level is about 25% to 33%.
-- **Correct option is clearly the longest** (at least 25% longer than every other option): 17%, 33 questions.
+- **Correct option is the longest** (single choice): 35%. Chance level is about 25% to 33%.
+- **Correct option is clearly the longest** (at least 25% longer than every other option): 0%, 0 questions.
 - **Multiple choice, correct options longer on average than wrong ones:** 79% of 71 questions. About 50% is neutral.
-- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 20% of wrong options and 23% of correct ones. A large gap teaches "absolute means wrong".
+- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 20% of wrong options and 21% of correct ones. A large gap teaches "absolute means wrong".
 - **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 162, position 2: 16, position 3: 16, position 4: 5.
 - **Option texts repeated in three or more questions:** none.
-
-Questions where the correct option is clearly the longest:
-
-`arch-boundaries-009`, `arch-styles-007`, `concurrency-executors-007`, `concurrency-jmm-007`, `concurrency-locks-009`, `databases-plans-010`, `databases-plans-012`, `databases-sql-001`, `distsys-resilience-003`, `distsys-txmsg-003`, `infra-containers-009`, `infra-delivery-009`, `java-gc-002`, `java-gc-010`, `java-gc-012`, `java-runtime-001`, `kafka-consumers-005`, `kafka-delivery-005`, `kafka-delivery-007`, `networking-http-007`, `networking-transport-003`, `networking-transport-009`, `python-object-002`, `redis-data-003`, `redis-locks-002`, `redis-patterns-007`, `security-attacks-005`, `security-crypto-005`, `security-identity-007`, `security-identity-008`, `sre-incidents-009`, `sysdesign-modeling-008`, `testing-integration-004`

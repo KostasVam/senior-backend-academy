@@ -162,6 +162,18 @@ really ran it. The application never executes code and tells the learner so.
 - Only `https://` URLs. Prefer stable pages (versioned API docs, numbered proposals) over blog posts.
 - `npm run content:links` checks every URL. Do not invent URLs: a missing link is better than a wrong one.
 
+### Answer cues
+
+A test-wise reader picks the longest, most qualified option. The bank must not reward that.
+
+- The validator warns when the correct single-choice option is at least 25% longer than
+  every other option. Move qualifiers and justification into the `rationale`, or give wrong
+  options comparable, specific and still clearly wrong detail.
+- Absolute words (always, never, only) should appear in right and wrong options alike;
+  `docs/COVERAGE.md` measures both.
+- Options are shuffled when shown, but write them as if they were not: do not always put
+  the answer first.
+
 ### Counting rules
 
 `npm run content:report` generates the counts in `docs/COVERAGE.md` and in the README's "At
@@ -180,6 +192,35 @@ a glance" block, and CI fails when either is out of date. Never type a count int
 New items start as `review: { status: 'draft', on: 'YYYY-MM-DD' }`. A second reader who checks the answer
 key and the facts sets `reviewed`. `verified` is for items whose key was confirmed by execution or against
 the primary source, with `method` saying which.
+
+New reviews also record what they covered, so that a status never claims more than was done:
+
+```ts
+review: {
+  status: 'reviewed',
+  method: 'docs',
+  on: '2026-12-07',
+  by: 'human',                        // 'author', 'second-model' or 'human'
+  checks: ['key', 'distractors', 'claims', 'versions'],
+  fingerprint: '3f0c9a1d2b7e4a10',    // npm run content:fingerprint -- <id>
+  limitations: 'The JDK 25 behaviour was not checked.',
+}
+```
+
+- `checks` lists only what was actually done: `key`, `distractors`, `explanation`,
+  `rubric`, `references`, `claims` (against cited primary sources), `compiled`,
+  `executed`, `output`, `versions`.
+- The validator rejects records that contradict themselves or the item:
+  - `reviewed` or `verified` with an empty `checks`;
+  - `compiled`, `executed` or `output` on an item without code;
+  - `output` without `executed`;
+  - `verified` by a second model, which is a reading, not verification;
+  - `verified` without `claims`, `executed` or `output`;
+  - a `fingerprint` that no longer matches, meaning the item changed after the review.
+- Never promote items in bulk after a generation or review pass. Promote an item only for
+  the checks that were really done to it.
+- Records written before these fields existed omit them and keep their original meaning.
+  They are not upgraded retroactively.
 
 ## System design scenarios
 

@@ -373,9 +373,9 @@ export default defineQuestions('security', 'application-attacks', [
     options: [
       {
         id: 'get-exposed',
-        text: 'The GET endpoint is exposed: a Lax cookie is still sent when another site navigates the browser\'s top-level window to it. State changes must not use GET, and token checks remain advisable.',
+        text: 'The GET endpoint is exposed: a Lax cookie is sent on cross-site top-level navigations, so state changes must not use GET.',
         rationale:
-          'Correct. Lax allows the cookie on cross-site top-level navigations with safe methods. A link or redirect from any site therefore arrives with the session, and the GET changes state.',
+          'Correct. Token checks remain advisable. Lax allows the cookie on cross-site top-level navigations with safe methods. A link or redirect from any site therefore arrives with the session, and the GET changes state.',
       },
       {
         id: 'both-safe',

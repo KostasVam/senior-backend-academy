@@ -611,9 +611,9 @@ export default defineQuestions('concurrency', 'memory-model', [
     options: [
       {
         id: 'two-sessions',
-        text: 'Both threads can find no entry and each create a `Session`; one replaces the other in the map, so a socket is orphaned and the callers may hold different sessions. Use `sessions.computeIfAbsent(userId, Session::new)`.',
+        text: 'Both threads can create a `Session` and one replaces the other, orphaning a socket. Use `computeIfAbsent`.',
         rationale:
-          'Correct. Each map call is atomic, but the gap between `containsKey` and `put` is not. `computeIfAbsent` performs the check and the insertion as one atomic operation and runs the factory at most once per key.',
+          'Correct. Both threads can find no entry and create a session; the callers may then hold different sessions, and the replaced one leaves a socket orphaned. The fix is `sessions.computeIfAbsent(userId, Session::new)`. Each map call is atomic, but the gap between `containsKey` and `put` is not. `computeIfAbsent` performs the check and the insertion as one atomic operation and runs the factory at most once per key.',
       },
       {
         id: 'safe',

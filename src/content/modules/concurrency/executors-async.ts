@@ -817,9 +817,9 @@ export default defineQuestions('concurrency', 'executors-async', [
     options: [
       {
         id: 'starvation',
-        text: 'The outer tasks occupy all 8 threads while waiting for inner tasks that sit in the queue behind them. Run the loads on a separate executor, or compose them with `CompletableFuture` so no pool thread waits for work in its own pool.',
+        text: 'The outer tasks hold all 8 threads while waiting for inner tasks queued behind them. Run the loads on a separate executor.',
         rationale:
-          'Correct. This is a thread-starvation deadlock: the threads that would run the inner tasks are exactly the ones blocked waiting for them. Removing the dependency of a pool\'s tasks on other tasks of the same pool removes the cycle.',
+          'Correct. Composing the loads with `CompletableFuture` is the other remedy, because then no pool thread waits for work in its own pool. This is a thread-starvation deadlock: the threads that would run the inner tasks are exactly the ones blocked waiting for them. Removing the dependency of a pool\'s tasks on other tasks of the same pool removes the cycle.',
       },
       {
         id: 'bigger-pool',

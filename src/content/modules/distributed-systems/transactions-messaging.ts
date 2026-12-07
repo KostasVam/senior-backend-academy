@@ -185,7 +185,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     options: [
       {
         id: 'same-tx',
-        text: 'Run the handler in one database transaction that first inserts the event id, returning early if the id is already present, and then credits the ledger.',
+        text: 'Run the handler in one database transaction that inserts the event id first, returns if it exists, then credits the ledger.',
         rationale:
           'Correct. The marker and the credit now commit or roll back together, which covers the crash. The primary key arbitrates between concurrent deliveries: the second insert waits for the first transaction and then finds the id present.',
       },
@@ -209,7 +209,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         id: 'ack-first',
-        text: 'Acknowledge the message before calling the handler, so that a crash can no longer cause a redelivery.',
+        text: 'Acknowledge the message before calling the handler, so that a crash during the handler can no longer cause a redelivery.',
         rationale: 'This is at-most-once delivery. A crash during the handler loses the credit permanently.',
       },
     ],

@@ -32,9 +32,9 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     options: [
       {
         id: 'footprint',
-        text: 'The process footprint is the heap **plus** native areas, and `-Xmx` caps only the heap. Lower the maximum heap or raise the limit so that about 500 MiB remain for non-heap memory.',
+        text: 'The footprint is the heap **plus** native areas, and `-Xmx` caps only the heap. Lower the maximum heap or raise the limit.',
         rationale:
-          'Correct. Committed memory is already 2040 MiB with the heap at 1536 MiB, and the heap is allowed to grow by another 264 MiB. Non-heap areas need about 500 MiB here. The kernel kills the process when the limit is crossed; the JVM never gets the chance to throw.',
+          'Correct. About 500 MiB should remain for non-heap memory. Committed memory is already 2040 MiB with the heap at 1536 MiB, and the heap is allowed to grow by another 264 MiB. Non-heap areas need about 500 MiB here. The kernel kills the process when the limit is crossed; the JVM never gets the chance to throw.',
       },
       {
         id: 'heap-leak',
@@ -44,19 +44,19 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       },
       {
         id: 'metaspace',
-        text: 'Metaspace is leaking, as its 1160 MiB reservation shows. Cap it with `-XX:MaxMetaspaceSize=128m`.',
+        text: 'Metaspace is leaking, as its 1160 MiB reservation shows. Cap it with `-XX:MaxMetaspaceSize=128m` to stop the growth.',
         rationale:
           'Reserved address space costs nothing; most of it is the 1 GiB compressed class space reservation. Only 141 MiB is committed. A cap below real usage would produce `OutOfMemoryError: Metaspace`, not fix the kill.',
       },
       {
         id: 'threads',
-        text: 'The 212 thread stacks consume 214 MiB. Reduce `-Xss` to shrink them.',
+        text: 'The 212 thread stacks consume 214 MiB of the container limit. Reduce `-Xss` to shrink them.',
         rationale:
           'Stacks are reserved at their maximum size but only touched pages are committed: 36 MiB here. Halving `-Xss` would save little and risks `StackOverflowError`.',
       },
       {
         id: 'container-support',
-        text: 'The JVM sizes itself from the host\'s memory, not the container\'s. Enable `-XX:+UseContainerSupport`.',
+        text: 'The JVM sizes itself from the host\'s memory, not the container\'s. Enable `-XX:+UseContainerSupport` so that it reads the limit.',
         rationale:
           'Container support has been on by default since JDK 10 (and 8u191), and it only affects *default* sizing. Here the heap is set explicitly.',
       },
