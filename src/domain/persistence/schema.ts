@@ -5,6 +5,12 @@ import { ArchGraphSchema, DifficultySchema, ModuleIdSchema } from '@/domain/cont
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
 const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code'])
 const Timestamp = z.number().finite().nonnegative()
+const RecallSchema = z.object({
+  text: z.string(),
+  dontKnow: z.boolean(),
+  at: Timestamp,
+  selfRating: z.union([z.literal(0), z.literal(0.5), z.literal(1)]).optional(),
+})
 
 export const AttemptSchema = z.object({
   id: z.string().min(1),
@@ -25,6 +31,14 @@ export const AttemptSchema = z.object({
   confidence: ConfidenceSchema,
   hintsUsed: z.number().int().nonnegative(),
   revealed: z.boolean(),
+  context: z
+    .object({
+      lessonId: z.string().min(1),
+      segmentId: z.string().min(1),
+      stage: z.enum(['diagnostic', 'guided', 'recall', 'application', 'transfer']),
+    })
+    .optional(),
+  recall: RecallSchema.optional(),
 })
 
 const DraftAnswerSchema = z.object({
@@ -38,6 +52,7 @@ const DraftAnswerSchema = z.object({
   attemptId: z.string().optional(),
   revealed: z.boolean().optional(),
   referenceShownAt: Timestamp.optional(),
+  recall: RecallSchema.optional(),
 })
 
 export const SessionRecordSchema = z.object({
@@ -120,12 +135,34 @@ export const StorySchema = z.object({
   updatedAt: Timestamp,
 })
 
+export const LearningEventSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum([
+    'lesson-started',
+    'segment-completed',
+    'example-viewed',
+    'hint-used',
+    'recall-attempted',
+    'activity-skipped',
+    'review-completed',
+    'lesson-completed',
+    'recommendation-overridden',
+  ]),
+  at: Timestamp,
+  lessonId: z.string().optional(),
+  segmentId: z.string().optional(),
+  conceptId: z.string().optional(),
+  itemId: z.string().optional(),
+  reason: z.string().max(500).optional(),
+})
+
 export const SettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
   interviewDate: z.string().optional(),
   dailyReviewCap: z.number().int().positive(),
   activeTrackId: z.string().optional(),
   lastExportAt: Timestamp.optional(),
+  recallFirst: z.boolean().optional(),
 })
 
 export const SnapshotSchema = z.object({
@@ -135,6 +172,7 @@ export const SnapshotSchema = z.object({
   itemState: z.array(ItemStateSchema),
   designs: z.array(DesignWorkspaceSchema),
   stories: z.array(StorySchema).default([]),
+  events: z.array(LearningEventSchema).default([]),
   settings: SettingsSchema,
 })
 

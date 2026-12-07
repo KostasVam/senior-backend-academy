@@ -102,6 +102,13 @@ export function SettingsPage() {
               {!content.tracks.length && <option value="">No tracks available</option>}
             </Select>
           </Field>
+          <label className="flex items-start gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" className="mt-1" checked={Boolean(settings.recallFirst)} onChange={(e) => updateSettings({ recallFirst: e.target.checked })} />
+            <span>
+              Recall before revealing options
+              <span className="block text-[13px] text-muted">In topic practice with immediate feedback, write an answer from memory (or say you do not know) before the options of a choice question appear. Recall is recorded separately from the choice. Lesson recall steps always work this way.</span>
+            </span>
+          </label>
         </div>
       </Card>
 
@@ -131,7 +138,7 @@ export function SettingsPage() {
                 </li>
                 <li>
                   {preview.counts.attempts} attempts
-                  {preview.firstAttemptAt && preview.lastAttemptAt ? ` from ${formatDate(preview.firstAttemptAt)} to ${formatDate(preview.lastAttemptAt)}` : ''}, {preview.counts.sessions} sessions, {preview.counts.bookmarks} bookmarks, {preview.counts.notes} notes, {preview.counts.designs} design workspaces, {preview.counts.stories} stories.
+                  {preview.firstAttemptAt && preview.lastAttemptAt ? ` from ${formatDate(preview.firstAttemptAt)} to ${formatDate(preview.lastAttemptAt)}` : ''}, {preview.counts.sessions} sessions, {preview.counts.bookmarks} bookmarks, {preview.counts.notes} notes, {preview.counts.designs} design workspaces, {preview.counts.stories} stories, {preview.counts.events} learning events.
                 </li>
               </ul>
               <p className="mt-2">

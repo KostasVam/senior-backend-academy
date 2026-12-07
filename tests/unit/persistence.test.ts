@@ -4,24 +4,56 @@ import { buildExport, ImportError, mergeSnapshots, parseImport } from '@/domain/
 import { IndexedDbAdapter } from '@/domain/persistence/idb'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { MIGRATIONS, MigrationError, migrateSnapshot } from '@/domain/persistence/migrations'
+import { openDB } from 'idb'
+import { classifyAttempts } from '@/domain/scoring'
 import golden from '../fixtures/exports/v1.json'
+import goldenV2 from '../fixtures/exports/v2.json'
 
 const goldenText = JSON.stringify(golden)
 
 describe('golden exports', () => {
   it('has a golden export for every data version up to the current one', () => {
     // When DATA_VERSION goes up, add tests/fixtures/exports/v<N>.json and a migration from N-1.
-    expect(DATA_VERSION).toBe(1)
+    expect(DATA_VERSION).toBe(2)
     for (let v = 1; v < DATA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function')
   })
 
   it('imports the version 1 export without loss', () => {
     const preview = parseImport(goldenText)
     expect(preview.fromDataVersion).toBe(1)
-    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1, stories: 0 })
+    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1, stories: 0, events: 0 })
     expect(preview.snapshot.settings.interviewDate).toBe('2026-04-15')
     expect(preview.snapshot.attempts[0]!.response).toEqual({ interaction: 'single', choice: 'b' })
     expect(preview.firstAttemptAt).toBe(1772442090000)
+  })
+
+  it('migrates version 1 to version 2 without changing any existing record', () => {
+    const preview = parseImport(goldenText)
+    expect(preview.snapshot.dataVersion).toBe(2)
+    expect(preview.snapshot.events).toEqual([])
+    // Old attempts get no lesson context and no recall: nothing is invented.
+    for (const a of preview.snapshot.attempts) {
+      expect(a.context).toBeUndefined()
+      expect(a.recall).toBeUndefined()
+    }
+    expect(preview.snapshot.attempts).toEqual(golden.data.attempts)
+    expect(preview.snapshot.sessions).toEqual(golden.data.sessions)
+  })
+
+  it('imports the version 2 export with events, lesson context and recall', () => {
+    const preview = parseImport(JSON.stringify(goldenV2))
+    expect(preview.fromDataVersion).toBe(2)
+    expect(preview.counts.events).toBe(2)
+    const lesson = preview.snapshot.attempts.find((a) => a.id === 'att-lesson-1')!
+    expect(lesson.context).toEqual({ lessonId: 'hash-tables', segmentId: 'guided-1', stage: 'guided' })
+    expect(lesson.recall?.selfRating).toBe(0.5)
+    expect(preview.snapshot.events[1]!.reason).toBe('Already familiar')
+  })
+
+  it('never counts a guided lesson attempt as independent evidence', () => {
+    const attempts = parseImport(JSON.stringify(goldenV2)).snapshot.attempts
+    const guided = classifyAttempts(attempts).find((c) => c.attempt.id === 'att-lesson-1')!
+    expect(guided.independent).toBe(false)
   })
 })
 
@@ -86,6 +118,13 @@ describe('export and merge', () => {
     // Merging the same data twice changes nothing.
     expect(mergeSnapshots(merged, incoming).attempts).toHaveLength(3)
   })
+
+  it('unites learning events by id', () => {
+    const v2 = parseImport(JSON.stringify(goldenV2)).snapshot
+    const merged = mergeSnapshots(snapshot, v2)
+    expect(merged.events.map((e) => e.id).sort()).toEqual(['evt-1', 'evt-2'])
+    expect(mergeSnapshots(merged, v2).events).toHaveLength(2)
+  })
 })
 
 describe.each([
@@ -109,5 +148,47 @@ describe.each([
     const after = await adapter.load()
     expect(after.sessions).toHaveLength(0)
     expect(after.itemState).toHaveLength(2)
+  })
+})
+
+describe('upgrading a version 1 browser database', () => {
+  it('adds the events store, keeps every record and migrates the data', async () => {
+    const name = `upgrade-${Math.random()}`
+    const v1 = parseImport(goldenText).snapshot
+    // The structure and contents exactly as data version 1 wrote them.
+    const old = await openDB(name, 1, {
+      upgrade(db) {
+        const attempts = db.createObjectStore('attempts', { keyPath: 'id' })
+        attempts.createIndex('byItem', ['itemId', 'answeredAt'])
+        attempts.createIndex('bySession', 'sessionId')
+        db.createObjectStore('sessions', { keyPath: 'id' })
+        db.createObjectStore('itemState', { keyPath: 'itemId' })
+        db.createObjectStore('designs', { keyPath: 'id' })
+        db.createObjectStore('kv')
+        db.createObjectStore('backups', { autoIncrement: true })
+      },
+    })
+    for (const a of v1.attempts) await old.put('attempts', a)
+    for (const s of v1.sessions) await old.put('sessions', s)
+    for (const s of v1.itemState) await old.put('itemState', s)
+    for (const d of v1.designs) await old.put('designs', d)
+    await old.put('kv', v1.settings, 'settings')
+    await old.put('kv', 1, 'dataVersion')
+    old.close()
+
+    const adapter = await IndexedDbAdapter.open(name)
+    const stored = await adapter.load()
+    expect(stored.dataVersion).toBe(1)
+    expect(stored.events).toEqual([])
+    const migrated = migrateSnapshot(stored)
+    expect(migrated.dataVersion).toBe(2)
+    expect(migrated.attempts).toEqual(v1.attempts)
+    await adapter.replaceAll(migrated)
+    await adapter.putEvents([{ id: 'e1', type: 'lesson-started', at: 5, lessonId: 'l' }])
+    const after = await adapter.load()
+    expect(after.dataVersion).toBe(2)
+    expect(after.attempts).toHaveLength(2)
+    expect(after.events).toEqual([{ id: 'e1', type: 'lesson-started', at: 5, lessonId: 'l' }])
+    adapter.close()
   })
 })

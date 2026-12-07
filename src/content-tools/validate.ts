@@ -22,6 +22,7 @@ import { ExerciseSchema } from '@/domain/content/exercise'
 import { PrimerSchema } from '@/domain/content/primer'
 import { fingerprint } from './fingerprint'
 import { validateKnowledge } from './knowledge'
+import { validateLessons } from './lessons'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -133,6 +134,7 @@ function reviewedItems(raw: RawContent): [string, { review?: unknown }][] {
     ...[...raw.questions, ...raw.designs, ...raw.incidents, ...raw.exercises].map((x): [string, { review?: unknown }] => [x.id, x]),
     ...raw.primers.map((p): [string, { review?: unknown }] => [`primer:${p.module}/${p.subtopic}`, p]),
     ...raw.knowledge.map((c): [string, { review?: unknown }] => [`concept:${c.id}`, c]),
+    ...raw.lessons.map((l): [string, { review?: unknown }] => [`lesson:${l.id}`, l]),
   ]
 }
 
@@ -309,6 +311,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
 
   // --- Concept registry and foundations checklist ---------------------------
   validateKnowledge(raw, add, options)
+  validateLessons(raw, add, options)
 
   for (const c of concepts) {
     if (!subtopicDef(c.module, c.subtopic)) {

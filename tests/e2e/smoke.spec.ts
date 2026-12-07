@@ -196,3 +196,16 @@ test('the build publishes third-party notices for the code and both engines', as
   const text = await response.text()
   for (const name of ['react@', 'zod@', '@electric-sql/pglite@', 'pyodide@', '@fontsource-variable/inter@', 'PostgreSQL (inside PGlite)', 'CPython and its standard library']) expect(text).toContain(name)
 })
+
+test('Lessons: reading progress is stored as events and survives a reload', async ({ page }) => {
+  await open(page, '/lessons/hash-tables-and-hashmap')
+  await expect(page.getByRole('heading', { level: 2, name: 'What this lesson builds on' })).toBeVisible()
+  await page.getByRole('button', { name: 'Done, next step' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Quick check: membership tests at scale' })).toBeVisible()
+  const firstStep = page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('button').first()
+  await expect(firstStep).toContainText('✓')
+  // Events are written at once; the pause only lets the IndexedDB transaction commit.
+  await page.waitForTimeout(800)
+  await page.reload()
+  await expect(page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('button').first()).toContainText('✓')
+})

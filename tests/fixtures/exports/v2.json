@@ -1,0 +1,217 @@
+{
+  "format": "sba-progress",
+  "dataVersion": 2,
+  "appVersion": "0.2.0",
+  "exportedAt": "2026-12-07T12:00:00.000Z",
+  "data": {
+    "attempts": [
+      {
+        "id": "att-1",
+        "itemId": "concurrency-jmm-001",
+        "itemKind": "question",
+        "itemRev": 1,
+        "module": "concurrency",
+        "subtopic": "memory-model",
+        "difficulty": "advanced",
+        "sessionId": "ses-1",
+        "mode": "practice",
+        "startedAt": 1772442000000,
+        "answeredAt": 1772442090000,
+        "feedbackAt": 1772442090000,
+        "activeMs": 90000,
+        "response": {
+          "interaction": "single",
+          "choice": "b"
+        },
+        "grading": {
+          "kind": "auto",
+          "raw": 1,
+          "correct": true
+        },
+        "confidence": "knew",
+        "hintsUsed": 0,
+        "revealed": false
+      },
+      {
+        "id": "att-2",
+        "itemId": "kafka-delivery-001",
+        "itemKind": "question",
+        "itemRev": 1,
+        "module": "kafka",
+        "subtopic": "delivery-semantics",
+        "difficulty": "intermediate",
+        "sessionId": "ses-1",
+        "mode": "practice",
+        "startedAt": 1772442100000,
+        "answeredAt": 1772442200000,
+        "feedbackAt": 1772442200000,
+        "activeMs": 100000,
+        "response": {
+          "interaction": "multi",
+          "choices": [
+            "a"
+          ]
+        },
+        "grading": {
+          "kind": "auto",
+          "raw": 0,
+          "correct": false
+        },
+        "confidence": "uncertain",
+        "hintsUsed": 1,
+        "revealed": false
+      },
+      {
+        "id": "att-lesson-1",
+        "itemId": "concurrency-jmm-001",
+        "itemKind": "question",
+        "itemRev": 1,
+        "module": "concurrency",
+        "subtopic": "memory-model",
+        "difficulty": "advanced",
+        "sessionId": "ses-1",
+        "mode": "practice",
+        "startedAt": 1772701200000,
+        "answeredAt": 1772701290000,
+        "feedbackAt": 1772701290000,
+        "activeMs": 90000,
+        "response": {
+          "interaction": "single",
+          "choice": "b"
+        },
+        "grading": {
+          "kind": "auto",
+          "raw": 1,
+          "correct": true
+        },
+        "confidence": "knew",
+        "hintsUsed": 0,
+        "revealed": false,
+        "context": {
+          "lessonId": "hash-tables",
+          "segmentId": "guided-1",
+          "stage": "guided"
+        },
+        "recall": {
+          "text": "Buckets indexed by the hash, compared with equals",
+          "dontKnow": false,
+          "at": 1772701220000,
+          "selfRating": 0.5
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "id": "ses-1",
+        "mode": "practice",
+        "status": "submitted",
+        "seed": "fixture",
+        "title": "Practice",
+        "config": {
+          "feedback": "immediate",
+          "shuffleOptions": true,
+          "hintsAllowed": true,
+          "summary": "2 questions",
+          "params": {}
+        },
+        "itemIds": [
+          "concurrency-jmm-001",
+          "kafka-delivery-001"
+        ],
+        "cursor": 1,
+        "answers": {
+          "concurrency-jmm-001": {
+            "hintsUsed": 0,
+            "activeMs": 90000,
+            "attemptId": "att-1"
+          },
+          "kafka-delivery-001": {
+            "hintsUsed": 1,
+            "activeMs": 100000,
+            "attemptId": "att-2"
+          }
+        },
+        "startedAt": 1772442000000,
+        "submittedAt": 1772442200000,
+        "updatedAt": 1772442200000
+      }
+    ],
+    "itemState": [
+      {
+        "itemId": "kafka-delivery-001",
+        "bookmarked": true,
+        "note": "Revisit idempotent producer settings.",
+        "updatedAt": 1772442300000
+      }
+    ],
+    "designs": [
+      {
+        "id": "url-shortener",
+        "scenarioId": "url-shortener",
+        "scenarioRev": 1,
+        "phase": "draft",
+        "sectionAnswers": {
+          "requirements": "Shorten and redirect."
+        },
+        "capacityAnswers": {},
+        "capacityLocked": [],
+        "graph": {
+          "nodes": [
+            {
+              "id": "n1",
+              "kind": "client",
+              "label": "Browser",
+              "pos": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "n2",
+              "kind": "service",
+              "label": "",
+              "pos": [
+                200,
+                0
+              ]
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "n1",
+              "to": "n2",
+              "kind": "sync"
+            }
+          ]
+        },
+        "injections": {},
+        "overriddenChecks": [],
+        "selfAssessment": {},
+        "startedAt": 1772442400000,
+        "updatedAt": 1772442500000
+      }
+    ],
+    "settings": {
+      "theme": "dark",
+      "dailyReviewCap": 30,
+      "interviewDate": "2026-04-15"
+    },
+    "events": [
+      {
+        "id": "evt-1",
+        "type": "lesson-started",
+        "at": 1772701140000,
+        "lessonId": "hash-tables"
+      },
+      {
+        "id": "evt-2",
+        "type": "activity-skipped",
+        "at": 1772701170000,
+        "lessonId": "hash-tables",
+        "segmentId": "explain",
+        "reason": "Already familiar"
+      }
+    ]
+  }
+}

@@ -35,7 +35,7 @@ export function attemptScore(attempt: Attempt): number {
 
 export interface ClassifiedAttempt {
   attempt: Attempt
-  /** False when the learner saw feedback on this item less than 18 hours earlier. */
+  /** False when the learner saw feedback on this item less than 18 hours earlier, or answered it as guided practice in a lesson. */
   independent: boolean
   /** First attempt ever recorded for the item. */
   first: boolean
@@ -54,7 +54,7 @@ export function classifyAttempts(attempts: readonly Attempt[]): ClassifiedAttemp
     return {
       attempt,
       first: previous === undefined,
-      independent: previous === undefined || attempt.startedAt - previous >= INDEPENDENCE_WINDOW_MS,
+      independent: attempt.context?.stage !== 'guided' && (previous === undefined || attempt.startedAt - previous >= INDEPENDENCE_WINDOW_MS),
     }
   })
 }

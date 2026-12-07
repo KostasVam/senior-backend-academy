@@ -11,7 +11,7 @@ import type { Question } from '@/domain/content/schema'
 import { initialResponse } from '@/domain/presentation'
 import { newSeed } from '@/domain/rng'
 import { attemptScore } from '@/domain/scoring'
-import type { Attempt, Confidence, DraftAnswer, SessionConfig, SessionRecord, StudyMode } from '@/domain/types'
+import type { Attempt, AttemptContext, Confidence, DraftAnswer, SessionConfig, SessionRecord, StudyMode } from '@/domain/types'
 import type { Outcome } from '@/ui/question/Feedback'
 
 export function startSession(input: {
@@ -69,6 +69,19 @@ export function draftAnswered(question: Question, draft: DraftAnswer | undefined
   return Boolean(draft.response) && isAnswered(question, draft.response)
 }
 
+/** The lesson stage a session was started for, if any. Lesson practice sessions carry it in their parameters. */
+export function lessonContextOf(session: SessionRecord): AttemptContext | undefined {
+  const { lessonId, segmentId, stage } = session.config.params as { lessonId?: unknown; segmentId?: unknown; stage?: unknown }
+  if (typeof lessonId !== 'string' || typeof segmentId !== 'string') return undefined
+  if (stage !== 'diagnostic' && stage !== 'guided' && stage !== 'recall' && stage !== 'application' && stage !== 'transfer') return undefined
+  return { lessonId, segmentId, stage }
+}
+
+/** Whether a choice question in this session is asked recall-first. */
+export function isRecallFirst(session: SessionRecord, question: Question): boolean {
+  return session.config.params.recallFirst === true && question.interaction !== 'open'
+}
+
 function toAttempt(session: SessionRecord, question: Question, draft: DraftAnswer, feedbackAt: number, options: { revealed?: boolean; confidence?: Confidence } = {}): Attempt {
   const response = draft.response && draft.response.interaction === question.interaction ? draft.response : initialResponse(question, session.seed)
   const revealed = Boolean(options.revealed)
@@ -93,7 +106,15 @@ function toAttempt(session: SessionRecord, question: Question, draft: DraftAnswe
     confidence: options.confidence ?? draft.confidence ?? (revealed ? 'did-not-know' : 'uncertain'),
     hintsUsed: draft.hintsUsed,
     revealed,
+    ...(lessonContextOf(session) ? { context: lessonContextOf(session)! } : {}),
+    ...(draft.recall ? { recall: draft.recall } : {}),
   }
+}
+
+/** Records the learner's comparison of their recall with the explanation, after feedback. */
+export function rateRecall(attempt: Attempt, rating: 0 | 0.5 | 1): void {
+  if (!attempt.recall) return
+  recordAttempts([{ ...attempt, recall: { ...attempt.recall, selfRating: rating } }])
 }
 
 /** Immediate feedback: grades one answer, records the attempt and marks the draft as graded. */

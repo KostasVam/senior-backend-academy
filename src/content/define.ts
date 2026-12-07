@@ -14,6 +14,7 @@ import type {
 import type { Exercise, ExerciseInput } from '@/domain/content/exercise'
 import type { Primer } from '@/domain/content/primer'
 import type { Concept, ConceptInput, FoundationDomainId, FoundationTopic, FoundationTopicInput } from '@/domain/content/knowledge'
+import type { Lesson, LessonInput } from '@/domain/content/lesson'
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
@@ -92,4 +93,8 @@ export function defineKnowledge(drafts: ConceptInput[]): Concept[] {
 /** The audited topics of one foundations domain. */
 export function defineFoundations(domain: FoundationDomainId, topics: Omit<FoundationTopicInput, 'domain'>[]): FoundationTopic[] {
   return topics.map((t) => ({ ...t, domain, concepts: t.concepts ?? [] }))
+}
+
+export function defineLessons(drafts: LessonInput[]): Lesson[] {
+  return drafts.map((d) => ({ ...d, resources: d.resources ?? [] }) as Lesson)
 }

@@ -1,0 +1,127 @@
+/**
+ * The resource contract: how a lesson, a concept page or a future visualizer refers to
+ * anything a learner can open, and what opening or using it means for evidence.
+ *
+ * A resource is referenced as `{ kind, id }` (ResourceRef in knowledge.ts). Each kind has
+ * one descriptor here. Part 5 adds visualizers by giving their descriptor a route; it does
+ * not change the concept or evidence model.
+ *
+ * Rules every descriptor follows:
+ * - Opening a resource never produces evidence. Evidence comes only from attempts, which
+ *   the existing pipelines record (question, exercise, design and incident attempts).
+ * - Completion of an assessable resource is read from the attempt history, not reported by
+ *   the resource itself.
+ */
+import type { ResourceKind } from './knowledge'
+
+export type AssessmentMode =
+  /** Graded by the application from a keyed answer. */
+  | 'auto'
+  /** The learner compares their answer with a reference and rubric. */
+  | 'self'
+  /** Some interactions are graded automatically, others self-assessed. */
+  | 'mixed'
+  /** Study material: no assessment. */
+  | 'none'
+
+export interface ResourceDescriptor {
+  kind: ResourceKind
+  label: string
+  /** The route that opens it, or undefined when the kind has no player yet. */
+  route?: (id: string) => string
+  /** Whether using it can produce mastery evidence (through attempts). */
+  producesEvidence: boolean
+  assessment: AssessmentMode
+  /** What counts as completing it, in words shown to the learner and in the docs. */
+  completion: string
+}
+
+function primerRoute(id: string): string {
+  const [module = id] = id.split('/')
+  return `/modules/${module}`
+}
+
+function lessonSegmentRoute(id: string): string {
+  const [lesson = id, segment] = id.split('/')
+  return segment ? `/lessons/${lesson}?segment=${segment}` : `/lessons/${lesson}`
+}
+
+export const RESOURCE_DESCRIPTORS: Record<ResourceKind, ResourceDescriptor> = {
+  primer: {
+    kind: 'primer',
+    label: 'Primer',
+    route: primerRoute,
+    producesEvidence: false,
+    assessment: 'none',
+    completion: 'None: reading is study activity.',
+  },
+  lesson: {
+    kind: 'lesson',
+    label: 'Lesson',
+    route: lessonSegmentRoute,
+    producesEvidence: false,
+    assessment: 'none',
+    completion: 'An attempt on every checkpoint step. The attempts are the evidence; completing the lesson is not.',
+  },
+  'worked-example': {
+    kind: 'worked-example',
+    label: 'Worked example',
+    route: lessonSegmentRoute,
+    producesEvidence: false,
+    assessment: 'none',
+    completion: 'None: studying an example is study activity, recorded as an event.',
+  },
+  diagram: { kind: 'diagram', label: 'Diagram', producesEvidence: false, assessment: 'none', completion: 'None.' },
+  visualizer: {
+    kind: 'visualizer',
+    label: 'Visualizer',
+    producesEvidence: false,
+    assessment: 'none',
+    completion:
+      'Reserved for Part 5. Exploring a visualizer is study activity; a visualizer that asks a prediction must record it as an attempt to count.',
+  },
+  question: {
+    kind: 'question',
+    label: 'Question',
+    route: (id) => `/question/${id}`,
+    producesEvidence: true,
+    assessment: 'mixed',
+    completion: 'An attempt. Choice and numeric answers are graded automatically; open answers are self-assessed.',
+  },
+  flashcard: {
+    kind: 'flashcard',
+    label: 'Flashcard',
+    route: () => '/flashcards',
+    producesEvidence: false,
+    assessment: 'self',
+    completion: 'A review. Flashcard grades schedule reviews and never count as mastery evidence.',
+  },
+  exercise: {
+    kind: 'exercise',
+    label: 'Code exercise',
+    route: (id) => `/code/${id}`,
+    producesEvidence: true,
+    assessment: 'mixed',
+    completion: 'A submitted attempt.',
+  },
+  design: {
+    kind: 'design',
+    label: 'System design scenario',
+    route: (id) => `/lab/${id}`,
+    producesEvidence: true,
+    assessment: 'mixed',
+    completion: 'A submitted design attempt.',
+  },
+  incident: {
+    kind: 'incident',
+    label: 'Incident',
+    route: (id) => `/incidents/${id}`,
+    producesEvidence: true,
+    assessment: 'mixed',
+    completion: 'A finished investigation.',
+  },
+}
+
+export function resourceRoute(ref: { kind: ResourceKind; id: string }): string | undefined {
+  return RESOURCE_DESCRIPTORS[ref.kind].route?.(ref.id)
+}

@@ -173,3 +173,77 @@ describe('lab outline editor', () => {
     expect(latest.edges).toHaveLength(0)
   })
 })
+
+describe('lessons', () => {
+  const LESSON = 'hash-tables-and-hashmap'
+
+  it('records reading as an event, asks the recall step recall-first and returns to the lesson', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const { router } = renderAt(`/lessons/${LESSON}`)
+
+    expect(await screen.findByRole('heading', { name: 'What this lesson builds on' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getAllByText('No evidence yet').length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Done, next step' }))
+    expect(useApp.getState().events.map((e) => [e.type, e.segmentId])).toEqual([
+      ['lesson-started', undefined],
+      ['segment-completed', 'before-you-start'],
+    ])
+    // Reading is study activity, never an attempt.
+    expect(useApp.getState().attempts).toHaveLength(0)
+
+    await user.click(screen.getByRole('button', { name: /Recall: what the capacity argument means/ }))
+    await user.click(await screen.findByRole('button', { name: 'Answer' }))
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/session\//))
+
+    // Recall first: no options until the learner answers from memory or says they do not know.
+    expect(await screen.findByLabelText('Answer from memory first', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    await user.type(screen.getByLabelText('Answer from memory first'), 'It is a number of buckets, rounded up to 1,024; one resize at 769.')
+    await user.click(screen.getByRole('button', { name: 'Show the options' }))
+    await user.click(await screen.findByRole('radio', { name: /doubled to 2,048 when the 769th/ }))
+    await user.click(screen.getByText('Sure'))
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+
+    await waitFor(() => expect(useApp.getState().attempts).toHaveLength(1))
+    const attempt = useApp.getState().attempts[0]!
+    expect(attempt).toMatchObject({
+      itemId: 'collections-map-007',
+      context: { lessonId: LESSON, segmentId: 'recall-capacity', stage: 'recall' },
+      recall: { dontKnow: false, text: 'It is a number of buckets, rounded up to 1,024; one resize at 769.' },
+      grading: { correct: true },
+    })
+    expect(attempt.recall!.selfRating).toBeUndefined()
+    expect(useApp.getState().events.some((e) => e.type === 'recall-attempted' && e.itemId === 'collections-map-007')).toBe(true)
+
+    await user.click(await screen.findByRole('button', { name: 'My recall matched' }))
+    await waitFor(() => expect(useApp.getState().attempts[0]!.recall!.selfRating).toBe(1))
+
+    await user.click(screen.getByRole('button', { name: 'Finish session' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/lessons/${LESSON}`))
+    expect(router.state.location.search).toBe('?segment=recall-capacity')
+    expect(await screen.findByText(/1 of 3 checkpoints answered/)).toBeInTheDocument()
+  })
+
+  it('records a skip with its reason and never as an attempt', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    renderAt(`/lessons/${LESSON}?segment=how-it-works`)
+    await user.click(await screen.findByRole('button', { name: 'Skip this step' }, { timeout: 5000 }))
+    await user.type(screen.getByLabelText('Reason for skipping'), 'Already familiar')
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    const skip = useApp.getState().events.find((e) => e.type === 'activity-skipped')
+    expect(skip).toMatchObject({ lessonId: LESSON, segmentId: 'how-it-works', reason: 'Already familiar' })
+    expect(useApp.getState().attempts).toHaveLength(0)
+  })
+
+  it('switches the depth of an explanation', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    renderAt(`/lessons/${LESSON}?segment=how-it-works`)
+    const foundational = await screen.findByRole('button', { name: 'Foundational explanation' }, { timeout: 5000 })
+    expect(foundational).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Mechanism deep dive' }))
+    expect(await screen.findByText(/Hash and spread\./)).toBeInTheDocument()
+  })
+})

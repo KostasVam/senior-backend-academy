@@ -37,6 +37,28 @@ export interface Grading {
   correct: boolean
 }
 
+/** Where an attempt was made when it was part of a lesson. Absent for every other attempt. */
+export interface AttemptContext {
+  lessonId: string
+  segmentId: string
+  /**
+   * The lesson stage. `guided` attempts are assisted: they are kept and shown, but they are
+   * never independent evidence, however well they go.
+   */
+  stage: 'diagnostic' | 'guided' | 'recall' | 'application' | 'transfer'
+}
+
+/** An answer written from memory before the options of a choice question were shown. */
+export interface RecallRecord {
+  /** The learner's own words. Empty when they said they did not know. */
+  text: string
+  dontKnow: boolean
+  /** When the options were revealed. */
+  at: number
+  /** The learner's comparison with the explanation after feedback: 1 matched, 0.5 partly, 0 not. Absent when not rated. */
+  selfRating?: 0 | 0.5 | 1
+}
+
 export interface Attempt {
   id: string
   itemId: string
@@ -61,6 +83,9 @@ export interface Attempt {
   hintsUsed: number
   /** The learner gave up and revealed the answer. */
   revealed: boolean
+  context?: AttemptContext
+  /** Present when the question was asked recall-first. Graded separately from the choice that followed. */
+  recall?: RecallRecord
 }
 
 export interface DraftAnswer {
@@ -76,6 +101,8 @@ export interface DraftAnswer {
   revealed?: boolean
   /** Open questions: when the reference answer was shown, before self-assessment. */
   referenceShownAt?: number
+  /** Recall-first questions: the answer from memory, once the options have been revealed. */
+  recall?: RecallRecord
 }
 
 export interface SessionConfig {
@@ -155,6 +182,34 @@ export interface DesignWorkspace {
   revealedAt?: number
 }
 
+/**
+ * Something the learner did that is not a graded answer: opening a lesson, reading a segment,
+ * viewing a worked example, skipping an activity. Events describe study activity. They never
+ * count as evidence of knowledge.
+ */
+export type LearningEventType =
+  | 'lesson-started'
+  | 'segment-completed'
+  | 'example-viewed'
+  | 'hint-used'
+  | 'recall-attempted'
+  | 'activity-skipped'
+  | 'review-completed'
+  | 'lesson-completed'
+  | 'recommendation-overridden'
+
+export interface LearningEvent {
+  id: string
+  type: LearningEventType
+  at: number
+  lessonId?: string
+  segmentId?: string
+  conceptId?: string
+  itemId?: string
+  /** For skips and overrides: the reason the learner gave. */
+  reason?: string
+}
+
 export type Theme = 'light' | 'dark' | 'system'
 
 export interface Settings {
@@ -165,6 +220,8 @@ export interface Settings {
   activeTrackId?: string
   /** When progress was last exported, for the "not backed up" reminder. */
   lastExportAt?: number
+  /** Topic practice asks choice questions recall-first. */
+  recallFirst?: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = { theme: 'system', dailyReviewCap: 30 }

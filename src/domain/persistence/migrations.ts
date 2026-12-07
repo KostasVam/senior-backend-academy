@@ -17,8 +17,11 @@ import { SnapshotSchema } from './schema'
 
 export type Migration = (snapshot: Record<string, unknown>) => Record<string, unknown>
 
-/** Keyed by the version the migration upgrades FROM. Empty while only version 1 exists. */
-export const MIGRATIONS: Record<number, Migration> = {}
+/** Keyed by the version the migration upgrades FROM. */
+export const MIGRATIONS: Record<number, Migration> = {
+  // 1 -> 2: learning events. Nothing existing changes; older data simply has no events.
+  1: (snapshot) => ({ ...snapshot, events: Array.isArray(snapshot.events) ? snapshot.events : [] }),
+}
 
 export class MigrationError extends Error {}
 

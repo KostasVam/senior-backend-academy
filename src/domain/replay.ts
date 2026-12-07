@@ -4,6 +4,7 @@
  * to past data as well, and importing or merging data is just a replay.
  */
 import type { ContentIndex } from '@/content/repository'
+import { computeConceptEvidence, type ConceptEvidence } from './concepts/evidence'
 import { historyByItem, summarize, type AnalyticsSummary, type ItemHistory } from './analytics/selectors'
 import { buildCatalog, computeMastery, type CatalogItem, type MasteryReport } from './mastery'
 import { rankWeaknesses, type WeaknessCandidate } from './sessions/weakness'
@@ -20,6 +21,8 @@ export interface Derived {
   mastery: MasteryReport
   summary: AnalyticsSummary
   weaknesses: WeaknessCandidate[]
+  /** Evidence per registry concept, by dimension. Empty when the registry is empty. */
+  conceptEvidence: Map<string, ConceptEvidence>
   computedAt: number
 }
 
@@ -46,6 +49,7 @@ export function derive(content: ContentIndex, allAttempts: readonly Attempt[], i
     mastery,
     summary: summarize(graded, now),
     weaknesses: rankWeaknesses(content.questions, history, reviews, mastery, now),
+    conceptEvidence: computeConceptEvidence(content.knowledge ?? [], graded, now),
     computedAt: now,
   }
 }

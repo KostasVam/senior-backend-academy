@@ -11,7 +11,7 @@ import { IndexedDbAdapter } from '@/domain/persistence/idb'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
 import { derive, type Derived } from '@/domain/replay'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
 
 export interface AppState {
   status: 'loading' | 'ready' | 'error'
@@ -26,6 +26,8 @@ export interface AppState {
   itemState: Record<string, ItemState>
   designs: Record<string, DesignWorkspace>
   stories: Story[]
+  /** Study activity that is never evidence: lessons opened, segments read, skips. */
+  events: LearningEvent[]
   settings: Settings
 }
 
@@ -40,6 +42,7 @@ export const useApp = create<AppState>(() => ({
   itemState: {},
   designs: {},
   stories: [],
+  events: [],
   settings: { ...DEFAULT_SETTINGS },
 }))
 
@@ -58,6 +61,7 @@ function applySnapshot(snapshot: Snapshot): void {
     itemState: Object.fromEntries(snapshot.itemState.map((s) => [s.itemId, s])),
     designs: Object.fromEntries(snapshot.designs.map((d) => [d.id, d])),
     stories: snapshot.stories,
+    events: snapshot.events,
     settings: { ...DEFAULT_SETTINGS, ...snapshot.settings },
   })
 }
@@ -71,6 +75,7 @@ export function currentSnapshot(): Snapshot {
     itemState: Object.values(s.itemState),
     designs: Object.values(s.designs),
     stories: s.stories,
+    events: s.events,
     settings: s.settings,
   }
 }
@@ -122,6 +127,13 @@ export function recordAttempts(attempts: readonly Attempt[]): void {
   const ids = new Set(attempts.map((a) => a.id))
   useApp.setState((s) => ({ attempts: [...s.attempts.filter((a) => !ids.has(a.id)), ...attempts] }))
   persist(adapter.putAttempts(attempts))
+}
+
+export function recordEvents(events: readonly LearningEvent[]): void {
+  if (!events.length) return
+  const ids = new Set(events.map((e) => e.id))
+  useApp.setState((s) => ({ events: [...s.events.filter((e) => !ids.has(e.id)), ...events] }))
+  persist(adapter.putEvents(events))
 }
 
 /**
@@ -263,7 +275,7 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
 }
 
 export function emptySnapshot(): Snapshot {
-  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], settings: { ...DEFAULT_SETTINGS } }
+  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], settings: { ...DEFAULT_SETTINGS } }
 }
 
 // --- hooks -----------------------------------------------------------------

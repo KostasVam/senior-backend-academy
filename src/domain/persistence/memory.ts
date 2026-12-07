@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Story } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story } from '@/domain/types'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
 
 /** Keeps everything in memory. Used in tests and as a fallback when IndexedDB is unavailable. */
@@ -9,12 +9,13 @@ export class MemoryAdapter implements PersistenceAdapter {
   private itemState = new Map<string, ItemState>()
   private designs = new Map<string, DesignWorkspace>()
   private stories: Story[] = []
+  private events = new Map<string, LearningEvent>()
   private settings: Settings = { ...DEFAULT_SETTINGS }
   private dataVersion = DATA_VERSION
   backups: unknown[] = []
 
   constructor(initial?: Partial<Snapshot>) {
-    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
+    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
   }
 
   private assign(snapshot: Snapshot) {
@@ -24,6 +25,7 @@ export class MemoryAdapter implements PersistenceAdapter {
     this.itemState = new Map(snapshot.itemState.map((s) => [s.itemId, s]))
     this.designs = new Map(snapshot.designs.map((d) => [d.id, d]))
     this.stories = [...snapshot.stories]
+    this.events = new Map((snapshot.events ?? []).map((e) => [e.id, e]))
     this.settings = { ...snapshot.settings }
   }
 
@@ -35,11 +37,15 @@ export class MemoryAdapter implements PersistenceAdapter {
       itemState: [...this.itemState.values()],
       designs: [...this.designs.values()],
       stories: this.stories,
+      events: [...this.events.values()],
       settings: this.settings,
     })
   }
   async putAttempts(attempts: readonly Attempt[]) {
     for (const a of attempts) this.attempts.set(a.id, structuredClone(a))
+  }
+  async putEvents(events: readonly LearningEvent[]) {
+    for (const e of events) this.events.set(e.id, structuredClone(e))
   }
   async putSession(session: SessionRecord) {
     this.sessions.set(session.id, structuredClone(session))

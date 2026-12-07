@@ -73,6 +73,10 @@ export function ScoringPage() {
           An answer given within 18 hours of seeing the correct answer to the same item is a <em>repeat</em>. Repeats count toward “repeat accuracy” but not toward mastery or review scheduling, because they measure short-term memory, not retention. This is what stops mastery from being
           inflated by answering the same easy question over and over.
         </p>
+        <p>
+          An answer in a lesson’s guided practice step is never independent, because hints and support were on screen. It is recorded as assisted practice. Reading a lesson, viewing a worked example or skipping a step is recorded as study activity and never counts as
+          evidence.
+        </p>
       </Section>
 
       <Section title="3. Mastery">

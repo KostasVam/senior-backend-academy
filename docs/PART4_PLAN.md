@@ -179,9 +179,9 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | Package | Scope | Status |
 |---|---|---|
 | P4.1 | Audit, `LEARNING_SCIENCE.md`, this plan, the Part 5 boundary | done (`53ff27c`) |
-| P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | done |
-| P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | next |
-| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | |
+| P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | done (`7364a3b`) |
+| P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done |
+| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | next |
 | P4.5 | The six reference lesson families end to end, with verified content | |
 | P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | |
 | P4.7 | Goals and tracks, interview relevance, daily plans | |
@@ -213,6 +213,34 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
   - item difficulty against objective level (warning);
   - concepts that nothing teaches or assesses (warning).
 - **Resume point:** P4.3, the lesson schema and engine.
+
+## P4.3 result: lessons, learning events and recall before options (2026-12-07)
+
+- **Lessons** are a validated content type (`src/domain/content/lesson.ts`, validated by `src/content-tools/lessons.ts`).
+  - The player (`/lessons`, `/lessons/:id`) shows one step at a time, with a step list, depth switching for explanations, step-by-step worked examples with completion steps, and skipping with an optional reason.
+  - Practice steps start a one-question session that carries the lesson context and returns to the lesson when finished.
+  - The plan rules are in `docs/ALGORITHMS.md` section 10.
+- **Exemplar lesson:** `hash-tables-and-hashmap`, written by the coordinator as a draft.
+  - It reuses five existing items: a quick check, guided practice, recall, application, and transfer to Kafka partitioning.
+  - It adds explanations at four depths, a bucket diagram and a resize worked example, whose arithmetic was checked by hand.
+  - The HashMap mechanism text was compared with the existing reviewed item `collections-map-001`, but not yet with the OpenJDK source; P4.5 does that.
+- **Data version 2.**
+  - A new `events` store holds learning events. Attempts gain an optional `context` (lesson, step, stage) and an optional `recall` record.
+  - The migration from version 1 only adds an empty event list. A golden fixture `tests/fixtures/exports/v2.json` sits beside v1, and a test upgrades a real version 1 IndexedDB.
+  - The IndexedDB structure version is 2; the browser upgrade is also exercised by the Playwright lesson test.
+- **Guided attempts are never independent** (`classifyAttempts`), whatever the time since the last feedback.
+- **Recall before options.**
+  - It is always on for lesson recall steps, and optional for topic practice (Settings, "Recall before revealing options").
+  - The recall text, or "I don't know", is stored on the attempt. It becomes self-assessed recall evidence only once the learner rates it after feedback.
+- **Concept evidence** (`src/domain/concepts/evidence.ts`, `docs/ALGORITHMS.md` section 9) is derived per concept and dimension.
+  - Independent and assisted attempts, and self-assessed and automatic grading, are kept apart.
+  - It is the base for P4.4 and P4.6; it shows no states yet.
+- **Resource contract:** `src/domain/content/resources.ts` has one descriptor per resource kind, with its route, whether it can produce evidence, its assessment mode and its completion rule. Visualizers have no route until Part 5.
+- **Navigation:** "Lessons" is a new main navigation entry for now. P4.9 regroups the navigation into Academy, Engineering Labs and Interview Prep.
+- **Tests:**
+  - 918 unit and integration tests, including 23 for evidence, plans, progress, validation and the resource contract, and 3 lesson UI flows.
+  - 10 Playwright tests.
+- **Resume point:** P4.4, prerequisite evaluation, Test Out and adaptive recommendations.
 
 ### What the pilot families lack (input for P4.5)
 

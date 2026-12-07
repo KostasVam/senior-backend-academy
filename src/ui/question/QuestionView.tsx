@@ -35,6 +35,8 @@ export function QuestionView(props: {
   seed: string
   shuffle: boolean
   showTitle?: boolean
+  /** Recall before options: the prompt and exhibits are shown, the answer input is not. */
+  hideAnswer?: boolean
 }) {
   const { question } = props
   return (
@@ -43,7 +45,7 @@ export function QuestionView(props: {
       {props.showTitle !== false && <h2 className="text-lg font-semibold tracking-tight">{question.title}</h2>}
       <RichText text={question.prompt} className="text-[15px]" />
       <Exhibits exhibits={question.exhibits} />
-      <AnswerInput question={question} response={props.response} onChange={props.onChange} disabled={props.disabled} reveal={props.reveal} seed={props.seed} shuffle={props.shuffle} />
+      {!props.hideAnswer && <AnswerInput question={question} response={props.response} onChange={props.onChange} disabled={props.disabled} reveal={props.reveal} seed={props.seed} shuffle={props.shuffle} />}
     </div>
   )
 }

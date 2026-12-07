@@ -329,3 +329,56 @@ The foundations checklist records, per foundations domain, each topic of the cur
 the content offered at the audit, and which concepts now model it. Do not edit the `audit`
 block to describe later work: add concepts and list them in `concepts` instead.
 `npm run content:report` regenerates `docs/FOUNDATIONS.md` from both.
+
+## Lessons
+
+A lesson in `src/content/lessons/<id>.ts` teaches a few connected registry concepts. It
+refers to existing items for practice and never copies a question. The exemplar is
+`hash-tables-and-hashmap.ts`.
+
+- **Objectives** are registry objectives (`{ concept, objective }`). The prerequisites are
+  usually the taught concepts' prerequisites that the lesson does not teach.
+- **Steps** follow the sequence in `docs/LEARNING_SCIENCE.md`. A lesson uses only the steps
+  it needs:
+  - prerequisites;
+  - quick check (1 to 5 items);
+  - explanation;
+  - diagram;
+  - worked example;
+  - guided practice;
+  - recall;
+  - application;
+  - transfer;
+  - summary.
+- **Explanations** come in up to four depths: refresher, foundational, mechanism,
+  production. Each depth must stand on its own, because the learner may open any of them
+  first. List what the text simplifies on purpose under `simplifications`.
+- **Diagrams** use the exhibit kinds of questions. Each has a stated purpose (what to
+  notice) and a full text alternative.
+- **Worked examples** have:
+  - a problem and its assumptions;
+  - steps, each with the reason it is needed, and an optional state after the step;
+  - a result;
+  - a plausible incorrect approach and why it fails;
+  - optionally, the item to try next.
+
+  Mark a step `learnerCompletes` to make a completion problem: the learner writes it before
+  it is revealed. Check every number in an example by hand.
+- **Practice steps:**
+  - Guided practice must be a question, since only lesson questions carry the context that
+    marks them as assisted.
+  - Recall must be a question (asked recall-first) or a design.
+  - An item can appear in only one step, and never in an independent step after it was
+    practised with support.
+  - A transfer item must be mapped with the `transfer` dimension to a concept the lesson
+    teaches, and the step says in one sentence how the context differs.
+  - Validation warns when a practice item is not mapped to a taught concept.
+- **Completion** names the checkpoint steps. They must be independent steps (quick check,
+  recall, application, transfer). A lesson is complete when each has an attempt; the
+  attempts, not the completion, are the evidence.
+- **Review.** A lesson carries a review record like any item (`npm run content:fingerprint
+  -- lesson:<id>`). New lessons start as drafts.
+
+Resources are referred to as `{ kind, id }`. What each kind opens, and whether it can
+produce evidence, is declared once in `src/domain/content/resources.ts`. Opening a resource
+never produces evidence.

@@ -24,7 +24,7 @@ export interface ImportPreview {
   exportedAt: string
   appVersion: string
   fromDataVersion: number
-  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number; stories: number }
+  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number; stories: number; events: number }
   firstAttemptAt: number | undefined
   lastAttemptAt: number | undefined
 }
@@ -60,6 +60,7 @@ export function parseImport(text: string): ImportPreview {
       notes: snapshot.itemState.filter((s) => s.note?.trim()).length,
       designs: snapshot.designs.length,
       stories: snapshot.stories.length,
+      events: snapshot.events.length,
     },
     firstAttemptAt: times.length ? Math.min(...times) : undefined,
     lastAttemptAt: times.length ? Math.max(...times) : undefined,
@@ -68,13 +69,16 @@ export function parseImport(text: string): ImportPreview {
 
 /**
  * Merges imported data into the current data.
- * Attempts are immutable facts, so they are united by id. For records that can
+ * Attempts and learning events are immutable facts, so they are united by id. For records that can
  * be edited (sessions, bookmarks and notes, design workspaces, stories) the most
  * recently updated copy wins. Current settings are kept.
  */
 export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot {
   const attempts = new Map(current.attempts.map((a) => [a.id, a]))
   for (const a of incoming.attempts) if (!attempts.has(a.id)) attempts.set(a.id, a)
+  // Events are immutable facts too.
+  const events = new Map(current.events.map((e) => [e.id, e]))
+  for (const e of incoming.events) if (!events.has(e.id)) events.set(e.id, e)
   const latest = <T extends { updatedAt: number }>(a: readonly T[], b: readonly T[], key: (t: T) => string): T[] => {
     const map = new Map(a.map((t) => [key(t), t]))
     for (const t of b) {
@@ -90,6 +94,7 @@ export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot 
     itemState: latest(current.itemState, incoming.itemState, (s) => s.itemId),
     designs: latest(current.designs, incoming.designs, (d) => d.id),
     stories: latest(current.stories, incoming.stories, (s) => s.id),
+    events: [...events.values()],
     settings: current.settings,
   }
 }

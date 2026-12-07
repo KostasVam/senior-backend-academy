@@ -19,8 +19,10 @@ import { QuestionView } from '@/ui/question/QuestionView'
 import { RichText } from '@/ui/RichText'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { useStopwatch } from '@/ui/useStopwatch'
-import { draftAnswered, draftOf, finishSession, gradeNow, outcomeOf, patchDraft, responseOf, submitAll } from './engine'
-import { saveSession, toggleBookmark } from '@/app/store'
+import { RecallGate, RecallRating } from '@/ui/question/RecallGate'
+import { draftAnswered, draftOf, finishSession, gradeNow, isRecallFirst, lessonContextOf, outcomeOf, patchDraft, rateRecall, responseOf, submitAll } from './engine'
+import { recordEvents, saveSession, toggleBookmark } from '@/app/store'
+import { newId } from '@/domain/clock'
 
 function Navigator({ session, questions, onJump }: { session: SessionRecord; questions: Question[]; onJump: (index: number) => void }) {
   return (
@@ -97,6 +99,8 @@ export function SessionPage() {
   const answered = question && draft ? draftAnswered(question, draft) || question.interaction === 'ordering' : false
   const isOpen = question?.interaction === 'open'
   const referenceShown = Boolean(draft?.referenceShownAt)
+  const lesson = session ? lessonContextOf(session) : undefined
+  const recallPending = Boolean(session && question && !graded && isRecallFirst(session, question) && !draft?.recall)
 
   const goTo = (index: number) => {
     const s = live()
@@ -113,7 +117,9 @@ export function SessionPage() {
     commitTime()
     if (s.config.feedback === 'delayed') submitAll(live()!, content)
     else finishSession(live()!)
-    navigate(`/session/${id}/report`, { replace: true })
+    // A lesson practice session returns to its lesson instead of a one-question report.
+    if (lesson) navigate(`/lessons/${lesson.lessonId}?segment=${lesson.segmentId}`, { replace: true })
+    else navigate(`/session/${id}/report`, { replace: true })
   }
   const check = (revealed = false) => {
     const s = live()
@@ -128,9 +134,16 @@ export function SessionPage() {
     const t = now()
     patchDraft(live()!, question, { referenceShownAt: t, answeredAt: t, response: responseOf(live()!, question) })
   }
+  const revealOptions = (recall: { text: string; dontKnow: boolean }) => {
+    const s = live()
+    if (!s || !question) return
+    const t = now()
+    patchDraft(s, question, { recall: { ...recall, at: t } })
+    recordEvents([{ id: newId(), type: 'recall-attempted', at: t, itemId: question.id, ...(lesson ? { lessonId: lesson.lessonId, segmentId: lesson.segmentId } : {}) }])
+  }
   const setConfidence = (confidence: Confidence) => {
     const s = live()
-    if (s && question && !graded && !referenceShown) patchDraft(s, question, { confidence })
+    if (s && question && !graded && !referenceShown && !recallPending) patchDraft(s, question, { confidence })
   }
   const setResponse = (response: Response) => {
     const s = live()
@@ -186,7 +199,7 @@ export function SessionPage() {
       </EmptyState>
     )
   }
-  if (session.status !== 'active') return <Navigate to={`/session/${id}/report`} replace />
+  if (session.status !== 'active') return <Navigate to={lesson ? `/lessons/${lesson.lessonId}?segment=${lesson.segmentId}` : `/session/${id}/report`} replace />
   if (!question) {
     return (
       <EmptyState title="This question is no longer available" action={<Button onClick={finish}>End the session</Button>}>
@@ -208,7 +221,15 @@ export function SessionPage() {
     <div className="mx-auto max-w-4xl">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-muted">{MODE_LABEL[session.mode]}</p>
+          <p className="text-xs text-muted">
+            {lesson ? (
+              <Link to={`/lessons/${lesson.lessonId}?segment=${lesson.segmentId}`} className="underline">
+                Back to the lesson
+              </Link>
+            ) : (
+              MODE_LABEL[session.mode]
+            )}
+          </p>
           <h1 className="truncate text-lg font-semibold tracking-tight">{session.title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -258,7 +279,9 @@ export function SessionPage() {
           seed={session.seed}
           shuffle={shuffle}
           showTitle={immediate}
+          hideAnswer={recallPending}
         />
+        {recallPending && <RecallGate onReveal={revealOptions} />}
 
         {!graded && session.config.hintsAllowed && hints.length > 0 && (
           <div className="mt-4 space-y-2">
@@ -275,7 +298,7 @@ export function SessionPage() {
           </div>
         )}
 
-        {!graded && (
+        {!graded && !recallPending && (
           <div className="mt-5 border-t border-line pt-4">
             <ConfidencePicker value={draft?.confidence} onChange={setConfidence} disabled={referenceShown} />
             {immediate && !isOpen && (
@@ -319,6 +342,7 @@ export function SessionPage() {
         {graded && attempt && (
           <div className="mt-5 border-t border-line pt-4" aria-live="polite">
             <Feedback question={question} outcome={outcomeOf(attempt)} rubricTicked={response.interaction === 'open' ? (response.rubric ?? {}) : undefined} answerText={response.interaction === 'open' ? response.text : undefined} />
+            {attempt.recall && <RecallRating recall={attempt.recall} onRate={(rating) => rateRecall(attempt, rating)} />}
           </div>
         )}
       </Card>

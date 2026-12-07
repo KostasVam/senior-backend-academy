@@ -34,6 +34,13 @@ It includes:
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.
+- **Lessons:** step-by-step lessons on connected concepts: explanations at up to four
+  depths, diagrams, worked examples and guided practice, then recall, application and
+  transfer on your own. Steps your answers already cover are marked optional, and any
+  step can be skipped; reading and skipping never count as evidence. The first lesson
+  covers hash tables and Java's HashMap.
+- **Recall before options:** an optional setting asks choice questions from memory
+  first; the options appear after you write an answer or say you do not know.
 - **Primers:** a short orientation for each subtopic (what it is about, what
   to be able to explain, where experienced engineers still slip, what interviewers
   probe), shown on the roadmap and on each module page.

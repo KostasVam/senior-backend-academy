@@ -34,6 +34,7 @@ function raw(knowledge: ConceptInput[], foundations: FoundationTopic[] = []): Ra
     primers: [{ module: 'algorithms', subtopic: 'core-structures' }] as unknown as RawContent['primers'],
     knowledge: defineKnowledge(knowledge),
     foundations,
+    lessons: [],
     sources: {},
   }
 }

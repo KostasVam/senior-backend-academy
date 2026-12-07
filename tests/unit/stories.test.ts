@@ -19,7 +19,7 @@ const story = (patch: Partial<Story> = {}): Story => ({
   reflection: 'Next time I would migrate the read path first and keep the old writer for a week.',
   ...patch,
 })
-const snapshot = (stories: Story[]): Snapshot => ({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories, settings: { ...DEFAULT_SETTINGS } })
+const snapshot = (stories: Story[]): Snapshot => ({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories, events: [], settings: { ...DEFAULT_SETTINGS } })
 
 describe('story analysis', () => {
   it('passes every check for a balanced story', () => {

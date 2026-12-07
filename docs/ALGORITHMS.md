@@ -44,6 +44,9 @@ is a *repeat*. A repeat shows in repeat accuracy, but it does not count toward m
 change the review schedule. The window restarts at every feedback, so answering the same
 question over and over in one evening adds nothing.
 
+An attempt made in a lesson's **guided practice** step is never independent, whenever it is
+made: hints and support were on screen. It is recorded like a repeat (assisted practice).
+
 When an item's answer key changes, its `rev` goes up. Attempts made against the older
 `rev` stay in your history but stop counting toward mastery.
 
@@ -279,3 +282,66 @@ grading code. It fails if:
 - a starter already passes;
 - any **negative solution** passes. A negative solution is a known mistake recorded with
   the exercise, such as a wrong join type or a float used for money.
+
+## 9. Concept evidence
+
+Mastery (section 3) is per subtopic. Concept evidence is per registry concept and per
+evidence dimension, so the application can say *what kind* of evidence there is, not only
+how much. It is derived from the same attempts and never stored
+(`src/domain/concepts/evidence.ts`).
+
+- Only attempts on items the registry maps to the concept count, and each counts only for
+  the objective and the dimensions of its mapping.
+- **Independent and assisted attempts are kept apart.** Repeats within 18 hours and guided
+  lesson practice are counted as assisted, shown, and never used as independent evidence.
+- **A correct answer** is an attempt scoring at least 0.7 after the confidence and hint
+  factors of section 1. A guess (factor 0.25) never reaches it, and a revealed answer is
+  never correct.
+- An objective is **demonstrated** when it has at least one independent correct answer.
+  This is a weak statement on purpose: one correct choice answer is not mastery, and the
+  states that need more evidence (several items, delayed attempts) come with P4.6.
+- An independent wrong answer given with "I knew it" is counted as a **confident error**,
+  the strongest sign of a misconception.
+- **Self-assessed evidence is counted separately** from automatically graded evidence.
+- **Recall before options.** When a choice question is asked recall-first, the text the
+  learner wrote before the options appeared is kept on the attempt. It counts as recall
+  evidence only after the learner rates it against the explanation, and always as
+  self-assessed. Only "my recall matched" counts as correct. "I don't know" counts as an
+  independent recall attempt that was not correct. The choice that follows is graded as
+  before.
+- Flashcard reviews and opening a resource never count.
+
+## 10. Lesson plan
+
+A lesson is an ordered list of steps (`src/domain/lessons/engine.ts`). Every step stays
+available; the engine only labels each one, with a one-sentence reason:
+
+| Step | Recommended when | Optional when |
+|---|---|---|
+| Prerequisites | some prerequisite concept has no independent correct answer | all have one |
+| Quick check | no independent attempt on any taught concept | there is one |
+| Explanation | not every lesson objective is demonstrated | every objective is demonstrated |
+| Diagram, worked example, guided practice | not every objective is demonstrated | every objective is demonstrated |
+| Summary | never | always |
+| Other recall, application and transfer steps | always | never |
+
+- **Checkpoints** are the independent steps the lesson names as its completion criteria.
+  They are always asked, even when the objectives are already demonstrated.
+- **No evidence is not failure.** A prerequisite with no attempts and one answered wrongly
+  get different reasons.
+- **Which depth opens first:**
+  - two or more independent wrong answers, and no correct one, on a taught concept: the
+    foundational explanation;
+  - every objective demonstrated: the refresher;
+  - some demonstrated: the mechanism;
+  - otherwise: the foundational explanation.
+
+  The learner can switch depth at any time.
+- **Progress** is derived from learning events (step completed, step skipped) and from
+  attempts made from the lesson. Exercises, design scenarios and incidents open in their
+  own players: an attempt on such an item made after the lesson started counts for its step.
+  A lesson is **complete** when every checkpoint has an attempt. Completion is study
+  activity: it adds no evidence of its own.
+- **Learning events** (lesson started, step completed, example viewed, recall attempted,
+  step skipped with an optional reason) are stored apart from attempts and never create
+  evidence.

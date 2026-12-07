@@ -25,6 +25,8 @@ export function startPractice(options: PracticeOptions, feedback: 'immediate' | 
   const effective = feedback === 'delayed' ? { ...options, includeOpen: false } : options
   const itemIds = buildPractice(content().questions, getDerived().history, effective, createRng(seed))
   if (!itemIds.length) return { ok: false, reason: 'No questions match these filters.' }
+  // Recall is rated against the explanation, which delayed feedback does not show per question.
+  const recallFirst = feedback === 'immediate' && Boolean(useApp.getState().settings.recallFirst)
   const scope = options.module
     ? `${moduleDef(options.module).short}${options.subtopic ? `: ${subtopicDef(options.module, options.subtopic)?.title ?? options.subtopic}` : ''}`
     : 'All modules'
@@ -39,8 +41,8 @@ export function startPractice(options: PracticeOptions, feedback: 'immediate' | 
         feedback,
         shuffleOptions: true,
         hintsAllowed: feedback === 'immediate',
-        summary: `${itemIds.length} questions, ${feedback} feedback`,
-        params: { ...options },
+        summary: `${itemIds.length} questions, ${feedback} feedback${recallFirst ? ', recall first' : ''}`,
+        params: { ...options, recallFirst },
       },
     }),
   }
@@ -132,6 +134,37 @@ export function startWeakness(count: number, module?: ModuleId): StartResult {
         hintsAllowed: true,
         summary: `${picked.length} questions chosen from your history`,
         params: { reasons: Object.fromEntries(picked.map((p) => [p.itemId, p.reason])) },
+      },
+    }),
+  }
+}
+
+/**
+ * One question answered from a lesson segment. The attempt carries the lesson context, so a
+ * guided attempt is recorded as assisted. Hints are offered only in guided practice, and recall
+ * steps are asked recall-first.
+ */
+export function startLessonPractice(input: {
+  lessonId: string
+  lessonTitle: string
+  segmentId: string
+  stage: 'diagnostic' | 'guided' | 'recall' | 'application' | 'transfer'
+  itemIds: string[]
+}): StartResult {
+  const known = input.itemIds.filter((id) => content().questionById.has(id))
+  if (!known.length) return { ok: false, reason: 'This lesson step refers to a question that no longer exists.' }
+  return {
+    ok: true,
+    session: startSession({
+      mode: 'practice',
+      title: `Lesson · ${input.lessonTitle}`,
+      itemIds: known,
+      config: {
+        feedback: 'immediate',
+        shuffleOptions: true,
+        hintsAllowed: input.stage === 'guided',
+        summary: `Lesson step (${input.stage})`,
+        params: { lessonId: input.lessonId, segmentId: input.segmentId, stage: input.stage, recallFirst: input.stage === 'recall' },
       },
     }),
   }

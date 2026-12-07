@@ -35,6 +35,8 @@ const Stories = page(() => import('@/features/stories/StoriesPage'), 'StoriesPag
 const Drills = page(() => import('@/features/drills/DrillsPage'), 'DrillsPage')
 const Roadmap = page(() => import('@/features/roadmap/RoadmapPage'), 'RoadmapPage')
 const Coverage = page(() => import('@/features/coverage/CoveragePage'), 'CoveragePage')
+const Lessons = page(() => import('@/features/lessons/LessonsPage'), 'LessonsPage')
+const Lesson = page(() => import('@/features/lessons/LessonPage'), 'LessonPage')
 
 
 export const routes = [
@@ -70,6 +72,8 @@ export const routes = [
       { path: 'stories', element: <Stories /> },
       { path: 'code/:id', element: <ExercisePage /> },
       { path: 'coverage', element: <Coverage /> },
+      { path: 'lessons', element: <Lessons /> },
+      { path: 'lessons/:id', element: <Lesson /> },
       { path: '*', element: <NotFound /> },
     ],
   },
