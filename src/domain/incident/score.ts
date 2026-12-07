@@ -3,10 +3,14 @@
  *
  * | Phase         | Points | Rule |
  * |---------------|--------|------|
- * | Investigation | 30     | 20 × share of key steps taken; −2 for each low-value or misleading step beyond 2; −5 if over budget; +10 if every key step was taken before committing to a cause |
+ * | Investigation | 30     | 20 × share of key steps covered; −2 for each low-value or misleading step beyond 2; −5 if over budget; +10 if every key step was covered before committing to a cause |
  * | Root cause    | 30     | root 30, contributing 12, wrong 0 |
  * | Mitigation    | 20     | share of the effective mitigations chosen, weighted (resolves 2, reduces 1); any harmful choice scores 0 |
  * | Permanent fix | 20     | weighted share of root (2) and defence (1) fixes; capped at 10 without a root fix; cosmetic adds nothing; any harmful choice scores 0 |
+ *
+ * A key step is covered when it was taken, or when a step the scenario marks as substituting
+ * for it was taken (another route to the same evidence). This revision, made for the Production
+ * Incident Lab, changes no score of an incident without substitutes.
  *
  * Limits worth knowing: recognising a hypothesis in a list is easier than
  * forming one, step values are the author's judgement, and real responders
@@ -57,7 +61,9 @@ export function scoreIncident(scenario: IncidentScenario, run: IncidentRun): Inc
   const S = INCIDENT_SCORE
   const taken = scenario.steps.filter((s) => run.steps.includes(s.id))
   const keyTotal = scenario.steps.filter((s) => s.value === 'key').length
-  const keyTaken = taken.filter((s) => s.value === 'key').length
+  const keyTaken = scenario.steps.filter(
+    (k) => k.value === 'key' && taken.some((s) => s.id === k.id || s.substitutes === k.id),
+  ).length
   const lowValue = taken.filter((s) => s.value === 'low' || s.value === 'misleading').length
   const spent = taken.reduce((sum, s) => sum + s.costMinutes, 0)
   const overBudget = spent > scenario.budgetMinutes

@@ -214,6 +214,22 @@ test('Incident Lab: notebook, investigation, mitigation with recovery verificati
   await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible()
   await expect(page.getByText('Service recovered: Partly · Root cause eliminated: No')).toBeVisible()
   await expect(page.getByText(/plausible → weakened/)).toBeVisible()
+
+  // Judgment is ticked by an interviewer here; the score does not move.
+  const total = await page.getByText(/^\d+(\.\d)?\/100$/).first().textContent()
+  await expect(page.getByRole('heading', { name: 'Feedback by dimension' })).toBeVisible()
+  await page.getByRole('radio', { name: 'An interviewer' }).click()
+  await page.getByRole('checkbox', { name: /names a mechanism, not just a symptom/ }).check()
+  await expect(page.getByText(/^\d+(\.\d)?\/100$/).first()).toHaveText(total!)
+
+  // The postmortem is written, then exported.
+  await page.getByLabel(/^Contributing factors/).fill('Cache entries for hot keys all expired together; no request coalescing.')
+  await expect(page.getByRole('heading', { name: /Postmortem \(1 of 14 sections\)/ })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Postmortem (Markdown)' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('incident-redis-cache-stampede-postmortem.md')
+  expect(await readFile((await file.path())!, 'utf8')).toContain('no request coalescing')
 })
 
 test('Settings: export progress and import it again', async ({ page }) => {

@@ -38,6 +38,7 @@ import { RichText } from '@/ui/RichText'
 import { useStopwatch } from '@/ui/useStopwatch'
 import { startSession } from '../session/engine'
 import { Correlation } from './Correlation'
+import { AlternativePaths, DimensionFeedback, Postmortem, type ReviewState } from './IncidentReview'
 import { Notebook, type EvidenceOption } from './Notebook'
 
 interface IncidentState {
@@ -61,6 +62,10 @@ interface IncidentState {
   rootCauseGone?: 'yes' | 'no' | 'unsure'
   startersShownAt?: number
   appliedAt?: number
+  judgment?: ReviewState['judgment']
+  assessor?: ReviewState['assessor']
+  postmortem?: ReviewState['postmortem']
+  postmortemRubric?: ReviewState['postmortemRubric']
 }
 
 const ACTION_KIND_LABEL = {
@@ -750,7 +755,7 @@ function Debrief({
           <Stat
             label="Investigation"
             value={`${score.investigation}/30`}
-            hint={`${score.keyStepsTaken} of ${score.keyStepsTotal} key steps · ${score.minutesSpent} of ${scenario.budgetMinutes} min`}
+            hint={`${score.keyStepsTaken} of ${score.keyStepsTotal} key steps covered · ${score.minutesSpent} of ${scenario.budgetMinutes} min`}
           />
           <Stat
             label="Root cause"
@@ -765,6 +770,8 @@ function Debrief({
           with the narrative below. Step values are the author’s judgement.
         </p>
       </Card>
+
+      <DimensionFeedback scenario={scenario} score={score} st={st} set={set} />
 
       <Card className="p-5">
         <h2 className="mb-2 text-base font-semibold">What happened</h2>
@@ -911,6 +918,7 @@ function Debrief({
                 ))}
             </ul>
           </div>
+          <AlternativePaths scenario={scenario} />
         </Card>
       </div>
 
@@ -954,7 +962,8 @@ function Debrief({
           {st.notes.trim() || 'No status update written.'}
         </p>
         <h3 className="mb-2 text-sm font-semibold">
-          Did it cover these? (self-assessed, reported separately from the score)
+          Did it cover these? ({st.assessor === 'interviewer' ? 'assessed by an interviewer' : 'self-assessed'},
+          reported separately from the score)
         </h3>
         <RubricChecklist
           rubric={scenario.notesRubric}
@@ -973,6 +982,7 @@ function Debrief({
           <RichText text={scenario.debrief.interviewAngle} />
         </Card>
       </div>
+      <Postmortem scenario={scenario} st={st} set={set} />
       {evidencePanel}
       <Card className="p-5">
         <h2 className="mb-2 text-base font-semibold">References</h2>

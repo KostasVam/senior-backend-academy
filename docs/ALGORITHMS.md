@@ -12,18 +12,18 @@ applies to all past data, and merging an imported file is just another replay.
 
 ## 1. One attempt
 
-**Confidence** is chosen before feedback is shown: *Sure*, *Uncertain*, *Guessing* or
-*Don't know*.
+**Confidence** is chosen before feedback is shown: _Sure_, _Uncertain_, _Guessing_ or
+_Don't know_.
 
-| Grading | Attempt score |
-|---|---|
-| Automatic (choice, ordering, numeric, line selection…) | correctness × confidence factor × hint factor |
-| Self-assessed (open answers, rubric ticks) | rubric fraction × 0.85 |
-| Blended (design lab, incident) | the blended score as computed by the lab or incident model |
-| Answer revealed ("I don't know: show the answer") | 0 |
+| Grading                                                | Attempt score                                              |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| Automatic (choice, ordering, numeric, line selection…) | correctness × confidence factor × hint factor              |
+| Self-assessed (open answers, rubric ticks)             | rubric fraction × 0.85                                     |
+| Blended (design lab, incident)                         | the blended score as computed by the lab or incident model |
+| Answer revealed ("I don't know: show the answer")      | 0                                                          |
 
 - Confidence factor: Sure 1.0, Uncertain 0.75, Guessing 0.25, Don't know 0.
-- If you say *Don't know* and then answer correctly, the answer counts as a guess (0.25).
+- If you say _Don't know_ and then answer correctly, the answer counts as a guess (0.25).
   A correct guess is never treated as understanding.
 - Hint factor: each hint multiplies the score by 0.75, down to a floor of 0.5.
 - Partial credit:
@@ -40,7 +40,7 @@ applies to all past data, and merging an imported file is just another replay.
 ## 2. Independent evidence
 
 An attempt that comes less than **18 hours** after you last saw feedback on the same item
-is a *repeat*. A repeat shows in repeat accuracy, but it does not count toward mastery or
+is a _repeat_. A repeat shows in repeat accuracy, but it does not count toward mastery or
 change the review schedule. The window restarts at every feedback, so answering the same
 question over and over in one evening adds nothing.
 
@@ -78,14 +78,14 @@ of at most 1 ÷ 16 ≈ 6%, so mastery stays near 6%. A unit test covers this cas
 
 **States**, checked in this order:
 
-| State | Rule |
-|---|---|
-| No content yet | the subtopic has no items |
-| Untested | no item attempted. This is not the same as weak. |
-| Thin evidence | evidence < 0.25 |
-| Weak | proficiency < 0.5 |
-| Strong | proficiency ≥ 0.75 and evidence ≥ 0.6 |
-| Developing | everything else |
+| State          | Rule                                             |
+| -------------- | ------------------------------------------------ |
+| No content yet | the subtopic has no items                        |
+| Untested       | no item attempted. This is not the same as weak. |
+| Thin evidence  | evidence < 0.25                                  |
+| Weak           | proficiency < 0.5                                |
+| Strong         | proficiency ≥ 0.75 and evidence ≥ 0.6            |
+| Developing     | everything else                                  |
 
 A subtopic is also marked **stale** when evidence lost to time reaches 0.3. Adding new
 questions to a subtopic never deletes progress. It can lower evidence, because the
@@ -99,16 +99,16 @@ the evidence-weighted mean over tested subtopics. Every view also shows the
 
 The scheduler is a variant of SM-2. Each independent attempt maps to a grade from 0 to 5:
 
-| Outcome | Grade |
-|---|---|
-| Wrong while sure | 0 (the worst outcome: a misconception) |
-| Wrong, or answer revealed | 1 |
-| Correct but guessed | 2 |
-| Correct with a hint, or at least 80% correct | 3 |
-| Correct and uncertain | 4 |
-| Correct and sure | 5 |
-| Self-assessed: rubric ≥ 0.85 / ≥ 0.6 / ≥ 0.3 / below | 5 (if sure) or 4 / 3 / 2 / 1 |
-| Flashcards: Again / Hard / Good / Easy | 1 / 3 / 4 / 5 |
+| Outcome                                              | Grade                                  |
+| ---------------------------------------------------- | -------------------------------------- |
+| Wrong while sure                                     | 0 (the worst outcome: a misconception) |
+| Wrong, or answer revealed                            | 1                                      |
+| Correct but guessed                                  | 2                                      |
+| Correct with a hint, or at least 80% correct         | 3                                      |
+| Correct and uncertain                                | 4                                      |
+| Correct and sure                                     | 5                                      |
+| Self-assessed: rubric ≥ 0.85 / ≥ 0.6 / ≥ 0.3 / below | 5 (if sure) or 4 / 3 / 2 / 1           |
+| Flashcards: Again / Hard / Good / Easy               | 1 / 3 / 4 / 5                          |
 
 Each grade then sets the next interval:
 
@@ -135,6 +135,7 @@ Flashcard grades affect only scheduling, never mastery.
 All builders are seeded, so a session can be reproduced from its seed.
 
 **Diagnostic** (20, 40 or 60 items):
+
 - Uses only auto-graded items of at most 3 minutes.
 - Items are spread across modules, with a difficulty mix of 20/40/30/10% (foundational to
   expert).
@@ -144,11 +145,13 @@ All builders are seeded, so a session can be reproduced from its seed.
 - A module with no automatically graded questions (only open, self-assessed ones) is listed as not assessed.
 
 **Exam:**
+
 - Uses auto-graded items with a difficulty mix of 10/35/40/15%.
 - The time limit is the sum of the items' estimated times × 1.1, unless you set it.
 - The deadline is absolute and survives a reload.
 
 **Weakness trainer:**
+
 - Candidates are ranked by:
   - misconception (wrong while sure): 100
   - failed: 80
@@ -164,6 +167,7 @@ All builders are seeded, so a session can be reproduced from its seed.
 - Each item shows why it was chosen.
 
 **Mock interview** (30, 45 or 60 minutes):
+
 - Uses open questions only, in this order: a warm-up, deep-dives aimed at weak or untested
   areas, a design question (45 and 60 minutes), and a behavioural question.
 - Each block's budget is the question's estimated time plus 2 minutes per follow-up, with
@@ -173,6 +177,7 @@ All builders are seeded, so a session can be reproduced from its seed.
 - Questions used in the last 30 days are avoided.
 
 **Recommendation** (the dashboard's "suggested next"), first rule that applies:
+
 1. no diagnostic yet → diagnostic
 2. 10 or more reviews due → weakness trainer
 3. 3 or more open misconceptions → weakness trainer
@@ -183,6 +188,7 @@ All builders are seeded, so a session can be reproduced from its seed.
 ## 6. System Design Lab score
 
 **Automatic part (40% of the score):**
+
 - It averages two fractions:
   - **Capacity:** the steps graded within their tolerance bands.
   - **Structural checklist:** required checks passed plus anti-patterns avoided, divided
@@ -204,8 +210,12 @@ test (`tests/unit/lab-incident.test.ts`) verifies this.
 ## 7. Incident score (100 points)
 
 **Investigation (30 points):**
-- Up to 20 points for the share of key diagnostic steps taken.
-- 10 more if you took all key steps before committing to a hypothesis.
+
+- Up to 20 points for the share of key diagnostic steps covered.
+- 10 more if you covered all key steps before committing to a hypothesis.
+- A key step is covered when you took it, or took a step the incident marks as another
+  route to the same evidence. (Added with the Production Incident Lab in Part 5; incidents
+  without such steps score exactly as before.)
 - Minus 2 for each low-value or misleading step beyond the first two.
 - Minus 5 if you went over the time budget.
 
@@ -213,16 +223,24 @@ test (`tests/unit/lab-incident.test.ts`) verifies this.
 wrong one.
 
 **Mitigation (20 points):**
+
 - 20 × (the strength of your best pick ÷ the strongest available), where "resolves"
   counts 2 and "reduces" counts 1.
 - Any harmful mitigation gives 0.
 
 **Permanent fix (20 points):**
+
 - Scored by the fixes you chose: root fixes count 2, defences 1.
 - Any harmful fix gives 0.
 - Without a root fix, at most 10.
 
 Your written analysis is self-assessed against a checklist and shown separately.
+
+**Judgment dimensions (not in the score):** the debrief also reports evidence quality,
+root-cause reasoning, recovery verification and communication, each ticked against a
+rubric (the incident's own, or a general one) by you or by someone acting as interviewer.
+The hypothesis notebook, its revisions, the postmortem and its checklist are recorded but
+never scored: changing your mind as evidence arrives is the method, not a fault.
 
 ## 8. Code Lab score
 
@@ -278,6 +296,7 @@ so it is not tamper-proof against deliberate cheating.
 Exercises count toward the mastery of their subtopic like any other item (section 3).
 `npm run content:exercises` runs every reference solution through the same engines and
 grading code. It fails if:
+
 - a solution does not pass, on any data set;
 - a starter already passes;
 - any **negative solution** passes. A negative solution is a known mistake recorded with
@@ -286,7 +305,7 @@ grading code. It fails if:
 ## 9. Concept evidence
 
 Mastery (section 3) is per subtopic. Concept evidence is per registry concept and per
-evidence dimension, so the application can say *what kind* of evidence there is, not only
+evidence dimension, so the application can say _what kind_ of evidence there is, not only
 how much. It is derived from the same attempts and never stored
 (`src/domain/concepts/evidence.ts`).
 
@@ -316,14 +335,14 @@ how much. It is derived from the same attempts and never stored
 A lesson is an ordered list of steps (`src/domain/lessons/engine.ts`). Every step stays
 available; the engine only labels each one, with a one-sentence reason:
 
-| Step | Recommended when | Optional when |
-|---|---|---|
-| Prerequisites | some prerequisite concept has no independent correct answer | all have one |
-| Quick check | no independent attempt on any taught concept | there is one |
-| Explanation | not every lesson objective is demonstrated | every objective is demonstrated |
-| Diagram, worked example, guided practice | not every objective is demonstrated | every objective is demonstrated |
-| Summary | never | always |
-| Other recall, application and transfer steps | always | never |
+| Step                                         | Recommended when                                            | Optional when                   |
+| -------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| Prerequisites                                | some prerequisite concept has no independent correct answer | all have one                    |
+| Quick check                                  | no independent attempt on any taught concept                | there is one                    |
+| Explanation                                  | not every lesson objective is demonstrated                  | every objective is demonstrated |
+| Diagram, worked example, guided practice     | not every objective is demonstrated                         | every objective is demonstrated |
+| Summary                                      | never                                                       | always                          |
+| Other recall, application and transfer steps | always                                                      | never                           |
 
 - **Checkpoints** are the independent steps the lesson names as its completion criteria.
   They are always asked, even when the objectives are already demonstrated.
@@ -337,6 +356,7 @@ available; the engine only labels each one, with a one-sentence reason:
   - otherwise: the foundational explanation.
 
   The learner can switch depth at any time.
+
 - **Progress** is derived from learning events (step completed, step skipped) and from
   attempts made from the lesson. Exercises, design scenarios and incidents open in their
   own players: an attempt on such an item made after the lesson started counts for its step.
@@ -367,14 +387,14 @@ last 18 hours are left out, because their answers would not be independent.
 
 **Outcome, per concept.** Only independent answers given in the test count:
 
-| Outcome | When |
-|---|---|
-| Not assessed | no independent answer on the concept in this test |
-| Unfamiliar | no correct answer (a correct guess is not correct) |
-| Partially understood | some correct and some wrong |
-| Understood, not yet independently demonstrated | all correct, but one question only, or only recognising an option, or only self-assessed |
-| Demonstrated | all correct, on two or more questions, at least one beyond recognition and one graded automatically |
-| Retained | demonstrated, and a correct independent answer on the concept at least 7 days before the test |
+| Outcome                                        | When                                                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Not assessed                                   | no independent answer on the concept in this test                                                   |
+| Unfamiliar                                     | no correct answer (a correct guess is not correct)                                                  |
+| Partially understood                           | some correct and some wrong                                                                         |
+| Understood, not yet independently demonstrated | all correct, but one question only, or only recognising an option, or only self-assessed            |
+| Demonstrated                                   | all correct, on two or more questions, at least one beyond recognition and one graded automatically |
+| Retained                                       | demonstrated, and a correct independent answer on the concept at least 7 days before the test       |
 
 A single correct choice answer never gives Demonstrated. A concept with fewer than two
 questions cannot be demonstrated by Test Out, and the report says so. The outcome describes
@@ -386,15 +406,15 @@ evidence (section 9) like any other attempts, which is how they make lesson step
 Each concept page lists suggested activities, each with the rule that produced it and its
 reason (`src/domain/concepts/next.ts`). In priority order:
 
-| Rule | When | Suggests |
-|---|---|---|
-| misconception | the latest independent answer was wrong although "I knew it" | the lesson's worked example, or the primer; never the same question again |
-| repeated-failure | two or more independent wrong answers, no correct one | the foundational explanation, or the primer |
-| prerequisite-gap | a wrong answer here, and a prerequisite with no correct answer | the prerequisite's concept page |
-| no-evidence | no independent answer yet | Test Out (if there are two or more questions) and the lesson or primer |
-| objectives-open | an assessable objective has no correct independent answer | a question on that objective not answered in the last 18 hours, or the lesson |
-| narrow-evidence | every correct answer only recognised an option | a question mapped beyond recognition |
-| retention-check | demonstrated, a week after the first correct answer, with no delayed evidence yet; or needs review (section 13) | a short Test Out, which prefers questions not seen before |
+| Rule             | When                                                                                                            | Suggests                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| misconception    | the latest independent answer was wrong although "I knew it"                                                    | the lesson's worked example, or the primer; never the same question again     |
+| repeated-failure | two or more independent wrong answers, no correct one                                                           | the foundational explanation, or the primer                                   |
+| prerequisite-gap | a wrong answer here, and a prerequisite with no correct answer                                                  | the prerequisite's concept page                                               |
+| no-evidence      | no independent answer yet                                                                                       | Test Out (if there are two or more questions) and the lesson or primer        |
+| objectives-open  | an assessable objective has no correct independent answer                                                       | a question on that objective not answered in the last 18 hours, or the lesson |
+| narrow-evidence  | every correct answer only recognised an option                                                                  | a question mapped beyond recognition                                          |
+| retention-check  | demonstrated, a week after the first correct answer, with no delayed evidence yet; or needs review (section 13) | a short Test Out, which prefers questions not seen before                     |
 
 - **No evidence is not failure.** The no-evidence rule offers both paths, and its reason
   says so.
@@ -412,28 +432,29 @@ on the next load.
 
 The concept state is the first that applies:
 
-| State | When |
-|---|---|
-| Not assessed | no independent answer on the concept. Lack of evidence is not lack of knowledge. |
-| Learning | assisted answers only (guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence". |
-| Needs practice | the most recent independent answer was wrong, or a guess. |
-| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, and at least one graded automatically. The same rule as Test Out (section 11). |
-| Retained | Demonstrated, plus a delayed correct answer (below) on a question not seen before. |
-| Needs review | Demonstrated and the last correct answer is 21 days old or more; or Retained and it is 56 days old or more. |
+| State          | When                                                                                                                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Not assessed   | no independent answer on the concept. Lack of evidence is not lack of knowledge.                                                                                                                                           |
+| Learning       | assisted answers only (guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence".                               |
+| Needs practice | the most recent independent answer was wrong, or a guess.                                                                                                                                                                  |
+| Demonstrated   | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, and at least one graded automatically. The same rule as Test Out (section 11). |
+| Retained       | Demonstrated, plus a delayed correct answer (below) on a question not seen before.                                                                                                                                         |
+| Needs review   | Demonstrated and the last correct answer is 21 days old or more; or Retained and it is 56 days old or more.                                                                                                                |
 
 **Per dimension** the state is judged on its own, so strong evidence of one kind never hides
 missing evidence of another:
 
-| State | When |
-|---|---|
-| Not assessed | no independent answer of this kind |
-| Learning | assisted answers only |
-| Needs practice | the latest independent answer of this kind was wrong or a guess |
-| Not enough evidence | correct on one question only |
-| Demonstrated | correct on two or more different questions |
-| Needs review | the last correct answer is 21 days old or more |
+| State               | When                                                            |
+| ------------------- | --------------------------------------------------------------- |
+| Not assessed        | no independent answer of this kind                              |
+| Learning            | assisted answers only                                           |
+| Needs practice      | the latest independent answer of this kind was wrong or a guess |
+| Not enough evidence | correct on one question only                                    |
+| Demonstrated        | correct on two or more different questions                      |
+| Needs review        | the last correct answer is 21 days old or more                  |
 
 What this rules out:
+
 - reading, opening or skipping never changes a state;
 - one correct choice answer, a correct guess, or the same easy question repeated never gives
   Demonstrated;
@@ -443,6 +464,7 @@ What this rules out:
 ## 14. Delayed assessment
 
 **A delayed correct answer** is an independent correct answer on the concept:
+
 - given at least 7 days after the first independent correct answer on the concept;
 - and not within 18 hours after a lesson that teaches the concept was opened or studied
   (`lesson-started`, `segment-completed` or `example-viewed`), so the reference answer was not
@@ -450,6 +472,7 @@ What this rules out:
   retention.
 
 Each delayed answer is described by what was asked:
+
 - **same item:** a question answered before (independently or not);
 - **new item:** a question of the concept not answered before;
 - **new context:** a question not answered before that the registry maps as transfer.
@@ -473,6 +496,7 @@ delayed evidence.
 
 Confidence is chosen before feedback. The analytics page counts automatically graded answers
 whose answer was not revealed, by confidence and result:
+
 - sure and correct;
 - sure and wrong;
 - unsure and correct;
@@ -482,6 +506,7 @@ whose answer was not revealed, by confidence and result:
 - "I don't know" (with a wrong or empty answer; with a correct answer it is a guess).
 
 This is reported apart from correctness, as its own outcome. How each kind is used:
+
 - **Sure and wrong** is the strongest sign of a misconception. It drives the misconception rule
   (section 12), the weakness trainer and the worst review outcome.
 - **A correct guess** never counts as a correct answer for concept evidence (its score is
@@ -505,17 +530,17 @@ does not reshuffle it.
 **Candidates.** One per concept in the goal's scope, from the concept's first suggested
 action (section 12):
 
-| Kind | From | Usual target |
-|---|---|---|
-| Repair | misconception or repeated failure | the lesson's worked example or explanation, or the primer |
-| Due reviews | spaced reviews due at the start of the day, capped by the daily review cap | the weakness trainer |
-| Delayed check | the retention-check rule | a Test Out |
-| Independent practice | an open objective, or recognition-only evidence | one question |
-| New concept | no evidence yet | the lesson, else Test Out or the primer |
-| Foundations refresh | a prerequisite with no correct answer under a concept answered wrongly (not with foundations set to skip); or, with foundations included, a level 1 concept | a Test Out where there are two or more questions |
-| Transfer | an unseen transfer question on a demonstrated or retained concept | one question |
-| Topic practice | the weakest subtopic (with content) of the goal's modules, priority technologies first | a practice session |
-| Interview rehearsal | an interview within 7 days, or rehearsal preferred | a mock interview |
+| Kind                 | From                                                                                                                                                        | Usual target                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Repair               | misconception or repeated failure                                                                                                                           | the lesson's worked example or explanation, or the primer |
+| Due reviews          | spaced reviews due at the start of the day, capped by the daily review cap                                                                                  | the weakness trainer                                      |
+| Delayed check        | the retention-check rule                                                                                                                                    | a Test Out                                                |
+| Independent practice | an open objective, or recognition-only evidence                                                                                                             | one question                                              |
+| New concept          | no evidence yet                                                                                                                                             | the lesson, else Test Out or the primer                   |
+| Foundations refresh  | a prerequisite with no correct answer under a concept answered wrongly (not with foundations set to skip); or, with foundations included, a level 1 concept | a Test Out where there are two or more questions          |
+| Transfer             | an unseen transfer question on a demonstrated or retained concept                                                                                           | one question                                              |
+| Topic practice       | the weakest subtopic (with content) of the goal's modules, priority technologies first                                                                      | a practice session                                        |
+| Interview rehearsal  | an interview within 7 days, or rehearsal preferred                                                                                                          | a mock interview                                          |
 
 New material respects the target role (junior: level 2, mid: level 3, senior and above: 4),
 the goal's level limit, and relevance: specialist concepts are new material only when the goal
@@ -524,6 +549,7 @@ goal about foundations.
 
 **Order.** Work postponed on an earlier day first; then repair; then reviews; then the rest in
 the order of the balance setting, preferred kinds first:
+
 - balanced: delayed check, practice, new concept, foundations, transfer, topic practice, rehearsal;
 - more theory: new concept, foundations, delayed check, practice, transfer, topic practice, rehearsal;
 - more practice: practice, delayed check, topic practice, transfer, new concept, foundations, rehearsal.
@@ -532,6 +558,7 @@ Within a kind: more relevant to the goal first, then lower level.
 
 **Interview horizon.** Days until the interview come from an interview goal (1, 3 or 7 days) or
 from the interview date for the custom goal.
+
 - 1 day: no new material, no foundations, topic practice or transfer; only essential or expected
   concepts; rehearsal right after repair.
 - 3 days or fewer: new material only for essential concepts; rehearsal after reviews.
@@ -546,6 +573,7 @@ a primer, 12 for topic practice, 30 for a mock interview.
 
 **Acting on the plan.** These are learning events with the activity's key. None of them is an
 answer, and none creates evidence.
+
 - **Skip**, with an optional reason: shown as skipped, and the time is not refilled.
 - **Replace:** the activity leaves today's plan, and the next candidate takes its place.
 - **Tomorrow:** shown as moved, and put first on later days while it is still a candidate, for
@@ -605,15 +633,15 @@ foundations checklist and the concept states (section 13). Nothing here is store
 apart: study activity (answers and time), learning evidence (independent correct answers) and
 long-term retention (judged only on a later day, section 14).
 
-| Part | Rule |
-|---|---|
-| What you studied | The concepts mapped by the questions answered, each with its state before the session and after it (section 13), the modules, the number of answers and the time. Answers on unmapped questions are counted. |
-| Shown independently | Concepts with an independent answer (section 3) that is correct, not revealed, not a guess, and scores at least 0.7. "Now demonstrated" names the concepts this session moved into the demonstrated state. A session never makes a concept retained. |
-| Still uncertain | Answers that were wrong, guessed, given with "I don't know", self-assessed, or correct but marked unsure. |
-| Misconceptions repaired | Questions whose latest earlier independent answer was wrong with confidence, now answered correctly and independently. |
-| Raised for follow-up | New confident mistakes and "I don't know" answers. |
-| Reviews scheduled | When the questions answered come up for spaced review (section 4): within a day, within a week, or later. |
-| Next | The first concept action (section 12) on a concept with a new confident mistake, then on the concept with the most uncertain answers. |
+| Part                    | Rule                                                                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What you studied        | The concepts mapped by the questions answered, each with its state before the session and after it (section 13), the modules, the number of answers and the time. Answers on unmapped questions are counted.                                         |
+| Shown independently     | Concepts with an independent answer (section 3) that is correct, not revealed, not a guess, and scores at least 0.7. "Now demonstrated" names the concepts this session moved into the demonstrated state. A session never makes a concept retained. |
+| Still uncertain         | Answers that were wrong, guessed, given with "I don't know", self-assessed, or correct but marked unsure.                                                                                                                                            |
+| Misconceptions repaired | Questions whose latest earlier independent answer was wrong with confidence, now answered correctly and independently.                                                                                                                               |
+| Raised for follow-up    | New confident mistakes and "I don't know" answers.                                                                                                                                                                                                   |
+| Reviews scheduled       | When the questions answered come up for spaced review (section 4): within a day, within a week, or later.                                                                                                                                            |
+| Next                    | The first concept action (section 12) on a concept with a new confident mistake, then on the concept with the most uncertain answers.                                                                                                                |
 
 ## 20. Concept analytics
 
@@ -621,15 +649,15 @@ long-term retention (judged only on a later day, section 14).
 page. Every figure is a count, shown with what it rests on; there is no overall percentage, and
 nothing here predicts an interview outcome.
 
-| View | What it counts |
-|---|---|
-| Foundations coverage | Concepts in each foundation domain, by state (section 13). Not assessed is not a failure. |
-| Evidence by dimension | For each declared dimension: concepts with a mapped question that gives that evidence, concepts with an independent answer on it, and concepts where it is demonstrated (or needs review). |
-| Recognised, not yet recalled | Recognition demonstrated, recall assessable but not demonstrated. |
-| Delayed retention | Demonstrated concepts waiting for a delayed check, those whose check is due (section 14), retained, and needs review. |
-| Review workload | Spaced reviews due today (overdue included) and on each of the next seven study days. |
-| Prerequisite gaps | The prerequisite-gap rule of section 12, as on the Foundations page. |
-| Progress by stage | The active track's stages (section 9), with mastery and the share of subtopics tested. |
+| View                         | What it counts                                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Foundations coverage         | Concepts in each foundation domain, by state (section 13). Not assessed is not a failure.                                                                                                  |
+| Evidence by dimension        | For each declared dimension: concepts with a mapped question that gives that evidence, concepts with an independent answer on it, and concepts where it is demonstrated (or needs review). |
+| Recognised, not yet recalled | Recognition demonstrated, recall assessable but not demonstrated.                                                                                                                          |
+| Delayed retention            | Demonstrated concepts waiting for a delayed check, those whose check is due (section 14), retained, and needs review.                                                                      |
+| Review workload              | Spaced reviews due today (overdue included) and on each of the next seven study days.                                                                                                      |
+| Prerequisite gaps            | The prerequisite-gap rule of section 12, as on the Foundations page.                                                                                                                       |
+| Progress by stage            | The active track's stages (section 9), with mastery and the share of subtopics tested.                                                                                                     |
 
 Confidence calibration and accuracy by module stay where they were on the same page.
 
@@ -643,12 +671,12 @@ the concepts a lesson has taught. It is not a measure of what the application ca
 - **Answers** are independent answers (section 3) on the concept's mapped questions. "Correct"
   means correct, not revealed and not a guess.
 
-| Phase | Answers in it |
-|---|---|
-| Before instruction | Diagnostic answers, and any answer before instruction started |
-| Right after | Within a day of the start |
+| Phase                | Answers in it                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| Before instruction   | Diagnostic answers, and any answer before instruction started                         |
+| Right after          | Within a day of the start                                                             |
 | A week or more later | Seven days or more after the start, on a question with no earlier attempt of any kind |
-| Transfer | Questions registered as transfer evidence for the concept, after the start |
+| Transfer             | Questions registered as transfer evidence for the concept, after the start            |
 
 - Answers between one and seven days after the start fall in no phase.
 - A delayed answer on a question seen before is counted apart and left out, because familiarity

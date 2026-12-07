@@ -505,7 +505,21 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     }
     for (const m of inc.mitigations) for (const id of m.evidence ?? []) revealed.add(id)
     for (const id of exhibitIds) if (!revealed.has(id)) error(`exhibit "${id}" can never be revealed`)
+    for (const st of inc.steps) {
+      if (!st.substitutes) continue
+      const target = inc.steps.find((k) => k.id === st.substitutes)
+      if (!target) error(`step "${st.id}" substitutes for unknown step "${st.substitutes}"`)
+      else if (target.value !== 'key') error(`step "${st.id}" substitutes for "${target.id}", which is not a key step`)
+      if (st.value === 'key' || st.value === 'misleading')
+        error(`step "${st.id}" is ${st.value} and cannot substitute for another step`)
+    }
+    for (const [i, path] of (inc.debrief.alternativePaths ?? []).entries()) {
+      for (const id of path.steps)
+        if (!inc.steps.some((s) => s.id === id)) error(`alternative path ${i + 1} names unknown step "${id}"`)
+    }
     if (inc.lab) {
+      for (const dim of ['evidence', 'reasoning', 'recovery'] as const)
+        checkRubricIds(inc.lab.rubric[dim], inc.id, `lab rubric "${dim}"`, add)
       for (const x of inc.lab.misleading) {
         if (!exhibitIds.has(x.exhibit)) error(`lab: misleading evidence "${x.exhibit}" is not an exhibit id`)
       }

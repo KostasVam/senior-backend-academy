@@ -824,6 +824,14 @@ export const IncidentLabSchema = z.strictObject({
     /** Whether the immediate mitigation removed the root cause, and what still has to change. */
     rootCause: Md,
   }),
+  /** Incident-specific criteria for the judgment dimensions (communication uses `notesRubric`). */
+  rubric: z.strictObject({
+    evidence: z.array(RubricCriterionSchema).min(2),
+    reasoning: z.array(RubricCriterionSchema).min(2),
+    recovery: z.array(RubricCriterionSchema).min(2),
+  }),
+  /** Points a good postmortem of this incident makes, shown after the learner writes theirs. */
+  postmortem: z.strictObject({ contributing: Md, detection: Md, actions: Md }),
 })
 export type IncidentLab = z.infer<typeof IncidentLabSchema>
 
@@ -855,6 +863,11 @@ export const IncidentScenarioSchema = z.strictObject({
         reveals: z.array(LocalIdSchema),
         value: z.enum(['key', 'supporting', 'low', 'misleading']),
         kind: z.enum(ACTION_KINDS).optional(),
+        /**
+         * A key step this one can stand in for: another route to the same evidence. Taking it
+         * counts as taking that key step, so a sound alternative investigation is not penalised.
+         */
+        substitutes: LocalIdSchema.optional(),
         /** Shown in the debrief: why this step was or was not worth the time. */
         rationale: Md,
       }),
@@ -900,6 +913,8 @@ export const IncidentScenarioSchema = z.strictObject({
     narrative: Md,
     /** Step ids of an efficient investigation, in order. */
     idealPath: z.array(LocalIdSchema).min(2),
+    /** Other sound orders, each with why it works. */
+    alternativePaths: z.array(z.strictObject({ steps: z.array(LocalIdSchema).min(2), note: Md })).optional(),
     prevention: Md,
     interviewAngle: Md,
   }),

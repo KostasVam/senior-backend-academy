@@ -105,7 +105,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done        |
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done        |
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done        |
-| P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | not started |
+| P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | done        |
 | P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | not started |
 | P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | not started |
 | P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | not started |
@@ -547,3 +547,31 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
   fingerprint.
 - Tests: notebook history and evidence rules, marker clock conversion and ordering on every
   incident (unit); the full lifecycle with a revised hypothesis and recovery answers (e2e).
+
+### P5D.3: Incident review
+
+- **Feedback by dimension**: diagnostic efficiency, evidence quality, root-cause reasoning,
+  mitigation appropriateness, recovery verification, long-term corrective action and
+  communication. Efficiency, the cause chosen, mitigation and fix come from the existing
+  100-point score, because the incident can judge those choices objectively. Evidence
+  quality, the written reasoning, recovery verification and communication are ticked
+  against transparent criteria (the incident's own when enriched, a general set otherwise;
+  communication uses the incident's status-update checklist) by the learner or someone
+  acting as interviewer, and are never added to the score.
+- **Alternative paths**: a step can be marked as another route to the same evidence as a
+  key step; taking it covers that key step. This is the one documented scoring revision
+  (`docs/ALGORITHMS.md`, section 7): it only raises scores where such steps exist, and a
+  test checks that every current incident scores as before. The debrief lists other sound
+  orders of steps with why they work. The penalty is for low-value and misleading steps
+  beyond two, not for the number of steps.
+- **Postmortem**: fourteen sections (summary, timeline, impact, technical root cause,
+  contributing factors, detection, mitigation, recovery, what went well and poorly,
+  corrective and preventive actions, monitoring improvements, follow-up verification), with
+  blameless guidance that a person's mistake is never a sufficient root cause. Enriched
+  incidents show the points a good postmortem makes after the learner writes; a checklist
+  (blameless, system conditions, concrete impact, owned and verifiable actions, faster
+  detection) is ticked by the learner or an interviewer. It exports as Markdown labelled as
+  a practice document for a fictional incident, and is saved with the run, not scored.
+- Tests: substitutes in scoring and unchanged scores for every incident; rubric fallback,
+  tallies and the postmortem export (unit); judgment ticks that leave the score unchanged
+  and a postmortem written and downloaded (e2e).
