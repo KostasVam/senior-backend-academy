@@ -512,9 +512,11 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     versions: [],
     references: [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Partitioning; Skewed Workloads and Relieving Hot Spots; Request Routing' },
-      { title: 'Citus documentation: Choosing Distribution Column', url: 'https://docs.citusdata.com/en/stable/sharding/data_modeling.html', kind: 'official' },
+      { title: 'Citus documentation: Choosing Distribution Column', url: 'https://docs.citusdata.com/en/stable/sharding/data_modeling.html', kind: 'official', locator: 'Multi-Tenant Apps, Best Practices; Table Co-Location' },
+      { title: 'Citus documentation: Cluster Management', url: 'https://docs.citusdata.com/en/stable/admin_guide/cluster_management.html', kind: 'official', locator: 'Tenant Isolation; Shard Rebalancing' },
+      { title: 'Vitess documentation: Resharding', url: 'https://vitess.io/docs/user-guides/configuration-advanced/resharding/', kind: 'official', locator: 'Start the Reshard; Validate Correctness (VDiff); Switch Traffic' },
     ],
     estimatedSeconds: 900,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric', 'references', 'claims'], by: 'second-model', limitations: 'Tenant key, co-location, unique constraints, tenant isolation and online shard moves were checked against Citus and Vitess docs. The directory design, id scheme and timing advice are judgement, read for balance.', fingerprint: 'c026f3f4855345ec' },
   },
 ])
