@@ -266,7 +266,22 @@ export type ArchGraph = z.infer<typeof ArchGraphSchema>
 // Exhibits: evidence attached to a question or an incident
 // ---------------------------------------------------------------------------
 
-const exhibitBase = { id: LocalIdSchema, title: ShortText.optional() }
+const exhibitBase = {
+  id: LocalIdSchema,
+  title: ShortText.optional(),
+  /** The command whose (simulated) output this is, shown as such. Nothing is ever executed. */
+  command: ShortText.optional(),
+}
+
+/** What a metric measures. It decides how the series may be read and combined. */
+export const METRIC_MEASURES = ['count', 'rate', 'percentage', 'duration', 'percentile', 'gauge', 'counter'] as const
+export type MetricMeasure = (typeof METRIC_MEASURES)[number]
+export const MARKER_KINDS = ['deploy', 'config', 'alert', 'event'] as const
+export const LOG_SOURCES = ['application', 'database', 'kubernetes', 'broker', 'deployment', 'auth'] as const
+export const LOG_LEVELS = ['TRACE', 'DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'] as const
+export type LogLevel = (typeof LOG_LEVELS)[number]
+/** Wall-clock time of a log line: HH:MM, HH:MM:SS or HH:MM:SS.mmm. */
+export const ClockTimeSchema = z.string().regex(/^\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/, 'times are HH:MM[:SS[.mmm]]')
 
 export const ExhibitSchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -305,7 +320,33 @@ export const ExhibitSchema = z.discriminatedUnion('kind', [
       )
       .min(1)
       .max(4),
-    markers: z.array(z.strictObject({ x: z.number(), label: ShortText })).optional(),
+    markers: z
+      .array(z.strictObject({ x: z.number(), label: ShortText, kind: z.enum(MARKER_KINDS).optional() }))
+      .optional(),
+    /** What the values are: a rate, a percentile, a cumulative counter and so on. */
+    measure: z.enum(METRIC_MEASURES).optional(),
+    /** What the metric is and how it is collected, without interpreting the incident. */
+    description: ShortText.optional(),
+    thresholds: z.array(z.strictObject({ y: z.number(), label: ShortText })).max(3).optional(),
+  }),
+  z.strictObject({
+    ...exhibitBase,
+    kind: z.literal('logs'),
+    source: z.enum(LOG_SOURCES),
+    entries: z
+      .array(
+        z.strictObject({
+          at: ClockTimeSchema,
+          service: ShortText,
+          level: z.enum(LOG_LEVELS),
+          message: z.string().trim().min(1),
+          traceId: ShortText.optional(),
+          attrs: z.record(z.string(), z.string()).optional(),
+          /** A stack trace or a multi-line continuation, shown on request. */
+          detail: z.string().min(1).optional(),
+        }),
+      )
+      .min(1),
   }),
   z.strictObject({
     ...exhibitBase,
@@ -320,9 +361,14 @@ export const ExhibitSchema = z.discriminatedUnion('kind', [
           startMs: z.number().nonnegative(),
           durMs: z.number().nonnegative(),
           error: z.boolean().optional(),
+          /** Status as the span recorded it, for example "HTTP 503" or "timeout". */
+          status: ShortText.optional(),
+          /** Retry attempt number, when the span is a retry of an earlier call. */
+          attempt: z.number().int().min(1).optional(),
         }),
       )
       .min(1),
+    traceId: ShortText.optional(),
   }),
   z.strictObject({
     ...exhibitBase,
@@ -736,6 +782,8 @@ export const EVIDENCE_CATEGORIES = [
   'config',
   'code',
   'deploys',
+  'jvm',
+  'kubernetes',
 ] as const
 export const EvidenceCategorySchema = z.enum(EVIDENCE_CATEGORIES)
 export type EvidenceCategory = z.infer<typeof EvidenceCategorySchema>

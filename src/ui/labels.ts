@@ -108,6 +108,8 @@ export const EVIDENCE_LABEL: Record<EvidenceCategory, string> = {
   config: 'Configuration',
   code: 'Code',
   deploys: 'Deployment history',
+  jvm: 'JVM: threads and garbage collection',
+  kubernetes: 'Kubernetes',
 }
 
 export function percent(value: number | null | undefined, digits = 0): string {

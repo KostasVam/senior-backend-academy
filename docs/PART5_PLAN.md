@@ -103,7 +103,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done        |
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done        |
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done        |
-| P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | not started |
+| P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done        |
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | not started |
 | P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | not started |
 | P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | not started |
@@ -485,3 +485,30 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
 - Tests: an integration test that Studio work stays in the workspace (no attempt, no learning
   event) and is persisted; an end-to-end test of the pilot badges, scenario statements and
   failure context.
+
+### P5D.1: Evidence workbench
+
+- **Structured logs** (a new `logs` exhibit): time, service, severity, message, trace id,
+  attributes and an optional stack trace or continuation, from one of six sources
+  (application, database, Kubernetes events, message broker, deployment events,
+  authentication). Learners filter by text (message, detail or `key=value`), service,
+  minimum severity, trace id and a time window; a bound written to the minute or second
+  covers that whole minute or second, and a malformed bound is flagged and ignored. Nothing
+  is highlighted as significant.
+- **Metrics**: a series states what it measures (count, rate, percentage, duration,
+  percentile, gauge or cumulative counter) and how it is collected, and the chart says how
+  that kind of value may be read; percentiles carry the warning that they cannot be averaged
+  into a combined percentile. Thresholds are dashed reference lines kept inside the scale;
+  markers are typed (deployment, configuration change, alert, event). A time window narrows
+  the chart and its data table without changing values.
+- **Traces**: a trace id, the recorded status of each span, retry attempt numbers and a mark
+  where a span crosses a service boundary.
+- **Technical exhibits**: any exhibit can name the command it is the simulated output of,
+  and says that nothing was executed. Two evidence categories were added (JVM threads and
+  garbage collection; Kubernetes).
+- **Validation**: markers must lie inside the data, points must be in increasing x order,
+  percentages stay within 0–100, a decreasing cumulative counter is a warning, and a child
+  span cannot start before its parent.
+- Tests: log filtering, time bounds, windows and schema (unit); the log and metric
+  renderers through their filters and data table (component). The enriched evidence itself
+  arrives with the pilot incidents in P5D.4.

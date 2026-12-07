@@ -113,6 +113,38 @@ function checkExhibits(exhibits: readonly Exhibit[], where: string, add: (f: Fin
         if (s.parent && !ids.has(s.parent)) {
           add({ level: 'error', where, message: `trace "${e.id}": span "${s.id}" has unknown parent "${s.parent}"` })
         }
+        // A child span that starts before its parent misdraws the waterfall.
+        const parent = s.parent ? e.spans.find((p) => p.id === s.parent) : undefined
+        if (parent && s.startMs < parent.startMs) {
+          add({ level: 'error', where, message: `trace "${e.id}": span "${s.id}" starts before its parent` })
+        }
+      }
+    }
+    if (e.kind === 'series') {
+      const xs = e.series.flatMap((s) => s.points.map((p) => p[0]))
+      const [lo, hi] = [Math.min(...xs), Math.max(...xs)]
+      for (const m of e.markers ?? []) {
+        if (m.x < lo || m.x > hi)
+          add({ level: 'error', where, message: `series "${e.id}": marker "${m.label}" lies outside the data range` })
+      }
+      for (const s of e.series) {
+        if (s.points.some((p, i) => i > 0 && p[0] <= s.points[i - 1]![0])) {
+          add({
+            level: 'error',
+            where,
+            message: `series "${e.id}": points of "${s.name}" are not in increasing x order`,
+          })
+        }
+        if (e.measure === 'counter' && s.points.some((p, i) => i > 0 && p[1] < s.points[i - 1]![1])) {
+          add({
+            level: 'warning',
+            where,
+            message: `series "${e.id}": cumulative counter "${s.name}" decreases (a reset should be explained)`,
+          })
+        }
+        if (e.measure === 'percentage' && s.points.some((p) => p[1] < 0 || p[1] > 100)) {
+          add({ level: 'error', where, message: `series "${e.id}": percentage "${s.name}" leaves 0–100` })
+        }
       }
     }
   }

@@ -10,7 +10,10 @@ interface Props {
   series: readonly LineSeries[]
   xLabel: string
   unit: string
-  markers?: readonly { x: number; label: string }[] | undefined
+  markers?:
+    readonly { x: number; label: string; kind?: 'deploy' | 'config' | 'alert' | 'event' | undefined }[] | undefined
+  /** Horizontal reference lines, such as an alert threshold or a configured limit; always inside the scale. */
+  thresholds?: readonly { y: number; label: string }[] | undefined
   /** Formats an x value for ticks and the tooltip. */
   formatX?: ((x: number) => string) | undefined
   height?: number
@@ -39,11 +42,23 @@ function useWidth(fallback = 640) {
  * moves a crosshair that snaps to the nearest x and lists every series.
  * The same data is always available as a table through ChartFrame.
  */
-export function LineChart({ series, xLabel, unit, markers, formatX = formatNumber, height = 220, zeroBased = true }: Props) {
+export function LineChart({
+  series,
+  xLabel,
+  unit,
+  markers,
+  thresholds,
+  formatX = formatNumber,
+  height = 220,
+  zeroBased = true,
+}: Props) {
   const [ref, width] = useWidth()
   const [active, setActive] = useState<number | null>(null)
-  const xs = useMemo(() => [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b), [series])
-  const ys = series.flatMap((s) => s.points.map((p) => p[1]))
+  const xs = useMemo(
+    () => [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b),
+    [series],
+  )
+  const ys = [...series.flatMap((s) => s.points.map((p) => p[1])), ...(thresholds ?? []).map((t) => t.y)]
   const pad = { top: 12, right: 16, bottom: 34, left: 46 }
   const w = Math.max(240, width)
   const plotW = w - pad.left - pad.right
@@ -56,7 +71,10 @@ export function LineChart({ series, xLabel, unit, markers, formatX = formatNumbe
   const sx = (x: number) => pad.left + (xMax === xMin ? plotW / 2 : ((x - xMin) / (xMax - xMin)) * plotW)
   const sy = (y: number) => pad.top + plotH - (yMax === yMin ? 0 : ((y - yMin) / (yMax - yMin)) * plotH)
   const xTickCount = Math.max(2, Math.min(xs.length, Math.floor(plotW / 70)))
-  const xTicks = xs.length <= xTickCount ? xs : Array.from({ length: xTickCount }, (_, i) => xs[Math.round((i * (xs.length - 1)) / (xTickCount - 1))]!)
+  const xTicks =
+    xs.length <= xTickCount
+      ? xs
+      : Array.from({ length: xTickCount }, (_, i) => xs[Math.round((i * (xs.length - 1)) / (xTickCount - 1))]!)
   const activeX = active === null ? null : xs[active]
   const valueAt = (s: LineSeries, x: number) => s.points.find((p) => p[0] === x)?.[1]
 
@@ -92,14 +110,37 @@ export function LineChart({ series, xLabel, unit, markers, formatX = formatNumbe
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.left} x2={w - pad.right} y1={sy(t)} y2={sy(t)} stroke={t === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)'} strokeWidth={1} />
-            <text x={pad.left - 8} y={sy(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="var(--muted)" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            <line
+              x1={pad.left}
+              x2={w - pad.right}
+              y1={sy(t)}
+              y2={sy(t)}
+              stroke={t === 0 ? 'var(--chart-axis)' : 'var(--chart-grid)'}
+              strokeWidth={1}
+            />
+            <text
+              x={pad.left - 8}
+              y={sy(t)}
+              dy="0.32em"
+              textAnchor="end"
+              fontSize={11}
+              fill="var(--muted)"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
               {formatNumber(t)}
             </text>
           </g>
         ))}
         {xTicks.map((t) => (
-          <text key={t} x={sx(t)} y={height - pad.bottom + 16} textAnchor="middle" fontSize={11} fill="var(--muted)" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <text
+            key={t}
+            x={sx(t)}
+            y={height - pad.bottom + 16}
+            textAnchor="middle"
+            fontSize={11}
+            fill="var(--muted)"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {formatX(t)}
           </text>
         ))}
@@ -109,10 +150,50 @@ export function LineChart({ series, xLabel, unit, markers, formatX = formatNumbe
         <text x={4} y={10} fontSize={11} fill="var(--muted)">
           {unit}
         </text>
+        {thresholds?.map((t) => (
+          <g key={`t-${t.y}-${t.label}`}>
+            <line
+              x1={pad.left}
+              x2={w - pad.right}
+              y1={sy(t.y)}
+              y2={sy(t.y)}
+              stroke="var(--warn)"
+              strokeWidth={1}
+              strokeDasharray="6 4"
+            />
+            <text
+              x={w - pad.right}
+              y={sy(t.y) - 4}
+              textAnchor="end"
+              fontSize={11}
+              fill="var(--fg)"
+              stroke="var(--surface)"
+              strokeWidth={3}
+              paintOrder="stroke"
+            >
+              {t.label}
+            </text>
+          </g>
+        ))}
         {markers?.map((m) => (
           <g key={`${m.x}-${m.label}`}>
-            <line x1={sx(m.x)} x2={sx(m.x)} y1={pad.top} y2={pad.top + plotH} stroke="var(--line-strong)" strokeWidth={1} />
-            <text x={sx(m.x) + 4} y={pad.top + 10} fontSize={11} fill="var(--fg)" textAnchor={sx(m.x) > w * 0.7 ? 'end' : 'start'} dx={sx(m.x) > w * 0.7 ? -8 : 0}>
+            <line
+              x1={sx(m.x)}
+              x2={sx(m.x)}
+              y1={pad.top}
+              y2={pad.top + plotH}
+              stroke="var(--line-strong)"
+              strokeWidth={m.kind === 'deploy' ? 2 : 1}
+              strokeDasharray={m.kind === 'config' ? '3 3' : m.kind === 'alert' ? '1 3' : undefined}
+            />
+            <text
+              x={sx(m.x) + 4}
+              y={pad.top + 10}
+              fontSize={11}
+              fill="var(--fg)"
+              textAnchor={sx(m.x) > w * 0.7 ? 'end' : 'start'}
+              dx={sx(m.x) > w * 0.7 ? -8 : 0}
+            >
               {m.label}
             </text>
           </g>
@@ -130,14 +211,41 @@ export function LineChart({ series, xLabel, unit, markers, formatX = formatNumbe
         ))}
         {series.map((s, i) => {
           const last = s.points[s.points.length - 1]
-          return last ? <circle key={s.name} cx={sx(last[0])} cy={sy(last[1])} r={4} fill={SERIES_COLORS[i]} stroke="var(--surface)" strokeWidth={2} /> : null
+          return last ? (
+            <circle
+              key={s.name}
+              cx={sx(last[0])}
+              cy={sy(last[1])}
+              r={4}
+              fill={SERIES_COLORS[i]}
+              stroke="var(--surface)"
+              strokeWidth={2}
+            />
+          ) : null
         })}
         {activeX !== null && activeX !== undefined && (
           <g>
-            <line x1={sx(activeX)} x2={sx(activeX)} y1={pad.top} y2={pad.top + plotH} stroke="var(--muted)" strokeWidth={1} />
+            <line
+              x1={sx(activeX)}
+              x2={sx(activeX)}
+              y1={pad.top}
+              y2={pad.top + plotH}
+              stroke="var(--muted)"
+              strokeWidth={1}
+            />
             {series.map((s, i) => {
               const v = valueAt(s, activeX)
-              return v === undefined ? null : <circle key={s.name} cx={sx(activeX)} cy={sy(v)} r={4.5} fill={SERIES_COLORS[i]} stroke="var(--surface)" strokeWidth={2} />
+              return v === undefined ? null : (
+                <circle
+                  key={s.name}
+                  cx={sx(activeX)}
+                  cy={sy(v)}
+                  r={4.5}
+                  fill={SERIES_COLORS[i]}
+                  stroke="var(--surface)"
+                  strokeWidth={2}
+                />
+              )
             })}
           </g>
         )}
@@ -155,7 +263,11 @@ export function LineChart({ series, xLabel, unit, markers, formatX = formatNumbe
             const v = valueAt(s, activeX)
             return (
               <p key={s.name} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0" style={{ background: SERIES_COLORS[i] }} />
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-0.5 w-3 shrink-0"
+                  style={{ background: SERIES_COLORS[i] }}
+                />
                 <strong className="tabular-nums">{v === undefined ? 'no data' : `${formatNumber(v)} ${unit}`}</strong>
                 {series.length > 1 && <span className="text-muted">{s.name}</span>}
               </p>
