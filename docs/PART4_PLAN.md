@@ -480,6 +480,12 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - It replaces nothing. The rest of the report (correctness, calibration, question by question) is unchanged.
 - **Tests:** 6 unit tests, and the practice integration flow checks that every part is shown.
 
+**Step 3: learning analytics** (specification section 28, `docs/ALGORITHMS.md` section 20).
+- The analytics page gains a "Concepts and foundations" part: foundations coverage, evidence by dimension, recognised but not yet recalled, delayed retention, review workload, prerequisite gaps and progress by track stage.
+- The existing views cover the rest of section 28: confidence calibration, confidence outcomes, accuracy by module and difficulty, and subtopic mastery with its evidence share.
+- Each view is a count with its basis, and the bar charts keep their table alternative.
+- **Tests:** 3 unit tests for the selector; checked by screenshot with imported attempts.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.

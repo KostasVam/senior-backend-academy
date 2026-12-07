@@ -12,6 +12,7 @@ import { SERIES_COLORS } from '@/ui/charts/scale'
 import { CONFIDENCE_LABEL, DIFFICULTY_LABEL, formatDate, formatDuration, percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader, Stat } from '@/ui/primitives'
+import { ConceptAnalyticsSection } from './ConceptAnalyticsSection'
 
 /** Confidence against correctness, as counts: a separate outcome from correctness itself. */
 function ConfidenceOutcomesCard({ outcomes: o }: { outcomes: ConfidenceOutcomes }) {
@@ -173,6 +174,8 @@ export function AnalyticsPage() {
           </table>
         </div>
       </Card>
+      <ConceptAnalyticsSection />
+
       <p className="text-xs text-muted">
         {content.questions.length} questions, {content.designs.length} design scenarios and {content.incidents.length} incidents can earn mastery. Flashcards affect review scheduling only. {MASTERY_STATE_LABEL.untested} means no evidence, not weakness.
       </p>

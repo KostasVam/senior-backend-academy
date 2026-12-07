@@ -57,6 +57,10 @@ It includes:
   prerequisite gaps found in your answers, concepts due for review, Test Out where enough
   questions exist, and the advanced modules each domain is used in. The navigation is grouped
   into the Academy, the Engineering Labs and Interview Prep; every route and shortcut is unchanged.
+- **Concept analytics:** the analytics page adds foundations coverage by domain, evidence by
+  dimension (recognition, recall, application, transfer and others), concepts recognised but
+  not yet recalled, delayed retention, review workload for the coming week, prerequisite gaps and
+  progress by track stage. All are counts with their basis; none is an overall percentage.
 - **Session summaries:** every report now says what was studied (concepts with their state
   before and after), what was shown independently, what remains uncertain, misconceptions
   repaired, mistakes raised for follow-up, reviews scheduled and a suggested next action. Time

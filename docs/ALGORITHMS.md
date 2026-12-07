@@ -609,3 +609,21 @@ long-term retention (judged only on a later day, section 14).
 | Raised for follow-up | New confident mistakes and "I don't know" answers. |
 | Reviews scheduled | When the questions answered come up for spaced review (section 4): within a day, within a week, or later. |
 | Next | The first concept action (section 12) on a concept with a new confident mistake, then on the concept with the most uncertain answers. |
+
+## 20. Concept analytics
+
+`src/domain/analytics/concepts.ts` feeds the "Concepts and foundations" part of the analytics
+page. Every figure is a count, shown with what it rests on; there is no overall percentage, and
+nothing here predicts an interview outcome.
+
+| View | What it counts |
+|---|---|
+| Foundations coverage | Concepts in each foundation domain, by state (section 13). Not assessed is not a failure. |
+| Evidence by dimension | For each declared dimension: concepts with a mapped question that gives that evidence, concepts with an independent answer on it, and concepts where it is demonstrated (or needs review). |
+| Recognised, not yet recalled | Recognition demonstrated, recall assessable but not demonstrated. |
+| Delayed retention | Demonstrated concepts waiting for a delayed check, those whose check is due (section 14), retained, and needs review. |
+| Review workload | Spaced reviews due today (overdue included) and on each of the next seven study days. |
+| Prerequisite gaps | The prerequisite-gap rule of section 12, as on the Foundations page. |
+| Progress by stage | The active track's stages (section 9), with mastery and the share of subtopics tested. |
+
+Confidence calibration and accuracy by module stay where they were on the same page.
