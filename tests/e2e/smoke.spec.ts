@@ -221,3 +221,19 @@ test('Concepts: a concept page offers Test Out, which starts a recall-first sess
   await expect(page.getByLabel('Answer from memory first')).toBeVisible()
   await expect(page.getByRole('radio')).toHaveCount(0)
 })
+
+test('Today: the daily plan is reached by keyboard, fits the budget and keeps its settings after a reload', async ({ page }) => {
+  await open(page, '/')
+  await page.keyboard.press('g')
+  await page.keyboard.press('h')
+  await expect(page).toHaveURL(/#\/plan$/)
+  await page.getByRole('radio', { name: '15' }).first().click()
+  await page.getByRole('button', { name: 'Use these settings' }).click()
+  await expect(page.getByText('Plan for today · 15 minutes')).toBeVisible()
+  // A 15-minute session is one coherent activity; anything else is listed as optional, without plan actions.
+  await expect(page.getByRole('button', { name: 'Tomorrow' })).toHaveCount(1)
+  await expect(page.getByText('If you have more time')).toBeVisible()
+  await page.waitForTimeout(800)
+  await page.reload()
+  await expect(page.getByText('Plan for today · 15 minutes')).toBeVisible()
+})

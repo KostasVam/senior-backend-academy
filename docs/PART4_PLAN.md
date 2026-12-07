@@ -183,9 +183,9 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done (`5a12f55`) |
 | P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | done (`ccb822d`) |
 | P4.5 | The six reference lesson families end to end, with verified content | done (`4398e45`) |
-| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done |
-| P4.7 | Goals and tracks, interview relevance, daily plans | next |
-| P4.8 | Fill the foundation gaps that P4.2 identified | |
+| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done (`3350069`) |
+| P4.7 | Goals and tracks, interview relevance, daily plans | done |
+| P4.8 | Fill the foundation gaps that P4.2 identified | next |
 | P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
 | P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
 
@@ -386,6 +386,26 @@ Each line says what no existing item assesses. The P4.5 lessons fill these gaps 
   - dividing an attempt's weight among the concepts it assesses: nothing sums evidence across concepts yet, so nothing is multiplied. This must be revisited if a domain-level score is added (P4.9).
 - **Tests:** 17 unit tests for states, delayed evidence, unseen-first selection, calibration and old progress, and an integration check on the concept page.
 - **Resume point:** P4.7, goals and tracks, interview relevance and daily plans.
+
+## P4.7 result: goals, interview relevance and the daily plan (2026-12-07)
+
+- **Goals** (`src/content/goals.ts`, schema in `src/domain/content/goal.ts`, validated by `src/content-tools/goals.ts`): the 16 goals of the specification.
+  - Each selects concepts, foundation domains or modules of the one registry and curriculum, and holds no history.
+  - "Senior backend engineering" points to the existing accelerated track, which is unchanged.
+  - Interview goals set a horizon of 1, 3 or 7 days; the custom one uses the interview date and the priority technologies.
+  - They are static, validated content rather than a new content collection, so the content index and its fixtures did not change.
+- **Interview relevance** stays on registry objectives (since P4.2). A goal can override a concept's relevance; four goals do. `docs/ALGORITHMS.md` section 17 states these are editorial judgements.
+- **Daily plan** (`src/domain/plan/daily.ts`, section 16; page `/plan`, "Today" in the navigation, shortcut g h).
+  - **Settings:** daily minutes, days a week, goal, target role, priorities, foundations, preferred activities and balance. They are stored as `settings.plan`.
+  - **Building it:** candidates come from due reviews, concept states and actions, subtopic mastery and the interview horizon. They are packed into the budget with a cap on the number of activities, and the overflow is offered as optional. The plan is computed from the state at the start of the study day.
+  - **Acting on it:** skip with a reason, replace, move to tomorrow and mark done (for pages the app cannot observe) are new learning event types with an `activity` key. Pause is a setting.
+  - **Data:** these are optional additions to data version 2. Old exports still import; nothing is migrated.
+- **Not done here:**
+  - the session summary of specification section 22 is part of P4.9, as planned;
+  - choosing a goal does not set the accelerated track as active, and the dashboard's suggestion ladder is unchanged. P4.9 brings the dashboard and the plan together;
+  - study days a week only inform the weekly estimate; the plan does not decide which days are study days.
+- **Tests:** 20 unit tests for budgets, coherence, ordering, horizons, goal scope and relevance, plan actions, stability and completion, and an integration flow for setup, skip with reason and pause. The route smoke test includes `/plan`, and a Playwright test reaches the plan by keyboard (g h), checks that a 15-minute plan holds one activity, and that the settings survive a reload. That test found a real bug, now fixed: during setup each change saved the plan at once, and "Use these settings" then reset it to the defaults.
+- **Resume point:** P4.8, filling the foundation gaps.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

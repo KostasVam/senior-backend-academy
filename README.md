@@ -52,6 +52,14 @@ It includes:
   correct answer at least a week later on a question not seen before; a short check is
   suggested once that week has passed. The rules are in `docs/ALGORITHMS.md`, sections 13
   and 14, and are application policies, not scientific thresholds.
+- **Today (daily plan):** choose a goal (16, from computer science foundations to "interview
+  tomorrow"), the minutes you have (15 to 120), study days, target role, priority technologies
+  and the balance of theory and practice. The plan fits that time: one coherent activity for a
+  short session, never more required work than fits, and more listed only as optional. Work
+  moved from an earlier day comes first, then repair of confident mistakes. Activities can be skipped with a reason, replaced or moved
+  to tomorrow, and the plan can be paused; there are no streaks and nothing counts as missed.
+  Interview relevance (essential, expected, advanced, specialist) and goal scopes are editorial
+  judgements, not interview statistics.
 - **Confidence and correctness:** sure, unsure and guessed answers are counted by result,
   apart from correctness; sure but wrong answers are reviewed first.
 - **Recall before options:** an optional setting asks choice questions from memory

@@ -286,3 +286,28 @@ describe('concepts and Test Out', () => {
     expect(useApp.getState().attempts).toHaveLength(0)
   })
 })
+
+describe('daily plan', () => {
+  it('sets up a plan, shows what fits, and records a skip with its reason without creating evidence', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    renderAt('/plan')
+    expect(await screen.findByText('Set up your plan', {}, { timeout: 5000 })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Use these settings' }))
+    expect(await screen.findByText('Plan for today · 30 minutes')).toBeInTheDocument()
+    expect(useApp.getState().settings.plan).toMatchObject({ minutes: 30, balance: 'balanced' })
+
+    await user.click(screen.getAllByRole('button', { name: 'Skip' })[0]!)
+    await user.type(screen.getByLabelText('Reason for skipping'), 'Covered at work')
+    await user.click(screen.getByRole('button', { name: 'Skip it today' }))
+    const skipped = useApp.getState().events.find((e) => e.type === 'plan-activity-skipped')
+    expect(skipped).toMatchObject({ reason: 'Covered at work' })
+    expect(skipped!.activity).toBeTruthy()
+    expect(await screen.findByText('Skipped')).toBeInTheDocument()
+    // Acting on the plan is never an answer.
+    expect(useApp.getState().attempts).toHaveLength(0)
+
+    await user.click(screen.getByRole('button', { name: 'Pause plan' }))
+    expect(await screen.findByText(/nothing counts as missed/)).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,604 @@
+/**
+ * The daily learning plan: a short list of activities that fits the minutes the learner has,
+ * chosen from the same signals as everything else (due reviews, concept states and their
+ * suggested actions, subtopic mastery, the interview date). Nothing is stored except the
+ * learner's own actions on the plan (skip, replace, postpone, mark done), which are learning
+ * events.
+ *
+ * The plan for a day is computed from the state at the start of that day, so it does not
+ * reshuffle while the learner works through it. Rules (docs/ALGORITHMS.md section 16):
+ *
+ *  1. Candidates, one per concept (plus an unseen transfer question on a demonstrated one), and
+ *     one per lesson when several concepts point to the same lesson:
+ *     - repair: a concept whose latest answer was a confident mistake, or repeated failures;
+ *     - reviews: items due for spaced review, in one block;
+ *     - delayed-check: a demonstrated concept due a check after a delay, or needing review;
+ *     - practice: an objective not yet shown, or evidence that only recognised an option;
+ *     - new-concept: a concept with no evidence, through its lesson (or Test Out, or primer);
+ *     - foundations: a prerequisite with no correct answer, under a concept answered wrongly;
+ *       or, with foundations included, a level 1 concept, through a Test Out first (a goal
+ *       about foundations plans level 1 concepts as new material instead);
+ *     - transfer: an unseen transfer question on a demonstrated concept;
+ *     - module-practice: the weakest subtopic of the goal's modules;
+ *     - rehearsal: a mock interview, when an interview is near or rehearsal is preferred.
+ *  2. Order: postponed work first, then repair, then reviews, then the rest in an order set by
+ *     the theory/practice balance, with preferred kinds first. Within a kind: more relevant to
+ *     the goal first, then lower level.
+ *  3. Interview horizon: the day before, no new material and only essential or expected
+ *     concepts, rehearsal right after repair; within three days, new material only if
+ *     essential; within seven days, only essential or expected concepts.
+ *  4. Packing: at most 1 activity up to 15 minutes, 2 up to 30, 3 up to 60, 4 beyond, so a
+ *     short session stays coherent. An activity is planned only if it fits what is left;
+ *     reviews shrink to fit (at least 5 minutes), and a lesson can take what is left (at least
+ *     10 minutes) because its progress is kept. What does not fit is offered as optional.
+ */
+import { moduleDef, subtopicDef } from '@/content/curriculum'
+import type { ContentIndex } from '@/content/repository'
+import type { Concept } from '@/domain/content/knowledge'
+import {
+  conceptRelevance,
+  goalModules,
+  inGoalScope,
+  RELEVANCE_RANK,
+  ROLE_MAX_LEVEL,
+  type Goal,
+} from '@/domain/content/goal'
+import type { Lesson } from '@/domain/content/lesson'
+import { MODULE_IDS, type ModuleId, type Question } from '@/domain/content/schema'
+import type { ConceptEvidence } from '@/domain/concepts/evidence'
+import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
+import { conceptState } from '@/domain/concepts/states'
+import type { MasteryReport } from '@/domain/mastery'
+import { derive } from '@/domain/replay'
+import { isDue } from '@/domain/srs'
+import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings } from '@/domain/types'
+
+export type PlanTarget =
+  | ConceptActionTarget
+  | { kind: 'reviews'; count: number }
+  | { kind: 'module'; module: ModuleId; subtopic?: string; count: number }
+  | { kind: 'mock' }
+
+export interface PlanActivity {
+  /** Stable for the same target, so actions on it can be recorded and matched later. */
+  key: string
+  kind: PlanActivityKind
+  title: string
+  reason: string
+  minutes: number
+  target: PlanTarget
+  /** Postponed from an earlier day. */
+  carried?: boolean
+  conceptId?: string
+}
+
+export interface DailyPlan {
+  budget: number
+  activities: PlanActivity[]
+  /** Activities that did not fit. None of them is required. */
+  extra: PlanActivity[]
+  /** Days until the interview, when there is one. */
+  horizonDays?: number
+  notes: string[]
+}
+
+export const PLAN_KIND_LABEL: Record<PlanActivityKind, string> = {
+  reviews: 'Due reviews',
+  repair: 'Repair a misconception',
+  'delayed-check': 'Delayed check',
+  practice: 'Independent practice',
+  'new-concept': 'New concept',
+  foundations: 'Foundations refresh',
+  transfer: 'Transfer',
+  'module-practice': 'Topic practice',
+  rehearsal: 'Interview rehearsal',
+}
+
+/** Time estimates in minutes. Rough, and shown as such. */
+export const MINUTES = {
+  perReview: 1.5,
+  perQuestion: 3,
+  testOut: 8,
+  repair: 10,
+  primer: 10,
+  prerequisite: 8,
+  modulePractice: 12,
+  mock: 30,
+  minReviews: 5,
+  minLesson: 10,
+} as const
+
+export const MAX_EXTRA = 3
+
+export function maxActivities(budget: number): number {
+  return budget <= 15 ? 1 : budget <= 30 ? 2 : budget <= 60 ? 3 : 4
+}
+
+export interface PlanInput {
+  settings: PlanSettings
+  goal: Goal | undefined
+  /** The interview, as a timestamp, from the settings. */
+  interviewAt?: number
+  concepts: readonly Concept[]
+  conceptsById: ReadonlyMap<string, Concept>
+  questions: ReadonlyMap<string, Question>
+  lessons: readonly Lesson[]
+  /** Evidence as of the start of the day. */
+  evidence: ReadonlyMap<string, ConceptEvidence>
+  /** Attempts before the start of the day. */
+  attempts: readonly Attempt[]
+  /** All learning events; plan actions of today and earlier days are read from them. */
+  events: readonly LearningEvent[]
+  /** Reviews due at the start of the day. */
+  dueReviews: number
+  dailyReviewCap: number
+  mastery: MasteryReport
+  dayStart: number
+}
+
+const DAY = 24 * 3_600_000
+const FLEX_ORDER: Record<PlanSettings['balance'], PlanActivityKind[]> = {
+  balanced: ['delayed-check', 'practice', 'new-concept', 'foundations', 'transfer', 'module-practice', 'rehearsal'],
+  theory: ['new-concept', 'foundations', 'delayed-check', 'practice', 'transfer', 'module-practice', 'rehearsal'],
+  practice: ['practice', 'delayed-check', 'module-practice', 'transfer', 'new-concept', 'foundations', 'rehearsal'],
+}
+
+export function targetKey(target: PlanTarget): string {
+  switch (target.kind) {
+    case 'reviews':
+      return 'reviews'
+    case 'mock':
+      return 'mock'
+    case 'module':
+      return `module:${target.module}${target.subtopic ? `/${target.subtopic}` : ''}`
+    case 'lesson':
+      return `lesson:${target.lessonId}`
+    case 'primer':
+      return `primer:${target.id}`
+    case 'test-out':
+      return `test-out:${[...target.conceptIds].sort().join('+')}`
+    case 'practice':
+      return `practice:${[...target.itemIds].sort().join('+')}`
+    case 'concept':
+      return `concept:${target.conceptId}`
+  }
+}
+
+/** Days from the start of today until the interview, at least 1, or undefined without one. */
+export function horizonOf(
+  goal: Goal | undefined,
+  interviewAt: number | undefined,
+  dayStart: number,
+): number | undefined {
+  if (goal?.horizonDays) return goal.horizonDays
+  if (goal?.kind !== 'interview' || interviewAt === undefined || !Number.isFinite(interviewAt)) return undefined
+  return Math.max(1, Math.ceil((interviewAt - dayStart) / DAY))
+}
+
+interface Candidate extends PlanActivity {
+  rank: number
+  level: number
+  /** A lesson can be started with less than its full time. */
+  splittable?: boolean
+  /** Reviews shrink to fit. */
+  divisible?: boolean
+}
+
+export function buildDailyPlan(input: PlanInput): DailyPlan {
+  const { settings, goal, dayStart } = input
+  const budget = settings.minutes
+  const horizon = horizonOf(goal, input.interviewAt, dayStart)
+  const candidates = collectCandidates(input, horizon)
+
+  // Plan actions recorded today, and work postponed on earlier days.
+  const today = input.events.filter((e) => e.at >= dayStart && e.at < dayStart + DAY && e.activity)
+  const replaced = new Set(today.filter((e) => e.type === 'plan-activity-replaced').map((e) => e.activity!))
+  const postponedEarlier = new Set(
+    input.events
+      .filter(
+        (e) => e.type === 'plan-activity-postponed' && e.at < dayStart && e.at >= dayStart - 14 * DAY && e.activity,
+      )
+      .map((e) => e.activity!),
+  )
+
+  const ordered = orderCandidates(
+    candidates
+      .filter((c) => !replaced.has(c.key))
+      .map((c) => (postponedEarlier.has(c.key) ? { ...c, carried: true } : c)),
+    settings,
+    horizon,
+  )
+
+  const activities: PlanActivity[] = []
+  const extra: PlanActivity[] = []
+  let left = budget
+  const limit = maxActivities(budget)
+  const concepts = new Set<string>()
+  const keys = new Set<string>()
+  for (const c of ordered) {
+    if ((c.conceptId && concepts.has(c.conceptId)) || keys.has(c.key)) continue
+    keys.add(c.key)
+    let minutes = c.minutes
+    if (activities.length < limit) {
+      if (minutes > left && c.divisible && left >= MINUTES.minReviews) minutes = left
+      if (minutes > left && c.splittable && left >= MINUTES.minLesson) minutes = left
+      if (minutes <= left) {
+        activities.push(finish(c, minutes))
+        left -= minutes
+        if (c.conceptId) concepts.add(c.conceptId)
+        continue
+      }
+    }
+    if (extra.length < MAX_EXTRA) {
+      extra.push(finish(c, c.minutes))
+      if (c.conceptId) concepts.add(c.conceptId)
+    }
+  }
+
+  const notes: string[] = []
+  const planned = activities.reduce((s, a) => s + a.minutes, 0)
+  notes.push(
+    activities.length
+      ? `About ${planned} of your ${budget} minutes are planned. Times are rough estimates.`
+      : 'Nothing fits or nothing is waiting right now. That is fine: there is no catching up to do.',
+  )
+  if (horizon !== undefined) {
+    notes.push(
+      horizon <= 1
+        ? 'The interview is close: no new material, only repair, review and rehearsal.'
+        : horizon <= 3
+          ? `About ${horizon} days to the interview: new material only where it is essential.`
+          : horizon <= 7
+            ? `About ${horizon} days to the interview: essential and expected topics only.`
+            : `About ${horizon} days to the interview.`,
+    )
+  }
+  notes.push(
+    `At ${budget} minutes on ${settings.daysPerWeek} ${settings.daysPerWeek === 1 ? 'day' : 'days'} a week, that is about ${Math.round((budget * settings.daysPerWeek) / 6) / 10} hours a week.`,
+  )
+  if (extra.length) notes.push('More is listed below in case you have time. None of it is required.')
+  return { budget, activities, extra, ...(horizon !== undefined ? { horizonDays: horizon } : {}), notes }
+}
+
+function finish(c: Candidate, minutes: number): PlanActivity {
+  const out: PlanActivity = { key: c.key, kind: c.kind, title: c.title, reason: c.reason, minutes, target: c.target }
+  if (c.carried) out.carried = true
+  if (c.conceptId) out.conceptId = c.conceptId
+  if (c.target.kind === 'reviews' && minutes < c.minutes) {
+    const count = Math.max(1, Math.floor(minutes / MINUTES.perReview))
+    out.target = { kind: 'reviews', count }
+    out.title = `Review ${count} due ${count === 1 ? 'item' : 'items'}`
+  }
+  if (c.splittable && minutes < c.minutes)
+    out.reason = `${c.reason} This is part of a ${c.minutes}-minute lesson; your place is kept.`
+  return out
+}
+
+function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: number | undefined): Candidate[] {
+  const flex = FLEX_ORDER[settings.balance]
+  const preferred = new Set(settings.preferred)
+  const tier = (c: Candidate): number => {
+    if (c.carried) return 0
+    if (c.kind === 'repair') return 1
+    if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 1) return 2
+    if (c.kind === 'reviews') return 3
+    if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 3) return 4
+    return 5
+  }
+  const flexIndex = (c: Candidate) => (preferred.has(c.kind) ? -1 : 0) * 100 + flex.indexOf(c.kind)
+  return [...list].sort(
+    (a, b) =>
+      tier(a) - tier(b) ||
+      (tier(a) === 5 ? flexIndex(a) - flexIndex(b) : 0) ||
+      a.rank - b.rank ||
+      a.level - b.level ||
+      a.key.localeCompare(b.key),
+  )
+}
+
+function collectCandidates(input: PlanInput, horizon: number | undefined): Candidate[] {
+  const { settings, goal, dayStart } = input
+  const out: Candidate[] = []
+  const priorities = settings.priorities as ModuleId[]
+  const maxLevel = Math.min(goal?.scope.maxLevel ?? 4, ROLE_MAX_LEVEL[settings.targetRole ?? 'senior'])
+  const interviewSoon = horizon !== undefined && horizon <= 7
+  const ctx = {
+    concepts: input.conceptsById,
+    evidence: input.evidence,
+    lessons: input.lessons,
+    questionIds: new Set(input.questions.keys()),
+    attempts: input.attempts,
+    events: input.events.filter((e) => e.at < dayStart),
+    now: dayStart,
+  }
+
+  // Reviews: one block, capped like the weakness trainer.
+  const reviews = Math.min(input.dueReviews, input.dailyReviewCap)
+  if (reviews > 0) {
+    out.push({
+      key: 'reviews',
+      kind: 'reviews',
+      title: `Review ${reviews} due ${reviews === 1 ? 'item' : 'items'}`,
+      reason: 'Spaced reviews are scheduled for when an answer is about to be forgotten.',
+      minutes: Math.max(MINUTES.minReviews, Math.round(reviews * MINUTES.perReview)),
+      target: { kind: 'reviews', count: reviews },
+      rank: 0,
+      level: 0,
+      divisible: true,
+    })
+  }
+
+  for (const concept of input.concepts) {
+    if (!inGoalScope(concept, goal, input.questions, priorities)) continue
+    const relevance = conceptRelevance(concept, goal)
+    const rank = RELEVANCE_RANK[relevance]
+    if (interviewSoon && rank > RELEVANCE_RANK.expected) continue
+    const level = Math.min(...concept.objectives.map((o) => o.level))
+    // For a goal about foundations, level 1 material is the new material itself.
+    const isFoundation = level <= 1 && !goal?.foundational
+    const e = input.evidence.get(concept.id)
+    const actions = conceptActions(concept, ctx)
+    const first = actions[0]
+    if (!first) continue
+    const base = { rank, level, conceptId: concept.id }
+    const lessonOf = (a: ConceptAction) =>
+      a.target.kind === 'lesson'
+        ? input.lessons.find((l) => l.id === (a.target as { lessonId: string }).lessonId)
+        : undefined
+
+    switch (first.rule) {
+      case 'misconception':
+      case 'repeated-failure':
+        out.push({
+          ...base,
+          key: `repair:${targetKey(first.target)}`,
+          kind: 'repair',
+          title: `${concept.title}: ${first.title.toLowerCase()}`,
+          reason: first.reason,
+          minutes: first.target.kind === 'lesson' ? MINUTES.repair : MINUTES.primer,
+          target: first.target,
+        })
+        break
+      case 'prerequisite-gap': {
+        if (settings.foundations === 'skip' || (horizon !== undefined && horizon <= 1)) break
+        const prereq = first.target.kind === 'concept' ? input.conceptsById.get(first.target.conceptId) : undefined
+        if (!prereq) break
+        const questions = prereq.assessments.filter((m) => m.kind === 'question' && input.questions.has(m.id)).length
+        out.push({
+          ...base,
+          key: `foundations:${prereq.id}`,
+          kind: 'foundations',
+          title: `Check the foundation: ${prereq.title}`,
+          reason: first.reason,
+          minutes: questions >= 2 ? MINUTES.testOut : MINUTES.prerequisite,
+          target:
+            questions >= 2 ? { kind: 'test-out', conceptIds: [prereq.id] } : { kind: 'concept', conceptId: prereq.id },
+        })
+        break
+      }
+      case 'no-evidence': {
+        if (horizon !== undefined && (horizon <= 1 || (horizon <= 3 && rank > RELEVANCE_RANK.essential))) break
+        if (level > maxLevel) break
+        if (!goal?.relevance?.[concept.id] && relevance === 'specialist') break
+        if (isFoundation && settings.foundations !== 'include') break
+        const study = actions.find((a) => a.rule === 'no-evidence' && a.target.kind !== 'test-out')
+        const testOut = actions.find((a) => a.target.kind === 'test-out')
+        // A foundation refresh starts with a Test Out; new material with its lesson.
+        const pick = isFoundation ? (testOut ?? study) : (study ?? testOut)
+        if (!pick) break
+        const lesson = lessonOf(pick)
+        out.push({
+          ...base,
+          key: `new:${targetKey(pick.target)}`,
+          kind: isFoundation ? 'foundations' : 'new-concept',
+          title: lesson
+            ? `Lesson: ${lesson.title}`
+            : pick.target.kind === 'test-out'
+              ? `Test out: ${concept.title}`
+              : `Read about ${concept.title}`,
+          reason: pick.reason,
+          minutes: lesson ? lesson.minutes : pick.target.kind === 'test-out' ? MINUTES.testOut : MINUTES.primer,
+          target: lesson ? { kind: 'lesson', lessonId: lesson.id } : pick.target,
+          ...(lesson ? { splittable: true } : {}),
+        })
+        break
+      }
+      case 'objectives-open':
+      case 'narrow-evidence':
+        if (first.target.kind !== 'practice') break
+        out.push({
+          ...base,
+          key: `practice:${targetKey(first.target)}`,
+          kind: 'practice',
+          title: `${concept.title}: ${first.title.toLowerCase()}`,
+          reason: first.reason,
+          minutes: first.target.itemIds.length * MINUTES.perQuestion,
+          target: first.target,
+        })
+        break
+      case 'retention-check':
+        out.push({
+          ...base,
+          key: `check:${targetKey(first.target)}`,
+          kind: 'delayed-check',
+          title: `Delayed check: ${concept.title}`,
+          reason: first.reason,
+          minutes: MINUTES.testOut,
+          target: first.target,
+        })
+        break
+    }
+
+    // Transfer: an unseen transfer question on a concept already demonstrated.
+    if (horizon === undefined || horizon > 1) {
+      const state = conceptState(concept, e, { events: ctx.events, lessons: input.lessons, now: dayStart })
+      if (state.state === 'demonstrated' || state.state === 'retained') {
+        const seen = new Set(Object.keys(e?.firstSeen ?? {}))
+        const transfer = concept.assessments.find(
+          (m) =>
+            m.kind === 'question' && m.dimensions.includes('transfer') && input.questions.has(m.id) && !seen.has(m.id),
+        )
+        if (transfer) {
+          out.push({
+            ...base,
+            key: `transfer:${transfer.id}`,
+            kind: 'transfer',
+            title: `Transfer: ${concept.title} in a different setting`,
+            reason: 'The concept is demonstrated. Applying it to an unfamiliar problem shows whether it transfers.',
+            minutes: MINUTES.perQuestion + 1,
+            target: { kind: 'practice', itemIds: [transfer.id] },
+            conceptId: `${concept.id}#transfer`,
+          })
+        }
+      }
+    }
+  }
+
+  // Topic practice in the goal's modules: the weakest subtopic that has content.
+  if (horizon === undefined || horizon > 1) {
+    const modules = goalModules(goal, MODULE_IDS, priorities)
+    const preferredModules = new Set(priorities)
+    const rows = [...input.mastery.subtopics.values()]
+      .filter((s) => modules.includes(s.module) && s.state !== 'no-content')
+      .sort(
+        (a, b) =>
+          Number(preferredModules.has(b.module)) - Number(preferredModules.has(a.module)) ||
+          a.mastery - b.mastery ||
+          `${a.module}/${a.subtopic}`.localeCompare(`${b.module}/${b.subtopic}`),
+      )
+    const weakest = rows[0]
+    if (weakest) {
+      const count = Math.round(MINUTES.modulePractice / MINUTES.perQuestion) + 2
+      out.push({
+        key: `module:${weakest.module}/${weakest.subtopic}`,
+        kind: 'module-practice',
+        title: `Practise ${moduleDef(weakest.module).short}: ${subtopicDef(weakest.module, weakest.subtopic)?.title ?? weakest.subtopic}`,
+        reason: weakest.itemsAttempted
+          ? `The weakest subtopic of this goal so far, at ${Math.round(weakest.mastery * 100)}% mastery.`
+          : 'A subtopic of this goal with no answers yet.',
+        minutes: MINUTES.modulePractice,
+        target: { kind: 'module', module: weakest.module, subtopic: weakest.subtopic, count },
+        rank: 2,
+        level: 2,
+      })
+    }
+  }
+
+  // Rehearsal: when an interview is near, or when the learner prefers it.
+  if ((horizon !== undefined && horizon <= 7) || settings.preferred.includes('rehearsal')) {
+    out.push({
+      key: 'mock',
+      kind: 'rehearsal',
+      title: 'Mock interview',
+      reason:
+        horizon !== undefined
+          ? 'Explaining answers aloud under time pressure is a different skill from recognising them. Practise it before the interview.'
+          : 'You asked for rehearsal: practise explaining answers aloud under time pressure.',
+      minutes: MINUTES.mock,
+      target: { kind: 'mock' },
+      rank: 0,
+      level: 0,
+    })
+  }
+  return out
+}
+
+export type ActivityStatus = 'todo' | 'started' | 'done' | 'skipped' | 'postponed'
+
+export const ACTIVITY_STATUS_LABEL: Record<ActivityStatus, string> = {
+  todo: 'To do',
+  started: 'Started',
+  done: 'Done',
+  skipped: 'Skipped',
+  postponed: 'Moved to tomorrow',
+}
+
+/**
+ * Whether a planned activity was done today, from today's attempts and events. Doing an
+ * activity is study activity: it says nothing by itself about what was learned.
+ */
+export function activityStatus(
+  activity: PlanActivity,
+  today: { attempts: readonly Attempt[]; events: readonly LearningEvent[] },
+  conceptsById: ReadonlyMap<string, Concept>,
+): ActivityStatus {
+  const mine = today.events.filter((e) => e.activity === activity.key)
+  const last = mine.filter((e) => e.type !== 'plan-activity-replaced').at(-1)
+  if (last?.type === 'plan-activity-completed') return 'done'
+  if (last?.type === 'plan-activity-skipped') return 'skipped'
+  if (last?.type === 'plan-activity-postponed') return 'postponed'
+  const t = activity.target
+  const attempted = (ids: Iterable<string>) => {
+    const set = new Set(ids)
+    return today.attempts.filter((a) => set.has(a.itemId))
+  }
+  switch (t.kind) {
+    case 'reviews': {
+      const n = today.attempts.filter((a) => a.mode === 'weakness').length
+      return n >= t.count ? 'done' : n > 0 ? 'started' : 'todo'
+    }
+    case 'mock':
+      return today.attempts.some((a) => a.mode === 'mock') ? 'done' : 'todo'
+    case 'module': {
+      const n = today.attempts.filter(
+        (a) => a.mode === 'practice' && a.module === t.module && (!t.subtopic || a.subtopic === t.subtopic),
+      ).length
+      return n >= t.count ? 'done' : n > 0 ? 'started' : 'todo'
+    }
+    case 'lesson': {
+      const events = today.events.filter((e) => e.lessonId === t.lessonId)
+      if (events.some((e) => e.type === 'lesson-completed')) return 'done'
+      return events.some((e) => e.type === 'segment-completed') ? 'started' : 'todo'
+    }
+    case 'test-out': {
+      const items = t.conceptIds.flatMap((id) => conceptsById.get(id)?.assessments.map((m) => m.id) ?? [])
+      return attempted(items).some((a) => a.mode === 'test-out') ? 'done' : 'todo'
+    }
+    case 'practice': {
+      const done = new Set(attempted(t.itemIds).map((a) => a.itemId))
+      return done.size >= t.itemIds.length ? 'done' : done.size ? 'started' : 'todo'
+    }
+    case 'primer':
+    case 'concept':
+      // Opening a page is not detected and gives no credit; the learner marks it done.
+      return 'todo'
+  }
+}
+
+/**
+ * The plan for the day that starts at `dayStart`, from the state at that moment: attempts made
+ * later today do not change it. `interviewDate` is the settings' ISO date.
+ */
+export function planForDay(input: {
+  content: ContentIndex
+  attempts: readonly Attempt[]
+  events: readonly LearningEvent[]
+  settings: PlanSettings
+  goal: Goal | undefined
+  interviewDate: string | undefined
+  dailyReviewCap: number
+  dayStart: number
+}): DailyPlan {
+  const before = input.attempts.filter((a) => a.answeredAt < input.dayStart)
+  const base = derive(input.content, before, input.interviewDate, input.dayStart)
+  const dueReviews = [...base.reviews.values()].filter(
+    (r) => isDue(r, input.dayStart) && !r.itemId.startsWith('fc-') && !r.itemId.startsWith('concept-'),
+  ).length
+  const interviewAt = input.interviewDate ? Date.parse(`${input.interviewDate}T09:00:00`) : undefined
+  return buildDailyPlan({
+    settings: input.settings,
+    goal: input.goal,
+    ...(interviewAt !== undefined && Number.isFinite(interviewAt) ? { interviewAt } : {}),
+    concepts: input.content.knowledge,
+    conceptsById: input.content.knowledgeById,
+    questions: input.content.questionById,
+    lessons: input.content.lessons,
+    evidence: base.conceptEvidence,
+    attempts: base.attempts.filter((a) => a.itemKind !== 'flashcard'),
+    events: input.events,
+    dueReviews,
+    dailyReviewCap: input.dailyReviewCap,
+    mastery: base.mastery,
+    dayStart: input.dayStart,
+  })
+}

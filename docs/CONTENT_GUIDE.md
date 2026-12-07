@@ -382,3 +382,16 @@ refers to existing items for practice and never copies a question. The exemplar 
 Resources are referred to as `{ kind, id }`. What each kind opens, and whether it can
 produce evidence, is declared once in `src/domain/content/resources.ts`. Opening a resource
 never produces evidence.
+
+## Goals
+
+Goals live in `src/content/goals.ts` and are validated with the rest of the content.
+- **Scope:** list concepts, foundation domains or modules. Prefer domains and modules over long
+  concept lists, so new concepts join the goal without an edit.
+- **Interview goals** need `horizonDays`, or `usePriorities` to take the scope and the date from
+  the learner's plan settings.
+- **Relevance overrides** change a concept's importance for one goal only. Write them as
+  editorial judgement, and never describe them as interview statistics.
+- **Never put learning history in a goal.** Progress is always derived from attempts.
+- Mark a goal `foundational` when level 1 material is its point, so the planner treats it as new
+  material whatever the learner's foundations setting.

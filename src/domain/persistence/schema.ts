@@ -147,6 +147,10 @@ export const LearningEventSchema = z.object({
     'review-completed',
     'lesson-completed',
     'recommendation-overridden',
+    'plan-activity-skipped',
+    'plan-activity-replaced',
+    'plan-activity-postponed',
+    'plan-activity-completed',
   ]),
   at: Timestamp,
   lessonId: z.string().optional(),
@@ -156,6 +160,8 @@ export const LearningEventSchema = z.object({
   reason: z.string().max(500).optional(),
   /** For a recommendation override: the rule whose suggestion was set aside. */
   rule: z.string().max(60).optional(),
+  /** For a daily plan action: the key of the planned activity. */
+  activity: z.string().max(300).optional(),
 })
 
 export const SettingsSchema = z.object({
@@ -165,6 +171,31 @@ export const SettingsSchema = z.object({
   activeTrackId: z.string().optional(),
   lastExportAt: Timestamp.optional(),
   recallFirst: z.boolean().optional(),
+  plan: z
+    .object({
+      goalId: z.string().optional(),
+      minutes: z.number().int().min(5).max(480),
+      daysPerWeek: z.number().int().min(1).max(7),
+      targetRole: z.enum(['junior', 'mid', 'senior', 'lead', 'staff']).optional(),
+      priorities: z.array(z.string()),
+      foundations: z.enum(['skip', 'as-needed', 'include']),
+      preferred: z.array(
+        z.enum([
+          'reviews',
+          'repair',
+          'delayed-check',
+          'practice',
+          'new-concept',
+          'foundations',
+          'transfer',
+          'module-practice',
+          'rehearsal',
+        ]),
+      ),
+      balance: z.enum(['theory', 'balanced', 'practice']),
+      paused: z.boolean().optional(),
+    })
+    .optional(),
 })
 
 export const SnapshotSchema = z.object({

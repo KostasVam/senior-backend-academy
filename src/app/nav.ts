@@ -10,6 +10,7 @@ export interface NavEntry {
 
 export const NAV: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', key: 'd' },
+  { to: '/plan', label: 'Today', icon: 'clock', key: 'h' },
   { to: '/diagnostic', label: 'Diagnostic Assessment', icon: 'diagnostic', key: 'a' },
   { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
   { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },

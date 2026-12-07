@@ -197,6 +197,10 @@ export type LearningEventType =
   | 'review-completed'
   | 'lesson-completed'
   | 'recommendation-overridden'
+  | 'plan-activity-skipped'
+  | 'plan-activity-replaced'
+  | 'plan-activity-postponed'
+  | 'plan-activity-completed'
 
 export interface LearningEvent {
   id: string
@@ -210,6 +214,8 @@ export interface LearningEvent {
   reason?: string
   /** For a recommendation override: the rule whose suggestion was set aside. */
   rule?: string
+  /** For a daily plan action: the key of the planned activity. */
+  activity?: string
 }
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -224,6 +230,46 @@ export interface Settings {
   lastExportAt?: number
   /** Topic practice asks choice questions recall-first. */
   recallFirst?: boolean
+  /** The daily plan's settings. Absent until the learner sets up a plan. */
+  plan?: PlanSettings
+}
+
+export type PlanActivityKind =
+  | 'reviews'
+  | 'repair'
+  | 'delayed-check'
+  | 'practice'
+  | 'new-concept'
+  | 'foundations'
+  | 'transfer'
+  | 'module-practice'
+  | 'rehearsal'
+
+/** What the daily plan works from. None of it describes the learner's level. */
+export interface PlanSettings {
+  goalId?: string
+  /** Minutes available on a study day. */
+  minutes: number
+  daysPerWeek: number
+  targetRole?: 'junior' | 'mid' | 'senior' | 'lead' | 'staff'
+  /** Modules to favour, and the scope of a custom interview goal. */
+  priorities: string[]
+  /** Level 1 foundation material: never as new material, only when a prerequisite needs it, or included. */
+  foundations: 'skip' | 'as-needed' | 'include'
+  /** Activity kinds to put first when the goal allows them. */
+  preferred: PlanActivityKind[]
+  balance: 'theory' | 'balanced' | 'practice'
+  /** A paused plan shows nothing to do and counts nothing as missed. */
+  paused?: boolean
+}
+
+export const DEFAULT_PLAN_SETTINGS: PlanSettings = {
+  minutes: 30,
+  daysPerWeek: 5,
+  priorities: [],
+  foundations: 'as-needed',
+  preferred: [],
+  balance: 'balanced',
 }
 
 export const DEFAULT_SETTINGS: Settings = { theme: 'system', dailyReviewCap: 30 }

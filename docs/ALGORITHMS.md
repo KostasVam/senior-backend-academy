@@ -493,3 +493,82 @@ sure one scores 1.0, so claiming certainty can raise that score. The cost of a s
 that turns out wrong (a misconception flag, a shorter review interval) is meant to offset
 this; the effect on honest reporting has not been measured. Concept states do not depend on
 the difference.
+
+## 16. Daily plan
+
+`src/domain/plan/daily.ts` builds a short plan for one study day from the plan settings
+(minutes, study days a week, goal, target role, priority technologies, foundations, preferred
+activities, theory and practice balance) and the existing signals. It is computed from the
+state at the start of the study day (`studyDayStart`), so answering questions during the day
+does not reshuffle it.
+
+**Candidates.** One per concept in the goal's scope, from the concept's first suggested
+action (section 12):
+
+| Kind | From | Usual target |
+|---|---|---|
+| Repair | misconception or repeated failure | the lesson's worked example or explanation, or the primer |
+| Due reviews | spaced reviews due at the start of the day, capped by the daily review cap | the weakness trainer |
+| Delayed check | the retention-check rule | a Test Out |
+| Independent practice | an open objective, or recognition-only evidence | one question |
+| New concept | no evidence yet | the lesson, else Test Out or the primer |
+| Foundations refresh | a prerequisite with no correct answer under a concept answered wrongly (not with foundations set to skip); or, with foundations included, a level 1 concept | a Test Out where there are two or more questions |
+| Transfer | an unseen transfer question on a demonstrated or retained concept | one question |
+| Topic practice | the weakest subtopic (with content) of the goal's modules, priority technologies first | a practice session |
+| Interview rehearsal | an interview within 7 days, or rehearsal preferred | a mock interview |
+
+New material respects the target role (junior: level 2, mid: level 3, senior and above: 4),
+the goal's level limit, and relevance: specialist concepts are new material only when the goal
+raises their relevance. Level 1 concepts are new material only with foundations included or for a
+goal about foundations.
+
+**Order.** Work postponed on an earlier day first; then repair; then reviews; then the rest in
+the order of the balance setting, preferred kinds first:
+- balanced: delayed check, practice, new concept, foundations, transfer, topic practice, rehearsal;
+- more theory: new concept, foundations, delayed check, practice, transfer, topic practice, rehearsal;
+- more practice: practice, delayed check, topic practice, transfer, new concept, foundations, rehearsal.
+
+Within a kind: more relevant to the goal first, then lower level.
+
+**Interview horizon.** Days until the interview come from an interview goal (1, 3 or 7 days) or
+from the interview date for the custom goal.
+- 1 day: no new material, no foundations, topic practice or transfer; only essential or expected
+  concepts; rehearsal right after repair.
+- 3 days or fewer: new material only for essential concepts; rehearsal after reviews.
+- 7 days or fewer: only essential or expected concepts.
+
+**Packing.** At most 1 activity for 15 minutes or less, 2 up to 30, 3 up to 60, 4 above, so a
+short session stays one coherent piece of work. An activity is planned only if it fits what is
+left. Reviews shrink to fit (at least 5 minutes, 1.5 minutes an item). A lesson can take what
+is left (at least 10 minutes), because its place is kept. Up to 3 more activities are listed as
+optional. Time estimates are rough: 3 minutes a question, 8 for a Test Out, 10 for a repair or
+a primer, 12 for topic practice, 30 for a mock interview.
+
+**Acting on the plan.** These are learning events with the activity's key. None of them is an
+answer, and none creates evidence.
+- **Skip**, with an optional reason: shown as skipped, and the time is not refilled.
+- **Replace:** the activity leaves today's plan, and the next candidate takes its place.
+- **Tomorrow:** shown as moved, and put first on later days while it is still a candidate, for
+  up to 14 days.
+- **Mark done:** only for a primer or a concept page, which the app cannot see being read.
+
+Other activities are marked done from today's attempts and events: a lesson is started when a
+step is completed today, and done when the lesson is; practice, Test Out, reviews, topic
+practice and mock interviews are done when their answers are given. Doing an activity is study,
+not evidence of learning.
+
+**Pausing.** A paused plan shows nothing to do. There are no streaks and nothing counts as missed.
+
+## 17. Goals and interview relevance
+
+Goals (`src/content/goals.ts`) select part of the one concept registry and curriculum: listed
+concepts, whole foundation domains, or the concepts assessed in some modules. A goal with none of
+these covers everything. Interview goals add a horizon. A goal holds no history: switching
+goals changes what is planned, never what was learned.
+
+**Interview relevance** (essential, expected, advanced, specialist) is set per objective in the
+registry, independently of difficulty and level. A concept's relevance is its most important
+objective's, unless the goal overrides it: for example, the production engineering goal makes
+JVM memory areas essential. Relevance and every goal scope are editorial judgements, not
+interview-frequency statistics. Questions inherit relevance through the objectives they are
+mapped to; unmapped questions have none.
