@@ -197,7 +197,10 @@ export function VisualizerPlayer({
             { value: 'sandbox', label: 'Sandbox' },
           ]}
         />
-        <Field label={mode === 'guided' ? 'Scenario' : 'Starting setup'} className="min-w-64">
+        <Field
+          label={mode === 'guided' ? 'Scenario' : 'Starting setup'}
+          className="w-full min-w-0 sm:w-auto sm:min-w-64"
+        >
           <Select value={scenario.id} onChange={(e) => reset(e.target.value)}>
             {scenarios.map((s) => (
               <option key={s.id} value={s.id}>
@@ -325,7 +328,7 @@ export function VisualizerPlayer({
         )}
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="p-3">
           <View state={frame.state} observation={model.observe(frame.state)} />
         </Card>

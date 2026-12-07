@@ -8,9 +8,11 @@ built for it, and what still needs a person to check.
 `tests/e2e/accessibility.spec.ts` runs axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) on the
 production build:
 
-- pages: dashboard, Today, Foundations, the concept list and a concept page, the lesson list, two
-  lesson steps (an explanation and a diagram), a session report with its summary, Analytics,
-  Bookmarks, a question page and Settings;
+- pages: dashboard, Today, Foundations, the concept list and concept pages in several views
+  (including the connections graph), search, a comparison, two knowledge paths, the visualizer
+  list and all 12 visualizers, the System Design Studio list and every stage of a scenario,
+  the incident list and two incidents, the lesson list, two lesson steps, a session report,
+  Analytics, Bookmarks, a question page and Settings;
 - both themes;
 - learner data imported from `tests/fixtures/exports/v2.json`, so states, summaries and charts
   with content are checked as well as empty ones.
@@ -53,11 +55,37 @@ or how a screen reader announces a change.
 | Page shortcuts only discoverable by trial          | Navigation                         | Each link gives its `G` shortcut as a tooltip and accessible description.                     |
 | Heading level skipped (h1 to h3)                   | Analytics                          | The page's top-level charts are h2; the "Concepts and foundations" part uses h3 under its h2. |
 
+## Part 5 (P5F)
+
+`tests/e2e/verification.spec.ts` adds browser checks that run in CI:
+
+- **Reflow at 320 CSS pixels** (the width of a 1280-pixel window at 400% zoom): the dashboard,
+  all 12 visualizers, the incident list and an incident, the Studio list and a scenario, a
+  path, a comparison, a concept page and a lesson have no horizontal page scrolling. This
+  found and fixed overflow on visualizer pages (grid tracks with a content minimum, unwrapped
+  concept buttons, wide data tables), on lesson pages (the same grid problem) and in the
+  dashboard's empty state. Wide data tables now scroll inside a focusable, labelled region,
+  which WCAG 1.4.10 allows for data tables.
+- **Keyboard and motion:** visualizer playback is operated with the keyboard alone, under
+  emulated forced colours and reduced motion, and nothing advances without being asked.
+- Forced colours: a screenshot of a visualizer in Edge with forced colours (dark palette)
+  showed the primary button losing its outline and the selected option of segmented
+  controls looking like the others, because forced colours drop backgrounds. Primary and
+  danger buttons now carry a transparent border, which forced colours paint, and the selected
+  segment gets a highlight border. This was inspected by the coordinating model from
+  screenshots, not by a person using a high-contrast theme.
+
+What was not checked: no screen reader was available (no NVDA, JAWS or VoiceOver pass), browser
+zoom was represented by the viewport width rather than by zooming, forced colours were tried
+with Edge's emulation of one dark palette only, and the Studio canvas remains pointer-first
+(its outline panel and keyboard-driven connections graph are the alternatives). Axe passing is
+not a manual verification.
+
 ## Still to check by hand
 
 - A full pass with a screen reader (NVDA or VoiceOver) through a lesson, a practice session and
   its report.
-- Zoom to 400 percent and a 320 px wide viewport on every page.
-- Windows high-contrast mode (forced colours): there are no rules for it yet.
+- Zoom to 400 percent by real browser zoom (320 px viewport checks cover the pages listed above).
+- Windows high-contrast themes other than the one emulated dark palette.
 - The System Design Lab canvas. Its outline panel edits the same graph by keyboard, but the
   canvas itself is pointer-first.

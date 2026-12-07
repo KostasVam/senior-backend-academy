@@ -1,4 +1,5 @@
 import { FORMAT_LABEL, type NumbersObservation, type NumbersState } from '@/domain/sim/numbers'
+import { ScrollTable } from './ScrollTable'
 import type { HashObservation, HashState } from '@/domain/sim/hashTable'
 import type { BNode, BstNode, TreeObservation, TreeState } from '@/domain/sim/searchTrees'
 import {
@@ -52,48 +53,50 @@ export function NumbersView({ state, observation: o }: StateViewProps<NumbersSta
           </div>
         ))}
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">What the register holds</caption>
-        <tbody>
-          <tr className="border-b border-line">
-            <th scope="row" className={th}>
-              Bits
-            </th>
-            <td className="p-1 font-mono text-xs break-all">
-              {o.fields.map((f) => f.bits).join(' ')}{' '}
-              <span className="font-sans text-muted">({o.fields.map((f) => f.name).join(', ')})</span>
-            </td>
-          </tr>
-          <tr className="border-b border-line">
-            <th scope="row" className={th}>
-              Exact value stored
-            </th>
-            <td className="p-1 font-mono text-xs break-all">{o.exact}</td>
-          </tr>
-          <tr className="border-b border-line">
-            <th scope="row" className={th}>
-              Value intended
-            </th>
-            <td className="p-1 font-mono text-xs break-all">
-              {state.intended}{' '}
-              <Badge tone={o.exactMatch ? 'ok' : 'warn'}>
-                {o.exactMatch ? 'stored exactly' : 'not stored exactly'}
-              </Badge>
-            </td>
-          </tr>
-          {o.kind !== 'integer' && (
+      <ScrollTable label="What the register holds">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">What the register holds</caption>
+          <tbody>
             <tr className="border-b border-line">
               <th scope="row" className={th}>
-                Kind
+                Bits
               </th>
-              <td className="p-1">
-                {o.kind}
-                {o.exponent !== null && `, exponent ${o.exponent}`}
+              <td className="p-1 font-mono text-xs break-all">
+                {o.fields.map((f) => f.bits).join(' ')}{' '}
+                <span className="font-sans text-muted">({o.fields.map((f) => f.name).join(', ')})</span>
               </td>
             </tr>
-          )}
-        </tbody>
-      </table>
+            <tr className="border-b border-line">
+              <th scope="row" className={th}>
+                Exact value stored
+              </th>
+              <td className="p-1 font-mono text-xs break-all">{o.exact}</td>
+            </tr>
+            <tr className="border-b border-line">
+              <th scope="row" className={th}>
+                Value intended
+              </th>
+              <td className="p-1 font-mono text-xs break-all">
+                {state.intended}{' '}
+                <Badge tone={o.exactMatch ? 'ok' : 'warn'}>
+                  {o.exactMatch ? 'stored exactly' : 'not stored exactly'}
+                </Badge>
+              </td>
+            </tr>
+            {o.kind !== 'integer' && (
+              <tr className="border-b border-line">
+                <th scope="row" className={th}>
+                  Kind
+                </th>
+                <td className="p-1">
+                  {o.kind}
+                  {o.exponent !== null && `, exponent ${o.exponent}`}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }
@@ -327,37 +330,39 @@ export function GraphView({ state, observation: o }: StateViewProps<GraphState, 
         Thick edges form the search tree (each node’s parent). Numbers above nodes are{' '}
         {weighted ? 'distances' : 'hop counts'}.
       </p>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Each node</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Node
-            </th>
-            <th scope="col" className="p-1">
-              Status
-            </th>
-            <th scope="col" className="p-1">
-              {weighted ? 'Distance' : 'Hops'}
-            </th>
-            <th scope="col" className="p-1">
-              Path found
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {NODES.map((n) => (
-            <tr key={n} className="border-b border-line">
-              <th scope="row" className={th}>
-                {n}
+      <ScrollTable label="Each node">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Each node</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Node
               </th>
-              <td className="p-1">{nodeStatus(state, n)}</td>
-              <td className="p-1">{state.dist[n] ?? '—'}</td>
-              <td className="p-1">{o.paths[n]?.join('–') ?? '—'}</td>
+              <th scope="col" className="p-1">
+                Status
+              </th>
+              <th scope="col" className="p-1">
+                {weighted ? 'Distance' : 'Hops'}
+              </th>
+              <th scope="col" className="p-1">
+                Path found
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {NODES.map((n) => (
+              <tr key={n} className="border-b border-line">
+                <th scope="row" className={th}>
+                  {n}
+                </th>
+                <td className="p-1">{nodeStatus(state, n)}</td>
+                <td className="p-1">{state.dist[n] ?? '—'}</td>
+                <td className="p-1">{o.paths[n]?.join('–') ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
       <p className="text-sm">
         Order {state.algorithm === 'dfs' ? 'visited' : 'finished'}: {state.order.join(', ') || '—'}
       </p>
@@ -446,28 +451,30 @@ export function MemoryView({ state, observation: o }: StateViewProps<MemoryState
           resident={state.resident}
         />
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Memory use</caption>
-        <tbody>
-          {(
-            [
-              ['Reserved address space (virtual)', kib(o.virtualBytes)],
-              ['Resident pages', `${state.resident.length} pages, ${kib(o.residentBytes)}`],
-              ['Page faults so far', String(state.faults)],
-              ['Stack in use', `${kib(o.stackUsed)} of ${kib(STACK_LIMIT)}`],
-              ['Objects on the heap', `${kib(o.liveBytes)} (${o.unreachable.length} unreachable)`],
-              ['Errors', state.errors.join(', ') || 'none'],
-            ] as const
-          ).map(([k, v]) => (
-            <tr key={k} className="border-b border-line">
-              <th scope="row" className={th}>
-                {k}
-              </th>
-              <td className="p-1">{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ScrollTable label="Memory use">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Memory use</caption>
+          <tbody>
+            {(
+              [
+                ['Reserved address space (virtual)', kib(o.virtualBytes)],
+                ['Resident pages', `${state.resident.length} pages, ${kib(o.residentBytes)}`],
+                ['Page faults so far', String(state.faults)],
+                ['Stack in use', `${kib(o.stackUsed)} of ${kib(STACK_LIMIT)}`],
+                ['Objects on the heap', `${kib(o.liveBytes)} (${o.unreachable.length} unreachable)`],
+                ['Errors', state.errors.join(', ') || 'none'],
+              ] as const
+            ).map(([k, v]) => (
+              <tr key={k} className="border-b border-line">
+                <th scope="row" className={th}>
+                  {k}
+                </th>
+                <td className="p-1">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }
@@ -508,36 +515,38 @@ export function RequestView({ state, observation: o }: StateViewProps<RequestSta
           </p>
         </div>
       )}
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Stages of the current request</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Stage
-            </th>
-            <th scope="col" className="p-1">
-              Starts at
-            </th>
-            <th scope="col" className="p-1">
-              Takes
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {(r?.planned ?? []).map((stage, i) => {
-            const g = segs[i]
-            return (
-              <tr key={i} className={`border-b border-line ${g ? '' : 'text-muted'}`}>
-                <th scope="row" className={th}>
-                  {STAGE_LABEL[stage]}
-                </th>
-                <td className="p-1">{g ? `${g.start} ms` : 'not yet'}</td>
-                <td className="p-1">{g ? `${g.ms} ms` : '—'}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <ScrollTable label="Stages of the current request">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Stages of the current request</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Stage
+              </th>
+              <th scope="col" className="p-1">
+                Starts at
+              </th>
+              <th scope="col" className="p-1">
+                Takes
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {(r?.planned ?? []).map((stage, i) => {
+              const g = segs[i]
+              return (
+                <tr key={i} className={`border-b border-line ${g ? '' : 'text-muted'}`}>
+                  <th scope="row" className={th}>
+                    {STAGE_LABEL[stage]}
+                  </th>
+                  <td className="p-1">{g ? `${g.start} ms` : 'not yet'}</td>
+                  <td className="p-1">{g ? `${g.ms} ms` : '—'}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </ScrollTable>
       <p className="text-sm">
         So far: {o.totalMs} ms, of which {o.clientMs} ms on the network and handshakes ({o.roundTrips} round trips to
         the server, not counting any DNS query) and {o.serverMs} ms in the server. Database pool:{' '}

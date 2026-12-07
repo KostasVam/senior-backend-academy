@@ -287,7 +287,7 @@ export function LessonPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[16rem_1fr]">
+    <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside aria-label="Lesson outline" className="order-2 lg:order-1">
         <Card className="p-3">
           <p className="text-xs text-muted">Lesson</p>

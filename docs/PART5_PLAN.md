@@ -88,27 +88,27 @@ Inspected in the code, not taken from earlier specifications:
 
 ## Work packages
 
-| Package | Scope                                                                                                                             | Depends on | Status      |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
-| P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done        |
-| P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done        |
-| P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done        |
-| P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done        |
-| P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done        |
-| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done        |
-| P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done        |
-| P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done        |
-| P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done        |
-| P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done        |
-| P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done        |
-| P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done        |
-| P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done        |
-| P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done        |
-| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done        |
-| P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | done        |
-| P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | done        |
-| P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | done        |
-| P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | not started |
+| Package | Scope                                                                                                                             | Depends on | Status |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done   |
+| P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done   |
+| P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done   |
+| P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done   |
+| P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done   |
+| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done   |
+| P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done   |
+| P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done   |
+| P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done   |
+| P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done   |
+| P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done   |
+| P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done   |
+| P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done   |
+| P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done   |
+| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done   |
+| P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | done   |
+| P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | done   |
+| P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | done   |
+| P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | done   |
 
 Each package ends in an independently buildable commit with its tests, and the live site is
 checked after the push.
@@ -639,12 +639,12 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
      retitled with the same id;
   6. concurrency to resource management: new `process-to-saturated-pool`, ending in the
      HikariCP incident.
-  Visualizer steps were also added to `bytes-to-durable-commit`, `thread-to-safe-update`
-  and `big-o-to-fast-query`. Every path page ends with delayed retrieval read from the
-  schedule. Gaps documented in the review records: no dedicated concepts for circuit
-  breakers, cascading failure, synchronization, executors or hot partitions; those steps
-  use the nearest concepts and questions and say so. `graph-traversal` is linked from its
-  concept and an exercise but is on no path.
+     Visualizer steps were also added to `bytes-to-durable-commit`, `thread-to-safe-update`
+     and `big-o-to-fast-query`. Every path page ends with delayed retrieval read from the
+     schedule. Gaps documented in the review records: no dedicated concepts for circuit
+     breakers, cascading failure, synchronization, executors or hot partitions; those steps
+     use the nearest concepts and questions and say so. `graph-traversal` is linked from its
+     concept and an exercise but is on no path.
 - **Review.** Paths and visualizer applications were written by model agents and reviewed
   by separate model agents (order and prerequisites, question fit, leaked incident causes,
   claims against the linked content and PostgreSQL docs); review records carry new
@@ -654,3 +654,8 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
 - Tests: integration helpers, visualizer steps as study, unknown references rejected,
   delayed retrieval from the schedule (unit); concept, visualizer, path and incident pages
   linking to each other (e2e).
+
+### P5F: Verification and delivery
+
+See `docs/PART5_REPORT.md` for the verification results, measurements, review status and
+remaining backlog, and `docs/ACCESSIBILITY.md` for the reflow and forced-colours fixes.

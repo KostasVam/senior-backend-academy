@@ -9,10 +9,11 @@ type Size = 'sm' | 'md'
 const BUTTON_BASE =
   'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap'
 const BUTTON_VARIANT: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-fg hover:opacity-90',
+  // Transparent borders become visible in forced-colours mode, where backgrounds are dropped.
+  primary: 'bg-accent text-accent-fg border border-transparent hover:opacity-90',
   secondary: 'bg-surface text-fg border border-line-strong hover:bg-surface-2',
   ghost: 'text-fg hover:bg-surface-2',
-  danger: 'bg-bad text-white dark:text-[#1a0b0a] hover:opacity-90',
+  danger: 'bg-bad text-white dark:text-[#1a0b0a] border border-transparent hover:opacity-90',
 }
 const BUTTON_SIZE: Record<Size, string> = { sm: 'h-8 px-2.5 text-[13px]', md: 'h-10 px-4 text-sm' }
 
@@ -149,7 +150,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
     <div className="rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
       <p className="font-medium">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-xl text-sm text-muted">{children}</div>}
-      {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
+      {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   )
 }
@@ -212,7 +213,7 @@ export function Segmented<T extends string | number>({
           role="radio"
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
-          className={cn('h-8 rounded px-3 text-[13px] font-medium', o.value === value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
+          className={cn('h-8 rounded px-3 text-[13px] font-medium', o.value === value ? 'bg-surface text-fg shadow-sm border border-transparent forced-colors:border-[Highlight]' : 'text-muted hover:text-fg border border-transparent forced-colors:border-[Canvas]')}
         >
           {o.label}
         </button>

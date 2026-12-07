@@ -1,4 +1,5 @@
 import type { DeliveryObservation, DeliveryState } from '@/domain/sim/kafkaDelivery'
+import { ScrollTable } from './ScrollTable'
 import type { GroupObservation, GroupState } from '@/domain/sim/kafkaConsumerGroups'
 import { Badge } from '@/ui/primitives'
 import type { StateViewProps } from './views'
@@ -78,52 +79,54 @@ export function ConsumerGroupView({ state, observation }: StateViewProps<GroupSt
           </div>
         ))}
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">State as a table</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Partition
-            </th>
-            <th scope="col" className="p-1">
-              Owner
-            </th>
-            <th scope="col" className="p-1">
-              Committed
-            </th>
-            <th scope="col" className="p-1">
-              Position
-            </th>
-            <th scope="col" className="p-1">
-              End
-            </th>
-            <th scope="col" className="p-1">
-              Lag
-            </th>
-            <th scope="col" className="p-1">
-              Processed more than once
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {state.leo.map((end, p) => (
-            <tr key={p} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                P{p}
+      <ScrollTable label="State as a table">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">State as a table</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Partition
               </th>
-              <td className="p-1">
-                {state.owner[p] ?? '—'}
-                {observation.stalled.includes(p) ? ' (stalled)' : ''}
-              </td>
-              <td className="p-1">{state.committed[p]}</td>
-              <td className="p-1">{state.position[p] ?? '—'}</td>
-              <td className="p-1">{end}</td>
-              <td className="p-1">{observation.lag[p]}</td>
-              <td className="p-1">{observation.duplicates[p]}</td>
+              <th scope="col" className="p-1">
+                Owner
+              </th>
+              <th scope="col" className="p-1">
+                Committed
+              </th>
+              <th scope="col" className="p-1">
+                Position
+              </th>
+              <th scope="col" className="p-1">
+                End
+              </th>
+              <th scope="col" className="p-1">
+                Lag
+              </th>
+              <th scope="col" className="p-1">
+                Processed more than once
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {state.leo.map((end, p) => (
+              <tr key={p} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  P{p}
+                </th>
+                <td className="p-1">
+                  {state.owner[p] ?? '—'}
+                  {observation.stalled.includes(p) ? ' (stalled)' : ''}
+                </td>
+                <td className="p-1">{state.committed[p]}</td>
+                <td className="p-1">{state.position[p] ?? '—'}</td>
+                <td className="p-1">{end}</td>
+                <td className="p-1">{observation.lag[p]}</td>
+                <td className="p-1">{observation.duplicates[p]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
       <p className="text-sm">
         Total lag {observation.totalLag}. {observation.idle.length ? `Idle: ${observation.idle.join(', ')}.` : ''}{' '}
         {observation.stalled.length ? `Stalled: ${observation.stalled.map((p) => `P${p}`).join(', ')}.` : ''}
@@ -170,51 +173,53 @@ export function DeliveryView({ state, observation }: StateViewProps<DeliveryStat
           Consumer: {c.alive ? `running, next offset ${c.position}` : 'down'} · committed offset {c.committed}
         </p>
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Each message</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Message
-            </th>
-            <th scope="col" className="p-1">
-              Producer
-            </th>
-            <th scope="col" className="p-1">
-              Copies in the log
-            </th>
-            <th scope="col" className="p-1">
-              Times applied
-            </th>
-            <th scope="col" className="p-1">
-              Outcome
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {state.config.messages.map((m) => (
-            <tr key={m} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                {m}
+      <ScrollTable label="Each message">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Each message</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Message
               </th>
-              <td className="p-1">{STATUS_LABEL[state.status[m]!]}</td>
-              <td className="p-1">{observation.copies[m]}</td>
-              <td className="p-1">{state.effects[m]}</td>
-              <td className="p-1">
-                {observation.duplicated.includes(m) ? (
-                  <Badge tone="bad">Applied more than once</Badge>
-                ) : observation.lost.includes(m) ? (
-                  <Badge tone="bad">Lost: committed past, never applied</Badge>
-                ) : state.effects[m] === 1 ? (
-                  <Badge tone="ok">Applied once</Badge>
-                ) : (
-                  <span className="text-muted">Not applied yet</span>
-                )}
-              </td>
+              <th scope="col" className="p-1">
+                Producer
+              </th>
+              <th scope="col" className="p-1">
+                Copies in the log
+              </th>
+              <th scope="col" className="p-1">
+                Times applied
+              </th>
+              <th scope="col" className="p-1">
+                Outcome
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {state.config.messages.map((m) => (
+              <tr key={m} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  {m}
+                </th>
+                <td className="p-1">{STATUS_LABEL[state.status[m]!]}</td>
+                <td className="p-1">{observation.copies[m]}</td>
+                <td className="p-1">{state.effects[m]}</td>
+                <td className="p-1">
+                  {observation.duplicated.includes(m) ? (
+                    <Badge tone="bad">Applied more than once</Badge>
+                  ) : observation.lost.includes(m) ? (
+                    <Badge tone="bad">Lost: committed past, never applied</Badge>
+                  ) : state.effects[m] === 1 ? (
+                    <Badge tone="ok">Applied once</Badge>
+                  ) : (
+                    <span className="text-muted">Not applied yet</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }

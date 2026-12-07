@@ -1,4 +1,5 @@
 import type { IsolationObservation, IsolationState, TxStatus } from '@/domain/sim/pgIsolation'
+import { ScrollTable } from './ScrollTable'
 import { LEVEL_LABEL, TXS } from '@/domain/sim/pgIsolation'
 import type { LockTx, LocksObservation, LocksState } from '@/domain/sim/pgLocks'
 import { Badge, type Tone } from '@/ui/primitives'
@@ -57,37 +58,39 @@ export function IsolationView({ state, observation }: StateViewProps<IsolationSt
           )
         })}
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Committed data</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Row
-            </th>
-            <th scope="col" className="p-1">
-              Committed value
-            </th>
-            <th scope="col" className="p-1">
-              Versions (value at commit #)
-            </th>
-            <th scope="col" className="p-1">
-              Write lock held by
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                {r}
+      <ScrollTable label="Committed data">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Committed data</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Row
               </th>
-              <td className="p-1 font-semibold">{observation.committed[r]}</td>
-              <td className="p-1 text-muted">{state.versions[r]!.map((v) => `${v.value} @${v.at}`).join(' → ')}</td>
-              <td className="p-1">{observation.lockHolder[r] ?? '—'}</td>
+              <th scope="col" className="p-1">
+                Committed value
+              </th>
+              <th scope="col" className="p-1">
+                Versions (value at commit #)
+              </th>
+              <th scope="col" className="p-1">
+                Write lock held by
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  {r}
+                </th>
+                <td className="p-1 font-semibold">{observation.committed[r]}</td>
+                <td className="p-1 text-muted">{state.versions[r]!.map((v) => `${v.value} @${v.at}`).join(' → ')}</td>
+                <td className="p-1">{observation.lockHolder[r] ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }
@@ -188,49 +191,51 @@ export function LocksView({ state, observation }: StateViewProps<LocksState, Loc
           </p>
         </div>
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Transactions</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Transaction
-            </th>
-            <th scope="col" className="p-1">
-              Status
-            </th>
-            <th scope="col" className="p-1">
-              Holds
-            </th>
-            <th scope="col" className="p-1">
-              Waiting for
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {state.order.map((n) => {
-            const t = state.tx[n]!
-            return (
-              <tr key={n} className="border-b border-line">
-                <th scope="row" className="p-1 text-left font-normal">
-                  {n}
-                </th>
-                <td className="p-1">
-                  <Badge tone={STATUS[t.status].tone}>{STATUS[t.status].label}</Badge>
-                  {t.error && <span className="ml-2 font-mono text-xs">{t.error}</span>}
-                </td>
-                <td className="p-1">
-                  {Object.entries(t.holds)
-                    .map(([r, m]) => `${r} ${m === 'share' ? 'FOR SHARE' : 'FOR UPDATE'}`)
-                    .join(', ') || '—'}
-                </td>
-                <td className="p-1">
-                  {t.waiting ? `${t.waiting.row} ${t.waiting.mode === 'share' ? 'FOR SHARE' : 'FOR UPDATE'}` : '—'}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <ScrollTable label="Transactions">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Transactions</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Transaction
+              </th>
+              <th scope="col" className="p-1">
+                Status
+              </th>
+              <th scope="col" className="p-1">
+                Holds
+              </th>
+              <th scope="col" className="p-1">
+                Waiting for
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.order.map((n) => {
+              const t = state.tx[n]!
+              return (
+                <tr key={n} className="border-b border-line">
+                  <th scope="row" className="p-1 text-left font-normal">
+                    {n}
+                  </th>
+                  <td className="p-1">
+                    <Badge tone={STATUS[t.status].tone}>{STATUS[t.status].label}</Badge>
+                    {t.error && <span className="ml-2 font-mono text-xs">{t.error}</span>}
+                  </td>
+                  <td className="p-1">
+                    {Object.entries(t.holds)
+                      .map(([r, m]) => `${r} ${m === 'share' ? 'FOR SHARE' : 'FOR UPDATE'}`)
+                      .join(', ') || '—'}
+                  </td>
+                  <td className="p-1">
+                    {t.waiting ? `${t.waiting.row} ${t.waiting.mode === 'share' ? 'FOR SHARE' : 'FOR UPDATE'}` : '—'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }

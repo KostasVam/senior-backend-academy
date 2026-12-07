@@ -247,12 +247,15 @@ export function VisualizerPage() {
           </p>
         )}
         <h2 className="font-semibold">Concepts</h2>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex min-w-0 flex-wrap gap-2">
           {concepts.map((c) => (
             <li key={c.id}>
-              <ButtonLink size="sm" to={`/concepts/${c.id}`}>
+              <Link
+                to={`/concepts/${c.id}`}
+                className="block rounded-md border border-line px-2.5 py-1 text-[13px] font-medium hover:bg-surface-2"
+              >
                 {c.title}
-              </ButtonLink>
+              </Link>
             </li>
           ))}
         </ul>

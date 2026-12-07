@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ScrollTable } from './ScrollTable'
 import type { OutboxObservation, OutboxState } from '@/domain/sim/outbox'
 import { PATTERN_LABEL } from '@/domain/sim/outbox'
 import { Badge } from '@/ui/primitives'
@@ -64,53 +65,55 @@ export function OutboxView({ state, observation }: StateViewProps<OutboxState, O
           </ol>
         </Box>
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Each order</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Order
-            </th>
-            <th scope="col" className="p-1">
-              Saved
-            </th>
-            <th scope="col" className="p-1">
-              Events on the broker
-            </th>
-            <th scope="col" className="p-1">
-              Times acted on
-            </th>
-            <th scope="col" className="p-1">
-              Problem
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {state.config.orders.map((o) => (
-            <tr key={o} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                {o}
+      <ScrollTable label="Each order">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Each order</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Order
               </th>
-              <td className="p-1">{state.db.includes(o) ? 'yes' : 'no'}</td>
-              <td className="p-1">{state.broker.filter((m) => m.order === o).length}</td>
-              <td className="p-1">{c.effects[o]}</td>
-              <td className="p-1">
-                {observation.lost.includes(o) ? (
-                  <Badge tone="bad">Event lost</Badge>
-                ) : observation.phantom.includes(o) ? (
-                  <Badge tone="bad">Event for an order that does not exist</Badge>
-                ) : observation.appliedTwice.includes(o) ? (
-                  <Badge tone="bad">Acted on twice</Badge>
-                ) : observation.duplicatedOnBroker.includes(o) ? (
-                  <Badge tone="warn">Duplicate on the broker</Badge>
-                ) : (
-                  <span className="text-muted">none</span>
-                )}
-              </td>
+              <th scope="col" className="p-1">
+                Saved
+              </th>
+              <th scope="col" className="p-1">
+                Events on the broker
+              </th>
+              <th scope="col" className="p-1">
+                Times acted on
+              </th>
+              <th scope="col" className="p-1">
+                Problem
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {state.config.orders.map((o) => (
+              <tr key={o} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  {o}
+                </th>
+                <td className="p-1">{state.db.includes(o) ? 'yes' : 'no'}</td>
+                <td className="p-1">{state.broker.filter((m) => m.order === o).length}</td>
+                <td className="p-1">{c.effects[o]}</td>
+                <td className="p-1">
+                  {observation.lost.includes(o) ? (
+                    <Badge tone="bad">Event lost</Badge>
+                  ) : observation.phantom.includes(o) ? (
+                    <Badge tone="bad">Event for an order that does not exist</Badge>
+                  ) : observation.appliedTwice.includes(o) ? (
+                    <Badge tone="bad">Acted on twice</Badge>
+                  ) : observation.duplicatedOnBroker.includes(o) ? (
+                    <Badge tone="warn">Duplicate on the broker</Badge>
+                  ) : (
+                    <span className="text-muted">none</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }

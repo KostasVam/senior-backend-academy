@@ -1,4 +1,5 @@
 import type { JThreadState, ProgramDef, ThreadsObservation, ThreadsState } from '@/domain/sim/javaThreads'
+import { ScrollTable } from './ScrollTable'
 import { PROGRAMS } from '@/domain/sim/javaThreads'
 import { Badge, type Tone } from '@/ui/primitives'
 import type { StateViewProps } from './views'
@@ -57,60 +58,62 @@ export function ThreadsView({ state, observation }: StateViewProps<ThreadsState,
           )
         })}
       </div>
-      <table className="w-full text-sm">
-        <caption className="mb-1 text-left text-sm font-semibold">Shared memory</caption>
-        <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className="p-1">
-              Field or monitor
-            </th>
-            <th scope="col" className="p-1">
-              Value or owner
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(state.fields).map(([f, v]) => (
-            <tr key={f} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                {f}
+      <ScrollTable label="Shared memory">
+        <table className="w-full text-sm">
+          <caption className="mb-1 text-left text-sm font-semibold">Shared memory</caption>
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th scope="col" className="p-1">
+                Field or monitor
               </th>
-              <td className="p-1 font-semibold">
-                {show(v, f)}
-                {observation.expectedCount !== null && f === 'count' && (
-                  <span className="ml-2 font-normal text-muted">
-                    ({observation.expectedCount} increment{observation.expectedCount === 1 ? '' : 's'} completed)
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
-          {Object.entries(state.owner).map(([m, owner]) => (
-            <tr key={m} className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                monitor of {m}
+              <th scope="col" className="p-1">
+                Value or owner
               </th>
-              <td className="p-1">{owner ? `held by ${owner}` : 'free'}</td>
             </tr>
-          ))}
-          {state.program.startsWith('lazy') && (
-            <tr className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                Helpers constructed
-              </th>
-              <td className="p-1 font-semibold">{state.constructed}</td>
-            </tr>
-          )}
-          {state.program === 'cas-increment' && (
-            <tr className="border-b border-line">
-              <th scope="row" className="p-1 text-left font-normal">
-                Failed compareAndSet attempts
-              </th>
-              <td className="p-1">{state.casFailures}</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {Object.entries(state.fields).map(([f, v]) => (
+              <tr key={f} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  {f}
+                </th>
+                <td className="p-1 font-semibold">
+                  {show(v, f)}
+                  {observation.expectedCount !== null && f === 'count' && (
+                    <span className="ml-2 font-normal text-muted">
+                      ({observation.expectedCount} increment{observation.expectedCount === 1 ? '' : 's'} completed)
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {Object.entries(state.owner).map(([m, owner]) => (
+              <tr key={m} className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  monitor of {m}
+                </th>
+                <td className="p-1">{owner ? `held by ${owner}` : 'free'}</td>
+              </tr>
+            ))}
+            {state.program.startsWith('lazy') && (
+              <tr className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  Helpers constructed
+                </th>
+                <td className="p-1 font-semibold">{state.constructed}</td>
+              </tr>
+            )}
+            {state.program === 'cas-increment' && (
+              <tr className="border-b border-line">
+                <th scope="row" className="p-1 text-left font-normal">
+                  Failed compareAndSet attempts
+                </th>
+                <td className="p-1">{state.casFailures}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </ScrollTable>
     </div>
   )
 }
