@@ -109,7 +109,7 @@ as `origin/main` when the work started on 2026-12-07.
   - `docs/COVERAGE.md` no longer carries a date, so regenerating unchanged content changes nothing.
   - The README now says that `reviewed` means a second reading, not a guarantee.
 
-### P0.6 Content quality metrics (`done` for single choice; multiple choice open)
+### P0.6 Content quality metrics (`done`)
 - **Changes:**
   - The report adds: how often the correct option is the longest, the distribution of correct positions, the share of options with absolutes, and repeated option texts.
   - The worst cues are fixed in the questions themselves.
@@ -124,7 +124,12 @@ as `origin/main` when the work started on 2026-12-07.
   - "Correct option is the longest" fell from 47% to 35%, and "clearly the longest" from 33 questions to 0.
   - The validator now warns about a clearly longer correct option, so the cue cannot return unnoticed.
   - The edits were made by a model and then read in full by a second model, with one wording corrected (GCM nonce reuse). Neither reading is independent verification. The items keep their earlier review status, because their keys and the facts they test are unchanged.
-- **Open:** in 79% of multiple-choice questions the correct options are longer on average. This needs the same treatment.
+- **Multiple choice (done in P0.8):**
+  - Correct options longer on average: 79% before, 32% after.
+  - Longest option correct: 57 of 71 before, 27 after, against about 36 expected by chance.
+  - 56 questions were reworded, with every new option checked against a source. No key changed.
+  - Details, the slight reverse tendency that remains, and how to read the figures: `docs/verification/multi-select.md`.
+  - The report now also shows the median length ratio and the longest-option count with its chance level.
 
 ### P0.7 Review provenance (`done`)
 - **Changes:**
@@ -138,9 +143,37 @@ as `origin/main` when the work started on 2026-12-07.
   - The question feedback shows who reviewed an item, what was checked and what was not covered, when these are recorded.
   - No existing item was promoted.
 
-### P0.8 Outstanding content verification (`todo`)
-- **Scope:** 76 draft primers, 54 draft open questions, and 10 low-level design questions (compile the Java sketches or label them as pseudocode).
-- **Method:** cheaper agents check against primary sources, and the results are verified independently. An item is promoted only for the dimensions that were actually checked.
+### P0.8 Outstanding content verification (`done`)
+- **Scope** (recounted before starting): 76 draft primers and 64 draft open questions, including the 10 low-level design questions, in eight domain batches.
+- **Method:**
+  - One agent per batch listed each item's claims, checked them against primary sources, corrected the content and wrote a record in `docs/verification/batch-N-*.md`.
+  - The coordinator read every report, fetched sources again to spot-check claims, and accepted or rejected corrections, as recorded in each file's "Coordinator check".
+  - Each batch is a separate commit that passed `npm run check` on its own tree, built in a separate worktree.
+- **Result:**
+  - 136 of the 140 items are `reviewed` by a second model, each with checks, limitations and a fingerprint.
+  - Four stay `draft`:
+    - `spring-web-008`: its JWK refresh and outage behaviour is not documented.
+    - Three primers whose Gang of Four or SOLID definitions were not checked against the books: `design-patterns/creational-structural`, `design-patterns/behavioral`, `architecture-ddd/design-principles`.
+  - No item is `verified`.
+- **Low-level design:**
+  - All 10 Java listings were compiled and run on JDK 21 against recorded scaffolding, with tests of behaviour and invariants.
+  - Running them found and fixed real defects:
+    - a circuit breaker reclosed by a late success;
+    - a token bucket reading the clock outside `compute`;
+    - a loader that stranded waiters on an `Error`;
+    - a rule that excluded itself;
+    - null handling;
+    - missing members.
+  - The coordinator re-ran three of them from the repository text.
+- **Coordinator corrections to agent output:**
+  - A batch weakened a documented Hibernate fact (in-memory pagination with fetch joins); this was restored from the 6.6 guide.
+  - `method: 'executed'` on primers without code was changed to `docs`.
+  - A phi accrual claim resting on a search summary was checked against the original report.
+  - The version-checked `UPDATE` shape was corrected from the Hibernate guide.
+  - Fencing was sourced to PostgreSQL 26.3.
+- **Resume point:** nothing outstanding in P0.8. The remaining unverified claims are listed in each batch file's "Unverified" section. The two cheapest to settle are:
+  - `spring-web-008`: test against a stub identity provider, or read the resolver and Nimbus `JWKSource` source.
+  - The three draft primers: check against the books.
 
 ## Priority 1: learning effectiveness (`todo`)
 - Interview relevance metadata.

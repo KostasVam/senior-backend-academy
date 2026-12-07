@@ -273,10 +273,26 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - A review by a second model is not independent verification against primary
     sources. `reviewed` means a second reading, not a guarantee of correctness.
   - Added after the plan: 12 code review drills and 12 evidence-reading drills (second
-    reading done, marked `reviewed`), 10 low-level design questions (`draft`; their Java
-    sketches were not compiled) and a primer per subtopic. One primer was checked against
-    documentation; the others were written from knowledge with a spot check of the
-    claims their authors were unsure of. Draft primers are labelled as drafts in the app.
+    reading done, marked `reviewed`), 10 low-level design questions and a primer per
+    subtopic.
+  - Verification pass (December 2026):
+    - Scope: the primers and open questions that were still `draft`.
+    - Method: their claims were checked one by one against primary sources
+      (specifications, official documentation, JEPs, KIPs, RFCs and papers), in eight
+      domain batches.
+    - Code: the 10 low-level design listings were compiled and run on JDK 21 against
+      recorded scaffolding. Their behaviour and invariants were tested, which found and
+      fixed several defects.
+    - Result:
+      - Items whose substantive claims were all confirmed are `reviewed`, by a second
+        model.
+      - Items with a claim that could not be confirmed stay `draft`.
+      - Judgement and interview guidance are marked as such.
+    - The evidence was gathered by models and spot-checked by the coordinator against
+      the sources. No item is marked `verified`.
+    - Each item's sources, commands and outputs are in
+      [docs/verification/](docs/verification/). Draft items are labelled as drafts in
+      the app.
 - **Grading:**
   - Code runs in the browser only in the Code Lab (SQL and Python). Java does not run:
     "predict the output" items are static, and their outputs were verified when authored.
