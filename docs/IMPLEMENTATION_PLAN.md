@@ -186,6 +186,19 @@ Priority 0 is closed. These limitations are accepted and stay documented. They a
 
 All verification metadata, fingerprints and regression tests stay in place.
 
+## Release baseline: v1.0.0 (2026-12-07)
+
+- **Tag:** `v1.0.0` on commit `bada93a`. The GitHub release is "v1.0.0 — Interview Academy", and its notes list the features, the inventory, the verification status and the known limitations.
+- **Checks at the baseline:**
+  - the main branch is clean;
+  - `npm run check`: type checking, lint, 873 tests, content validation with 0 errors and 0 warnings, and the build;
+  - Code Lab verification: 29 exercises with their wrong solutions;
+  - snippet execution with `--no-skip`: 60 passed, 0 skipped;
+  - 9 Playwright tests, including export and import, Code Lab isolation and third-party notices;
+  - the generated reports are up to date;
+  - CI and deploy succeeded, and the live site was probed.
+- **Inventory:** 674 items (648 questions, 16 designs, 10 incidents), 29 Code Lab exercises, 77 primers and 126 flashcard concepts. Two primers are draft.
+
 ## Superseded Part 3 backlog
 
 The Part 4 and Part 5 specifications replace the order of the unfinished Part 3 backlog. Each feature below now belongs to exactly one part, so that nothing is built twice.
