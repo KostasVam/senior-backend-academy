@@ -168,15 +168,17 @@ def top_k(words, k):
 `
 
 for (const serviceWorkers of ['block', 'allow'] as const) {
-  test(`Code Lab: learner code cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({ browser }) => {
-    const context = await browser.newContext({ serviceWorkers })
+  test(`Code Lab: learner code cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({ browser, baseURL }) => {
+    // Relative to the deployment, so the test also runs against the published site.
+    const appOrigin = new URL(baseURL!).origin
+    const context = await browser.newContext({ serviceWorkers, baseURL: baseURL! })
     const external: string[] = []
     context.on('request', (r) => {
       const url = new URL(r.url())
-      if (url.protocol.startsWith('http') && (url.origin !== 'http://localhost:4173' || url.search.includes('probe'))) external.push(r.url())
+      if (url.protocol.startsWith('http') && (url.origin !== appOrigin || url.search.includes('probe'))) external.push(r.url())
     })
     const page = await context.newPage()
-    await page.goto('/#/code/exercise-py-top-k')
+    await page.goto('./#/code/exercise-py-top-k')
     await page.getByLabel('Your Python').fill(PROBE)
     await page.getByRole('button', { name: 'Run examples' }).click()
     await expect(page.getByText('Example cases: 0 of 2 passed')).toBeVisible({ timeout: 90_000 })
@@ -192,7 +194,7 @@ for (const serviceWorkers of ['block', 'allow'] as const) {
 }
 
 test('the build publishes third-party notices for the code and both engines', async ({ request }) => {
-  const response = await request.get('/third-party-notices.txt')
+  const response = await request.get('./third-party-notices.txt')
   expect(response.ok()).toBe(true)
   const text = await response.text()
   for (const name of ['react@', 'zod@', '@electric-sql/pglite@', 'pyodide@', '@fontsource-variable/inter@', 'PostgreSQL (inside PGlite)', 'CPython and its standard library']) expect(text).toContain(name)

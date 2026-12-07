@@ -565,6 +565,12 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - The document covers how resources are referenced, what each declares, how lessons launch labs and learn of completion, and what Part 5 must do to add a kind, assessable or not.
 - **Tests:** 4 unit tests: a lesson, a question, a worked example, and every mapped item declares a concept and a level.
 
+**Step 5: deployment and the live site.**
+- CI and the Pages deployment succeeded for `254fe93`, and the live page serves the same bundle as the local build of that commit (`index-dqdjvUce.js`).
+- The full Playwright suite was then run against https://kostasvam.github.io/senior-backend-academy/:
+  - **First run:** 11 of 15 passed. Three failures came from the tests, not the site: they used root-absolute paths and a hard-coded `localhost` origin, which do not hold under the `/senior-backend-academy/` path. They now resolve against the base URL. The fourth (lesson progress after a reload) failed once while those tests were timing out beside it.
+  - **After the fix:** all 15 passed against the live site, the Code Lab network and storage isolation checks and the accessibility checks included. The suite then passed again locally.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.
