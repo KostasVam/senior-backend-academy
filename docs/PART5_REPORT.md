@@ -11,27 +11,27 @@ report summarises them and records how they were verified.
 
 All 20 packages of the plan are implemented.
 
-| Package | Delivered                                                                                       | Commit                        |
-| ------- | ----------------------------------------------------------------------------------------------- | ----------------------------- |
-| P5.0    | Baseline audit, plan, contract, visualizer architecture                                         | `f6ac711`                     |
-| P5A.1   | Concept page views over one canonical explanation (handbook index)                              | `1ecda58`                     |
-| P5A.2   | Relationship graph with an outline alternative, glossary, faceted search                        | `f306d5e`                     |
-| P5A.3   | 14 comparison pages, 8 knowledge paths                                                          | `a6ac26b`                     |
-| P5B.1   | Simulation core, visualizer registry and validation, player, data version 3                     | `96748ab`                     |
-| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                 | `dc170ef`                     |
-| P5B.3   | PostgreSQL transactions and isolation; row locks and deadlocks                                  | `63b9d4c`                     |
-| P5B.4   | Java thread interleaving; transactional outbox                                                  | `4153cb4`                     |
-| P5B.5   | Binary and floating point, hash tables, search trees, process memory, graphs, request lifecycle | `fc764a7`                     |
-| P5C.1   | Studio workflow (18 stages), requirements register, guided and interview modes, data version 4  | `59c97c7`                     |
-| P5C.2   | Capacity workbench, annotations and boundaries, critical workflows, undo and redo               | `346594e`                     |
-| P5C.3   | Decision records, structured failure reasoning, design review, Markdown export                  | `745f1e3`                     |
-| P5C.4   | Four enriched design pilots; the Studio workflow on all 16 scenarios                            | `e9dbd04`                     |
-| P5D.1   | Evidence workbench: annotated metrics, filterable logs, traces, simulated command output        | `ad441b5`                     |
-| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation consequences, recovery verification         | `bb63a74`                     |
-| P5D.3   | Feedback by dimension, alternative paths, blameless postmortem                                  | `92e47e9`, `ad7a05b`          |
-| P5D.4   | Four enriched pilot incidents; the enhanced interface on all 10                                 | `193be45`                     |
-| P5E     | Concept, visualizer, lesson and lab links; six engineering journeys                             | `24fb5f5`                     |
-| P5F     | Verification, reflow and forced-colours fixes, this report                                      | the commit adding this report |
+| Package | Delivered                                                                                       | Commit               |
+| ------- | ----------------------------------------------------------------------------------------------- | -------------------- |
+| P5.0    | Baseline audit, plan, contract, visualizer architecture                                         | `f6ac711`            |
+| P5A.1   | Concept page views over one canonical explanation (handbook index)                              | `1ecda58`            |
+| P5A.2   | Relationship graph with an outline alternative, glossary, faceted search                        | `f306d5e`            |
+| P5A.3   | 14 comparison pages, 8 knowledge paths                                                          | `a6ac26b`            |
+| P5B.1   | Simulation core, visualizer registry and validation, player, data version 3                     | `96748ab`            |
+| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                 | `dc170ef`            |
+| P5B.3   | PostgreSQL transactions and isolation; row locks and deadlocks                                  | `63b9d4c`            |
+| P5B.4   | Java thread interleaving; transactional outbox                                                  | `4153cb4`            |
+| P5B.5   | Binary and floating point, hash tables, search trees, process memory, graphs, request lifecycle | `fc764a7`            |
+| P5C.1   | Studio workflow (18 stages), requirements register, guided and interview modes, data version 4  | `59c97c7`            |
+| P5C.2   | Capacity workbench, annotations and boundaries, critical workflows, undo and redo               | `346594e`            |
+| P5C.3   | Decision records, structured failure reasoning, design review, Markdown export                  | `745f1e3`            |
+| P5C.4   | Four enriched design pilots; the Studio workflow on all 16 scenarios                            | `e9dbd04`            |
+| P5D.1   | Evidence workbench: annotated metrics, filterable logs, traces, simulated command output        | `ad441b5`            |
+| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation consequences, recovery verification         | `bb63a74`            |
+| P5D.3   | Feedback by dimension, alternative paths, blameless postmortem                                  | `92e47e9`, `ad7a05b` |
+| P5D.4   | Four enriched pilot incidents; the enhanced interface on all 10                                 | `193be45`            |
+| P5E     | Concept, visualizer, lesson and lab links; six engineering journeys                             | `24fb5f5`            |
+| P5F     | Verification, reflow and forced-colours fixes, this report                                      | `b4b0855`            |
 
 Other commits in the period fixed the CI workflow (`0d4fa59`, `328f49d`) and the accessibility
 test's timing (`42334e8`). `ad7a05b` restored the formatting of `docs/ALGORITHMS.md`, which a
@@ -220,8 +220,9 @@ or, where a newer push superseded and cancelled its run (`bb63a74`, `92e47e9`), 
 commit. `f6ac711` and `1ecda58` were pushed while pushes did not start runs; they were first
 checked by the dispatched runs on `42334e8`, which succeeded. After each deployment the
 changed pages were opened on https://kostasvam.github.io/senior-backend-academy/ and checked
-for content and console errors. The P5F commit's CI and live check are recorded in the commit
-after it.
+for content and console errors. The P5F commit (`b4b0855`) passed CI and was deployed; on the live site the
+new journey and visualizer pages loaded without console errors, and a forced-colours
+screenshot in Edge showed the fixed button and segment outlines.
 
 ## Known limitations
 
