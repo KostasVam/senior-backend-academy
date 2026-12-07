@@ -1,5 +1,5 @@
 {
-  "_note": "Derived from tests/fixtures/exports/v1.json by commit 61c7bc2, the last commit before Part 4, at exportedAt plus one day. Untested candidates are left out: they grow with new content.",
+  "_note": "Derived from tests/fixtures/exports/v1.json by commit 61c7bc2, the last commit before Part 4, at exportedAt plus one day. Untested candidates are left out: they grow with new content. Review due times are whole study days after the item's last answer, so the comparison does not depend on the time zone.",
   "total": {
     "attempts": 2,
     "correct": 1,
@@ -72,11 +72,11 @@
   },
   "reviews": {
     "concurrency-jmm-001": {
-      "due": 1772503200000,
+      "dueDays": 1,
       "interval": 1
     },
     "kafka-delivery-001": {
-      "due": 1772503200000,
+      "dueDays": 1,
       "interval": 1
     }
   },

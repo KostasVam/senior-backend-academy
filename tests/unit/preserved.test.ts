@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { DAY_MS } from '@/domain/constants'
 import { derive } from '@/domain/replay'
+import { studyDayStart } from '@/domain/srs'
 import type { Attempt } from '@/domain/types'
 import before from '../fixtures/derived/v1-before-part4.json'
 import golden from '../fixtures/exports/v1.json'
@@ -33,9 +35,14 @@ describe('progress from before Part 4', () => {
         state: s.state,
       })
     }
-    expect(Object.fromEntries([...d.reviews].map(([k, r]) => [k, { due: r.dueAt, interval: r.intervalDays }]))).toEqual(
-      before.reviews,
-    )
+    // Due times follow the local study-day boundary, so compare them in study days, not instants.
+    const last = new Map<string, number>()
+    for (const a of attempts) last.set(a.itemId, Math.max(last.get(a.itemId) ?? 0, a.answeredAt))
+    const reviews = [...d.reviews].map(([k, r]) => [
+      k,
+      { dueDays: Math.round((r.dueAt - studyDayStart(last.get(k)!)) / DAY_MS), interval: r.intervalDays },
+    ])
+    expect(Object.fromEntries(reviews)).toEqual(before.reviews)
     expect(d.weaknesses.filter((w) => w.reason !== 'untested').map((w) => `${w.itemId}:${w.reason}`)).toEqual(
       before.weaknesses,
     )
