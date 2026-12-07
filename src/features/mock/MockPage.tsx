@@ -15,7 +15,7 @@ import { QuestionView } from '@/ui/question/QuestionView'
 import { RichText } from '@/ui/RichText'
 import { useStopwatch } from '@/ui/useStopwatch'
 import { finishSession, gradeNow, patchDraft, responseOf } from '../session/engine'
-import { mockStateOf, type MockState } from './startMock'
+import { mockStateOf, SPOKEN_ANSWER, type MockState } from './startMock'
 
 type Open = QuestionOf<'open'>
 type OpenResponse = Extract<Response, { interaction: 'open' }>
@@ -82,9 +82,12 @@ function Interview({ session, st, questions }: { session: SessionRecord; st: Moc
     const draft = session.answers[q.id]
     patchDraft(session, q, { response: next, activeMs: (draft?.activeMs ?? 0) + take() })
   }
+  /** With an interviewer nothing is typed, so a question that was asked gets a stand-in answer text and can be marked. */
+  const spoken = (): SessionRecord => (st.interviewer && !response.text.trim() ? patchDraft(session, q, { response: { ...response, text: SPOKEN_ANSWER } }) : session)
   const go = (index: number) => {
-    const draft = session.answers[q.id]
-    const s = draft ? saveSession({ ...session, answers: { ...session.answers, [q.id]: { ...draft, activeMs: draft.activeMs + take() } } }) : session
+    const base = spoken()
+    const draft = base.answers[q.id]
+    const s = draft ? saveSession({ ...base, answers: { ...base.answers, [q.id]: { ...draft, activeMs: draft.activeMs + take() } } }) : base
     saveSession({ ...s, state: { ...st, current: index } as unknown as Record<string, unknown> })
     window.scrollTo({ top: 0 })
   }
@@ -113,9 +116,27 @@ function Interview({ session, st, questions }: { session: SessionRecord; st: Moc
           </button>
         ))}
       </nav>
+      {st.interviewer && (
+        <Callout tone="warn" title="This is the interviewer's screen">
+          Read the question aloud and let the candidate answer without seeing this page. Tick a point only when they made it unprompted. Ask the follow-ups in order while the time for this question lasts; if they are stuck, move on rather than hint. The box under the question is for
+          your notes.
+        </Callout>
+      )}
       <Card className="p-5">
         <QuestionView question={q} response={response} onChange={(r) => setResponse(r as OpenResponse)} disabled={false} reveal={false} seed={session.seed} shuffle={false} />
       </Card>
+      {st.interviewer && (
+        <Card className="border-l-4 border-l-accent p-5">
+          <p className="mb-2 text-xs font-semibold tracking-wide text-accent uppercase">Interviewer's sheet: what to listen for</p>
+          <Feedback
+            question={q}
+            rubricTicked={response.rubric ?? {}}
+            onRubricChange={(rubric) => setResponse({ ...response, text: response.text.trim() ? response.text : SPOKEN_ANSWER, rubric })}
+            followUpTicked={response.followUpPoints ?? {}}
+            onFollowUpTick={(followUpPoints) => setResponse({ ...response, text: response.text.trim() ? response.text : SPOKEN_ANSWER, followUpPoints })}
+          />
+        </Card>
+      )}
       {Array.from({ length: asked }, (_, i) => {
         const f = q.followUps[i]
         if (!f) return null
@@ -134,7 +155,7 @@ function Interview({ session, st, questions }: { session: SessionRecord; st: Moc
         )
       })}
       <div className="flex flex-wrap items-center gap-2">
-        {asked < block.followUps && (
+        {!st.interviewer && asked < block.followUps && (
           <Button onClick={askNext} disabled={!response.text.trim()} title={response.text.trim() ? undefined : 'Answer the question first'}>
             Ask me the next follow-up ({asked + 1} of {block.followUps})
           </Button>
@@ -144,7 +165,7 @@ function Interview({ session, st, questions }: { session: SessionRecord; st: Moc
             Next question →
           </Button>
         ) : (
-          <Button variant="primary" onClick={() => toReview(session, st)}>
+          <Button variant="primary" onClick={() => toReview(spoken(), st)}>
             Finish the interview
           </Button>
         )}
@@ -166,7 +187,7 @@ function Interview({ session, st, questions }: { session: SessionRecord; st: Moc
           )}
         </span>
       </div>
-      <p className="text-xs text-muted">Your answers save as you type. When time runs out the interview moves to the review automatically.</p>
+      <p className="text-xs text-muted">{st.interviewer ? 'Ticks and notes save as you go. A question counts as asked once you tick a point or move on from it.' : 'Your answers save as you type.'} When time runs out the interview moves to the review automatically.</p>
     </div>
   )
 }
@@ -182,7 +203,8 @@ function Review({ session, st, questions }: { session: SessionRecord; st: MockSt
   }
   return (
     <div className="space-y-5">
-      <Callout tone="info" title="Assess your answers">
+      <Callout tone="info" title={st.interviewer ? 'Go through the marks together' : 'Assess your answers'}>
+        {st.interviewer ? 'The ticks below are what the interviewer recorded. Read the reference answers together and correct any tick you both agree was wrong. Marks from another person are still capped like self-assessment, because the app cannot check them. ' : ''}
         For each question, compare your answer with the reference and tick only the rubric points your answer actually made. Then tick the key points you covered in each follow-up you answered. {answered.length} of {questions.length} questions were answered; unanswered ones are not scored.
       </Callout>
       {questions.map((q, i) => {
@@ -200,7 +222,7 @@ function Review({ session, st, questions }: { session: SessionRecord; st: MockSt
               </Link>
             </h2>
             <RichText text={q.prompt} className="mt-2" />
-            <h3 className="mt-4 mb-1 text-[13px] font-semibold">Your answer</h3>
+            <h3 className="mt-4 mb-1 text-[13px] font-semibold">{st.interviewer ? "Interviewer's notes" : 'Your answer'}</h3>
             <p className="rounded-md bg-surface-2 px-3 py-2 text-[14px] whitespace-pre-wrap">{r.text.trim() || 'Not answered.'}</p>
             {r.text.trim() ? (
               <Feedback

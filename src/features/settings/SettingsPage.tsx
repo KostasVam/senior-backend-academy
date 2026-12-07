@@ -5,6 +5,7 @@ import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPrevi
 import type { Theme } from '@/domain/types'
 import { formatDate, formatDateTime } from '@/ui/labels'
 import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented, Select } from '@/ui/primitives'
+import { OfflineCard } from './OfflineCard'
 
 const APP_VERSION = '0.1.0'
 
@@ -161,11 +162,13 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <OfflineCard />
+
       <Card>
         <CardHeader title="About and privacy" />
         <div className="space-y-2 p-4 text-[13px]">
           <p>
-            Senior Backend Academy is a static site. It has no server, no accounts and no analytics. All progress stays in this browser until you export it. It does not execute code, and free-text answers are never graded automatically.
+            Senior Backend Academy is a static site. It has no server, no accounts and no analytics. All progress stays in this browser until you export it. Code you write in the Code Lab runs inside this tab, on engines served by this site. Free-text answers are never graded automatically.
           </p>
           <p>
             If this site is published (for example on GitHub Pages), <strong>anyone with the address can open it</strong>, even when the source repository is private. There is no login, because a client-side password on a static site would not protect anything. Do not

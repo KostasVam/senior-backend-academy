@@ -51,13 +51,21 @@ class EngineClient<Requests extends { [K in keyof Requests]: { payload: unknown;
     this.worker = worker
     this.ready = new Promise<void>((resolve, reject) => {
       const fail = (message: string) => {
+        clearTimeout(startTimer)
         this.stop()
         this.setStatus('failed')
         reject(new Error(message))
       }
+      // A worker whose script cannot be fetched may never report an error, so starting has its own limit.
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+      const startTimer = setTimeout(
+        () => fail(offline ? 'The engine could not start: you are offline and this engine has not been used on this device before.' : 'The engine could not start: it did not load within three minutes. Check the connection and run again.'),
+        (offline ? 12 : 180) * 1000,
+      )
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
         const m = event.data
         if (m.type === 'ready') {
+          clearTimeout(startTimer)
           this.setStatus('ready')
           resolve()
         } else if (m.type === 'failed') fail(`The engine could not start: ${m.error}`)

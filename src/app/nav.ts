@@ -20,6 +20,7 @@ export const NAV: NavEntry[] = [
   { to: '/stories', label: 'Story Bank', icon: 'story', key: 'y' },
   { to: '/exam', label: 'Exam Mode', icon: 'exam', key: 'e' },
   { to: '/trainer', label: 'Weakness Trainer', icon: 'trainer', key: 'w' },
+  { to: '/drills', label: 'Skill Drills', icon: 'drill', key: 'k' },
   { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', key: 'f' },
   { to: '/bookmarks', label: 'Bookmarks', icon: 'bookmark', key: 'b' },
   { to: '/analytics', label: 'Analytics', icon: 'analytics', key: 'n' },

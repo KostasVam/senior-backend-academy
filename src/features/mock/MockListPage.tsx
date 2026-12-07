@@ -15,12 +15,13 @@ export function MockListPage() {
   const sessions = useApp((s) => s.sessions)
   const [minutes, setMinutes] = useState<MockDuration>(45)
   const [modules, setModules] = useState<ModuleId[]>([])
+  const [interviewer, setInterviewer] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const openByModule = (m: ModuleId) => content.questionsByModule.get(m)?.filter((q) => q.interaction === 'open').length ?? 0
   const active = Object.values(sessions).find((s) => s.mode === 'mock' && s.status === 'active')
 
   const start = () => {
-    const r = startMock(minutes, modules)
+    const r = startMock(minutes, modules, interviewer)
     if (r.ok) navigate(`/interviews/${r.session.id}`)
     else setError(r.reason)
   }
@@ -62,6 +63,14 @@ export function MockListPage() {
           <li>Ask for the next follow-up when you have finished an answer. The follow-ups come in a fixed order; the application cannot judge your answer, so it does not pretend to adapt.</li>
           <li>Self-assessed scores are capped at 85%, because marking your own answer tends to be generous.</li>
         </ul>
+        <div>
+          <Checkbox checked={interviewer} onChange={setInterviewer}>
+            Someone else will interview me
+          </Checkbox>
+          <p className="mt-1 ml-6.5 text-xs text-muted">
+            Hand this screen to a friend or colleague. They read each question to you and see what a strong answer covers, the red flags and the follow-ups, and tick what you actually said. You answer aloud and do not look at the screen. They do not need to know the topic.
+          </p>
+        </div>
         <Button variant="primary" icon="play" onClick={start}>
           Start the interview
         </Button>

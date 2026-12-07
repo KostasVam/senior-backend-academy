@@ -31,6 +31,7 @@ const Track = page(() => import('@/features/track/TrackPage'), 'TrackPage')
 const CodeLab = page(() => import('@/features/code/CodeLabPage'), 'CodeLabPage')
 const ExercisePage = page(() => import('@/features/code/ExercisePage'), 'ExercisePage')
 const Stories = page(() => import('@/features/stories/StoriesPage'), 'StoriesPage')
+const Drills = page(() => import('@/features/drills/DrillsPage'), 'DrillsPage')
 const Roadmap = page(() => import('@/features/roadmap/RoadmapPage'), 'RoadmapPage')
 const Coverage = page(() => import('@/features/coverage/CoveragePage'), 'CoveragePage')
 
@@ -88,6 +89,7 @@ export const routes = [
       { path: 'track', element: <Track /> },
       { path: 'roadmap', element: <Roadmap /> },
       { path: 'code', element: <CodeLab /> },
+      { path: 'drills', element: <Drills /> },
       { path: 'stories', element: <Stories /> },
       { path: 'code/:id', element: <ExercisePage /> },
       { path: 'coverage', element: <Coverage /> },

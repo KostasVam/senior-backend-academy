@@ -1,4 +1,5 @@
-import { createReadStream, existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -37,11 +38,37 @@ function pyodideFiles(): Plugin {
   }
 }
 
+/**
+ * Writes sw.js with the list of files to keep for offline use: everything the build
+ * emits except the two code engines, which are stored when first used.
+ */
+function serviceWorker(): Plugin {
+  const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+  const version = (pkg: string) => (JSON.parse(read(`./node_modules/${pkg}/package.json`)) as { version: string }).version
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      if (this.environment?.name !== 'client') return
+      const engine = /^pyodide\/|\.(wasm|data|tar\.gz|map)$|\.worker-/
+      const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && file !== 'index.html')
+      const copied = readdirSync(fileURLToPath(new URL('./public/', import.meta.url)))
+      const files = ['index.html', ...copied, ...emitted].sort()
+      const digest = createHash('sha256').update(files.join('|')).update(read('./build/service-worker.js')).digest('hex').slice(0, 12)
+      const source = read('./build/service-worker.js')
+        .replace('__VERSION__', digest)
+        .replace('__ENGINES__', `${version('@electric-sql/pglite')}-${version('pyodide')}`)
+        .replace('__FILES__', JSON.stringify(files))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
 // A relative base keeps the hash-routed build working under any GitHub Pages
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), pyodideFiles()],
+  plugins: [react(), tailwindcss(), pyodideFiles(), serviceWorker()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

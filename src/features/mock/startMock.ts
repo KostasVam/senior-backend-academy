@@ -13,7 +13,12 @@ export interface MockState {
   current: number
   /** How many follow-ups have been asked, per question id. */
   asked: Record<string, number>
+  /** A second person asks the questions and marks the answers; this screen is theirs and shows the rubric from the start. */
+  interviewer?: boolean
 }
+
+/** Stands in for the answer text when the candidate answered aloud. */
+export const SPOKEN_ANSWER = 'Answered aloud; marked by the interviewer.'
 
 export function mockStateOf(session: SessionRecord): MockState {
   return session.state as unknown as MockState
@@ -21,17 +26,17 @@ export function mockStateOf(session: SessionRecord): MockState {
 
 const CONFIG = { feedback: 'delayed', shuffleOptions: false, hintsAllowed: false } as const
 
-export function startMock(minutes: MockDuration, modules: ModuleId[]): { ok: true; session: SessionRecord } | { ok: false; reason: string } {
+export function startMock(minutes: MockDuration, modules: ModuleId[], interviewer = false): { ok: true; session: SessionRecord } | { ok: false; reason: string } {
   const content = useApp.getState().content
   if (!content) return { ok: false, reason: 'Content is still loading.' }
   const derived = getDerived()
   const seed = newSeed()
   const plan = buildMock(content.questions, derived.history, derived.mastery, minutes, createRng(seed), now(), { modules })
   if (!plan.blocks.length) return { ok: false, reason: 'No open questions match this selection.' }
-  const state: MockState = { blocks: plan.blocks, phase: 'interview', current: 0, asked: {} }
+  const state: MockState = { blocks: plan.blocks, phase: 'interview', current: 0, asked: {}, ...(interviewer ? { interviewer: true } : {}) }
   const session = startSession({
     mode: 'mock',
-    title: `${minutes}-minute mock interview`,
+    title: interviewer ? `${minutes}-minute mock interview with an interviewer` : `${minutes}-minute mock interview`,
     itemIds: plan.blocks.map((b) => b.itemId),
     config: { ...CONFIG, summary: `${plan.blocks.length} questions with follow-ups`, params: { minutes, modules } },
     seed,

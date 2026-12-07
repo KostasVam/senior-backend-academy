@@ -14,7 +14,12 @@ It includes:
   - diagnostic: 20, 40 or 60 items
   - topic practice: immediate or delayed feedback
   - weakness trainer: spaced repetition
-  - mock interviews: 30, 45 or 60 minutes, with follow-up chains
+  - mock interviews: 30, 45 or 60 minutes, with follow-up chains; optionally with a second
+    person as interviewer, who sees the rubric, red flags and follow-ups and ticks what
+    you said
+  - skill drills: the bank cut by skill (code review, reading thread dumps, GC logs and
+    plans, low-level design, estimation, and more), plus an estimation generator that
+    makes capacity problems with fresh numbers and worked steps
   - timed exams
   - flashcards
   - bookmarks, notes and problem reports: "Report a problem" on any item saves what looks
@@ -213,4 +218,8 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - Free-text answers are self-assessed against a rubric, and self-assessment is capped
     at 85% credit.
   - Structural checks in the lab see only component kinds and connections.
-- **Platform:** there is no sync between devices; use export and import.
+- **Platform:**
+  - There is no sync between devices; use export and import.
+  - The site can be installed and works offline once a service worker has stored it
+    (see Settings). Each Code Lab engine is stored the first time it is used. A new
+    version takes over after all tabs of the old one are closed.
