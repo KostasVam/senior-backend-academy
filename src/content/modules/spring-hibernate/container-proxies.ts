@@ -965,7 +965,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       'Treats the starter as a place for business logic shared between services',
     ],
     explanation:
-      'A good starter behaves like Spring Boot\'s own auto-configurations: present by default, invisible when not applicable, and easy to replace.\n\n**Mechanism.** One or more `@AutoConfiguration` classes, listed in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, in a package nobody scans. Boot processes them after the application\'s own configuration, which is what makes back-off reliable.\n\n**Override points.** Every bean gets `@ConditionalOnMissingBean`, so a service that needs something different declares its own bean. Optional integrations (tracing, a specific HTTP library) are guarded with `@ConditionalOnClass`. Coarse switches use `@ConditionalOnProperty` with a sensible `matchIfMissing`. Finer adjustments use customizer interfaces: the starter builds the client and then applies every `ClientCustomizer` bean in order, so a service can change one timeout without copying the whole configuration.\n\n**Configuration.** A typed `@ConfigurationProperties` record with a dedicated prefix, validation, and defaults that are safe for most services (finite timeouts, bounded retries with backoff). Generate configuration metadata so IDEs complete the properties.\n\n**Testing.** `ApplicationContextRunner` tests for each condition: default, user override, property off, optional class missing. A compatibility build against each supported Boot minor version.\n\n**Evolution.** Depend on the Boot BOM and let the application decide versions; do not pin Spring or library versions. Version the starter semantically, deprecate properties with metadata before removing them, and keep business logic out of it. Make what it does visible: the condition evaluation report already shows it, and a startup log line or an Actuator info contribution helps support.\n\n**Adoption.** Pilot with two or three services that have different needs, write a migration guide that maps the old copied settings to properties, and define ownership: who reviews changes, how services request features, and how fast security fixes ship.',
+      'A good starter behaves like Spring Boot\'s own auto-configurations: present by default, invisible when not applicable, and easy to replace.\n\n**Mechanism.** One or more `@AutoConfiguration` classes, listed in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, in a package nobody scans. Boot processes them after the application\'s own configuration, which is what makes back-off reliable.\n\n**Override points.** Every bean gets `@ConditionalOnMissingBean`, so a service that needs something different declares its own bean. Boot recommends using `@ConditionalOnBean` and `@ConditionalOnMissingBean` only in auto-configuration classes, because those are the ones guaranteed to be evaluated after all user-defined beans. Optional integrations (tracing, a specific HTTP library) are guarded with `@ConditionalOnClass`. Coarse switches use `@ConditionalOnProperty` with a sensible `matchIfMissing`. Finer adjustments use customizer interfaces: the starter builds the client and then applies every `ClientCustomizer` bean in order, so a service can change one timeout without copying the whole configuration.\n\n**Configuration.** A typed `@ConfigurationProperties` record with a dedicated prefix, validation, and defaults that are safe for most services (finite timeouts, bounded retries with backoff). Generate configuration metadata so IDEs complete the properties, and mark renamed properties with deprecation metadata (a reason and a replacement).\n\n**Testing.** `ApplicationContextRunner` tests for each condition: default, user override, property off, optional class missing. A compatibility build against each supported Boot minor version.\n\n**Evolution.** Depend on the Boot BOM and let the application decide versions; do not pin Spring or library versions. Version the starter semantically, deprecate properties with metadata before removing them, and keep business logic out of it. Make what it does visible: the condition evaluation report already shows it, and a startup log line or an Actuator info contribution helps support.\n\n**Adoption.** Pilot with two or three services that have different needs, write a migration guide that maps the old copied settings to properties, and define ownership: who reviews changes, how services request features, and how fast security fixes ship.',
     productionImplications:
       'A starter concentrates risk: a bad default change rolls out to forty services with their next dependency update. Treat starter releases like platform releases, with release notes, a changelog of default changes, and canary adoption. Defaults for timeouts and retries are effectively production configuration for every consumer, so change them deliberately and visibly. Keep the starter small; every extra feature is something every service must upgrade around.',
     misconceptions: [
@@ -1016,14 +1016,30 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
         title: 'Spring Boot reference: Creating Your Own Auto-configuration (custom starters, testing)',
         url: 'https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html',
         kind: 'official',
+        locator: 'Locating auto-configuration candidates; Condition annotations; Testing; Creating your own starter',
       },
       {
         title: 'Spring Boot reference: Externalized Configuration (type-safe configuration properties)',
         url: 'https://docs.spring.io/spring-boot/reference/features/external-config.html',
         kind: 'official',
+        locator: 'Type-safe Configuration Properties: constructor binding, @DefaultValue',
+      },
+      {
+        title: 'Spring Boot configuration metadata format',
+        url: 'https://docs.spring.io/spring-boot/specification/configuration-metadata/format.html',
+        kind: 'official',
+        locator: 'Property attributes: deprecation; @DeprecatedConfigurationProperty',
       },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references', 'claims', 'versions'],
+      limitations: 'Auto-configuration mechanics checked against the Spring Boot reference (4.x). Starter governance, versioning and adoption advice is judgement, read for balance, not verified. Behaviour on Boot 3.x was not separately checked.',
+      fingerprint: '0c07646cfeb6c654',
+    },
   },
 ])

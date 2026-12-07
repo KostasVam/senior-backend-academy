@@ -1304,7 +1304,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     interaction: 'open',
     title: 'A nightly JPA job that slows down as it runs',
     prompt:
-      'A nightly job recalculates fees for 2 million `Account` rows. It is one `@Transactional` method: a repository query streams all accounts, the code computes a fee for each, sets it on the entity, and calls `feeLog.save(...)` to write one log row per account. On production data the first 100,000 accounts take four minutes, the next 100,000 take eleven, and the job is killed with `OutOfMemoryError` after about 600,000. Stack (Spring Boot 3, Hibernate 6, PostgreSQL).\n\nExplain what is going on and how you would redesign the job.',
+      'A nightly job recalculates fees for 2 million `Account` rows. It is one `@Transactional` method: a repository query streams all accounts, the code computes a fee for each, sets it on the entity, checks with a repository query on the log table whether a log row for the same account and period already exists, and calls `feeLog.save(...)` to write one log row per account. On production data the first 100,000 accounts take four minutes, the next 100,000 take eleven, and the job is killed with `OutOfMemoryError` after about 600,000. Stack (Spring Boot 3, Hibernate 6, PostgreSQL).\n\nExplain what is going on and how you would redesign the job.',
     rubric: [
       { id: 'pc-growth', text: 'Identifies that every loaded and saved entity stays in the persistence context until the transaction ends, so memory grows linearly with rows processed', weight: 3, level: 'must' },
       { id: 'dirty-check-cost', text: 'Explains the slowdown: each flush (including automatic flushes before queries) dirty-checks every managed entity, so work per flush grows with the context and total work becomes roughly quadratic', weight: 3, level: 'must' },
@@ -1321,7 +1321,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       'Ignores what happens when the job fails half-way',
     ],
     explanation:
-      '**Memory.** A persistence context keeps every entity it has loaded or persisted, plus a snapshot of the loaded state for dirty checking, until it is cleared or closed. With one transaction for the whole job, 2 million accounts and 2 million log entries accumulate. Streaming the query result does not help, because each streamed entity is still added to the context.\n\n**Slowdown.** A flush walks all managed entities to find changes. Hibernate flushes not only at commit but also automatically before queries that touch tables with pending changes, and with JDBC batching the action queue keeps growing too. Each flush costs time proportional to the context size, so total work grows roughly with the square of the rows processed, which matches 4 then 11 minutes per 100,000. Garbage collection pressure from the growing heap adds to it.\n\n**Redesign.**\n\n- **Chunk the work**: for example 1,000 accounts per transaction, read with keyset pagination (`where id > :lastId order by id limit 1000`), driven by a non-transactional loop calling a transactional chunk method. The persistence context starts empty for each chunk.\n- Alternatively, within a transaction, `flush()` and `clear()` every N entities, with `hibernate.jdbc.batch_size` set to N and sequence-generated ids so inserts can be batched.\n- **Restartability**: record the last processed id, or make processing idempotent (for example a "fee calculated for period" marker), so a failure costs one chunk and the rerun continues.\n- **Lighter tools**: a `StatelessSession` has no persistence context and no dirty checking; JDBC batch updates or `COPY` are faster still; and if the fee can be expressed in SQL, a set-based `UPDATE` per range of ids does the job in a fraction of the time.\n- **If streaming one result set**: a server-side cursor in PostgreSQL requires autocommit off and a fetch size; otherwise the driver loads the whole result into memory.\n\n**Database side.** A multi-hour transaction holds row locks on everything it has updated and prevents vacuum from removing dead tuples across the database. Chunks keep both short-lived.',
+      '**Memory.** A persistence context keeps every entity it has loaded or persisted, plus its last known database state for dirty checking, until it is cleared or closed. With one transaction for the whole job, 2 million accounts and 2 million log entries accumulate. Streaming the query result does not help: Hibernate\'s own guidance for scrolling over rows you update is to `flush()` and `clear()` regularly, because the loaded entities stay in the first-level cache.\n\n**Slowdown.** A flush compares every managed entity with its last known state to find changes, which Hibernate\'s documentation notes can be slow for a context with many entities. Hibernate flushes not only at commit but also automatically before a query whose tables overlap with pending changes; a query on an unrelated table does not trigger one. Here the per-account existence query on the log table overlaps with the pending log inserts, so it triggers a flush every time. Each flush costs time proportional to the context size, so total work grows roughly with the square of the rows processed, which is consistent with 4 then 11 minutes per 100,000. Garbage collection pressure from the growing heap adds to it. Without such a per-row query, the flushes would happen only at commit and the growth would come mostly from memory pressure.\n\n**Redesign.**\n\n- **Chunk the work**: for example 1,000 accounts per transaction, read with keyset pagination (`where id > :lastId order by id limit 1000`), driven by a non-transactional loop calling a transactional chunk method. The persistence context starts empty for each chunk.\n- Alternatively, within a transaction, `flush()` and `clear()` every N entities, with `hibernate.jdbc.batch_size` set to N and sequence-generated ids so inserts can be batched.\n- **Restartability**: record the last processed id, or make processing idempotent (for example a "fee calculated for period" marker), so a failure costs one chunk and the rerun continues.\n- **Lighter tools**: a `StatelessSession` has no persistence context and no dirty checking; JDBC batch updates or `COPY` are faster still; and if the fee can be expressed in SQL, a set-based `UPDATE` per range of ids does the job in a fraction of the time.\n- **If streaming one result set**: a server-side cursor in PostgreSQL requires autocommit off and a fetch size; otherwise the driver loads the whole result into memory.\n\n**Database side.** A multi-hour transaction holds row locks on everything it has updated and keeps vacuum from removing row versions that its snapshot could still need. Chunks keep both short-lived.',
     productionImplications:
       'Jobs that work in test and fail in production because of data volume are a classic; test batch jobs at production scale or extrapolate from timing at two sizes, since quadratic behaviour shows clearly. Expose progress (rows processed, current chunk, rate) as metrics, so a slowdown is visible long before the job is killed. Schedule chunk size and parallelism with daytime traffic in mind, because a fast job can still saturate the database or the connection pool.',
     misconceptions: [
@@ -1337,7 +1337,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     modelAnswer:
-      'Everything the job loads or saves stays in one persistence context for the whole transaction, together with a snapshot for dirty checking, so memory grows with every account until it runs out. It also slows down because each flush, including the automatic ones before queries, dirty-checks every managed entity, so the cost per flush grows with the context and total work grows roughly quadratically, which fits four minutes then eleven.\n\nI would split it into chunks, say a thousand accounts per transaction, read with keyset pagination by id and driven by a loop outside any transaction, so each chunk starts with an empty context. With sequence ids and a JDBC batch size the log inserts go out in batches. I would make it restartable by recording the last processed id or by making the fee calculation idempotent per period.\n\nIf the fee can be computed in SQL, a set-based update per id range is far faster than any entity-based approach, and a stateless session or plain JDBC batching sit in between. Finally, short transactions also matter for the database: a multi-hour transaction holds locks and stops vacuum from cleaning up.',
+      'Everything the job loads or saves stays in one persistence context for the whole transaction, together with its last known state for dirty checking, so memory grows with every account until it runs out. It also slows down because each flush, including the automatic ones before queries, dirty-checks every managed entity, so the cost per flush grows with the context and total work grows roughly quadratically, which fits four minutes then eleven. In this job the automatic flushes come from the per-account existence query on the log table.\n\nI would split it into chunks, say a thousand accounts per transaction, read with keyset pagination by id and driven by a loop outside any transaction, so each chunk starts with an empty context. With sequence ids and a JDBC batch size the log inserts go out in batches. I would make it restartable by recording the last processed id or by making the fee calculation idempotent per period.\n\nIf the fee can be computed in SQL, a set-based update per id range is far faster than any entity-based approach, and a stateless session or plain JDBC batching sit in between. Finally, short transactions also matter for the database: a multi-hour transaction holds locks and keeps vacuum from cleaning up row versions it could still see.',
     followUps: [
       {
         prompt: 'You switch to chunks of 1,000 with keyset pagination. The job now fails at chunk 1,212 because one account has corrupt data. What should happen, and how do you design for it?',
@@ -1374,11 +1374,19 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
         title: 'Hibernate ORM 6.6 User Guide: Batching (session batching, StatelessSession)',
         url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#batch',
         kind: 'official',
+        locator: 'Chapter 13, Batching: JDBC batching, Session batching, Session scroll, StatelessSession',
+      },
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Flushing and Persistence Context',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#flushing',
+        kind: 'official',
+        locator: 'Chapter 7, Flushing (AUTO flush on JPQL/HQL query); Chapter 6, Persistence Context',
       },
       {
         title: 'PostgreSQL JDBC driver documentation: Getting results based on a cursor',
         url: 'https://jdbc.postgresql.org/documentation/query/',
         kind: 'official',
+        locator: 'Getting results based on a cursor',
       },
       {
         title: 'High-Performance Java Persistence (Vlad Mihalcea)',
@@ -1387,6 +1395,14 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references', 'claims', 'versions'],
+      limitations: 'Checked against the Hibernate 6.6 guides and the PostgreSQL JDBC documentation. The quadratic slowdown is derived from the documented flush behaviour, not measured. Chunk sizes and restart design are judgement. Nothing was run.',
+      fingerprint: '4f4f8a44a8470643',
+    },
   },
 ])
