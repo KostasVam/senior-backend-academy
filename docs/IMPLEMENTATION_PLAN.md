@@ -150,10 +150,11 @@ as `origin/main` when the work started on 2026-12-07.
   - The coordinator read every report, fetched sources again to spot-check claims, and accepted or rejected corrections, as recorded in each file's "Coordinator check".
   - Each batch is a separate commit that passed `npm run check` on its own tree, built in a separate worktree.
 - **Result:**
-  - 136 of the 140 items are `reviewed` by a second model, each with checks, limitations and a fingerprint.
-  - Four stay `draft`:
-    - `spring-web-008`: its JWK refresh and outage behaviour is not documented.
-    - Three primers whose Gang of Four or SOLID definitions were not checked against the books: `design-patterns/creational-structural`, `design-patterns/behavioral`, `architecture-ddd/design-principles`.
+  - At the end of the batches, 136 of the 140 items were `reviewed` by a second model, each with checks, limitations and a fingerprint, and four stayed `draft`.
+  - The closure check settled two of the four:
+    - `spring-web-008` is `reviewed`. Its JWK refresh, outage and issuer-selection claims were confirmed by an integration test against a stub identity provider on Spring Security 6.5.11 and 7.2.0 (`docs/verification/evidence/spring-web-008/`).
+    - `architecture-ddd/design-principles` is `reviewed`. Its definitions were checked against Martin's 1996 articles and Liskov and Wing (1994).
+  - Two stay `draft`: `design-patterns/creational-structural` and `design-patterns/behavioral`. Their Gang of Four definitions could not be checked, because the book was not reachable. This is accepted, and is not a release blocker.
   - No item is `verified`.
 - **Low-level design:**
   - All 10 Java listings were compiled and run on JDK 21 against recorded scaffolding, with tests of behaviour and invariants.
@@ -171,24 +172,45 @@ as `origin/main` when the work started on 2026-12-07.
   - A phi accrual claim resting on a search summary was checked against the original report.
   - The version-checked `UPDATE` shape was corrected from the Hibernate guide.
   - Fencing was sourced to PostgreSQL 26.3.
-- **Resume point:** nothing outstanding in P0.8. The remaining unverified claims are listed in each batch file's "Unverified" section. The two cheapest to settle are:
-  - `spring-web-008`: test against a stub identity provider, or read the resolver and Nimbus `JWKSource` source.
-  - The three draft primers: check against the books.
+- **Resume point:** nothing outstanding in P0.8. The remaining unverified claims are listed in each batch file's "Unverified" section. The two draft primers can be raised once someone checks them against the Gang of Four text.
 
-## Priority 1: learning effectiveness (`todo`)
-- Interview relevance metadata.
-- Goal-oriented tracks (extending the accelerated track).
-- Roadmap fixes: misconception attribution, coverage of items that are not questions, sequencing.
-- Concept Explorer built on the primers.
-- Reading metadata.
-- Active recall and teach-back.
-- Competency evidence.
+## Priority 0 closure (accepted by the owner on 2026-12-07)
 
-## Priority 2: interactive learning (`todo`)
-- Six visualizers, one at a time: Kafka consumer groups, Kafka delivery semantics, database transactions, locks and deadlocks, thread interleaving, transactional outbox.
-- Then the System Design Lab workflow and ADRs, and incident evidence.
+Priority 0 is closed. These limitations are accepted and stay documented. They are not release blockers:
 
-## Priority 3: expansion and polish (`todo`)
+- **Residual answer-length bias.** It is measured in `docs/COVERAGE.md` and explained in `docs/verification/multi-select.md`. Answers are not changed only to make the statistics symmetrical.
+- **Grading is not tamper-proof.** Grading runs in the browser and can be changed by the learner.
+- **Code Lab isolation limits**, as documented in `SECURITY.md`.
+- **One historical commit does not build on its own** (`becb592`; see "Commit history note"). History is not rewritten.
+- **Some references were not independently verified.** Each batch file in `docs/verification/` lists them under "Unverified".
+
+All verification metadata, fingerprints and regression tests stay in place.
+
+## Superseded Part 3 backlog
+
+The Part 4 and Part 5 specifications replace the order of the unfinished Part 3 backlog. Each feature below now belongs to exactly one part, so that nothing is built twice.
+
+| Former Part 3 item | Now in | Under |
+|---|---|---|
+| Interview relevance metadata | Part 4 | Interview relevance |
+| Goal-oriented tracks (extending the accelerated track) | Part 4 | Goal-oriented learning tracks |
+| Roadmap fixes: misconception attribution, coverage of items that are not questions, sequencing | Part 4 | Roadmap improvements |
+| Concept registry and prerequisites (the concept-level part of the Concept Explorer, reading metadata) | Part 4 | Concept registry and prerequisites |
+| Active recall and teach-back | Part 4 | Active recall |
+| Competency evidence | Part 4 | Multidimensional mastery |
+| (new in Part 4) | Part 4 | Adaptive learning; daily learning plans |
+| Concept Explorer as a full feature | Part 5 | Concept Explorer |
+| Six visualizers (Kafka consumer groups, delivery semantics, transactions, locks and deadlocks, thread interleaving, outbox) | Part 5 | Interactive Engineering Visualizers |
+| System Design Lab workflow and ADRs | Part 5 | System Design Studio |
+| Incident evidence | Part 5 | Production Incident Lab |
+| Expansion and polish | Deferred | No new features or question banks before the Part 4 curriculum and concept mapping audit (P4.1) |
+
+**Ownership.** Part 4 owns:
+- the concept model;
+- the learning architecture (mastery, recall, adaptive sequencing, plans);
+- the integration contracts that Part 5 builds on: how a visualizer, the studio or the incident lab links to concepts and records evidence.
+
+Part 5 consumes these contracts and does not define its own concept or mastery model. `docs/NEXT_PHASE.md` maps each feature to the systems that already exist.
 
 ## Commit history note
 

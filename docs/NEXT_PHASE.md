@@ -3,7 +3,10 @@
 This is a preparation note, not a plan of record. It maps the features planned for Part 4
 (pedagogical architecture and foundations curriculum) and Part 5 (the four interactive
 learning features) to what already exists, so that they extend the current systems
-instead of duplicating them. Nothing here is implemented yet.
+instead of duplicating them. Nothing here is implemented yet. Which part owns each former
+Part 3 backlog item is recorded in `docs/IMPLEMENTATION_PLAN.md`, "Superseded Part 3 backlog".
+Part 4 owns the concept model, the learning architecture and the integration contracts
+that Part 5 uses.
 
 ## What exists and should be reused
 
@@ -41,6 +44,11 @@ instead of duplicating them. Nothing here is implemented yet.
 - **Adaptive learning tracks.**
   - Extend `TrackSchema` stages with entry and exit conditions expressed over mastery states, for example "advance when the stage's subtopics are developing or strong".
   - Track progress is already derived, so conditions are pure functions over `Derived`.
+- **Multidimensional mastery.**
+  - Today mastery is proficiency × evidence per subtopic. Further dimensions, for example recall versus application, or per concept, can be derived from the same attempts by tagging items with what they exercise.
+  - No stored scores: every dimension is a pure function of the attempt history, like the current mastery.
+- **Daily learning plans.**
+  - A plan is a selection over the roadmap, the due spaced-review items and the active track, under a time budget. It is derived, not stored, apart from the learner's chosen budget.
 - **Evidence-based learning workflows.**
   - Treat a learning step as predict, then check, then explain. The data already exists in the form of confidence before feedback, misconceptions and self-assessment against rubrics.
   - A workflow is an ordering over existing item kinds plus a reflection prompt. It needs no new grading engine.
