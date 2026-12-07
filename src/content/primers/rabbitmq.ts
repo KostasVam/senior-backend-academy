@@ -22,7 +22,7 @@ export default definePrimers('rabbitmq', [
     ],
     interviewAngle:
       'Interviewers describe a flow such as order events going to billing, shipping and an audit log, and ask for the topology. A strong answer names the exchange type and why, draws one queue per consuming service, shows the binding keys, and says what happens to unroutable messages and to a slow or absent consumer. Staff-level answers also cover who owns and versions the topology and what a redeclaration with changed arguments does in production.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Claims read against RabbitMQ 4.4 documentation. Interview angle and pitfalls were read for balance, not verified.', fingerprint: '38c404645d16ef35' },
   },
   {
     subtopic: 'reliability',
@@ -32,9 +32,9 @@ export default definePrimers('rabbitmq', [
       'Consumer acks: with manual acknowledgment a message stays unacknowledged until `basic.ack`. If the channel closes first, it is requeued and redelivered with the `redelivered` flag set. Auto-ack removes the message on delivery and can lose it.',
       '**Publisher confirms** tell the producer that the broker has taken responsibility: for a durable queue, after the message is persisted, and for a quorum queue, after a majority has written it. Confirms are asynchronous and batchable; AMQP transactions are far slower.',
       'Surviving a restart needs both a durable queue and a persistent message (`delivery_mode` 2). Either alone is not enough. Persistent messages are not synced one by one: confirms are what tell you they are safe.',
-      '**Prefetch** (`basic.qos`) caps the unacknowledged messages per consumer or channel. Without a limit one consumer can hoard a backlog while others idle, and a small value of 1 trades throughput for fairness and ordering.',
-      'A **dead-letter exchange** receives messages that are rejected or nacked without requeue, that expire (message or queue TTL), or that overflow a length limit. Quorum queues also dead-letter after `x-delivery-limit` redeliveries.',
-      'Retry design: immediate requeue creates a hot loop on a poison message. Common alternatives are a delay queue (TTL, then dead-letter back to the work exchange), a bounded retry count carried in a header, and a final parking queue for inspection.',
+      '**Prefetch** (`basic.qos`) caps the unacknowledged messages per consumer or channel. Without a limit one consumer can hoard a backlog while others idle. A low value spreads work more evenly but lowers throughput, because the broker waits for acknowledgments before sending more.',
+      'A **dead-letter exchange** receives messages that are rejected or nacked without requeue, that expire (per-message TTL or a queue-level message TTL), or that overflow a length limit. Quorum queues also dead-letter after `x-delivery-limit` redeliveries.',
+      'Retry design: immediate requeue creates a hot loop on a poison message. Common alternatives are a delay queue (TTL, then dead-letter back to the work exchange), a bounded retry count in a header, and a parking queue. From RabbitMQ 4.3, quorum queues can also delay redelivery of returned messages natively.',
       '**Quorum queues** replicate with Raft, need a majority, tolerate the loss of a minority of nodes, and are the default recommendation for durable queues. They always persist, so they are not for transient high-churn data.',
     ],
     pitfalls: [
@@ -46,7 +46,7 @@ export default definePrimers('rabbitmq', [
     ],
     interviewAngle:
       'The usual prompt is "how do you make sure no message is lost, and what do you do when processing keeps failing". A strong answer walks the three links in order, names the mechanism for each, and then states plainly that the result is at-least-once and that consumers must be idempotent. It designs the retry path with a limit, a delay and a dead-letter destination, and says what a quorum queue costs in latency and disk compared with a classic queue.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Claims read against RabbitMQ 4.4 documentation. Retry design and interview advice is judgement, read for balance, not verified.', fingerprint: 'e185c097c0fdfe88' },
   },
   {
     subtopic: 'messaging-models',
@@ -69,6 +69,6 @@ export default definePrimers('rabbitmq', [
     ],
     interviewAngle:
       'Interviewers ask when you would use RabbitMQ rather than Kafka, and probe the answer with requirements: ordering, replay, fan-out to new consumers later, message size, latency, routing. A strong answer states the retention and consumption model of each, gives a decision tied to the workload, and is explicit about delivery semantics: at-least-once plus idempotent consumers, with the side effect named. Staff-level answers also mention operational cost and team familiarity as real inputs.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Factual claims read against RabbitMQ and Kafka documentation. The broker-versus-log decision advice is judgement, read for balance, not verified.', fingerprint: '127f20997503efe7' },
   },
 ])

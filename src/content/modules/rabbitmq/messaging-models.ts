@@ -481,11 +481,11 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
     prerequisites: ['Publisher confirms and consumer acknowledgements', 'Database transactions and unique constraints'],
     versions: [{ tech: 'RabbitMQ', range: '3.x and 4.x', note: 'Delivery semantics with confirms and manual acknowledgements are at-least-once.' }],
     references: [
-      { title: 'RabbitMQ documentation: Reliability Guide', url: 'https://www.rabbitmq.com/docs/reliability', kind: 'official' },
-      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official' },
+      { title: 'RabbitMQ documentation: Reliability Guide', url: 'https://www.rabbitmq.com/docs/reliability', kind: 'official', locator: 'Data Safety on the Publisher Side; Data Safety on the Consumer Side' },
+      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official', locator: 'When Consumers Fail or Lose Connection: Automatic Requeueing; Publisher Confirms' },
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Fault tolerance: exactly-once semantics and idempotence; Chapter 12, Operation identifiers' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions', 'explanation', 'rubric'], limitations: 'Delivery guarantees checked against RabbitMQ documentation. The inbox pattern advice is design judgement, read for balance. The book locator was not checked.', fingerprint: 'a2ce76f5e10ecada' },
   },
 ])
