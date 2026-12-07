@@ -161,6 +161,24 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
   expect(text).toContain('**Mitigation:** Shed load at the edge')
 })
 
+test('System Design Studio: enriched pilots state the scenario, and their failure scenarios give structured context', async ({ page }) => {
+  await open(page, '/lab')
+  await expect(page.getByText('Enriched Studio scenario', { exact: true })).toHaveCount(4)
+
+  await open(page, '/lab/design-ticket-booking?stage=non-functional')
+  await expect(page.getByText('Enriched Studio scenario', { exact: true })).toBeVisible()
+  await expect(page.getByText('The same seat must never be sold to two buyers.')).toBeVisible()
+
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page.getByRole('combobox', { name: 'Component to add' }).selectOption('service')
+  await page.getByRole('button', { name: 'Add component' }).first().click()
+  await page.getByRole('button', { name: 'Lock baseline design' }).last().click()
+  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: 'Failure scenarios' }).click()
+  await expect(page.getByText(/reasoning exercises/)).toBeVisible()
+  await expect(page.getByText('Before it happens', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('What is observed', { exact: true })).toHaveCount(4)
+})
+
 test('Incident Simulator: investigate, diagnose and read the debrief', async ({ page }) => {
   await open(page, '/incidents/incident-redis-cache-stampede')
   await page.getByRole('button', { name: 'Start the investigation' }).click()

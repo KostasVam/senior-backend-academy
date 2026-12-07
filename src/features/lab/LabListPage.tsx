@@ -48,6 +48,12 @@ export function LabListPage() {
           })),
         ]}
       />
+      <p className="text-[13px] text-muted">
+        Every scenario uses the Studio workflow. {content.designs.filter((d) => d.studio).length} enriched scenarios
+        also state their requirements and assumptions, give structured reasoning for their failure scenarios, and come
+        with reference invariants, workflows, decision considerations and judgment criteria written for them; the others
+        use general criteria.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         {list.map((d) => {
           const ws = designs[d.id]
@@ -66,6 +72,7 @@ export function LabListPage() {
               <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
                 <Badge>{DIFFICULTY_LABEL[d.difficulty]}</Badge>
                 <Badge>about {d.estimatedMinutes} min</Badge>
+                {d.studio && <Badge tone="accent">Enriched Studio scenario</Badge>}
                 <Badge>{d.injections.length} failure scenarios</Badge>
                 {d.relatedModules.slice(0, 3).map((m) => (
                   <Badge key={m}>{moduleDef(m).short}</Badge>

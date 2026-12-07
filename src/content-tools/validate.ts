@@ -98,7 +98,11 @@ function checkExhibits(exhibits: readonly Exhibit[], where: string, add: (f: Fin
     if (e.kind === 'table') {
       for (const row of e.rows) {
         if (row.length !== e.columns.length) {
-          add({ level: 'error', where, message: `table "${e.id}" has a row with ${row.length} cells for ${e.columns.length} columns` })
+          add({
+            level: 'error',
+            where,
+            message: `table "${e.id}" has a row with ${row.length} cells for ${e.columns.length} columns`,
+          })
           break
         }
       }
@@ -135,7 +139,9 @@ export function fingerprintOf(raw: RawContent, id: string): string | undefined {
 /** Every item that carries a review record, with the name used for it in messages. Primers are named "primer:module/subtopic". */
 function reviewedItems(raw: RawContent): [string, { review?: unknown }][] {
   return [
-    ...[...raw.questions, ...raw.designs, ...raw.incidents, ...raw.exercises].map((x): [string, { review?: unknown }] => [x.id, x]),
+    ...[...raw.questions, ...raw.designs, ...raw.incidents, ...raw.exercises].map(
+      (x): [string, { review?: unknown }] => [x.id, x],
+    ),
     ...raw.primers.map((p): [string, { review?: unknown }] => [`primer:${p.module}/${p.subtopic}`, p]),
     ...raw.knowledge.map((c): [string, { review?: unknown }] => [`concept:${c.id}`, c]),
     ...raw.lessons.map((l): [string, { review?: unknown }] => [`lesson:${l.id}`, l]),
@@ -153,18 +159,28 @@ export function checkReview(where: string, item: { review?: unknown }, add: (f: 
   const error = (message: string) => add({ level: 'error', where, message })
   if (r.checks) {
     for (const c of duplicates(r.checks)) error(`review: check "${c}" is listed twice`)
-    if (r.status !== 'draft' && r.checks.length === 0) error(`review: status "${r.status}" with an empty list of checks`)
+    if (r.status !== 'draft' && r.checks.length === 0)
+      error(`review: status "${r.status}" with an empty list of checks`)
     const json = JSON.stringify(item)
     const hasCode = json.includes('```') || json.includes('"code":')
-    for (const c of CODE_CHECKS) if (r.checks.includes(c) && !hasCode) error(`review: claims "${c}" but the item has no code`)
-    if (r.checks.includes('output') && !r.checks.includes('executed')) error('review: claims "output" without "executed"')
+    for (const c of CODE_CHECKS)
+      if (r.checks.includes(c) && !hasCode) error(`review: claims "${c}" but the item has no code`)
+    if (r.checks.includes('output') && !r.checks.includes('executed'))
+      error('review: claims "output" without "executed"')
   }
-  if (r.status === 'verified' && r.by === 'second-model') error('review: a second model’s reading is not verification; use "reviewed"')
-  if (r.status === 'verified' && r.checks && !r.checks.some((c) => c === 'claims' || c === 'executed' || c === 'output')) {
+  if (r.status === 'verified' && r.by === 'second-model')
+    error('review: a second model’s reading is not verification; use "reviewed"')
+  if (
+    r.status === 'verified' &&
+    r.checks &&
+    !r.checks.some((c) => c === 'claims' || c === 'executed' || c === 'output')
+  ) {
     error('review: "verified" needs a check against sources or by execution (claims, executed or output)')
   }
   if (r.fingerprint && r.fingerprint !== fingerprint(item)) {
-    error('review: the item changed after it was reviewed (fingerprint mismatch). Review it again, or set the status back to draft')
+    error(
+      'review: the item changed after it was reviewed (fingerprint mismatch). Review it again, or set the status back to draft',
+    )
   }
 }
 
@@ -175,7 +191,9 @@ function checkQuestion(q: Question, add: (f: Finding) => void) {
 
   if (!subtopicDef(q.module, q.subtopic)) error(`unknown subtopic "${q.subtopic}" in module "${q.module}"`)
   if (!FORMAT_INTERACTIONS[q.format].includes(q.interaction)) {
-    error(`format "${q.format}" cannot use interaction "${q.interaction}" (allowed: ${FORMAT_INTERACTIONS[q.format].join(', ')})`)
+    error(
+      `format "${q.format}" cannot use interaction "${q.interaction}" (allowed: ${FORMAT_INTERACTIONS[q.format].join(', ')})`,
+    )
   }
   if (q.exhibits) checkExhibits(q.exhibits, where, add)
   if (!q.references.some((r) => r.url || r.locator)) error('at least one reference needs a url or a locator')
@@ -197,7 +215,10 @@ function checkQuestion(q: Question, add: (f: Finding) => void) {
       if (!ids.includes(q.answer)) error(`answer "${q.answer}" is not an option id`)
       const correct = q.options.find((o) => o.id === q.answer)?.text.length ?? 0
       const others = q.options.filter((o) => o.id !== q.answer).map((o) => o.text.length)
-      if (others.length && correct >= LENGTH_CUE * Math.max(...others)) warning('the correct option is clearly the longest; trim it or give the wrong options comparable detail (docs/CONTENT_GUIDE.md, "Answer cues")')
+      if (others.length && correct >= LENGTH_CUE * Math.max(...others))
+        warning(
+          'the correct option is clearly the longest; trim it or give the wrong options comparable detail (docs/CONTENT_GUIDE.md, "Answer cues")',
+        )
       break
     }
     case 'multi': {
@@ -214,8 +235,10 @@ function checkQuestion(q: Question, add: (f: Finding) => void) {
       const placeholders = [...q.template.code.matchAll(/\{\{([a-z0-9-]+)\}\}/g)].map((m) => m[1]!)
       const blankIds = q.blanks.map((b) => b.id)
       for (const id of duplicates(blankIds)) error(`duplicate blank id "${id}"`)
-      for (const id of blankIds) if (!placeholders.includes(id)) error(`blank "${id}" has no {{${id}}} placeholder in the template`)
-      for (const p of new Set(placeholders)) if (!blankIds.includes(p)) error(`placeholder {{${p}}} has no blank definition`)
+      for (const id of blankIds)
+        if (!placeholders.includes(id)) error(`blank "${id}" has no {{${id}}} placeholder in the template`)
+      for (const p of new Set(placeholders))
+        if (!blankIds.includes(p)) error(`placeholder {{${p}}} has no blank definition`)
       for (const b of q.blanks) {
         const ids = b.options.map((o) => o.id)
         for (const id of duplicates(ids)) error(`blank "${b.id}": duplicate option id "${id}"`)
@@ -246,7 +269,8 @@ function checkQuestion(q: Question, add: (f: Finding) => void) {
     }
     case 'line-select': {
       const lineCount = q.snippet.code.split('\n').length
-      for (const line of q.answer) if (line > lineCount) error(`answer line ${line} is beyond the snippet (${lineCount} lines)`)
+      for (const line of q.answer)
+        if (line > lineCount) error(`answer line ${line} is beyond the snippet (${lineCount} lines)`)
       for (const n of duplicates(q.answer)) error(`answer lists line ${n} twice`)
       for (const key of Object.keys(q.lineNotes ?? {})) {
         if (Number(key) > lineCount || Number(key) < 1) error(`lineNotes key ${key} is not a snippet line`)
@@ -287,7 +311,8 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
       if (parsed.success) valid.push(parsed.data)
       else {
         const where = whereOf(item, `${label}[${index}]`)
-        for (const message of describeIssues(parsed.error)) add({ level: 'error', where, message: `schema: ${message}` })
+        for (const message of describeIssues(parsed.error))
+          add({ level: 'error', where, message: `schema: ${message}` })
       }
     })
     return valid
@@ -341,17 +366,22 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
 
   const primerKeys: string[] = []
   raw.primers.forEach((item, index) => {
-    const where = item && typeof item === 'object' && 'subtopic' in item ? `primer ${String((item as { module?: unknown }).module)}/${String(item.subtopic)}` : `primer[${index}]`
+    const where =
+      item && typeof item === 'object' && 'subtopic' in item
+        ? `primer ${String((item as { module?: unknown }).module)}/${String(item.subtopic)}`
+        : `primer[${index}]`
     const parsed = PrimerSchema.safeParse(item)
     if (!parsed.success) {
       for (const message of describeIssues(parsed.error)) add({ level: 'error', where, message: `schema: ${message}` })
       return
     }
     const p = parsed.data
-    if (!subtopicDef(p.module, p.subtopic)) add({ level: 'error', where, message: `unknown subtopic "${p.subtopic}" in module "${p.module}"` })
+    if (!subtopicDef(p.module, p.subtopic))
+      add({ level: 'error', where, message: `unknown subtopic "${p.subtopic}" in module "${p.module}"` })
     primerKeys.push(`${p.module}/${p.subtopic}`)
   })
-  for (const key of duplicates(primerKeys)) add({ level: 'error', where: `primer ${key}`, message: 'more than one primer for this subtopic' })
+  for (const key of duplicates(primerKeys))
+    add({ level: 'error', where: `primer ${key}`, message: 'more than one primer for this subtopic' })
 
   // --- Near-duplicates -----------------------------------------------------
   const fingerprints = questions.map((q) => ({ q, set: shingles(questionText(q)) }))
@@ -385,6 +415,28 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
       if (key !== 'problem' && section.rubric.length < 2) error(`section "${key}" needs at least two rubric criteria`)
     }
     for (const inj of d.injections) checkRubricIds(inj.rubric, d.id, `injection "${inj.id}"`, add)
+    // System Design Studio pilots: the enrichment must be complete and its ids unique.
+    if (d.studio) {
+      const st = d.studio
+      for (const id of duplicates(st.statements.map((x) => x.id))) error(`studio: duplicate statement id "${id}"`)
+      for (const id of duplicates(st.decisions.map((x) => x.id))) error(`studio: duplicate decision id "${id}"`)
+      for (const c of st.decisions) checkRubricIds(c.rubric, d.id, `studio decision "${c.id}"`, add)
+      checkRubricIds(st.judgment, d.id, 'studio judgment', add)
+      for (const kind of ['requirement', 'assumption'] as const) {
+        if (!st.statements.some((x) => x.kind === kind))
+          error(`studio: needs at least one scenario statement of kind "${kind}"`)
+      }
+      const enriched = d.injections.filter((i) => i.studio)
+      if (enriched.length < 3)
+        error(
+          `studio: an enriched scenario needs at least three failure injections with structured reasoning (has ${enriched.length})`,
+        )
+      if (d.review.status !== 'draft' && !d.review.fingerprint)
+        error('studio: an enriched scenario must record the fingerprint of its review')
+    } else {
+      for (const inj of d.injections)
+        if (inj.studio) error(`injection "${inj.id}" has structured reasoning, but the scenario has no studio block`)
+    }
     if (!d.checks.some((c) => c.severity === 'required')) error('needs at least one required structural check')
     const primary = d.variants[0]
     if (primary) {
@@ -415,15 +467,21 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     }
     for (const id of exhibitIds) if (!revealed.has(id)) error(`exhibit "${id}" can never be revealed`)
     if (!inc.steps.some((s) => s.value === 'key')) error('needs at least one key diagnostic step')
-    if (!inc.steps.some((s) => s.value === 'low' || s.value === 'misleading')) error('needs at least one low-value or misleading step')
+    if (!inc.steps.some((s) => s.value === 'low' || s.value === 'misleading'))
+      error('needs at least one low-value or misleading step')
     const stepIds = new Set(inc.steps.map((s) => s.id))
     for (const id of inc.debrief.idealPath) if (!stepIds.has(id)) error(`idealPath step "${id}" does not exist`)
-    const idealCost = inc.steps.filter((s) => inc.debrief.idealPath.includes(s.id)).reduce((sum, s) => sum + s.costMinutes, 0)
-    if (idealCost > inc.budgetMinutes) error(`the ideal path costs ${idealCost} minutes but the budget is ${inc.budgetMinutes}`)
+    const idealCost = inc.steps
+      .filter((s) => inc.debrief.idealPath.includes(s.id))
+      .reduce((sum, s) => sum + s.costMinutes, 0)
+    if (idealCost > inc.budgetMinutes)
+      error(`the ideal path costs ${idealCost} minutes but the budget is ${inc.budgetMinutes}`)
     for (const id of duplicates(inc.hypotheses.map((h) => h.id))) error(`duplicate hypothesis id "${id}"`)
-    if (inc.hypotheses.filter((h) => h.verdict === 'root').length !== 1) error('exactly one hypothesis must have verdict "root"')
+    if (inc.hypotheses.filter((h) => h.verdict === 'root').length !== 1)
+      error('exactly one hypothesis must have verdict "root"')
     for (const id of duplicates(inc.mitigations.map((m) => m.id))) error(`duplicate mitigation id "${id}"`)
-    if (!inc.mitigations.some((m) => m.effect === 'resolves' || m.effect === 'reduces')) error('needs a mitigation that resolves or reduces the impact')
+    if (!inc.mitigations.some((m) => m.effect === 'resolves' || m.effect === 'reduces'))
+      error('needs a mitigation that resolves or reduces the impact')
     for (const id of duplicates(inc.fixes.map((f) => f.id))) error(`duplicate fix id "${id}"`)
     if (!inc.fixes.some((f) => f.quality === 'root')) error('needs at least one root-quality permanent fix')
     checkRubricIds(inc.notesRubric, inc.id, 'notesRubric', add)
@@ -434,13 +492,21 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     // Primers are all or nothing: once any exist, a subtopic without one is an omission.
     if (primerKeys.length) {
       const have = new Set(primerKeys)
-      for (const m of CURRICULUM) for (const s of m.subtopics) if (!have.has(`${m.id}/${s.id}`)) add({ level: 'warning', where: `${m.id}/${s.id}`, message: 'subtopic has no primer' })
+      for (const m of CURRICULUM)
+        for (const s of m.subtopics)
+          if (!have.has(`${m.id}/${s.id}`))
+            add({ level: 'warning', where: `${m.id}/${s.id}`, message: 'subtopic has no primer' })
     }
     const perSubtopic = new Map<string, number>()
-    for (const q of questions) perSubtopic.set(`${q.module}/${q.subtopic}`, (perSubtopic.get(`${q.module}/${q.subtopic}`) ?? 0) + 1)
+    for (const q of questions)
+      perSubtopic.set(`${q.module}/${q.subtopic}`, (perSubtopic.get(`${q.module}/${q.subtopic}`) ?? 0) + 1)
     for (const [key, count] of perSubtopic) {
       if (count < MIN_ITEMS_PER_SUBTOPIC) {
-        add({ level: 'warning', where: key, message: `subtopic has ${count} item(s); mastery needs at least ${MIN_ITEMS_PER_SUBTOPIC} to be meaningful` })
+        add({
+          level: 'warning',
+          where: key,
+          message: `subtopic has ${count} item(s); mastery needs at least ${MIN_ITEMS_PER_SUBTOPIC} to be meaningful`,
+        })
       }
     }
     const withQuestions = new Set(questions.map((q) => q.module))
@@ -454,18 +520,22 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
       const error = (message: string) => add({ level: 'error', where: t.id, message })
       for (const stage of t.stages) {
         for (const f of stage.focus) {
-          for (const s of f.subtopics ?? []) if (!subtopicDef(f.module, s)) error(`stage "${stage.id}": unknown subtopic "${f.module}/${s}"`)
+          for (const s of f.subtopics ?? [])
+            if (!subtopicDef(f.module, s)) error(`stage "${stage.id}": unknown subtopic "${f.module}/${s}"`)
         }
         for (const id of stage.designIds) if (!designIds.has(id)) error(`stage "${stage.id}": unknown design "${id}"`)
-        for (const id of stage.incidentIds) if (!incidentIds.has(id)) error(`stage "${stage.id}": unknown incident "${id}"`)
+        for (const id of stage.incidentIds)
+          if (!incidentIds.has(id)) error(`stage "${stage.id}": unknown incident "${id}"`)
       }
       for (const s of t.interviewScenarios) {
         for (const id of s.questionIds) {
           const q = questions.find((x) => x.id === id)
           if (!questionIds.has(id)) error(`interview scenario "${s.id}": unknown question "${id}"`)
-          else if (q && q.interaction !== 'open') error(`interview scenario "${s.id}": question "${id}" is not open-ended`)
+          else if (q && q.interaction !== 'open')
+            error(`interview scenario "${s.id}": question "${id}" is not open-ended`)
         }
-        for (const id of s.designIds) if (!designIds.has(id)) error(`interview scenario "${s.id}": unknown design "${id}"`)
+        for (const id of s.designIds)
+          if (!designIds.has(id)) error(`interview scenario "${s.id}": unknown design "${id}"`)
       }
     }
   }
@@ -518,7 +588,13 @@ export interface QualityMetrics {
    * `longestCorrect`: questions whose longest option is correct; `longestCorrectChance` is
    * the number expected if length carried no information (the sum of correct/options).
    */
-  multiCorrectLonger: { rate: number; questions: number; medianRatio: number; longestCorrect: number; longestCorrectChance: number }
+  multiCorrectLonger: {
+    rate: number
+    questions: number
+    medianRatio: number
+    longestCorrect: number
+    longestCorrectChance: number
+  }
   /** Option texts that appear in three or more questions. */
   repeatedOptions: { text: string; count: number }[]
 }
@@ -561,7 +637,10 @@ function qualityMetrics(questions: RawContent['questions']): QualityMetrics {
   const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
   const lengthRatio = (q: (typeof multis)[number]) => {
     const right = new Set(q.answer)
-    return mean(q.options.filter((o) => right.has(o.id)).map((o) => o.text.length)) / (mean(q.options.filter((o) => !right.has(o.id)).map((o) => o.text.length)) || 1)
+    return (
+      mean(q.options.filter((o) => right.has(o.id)).map((o) => o.text.length)) /
+      (mean(q.options.filter((o) => !right.has(o.id)).map((o) => o.text.length)) || 1)
+    )
   }
   const multiLonger = multis.filter((q) => lengthRatio(q) > 1)
   const ratios = multis.map(lengthRatio).sort((a, b) => a - b)
@@ -571,7 +650,10 @@ function qualityMetrics(questions: RawContent['questions']): QualityMetrics {
   })
   return {
     singles: singles.length,
-    clearlyLongest: { rate: singles.length ? clearly.length / singles.length : 0, ids: clearly.map((q) => q.id).sort() },
+    clearlyLongest: {
+      rate: singles.length ? clearly.length / singles.length : 0,
+      ids: clearly.map((q) => q.id).sort(),
+    },
     answerPosition: position,
     absolutes: { correct: correctAll ? correctAbs / correctAll : 0, wrong: wrongAll ? wrongAbs / wrongAll : 0 },
     multiCorrectLonger: {
@@ -676,9 +758,11 @@ export function renderCoverageMarkdown(report: ContentReport): string {
     lines.push(`| ${d} | ${n} | ${pct(n, t.questions)} |`)
   }
   lines.push('', '## Formats (questions)', '', '| Format | Count |', '|---|---|')
-  for (const [format, n] of Object.entries(report.byFormat).sort((a, b) => b[1] - a[1])) lines.push(`| ${format} | ${n} |`)
+  for (const [format, n] of Object.entries(report.byFormat).sort((a, b) => b[1] - a[1]))
+    lines.push(`| ${format} | ${n} |`)
   lines.push('', '## Interactions (questions)', '', '| Interaction | Count |', '|---|---|')
-  for (const [interaction, n] of Object.entries(report.byInteraction).sort((a, b) => b[1] - a[1])) lines.push(`| ${interaction} | ${n} |`)
+  for (const [interaction, n] of Object.entries(report.byInteraction).sort((a, b) => b[1] - a[1]))
+    lines.push(`| ${interaction} | ${n} |`)
   lines.push(
     '',
     `Automatically graded questions: ${report.autoGraded} of ${t.questions}. The rest are open-ended and self-assessed against a rubric.`,
@@ -694,14 +778,22 @@ export function renderCoverageMarkdown(report: ContentReport): string {
     `- **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): ${q.multiCorrectLonger.medianRatio.toFixed(2)}. 1.00 is neutral.`,
     `- **Multiple choice, longest option is correct:** ${q.multiCorrectLonger.longestCorrect} of ${q.multiCorrectLonger.questions} questions; about ${Math.round(q.multiCorrectLonger.longestCorrectChance)} would be expected if length carried no information.`,
     `- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in ${pct(Math.round(q.absolutes.wrong * 1000), 1000)} of wrong options and ${pct(Math.round(q.absolutes.correct * 1000), 1000)} of correct ones. A large gap teaches "absolute means wrong".`,
-    `- **Authored position of the correct option** (single choice; most modes shuffle options): ${Object.entries(q.answerPosition)
+    `- **Authored position of the correct option** (single choice; most modes shuffle options): ${Object.entries(
+      q.answerPosition,
+    )
       .sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([p, n]) => `position ${Number(p) + 1}: ${n}`)
       .join(', ')}.`,
     `- **Option texts repeated in three or more questions:** ${q.repeatedOptions.length ? q.repeatedOptions.map((r) => `"${r.text}" (${r.count})`).join(', ') : 'none'}.`,
     '',
   )
-  if (q.clearlyLongest.ids.length) lines.push('Questions where the correct option is clearly the longest:', '', q.clearlyLongest.ids.map((id) => `\`${id}\``).join(', '), '')
+  if (q.clearlyLongest.ids.length)
+    lines.push(
+      'Questions where the correct option is clearly the longest:',
+      '',
+      q.clearlyLongest.ids.map((id) => `\`${id}\``).join(', '),
+      '',
+    )
   lines.push(
     'How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.',
     '',

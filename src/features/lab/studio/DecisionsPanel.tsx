@@ -236,7 +236,11 @@ export function DecisionsPanel({
   const [adding, setAdding] = useState<string | null>(null)
   const [starter, setStarter] = useState('')
   const list = studio.decisions.filter((d) => (injectionId ? d.injectionId === injectionId : true))
-  const starters = [...(scenario.studio?.decisions.map((d) => d.topic) ?? []), ...COMMON_DECISIONS]
+  // The scenario's own decision topics are a hint, so interview mode offers only the common ones.
+  const starters = [
+    ...(studio.mode === 'guided' ? (scenario.studio?.decisions.map((d) => d.topic) ?? []) : []),
+    ...COMMON_DECISIONS,
+  ]
   const open = ws.phase !== 'revealed'
   const body = (
     <>

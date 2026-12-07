@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { flushWrites, useApp } from '@/app/store'
 import type { ArchGraph, QuestionOf } from '@/domain/content/schema'
 import { IndexedDbAdapter } from '@/domain/persistence/idb'
+import { MemoryAdapter } from '@/domain/persistence/memory'
 import { OutlineEditor } from '@/features/lab/OutlineEditor'
 import { startCustomPractice } from '@/features/session/create'
 import { testContent } from '../helpers'
@@ -16,11 +17,14 @@ const keyedText = (q: QuestionOf<'single'>) => q.options.find((o) => o.id === q.
 /** A question whose keyed option is plain text, so its radio can be found by accessible name. */
 async function singleQuestion(): Promise<QuestionOf<'single'>> {
   const content = await testContent()
-  return content.questions.find((q): q is QuestionOf<'single'> => q.interaction === 'single' && /^[A-Za-z0-9 ,.;:'()-]+$/.test(keyedText(q)))!
+  return content.questions.find(
+    (q): q is QuestionOf<'single'> => q.interaction === 'single' && /^[A-Za-z0-9 ,.;:'()-]+$/.test(keyedText(q)),
+  )!
 }
 
 /** The radio button of the keyed option. */
-const keyedRadio = (q: QuestionOf<'single'>) => screen.findByRole('radio', { name: new RegExp(escape(keyedText(q).slice(0, 40))) }, { timeout: 5000 })
+const keyedRadio = (q: QuestionOf<'single'>) =>
+  screen.findByRole('radio', { name: new RegExp(escape(keyedText(q).slice(0, 40))) }, { timeout: 5000 })
 
 describe('practice session', () => {
   it('answers a question, records the attempt with confidence and shows the report', async () => {
@@ -41,14 +45,25 @@ describe('practice session', () => {
     expect(await screen.findByRole('button', { name: 'Finish session' })).toBeInTheDocument()
     const attempts = useApp.getState().attempts
     expect(attempts).toHaveLength(1)
-    expect(attempts[0]).toMatchObject({ itemId: q.id, confidence: 'knew', grading: { kind: 'auto', raw: 1, correct: true } })
+    expect(attempts[0]).toMatchObject({
+      itemId: q.id,
+      confidence: 'knew',
+      grading: { kind: 'auto', raw: 1, correct: true },
+    })
 
     await user.click(screen.getByRole('button', { name: 'Finish session' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${started.session.id}/report`))
     expect(useApp.getState().sessions[started.session.id]?.status).toBe('submitted')
     // The session summary keeps activity, evidence and what comes next apart.
     expect(await screen.findByRole('heading', { name: 'Session summary' })).toBeInTheDocument()
-    for (const section of ['What you studied', 'Shown independently', 'Still uncertain', 'Misconceptions repaired', 'Raised for follow-up', 'Reviews scheduled'])
+    for (const section of [
+      'What you studied',
+      'Shown independently',
+      'Still uncertain',
+      'Misconceptions repaired',
+      'Raised for follow-up',
+      'Reviews scheduled',
+    ])
       expect(screen.getByRole('heading', { name: section })).toBeInTheDocument()
   })
 
@@ -126,7 +141,10 @@ describe('problem reports', () => {
     await user.click(await screen.findByRole('button', { name: 'Report a problem' }, { timeout: 5000 }))
     await user.type(screen.getByLabelText('What looks wrong?'), 'Option b is also defensible.')
     await user.click(screen.getByRole('button', { name: 'Save report' }))
-    expect(useApp.getState().itemState[q.id]?.report).toMatchObject({ text: 'Option b is also defensible.', rev: q.rev })
+    expect(useApp.getState().itemState[q.id]?.report).toMatchObject({
+      text: 'Option b is also defensible.',
+      rev: q.rev,
+    })
     expect(screen.getByRole('button', { name: 'Problem reported' })).toBeInTheDocument()
 
     renderAt('/bookmarks')
@@ -170,7 +188,9 @@ describe('lab outline editor', () => {
     expect(latest.edges).toHaveLength(1)
     expect(latest.edges[0]).toMatchObject({ from: latest.nodes[0]!.id, to: latest.nodes[1]!.id })
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Label of Orders API' }), { target: { value: 'Order service' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Label of Orders API' }), {
+      target: { value: 'Order service' },
+    })
     expect(latest.nodes[0]!.label).toBe('Order service')
     await user.click(screen.getByRole('button', { name: 'Remove Orders DB' }))
     expect(latest.nodes).toHaveLength(1)
@@ -186,7 +206,9 @@ describe('lessons', () => {
     const user = userEvent.setup()
     const { router } = renderAt(`/lessons/${LESSON}`)
 
-    expect(await screen.findByRole('heading', { name: 'What this lesson builds on' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'What this lesson builds on' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
     expect(screen.getAllByText('No evidence yet').length).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: 'Done, next step' }))
     expect(useApp.getState().events.map((e) => [e.type, e.segmentId])).toEqual([
@@ -203,7 +225,10 @@ describe('lessons', () => {
     // Recall first: no options until the learner answers from memory or says they do not know.
     expect(await screen.findByLabelText('Answer from memory first', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryAllByRole('radio')).toHaveLength(0)
-    await user.type(screen.getByLabelText('Answer from memory first'), 'It is a number of buckets, rounded up to 1,024; one resize at 769.')
+    await user.type(
+      screen.getByLabelText('Answer from memory first'),
+      'It is a number of buckets, rounded up to 1,024; one resize at 769.',
+    )
     await user.click(screen.getByRole('button', { name: 'Show the options' }))
     await user.click(await screen.findByRole('radio', { name: /doubled to 2,048 when the 769th/ }))
     await user.click(screen.getByText('Sure'))
@@ -218,7 +243,9 @@ describe('lessons', () => {
       grading: { correct: true },
     })
     expect(attempt.recall!.selfRating).toBeUndefined()
-    expect(useApp.getState().events.some((e) => e.type === 'recall-attempted' && e.itemId === 'collections-map-007')).toBe(true)
+    expect(
+      useApp.getState().events.some((e) => e.type === 'recall-attempted' && e.itemId === 'collections-map-007'),
+    ).toBe(true)
 
     await user.click(await screen.findByRole('button', { name: 'My recall matched' }))
     await waitFor(() => expect(useApp.getState().attempts[0]!.recall!.selfRating).toBe(1))
@@ -240,7 +267,10 @@ describe('lessons', () => {
     await user.click(screen.getByRole('button', { name: 'Add note' }))
     await user.type(screen.getByLabelText('Personal note'), 'Revisit the treeification threshold.')
     await user.tab()
-    expect(useApp.getState().itemState[LESSON]).toMatchObject({ bookmarked: true, note: 'Revisit the treeification threshold.' })
+    expect(useApp.getState().itemState[LESSON]).toMatchObject({
+      bookmarked: true,
+      note: 'Revisit the treeification threshold.',
+    })
     // A bookmark is not study activity and never evidence.
     expect(useApp.getState().events).toHaveLength(0)
     expect(useApp.getState().attempts).toHaveLength(0)
@@ -287,7 +317,9 @@ describe('concepts and Test Out', () => {
     await user.click(screen.getAllByRole('button', { name: 'Test out' })[0]!)
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/session\//))
     const session = Object.values(useApp.getState().sessions).find((s) => s.mode === 'test-out')!
-    expect(session).toMatchObject({ config: { feedback: 'immediate', hintsAllowed: false, params: { testOut: ['java-hashmap'] } } })
+    expect(session).toMatchObject({
+      config: { feedback: 'immediate', hintsAllowed: false, params: { testOut: ['java-hashmap'] } },
+    })
     expect(session.itemIds.length).toBeGreaterThanOrEqual(2)
 
     await user.click(await screen.findByRole('button', { name: 'End session' }, { timeout: 5000 }))
@@ -344,5 +376,32 @@ describe('daily plan', () => {
     renderAt('/')
     expect(await screen.findByText('Suggested next')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'daily plan' })).toBeInTheDocument()
+  })
+})
+
+describe('System Design Studio', () => {
+  it('records Studio work in the workspace only: opening and editing creates no attempt and no learning event', async () => {
+    const adapter = new MemoryAdapter()
+    await bootApp(adapter)
+    const user = userEvent.setup()
+    renderAt('/lab/design-ticket-booking?stage=assumptions')
+    await user.click(await screen.findByRole('button', { name: 'Add an entry' }, { timeout: 5000 }))
+    await user.type(screen.getByLabelText('Statement'), 'Half of the demand arrives in the first minute.')
+    await user.click(screen.getByRole('button', { name: 'Add to the register' }))
+    await user.click(screen.getByRole('radio', { name: 'Interview' }))
+
+    const ws = useApp.getState().designs['design-ticket-booking']!
+    expect(ws.studio?.register.map((e) => e.text)).toEqual(['Half of the demand arrives in the first minute.'])
+    // Switching after guided work was saved is recorded, so a saved result would say guided.
+    expect(ws.studio?.guidanceUsedAt).toBeTypeOf('number')
+    expect(useApp.getState().attempts).toEqual([])
+    expect(useApp.getState().events).toEqual([])
+    flushWrites()
+    await waitFor(async () =>
+      expect((await adapter.load()).designs.find((d) => d.id === 'design-ticket-booking')?.studio?.mode).toBe(
+        'interview',
+      ),
+    )
+    expect((await adapter.load()).attempts).toEqual([])
   })
 })

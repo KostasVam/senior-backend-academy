@@ -102,7 +102,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | done        |
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | done        |
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done        |
-| P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | not started |
+| P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done        |
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | not started |
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | not started |
 | P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | not started |
@@ -452,3 +452,36 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
   workflows, written answers, decisions with their history, failure analyses).
 - Accessibility: the results page is now in the automated run, which found that the existing
   reference-diagram scroller was not keyboard-reachable; it is now a focusable region.
+
+### P5C.4: Enriched pilots, and the Studio workflow on all 16 scenarios
+
+- **Every scenario** runs the 18-stage Studio workflow (register, workbench, annotations,
+  boundaries, workflows, decisions, failure analysis, review). The scenario list and each
+  scenario page say whether it is enriched or uses the general workflow.
+- **Four enriched pilots**: account-to-account bank transfers (financial correctness),
+  event-driven e-commerce (event-driven processing), ticket booking for high-demand events
+  (high-concurrency reservation) and incremental modernisation of a lending monolith
+  (architecture migration). Each adds scenario-stated requirements and assumptions,
+  reference invariants and workflows, decision topics with considerations and a rubric,
+  scenario-specific judgment criteria, and structured context and reasoning on every failure
+  scenario (four or five each). Requirements, data model, API, architecture, alternatives,
+  trade-offs, follow-ups, references and rubrics were already part of these scenarios.
+  The other twelve use the general judgment criteria and decision checklist.
+- **Authoring and review**: one model agent wrote each pilot, and a different model agent
+  reviewed it against primary documentation (PostgreSQL, Kafka, Redis, Oracle, Debezium,
+  Fowler) and against the scenario's own references. Each review record names the second
+  model, the checks, the fingerprint and what was not checked. This is not independent human
+  review. The reviewers removed statements that came from reference answers (shown before the
+  reveal, they would have given the answer away), rewrote failure contexts that named the
+  mechanism being tested, and corrected an ordering invariant that contradicted the
+  consistency reference, a checkout workflow that called payment before recording the order,
+  and several overstated claims.
+- **Validation**: an enriched scenario must state at least one requirement and one
+  assumption, give structured reasoning on at least three failure scenarios, keep its ids and
+  rubric ids unique, and record a review fingerprint; an injection cannot carry structured
+  reasoning in a scenario without a Studio block.
+- In interview mode the decision starters no longer offer the scenario's own topics, which
+  would hint at what matters.
+- Tests: an integration test that Studio work stays in the workspace (no attempt, no learning
+  event) and is persisted; an end-to-end test of the pilot badges, scenario statements and
+  failure context.
