@@ -681,7 +681,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       'Adds .parallel() to make the export faster',
     ],
     explanation:
-      'The rubric lists signals of a strong answer; designs vary.\n\n**Collections versus resources.** A stream over a `List` holds nothing that needs releasing; abandoning it is harmless. A stream over a cursor or a file holds an OS or database resource from the moment it is created until `close()` is called. `BaseStream` implements `AutoCloseable`, and the documentation is explicit: streams backed by I/O channels, such as those returned by `Files.lines`, must be closed, typically with try-with-resources. **Terminal operations do not close the stream.**\n\n**Symptom 1: leaks.** The service returns a live stream; nobody calls `close()`. Even if the controller consumes it fully, the cursor and connection, or the file handle, stay open until something else reclaims them. An exception or a client that disconnects in the middle of the write leaves the stream half consumed and open.\n\n**Symptom 2: already closed.** The Spring Data reference documentation states that a returned `Stream` wraps store-specific resources and must be closed after use. Spring Data JPA also refuses to execute a streaming query method without a surrounding transaction, because the cursor needs its connection for as long as the stream is read. When the service method that opened the transaction returns the stream to the controller, the transaction commits and releases the connection; the controller then pulls rows from a cursor whose connection is gone.\n\n**Design.** Give the stream a single owner that opens, consumes and closes it in one scope:\n\n```java\n@Transactional(readOnly = true)\npublic void exportPayments(LocalDate day, Consumer<Payment> sink) {\n    try (Stream<Payment> rows = repository.streamByDay(day)) {\n        rows.filter(...).forEach(p -> {\n            sink.accept(p);\n            entityManager.detach(p);\n        });\n    }\n}\n```\n\nThe controller passes a sink that writes CSV to the response, so nothing escapes the transaction. Set a JDBC fetch size so the driver really streams (some drivers buffer the whole result otherwise), detach or periodically clear entities so that the persistence context does not grow to ten million objects, and give the query a timeout. For the file path, the same structure: `try (Stream<String> lines = Files.lines(path))`, and expect `UncheckedIOException` during the terminal operation, possibly after part of the response was already sent, which affects how errors are reported to the client.\n\nOperationally, a ten-million-row export holds a connection for minutes. Exports should use a separate small pool or a read replica, or run asynchronously into object storage with a download link, so that they cannot starve the request path.',
+      'The rubric lists signals of a strong answer; designs vary.\n\n**Collections versus resources.** A stream over a `List` holds nothing that needs releasing; abandoning it is harmless. A stream over a cursor or a file holds an OS or database resource from the moment it is created until `close()` is called. `BaseStream` implements `AutoCloseable`. The `Stream` documentation says that most streams need no closing, but a stream whose source is an I/O channel, such as one returned by `Files.lines`, must be opened in a try-with-resources statement or similar. **Terminal operations do not close the stream**: a close handler registered with `onClose` does not run after `forEach`, only on `close()`.\n\n**Symptom 1: leaks.** The service returns a live stream; nobody calls `close()`. Even if the controller consumes it fully, the cursor and connection, or the file handle, stay open until something else reclaims them. An exception or a client that disconnects in the middle of the write leaves the stream half consumed and open.\n\n**Symptom 2: already closed.** The Spring Data reference documentation states that a returned `Stream` wraps store-specific resources and must be closed after use. Spring Data JPA also refuses to execute a streaming query method without a surrounding transaction that keeps the connection open (an `InvalidDataAccessApiUsageException`, checked in the source of 3.2, 3.5 and 4.0). The most likely cause of the errors is that the service method that opened the transaction returns the stream to the controller: the transaction ends and releases the connection, and the controller then pulls rows from a cursor that no longer has one. Reproducing the exact message needs the real stack, which this item does not do.\n\n**Design.** Give the stream a single owner that opens, consumes and closes it in one scope. Sketch, not a complete program: the repository, the entity manager and the `filter(...)` predicate are placeholders, and it was not compiled:\n\n```java\n@Transactional(readOnly = true)\npublic void exportPayments(LocalDate day, Consumer<Payment> sink) {\n    try (Stream<Payment> rows = repository.streamByDay(day)) {\n        rows.filter(...).forEach(p -> {\n            sink.accept(p);\n            entityManager.detach(p);\n        });\n    }\n}\n```\n\nThe controller passes a sink that writes CSV to the response, so nothing escapes the transaction. Set a JDBC fetch size so the driver really streams (the PostgreSQL driver, for example, reads the whole result by default, and uses a cursor only when the fetch size is positive, auto-commit is off and the statement is forward-only), detach or periodically clear entities so that the persistence context does not grow to ten million objects, and give the query a timeout. For the file path, the same structure: `try (Stream<String> lines = Files.lines(path))`, and expect `UncheckedIOException` during the terminal operation, possibly after part of the response was already sent, which affects how errors are reported to the client.\n\nOperationally, a ten-million-row export holds a connection for minutes. Exports should use a separate small pool or a read replica, or run asynchronously into object storage with a download link, so that they cannot starve the request path.',
     productionImplications:
       'Leaked cursors show up as a connection pool stuck at its maximum with active connections that do nothing, followed by request timeouts across unrelated endpoints; leaked file handles show up as "Too many open files". Both develop slowly and look like load problems. Enable pool leak detection (for example HikariCP\'s leak detection threshold) in non-production environments, add a test that the export closes its stream when the consumer throws, and keep long-running exports off the main pool. Returning a live `Stream` from a repository or service method across a transaction boundary should be treated as a review finding.',
     misconceptions: [
@@ -703,7 +703,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
         keyPoints: [
           'The next write to the response throws an IOException (wrapped or unchecked), which propagates out of forEach',
           'try-with-resources closes the stream, which closes the result set and statement',
-          'The exception leaves the @Transactional method, which rolls back the read-only transaction and returns the connection to the pool',
+          'The unchecked exception leaves the @Transactional method; Spring rolls back on RuntimeException and Error by default, which releases the connection to the pool',
           'Without the try-with-resources and transaction scope, the cursor would stay open until the pool or database reclaimed it',
         ],
         modelAnswer:
@@ -713,13 +713,13 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
         prompt: 'The export must be consistent: all rows as of one moment, although reading takes ten minutes while payments keep arriving. How do you achieve that, and what does it cost?',
         difficulty: 'expert',
         keyPoints: [
-          'Run the whole read in one transaction at REPEATABLE READ (snapshot in PostgreSQL), so every row comes from the same snapshot',
-          'A long snapshot holds back vacuum (PostgreSQL) or undo retention (Oracle), causing bloat or snapshot-too-old errors',
+          'Run the whole read in one transaction at REPEATABLE READ (in PostgreSQL the snapshot is taken at the first non-transaction-control statement), so every row comes from the same snapshot',
+          'A long snapshot keeps old row versions alive, so vacuum cannot remove them (PostgreSQL), and a read that outlives the undo data can fail with snapshot too old (Oracle)',
           'Alternatively filter by an immutable high-water mark (created_at or id up to a captured value) if rows are append-only',
           'Or export from a replica or a periodic snapshot table to keep the load off the primary',
         ],
         modelAnswer:
-          'The simplest way is to read everything in one transaction at repeatable read, which in PostgreSQL gives one snapshot for the whole read, so rows arriving during the export are invisible. The cost is a ten-minute snapshot: it holds back vacuum on the primary and in Oracle it can hit snapshot too old. If payments are append-only, I prefer capturing a high-water mark first, such as the maximum id or a cut-off timestamp, and exporting everything up to it, which is consistent without a long snapshot. And I would run it against a replica so the primary is not affected.',
+          'The simplest way is to read everything in one transaction at repeatable read, which in PostgreSQL gives one snapshot for the whole read, so rows arriving during the export are invisible. The cost is a ten-minute snapshot: old row versions cannot be vacuumed on the primary while it is open, and in Oracle the read can hit snapshot too old. If payments are append-only, I prefer capturing a high-water mark first, such as the maximum id or a cut-off timestamp, and exporting everything up to it, which is consistent without a long snapshot. And I would run it against a replica so the primary is not affected.',
       },
     ],
     prerequisites: ['Stream laziness', 'try-with-resources', 'Transactions and connection pools'],
@@ -729,8 +729,8 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     ],
     references: [
       {
-        title: 'BaseStream (Java SE 21 API): closing streams',
-        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/BaseStream.html',
+        title: 'Stream (Java SE 21 API): class description, streams that need closing',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html',
         kind: 'official',
       },
       {
@@ -743,8 +743,26 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
         url: 'https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html',
         kind: 'official',
       },
+      {
+        title: 'PostgreSQL JDBC driver: getting results based on a cursor',
+        url: 'https://jdbc.postgresql.org/documentation/query/',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL documentation: Repeatable Read isolation level',
+        url: 'https://www.postgresql.org/docs/current/transaction-iso.html',
+        kind: 'official',
+      },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'claims', 'references', 'versions'],
+      fingerprint: 'ae5c9dfceb0db9c1',
+      limitations: 'The Spring Data transaction check was read from source (3.2, 3.5, 4.0), not run. The Java sketch was not compiled. The cause of the already-closed errors is reasoned, not reproduced.',
+    },
   },
 ])

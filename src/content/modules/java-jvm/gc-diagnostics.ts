@@ -781,7 +781,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       'Calls `System.gc()` on a schedule to "control" pauses',
     ],
     explanation:
-      'Periodic tail-latency spikes have many possible causes, and GC is only one of them. The approach is to put spikes and candidate causes on one timeline.\n\n**Is it GC at all?** Enable unified GC logging with timestamps (`-Xlog:gc*:file=...:uptime,time`) and compare pause times with spike times. With G1 and 8 GB, young pauses are usually tens of milliseconds; 300 to 600 ms would suggest a full GC, evacuation failures, or humongous-object trouble. If the spikes do not line up with pauses, GC is not the cause.\n\n**Safepoints.** Application threads also stop for other safepoint operations (deoptimisation, biased-lock revocation in older JDKs, thread dumps, some JVMTI operations), and a pause includes **time to safepoint**: the time for all threads to reach one. A thread in a long counted loop can delay everyone. `-Xlog:safepoint` and JFR safepoint events separate reaching the safepoint from the operation.\n\n**CPU throttling.** With a CPU limit of 2, the container gets 2 CPUs worth of time per CFS period (100 ms by default). Parallel GC threads, JIT compiler threads and request threads can exhaust that quota early in a period, after which the whole process is throttled until the next period. Throttled periods are visible in the cgroup statistics (`nr_throttled`, `throttled_time`) and in container metrics. This produces spikes even with short GC pauses, and ZGC, which uses more concurrent CPU, can make it worse.\n\n**Other causes.** Downstream calls, connection pool waits, lock contention, synchronous log appenders, page faults on heap pages touched for the first time, transparent huge page compaction, and noisy neighbours.\n\n**Then act.** If GC pauses are the cause, fix the specific mechanism: more headroom against evacuation failures and full GCs, less allocation or fewer humongous objects, or ZGC, accepting more CPU and memory. If throttling is the cause, raise or remove the CPU limit, or reduce GC and compiler thread counts. Verify on p99.9 per instance over hours, changing one thing at a time.',
+      'Periodic tail-latency spikes have many possible causes, and GC is only one of them. The approach is to put spikes and candidate causes on one timeline.\n\n**Is it GC at all?** Enable unified GC logging with timestamps (`-Xlog:gc*:file=...:uptime,time`) and compare pause times with spike times. the default G1 pause goal is 200 ms, so ordinary young pauses are expected to stay below that; 300 to 600 ms would suggest a full GC, evacuation failures, or humongous-object trouble. If the spikes do not line up with pauses, GC is not the cause.\n\n**Safepoints.** Application threads also stop for other safepoint operations: taking a thread dump with `jcmd Thread.print` shows up in `-Xlog:safepoint` as a `PrintThreads` operation. A pause also includes **time to safepoint**, the time for all threads to reach one, and a thread that is slow to arrive delays everyone. HotSpot keeps safepoint polls in counted loops (`-XX:+UseCountedLoopSafepoints`, with loop strip mining controlled by `-XX:LoopStripMiningIter`), and the default depends on the collector. `-Xlog:safepoint` reports "Reaching safepoint" separately from the time spent at the safepoint, and JFR has safepoint events.\n\n**CPU throttling.** With a CPU limit of 2, the container gets 2 CPUs worth of time per CFS period (100 ms by default). Parallel GC threads, JIT compiler threads and request threads can exhaust that quota early in a period, after which the whole process is throttled until the next period. Throttled periods are visible in the cgroup statistics (`nr_throttled`, `throttled_time`) and in container metrics. This produces spikes even with short GC pauses, and ZGC, which uses more concurrent CPU, can make it worse.\n\n**Other causes.** Downstream calls, connection pool waits, lock contention, synchronous log appenders, page faults on heap pages touched for the first time, transparent huge page compaction, and noisy neighbours.\n\n**Then act.** If GC pauses are the cause, fix the specific mechanism: more headroom against evacuation failures and full GCs, less allocation or fewer humongous objects, or ZGC, accepting more CPU and memory. If throttling is the cause, raise or remove the CPU limit, or reduce GC and compiler thread counts. Verify on p99.9 per instance over hours, changing one thing at a time.',
     productionImplications:
       'Switching collectors on a hunch is a common and expensive mistake: it changes CPU usage, memory needs and failure modes, and if the cause was throttling or a downstream dependency the spikes stay. Keep GC logs and a continuous low-overhead JFR recording in production so that the next spike can be explained from data already captured. Alert on container CPU throttling for latency-sensitive JVMs, and size CPU limits to cover GC and JIT bursts, not just steady-state request handling.',
     misconceptions: [
@@ -797,19 +797,19 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
     ],
     modelAnswer:
-      'Before touching the collector I want to know whether the spikes coincide with GC pauses at all. I would turn on unified GC logging with wall-clock timestamps and put pause times next to the spike times. With G1 on eight gigabytes, young pauses should be tens of milliseconds; several hundred would mean a full GC, evacuation failure or humongous allocations, and each of those has its own fix.\n\nIn parallel I would check two things people miss. First, safepoints: a pause includes the time for all threads to reach the safepoint, and other operations also stop the world, so I look at safepoint logging and JFR. Second, CPU throttling: with a limit of two CPUs, GC threads, JIT threads and request threads can burn the quota early in a scheduling period and the whole process is frozen until the next one. The cgroup throttling counters show that directly.\n\nI would also rule out the non-JVM causes: downstream latency, pool waits, lock contention, synchronous logging, first-touch page faults.\n\nThen I act on what I find. GC pauses: more headroom, less allocation, or ZGC with the CPU and memory cost accepted. Throttling: raise or remove the limit, or reduce GC and compiler threads. And I verify on p99.9 per instance over several hours, one change at a time, with a continuous JFR recording so the next spike is already captured.',
+      'Before touching the collector I want to know whether the spikes coincide with GC pauses at all. I would turn on unified GC logging with wall-clock timestamps and put pause times next to the spike times. G1 aims for pauses under 200 milliseconds by default; several hundred would mean a full GC, evacuation failure or humongous allocations, and each of those has its own fix.\n\nIn parallel I would check two things people miss. First, safepoints: a pause includes the time for all threads to reach the safepoint, and other operations also stop the world, so I look at safepoint logging and JFR. Second, CPU throttling: with a limit of two CPUs, GC threads, JIT threads and request threads can burn the quota early in a scheduling period and the whole process is frozen until the next one. The cgroup throttling counters show that directly.\n\nI would also rule out the non-JVM causes: downstream latency, pool waits, lock contention, synchronous logging, first-touch page faults.\n\nThen I act on what I find. GC pauses: more headroom, less allocation, or ZGC with the CPU and memory cost accepted. Throttling: raise or remove the limit, or reduce GC and compiler threads. And I verify on p99.9 per instance over several hours, one change at a time, with a continuous JFR recording so the next spike is already captured.',
     followUps: [
       {
         prompt: 'The GC log shows young pauses of 15 ms, but JFR shows a safepoint operation that took 420 ms in total, of which 405 ms was spent reaching the safepoint. What do you look for?',
         difficulty: 'advanced',
         keyPoints: [
-          'One or more threads did not reach a safepoint poll quickly: long-running loops without polls, large array copies, or native transitions',
-          'HotSpot polls in counted loops via loop strip mining in current JDKs, but some code paths still delay polls',
-          'Safepoint logging names the operation; diagnostic options can report which threads were slow to arrive',
+          'One or more threads did not reach a safepoint poll quickly: for example long-running code without polls or a thread in a native call',
+          'HotSpot keeps polls in counted loops (loop strip mining), so a long loop is only one candidate; do not assume the cause',
+          'Safepoint logging names the operation and the time spent reaching it; the safepoint timeout options (`-XX:+SafepointTimeout`) exist to flag slow arrival',
           'Throttling or descheduling can also delay arrival: a thread that is not running cannot reach the poll',
         ],
         modelAnswer:
-          'Almost all the time went into reaching the safepoint, so the question is which thread was late. Classic causes are a long loop without safepoint polls, a huge array copy, or a thread that simply was not running because the container was throttled or the node was overloaded. I would use safepoint logging to see the operation and, with the diagnostic option for safepoint timeouts, which threads were slow to arrive, and check throttling counters for the same moment. If it is code, I would break up the long operation; if it is throttling, the fix is CPU capacity, not code.',
+          'Almost all the time went into reaching the safepoint, so the question is which thread was late. Candidates are code that does not reach a poll for a long time, a thread in a native call, or a thread that simply was not running because the container was throttled or the node was overloaded. I would use safepoint logging to see the operation and the time spent reaching it, enable the safepoint timeout option to flag slow arrival, and check throttling counters for the same moment. If it is code, I would break up the long operation; if it is throttling, the fix is CPU capacity, not code.',
       },
       {
         prompt: 'The cause turns out to be CPU throttling. Removing the limit is not allowed by the platform team. What are your options and their trade-offs?',
@@ -825,7 +825,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
     ],
     prerequisites: ['G1 pauses', 'Safepoints', 'Container CPU limits'],
-    versions: [{ tech: 'Java', range: '17 to 25', note: 'Unified logging tags `gc` and `safepoint` and JFR safepoint events are available in all these versions.' }],
+    versions: [{ tech: 'Java', range: '21', note: 'Unified logging tags `gc` and `safepoint`, the G1 default pause goal of 200 ms and the JFR safepoint events were checked on JDK 21 only.' }],
     references: [
       {
         title: 'HotSpot Virtual Machine Garbage Collection Tuning Guide (Java SE 21): Garbage-First Garbage Collector Tuning',
@@ -834,9 +834,19 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
       { title: 'The java command (Java SE 21): Enable Logging with the JVM Unified Logging Framework', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html', kind: 'official' },
       { title: 'Kubernetes: Resource Management for Pods and Containers', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/', kind: 'official' },
+      { title: 'Linux kernel documentation: CFS Bandwidth Control (quota, period, nr_throttled)', url: 'https://docs.kernel.org/scheduler/sched-bwc.html', kind: 'official' },
+      { title: 'JEP 439: Generational ZGC (goals: allocation stalls, heap and CPU overhead)', url: 'https://openjdk.org/jeps/439', kind: 'spec' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'claims', 'references', 'versions'],
+      fingerprint: 'bccae21580bb576e',
+      limitations: 'Logging, flags and JFR events were checked on JDK 21 only. Safepoint-timeout output and throttling effects were not reproduced. The diagnosis plan is judgement.',
+    },
   },
   {
     id: 'java-gc-009',

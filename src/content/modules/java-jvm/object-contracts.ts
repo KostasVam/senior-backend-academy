@@ -1063,6 +1063,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     references: [
       { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Chapter 10: Exceptions (Items 69 to 77)' },
       { title: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457', kind: 'spec' },
+      { title: 'RFC 9110: HTTP Semantics, sections 15.5.10 (409 Conflict), 15.5.21 (422 Unprocessable Content), 15.6.4 (503 Service Unavailable)', url: 'https://www.rfc-editor.org/rfc/rfc9110', kind: 'spec' },
       {
         title: 'The Java Tutorials: Unchecked Exceptions, The Controversy',
         url: 'https://docs.oracle.com/javase/tutorial/essential/exceptions/runtime.html',
@@ -1070,7 +1071,15 @@ export default defineQuestions('java-jvm', 'object-contracts', [
       },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'claims', 'references', 'versions'],
+      fingerprint: '01e5bd5e9444c183',
+      limitations: 'RFC 9457 and 9110 sections were read. The error-handling policy is guidance, not verified fact. Effective Java items were not consulted.',
+    },
   },
   {
     id: 'java-contracts-010',

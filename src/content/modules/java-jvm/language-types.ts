@@ -1029,7 +1029,15 @@ export default defineQuestions('java-jvm', 'language-types', [
       { title: 'Design Patterns (Gamma, Helm, Johnson, Vlissides)', kind: 'book', locator: 'Chapter 5: Behavioral Patterns, Visitor' },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'claims', 'references', 'versions'],
+      fingerprint: 'fed1d7d19555929a',
+      limitations: 'Sealed, record and switch facts were checked in JEPs and by compiling and running on JDK 21.0.5. The comparison of designs and the Gamma et al. locator are judgement or unchecked.',
+    },
   },
   {
     id: 'java-lang-010',

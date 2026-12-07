@@ -851,7 +851,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
       'Is unaware that two-argument toMap throws on duplicate keys',
     ],
     explanation:
-      'The rubric lists signals of a strong answer, not one required design.\n\n**What each one is.**\n\n- `groupingBy(classifier, mapFactory, downstream)` is declarative grouping: a key per element, and a downstream collector that reduces each group (`counting`, `summingLong`, `mapping`, `filtering`, `teeing`). It reads well when the result is "per key, something about all its elements".\n- `toMap(keyFn, valueFn, mergeFn, mapFactory)` produces one value per key directly and makes the duplicate rule explicit. Without `mergeFn` it throws `IllegalStateException` on the first duplicate, which is a feature when keys must be unique.\n- A loop with `merge` or `computeIfAbsent` updates a map that already exists and can update several structures in one pass.\n\n**Sharp edges.** `groupingBy` throws `NullPointerException` for a null key. `toMap` rejects null values, and so does `HashMap.merge`. The default map of both collectors is unspecified; pass `TreeMap::new` or `LinkedHashMap::new` when order matters. `groupingBy` never creates empty groups.\n\n**Cost.** All are one pass. `groupingBy` with `toList()` materialises every group before you reduce it; a downstream reduction such as `summingLong` does not. Boxing of `Long` values is common to all three unless the loop uses primitive accumulators. In parallel, collectors build partial maps and merge them, which costs a lot when there are many keys; `groupingByConcurrent` avoids the merge but drops ordering.\n\n**The three situations.**\n\n- (a) A collector. `groupingBy` with a downstream reduction for "per key, aggregate"; `toMap` when each key should map to one derived value and duplicates need an explicit rule.\n- (b) Not a collector at all: collectors build a new map from a finite source. A long-lived shared aggregate is a `ConcurrentHashMap` updated with `merge` or `compute` (atomic per key), or with `LongAdder` values for hot counters. Readers see weakly consistent iteration, and snapshots must be taken explicitly if a consistent view is needed.\n- (c) Stream the file (`Files.lines` in try-with-resources, or a buffered reader), aggregate incrementally into a map of totals, and check that the number of distinct keys fits in memory. If it does not, sort or partition by key on disk, load into a database and use `GROUP BY`, or use a batch engine. Parallelism only helps if parsing is the bottleneck and the input can be split.',
+      'The rubric lists signals of a strong answer, not one required design.\n\n**What each one is.**\n\n- `groupingBy(classifier, mapFactory, downstream)` is declarative grouping: a key per element, and a downstream collector that reduces each group (`counting`, `summingLong`, `mapping`, `filtering`, `teeing`). It reads well when the result is "per key, something about all its elements".\n- `toMap(keyFn, valueFn, mergeFn, mapFactory)` produces one value per key directly and makes the duplicate rule explicit. Without `mergeFn` it throws `IllegalStateException` on the first duplicate, which is a feature when keys must be unique.\n- A loop with `merge` or `computeIfAbsent` updates a map that already exists and can update several structures in one pass.\n\n**Sharp edges.** In the JDK (observed on 21), `groupingBy` throws `NullPointerException` for a null key, `toMap` throws it for a null value, and so does `Map.merge`; the `Collectors` documentation does not specify the first two. The map type of both collectors is also unspecified (a `HashMap` in practice); pass `TreeMap::new` or `LinkedHashMap::new` when order matters. `groupingBy` never creates empty groups.\n\n**Cost.** All are one pass. `groupingBy` with `toList()` materialises every group before you reduce it; a downstream reduction such as `summingLong` does not. Boxing of `Long` values is common to all three unless the loop uses primitive accumulators. In parallel, collectors build partial maps and merge them, which costs a lot when there are many keys; `groupingByConcurrent` avoids the merge but drops ordering.\n\n**The three situations.**\n\n- (a) A collector. `groupingBy` with a downstream reduction for "per key, aggregate"; `toMap` when each key should map to one derived value and duplicates need an explicit rule.\n- (b) Not a collector at all: collectors build a new map from a finite source. A long-lived shared aggregate is a `ConcurrentHashMap` updated with `merge` or `compute` (atomic per key), or with `LongAdder` values for hot counters. Readers see weakly consistent iteration, and snapshots must be taken explicitly if a consistent view is needed.\n- (c) Stream the file (`Files.lines` in try-with-resources, or a buffered reader), aggregate incrementally into a map of totals, and check that the number of distinct keys fits in memory. If it does not, sort or partition by key on disk, load into a database and use `GROUP BY`, or use a batch engine. Parallelism only helps if parsing is the bottleneck and the input can be split.',
     productionImplications:
       'Most production defects in this area are not about choosing the "wrong" API but about its edge cases appearing with real data: the first duplicate id that makes `toMap` throw in a nightly job, a null merchant that breaks `groupingBy`, a report whose order changes between runs, a shared `HashMap` updated from a parallel stream. Agreeing on team defaults (collectors for one-shot transformations, concurrent maps with atomic updates for shared state, explicit map factories when order matters) and testing duplicates, nulls and empty input removes most of them. For large inputs, memory is decided by the number of distinct keys, not the number of records, so estimate the key cardinality before choosing an in-memory design.',
     misconceptions: [
@@ -883,13 +883,13 @@ export default defineQuestions('collections-streams', 'aggregation', [
         prompt: 'In case (c) the number of distinct keys turns out to be 400 million. What do you do?',
         difficulty: 'expert',
         keyPoints: [
-          'A HashMap entry with boxed keys and values costs on the order of 50 to 100 bytes, so 400 million keys need tens of gigabytes: it does not fit a typical heap',
+          'A HashMap entry with boxed keys and values costs on the order of 50 to 100 bytes (about 90 measured with Long keys and values on a 64-bit JDK 21), so 400 million keys need tens of gigabytes: it does not fit a typical heap',
           'External approach: partition records by hash of key into N files, then aggregate each partition in memory, or sort by key externally and aggregate runs',
           'Or load into a database or columnar engine and GROUP BY, which handles spilling to disk',
-          'If an approximate answer suffices, sketches (for example HyperLogLog for distinct counts, count-min for heavy hitters) bound memory',
+          'If an approximate answer suffices, probabilistic sketches for distinct counts or frequent keys trade accuracy for bounded memory',
         ],
         modelAnswer:
-          'Then an in-memory map is out: with boxed keys and values each entry costs somewhere around fifty to a hundred bytes, so four hundred million keys are tens of gigabytes. I would partition the input by a hash of the key into, say, a few hundred files in one pass, and then aggregate each partition in memory, since every key lands in exactly one partition. An external sort by key followed by aggregating consecutive runs works too. Often the pragmatic answer is to load the file into a database or a columnar engine and let GROUP BY spill to disk for me. And if the consumer only needs approximate figures, such as distinct counts or top keys, sketches give bounded memory with known error.',
+          'Then an in-memory map is out: with boxed keys and values each entry costs somewhere around fifty to a hundred bytes, so four hundred million keys are tens of gigabytes. I would partition the input by a hash of the key into, say, a few hundred files in one pass, and then aggregate each partition in memory, since every key lands in exactly one partition. An external sort by key followed by aggregating consecutive runs works too. Often the pragmatic answer is to load the file into a database or a columnar engine and let GROUP BY spill to disk for me. And if the consumer only needs approximate figures, such as distinct counts or top keys, probabilistic sketches trade a little accuracy for bounded memory.',
       },
     ],
     prerequisites: ['Collectors.groupingBy and toMap', 'Map.merge', 'ConcurrentHashMap'],
@@ -905,9 +905,22 @@ export default defineQuestions('collections-streams', 'aggregation', [
         url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html',
         kind: 'official',
       },
-      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 10, Batch Processing: sort-merge joins and grouping' },
+      {
+        title: 'Map (Java SE 21 API): merge, compute and computeIfAbsent',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html',
+        kind: 'official',
+      },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 10, Batch Processing' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'claims', 'references', 'versions'],
+      fingerprint: 'a3ed5cc30a5741bf',
+      limitations: 'Collector and CHM semantics were checked in docs and by running JDK 21.0.5. The DDIA chapter locator and the choice for each of the three scenarios were not verified; the latter is judgement.',
+    },
   },
 ])

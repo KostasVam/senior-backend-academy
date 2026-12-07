@@ -77,11 +77,11 @@ Review status (what each status means is in [docs/CONTENT_GUIDE.md](docs/CONTENT
 | Content | Total | Draft | Reviewed | Verified |
 |---|---|---|---|---|
 | Automatically graded questions | 531 | 0 | 522 | 9 |
-| Open questions | 117 | 64 | 52 | 1 |
+| Open questions | 117 | 57 | 59 | 1 |
 | System design scenarios | 16 | 0 | 15 | 1 |
 | Incident scenarios | 10 | 0 | 9 | 1 |
 | Code Lab exercises | 29 | 0 | 29 | 0 |
-| Primers | 77 | 76 | 1 | 0 |
+| Primers | 77 | 64 | 13 | 0 |
 <!-- stats:end -->
 
 ## Privacy and access: read this before deploying
