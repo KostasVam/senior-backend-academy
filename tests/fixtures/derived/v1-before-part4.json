@@ -1,0 +1,84 @@
+{
+  "_note": "Derived from tests/fixtures/exports/v1.json by commit 61c7bc2, the last commit before Part 4, at exportedAt plus one day. Untested candidates are left out: they grow with new content.",
+  "total": {
+    "attempts": 2,
+    "correct": 1,
+    "accuracy": 0.5
+  },
+  "first": {
+    "attempts": 2,
+    "correct": 1,
+    "accuracy": 0.5
+  },
+  "repeat": {
+    "attempts": 0,
+    "correct": 0,
+    "accuracy": null
+  },
+  "misconceptions": 0,
+  "calibration": [
+    {
+      "confidence": "knew",
+      "attempts": 1,
+      "correct": 1,
+      "accuracy": 1
+    },
+    {
+      "confidence": "uncertain",
+      "attempts": 1,
+      "correct": 0,
+      "accuracy": 0
+    },
+    {
+      "confidence": "guessed",
+      "attempts": 0,
+      "correct": 0,
+      "accuracy": null
+    },
+    {
+      "confidence": "did-not-know",
+      "attempts": 0,
+      "correct": 0,
+      "accuracy": null
+    }
+  ],
+  "byModule": {
+    "concurrency": {
+      "attempts": 1,
+      "correct": 1,
+      "accuracy": 1
+    },
+    "kafka": {
+      "attempts": 1,
+      "correct": 0,
+      "accuracy": 0
+    }
+  },
+  "subtopics": {
+    "concurrency/memory-model": {
+      "m": 0.139317,
+      "p": 1,
+      "e": 0.139317,
+      "state": "thin",
+      "items": "1/9"
+    },
+    "kafka/delivery-semantics": {
+      "m": 0,
+      "p": 0,
+      "e": 0.185763,
+      "state": "thin",
+      "items": "1/8"
+    }
+  },
+  "reviews": {
+    "concurrency-jmm-001": {
+      "due": 1772503200000,
+      "interval": 1
+    },
+    "kafka-delivery-001": {
+      "due": 1772503200000,
+      "interval": 1
+    }
+  },
+  "weaknesses": ["concurrency-jmm-001:due", "kafka-delivery-001:failed"]
+}

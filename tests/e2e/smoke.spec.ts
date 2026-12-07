@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
 async function open(page: Page, hash: string) {
   await page.goto(`./#${hash}`)
@@ -236,4 +237,16 @@ test('Today: the daily plan is reached by keyboard, fits the budget and keeps it
   await page.waitForTimeout(800)
   await page.reload()
   await expect(page.getByText('Plan for today · 15 minutes')).toBeVisible()
+})
+
+test('Settings: a progress file from before Part 4 (data version 1) imports and keeps its history', async ({ page }) => {
+  await open(page, '/settings')
+  await page.getByLabel('Choose a progress file').setInputFiles(fileURLToPath(new URL('../fixtures/exports/v1.json', import.meta.url)))
+  await page.getByRole('button', { name: 'Replace' }).click()
+  await expect(page.getByRole('button', { name: 'Replace' })).toBeHidden()
+  await open(page, '/analytics')
+  await expect(page.getByText('2 distinct items')).toBeVisible()
+  // The bookmark and note in the old file survive too.
+  await open(page, '/bookmarks')
+  await expect(page.getByText('Revisit idempotent producer settings.')).toBeVisible()
 })

@@ -446,7 +446,7 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 | `boolean-logic` | Discrete mathematics | propositional logic, boolean algebra | SQL three-valued logic and NULL |
 | `counting-and-collisions` | Discrete mathematics | basic combinatorics | identifier and short-code sizing |
 
-- Each concept has two objectives with a level and an interview relevance. Each objective has one assessment: 18 new questions, plus the existing `databases-sql-002`, mapped to the SQL NULL objective. Concepts link to existing modules and concepts through `modules`, `related`, `alternatives` and prerequisites. The existing connection-pool, thread-pool and request-lifecycle concepts now link back.
+- Each concept has two objectives with a level and an interview relevance. Each objective has one assessment: 19 new questions, plus the existing `databases-sql-002`, mapped to the SQL NULL objective. Concepts link to existing modules and concepts through `modules`, `related`, `alternatives` and prerequisites. The existing connection-pool, thread-pool and request-lifecycle concepts now link back.
 - **How they were made and checked.**
   - Three bounded Sonnet agents drafted the items. They computed every number in Python and ran every SQL result in SQLite.
   - Three separate Sonnet agents reviewed them against the cited pages and applied fixes.
@@ -522,6 +522,16 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - The verification pass found that the evaluation view planned in `docs/LEARNING_SCIENCE.md` for P4.6 and P4.9 had not been built. It is now "Before and after lessons" on the analytics page (`docs/ALGORITHMS.md` section 21).
 - It covers the concepts a lesson has taught, in four phases: before instruction, right after, a week or more later on new questions, and transfer. Delayed repeats of a question are left out and counted. The limitations of section 33 are on the card.
 - **Tests:** 5 unit tests: no lesson, no phases; the phase boundaries; a delayed repeat left out; diagnostic answers and guesses; transfer items.
+
+**Step 2: migration validation.**
+- **Already covered:** golden exports for data versions 1 and 2, the step-by-step migration, refusal of newer versions, export and merge round trips, and the upgrade of a version 1 browser database (adds the events store and keeps every record).
+- **New check:** the last commit before Part 4 (`61c7bc2`, in a temporary git worktree) and the current code both derived results from the version 1 export, at the same moment.
+  - Attempt statistics, calibration, per-module results, subtopic mastery, review schedules and the due and failed weakness candidates are identical.
+  - The only difference is 48 new "untested" candidates, one for each question added in P4.8. Nothing is invented: every concept evidence entry matches a real attempt.
+- **Made permanent:**
+  - `tests/fixtures/derived/v1-before-part4.json` holds the pre-Part-4 results, and `tests/unit/preserved.test.ts` requires the current code to derive the same;
+  - a Playwright test imports the version 1 file in the browser build and finds its history, bookmark and note.
+- **Correction found on the way:** P4.8 part 2 added 19 questions, not 18 as recorded; P4.8 added 48 in all.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
