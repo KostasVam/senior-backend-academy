@@ -15,4 +15,7 @@ export interface StateViewProps<S = unknown, O = unknown> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyStateView = ComponentType<StateViewProps<any, any>>
 
-export const VIEWS: Record<string, () => Promise<AnyStateView>> = {}
+export const VIEWS: Record<string, () => Promise<AnyStateView>> = {
+  'kafka-consumer-groups': () => import('./KafkaViews').then((m) => m.ConsumerGroupView as AnyStateView),
+  'kafka-delivery-semantics': () => import('./KafkaViews').then((m) => m.DeliveryView as AnyStateView),
+}

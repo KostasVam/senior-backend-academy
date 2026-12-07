@@ -348,3 +348,25 @@ test('Comparisons and paths: a comparison is a real table, and a path marks read
     .first()
   await expect(lessonStep.getByText('Reading, not evidence')).toBeVisible()
 })
+
+test('Visualizers: guided playback stops for a prediction and reveals the outcome; step back and sandbox undo work', async ({
+  page,
+}) => {
+  await open(page, '/visualizers/kafka-consumer-groups')
+  await page.getByLabel('Scenario').selectOption('crash-before-commit')
+  const forward = page.getByRole('button', { name: 'Step forward' })
+  for (let i = 0; i < 4; i++) await forward.click()
+  await expect(page.getByRole('group', { name: 'Predict before you look' })).toBeVisible()
+  await expect(forward).toBeDisabled()
+  await page.getByLabel(/Nobody reads P0/).check()
+  await page.getByRole('button', { name: /Commit my prediction/ }).click()
+  await expect(page.getByText('As you predicted')).toBeVisible()
+  await expect(page.getByRole('table', { name: 'State as a table' })).toContainText('stalled')
+  await page.getByRole('button', { name: 'Step back' }).click()
+  await expect(page.getByText('Step 4 of 8')).toBeVisible()
+  await page.getByRole('radio', { name: 'Sandbox' }).click()
+  await page.getByRole('button', { name: 'c1 polls and processes' }).click()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+})

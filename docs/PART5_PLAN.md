@@ -95,7 +95,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done        |
 | P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done        |
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done        |
-| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | not started |
+| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done        |
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | not started |
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | not started |
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | not started |
@@ -257,3 +257,26 @@ interface SimModel<Config, State, Action, Observation> {
   2 → 3 changes no record. Golden export `v3.json` added; v1 and v2 still import.
 - Routes `/visualizers` and `/visualizers/:id`, and search entries, exist. The navigation entry
   is added with the first visualizers in P5B.2.
+
+### P5B.2: Kafka consumer groups and delivery semantics
+
+- **Consumer groups** (`kafka-consumer-groups`): one topic, members joining, leaving, crashing
+  and timing out; range assignment; eager rebalances in which every new owner starts at the
+  committed offset; lag from the committed offset; stalled partitions while a crashed member's
+  session is still open. Four guided scenarios (scale-out, crash before commit, commit then
+  leave, leave without commit) and five predictions.
+- **Delivery semantics** (`kafka-delivery-semantics`): lost acknowledgements and retries with
+  and without the idempotent producer; commit-before-process (a crash loses the record) and
+  process-before-commit (a crash repeats the effect); an idempotent consumer that records
+  applied ids in the same transaction as the effect. Five scenarios and five predictions.
+- Each declares its assumptions and simplifications (eager protocol only, no timing, one
+  partition and one producer session for delivery, no transactions or read_committed).
+- Tests: every scenario replays without error and keeps its invariants, every answer key is
+  computed from the simulated step, and 200-step walks over the sandbox actions keep every
+  invariant. The checks link to existing bank questions.
+- Review: a second model checked both entries and models against the Kafka 4.1 documentation,
+  KIP-98, KIP-429, KIP-679, KIP-848 and the RangeAssignor javadoc. It tightened the versions
+  and simplifications, replaced references whose anchors only redirected, and found one wrong
+  narration line in the consumer-group model (it implied stickiness), which the coordinator
+  fixed. Neither simulation was compared with a running Kafka cluster; that is stated.
+- The navigation gains "Interactive Visualizers" under Engineering Labs.

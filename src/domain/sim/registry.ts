@@ -18,4 +18,7 @@ export interface SimDefinition<C, S, A, O = unknown> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnySimDefinition = SimDefinition<any, any, any, any>
 
-export const SIMULATIONS: Record<string, () => Promise<AnySimDefinition>> = {}
+export const SIMULATIONS: Record<string, () => Promise<AnySimDefinition>> = {
+  'kafka-consumer-groups': () => import('./kafkaConsumerGroups').then((m) => m.definition),
+  'kafka-delivery-semantics': () => import('./kafkaDelivery').then((m) => m.definition),
+}

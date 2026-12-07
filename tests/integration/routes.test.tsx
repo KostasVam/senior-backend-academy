@@ -9,7 +9,7 @@ describe('route smoke test', () => {
   })
 
   it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan and foundations', () => {
-    expect(NAV).toHaveLength(20)
+    expect(NAV).toHaveLength(21)
   })
 
   it('groups the navigation into the Academy, the Engineering Labs and Interview Prep, with unique routes and shortcuts', () => {
