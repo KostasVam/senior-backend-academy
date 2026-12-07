@@ -99,7 +99,7 @@ export default [
       },
     ],
     estimatedSeconds: 200,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
   ...defineQuestions('python', 'runtime-concurrency', [
@@ -155,11 +155,12 @@ export default [
     lineNotes: {
       '8': 'A semaphore is the right tool to bound concurrent upstream calls. Creating it at module level is fine in Python 3.10 and later, where it no longer binds to a loop at construction.',
       '12': 'Using the semaphore as an async context manager guarantees release even when the body raises.',
+      '22': 'The `except` is too broad, because it also catches the `HTTPError` that `raise_for_status` raises for a 404. That is part of the retry defect, which is keyed on the loop that never ends (line 19).',
       '24': 'Sleeping with `await asyncio.sleep` yields to the event loop, unlike `time.sleep`. The delay is acceptable; the problem is that the loop around it never ends.',
       '34': '`gather` runs the handlers concurrently and returns results in input order. The semaphore bounds the upstream calls, so this is acceptable.',
     },
     explanation:
-      'There are three defects.\n\n**1. Blocking call in a coroutine (line 13).** `requests.get` is synchronous. Running it inside `async def` blocks the whole event loop thread for the duration of the call (up to the 5 s timeout), so every other coroutine, including health checks, stalls. The semaphore does not help: only one coroutine runs at a time. Fix: use an async client such as `httpx.AsyncClient` or `aiohttp`, or move the call to a worker thread with `await asyncio.to_thread(...)`.\n\n**2. Unbounded retry (line 19).** `while True` retries forever with a fixed delay. A 404 never succeeds, so that request never completes and holds its semaphore slot; during an upstream outage all requests pile up and retry in lockstep. Fix: limit the attempts, use exponential backoff with jitter, retry only on 5xx and connection errors, and stop on 4xx.\n\n**3. Fire-and-forget task without a reference (line 29).** The event loop keeps only a weak reference to tasks, so a task nobody holds can be garbage collected before it finishes, and its exception is never retrieved (only reported as "Task exception was never retrieved" at collection time). The audit write can silently vanish. Fix: keep a reference in a set and remove it with `add_done_callback`, or use `asyncio.TaskGroup` (3.11 and later), or simply `await` the write.\n\nCorrected code:\n\n```python\nasync def fetch_profile(client: httpx.AsyncClient, user_id: int) -> dict:\n    async with limit:\n        response = await client.get(PROFILE_URL.format(user_id), timeout=5)\n        response.raise_for_status()\n        return response.json()\n\nasync def fetch_with_retry(client, user_id: int, attempts: int = 3) -> dict:\n    for attempt in range(1, attempts + 1):\n        try:\n            return await fetch_profile(client, user_id)\n        except (httpx.TransportError, httpx.HTTPStatusError) as exc:\n            if attempt == attempts or _is_client_error(exc):\n                raise\n            await asyncio.sleep(random.uniform(0, 2 ** attempt))\n```',
+      'There are three defects.\n\n**1. Blocking call in a coroutine (line 13).** `requests.get` is synchronous. Running it inside `async def` blocks the whole event loop thread for the duration of the call (up to the 5 s timeout), so every other coroutine, including health checks, stalls. The semaphore does not help: only one coroutine runs at a time. Fix: use an async client such as `httpx.AsyncClient` or `aiohttp`, or move the call to a worker thread with `await asyncio.to_thread(...)`.\n\n**2. Unbounded retry (line 19).** `while True` retries forever with a fixed delay. A 404 never succeeds, so that request never completes and keeps calling and logging forever; during an upstream outage every request retries in lockstep, once a second. Fix: limit the attempts, use exponential backoff with jitter, retry only on 5xx and connection errors, and stop on 4xx.\n\n**3. Fire-and-forget task without a reference (line 29).** The event loop keeps only a weak reference to tasks, so a task nobody holds can be garbage collected before it finishes, and its exception is never retrieved (only reported as "Task exception was never retrieved" at collection time). The audit write can silently vanish. Fix: keep a reference in a set and remove it with `add_done_callback`, or use `asyncio.TaskGroup` (3.11 and later), or simply `await` the write.\n\nCorrected code:\n\n```python\nasync def fetch_profile(client: httpx.AsyncClient, user_id: int) -> dict:\n    async with limit:\n        response = await client.get(PROFILE_URL.format(user_id), timeout=5)\n        response.raise_for_status()\n        return response.json()\n\nasync def fetch_with_retry(client, user_id: int, attempts: int = 3) -> dict:\n    for attempt in range(1, attempts + 1):\n        try:\n            return await fetch_profile(client, user_id)\n        except (httpx.TransportError, httpx.HTTPStatusError) as exc:\n            if attempt == attempts or _is_client_error(exc):\n                raise\n            await asyncio.sleep(random.uniform(0, 2 ** attempt))\n```',
     productionImplications:
       'A single blocking call in an event loop shows up as latency spikes across unrelated endpoints, and as failing liveness probes. Use asyncio debug mode (`PYTHONASYNCIODEBUG=1`) and slow-callback warnings to find it. Unbounded retries turn upstream outages into self-inflicted overload. Lost background tasks are invisible until data is missing: always hold a reference and log failures of background work.',
     misconceptions: [
@@ -207,7 +208,7 @@ export default [
       },
     ],
     estimatedSeconds: 270,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
   ...defineQuestions('python', 'web-data', [
@@ -317,7 +318,7 @@ export default [
       },
     ],
     estimatedSeconds: 200,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
 ]

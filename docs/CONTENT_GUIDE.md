@@ -12,6 +12,8 @@ Adding content never requires touching UI code: put a file in the right folder a
 | System design scenarios | `src/content/designs/<name>.ts` | `defineDesign({...})` |
 | Incident scenarios | `src/content/incidents/<name>.ts` | `defineIncident({...})` |
 | Study tracks | `src/content/tracks/<name>.ts` | `defineTrack({...})` |
+| Code Lab exercises | `src/content/exercises/<name>.ts` | `defineExercises([...])`; schema in `src/domain/content/exercise.ts` |
+| Primers | `src/content/primers/<module-id>.ts` | `definePrimers(module, [...])`; schema in `src/domain/content/primer.ts`, one per subtopic |
 
 Each file has one default export. Module and subtopic ids are defined in `src/content/curriculum.ts`.
 The schema, with comments on every field, is `src/domain/content/schema.ts`. Read it before writing.

@@ -55,7 +55,7 @@ export default [
     },
     answer: [17, 18, 33],
     lineNotes: {
-      '12': 'A read-only transaction is the right boundary for a report: one persistence context, one snapshot, and Hibernate can skip dirty checking.',
+      '12': 'A read-only transaction is the right boundary for a report: one persistence context, and a read-only hint that lets Hibernate skip dirty checking and flushing.',
       '14': 'One query that fetches the orders together with their lines. That is the right shape; the problem is what happens per order afterwards.',
       '34': 'Binding `since` as a named parameter is correct. The defect is that `status` was not bound the same way.',
     },
@@ -108,7 +108,7 @@ export default [
       },
     ],
     estimatedSeconds: 240,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
   ...defineQuestions('spring-hibernate', 'transactions', [
@@ -171,7 +171,7 @@ export default [
       '28': 'The balance check is safe here because `@Version` makes a concurrent modification fail at flush time instead of being lost.',
     },
     explanation:
-      'There are three defects.\n\n**1. Personal data in the log (line 15).** `TransferRequest` contains IBANs and the holder name. Logging the whole record writes personal and financial identifiers to log storage that is retained, indexed and read by many more people than the database. Fix: log only an opaque transfer or correlation id and the amount range if needed, or give the record a redacting `toString`.\n\n**2. Self-invocation (line 17).** `transfer` calls `applyTransfer` on `this`. Spring applies `@Transactional` through a proxy, and a call from inside the same object bypasses it, so no transaction is ever started. Each `findById` then runs in its own short transaction, the entities are detached, and `debit` and `credit` change objects that are never flushed: the method returns `ok` and nothing is persisted. Fix: move `applyTransfer` to another bean, or put `@Transactional` on the public entry point that callers invoke through the proxy.\n\n**3. Swallowed audit failure (line 35).** An empty `catch (Exception ignored)` means that when the audit sink is down, the transfer commits with no audit record. Since an audit record is mandatory, the failure must abort the transfer. Fix: let the exception propagate so the transaction rolls back, or write an audit row (outbox) in the same transaction and publish it asynchronously.\n\nCorrected code:\n\n```java\n@Transactional\npublic TransferResult transfer(TransferRequest request) {\n    log.info("Transfer requested: from={} to={}", request.fromId(), request.toId());\n    try {\n        // ... debit, credit\n        audit.publish(new TransferApplied(from.getId(), to.getId(), request.amount()));\n        return TransferResult.ok();\n    } catch (InsufficientFundsException e) {\n        return TransferResult.rejected(e.getMessage());\n    }\n}\n```\n\nNote that a rejected result returned from inside a transaction commits it; that is harmless here because nothing was modified before the exception.',
+      'There are three defects.\n\n**1. Personal data in the log (line 15).** `TransferRequest` contains IBANs and the holder name. Logging the whole record writes personal and financial identifiers to log storage that is retained, indexed and read by many more people than the database. Fix: log only an opaque transfer or correlation id and the amount range if needed, or give the record a redacting `toString`.\n\n**2. Self-invocation (line 17).** `transfer` calls `applyTransfer` on `this`. Spring applies `@Transactional` through a proxy, and a call from inside the same object bypasses it, so no transaction is ever started. Each `findById` then runs in its own short transaction, and `debit` and `credit` change objects that are never flushed (they are detached, or still managed by an open-session-in-view context that has no transaction to flush in): the method returns `ok` and nothing is persisted. Fix: move `applyTransfer` to another bean, or put `@Transactional` on the public entry point that callers invoke through the proxy.\n\n**3. Swallowed audit failure (line 35).** An empty `catch (Exception ignored)` means that when the audit sink is down, the transfer commits with no audit record. Since an audit record is mandatory, the failure must abort the transfer. Fix: let the exception propagate so the transaction rolls back, or write an audit row (outbox) in the same transaction and publish it asynchronously.\n\nCorrected code:\n\n```java\n@Transactional\npublic TransferResult transfer(TransferRequest request) {\n    log.info("Transfer requested: from={} to={}", request.fromId(), request.toId());\n    try {\n        // ... debit, credit\n        audit.publish(new TransferApplied(from.getId(), to.getId(), request.amount()));\n        return TransferResult.ok();\n    } catch (InsufficientFundsException e) {\n        return TransferResult.rejected(e.getMessage());\n    }\n}\n```\n\nNote that a rejected result returned from inside a transaction commits it; that is harmless here because nothing was modified before the exception.',
     productionImplications:
       'Self-invocation is silent: tests that mock the repository still pass, and the bug shows up as "successful" transfers that never happened. Add an integration test that checks the database after the call. Personal data in logs is a compliance incident that is expensive to clean up, because logs are copied to several systems. Swallowed exceptions on mandatory side effects convert an outage of a dependency into silent data loss.',
     misconceptions: [
@@ -219,7 +219,7 @@ export default [
       },
     ],
     estimatedSeconds: 270,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
   ...defineQuestions('spring-hibernate', 'web-cloud', [
@@ -272,6 +272,7 @@ export default [
       '10': 'Injecting the secret from configuration is correct. Nothing is hard-coded.',
       '18': 'Sending the key in the `Authorization` header over HTTPS is the normal way to authenticate; it is not logged here.',
       '23': 'Using a URI template variable lets `RestTemplate` encode the value. That is safer than concatenating the SKU into the URL.',
+      '25': 'Catching every `RestClientException` is too broad, because it includes the 4xx errors that can never succeed. That is part of the retry defect, which is keyed on the loop that never ends (line 20).',
       '26': 'Passing the exception as the last argument keeps the stack trace and the cause. The log call is fine; the loop around it is not.',
     },
     explanation:
@@ -323,7 +324,7 @@ export default [
       },
     ],
     estimatedSeconds: 200,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
 ]

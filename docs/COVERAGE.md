@@ -9,28 +9,28 @@ Flashcard concepts are listed separately and are not counted as items.
 
 | # | Module | Questions | Designs | Incidents | Items | Target | Coverage | Subtopics with content | Concept cards |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Core Java and JVM | 39 |  | 1 | 40 | 40 | 100% | 4 of 4 | 6 |
-| 2 | Collections and Streams | 30 |  |  | 30 | 30 | 100% | 4 of 4 | 6 |
-| 3 | Concurrency and Java Memory Model | 35 |  |  | 35 | 35 | 100% | 4 of 4 | 6 |
-| 4 | Spring Boot and Hibernate | 38 |  | 2 | 40 | 40 | 100% | 4 of 4 | 6 |
-| 5 | Python | 30 |  |  | 30 | 30 | 100% | 4 of 4 | 6 |
-| 6 | Databases, SQL, PostgreSQL and Oracle | 39 |  | 1 | 40 | 40 | 100% | 5 of 5 | 6 |
-| 7 | Apache Kafka | 38 |  | 2 | 40 | 40 | 100% | 5 of 5 | 8 |
+| 1 | Core Java and JVM | 44 |  | 1 | 45 | 40 | 113% | 4 of 4 | 6 |
+| 2 | Collections and Streams | 31 |  |  | 31 | 30 | 103% | 4 of 4 | 6 |
+| 3 | Concurrency and Java Memory Model | 39 |  |  | 39 | 35 | 111% | 4 of 4 | 6 |
+| 4 | Spring Boot and Hibernate | 41 |  | 2 | 43 | 40 | 108% | 4 of 4 | 6 |
+| 5 | Python | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
+| 6 | Databases, SQL, PostgreSQL and Oracle | 44 |  | 1 | 45 | 40 | 113% | 5 of 5 | 6 |
+| 7 | Apache Kafka | 39 |  | 2 | 41 | 40 | 102% | 5 of 5 | 8 |
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
 | 10 | Distributed Systems | 38 |  | 2 | 40 | 40 | 100% | 5 of 5 | 7 |
 | 11 | System Design | 24 | 16 |  | 40 | 40 | 100% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 35 |  |  | 35 | 35 | 100% | 4 of 4 | 6 |
-| 13 | Design Patterns | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
+| 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
 | 14 | Networking and API Design | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
-| 15 | Infrastructure and Cloud | 29 |  | 1 | 30 | 30 | 100% | 3 of 3 | 6 |
+| 15 | Infrastructure and Cloud | 30 |  | 1 | 31 | 30 | 103% | 3 of 3 | 6 |
 | 16 | Security | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
 | 17 | Testing and Quality | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
-| 18 | Production Engineering and SRE | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
+| 18 | Production Engineering and SRE | 26 |  |  | 26 | 25 | 104% | 3 of 3 | 6 |
 | 19 | Algorithms and Data Structures | 30 |  |  | 30 | 30 | 100% | 3 of 3 | 6 |
 | 20 | Financial Computing | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **614** | **16** | **10** | **640** | **640** | **100%** | | **126** |
+| | **Total** | **648** | **16** | **10** | **674** | **640** | **105%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -38,10 +38,10 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Difficulty | Count | Share |
 |---|---|---|
-| foundational | 100 | 16% |
-| intermediate | 226 | 37% |
-| advanced | 218 | 36% |
-| expert | 70 | 11% |
+| foundational | 100 | 15% |
+| intermediate | 238 | 37% |
+| advanced | 236 | 36% |
+| expert | 74 | 11% |
 
 ## Formats (questions)
 
@@ -49,36 +49,36 @@ Incidents are counted under the module whose knowledge they exercise.
 |---|---|
 | multiple-choice | 62 |
 | predict-output | 60 |
+| identify-bug | 60 |
+| open-ended | 58 |
 | single-choice | 58 |
-| open-ended | 57 |
-| identify-bug | 50 |
+| case-study | 52 |
 | match-concepts | 49 |
-| case-study | 43 |
 | order-steps | 40 |
+| logs-metrics | 38 |
 | true-false | 36 |
 | complete-code | 33 |
-| logs-metrics | 31 |
-| estimation | 31 |
+| estimation | 32 |
 | compare-approaches | 29 |
-| sql-analysis | 12 |
+| sql-analysis | 13 |
+| concurrency-issue | 11 |
 | complexity | 9 |
-| concurrency-issue | 9 |
-| execution-plan | 5 |
+| execution-plan | 8 |
 
 ## Interactions (questions)
 
 | Interaction | Count |
 |---|---|
-| single | 193 |
-| open | 107 |
-| multi | 66 |
+| single | 199 |
+| open | 117 |
+| multi | 71 |
+| line-select | 59 |
 | matching | 55 |
-| line-select | 47 |
 | ordering | 40 |
-| numeric | 37 |
+| numeric | 38 |
 | boolean | 36 |
 | fill-blanks | 33 |
 
-Automatically graded questions: 507 of 614. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 531 of 648. The rest are open-ended and self-assessed against a rubric.
 
-Answer-length tell: in 46% of single-choice questions the correct option is the longest one (chance level is about 25% to 33%).
+Answer-length tell: in 47% of single-choice questions the correct option is the longest one (chance level is about 25% to 33%).

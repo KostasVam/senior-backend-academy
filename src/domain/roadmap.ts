@@ -8,6 +8,7 @@
 import { CURRICULUM, subtopicKey } from '@/content/curriculum'
 import type { ContentIndex } from '@/content/repository'
 import type { ItemHistory } from './analytics/selectors'
+import type { Primer } from './content/primer'
 import type { ModuleId, Question, Reference } from './content/schema'
 import type { MasteryReport, MasteryState } from './mastery'
 import { effectiveConfidence } from './scoring'
@@ -59,6 +60,8 @@ export interface RoadmapStep {
   reading: RoadmapReading[]
   dueReviews: number
   conceptCards: number
+  /** A short orientation to read before practising, when one has been written. */
+  primer: Primer | undefined
 }
 
 const STAGE_BASE: Record<RoadmapStage, number> = { fix: 3000, learn: 2000, strengthen: 1000, maintain: 0 }
@@ -99,7 +102,7 @@ function mostFrequent(values: readonly string[], limit: number): string[] {
 }
 
 export function buildRoadmap(
-  content: Pick<ContentIndex, 'questionsBySubtopic' | 'concepts'>,
+  content: Pick<ContentIndex, 'questionsBySubtopic' | 'concepts'> & Partial<Pick<ContentIndex, 'primerBySubtopic'>>,
   progress: { history: ReadonlyMap<string, ItemHistory>; mastery: MasteryReport; reviews: ReadonlyMap<string, ReviewState> },
   now: number,
 ): RoadmapStep[] {
@@ -181,6 +184,7 @@ export function buildRoadmap(
         reading: readingFor(questions, missed),
         dueReviews,
         conceptCards: content.concepts.filter((c) => c.module === m.id && c.subtopic === s.id).length,
+        primer: content.primerBySubtopic?.get(key),
       })
     })
   })

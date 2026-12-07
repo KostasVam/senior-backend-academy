@@ -1,0 +1,100 @@
+import { definePrimers } from '@/content/define'
+
+export default definePrimers('architecture-ddd', [
+  {
+    subtopic: 'design-principles',
+    summary:
+      'Design principles are heuristics for keeping change cheap. **Coupling** is how much one module must know about another, and **cohesion** is how closely the contents of a module belong together. Most principles, SOLID included, are ways of lowering coupling and raising cohesion, and they are judged by whether the next change touches one place or ten.\n\nThey are not rules to maximize. Applying them everywhere produces indirection with no benefit, so the useful skill is saying which one a piece of code violates and what that costs.',
+    keyPoints: [
+      '**Single Responsibility**: a module has one reason to change, meaning one actor or concern that drives its changes. It is not "does one thing" in the sense of one method.',
+      '**Open/Closed**: extend behaviour by adding code (a new implementation behind an interface) rather than editing a stable core. **Liskov Substitution**: a subtype must honour the contract of its base type, including preconditions, postconditions and exceptions.',
+      '**Interface Segregation**: clients should not depend on methods they do not use, so prefer small role-focused interfaces. **Dependency Inversion**: high-level policy depends on an abstraction that it owns, and low-level details implement it.',
+      'Dependency Inversion is not Dependency Injection. Inversion is about who owns the abstraction and the direction of source dependencies; injection is one technique for supplying an implementation.',
+      '**Composition over inheritance**: inheritance couples a subclass to the superclass\'s implementation and fixes the relationship at compile time. Composition with delegation is more flexible and easier to test.',
+      '**Separation of concerns** splits a system by reason for change (presentation, domain rules, persistence), while **high cohesion, low coupling** names the goal. Also know DRY, YAGNI and the rule that duplication is cheaper than the wrong abstraction.',
+      'Signs of poor design: shotgun surgery (one change touches many classes), a god class, feature envy, and a base class whose subclasses override half of it to do nothing.',
+    ],
+    pitfalls: [
+      'Splitting code into tiny classes and interfaces in the name of SRP and OCP, with a single implementation each. The result is more navigation and no more flexibility.',
+      'Violating Liskov with a subclass that throws `UnsupportedOperationException` or tightens preconditions. Callers then need `instanceof` checks, and the abstraction is a lie.',
+      'Deep inheritance hierarchies used for code reuse. A change in the base class breaks subclasses in distant packages.',
+      'Removing duplication between two pieces of code that only look alike. They change for different reasons, and the shared abstraction then grows flags and conditionals.',
+      'Treating the principles as a checklist for review comments, with no link to a concrete cost of change.',
+    ],
+    interviewAngle:
+      'Interviewers show a class with mixed responsibilities or a hierarchy that misbehaves and ask what is wrong. A strong answer names the principle, shows the concrete pain it causes (a change that must touch several places, a test that needs a database), and proposes a minimal refactoring, often composition and a small interface. Staff-level answers also argue when not to apply a principle because the code is stable or the abstraction is speculative.',
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    subtopic: 'tactical-ddd',
+    summary:
+      'Tactical DDD is the set of building blocks for modelling the core domain in code: **entities**, **value objects**, **aggregates**, domain events, services and repositories. The goal is a model that protects business rules in one place, so invariants cannot be broken by whichever caller happens to reach the data.\n\nThe central idea is the **aggregate**: a cluster of objects treated as a unit for consistency, with one root that guards the invariants. Getting the aggregate boundary right matters more than any other tactical choice.',
+    keyPoints: [
+      'An **entity** has an identity that persists as its attributes change. A **value object** has no identity, is compared by its values, and is immutable; replace it rather than mutating it. Money, date ranges and addresses are typical value objects.',
+      'An **aggregate** is a consistency boundary. All changes go through the **aggregate root**, which enforces invariants, and outside code holds references only to the root.',
+      'Rules of thumb: keep aggregates small, change one aggregate per transaction, and reference other aggregates by identifier, not by object reference. Cross-aggregate consistency is eventual, driven by events.',
+      'A **domain event** records something that happened in the domain, named in the past tense (`OrderPlaced`). It lets other aggregates and contexts react without the originating aggregate knowing about them.',
+      'A **domain service** holds domain logic that does not belong to one entity or value object. An **application service** orchestrates a use case: loads aggregates, calls domain behaviour, saves, publishes events, and manages the transaction, with no business rules of its own.',
+      'A **repository** gives collection-like access to aggregate roots, one per aggregate, and hides persistence. It returns whole aggregates, so it does not expose partial loading of children.',
+      'Avoid the **anemic domain model**, where entities are only getters and setters and all rules sit in services. Put behaviour next to the data it protects.',
+    ],
+    pitfalls: [
+      'Making one huge aggregate that mirrors the database tables. Every update contends for the same lock or version, and the transaction is large.',
+      'Holding object references between aggregates and loading a whole graph for one change. Use identifiers and let a query or event provide the other side.',
+      'Treating every JPA entity as a DDD entity, with public setters. Invariants then live in the callers, and the model can be put into invalid states.',
+      'Updating several aggregates in one transaction because it is convenient. It hides a boundary mistake and blocks later splitting into separate services.',
+      'Putting business rules in the application service, leaving entities as data holders.',
+    ],
+    interviewAngle:
+      'Interviewers give a domain (orders, bookings, accounts) and ask where the aggregate boundaries are. A strong answer starts from the invariants that must hold in one transaction, draws the boundary around exactly that, and references other aggregates by ID. It distinguishes entity from value object with a real example, and explains what happens across aggregates using domain events and eventual consistency.',
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    subtopic: 'boundaries',
+    summary:
+      'Strategic DDD is about where to draw boundaries. A **bounded context** is the area in which one model and one **ubiquitous language** apply; the same word (for example "customer" or "order") may legitimately mean different things in different contexts. Service boundaries drawn along these contexts produce services that change independently.\n\nBoundaries drawn along technical layers or database tables produce the opposite: services that must be deployed together and that share data, the distributed monolith.',
+    keyPoints: [
+      'A bounded context has its own model, language and ideally its own team and data. Drawing boundaries comes from the domain language and business capabilities, not from entity names or table structure.',
+      '**Context mapping** describes how contexts relate: customer-supplier, conformist (accept the upstream model), shared kernel (a small co-owned model), open host service with a published language, and partnership.',
+      'An **anti-corruption layer** translates between another system\'s model and yours, so a legacy or external model does not leak into the domain. It is the standard defence when integrating with something you cannot change.',
+      'Subdomains: core (competitive advantage, invest and build), supporting (necessary, simple) and generic (buy or use off the shelf). Effort and architecture quality should follow this classification.',
+      '**Database ownership**: each service owns its data and exposes it only through its API or events. Sharing a database couples services through the schema, and any change to a table becomes a cross-team change.',
+      'The shared-database and the chatty-services signs: a service needs a synchronous call to many others to answer a request, a change requires coordinated releases, or two services write to the same table.',
+      'Contexts can live inside a modular monolith. A context boundary does not require a network boundary.',
+    ],
+    pitfalls: [
+      'Splitting into services per entity (a User service, an Order service, a Product service) and then needing all of them for every use case. Latency and failure coupling rise with no autonomy gained.',
+      'One canonical enterprise model shared by all contexts. It becomes a negotiation among all teams and fits none of them.',
+      'Sharing a database "temporarily" between services. The coupling becomes permanent, and the schema can no longer evolve.',
+      'Skipping the anti-corruption layer when integrating a legacy or vendor system, so its terms and quirks spread through the new code.',
+      'Treating a microservice as the bounded context by definition. A badly cut service is still a bad boundary.',
+    ],
+    interviewAngle:
+      'Interviewers ask how to split a monolith or why a microservice design is painful. A strong answer finds the boundaries from language and business capability, explains that the same term can mean different things in different contexts, and shows how contexts integrate (events, published API, anti-corruption layer). It treats a shared database as a coupling to be removed, and describes how to migrate data ownership in steps.',
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    subtopic: 'styles-evolution',
+    summary:
+      'An architectural style is a set of constraints that trade some freedom for some property: testability, independent deployment, auditability, scalability. None is best in general. The useful question is which forces the system actually has (team size, rate of change, scale, consistency needs, regulatory constraints) and which style answers them at an acceptable cost.\n\nArchitecture also changes with time. Decisions need to be recorded and revisited, and migrations are done in small steps while the system keeps running.',
+    keyPoints: [
+      '**Layered** architecture separates presentation, business and data, but dependencies point to the database. **Hexagonal** (ports and adapters) and **clean** architecture invert this: the domain sits in the centre, depends on nothing, and infrastructure plugs in through interfaces it defines.',
+      'A **modular monolith** has strong module boundaries in one deployable unit. **Microservices** add independent deployment and scaling at the price of network failures, distributed data, operational overhead and the need for team and platform maturity.',
+      '**Vertical slices** organize code by feature instead of by technical layer, so a change stays in one place and each slice can choose its own approach.',
+      '**CQRS** separates the model for writes from the model for reads, and can use different stores for each. It does not require event sourcing. The cost is eventual consistency between sides and more moving parts.',
+      '**Event sourcing** stores the sequence of events as the source of truth and derives the state by replay, with snapshots for speed. It gives a full audit trail and temporal queries, but makes event schema evolution, deletion (personal data) and querying harder.',
+      'The **Strangler Fig** pattern migrates incrementally: route some traffic to new code behind a facade, grow the new system, and retire the old, rather than rewrite and cut over at once.',
+      'Record decisions in **ADRs** (context, decision, consequences). **Evolutionary architecture** uses automated fitness functions to check properties such as dependency rules and latency. Technical debt is a deliberate or accidental trade, tracked and paid with interest in mind.',
+    ],
+    pitfalls: [
+      'Adopting microservices for a small team and a single product. The team then spends its time on deployment, tracing and data consistency, and delivery slows down.',
+      'Using event sourcing or CQRS as a default for ordinary CRUD. The complexity is paid in full and the benefit is never used.',
+      'Drawing hexagonal diagrams while the domain classes still import framework and persistence annotations everywhere. The dependency rule is violated in the code.',
+      'A big-bang rewrite. It freezes features, lags behind the old system, and has no value until the end.',
+      'Keeping architecture decisions only in people\'s heads, so nobody can tell later whether a constraint still applies.',
+    ],
+    interviewAngle:
+      'Interviewers ask which style you would choose and when you would change it. A strong answer ties each style to the forces it answers, states the cost in plain terms, and prefers the simplest option that works, often a well-structured modular monolith. It describes an incremental migration (strangler, with the measure of success) and how the decision is recorded and revisited. Staff-level answers cover team topology and the cost of operating the result.',
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+])

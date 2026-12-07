@@ -33,6 +33,9 @@ It includes:
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.
+- **Primers:** a short orientation for each of the 77 subtopics (what it is about, what
+  to be able to explain, where experienced engineers still slip, what interviewers
+  probe), shown on the roadmap and on each module page.
 - **Copy for AI review:** an open answer or a lab design can be copied, with its question
   and rubric, as one message to paste into an AI assistant of your choice. The app itself
   sends nothing.
@@ -208,6 +211,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
     checked each key, rationale and calculation, followed by a manual spot check) and are
     marked `reviewed`. The 54 open questions are still `draft`. Authors ran every snippet
     and checked many claims against official documentation.
+  - Added after the plan: 12 code review drills and 12 evidence-reading drills (second
+    reading done, marked `reviewed`), 10 low-level design questions (`draft`; their Java
+    sketches were not compiled) and 77 primers. One primer was checked against
+    documentation; the other 76 are `draft`, written from knowledge with a spot check of
+    the claims their authors were unsure of, and the app labels them as drafts.
 - **Grading:**
   - Code runs in the browser only in the Code Lab (SQL and Python). Java does not run:
     "predict the output" items are static, and their outputs were verified when authored.

@@ -178,7 +178,7 @@ export function SettingsPage() {
             Version {APP_VERSION} · {content.questions.length} questions · {content.designs.length} design scenarios · {content.incidents.length} incidents · {content.concepts.length} flashcard concepts
           </p>
           <p className="text-muted">
-            Keyboard: <kbd>Ctrl K</kbd> or <kbd>/</kbd> to search; <kbd>g</kbd> then a letter to jump (d dashboard, a diagnostic, m modules, l lab, i incidents, v interviews, e exam, w trainer, f flashcards, b bookmarks, n analytics, s settings, t track); <kbd>?</kbd> in a session for its shortcuts.
+            Keyboard: <kbd>Ctrl K</kbd> or <kbd>/</kbd> to search; <kbd>g</kbd> then a letter to jump (d dashboard, a diagnostic, r roadmap, m modules, l lab, c code lab, i incidents, v interviews, y stories, e exam, w trainer, k drills, f flashcards, b bookmarks, n analytics, s settings, t track); <kbd>?</kbd> in a session for its shortcuts.
           </p>
         </div>
       </Card>

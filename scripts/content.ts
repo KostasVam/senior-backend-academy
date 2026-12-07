@@ -28,6 +28,7 @@ interface Raw {
   concepts: unknown[]
   tracks: unknown[]
   exercises: unknown[]
+  primers: unknown[]
   sources: Record<string, string>
 }
 interface Report {
@@ -70,7 +71,7 @@ try {
 
   const scope = only ? ` matching "${only}"` : ''
   console.log(
-    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises.`,
+    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers.`,
   )
   console.log(`${result.errors} error(s), ${result.warnings} warning(s).`)
   if (result.errors) exitCode = 1

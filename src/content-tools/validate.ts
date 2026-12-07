@@ -19,6 +19,7 @@ import {
   type Question,
 } from '@/domain/content/schema'
 import { ExerciseSchema } from '@/domain/content/exercise'
+import { PrimerSchema } from '@/domain/content/primer'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -272,6 +273,20 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     if (e.starter.trim() === e.solution.trim()) error('the starter is the solution')
   }
 
+  const primerKeys: string[] = []
+  raw.primers.forEach((item, index) => {
+    const where = item && typeof item === 'object' && 'subtopic' in item ? `primer ${String((item as { module?: unknown }).module)}/${String(item.subtopic)}` : `primer[${index}]`
+    const parsed = PrimerSchema.safeParse(item)
+    if (!parsed.success) {
+      for (const message of describeIssues(parsed.error)) add({ level: 'error', where, message: `schema: ${message}` })
+      return
+    }
+    const p = parsed.data
+    if (!subtopicDef(p.module, p.subtopic)) add({ level: 'error', where, message: `unknown subtopic "${p.subtopic}" in module "${p.module}"` })
+    primerKeys.push(`${p.module}/${p.subtopic}`)
+  })
+  for (const key of duplicates(primerKeys)) add({ level: 'error', where: `primer ${key}`, message: 'more than one primer for this subtopic' })
+
   // --- Near-duplicates -----------------------------------------------------
   const fingerprints = questions.map((q) => ({ q, set: shingles(questionText(q)) }))
   for (let i = 0; i < fingerprints.length; i++) {
@@ -350,6 +365,11 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
 
   // --- Cross-file checks ---------------------------------------------------
   if (!options.partial) {
+    // Primers are all or nothing: once any exist, a subtopic without one is an omission.
+    if (primerKeys.length) {
+      const have = new Set(primerKeys)
+      for (const m of CURRICULUM) for (const s of m.subtopics) if (!have.has(`${m.id}/${s.id}`)) add({ level: 'warning', where: `${m.id}/${s.id}`, message: 'subtopic has no primer' })
+    }
     const perSubtopic = new Map<string, number>()
     for (const q of questions) perSubtopic.set(`${q.module}/${q.subtopic}`, (perSubtopic.get(`${q.module}/${q.subtopic}`) ?? 0) + 1)
     for (const [key, count] of perSubtopic) {

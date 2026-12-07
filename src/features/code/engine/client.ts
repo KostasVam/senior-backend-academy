@@ -76,7 +76,7 @@ class EngineClient<Requests extends { [K in keyof Requests]: { payload: unknown;
           else p?.reject(new Error(m.error))
         }
       }
-      worker.onerror = (event) => fail(`The engine could not start: ${event.message || 'the worker failed to load'}`)
+      worker.onerror = (event) => fail(`The engine could not start: ${event.message || (offline ? 'you are offline and this engine has not been used on this device before' : 'its files could not be loaded')}`)
     })
     this.ready.catch(() => undefined)
     if (this.init) worker.postMessage({ id: 0, op: 'init', payload: this.init() } satisfies WorkerRequest)

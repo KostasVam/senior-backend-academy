@@ -12,6 +12,7 @@ import type {
   Track,
 } from '@/domain/content/schema'
 import type { Exercise, ExerciseInput } from '@/domain/content/exercise'
+import type { Primer } from '@/domain/content/primer'
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
@@ -66,4 +67,8 @@ export function defineTrack(track: Track): Track {
 
 export function defineExercises(drafts: ExerciseInput[]): Exercise[] {
   return drafts.map((d) => ({ ...d, rev: d.rev ?? 1 }) as Exercise)
+}
+
+export function definePrimers(module: ModuleId, drafts: Omit<Primer, 'module'>[]): Primer[] {
+  return drafts.map((d) => ({ ...d, module }))
 }

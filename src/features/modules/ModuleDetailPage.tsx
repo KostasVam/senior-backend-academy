@@ -5,7 +5,8 @@ import { MODULE_IDS, type ModuleId } from '@/domain/content/schema'
 import { MASTERY_STATE_LABEL } from '@/domain/mastery'
 import { DIFFICULTY_LABEL, FORMAT_LABEL, percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
-import { Badge, ButtonLink, Card, CardHeader, EmptyState, Meter, PageHeader } from '@/ui/primitives'
+import { PrimerView } from '@/ui/PrimerView'
+import { Badge, ButtonLink, Card, CardHeader, Collapsible, EmptyState, Meter, PageHeader } from '@/ui/primitives'
 import { StartPractice } from './StartPractice'
 
 export function ModuleDetailPage() {
@@ -44,6 +45,7 @@ export function ModuleDetailPage() {
               {def.subtopics.map((s) => {
                 const sm = mastery.subtopics.get(subtopicKey(id, s.id))
                 const count = content.questionsBySubtopic.get(subtopicKey(id, s.id))?.length ?? 0
+                const primer = content.primerBySubtopic.get(subtopicKey(id, s.id))
                 return (
                   <li key={s.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -63,6 +65,11 @@ export function ModuleDetailPage() {
                       </div>
                     )}
                     {count === 0 && s.id !== 'full-designs' && <p className="mt-1 text-xs text-muted">No questions in this subtopic yet.</p>}
+                    {primer && (
+                      <Collapsible className="mt-2" title={<span className="text-[13px]">Primer: what to know before practising</span>}>
+                        <PrimerView primer={primer} />
+                      </Collapsible>
+                    )}
                   </li>
                 )
               })}

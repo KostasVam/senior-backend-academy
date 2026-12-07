@@ -7,6 +7,7 @@ import { percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { Badge, Button, Callout, Card, Collapsible, PageHeader, Segmented, Stat, type Tone } from '@/ui/primitives'
 import { References } from '@/ui/question/Feedback'
+import { PrimerView } from '@/ui/PrimerView'
 import { RichText } from '@/ui/RichText'
 import { startCustomPractice, startPractice } from '../session/create'
 
@@ -157,12 +158,19 @@ function StepCard({ step, number, defaultOpen = false }: { step: RoadmapStep; nu
         {step.reason}
       </p>
 
-      <Collapsible className="mt-3" defaultOpen={defaultOpen} title="What to know, what to read and what you missed">
+      <Collapsible className="mt-3" defaultOpen={defaultOpen} title={step.primer ? 'Primer, what to read and what you missed' : 'What to know, what to read and what you missed'}>
         <div className="space-y-4">
           <section>
             <h3 className="mb-1 text-[13px] font-semibold">What to know</h3>
             <p className="text-[13px]">{step.scope}</p>
           </section>
+
+          {step.primer && (
+            <section className="rounded-md border border-line bg-surface px-3 py-3">
+              <h3 className="mb-1 text-[13px] font-semibold">Primer</h3>
+              <PrimerView primer={step.primer} />
+            </section>
+          )}
 
           {step.mistakes.length > 0 && (
             <section>

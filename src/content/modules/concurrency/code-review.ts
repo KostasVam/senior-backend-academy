@@ -105,7 +105,7 @@ export default [
       },
     ],
     estimatedSeconds: 240,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
   ...defineQuestions('concurrency', 'executors-async', [
@@ -210,7 +210,7 @@ export default [
       },
     ],
     estimatedSeconds: 240,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
 ]

@@ -14,6 +14,7 @@ import type {
   Track,
 } from '@/domain/content/schema'
 import type { Exercise } from '@/domain/content/exercise'
+import type { Primer } from '@/domain/content/primer'
 import { subtopicKey } from './curriculum'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -23,6 +24,7 @@ const conceptFiles = import.meta.glob('./concepts/*.ts') as Record<string, Loade
 const designFiles = import.meta.glob('./designs/*.ts') as Record<string, Loader<SystemDesignScenario>>
 const incidentFiles = import.meta.glob('./incidents/*.ts') as Record<string, Loader<IncidentScenario>>
 const exerciseFiles = import.meta.glob('./exercises/*.ts') as Record<string, Loader<Exercise[]>>
+const primerFiles = import.meta.glob('./primers/*.ts') as Record<string, Loader<Primer[]>>
 const trackFiles = import.meta.glob('./tracks/*.ts') as Record<string, Loader<Track>>
 
 export interface RawContent {
@@ -33,6 +35,8 @@ export interface RawContent {
   tracks: Track[]
   /** Code Lab exercises: SQL and Python that runs in the browser. */
   exercises: Exercise[]
+  /** One short orientation per subtopic. */
+  primers: Primer[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -46,13 +50,14 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
 export async function loadRawContent(only?: string): Promise<RawContent> {
-  const [q, c, d, i, t, e] = await Promise.all([
+  const [q, c, d, i, t, e, p] = await Promise.all([
     loadAll(questionFiles, only),
     loadAll(conceptFiles, only),
     loadAll(designFiles, only),
     loadAll(incidentFiles, only),
     loadAll(trackFiles, only),
     loadAll(exerciseFiles, only),
+    loadAll(primerFiles, only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -68,6 +73,7 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     incidents: flat(i),
     tracks: flat(t),
     exercises: flat(e),
+    primers: p.flatMap(([, list]) => list),
     sources,
   }
 }
@@ -78,6 +84,8 @@ export interface ContentIndex extends RawContent {
   incidentById: Map<string, IncidentScenario>
   conceptById: Map<string, ConceptCard>
   exerciseById: Map<string, Exercise>
+  /** Keyed by `module/subtopic`. */
+  primerBySubtopic: Map<string, Primer>
   questionsByModule: Map<ModuleId, Question[]>
   /** Keyed by `module/subtopic`. */
   questionsBySubtopic: Map<string, Question[]>
@@ -102,6 +110,7 @@ export function buildIndex(raw: RawContent): ContentIndex {
     incidentById: new Map(raw.incidents.map((i) => [i.id, i])),
     conceptById: new Map(raw.concepts.map((c) => [c.id, c])),
     exerciseById: new Map(raw.exercises.map((e) => [e.id, e])),
+    primerBySubtopic: new Map(raw.primers.map((p) => [subtopicKey(p.module, p.subtopic), p])),
     questionsByModule,
     questionsBySubtopic,
   }

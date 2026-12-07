@@ -92,7 +92,7 @@ export default [
       },
     ],
     estimatedSeconds: 300,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ]),
 ]
