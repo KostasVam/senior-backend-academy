@@ -42,6 +42,9 @@ for (const theme of ['light', 'dark'] as const) {
   test(`Accessibility: no WCAG A or AA violations on the Academy pages (${theme} theme)`, async ({ page }) => {
     test.setTimeout(180_000)
     await page.addInitScript((t) => localStorage.setItem('sba-theme', t), theme)
+    // Colours are measured once settled: a button reused across routes otherwise animates its
+    // colour for 150 ms, and axe can sample it halfway. The app honours reduced motion.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await loadFixture(page)
     const found: string[] = []
     for (const route of ROUTES) {
