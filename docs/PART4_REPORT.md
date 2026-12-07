@@ -6,18 +6,18 @@ Specification section 38. Detail for each package is in `docs/PART4_PLAN.md`; al
 
 ## Work packages and commits
 
-| Package | What it delivered | Commits |
-|---|---|---|
-| P4.1 | Baseline audit, learning design, plan, Part 5 boundary | `53ff27c` |
-| P4.2 | Concept registry and validation, foundations audit (269 topics), curriculum mapping report | `7364a3b` |
-| P4.3 | Lessons, learning events (data version 2), recall before options, resource contract | `5a12f55` |
-| P4.4 | Test Out, concept pages, deterministic next actions | `ccb822d` |
-| P4.5 | Six reference lessons end to end, checked against primary sources | `4398e45` |
-| P4.6 | Evidence by dimension, concept states, delayed assessment, calibration | `3350069` |
-| P4.7 | Goals, interview relevance, daily plans within a time budget | `e680a4c` |
-| P4.8 | An assessment for every objective; ten new foundation concepts | `3d63d70`, `8172328` |
-| P4.9 | Grouped navigation, Foundations dashboard, session summaries, concept analytics, lesson sidebar, accessibility checks, one dashboard recommendation | `ab5436c`, `614abd5`, `37b7786`, `6e284a7`, `8811584` |
-| P4.10 | Before-and-after view, migration validation, concept review, Part 5 contract, live verification | `42c4215`, `25181e1`, `bf8c233`, `546311b`, `254fe93`, `9a9eb72`, and the commit adding this report |
+| Package | What it delivered                                                                                                                                   | Commits                                                                                             |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| P4.1    | Baseline audit, learning design, plan, Part 5 boundary                                                                                              | `53ff27c`                                                                                           |
+| P4.2    | Concept registry and validation, foundations audit (269 topics), curriculum mapping report                                                          | `7364a3b`                                                                                           |
+| P4.3    | Lessons, learning events (data version 2), recall before options, resource contract                                                                 | `5a12f55`                                                                                           |
+| P4.4    | Test Out, concept pages, deterministic next actions                                                                                                 | `ccb822d`                                                                                           |
+| P4.5    | Six reference lessons end to end, checked against primary sources                                                                                   | `4398e45`                                                                                           |
+| P4.6    | Evidence by dimension, concept states, delayed assessment, calibration                                                                              | `3350069`                                                                                           |
+| P4.7    | Goals, interview relevance, daily plans within a time budget                                                                                        | `e680a4c`                                                                                           |
+| P4.8    | An assessment for every objective; ten new foundation concepts                                                                                      | `3d63d70`, `8172328`                                                                                |
+| P4.9    | Grouped navigation, Foundations dashboard, session summaries, concept analytics, lesson sidebar, accessibility checks, one dashboard recommendation | `ab5436c`, `614abd5`, `37b7786`, `6e284a7`, `8811584`                                               |
+| P4.10   | Before-and-after view, migration validation, concept review, Part 5 contract, live verification                                                     | `42c4215`, `25181e1`, `bf8c233`, `546311b`, `254fe93`, `9a9eb72`, and the commit adding this report |
 
 ## Architectural changes
 
@@ -58,14 +58,14 @@ Specification section 38. Detail for each package is in `docs/PART4_PLAN.md`; al
 
 ## Review and verification status
 
-| Content | Total | Draft | Reviewed | Verified |
-|---|---|---|---|---|
-| Questions | 696 | 0 | 686 | 10 |
-| Registry concepts | 60 | 5 | 55 | 0 |
-| Lessons | 6 | 0 | 5 | 1 |
-| Primers | 77 | 2 | 75 | 0 |
-| Code Lab exercises | 29 | 0 | 29 | 0 |
-| Design and incident scenarios | 26 | 0 | 24 | 2 |
+| Content                       | Total | Draft | Reviewed | Verified |
+| ----------------------------- | ----- | ----- | -------- | -------- |
+| Questions                     | 696   | 0     | 686      | 10       |
+| Registry concepts             | 60    | 5     | 55       | 0        |
+| Lessons                       | 6     | 0     | 5        | 1        |
+| Primers                       | 77    | 2     | 75       | 0        |
+| Code Lab exercises            | 29    | 0     | 29       | 0        |
+| Design and incident scenarios | 26    | 0     | 24       | 2        |
 
 - **How Part 4 content was reviewed:** second-model reviews against fetched primary sources,
   with the coordinator reading every diff. Each record lists only the checks performed and names
@@ -81,6 +81,7 @@ Specification section 38. Detail for each package is in `docs/PART4_PLAN.md`; al
 ## Learning algorithms and their limits
 
 The rules are deterministic and each is explained where it appears.
+
 - **Evidence:** separated by dimension, independence and delay. Reading, opening, skipping,
   guessing, revealing and repeating within 18 hours give no independent evidence.
 - **Concept states:** untested concepts are "not assessed", never failed. "Retained" needs a
