@@ -37,6 +37,8 @@ interface Raw {
   lessons: unknown[]
   handbook: unknown[]
   glossary: unknown[]
+  comparisons: unknown[]
+  paths: unknown[]
   sources: Record<string, string>
 }
 interface Report {
@@ -99,7 +101,7 @@ try {
 
   const scope = only ? ` matching "${only}"` : ''
   console.log(
-    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers, ${raw.knowledge.length} registry concepts, ${raw.foundations.length} foundations topics, ${raw.lessons.length} lessons.`,
+    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers, ${raw.knowledge.length} registry concepts, ${raw.foundations.length} foundations topics, ${raw.lessons.length} lessons, ${raw.glossary.length} glossary terms, ${raw.comparisons.length} comparisons, ${raw.paths.length} knowledge paths.`,
   )
   console.log(`${result.errors} error(s), ${result.warnings} warning(s).`)
   if (result.errors) exitCode = 1

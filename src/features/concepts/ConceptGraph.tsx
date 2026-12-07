@@ -56,7 +56,7 @@ function useKnowledge(): (id: string) => Knowledge {
 
 function useGraphIndex(): GraphIndex {
   const content = useContent()
-  return useMemo(() => buildGraphIndex(content.knowledge), [content])
+  return useMemo(() => buildGraphIndex(content.knowledge, content.comparisons.map((c) => c.concepts)), [content])
 }
 
 function Legend() {

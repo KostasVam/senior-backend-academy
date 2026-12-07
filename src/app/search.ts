@@ -19,6 +19,8 @@ export const SEARCH_KINDS = [
   'term',
   'concept',
   'module',
+  'comparison',
+  'path',
   'lesson',
   'primer',
   'design',
@@ -33,6 +35,8 @@ export const SEARCH_KIND_LABEL: Record<SearchKind, string> = {
   term: 'Term',
   concept: 'Concept',
   module: 'Module',
+  comparison: 'Comparison',
+  path: 'Path',
   lesson: 'Lesson',
   primer: 'Primer',
   design: 'Design',
@@ -81,6 +85,8 @@ const KIND_RANK: Record<SearchKind, number> = {
   term: 0,
   concept: 1,
   module: 1,
+  comparison: 2,
+  path: 2,
   lesson: 2,
   primer: 2,
   design: 3,
@@ -209,6 +215,49 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         facets: noFacets({ modules: [m.id] }),
       },
       `${m.description} ${m.subtopics.map((s) => `${s.title} ${s.scope}`).join(' ')}`,
+    )
+  }
+
+  for (const c of content.comparisons) {
+    const cs = c.concepts.map((id) => content.knowledgeById.get(id)).filter((x): x is Concept => Boolean(x))
+    add(
+      {
+        id: `comparison:${c.id}`,
+        kind: 'comparison',
+        title: c.title,
+        subtitle: `Comparison · ${c.options.map((o) => o.label).join(' · ')}`,
+        to: `/compare/${c.id}`,
+        exact: c.options.map((o) => o.label),
+        facets: noFacets({
+          domains: [...new Set(cs.map((x) => x.domain))],
+          modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
+          review: c.review.status,
+        }),
+      },
+      `${cs.map((x) => `${x.title} ${x.aliases.join(' ')}`).join(' ')} ${stripMarkdown(c.sharedPurpose)} ${stripMarkdown(c.confusion)}`,
+    )
+  }
+
+  for (const p of content.paths) {
+    const cs = p.steps
+      .filter((s) => s.kind === 'concept')
+      .map((s) => content.knowledgeById.get(s.ref))
+      .filter((x): x is Concept => Boolean(x))
+    add(
+      {
+        id: `path:${p.id}`,
+        kind: 'path',
+        title: p.title,
+        subtitle: `Knowledge path · ${p.steps.length} steps`,
+        to: `/paths/${p.id}`,
+        facets: noFacets({
+          domains: [...new Set(cs.map((x) => x.domain))],
+          modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
+          review: p.review.status,
+          practical: true,
+        }),
+      },
+      `${stripMarkdown(p.goal)} ${cs.map((x) => x.title).join(' ')}`,
     )
   }
 

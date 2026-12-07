@@ -42,7 +42,10 @@ const Plan = page(() => import('@/features/plan/PlanPage'), 'PlanPage')
 const Foundations = page(() => import('@/features/foundations/FoundationsPage'), 'FoundationsPage')
 const Concept = page(() => import('@/features/concepts/ConceptPage'), 'ConceptPage')
 const Search = page(() => import('@/features/search/SearchPage'), 'SearchPage')
-
+const Comparisons = page(() => import('@/features/explorer/ComparisonPages'), 'ComparisonsPage')
+const ComparisonDetail = page(() => import('@/features/explorer/ComparisonPages'), 'ComparisonPage')
+const Paths = page(() => import('@/features/explorer/PathPages'), 'PathsPage')
+const PathDetail = page(() => import('@/features/explorer/PathPages'), 'PathPage')
 
 export const routes = [
   {
@@ -84,6 +87,10 @@ export const routes = [
       { path: 'plan', element: <Plan /> },
       { path: 'foundations', element: <Foundations /> },
       { path: 'search', element: <Search /> },
+      { path: 'compare', element: <Comparisons /> },
+      { path: 'compare/:id', element: <ComparisonDetail /> },
+      { path: 'paths', element: <Paths /> },
+      { path: 'paths/:id', element: <PathDetail /> },
       { path: '*', element: <NotFound /> },
     ],
   },

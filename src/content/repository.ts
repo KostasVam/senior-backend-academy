@@ -19,6 +19,7 @@ import type { Concept, FoundationTopic } from '@/domain/content/knowledge'
 import type { Lesson } from '@/domain/content/lesson'
 import type { HandbookEntry } from '@/domain/content/handbook'
 import type { GlossaryTerm } from '@/domain/content/glossary'
+import type { Comparison, KnowledgePath } from '@/domain/content/explorer'
 import { subtopicKey } from './curriculum'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -35,6 +36,8 @@ const foundationFiles = import.meta.glob('./knowledge/foundations/*.ts') as Reco
 const lessonFiles = import.meta.glob('./lessons/*.ts') as Record<string, Loader<Lesson[]>>
 const handbookFiles = import.meta.glob('./knowledge/handbook.ts') as Record<string, Loader<HandbookEntry[]>>
 const glossaryFiles = import.meta.glob('./knowledge/glossary.ts') as Record<string, Loader<GlossaryTerm[]>>
+const comparisonFiles = import.meta.glob('./knowledge/comparisons/*.ts') as Record<string, Loader<Comparison[]>>
+const pathFiles = import.meta.glob('./paths/*.ts') as Record<string, Loader<KnowledgePath[]>>
 
 export interface RawContent {
   questions: Question[]
@@ -56,6 +59,10 @@ export interface RawContent {
   handbook: HandbookEntry[]
   /** Abbreviations and alternate terms, for search. */
   glossary: GlossaryTerm[]
+  /** Side-by-side pages for commonly confused ideas. */
+  comparisons: Comparison[]
+  /** Ordered routes across foundation domains towards a backend skill. */
+  paths: KnowledgePath[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -69,7 +76,7 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
 export async function loadRawContent(only?: string): Promise<RawContent> {
-  const [q, c, d, i, t, e, p, k, f, l, h, g] = await Promise.all([
+  const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth] = await Promise.all([
     loadAll(questionFiles, only),
     loadAll(conceptFiles, only),
     loadAll(designFiles, only),
@@ -82,6 +89,8 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     loadAll(lessonFiles, only),
     loadAll(handbookFiles, only),
     loadAll(glossaryFiles, only),
+    loadAll(comparisonFiles, only),
+    loadAll(pathFiles, only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -109,6 +118,14 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     }),
     handbook: h.flatMap(([, list]) => list),
     glossary: g.flatMap(([, list]) => list),
+    comparisons: cmp.flatMap(([path, list]) => {
+      for (const x of list) sources[`comparison:${x.id}`] ??= path
+      return list
+    }),
+    paths: pth.flatMap(([path, list]) => {
+      for (const x of list) sources[`path:${x.id}`] ??= path
+      return list
+    }),
     sources,
   }
 }

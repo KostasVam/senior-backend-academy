@@ -1,0 +1,165 @@
+import { Link, useParams } from 'react-router'
+import { useContent, useDerived } from '@/app/store'
+import type { ContentIndex } from '@/content/repository'
+import type { PathStep, PathStepKind } from '@/domain/content/explorer'
+import { pathProgress, type StepStatus } from '@/domain/concepts/paths'
+import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
+import { RichText } from '@/ui/RichText'
+import { Badge, ButtonLink, Card, EmptyState, PageHeader, type Tone } from '@/ui/primitives'
+import { ReviewLine } from './ComparisonPages'
+
+const KIND_LABEL: Record<PathStepKind, string> = {
+  concept: 'Concept',
+  lesson: 'Lesson',
+  comparison: 'Comparison',
+  question: 'Question',
+  exercise: 'Code Lab',
+  design: 'Design',
+  incident: 'Incident',
+}
+
+const STATUS_LABEL: Record<StepStatus, string> = {
+  shown: 'Answered correctly',
+  tried: 'Not yet correct',
+  none: 'No evidence yet',
+  reading: 'Reading, not evidence',
+}
+const STATUS_TONE: Record<StepStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral', reading: 'neutral' }
+
+function stepTarget(step: PathStep, content: ContentIndex): { to: string; title: string } {
+  switch (step.kind) {
+    case 'concept':
+      return { to: `/concepts/${step.ref}`, title: content.knowledgeById.get(step.ref)?.title ?? step.ref }
+    case 'lesson':
+      return { to: `/lessons/${step.ref}`, title: content.lessonById.get(step.ref)?.title ?? step.ref }
+    case 'comparison':
+      return {
+        to: `/compare/${step.ref}`,
+        title: content.comparisons.find((c) => c.id === step.ref)?.title ?? step.ref,
+      }
+    case 'question':
+      return { to: `/question/${step.ref}`, title: content.questionById.get(step.ref)?.title ?? step.ref }
+    case 'exercise':
+      return { to: `/code/${step.ref}`, title: content.exerciseById.get(step.ref)?.title ?? step.ref }
+    case 'design':
+      return { to: `/lab/${step.ref}`, title: content.designById.get(step.ref)?.title ?? step.ref }
+    case 'incident':
+      return { to: `/incidents/${step.ref}`, title: content.incidentById.get(step.ref)?.title ?? step.ref }
+  }
+}
+
+function pathDomains(steps: readonly PathStep[], content: ContentIndex): string[] {
+  const ids = new Set<string>()
+  for (const s of steps) {
+    if (s.kind === 'concept') {
+      const d = content.knowledgeById.get(s.ref)?.domain
+      if (d) ids.add(d)
+    }
+  }
+  return FOUNDATION_DOMAINS.filter((d) => ids.has(d.id)).map((d) => d.title)
+}
+
+export function PathsPage() {
+  const content = useContent()
+  const derived = useDerived()
+  return (
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader
+        title="Knowledge paths"
+        description="Routes from computing foundations to a backend skill, across domains. Each ends in practice: only answers count as evidence, so reading a step never marks it done."
+        actions={<ButtonLink to="/concepts">Concept Explorer</ButtonLink>}
+      />
+      {content.paths.length === 0 ? (
+        <EmptyState title="No knowledge paths yet" />
+      ) : (
+        <Card>
+          <ul className="divide-y divide-line">
+            {content.paths.map((p) => {
+              const progress = pathProgress(p, derived)
+              return (
+                <li key={p.id} className="space-y-1 p-4">
+                  <Link to={`/paths/${p.id}`} className="font-medium underline-offset-2 hover:underline">
+                    {p.title}
+                  </Link>
+                  {p.review.status === 'draft' && (
+                    <Badge tone="warn" className="ml-2">
+                      Draft content
+                    </Badge>
+                  )}
+                  <p className="text-sm text-muted">{pathDomains(p.steps, content).join(' → ')}</p>
+                  <p className="text-xs text-muted">
+                    {p.steps.length} steps · answered correctly {progress.shown} of {progress.countable} steps that
+                    evidence can show
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
+    </div>
+  )
+}
+
+export function PathPage() {
+  const { id } = useParams()
+  const content = useContent()
+  const derived = useDerived()
+  const path = content.paths.find((p) => p.id === id)
+  if (!path) return <EmptyState title="Path not found" action={<ButtonLink to="/paths">All paths</ButtonLink>} />
+  const progress = pathProgress(path, derived)
+  return (
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader
+        title={path.title}
+        description={<RichText text={path.goal} inline />}
+        actions={<ButtonLink to="/paths">All paths</ButtonLink>}
+      />
+      {path.review.status === 'draft' && <Badge tone="warn">Draft content</Badge>}
+      <Card className="space-y-1 p-4 text-sm">
+        <p>
+          <span className="font-medium">For: </span>
+          {path.audience}
+        </p>
+        <p>
+          <span className="font-medium">Crosses: </span>
+          {pathDomains(path.steps, content).join(' → ')}
+        </p>
+        <p>
+          <span className="font-medium">Your evidence: </span>
+          answered correctly on {progress.shown} of the {progress.countable} concept and practice steps
+          {progress.tried ? `, not yet correct on ${progress.tried}` : ''}. Lessons and comparisons are reading and are
+          not counted.
+        </p>
+      </Card>
+      <Card>
+        <ol className="divide-y divide-line">
+          {path.steps.map((step, i) => {
+            const target = stepTarget(step, content)
+            const status = progress.statuses[i]!
+            return (
+              <li key={`${step.kind}:${step.ref}`} className="flex gap-3 p-4">
+                <span className="w-6 shrink-0 text-right font-mono text-sm text-muted" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge>{KIND_LABEL[step.kind]}</Badge>
+                    <Link to={target.to} className="font-medium underline-offset-2 hover:underline">
+                      {target.title}
+                    </Link>
+                    <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+                  </div>
+                  <p className="text-sm text-muted">
+                    <RichText text={step.why} inline />
+                  </p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </Card>
+      <ReviewLine review={path.review} />
+    </div>
+  )
+}

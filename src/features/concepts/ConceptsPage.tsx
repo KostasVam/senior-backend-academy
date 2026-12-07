@@ -36,7 +36,13 @@ export function ConceptsPage() {
       <PageHeader
         title="Concept Explorer"
         description="The ideas the questions, lessons and labs are built on. Open a concept to read it as a quick refresher, from foundations, as a mechanism, in production or for an interview, and to see how it connects to others. “Not assessed” only means you have not answered on it here."
-        actions={<ButtonLink to="/search?kind=concept">Search with filters</ButtonLink>}
+        actions={
+          <>
+            <ButtonLink to="/paths">Knowledge paths</ButtonLink>
+            <ButtonLink to="/compare">Comparisons</ButtonLink>
+            <ButtonLink to="/search?kind=concept">Search with filters</ButtonLink>
+          </>
+        }
       />
       <Input
         type="search"

@@ -93,7 +93,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done        |
 | P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done        |
 | P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done        |
-| P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | not started |
+| P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done        |
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | not started |
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | not started |
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | not started |
@@ -203,3 +203,32 @@ interface SimModel<Config, State, Action, Observation> {
   expansion was read by the coordinator and three were corrected (OAuth is not an acronym; the
   high-watermark and dynamic-programming notes were imprecise).
 - The Academy entry is renamed Concept Explorer; its route is unchanged.
+- CI note: from P5A.1 on, pushes to `main` stopped starting workflow runs (no check suite is
+  created for the pushed commit). Runs are started by hand with `workflow_dispatch`, and the
+  deploy job now also runs for a manual run on `main`, so every package is still checked and
+  deployed from CI. The accessibility test now emulates reduced motion so that colour
+  transitions are settled before axe measures contrast; a dispatched run had caught a button
+  mid-transition.
+
+### P5A.3: comparisons and knowledge paths
+
+- **Comparisons** (`src/content/knowledge/comparisons/`, `/compare`): 14 pages, each with the
+  shared purpose, why the ideas are confused, a table (how it works, what it assumes, good
+  for, limits, how it fails in production) with row and column headers, a decision guide,
+  the concepts involved, questions to check oneself, sources and the review record. The
+  concepts on a page are drawn as "commonly confused with" in the graph, and concept pages link
+  their comparisons.
+- **Knowledge paths** (`src/content/paths/`, `/paths`): 8 routes from foundations to a backend
+  skill. The validator requires a path to cross at least two foundation domains, to end in
+  practice, and to reference only existing concepts, lessons, comparisons and items. Progress
+  is read from evidence only: concept steps from concept evidence, practice steps from the last
+  attempt; lessons and comparisons are labelled "Reading, not evidence" and never count.
+- **Authoring and review**: written by three agents, then reviewed by three different agents.
+  The comparison reviewers fetched the cited sources (PostgreSQL, MySQL, Kafka, RabbitMQ,
+  Jepsen, RFCs, PEPs, OWASP, Python and OpenJDK pages), corrected or removed unsupported claims
+  and replaced references that did not cover the page (for example, a saga page cited for
+  two-phase commit). The path reviewer fixed step order against registry prerequisites and
+  replaced practice items that did not test the end skill. All are recorded as `reviewed` by a
+  second model, with fingerprints and stated limitations; this is not independent human
+  verification. The coordinator re-read the isolation-levels page against the PostgreSQL
+  documentation.

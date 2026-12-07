@@ -60,7 +60,9 @@ test('Incident Simulator: investigate, diagnose and read the debrief', async ({ 
   const steps = page.getByRole('button', { name: /, \d+ minutes$/ })
   await steps.first().click()
   await steps.nth(1).click()
-  await page.getByPlaceholder(/What do you think is happening/).fill('Many requests rebuild the same expired cache entry at once.')
+  await page
+    .getByPlaceholder(/What do you think is happening/)
+    .fill('Many requests rebuild the same expired cache entry at once.')
   await page.getByRole('button', { name: 'Commit and see the candidate causes' }).click()
 
   await page.getByRole('radio').first().check()
@@ -75,14 +77,20 @@ test('Incident Simulator: investigate, diagnose and read the debrief', async ({ 
 test('Settings: export progress and import it again', async ({ page }) => {
   // Create some progress first: bookmark a question.
   await open(page, '/question/concurrency-jmm-001')
-  await page.getByRole('button', { name: /bookmark/i }).first().click()
+  await page
+    .getByRole('button', { name: /bookmark/i })
+    .first()
+    .click()
 
   await open(page, '/settings')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export progress' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/\.json$/)
-  const file = JSON.parse(await readFile((await download.path())!, 'utf8')) as { format: string; data: { itemState: { itemId: string; bookmarked: boolean }[] } }
+  const file = JSON.parse(await readFile((await download.path())!, 'utf8')) as {
+    format: string
+    data: { itemState: { itemId: string; bookmarked: boolean }[] }
+  }
   expect(file.format).toBe('sba-progress')
   expect(file.data.itemState.some((s) => s.itemId === 'concurrency-jmm-001' && s.bookmarked)).toBe(true)
 
@@ -102,7 +110,9 @@ test('Code Lab: SQL runs on a real PostgreSQL engine and is graded by its result
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.getByText('Expected 2 rows, but your result has 5.')).toBeVisible()
 
-  await editor.fill("SELECT id, name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = 'PAID') ORDER BY id")
+  await editor.fill(
+    "SELECT id, name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = 'PAID') ORDER BY id",
+  )
   await page.getByRole('button', { name: 'Explain plan' }).click()
   await expect(page.getByText(/Anti Join/)).toBeVisible()
   await page.getByRole('button', { name: 'Submit' }).click()
@@ -114,7 +124,11 @@ test('Code Lab: Python runs against test cases', async ({ page }) => {
   await open(page, '/code/exercise-py-top-k')
   await page.getByRole('button', { name: 'Run examples' }).click()
   await expect(page.getByText('Example cases: 0 of 2 passed')).toBeVisible({ timeout: 90_000 })
-  await page.getByLabel('Your Python').fill('from collections import Counter\n\ndef top_k(words, k):\n    counts = Counter(words)\n    return sorted(counts, key=lambda w: (-counts[w], w))[:k]\n')
+  await page
+    .getByLabel('Your Python')
+    .fill(
+      'from collections import Counter\n\ndef top_k(words, k):\n    counts = Counter(words)\n    return sorted(counts, key=lambda w: (-counts[w], w))[:k]\n',
+    )
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.getByText('Solved on the first submit')).toBeVisible()
   await open(page, '/code')
@@ -168,14 +182,18 @@ def top_k(words, k):
 `
 
 for (const serviceWorkers of ['block', 'allow'] as const) {
-  test(`Code Lab: learner code cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({ browser, baseURL }) => {
+  test(`Code Lab: learner code cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({
+    browser,
+    baseURL,
+  }) => {
     // Relative to the deployment, so the test also runs against the published site.
     const appOrigin = new URL(baseURL!).origin
     const context = await browser.newContext({ serviceWorkers, baseURL: baseURL! })
     const external: string[] = []
     context.on('request', (r) => {
       const url = new URL(r.url())
-      if (url.protocol.startsWith('http') && (url.origin !== appOrigin || url.search.includes('probe'))) external.push(r.url())
+      if (url.protocol.startsWith('http') && (url.origin !== appOrigin || url.search.includes('probe')))
+        external.push(r.url())
     })
     const page = await context.newPage()
     await page.goto('./#/code/exercise-py-top-k')
@@ -197,7 +215,16 @@ test('the build publishes third-party notices for the code and both engines', as
   const response = await request.get('./third-party-notices.txt')
   expect(response.ok()).toBe(true)
   const text = await response.text()
-  for (const name of ['react@', 'zod@', '@electric-sql/pglite@', 'pyodide@', '@fontsource-variable/inter@', 'PostgreSQL (inside PGlite)', 'CPython and its standard library']) expect(text).toContain(name)
+  for (const name of [
+    'react@',
+    'zod@',
+    '@electric-sql/pglite@',
+    'pyodide@',
+    '@fontsource-variable/inter@',
+    'PostgreSQL (inside PGlite)',
+    'CPython and its standard library',
+  ])
+    expect(text).toContain(name)
 })
 
 test('Lessons: reading progress is stored as events and survives a reload', async ({ page }) => {
@@ -225,7 +252,9 @@ test('Concepts: a concept page offers Test Out, which starts a recall-first sess
   await expect(page.getByRole('radio')).toHaveCount(0)
 })
 
-test('Today: the daily plan is reached by keyboard, fits the budget and keeps its settings after a reload', async ({ page }) => {
+test('Today: the daily plan is reached by keyboard, fits the budget and keeps its settings after a reload', async ({
+  page,
+}) => {
   await open(page, '/')
   await page.keyboard.press('g')
   await page.keyboard.press('h')
@@ -241,9 +270,13 @@ test('Today: the daily plan is reached by keyboard, fits the budget and keeps it
   await expect(page.getByText('Plan for today · 15 minutes')).toBeVisible()
 })
 
-test('Settings: a progress file from before Part 4 (data version 1) imports and keeps its history', async ({ page }) => {
+test('Settings: a progress file from before Part 4 (data version 1) imports and keeps its history', async ({
+  page,
+}) => {
   await open(page, '/settings')
-  await page.getByLabel('Choose a progress file').setInputFiles(fileURLToPath(new URL('../fixtures/exports/v1.json', import.meta.url)))
+  await page
+    .getByLabel('Choose a progress file')
+    .setInputFiles(fileURLToPath(new URL('../fixtures/exports/v1.json', import.meta.url)))
   await page.getByRole('button', { name: 'Replace' }).click()
   await expect(page.getByRole('button', { name: 'Replace' })).toBeHidden()
   await open(page, '/analytics')
@@ -253,7 +286,9 @@ test('Settings: a progress file from before Part 4 (data version 1) imports and 
   await expect(page.getByText('Revisit idempotent producer settings.')).toBeVisible()
 })
 
-test('Concept Explorer: a deep link opens a handbook view, which shows lesson text in place and switches by URL', async ({ page }) => {
+test('Concept Explorer: a deep link opens a handbook view, which shows lesson text in place and switches by URL', async ({
+  page,
+}) => {
   await open(page, '/concepts/mvcc?view=mechanism')
   const views = page.getByRole('navigation', { name: 'Ways to explore this concept' })
   await expect(views.getByRole('button', { name: 'Understand the mechanism' })).toHaveAttribute('aria-current', 'page')
@@ -266,7 +301,9 @@ test('Concept Explorer: a deep link opens a handbook view, which shows lesson te
   await expect(page.getByRole('heading', { name: 'What to do next' })).toBeVisible()
 })
 
-test('Concept Explorer: the connections graph is usable by keyboard and has the same content as a list', async ({ page }) => {
+test('Concept Explorer: the connections graph is usable by keyboard and has the same content as a list', async ({
+  page,
+}) => {
   await open(page, '/concepts/write-skew?view=connections')
   const graph = page.getByRole('group', { name: /Concepts connected to/ })
   const mvcc = graph.getByRole('button', { name: /Multi-version concurrency control/ })
@@ -289,4 +326,25 @@ test('Search: an abbreviation resolves to its meaning first, and filters narrow 
   await page.getByLabel('Kind').selectOption('concept')
   await expect(page).toHaveURL(/kind=concept/)
   await expect(page.getByText('ISR: In-sync replicas')).toHaveCount(0)
+})
+
+test('Comparisons and paths: a comparison is a real table, and a path marks reading as not evidence', async ({
+  page,
+}) => {
+  await open(page, '/compare/float-vs-decimal')
+  const table = page.getByRole('table')
+  await expect(table.getByRole('columnheader').first()).toBeVisible()
+  await expect(table.getByRole('rowheader', { name: 'How it fails in production' })).toBeVisible()
+  await page
+    .getByRole('link', { name: /Decimal arithmetic/ })
+    .first()
+    .click()
+  await expect(page.getByText('Compared with look-alikes in:')).toBeVisible()
+  await open(page, '/paths/bits-to-ledger')
+  await expect(page.getByText(/Your evidence:/)).toBeVisible()
+  const lessonStep = page
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Lesson', { exact: true }) })
+    .first()
+  await expect(lessonStep.getByText('Reading, not evidence')).toBeVisible()
 })

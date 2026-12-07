@@ -40,6 +40,7 @@ import {
   useConceptState,
   useRunTarget,
 } from './useConceptActions'
+import { comparisonsOf, pathsThrough } from '@/domain/concepts/paths'
 import { ConceptGraph } from './ConceptGraph'
 import { HandbookViewBody } from './HandbookViews'
 
@@ -186,6 +187,7 @@ export function ConceptPage() {
         {concept.review.status === 'draft' && <Badge tone="warn">Draft content</Badge>}
         {concept.aliases.length > 0 && <span className="text-muted">Also called: {concept.aliases.join(', ')}</span>}
       </div>
+      <ComparedAndPaths conceptId={concept.id} />
 
       <ViewSwitch
         views={book.views}
@@ -462,5 +464,43 @@ function ViewSwitch({
         </Button>
       ))}
     </nav>
+  )
+}
+
+/** Comparison pages and knowledge paths that involve this concept. */
+function ComparedAndPaths({ conceptId }: { conceptId: string }) {
+  const content = useContent()
+  const compared = comparisonsOf(conceptId, content.comparisons)
+  const paths = pathsThrough(conceptId, content.paths, content.lessons)
+  if (!compared.length && !paths.length) return null
+  return (
+    <div className="space-y-1 text-sm">
+      {compared.length > 0 && (
+        <p>
+          <span className="text-muted">Compared with look-alikes in: </span>
+          {compared.map((c, i) => (
+            <span key={c.id}>
+              {i > 0 && ' · '}
+              <Link to={`/compare/${c.id}`} className="underline underline-offset-2">
+                {c.title}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
+      {paths.length > 0 && (
+        <p>
+          <span className="text-muted">On the knowledge paths: </span>
+          {paths.map((p, i) => (
+            <span key={p.id}>
+              {i > 0 && ' · '}
+              <Link to={`/paths/${p.id}`} className="underline underline-offset-2">
+                {p.title}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
   )
 }

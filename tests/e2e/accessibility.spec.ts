@@ -21,6 +21,8 @@ const ROUTES = [
   '/concepts/hash-table?view=interview',
   '/concepts/mvcc?view=connections',
   '/search?q=isr',
+  '/compare/tcp-vs-udp',
+  '/paths/bits-to-ledger',
   '/lessons',
   '/lessons/hash-tables-and-hashmap?segment=how-it-works',
   '/lessons/hash-tables-and-hashmap?segment=bucket-picture',
