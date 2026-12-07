@@ -618,6 +618,6 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
       { title: 'Mockito documentation', url: 'https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html', kind: 'official' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'rubric', 'references', 'claims', 'versions'], limitations: 'Spring CGLIB default, proxy limits and Mockito were checked against documentation; the Boot 2.0 default change was read only as a search summary of its migration guide. The review advice is judgement, and the Clean Architecture chapter locator was not checked.', fingerprint: '4fa88f5b13dcdc99' },
   },
 ])

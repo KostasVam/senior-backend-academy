@@ -990,9 +990,9 @@ export default defineQuestions('design-patterns', 'behavioral', [
     references: [
       { title: 'Design Patterns (Gamma, Helm, Johnson, Vlissides)', kind: 'book', locator: 'Chapter 5, State' },
       { title: 'Refactoring.Guru: State', url: 'https://refactoring.guru/design-patterns/state', kind: 'article' },
-      { title: 'Jakarta Persistence 3.1 specification', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1', kind: 'spec', locator: 'Section 3.4, Locking and Concurrency' },
+      { title: 'Jakarta Persistence 3.1 specification', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1', kind: 'spec', locator: 'Section 3.4, Locking and Concurrency (3.4.1 Optimistic Locking, 3.4.2 Version Attributes, 3.4.5 OptimisticLockException)' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'rubric', 'references', 'claims'], limitations: 'The Jakarta Persistence 3.1 locking sections were checked by their headings only. The conditional-update and idempotency-key advice is design judgement; the Gang of Four State chapter was not checked. No code in the item.', fingerprint: 'c4f8e770aaf22d03' },
   },
 ])

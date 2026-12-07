@@ -865,11 +865,11 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
         keyPoints: [
           'Issue separate database accounts per consuming system and retire shared ones, with a deadline',
           'Enable auditing of access to the relevant tables and sample SQL statistics over a full business cycle, including month-end',
-          'Correlate client host, program and module information in sessions with known systems',
+          'Correlate the client host and program name that the audit trail records for each session with known systems',
           'Revoke access tentatively in lower environments, and announce brown-outs before revoking in production',
         ],
         modelAnswer:
-          'I would make the access attributable first: every system gets its own database account, and the shared accounts get a retirement date. Then I enable auditing on the relevant tables and collect SQL statistics for at least a full business cycle, including month-end and quarter-end, because some jobs only run then. Session details such as client host and program name help attribute the remaining shared-account traffic. Before revoking anything in production, I revoke in test environments and, where needed, run announced brown-outs, short planned revocations that flush out the consumers nobody told us about.',
+          'I would make the access attributable first: every system gets its own database account, and the shared accounts get a retirement date. Then I enable auditing on the relevant tables and collect SQL statistics for at least a full business cycle, including month-end and quarter-end, because some jobs only run then. The client host and program name that Oracle records for each audited session help attribute the remaining shared-account traffic. Before revoking anything in production, I revoke in test environments and, where needed, run announced brown-outs, short planned revocations that flush out the consumers nobody told us about.',
       },
       {
         prompt: 'The nightly finance job writes `invoice_status` into the orders table. How do you handle that ownership during the migration?',
@@ -903,12 +903,13 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     references: [
       { title: 'Martin Fowler: Integration Database', url: 'https://martinfowler.com/bliki/IntegrationDatabase.html', kind: 'article' },
       { title: 'Martin Fowler and colleagues: Patterns of Legacy Displacement', url: 'https://martinfowler.com/articles/patterns-legacy-displacement/', kind: 'article' },
+      { title: 'Oracle Database 19c Security Guide: Introduction to Auditing', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/introduction-to-auditing.html', kind: 'official' },
       { title: 'Debezium documentation: Oracle connector', url: 'https://debezium.io/documentation/reference/stable/connectors/oracle.html', kind: 'official' },
       { title: 'Monolith to Microservices (Newman)', kind: 'book', locator: 'Chapter 4, Decomposing the Database' },
       { title: 'Working Effectively with Legacy Code (Feathers)', kind: 'book', locator: 'Chapter 13, I Need to Make a Change, but I Don\'t Know What Tests to Write' },
     ],
     estimatedSeconds: 1200,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'rubric', 'references', 'claims', 'versions'], limitations: 'Debezium adapter default and Oracle unified-audit columns were checked against their documentation. The migration approach is judgement, and the book locators (Newman, Feathers) were not checked. Oracle 19c was the only version read.', fingerprint: 'c79168c01f4b9efa' },
   },
   {
     id: 'arch-boundaries-011',

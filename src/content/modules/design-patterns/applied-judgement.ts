@@ -610,6 +610,6 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'A Philosophy of Software Design, 2nd edition (Ousterhout)', kind: 'book', locator: 'Chapter 4, Modules Should Be Deep; Chapter 7, Different Layer, Different Abstraction' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'rubric', 'references', 'claims'], limitations: 'Mostly judgement. Spring proxies, YAGNI and hexagonal architecture were checked against documentation; the assessment of layers and the team advice are guidance, not verified fact. Ousterhout chapter locators were not checked.', fingerprint: '48661ee090fb85ce' },
   },
 ])

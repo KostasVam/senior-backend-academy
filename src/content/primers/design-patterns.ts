@@ -8,10 +8,10 @@ export default definePrimers('design-patterns', [
     keyPoints: [
       '**Factory Method** lets a subclass or a method decide which concrete type to create. **Abstract Factory** creates a family of related objects that must be used together. A plain static factory is simpler and often enough.',
       '**Builder** constructs a complex or immutable object step by step, avoiding long constructors and invalid half-built states. Use it when there are many optional parameters.',
-      '**Singleton** guarantees one instance, but it is global state: it hides dependencies, makes tests interfere and is one per classloader or process, not per cluster. Let the container manage a single scope instead.',
+      '**Singleton** guarantees one instance, but it is global state: it hides dependencies, makes tests interfere and is one per ClassLoader, not per cluster. Let the container manage a single scope instead: a Spring singleton bean is one per container.',
       '**Dependency Injection** supplies collaborators from outside. Prefer constructor injection, which makes dependencies explicit and objects immutable and easy to test. It is how most Singleton needs are met in Spring.',
       '**Adapter** converts one interface to another that the client expects. **Facade** gives a simpler interface over a subsystem. Neither adds behaviour; both change the shape that callers see.',
-      '**Decorator** wraps an object with the same interface to add behaviour, and can be stacked (Java I/O streams). **Proxy** also has the same interface but controls access: lazy loading, security, caching, remote calls. Spring AOP and JPA lazy loading use proxies.',
+      '**Decorator** wraps an object with the same interface to add behaviour, and can be stacked (Java I/O streams). **Proxy** also has the same interface but controls access: lazy loading, security, caching, remote calls. Spring AOP and Hibernate\'s lazy loading use generated proxies.',
       'Tell them apart by intent: Adapter changes the interface, Decorator adds responsibilities, Proxy controls access, Facade simplifies a subsystem.',
     ],
     pitfalls: [
@@ -23,7 +23,7 @@ export default definePrimers('design-patterns', [
     ],
     interviewAngle:
       'Interviewers show a snippet or a problem and ask which pattern applies, or ask for the difference between two similar ones. A strong answer states the intent first, then the structure, then a real example from a library the candidate has used, and then when not to use it. It also names the drawback of Singleton and explains how dependency injection replaces it.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'Spring singleton scope, constructor injection, proxies and self-invocation, Hibernate proxies and Java I/O wrappers were checked against documentation. The Gang of Four definitions (factory, builder, adapter, facade, decorator, proxy intents) follow the book, which was not available.', fingerprint: '6b1d9fbb674aa8c3' },
   },
   {
     subtopic: 'behavioral',
@@ -47,7 +47,7 @@ export default definePrimers('design-patterns', [
     ],
     interviewAngle:
       'Interviewers give a messy conditional or a workflow and ask how to restructure it. A strong answer names the pattern, explains why the alternatives fit worse (for example Strategy chosen by the client versus State driven by the object itself), shows how it is used in a framework the candidate knows, and says what it costs in indirection. It is willing to say that a conditional is fine.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'The servlet FilterChain example was checked against the Jakarta Servlet 6.0 API. The Gang of Four definitions of Strategy, State, Template Method, Observer, Command and Chain of Responsibility, and the Specification pattern, were not checked against the book or paper text.', fingerprint: '3289225ad1fca165' },
   },
   {
     subtopic: 'applied-judgement',
@@ -55,8 +55,8 @@ export default definePrimers('design-patterns', [
       'Enterprise patterns such as **Repository** and **Unit of Work** organize persistence logic around a domain model, and most backend frameworks already implement them. The more valuable skill at senior level is judgement: seeing which pattern a codebase is already using, choosing one only when a real force calls for it, and noticing overengineering.\n\nA pattern is a solution to a recurring problem in a context. Without the problem, it is only extra code.',
     keyPoints: [
       '**Repository** presents persistence as a collection of aggregate roots, hiding queries and mapping so the domain does not depend on storage. It is most useful where the domain has real rules and more than one way to load an aggregate.',
-      '**Unit of Work** tracks the changes made during a business transaction and writes them together at commit. A JPA `EntityManager` and a SQLAlchemy `Session` are both Unit of Work implementations (and, with identity maps, caches).',
-      'A Spring Data repository is a data access object with a generated implementation. Wrapping it in another repository interface is justified when the domain needs to be independent of the persistence technology, not by default.',
+      '**Unit of Work** tracks the changes made during a business transaction and writes them together at commit. A Hibernate `Session` (the engine behind a JPA `EntityManager`) and a SQLAlchemy `Session` both act as a Unit of Work, with a first-level cache or identity map.',
+      'A Spring Data repository is a data access interface whose implementation Spring Data generates as a proxy. Wrapping it in another repository interface is justified when the domain needs to be independent of the persistence technology, not by default.',
       'Pattern identification in an unfamiliar codebase: look at intent and relationships (who creates, who wraps, who is notified), not at class names. A class called `Manager` or `Helper` says nothing.',
       'Overengineering signs: an interface with one implementation and no test seam, a factory for one type, layers that only delegate, configuration for variation that never happened.',
       'Choose patterns by the force: a variation that exists today, a dependency that must be replaced in tests, a rule that needs reuse. Add the abstraction when the second case appears; speculation is expensive to remove.',
@@ -71,6 +71,6 @@ export default definePrimers('design-patterns', [
     ],
     interviewAngle:
       'Interviewers present a design or a code review scenario and ask whether it is over- or under-engineered. A strong answer identifies the real force (or its absence), names the pattern in use and its cost, and proposes the smaller change. It shows awareness that frameworks already provide Unit of Work and repository-like behaviour, and treats patterns as a communication tool rather than a goal.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'Repository and Unit of Work follow Fowler\'s catalogue; the Hibernate Session, SQLAlchemy Session and Spring Data claims were checked against their documentation. The overengineering signs and when to add abstractions are judgement.', fingerprint: '3e8eb0ca064c7edf' },
   },
 ])
