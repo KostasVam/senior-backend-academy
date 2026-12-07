@@ -98,7 +98,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done        |
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done        |
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done        |
-| P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | not started |
+| P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | done        |
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | not started |
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | not started |
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | not started |
@@ -341,3 +341,33 @@ interface SimModel<Config, State, Action, Observation> {
   It tightened claims about fairness, deadlock reporting, change data capture and
   atomic id recording, and found three overstated lines in the model narration, which the
   coordinator corrected.
+
+### P5B.5: Six foundations visualizers
+
+Models written by the coordinator; entries drafted by one model and reviewed by another.
+
+- **Binary and floating point** (`binary-floating-point`): a byte, a float or a double register
+  using the browser's IEEE 754 arithmetic, with exact decimal expansions computed from the bits.
+  Every scenario value (byte wrap-around, 0.1 as float and double, ten additions of 0.1, the
+  2^24 gap, overflow to Infinity) matches the output of a Java program on OpenJDK 17
+  (BigDecimal for exact values).
+- **Hash tables** (`hash-tables`): String.hashCode, HashMap's spread and power-of-two index,
+  chaining and resizing. Hash codes, indices at 16 and 32 buckets and the resize on the
+  thirteenth put match `java.util.HashMap` on OpenJDK 17 (table length read by reflection).
+- **Search trees** (`search-trees`): an unbalanced BST and a B-tree with at most three keys per
+  node. Tests check the exact B-tree built from 13 sorted keys, BST degeneration, and, on
+  random inputs, ordering, equal leaf depth and a height bound.
+- **Graph traversal** (`graph-traversal`): BFS, DFS and Dijkstra on a fixed weighted graph.
+  Tests compare every start node with independently written BFS, recursive DFS and
+  Floyd–Warshall.
+- **Process memory** (`process-memory`): stack frames, heap objects, reachability, a compacting
+  collector, page faults and a fixed stack size. Not compared with a running JVM; the page
+  presents sizes and the collector's behaviour as model choices.
+- **Request lifecycle** (`request-lifecycle`): DNS, TCP, TLS 1.3 and 1.2 round trips,
+  keep-alive reuse, proxy, application and a database pool that can be exhausted. Round-trip
+  counts follow RFC 9293, RFC 8446 and RFC 5246; latencies are fixed inputs, not measurements.
+- Review: the second model checked claims and references, corrected the treeification and
+  overflow wording and several references, and found two model-text errors (a rounding tie
+  described as "smaller than half the gap", and an imprecise treeification threshold), which
+  the coordinator corrected. Two book locators (CLRS chapters) were given from the table of
+  contents without opening the book; the entry's review record says so.

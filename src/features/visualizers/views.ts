@@ -22,4 +22,10 @@ export const VIEWS: Record<string, () => Promise<AnyStateView>> = {
   'locks-deadlocks': () => import('./PostgresViews').then((m) => m.LocksView as AnyStateView),
   'java-thread-interleaving': () => import('./JavaViews').then((m) => m.ThreadsView as AnyStateView),
   'transactional-outbox': () => import('./OutboxView').then((m) => m.OutboxView as AnyStateView),
+  'binary-floating-point': () => import('./FoundationsViews').then((m) => m.NumbersView as AnyStateView),
+  'hash-tables': () => import('./FoundationsViews').then((m) => m.HashTableView as AnyStateView),
+  'search-trees': () => import('./FoundationsViews').then((m) => m.TreesView as AnyStateView),
+  'graph-traversal': () => import('./FoundationsViews').then((m) => m.GraphView as AnyStateView),
+  'process-memory': () => import('./FoundationsViews').then((m) => m.MemoryView as AnyStateView),
+  'request-lifecycle': () => import('./FoundationsViews').then((m) => m.RequestView as AnyStateView),
 }
