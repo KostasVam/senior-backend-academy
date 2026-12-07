@@ -276,7 +276,7 @@ export default defineQuestions('leadership', 'delivery-incidents', [
       },
     ],
     modelAnswer:
-      'Dual writes first, with the old store still authoritative, so nothing written during the migration is lost. Then the backfill, skipping records the dual writes already updated. Then reconciliation until the stores stay in agreement for an agreed period. Then I switch reads behind a flag, which I can flip back because writes still go to both. Only when reads have been stable do I make the new store authoritative and stop writing to the old one, and the decommission comes last after archiving. As the lead I would also agree rollback triggers and success criteria for each step with the teams up front.',
+      'Dual writes first, with the old store still authoritative, so nothing written during the migration is lost. Then the backfill, skipping records the dual writes already updated. Then reconciliation until the stores stay in agreement for an agreed period. Then I switch reads behind a flag, which I can flip back because writes still go to both. Only when reads have been stable do I make the new store authoritative, replicating its changes back to the old one for a safety period so that switching back stays possible, and the decommission comes last after archiving. As the lead I would also agree rollback triggers and success criteria for each step with the teams up front.',
     followUps: [
       {
         prompt: 'During reconciliation, about 0.1% of records differ, always in the same field. What do you do before moving on?',
