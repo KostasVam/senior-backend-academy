@@ -1,8 +1,8 @@
 # Build, test and (on main) deploy to GitHub Pages.
 #
-# Nothing in this repository has been pushed yet, so this workflow has not run.
-# Deployment also needs Settings > Pages > Source set to "GitHub Actions".
-# Note: a Pages site is public even when the repository is private.
+# A push to main deploys; so does a manual run on main (workflow_dispatch), which can be used
+# when a push did not start a run. Deployment needs Settings > Pages > Source set to
+# "GitHub Actions". Note: a Pages site is public even when the repository is private.
 name: CI
 
 on:
@@ -64,7 +64,7 @@ jobs:
         env:
           PW_CHANNEL: ''
       - uses: actions/upload-pages-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         with:
           path: dist
 
