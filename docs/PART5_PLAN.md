@@ -104,7 +104,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | done        |
 | P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | done        |
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done        |
-| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | not started |
+| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done        |
 | P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | not started |
 | P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | not started |
 | P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | not started |
@@ -512,3 +512,38 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
 - Tests: log filtering, time bounds, windows and schema (unit); the log and metric
   renderers through their filters and data table (component). The enriched evidence itself
   arrives with the pilot incidents in P5D.4.
+
+### P5D.2: Investigation workflow
+
+- **Lifecycle**: a run now follows alert and triage (impact noted beside the alert),
+  hypotheses and evidence collection, a committed written diagnosis, the candidate causes,
+  mitigation, recovery verification, permanent fix and a status update, then the debrief.
+  Runs saved before this keep working; the new fields are optional.
+- **Hypothesis notebook**: each hypothesis has a status (unexplored, plausible, supported,
+  weakened, rejected, confirmed by available evidence), a confidence, evidence cited for
+  and against (the same exhibit cannot count both ways), a next diagnostic action with its
+  expected and actual outcome. The learner sets every status; the app never declares a
+  hypothesis confirmed. Each change of status or confidence is kept with the number of steps
+  taken at the time, shown in the debrief, and never scored. Enriched incidents can offer
+  common starting hypotheses, some wrong, on request; using them is recorded.
+- **Diagnostic actions** carry a kind (metrics, logs, traces, deployments, thread dump,
+  database sessions, query plan, broker state, configuration, pools, resource limits), and
+  the page says that minutes are educational approximations and nothing is executed.
+- **Correlation**: the alert timeline, deployments, metric markers and, on request, log
+  lines at a chosen severity, in clock order. Only same-day clock times are ordered
+  ("minutes after 13:50" axes are converted); events on another day or axis are listed
+  apart rather than guessed into place. Nothing is ranked or highlighted.
+- **Mitigation and recovery**: the learner must say what the chosen mitigation could make
+  worse before applying it; applying locks the cause and mitigation. Each mitigation can
+  describe its visible consequence and reveal evidence from after it was applied (recovery
+  or harm). The learner then states the signals that verify recovery and answers two
+  separate questions: has service recovered, and is the root cause eliminated. The debrief
+  compares these with the incident's reference, and lists evidence that pointed the wrong
+  way.
+- **Scoring is unchanged**: the 100-point model reads the same fields as before; the
+  notebook, impact, side effects and verification are reported beside it.
+- Validation: mitigation evidence must exist and must not already be shown by the
+  investigation; enriched incidents need kinds on every step, recovery evidence and a review
+  fingerprint.
+- Tests: notebook history and evidence rules, marker clock conversion and ordering on every
+  incident (unit); the full lifecycle with a revised hypothesis and recovery answers (e2e).

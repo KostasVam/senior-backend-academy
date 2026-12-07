@@ -796,6 +796,37 @@ export const EvidenceSchema = z.strictObject({
 })
 export type Evidence = z.infer<typeof EvidenceSchema>
 
+/** What a diagnostic step does, shown beside it. It names the kind of action, never its value. */
+export const ACTION_KINDS = [
+  'metrics',
+  'logs',
+  'traces',
+  'deploys',
+  'thread-dump',
+  'db-sessions',
+  'query-plan',
+  'broker',
+  'config',
+  'pools',
+  'limits',
+  'other',
+] as const
+
+/** Enrichment for pilot incidents of the Production Incident Lab. */
+export const IncidentLabSchema = z.strictObject({
+  /** Plausible first hypotheses a responder might start from, right and wrong; offered on request. */
+  startingHypotheses: z.array(ShortText).min(3),
+  /** Evidence that points the wrong way at first, and why it is explainable. Shown in the debrief. */
+  misleading: z.array(z.strictObject({ exhibit: LocalIdSchema, explanation: Md })).min(1),
+  recovery: z.strictObject({
+    /** Which signals show that service has recovered, and what to keep watching. */
+    signals: Md,
+    /** Whether the immediate mitigation removed the root cause, and what still has to change. */
+    rootCause: Md,
+  }),
+})
+export type IncidentLab = z.infer<typeof IncidentLabSchema>
+
 export const IncidentScenarioSchema = z.strictObject({
   id: ItemIdSchema,
   rev: z.number().int().positive().default(1),
@@ -823,6 +854,7 @@ export const IncidentScenarioSchema = z.strictObject({
         /** Exhibit ids this step reveals. */
         reveals: z.array(LocalIdSchema),
         value: z.enum(['key', 'supporting', 'low', 'misleading']),
+        kind: z.enum(ACTION_KINDS).optional(),
         /** Shown in the debrief: why this step was or was not worth the time. */
         rationale: Md,
       }),
@@ -845,6 +877,10 @@ export const IncidentScenarioSchema = z.strictObject({
         text: ShortText,
         effect: z.enum(['resolves', 'reduces', 'neutral', 'harmful']),
         why: Md,
+        /** What visibly happens after applying it, described without grading it. */
+        consequence: Md.optional(),
+        /** Exhibit ids revealed once it is applied: recovery evidence, or evidence of harm. */
+        evidence: z.array(LocalIdSchema).optional(),
       }),
     )
     .min(4),
@@ -868,6 +904,7 @@ export const IncidentScenarioSchema = z.strictObject({
     interviewAngle: Md,
   }),
   references: z.array(ReferenceSchema).min(1),
+  lab: IncidentLabSchema.optional(),
   review: ReviewSchema,
 })
 export type IncidentScenario = z.infer<typeof IncidentScenarioSchema>

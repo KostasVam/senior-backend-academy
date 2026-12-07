@@ -497,7 +497,29 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
         revealed.add(id)
       }
     }
+    for (const m of inc.mitigations) {
+      for (const id of m.evidence ?? []) {
+        if (!exhibitIds.has(id)) error(`mitigation "${m.id}" reveals unknown exhibit "${id}"`)
+        if (revealed.has(id)) error(`mitigation "${m.id}" reveals "${id}", which the investigation already shows`)
+      }
+    }
+    for (const m of inc.mitigations) for (const id of m.evidence ?? []) revealed.add(id)
     for (const id of exhibitIds) if (!revealed.has(id)) error(`exhibit "${id}" can never be revealed`)
+    if (inc.lab) {
+      for (const x of inc.lab.misleading) {
+        if (!exhibitIds.has(x.exhibit)) error(`lab: misleading evidence "${x.exhibit}" is not an exhibit id`)
+      }
+      for (const id of duplicates(inc.lab.startingHypotheses.map((h) => h.toLowerCase())))
+        error(`lab: duplicate starting hypothesis "${id}"`)
+      if (!inc.mitigations.some((m) => m.evidence?.length))
+        error('lab: an enriched incident must show recovery evidence for at least one mitigation')
+      if (!inc.steps.every((st) => st.kind)) error('lab: every diagnostic step of an enriched incident needs a kind')
+      if (inc.review.status !== 'draft' && !inc.review.fingerprint)
+        error('lab: an enriched incident must record the fingerprint of its review')
+    } else {
+      for (const m of inc.mitigations)
+        if (m.evidence?.length) error(`mitigation "${m.id}" reveals evidence, but the incident has no lab block`)
+    }
     if (!inc.steps.some((s) => s.value === 'key')) error('needs at least one key diagnostic step')
     if (!inc.steps.some((s) => s.value === 'low' || s.value === 'misleading'))
       error('needs at least one low-value or misleading step')

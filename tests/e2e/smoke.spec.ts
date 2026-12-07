@@ -179,25 +179,41 @@ test('System Design Studio: enriched pilots state the scenario, and their failur
   await expect(page.getByText('What is observed', { exact: true })).toHaveCount(4)
 })
 
-test('Incident Simulator: investigate, diagnose and read the debrief', async ({ page }) => {
+test('Incident Lab: notebook, investigation, mitigation with recovery verification, and the debrief', async ({ page }) => {
   await open(page, '/incidents/incident-redis-cache-stampede')
   await page.getByRole('button', { name: 'Start the investigation' }).click()
 
+  // A hypothesis is recorded, then revised after evidence arrives; the revision is kept as history.
+  await page.getByLabel('New hypothesis').fill('The database is undersized for normal traffic')
+  await page.getByRole('button', { name: 'Add to the notebook' }).click()
+  await page.getByLabel('Status').selectOption('plausible')
   const steps = page.getByRole('button', { name: /, \d+ minutes$/ })
   await steps.first().click()
   await steps.nth(1).click()
-  await page
-    .getByPlaceholder(/What do you think is happening/)
-    .fill('Many requests rebuild the same expired cache entry at once.')
+  await page.getByLabel('Status').selectOption('weakened')
+  await expect(page.getByText('Revised 2×')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Correlate events' })).toBeVisible()
+
+  await page.getByPlaceholder(/What do you think is happening/).fill('Many requests rebuild the same expired cache entry at once.')
   await page.getByRole('button', { name: 'Commit and see the candidate causes' }).click()
 
   await page.getByRole('radio').first().check()
   await page.getByRole('checkbox').first().check()
-  const fixes = page.getByRole('checkbox')
-  await fixes.last().check()
+  const apply = page.getByRole('button', { name: 'Apply the mitigation' })
+  await expect(apply).toBeDisabled()
+  await page.getByLabel(/Side effects/).fill('Users may see slightly stale data while it is in place.')
+  await apply.click()
+
+  await expect(page.getByRole('heading', { name: 'Verify recovery' })).toBeVisible()
+  await page.getByLabel('Signals that verify recovery').fill('Database CPU and p99 back to baseline.')
+  await page.getByRole('group', { name: 'Has service recovered?' }).getByLabel('Partly').check()
+  await page.getByRole('group', { name: 'Is the root cause eliminated?' }).getByLabel('No', { exact: true }).check()
+  await page.getByRole('checkbox').last().check()
   await page.getByRole('button', { name: 'Submit and see the debrief' }).click()
   await expect(page.getByRole('heading', { name: 'Debrief' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible()
+  await expect(page.getByText('Service recovered: Partly · Root cause eliminated: No')).toBeVisible()
+  await expect(page.getByText(/plausible → weakened/)).toBeVisible()
 })
 
 test('Settings: export progress and import it again', async ({ page }) => {

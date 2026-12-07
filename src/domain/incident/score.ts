@@ -48,6 +48,11 @@ export function revealedEvidence(scenario: IncidentScenario, stepIds: readonly s
   return ids
 }
 
+/** Evidence revealed by applying the chosen mitigations (recovery, or harm). */
+export function mitigationEvidence(scenario: IncidentScenario, mitigationIds: readonly string[]): Set<string> {
+  return new Set(scenario.mitigations.filter((m) => mitigationIds.includes(m.id)).flatMap((m) => m.evidence ?? []))
+}
+
 export function scoreIncident(scenario: IncidentScenario, run: IncidentRun): IncidentScore {
   const S = INCIDENT_SCORE
   const taken = scenario.steps.filter((s) => run.steps.includes(s.id))
