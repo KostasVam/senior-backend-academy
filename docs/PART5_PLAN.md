@@ -1,0 +1,163 @@
+# Part 5: Interactive Engineering Labs
+
+Four work streams on the Part 4 learning architecture: the Concept Explorer (5A), interactive
+visualizers (5B), the System Design Studio (5C) and the Production Incident Lab (5D), connected
+in 5E and verified in 5F. Integration follows `docs/PART5_CONTRACT.md`. Nothing here changes the
+concept model, the evidence model or the attempt pipeline.
+
+## Baseline (commit `a08abe4`, recalculated)
+
+| Measure                                   | Count                  |
+| ----------------------------------------- | ---------------------- |
+| Backend modules                           | 21                     |
+| Foundation domains and checklist topics   | 16 domains, 269 topics |
+| Topics mapped / taught and assessed       | 257 / 254              |
+| Registry concepts                         | 169 (3 drafts)         |
+| Lessons                                   | 40 (1 draft)           |
+| Questions                                 | 793                    |
+| System design scenarios / incidents       | 16 / 10                |
+| Code Lab exercises                        | 29 (16 SQL, 13 Python) |
+| Primers                                   | 77                     |
+| Assessable items / mapped to an objective | 848 / 569              |
+| Persisted data version                    | 2                      |
+
+## What exists and what Part 5 builds on
+
+Inspected in the code, not taken from earlier specifications:
+
+- **Concept pages** (`src/features/concepts/ConceptPage.tsx`) show the summary, the learner's
+  state, next actions, objectives, prerequisites with evidence, evidence by dimension, lessons,
+  study material, assessments, related concepts, alternatives and readings. There is no
+  progressive view, graph, comparison or path.
+- **Explanations** live in lesson `explanation` segments at four depths (refresher,
+  foundational, mechanism, production), in primers, and in worked-example segments. A segment
+  does not say which of its lesson's concepts it explains.
+- **Resource contract**: `RESOURCE_DESCRIPTORS` has a `visualizer` kind with no route;
+  `resourceManifest` derives declarations; the validator rejects concept resources of kinds
+  that have no registry.
+- **Search** (`src/app/search.ts`) indexes pages, modules, questions, designs, incidents and
+  exercises. Concepts, aliases, primers, lessons and flashcards are not indexed. There are no
+  filters.
+- **System Design Lab** (`src/features/lab`): a 15-section stepper, capacity steps graded by
+  tolerance bands, an xyflow editor with an outline editor, 16 node kinds and 8 edge kinds,
+  declarative structural checks, failure injections with revised diagrams, reference variants,
+  rubrics. Workspaces are a strict persisted record (`DesignWorkspaceSchema`).
+- **Incident Simulator** (`src/features/incident`): steps reveal exhibits within a time budget,
+  free-text hypothesis before the candidate list, the documented 100-point score
+  (`src/domain/incident/score.ts`). Progress lives in the session's loose `state` record.
+- **Exhibits**: code, table, series, trace, deploys and diagram, rendered by
+  `src/ui/exhibits/Exhibit.tsx`; charts are hand-written accessible SVG with table alternatives.
+- **Persistence**: data version 2. Learning-event types are a closed list in the schema, so a
+  new type needs a version bump, a migration and a golden export.
+- **Offline**: a build-generated `sw.js` caches the built files. **Code Lab**: PGlite and
+  Pyodide in isolated workers, with network and storage regression tests.
+
+## Decisions
+
+1. **One canonical explanation.** Concept pages show lesson segments and primers in place; they
+   do not copy them. Which segment explains which concept is recorded in a separate handbook
+   index (`src/content/knowledge/handbook.ts`), validated against the lessons, so reviewed
+   lessons and concepts keep their fingerprints.
+2. **Views on the concept page**: quick refresher, foundations, mechanism, production and
+   interview, switched freely and kept in the URL (`?view=`). A view appears only when
+   content for it exists.
+3. **Relationships** come from existing metadata: prerequisites (requires / required by),
+   `related`, `alternatives`, modules and resources (used by), and comparison pages (commonly
+   confused with). No new concept field.
+4. **Knowledge paths and the 5E journeys are one content type** (`src/content/paths/`), so the
+   curriculum is not described twice. 5E adds visualizer and lab steps to the same paths.
+5. **Visualizers** (5B): a pure simulation in `src/domain/sim/<id>.ts` (configuration, state,
+   actions, transitions, observations, invariants, scenarios), a validated registry entry in
+   `src/content/visualizers/<id>.ts`, and a lazily loaded view in `src/features/visualizers/`.
+   Step back and replay re-run the action log from the initial state; derived state is never
+   stored. Opening or using a visualizer records learning events only. Its prediction
+   challenges are formative; the "independent check" is an ordinary question in the bank,
+   answered through the existing attempt pipeline.
+6. **Data version 3** (P5B.1): learning events for visualizer experiments and predictions.
+   **Data version 4** (P5C): optional workspace fields for requirements, assumptions, capacity
+   workbench inputs, ADRs, workflows and revisions. Each bump has a migration and a golden
+   export of the previous version. The incident notebook and postmortem live in the session
+   state that incidents already use.
+7. **Navigation**: the Concepts entry becomes the Concept Explorer; Engineering Labs gains
+   Interactive Visualizers, and the lab entries are renamed System Design Studio and Production
+   Incident Lab. Every existing route keeps working.
+8. **Agents**: lower-cost agents write content (comparisons, paths, scenario and incident
+   enrichment, visualizer texts) and a different agent reviews technical claims against fetched
+   sources and runs experiments. Simulation models, schemas, persistence and security are
+   written or checked line by line by the coordinator.
+
+## Work packages
+
+| Package | Scope                                                                                                                             | Depends on | Status      |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
+| P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done        |
+| P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | not started |
+| P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | not started |
+| P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | not started |
+| P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | not started |
+| P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | not started |
+| P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | not started |
+| P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | not started |
+| P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | not started |
+| P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | not started |
+| P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | not started |
+| P5C.3   | ADRs, failure-injection revisions, structured review                                                                              | P5C.2      | not started |
+| P5C.4   | Four enriched pilot scenarios; Studio workflow on all 16                                                                          | P5C.3      | not started |
+| P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | not started |
+| P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | not started |
+| P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | not started |
+| P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | not started |
+| P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | not started |
+| P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | not started |
+
+Each package ends in an independently buildable commit with its tests, and the live site is
+checked after the push.
+
+## Shared visualizer architecture (P5B.1)
+
+```ts
+interface SimModel<Config, State, Action, Observation> {
+  init(config: Config): State // pure; seeded randomness only through config.seed
+  apply(state: State, action: Action): Step<State> // { ok: true, state, events } | { ok: false, reason }
+  observe(state: State): Observation // derived metrics, never stored
+  invariants(state: State): string[] // empty when every invariant holds
+}
+```
+
+- A run is `{ config, actions[] }`. Its state at step n is the fold of the first n actions, so
+  step back, replay and reset need no stored history. Tests replay every guided scenario and
+  check its declared outcome and the invariants after every step.
+- Shared UI: playback controls (step, back, play/pause, speed, reset; motion off under
+  `prefers-reduced-motion`), an event timeline, a state table that is also the text view, a
+  prediction panel that hides the outcome until the learner commits, and the "what you will
+  learn / assumptions / reading" frame. A visualizer uses only the controls it needs.
+- Registry entries declare: id, title, description, concept objectives illustrated, levels,
+  minutes, prerequisites, assumptions, versions, guided scenarios, actions, readings,
+  simplifications, the linked independent check (question ids) and a review record. The
+  validator checks every reference and that each guided scenario exists in the model.
+
+## Acceptance criteria (from the specification, section 54)
+
+- Concept Explorer over all registry concepts, with deep links, views, an accessible graph and
+  outline, search over concepts, terminology and resources, at least 12 comparisons and 6 paths.
+- 12 reviewed visualizers, each declaring what it models and omits, tested deterministically,
+  connected to a concept, a guided experiment, a prediction, an independent check and reading.
+- The Studio workflow on all 16 scenarios, four enriched pilots; the investigation interface on
+  all 10 incidents, four enriched pilots.
+- No credit for opening or browsing anything; existing progress, workspaces and evidence
+  semantics preserved through migrations with golden exports.
+- Accessibility checked automatically and by hand where the environment allows, with what was
+  not checked stated; performance measured; Code Lab protections unchanged.
+
+## Limitations known at the start
+
+- Simulations are educational models. Passing their tests shows they behave as designed, not
+  that they reproduce Kafka, PostgreSQL or the JVM. Fidelity is a separate claim, recorded per
+  visualizer with the sources and experiments behind it.
+- Reviews are by a second model. No human reviewer is available.
+- Manual accessibility checks are limited to what can be driven in a desktop browser here; no
+  screen reader is available, and that will be stated.
+
+## Results
+
+Recorded per package as it completes.

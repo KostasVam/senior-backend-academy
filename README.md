@@ -240,7 +240,7 @@ scripts/          content CLI, snippet verification, link checker
 tests/            unit/, integration/, e2e/, fixtures/exports/ (a golden export per data version)
 docs/             ALGORITHMS.md, CONTENT_GUIDE.md, COVERAGE.md and FOUNDATIONS.md (generated),
                   LEARNING_SCIENCE.md, ACCESSIBILITY.md, PART4_PLAN.md, PART4_REPORT.md, PART4_1_PLAN.md,
-                  PART5_CONTRACT.md
+                  PART5_CONTRACT.md, PART5_PLAN.md
 ```
 
 Key decisions:
