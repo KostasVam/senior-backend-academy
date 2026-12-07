@@ -394,17 +394,102 @@ reason (`src/domain/concepts/next.ts`). In priority order:
 | no-evidence | no independent answer yet | Test Out (if there are two or more questions) and the lesson or primer |
 | objectives-open | an assessable objective has no correct independent answer | a question on that objective not answered in the last 18 hours, or the lesson |
 | narrow-evidence | every correct answer only recognised an option | a question mapped beyond recognition |
-| retention-check | the last correct answer is 21 days old or more | a short Test Out |
+| retention-check | demonstrated, a week after the first correct answer, with no delayed evidence yet; or needs review (section 13) | a short Test Out, which prefers questions not seen before |
 
 - **No evidence is not failure.** The no-evidence rule offers both paths, and its reason
   says so.
 - **Confidence alone never counts:** only correct independent answers satisfy a rule.
 - **Overrides:** "Not now" records a learning event with the rule and an optional reason.
   That rule is not suggested again for the concept for 7 days.
-- The concept list shows each concept's first suggestion, and a plain evidence summary:
-  - no evidence yet;
-  - not yet shown;
-  - partly shown;
-  - objectives shown.
+- The concept list shows each concept's first suggestion and its learning state (section 13).
 
-  Learning states with retention come with P4.6.
+## 13. Concept learning states
+
+A concept's state is derived from its evidence (section 9) by `src/domain/concepts/states.ts`.
+The thresholds are this application's policies, not scientific measurements, and the states
+describe the evidence, not the person. Nothing is stored: changing a rule changes every state
+on the next load.
+
+The concept state is the first that applies:
+
+| State | When |
+|---|---|
+| Not assessed | no independent answer on the concept. Lack of evidence is not lack of knowledge. |
+| Learning | assisted answers only (guided practice, repeats within 18 hours), or correct independent answers that do not yet meet the Demonstrated rule. The page then also shows "Not enough evidence". |
+| Needs practice | the most recent independent answer was wrong, or a guess. |
+| Demonstrated | the latest answer is correct, and the correct independent answers cover two or more distinct items, at least one mapped beyond recognition, and at least one graded automatically. The same rule as Test Out (section 11). |
+| Retained | Demonstrated, plus a delayed correct answer (below) on a question not seen before. |
+| Needs review | Demonstrated and the last correct answer is 21 days old or more; or Retained and it is 56 days old or more. |
+
+**Per dimension** the state is judged on its own, so strong evidence of one kind never hides
+missing evidence of another:
+
+| State | When |
+|---|---|
+| Not assessed | no independent answer of this kind |
+| Learning | assisted answers only |
+| Needs practice | the latest independent answer of this kind was wrong or a guess |
+| Not enough evidence | correct on one question only |
+| Demonstrated | correct on two or more different questions |
+| Needs review | the last correct answer is 21 days old or more |
+
+What this rules out:
+- reading, opening or skipping never changes a state;
+- one correct choice answer, a correct guess, or the same easy question repeated never gives
+  Demonstrated;
+- guided practice gives Learning, never more;
+- a concept with no answers is Not assessed, never failed.
+
+## 14. Delayed assessment
+
+**A delayed correct answer** is an independent correct answer on the concept:
+- given at least 7 days after the first independent correct answer on the concept;
+- and not within 18 hours after a lesson that teaches the concept was opened or studied
+  (`lesson-started`, `segment-completed` or `example-viewed`), so the reference answer was not
+  just in front of the learner. Such answers are counted and shown as "after study", not as
+  retention.
+
+Each delayed answer is described by what was asked:
+- **same item:** a question answered before (independently or not);
+- **new item:** a question of the concept not answered before;
+- **new context:** a question not answered before that the registry maps as transfer.
+
+**Retained** needs a delayed answer on a new item or in a new context. A delayed answer only
+on a familiar question is shown, but the concept stays Demonstrated: it may show memory of
+that question rather than of the concept.
+
+**Scheduling.** A week after the first correct answer, a Demonstrated concept without
+delayed evidence gets the retention-check suggestion (section 12); so does a concept that
+needs review. The check is a Test Out. Test Out leaves out questions answered in the last
+18 hours and now puts questions never answered before first, so a delayed check uses new
+questions where the concept has them.
+
+**Old progress.** States are derived from the attempts already stored, so existing progress
+gets a state without a migration. Nothing is invented: version 1 data has no learning events,
+so no answer in it is marked "after study", and answers that were never given cannot become
+delayed evidence.
+
+## 15. Confidence calibration
+
+Confidence is chosen before feedback. The analytics page counts automatically graded answers
+whose answer was not revealed, by confidence and result:
+- sure and correct;
+- sure and wrong;
+- unsure and correct;
+- unsure and wrong;
+- guessed and correct;
+- guessed and wrong;
+- "I don't know" (with a wrong or empty answer; with a correct answer it is a guess).
+
+This is reported apart from correctness, as its own outcome. How each kind is used:
+- **Sure and wrong** is the strongest sign of a misconception. It drives the misconception rule
+  (section 12), the weakness trainer and the worst review outcome.
+- **A correct guess** never counts as a correct answer for concept evidence (its score is
+  0.25, below the 0.7 threshold).
+- **Unsure and correct** counts as correct for concept evidence (0.75).
+
+**Known tension.** In subtopic mastery (section 3) an unsure correct answer scores 0.75 where a
+sure one scores 1.0, so claiming certainty can raise that score. The cost of a sure answer
+that turns out wrong (a misconception flag, a shorter review interval) is meant to offset
+this; the effect on honest reporting has not been measured. Concept states do not depend on
+the difference.

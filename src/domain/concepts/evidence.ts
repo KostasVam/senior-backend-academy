@@ -11,8 +11,8 @@
  * - Recall written before the options of a choice question is counted as recall only when
  *   the learner rated it against the explanation, and always as self-assessed.
  *
- * This is the base of the per-concept view. Learning states and retention (P4.6) are derived
- * from it. Nothing here is stored.
+ * This is the base of the per-concept view. Learning states and retention (states.ts) are
+ * derived from it. Nothing here is stored.
  */
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import { attemptScore, classifyAttempts, effectiveConfidence } from '@/domain/scoring'
@@ -33,6 +33,8 @@ export interface DimensionEvidence {
   distinctItemsCorrect: number
   lastIndependentAt?: number
   lastCorrectAt?: number
+  /** Whether the most recent independent attempt in this dimension was correct. */
+  latestCorrect?: boolean
   /** Independent wrong answers given with "I knew it": the strongest sign of a misconception. */
   confidentWrong: number
 }
@@ -46,7 +48,19 @@ export interface ConceptEvidence {
   itemsAttempted: number
   itemsMapped: number
   /** All independent attempts on the concept's items, oldest first, for retention analysis. */
-  timeline: { itemId: string; at: number; correct: boolean; objective: string }[]
+  timeline: TimelineEntry[]
+  /** When each attempted item of the concept was first answered, independently or not. */
+  firstSeen: Record<string, number>
+}
+
+export interface TimelineEntry {
+  itemId: string
+  at: number
+  correct: boolean
+  objective: string
+  dimensions: DeclarableDimension[]
+  /** Graded by the learner against a rubric rather than automatically. */
+  self: boolean
 }
 
 function empty(): DimensionEvidence {
@@ -78,6 +92,7 @@ export function computeConceptEvidence(
     const distinct = new Map<DeclarableDimension, Set<string>>()
     const objectives = new Set<string>()
     const timeline: ConceptEvidence['timeline'] = []
+    const firstSeen: Record<string, number> = {}
     let itemsAttempted = 0
     for (const mapping of concept.assessments) {
       const history = byItem.get(mapping.id) ?? []
@@ -85,8 +100,16 @@ export function computeConceptEvidence(
       for (const { attempt, independent } of history) {
         const correct = !attempt.revealed && attemptScore(attempt) >= DEMONSTRATED_SCORE
         const self = attempt.grading.kind === 'self'
+        firstSeen[attempt.itemId] = Math.min(firstSeen[attempt.itemId] ?? Infinity, attempt.answeredAt)
         if (independent) {
-          timeline.push({ itemId: attempt.itemId, at: attempt.answeredAt, correct, objective: mapping.objective })
+          timeline.push({
+            itemId: attempt.itemId,
+            at: attempt.answeredAt,
+            correct,
+            objective: mapping.objective,
+            dimensions: [...mapping.dimensions],
+            self,
+          })
           if (correct) objectives.add(mapping.objective)
         }
         for (const d of mapping.dimensions) {
@@ -97,6 +120,7 @@ export function computeConceptEvidence(
           }
           e.independent++
           if (self) e.selfAssessed++
+          if (attempt.answeredAt >= (e.lastIndependentAt ?? 0)) e.latestCorrect = correct
           e.lastIndependentAt = Math.max(e.lastIndependentAt ?? 0, attempt.answeredAt)
           if (correct) {
             e.independentCorrect++
@@ -109,10 +133,12 @@ export function computeConceptEvidence(
         // Recall written before the options appeared is recall evidence of its own, self-assessed.
         if (independent && attempt.recall && attempt.recall.selfRating !== undefined) {
           const e = (byDimension.recall ??= empty())
+          const recalled = !attempt.recall.dontKnow && attempt.recall.selfRating === 1
           e.independent++
           e.selfAssessed++
+          if (attempt.answeredAt >= (e.lastIndependentAt ?? 0)) e.latestCorrect = recalled
           e.lastIndependentAt = Math.max(e.lastIndependentAt ?? 0, attempt.answeredAt)
-          if (!attempt.recall.dontKnow && attempt.recall.selfRating === 1) {
+          if (recalled) {
             e.independentCorrect++
             e.lastCorrectAt = Math.max(e.lastCorrectAt ?? 0, attempt.answeredAt)
             const set = distinct.get('recall') ?? new Set<string>()
@@ -131,6 +157,7 @@ export function computeConceptEvidence(
       itemsAttempted,
       itemsMapped: concept.assessments.length,
       timeline,
+      firstSeen,
     })
   }
   return result
@@ -148,17 +175,10 @@ export function hasIndependentEvidence(e: ConceptEvidence | undefined): boolean 
 
 export type EvidenceSummary = 'none' | 'not-yet' | 'some' | 'all'
 
-export const EVIDENCE_SUMMARY_LABEL: Record<EvidenceSummary, string> = {
-  none: 'No evidence yet',
-  'not-yet': 'Not yet shown',
-  some: 'Partly shown',
-  all: 'Objectives shown',
-}
-
 /**
  * A plain description of the evidence, not a mastery state: whether the assessable
  * objectives (those with at least one mapped item) have an independent correct answer.
- * Learning states with retention come in P4.6.
+ * The learning state with retention is in states.ts.
  */
 export function evidenceSummary(
   concept: Concept,

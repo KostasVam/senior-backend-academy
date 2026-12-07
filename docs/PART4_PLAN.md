@@ -182,9 +182,9 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | done (`7364a3b`) |
 | P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done (`5a12f55`) |
 | P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | done (`ccb822d`) |
-| P4.5 | The six reference lesson families end to end, with verified content | done |
-| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | next |
-| P4.7 | Goals and tracks, interview relevance, daily plans | |
+| P4.5 | The six reference lesson families end to end, with verified content | done (`4398e45`) |
+| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done |
+| P4.7 | Goals and tracks, interview relevance, daily plans | next |
 | P4.8 | Fill the foundation gaps that P4.2 identified | |
 | P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
 | P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
@@ -367,6 +367,25 @@ Each line says what no existing item assesses. The P4.5 lessons fill these gaps 
 
   Each review carries a fingerprint, so any later edit fails validation until the lesson is reviewed again. No lesson has had a human review, and the limitations of each review name the claims that were not checked.
 - **Resume point:** P4.6, concept states, delayed assessment and calibration.
+
+## P4.6 result: concept states, delayed assessment and calibration (2026-12-07)
+
+- **Concept states** (`src/domain/concepts/states.ts`, `docs/ALGORITHMS.md` section 13): Not assessed, Learning, Needs practice, Demonstrated, Retained, Needs review.
+  - Demonstrated uses the Test Out rule over all independent answers: two distinct items, one beyond recognition, one graded automatically, and the latest answer correct.
+  - When the answers are too few or too narrow the state is Learning, with "Not enough evidence" instead of a number.
+  - Each evidence dimension has its own state, shown in the concept page's evidence table, so strong recognition never hides missing recall.
+- **Delayed assessment** (section 14).
+  - A delayed correct answer is given at least 7 days after the first correct answer on the concept, and not within 18 hours of studying a lesson that teaches it.
+  - It is described as the same item, a new item, or a new context (an unseen transfer item). Retained needs a new item or a new context.
+  - The retention-check suggestion now fires a week after a concept is first demonstrated, and for Needs review. Test Out puts questions never answered before first.
+- **Calibration** (section 15): the analytics page counts sure, unsure and guessed answers by result, and "I don't know", apart from correctness.
+  - The 0.75 score of an unsure correct answer in subtopic mastery is documented as a known tension, not changed. Changing it would change the existing scoring, which section 15 of the specification asks to keep without a documented reason.
+- **Existing progress.** States are derived from stored attempts, so there is no data version change and no migration. A test derives states from the version 1 golden export and checks that no retention is invented.
+- **Not done here:**
+  - interviewer-assessed evidence: the app has no interviewer grading source, so this source does not exist yet;
+  - dividing an attempt's weight among the concepts it assesses: nothing sums evidence across concepts yet, so nothing is multiplied. This must be revisited if a domain-level score is added (P4.9).
+- **Tests:** 17 unit tests for states, delayed evidence, unseen-first selection, calibration and old progress, and an integration check on the concept page.
+- **Resume point:** P4.7, goals and tracks, interview relevance and daily plans.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

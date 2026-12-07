@@ -55,6 +55,24 @@ export interface CalibrationRow {
   accuracy: number | null
 }
 
+/**
+ * Confidence against correctness, on automatically graded answers whose answer was not
+ * revealed. Confidence is chosen before feedback. "I don't know" followed by a correct answer
+ * is a guess. This is a separate outcome from correctness: it shows how well confidence
+ * predicts results, reported apart from correctness.
+ */
+export interface ConfidenceOutcomes {
+  confidentCorrect: number
+  /** Sure and wrong: the clearest sign of a misconception, and the first thing to revisit. */
+  confidentWrong: number
+  uncertainCorrect: number
+  uncertainWrong: number
+  guessedCorrect: number
+  guessedWrong: number
+  /** "I don't know" with a wrong or empty answer: an honest gap, not a misconception. */
+  didNotKnow: number
+}
+
 export interface AnalyticsSummary {
   total: Tally
   /** First attempt ever made on each item. */
@@ -67,6 +85,7 @@ export interface AnalyticsSummary {
   byDifficulty: Record<Difficulty, Tally>
   /** Automatic questions only: how often each stated confidence was right. */
   calibration: CalibrationRow[]
+  confidenceOutcomes: ConfidenceOutcomes
   /** Confident and wrong: the most valuable items to revisit. */
   misconceptions: number
   correctGuesses: number
@@ -104,6 +123,32 @@ export function summarize(attempts: readonly Attempt[], now: number): AnalyticsS
     return { confidence, attempts: list.length, correct, accuracy: list.length ? correct / list.length : null }
   })
 
+  const confidenceOutcomes: ConfidenceOutcomes = {
+    confidentCorrect: 0,
+    confidentWrong: 0,
+    uncertainCorrect: 0,
+    uncertainWrong: 0,
+    guessedCorrect: 0,
+    guessedWrong: 0,
+    didNotKnow: 0,
+  }
+  for (const a of auto) {
+    const right = a.grading.correct
+    switch (effectiveConfidence(a)) {
+      case 'knew':
+        confidenceOutcomes[right ? 'confidentCorrect' : 'confidentWrong']++
+        break
+      case 'uncertain':
+        confidenceOutcomes[right ? 'uncertainCorrect' : 'uncertainWrong']++
+        break
+      case 'guessed':
+        confidenceOutcomes[right ? 'guessedCorrect' : 'guessedWrong']++
+        break
+      case 'did-not-know':
+        confidenceOutcomes.didNotKnow++
+    }
+  }
+
   const times = graded.map((a) => a.activeMs).filter((ms) => ms > 0).sort((a, b) => a - b)
   const days = [...new Set(attempts.map((a) => dayKey(a.answeredAt)))].sort((a, b) => a - b)
   let streak = 0
@@ -122,6 +167,7 @@ export function summarize(attempts: readonly Attempt[], now: number): AnalyticsS
     byModule,
     byDifficulty,
     calibration,
+    confidenceOutcomes,
     misconceptions: auto.filter((a) => a.confidence === 'knew' && !a.grading.correct).length,
     correctGuesses: auto.filter((a) => effectiveConfidence(a) === 'guessed' && a.grading.correct).length,
     uniqueItems: new Set(graded.map((a) => a.itemId)).size,

@@ -10,13 +10,14 @@ import {
   type DeclarableDimension,
 } from '@/domain/content/knowledge'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
-import {
-  EVIDENCE_SUMMARY_LABEL,
-  evidenceSummary,
-  hasIndependentEvidence,
-  hasIndependentSuccess,
-} from '@/domain/concepts/evidence'
+import { evidenceSummary, hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
 import { lessonsTeaching, type ConceptAction } from '@/domain/concepts/next'
+import {
+  CONCEPT_STATE_LABEL,
+  DIMENSION_STATE_LABEL,
+  RETENTION_KIND_LABEL,
+  type ConceptStateResult,
+} from '@/domain/concepts/states'
 import {
   Badge,
   Button,
@@ -30,7 +31,31 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { References } from '@/ui/question/Feedback'
-import { overrideAction, SUMMARY_TONE, useConceptActions, useRunTarget } from './useConceptActions'
+import {
+  DIMENSION_STATE_TONE,
+  overrideAction,
+  STATE_TONE,
+  useConceptActions,
+  useConceptState,
+  useRunTarget,
+} from './useConceptActions'
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+
+function RetentionNote({ state }: { state: ConceptStateResult }) {
+  const last = state.retention.at(-1)
+  return (
+    <>
+      {last
+        ? `Correct on ${dateFormat.format(last.at)}, on ${RETENTION_KIND_LABEL[last.kind]}, at least a week after an earlier correct answer.`
+        : state.delayedCheckDueAt !== undefined
+          ? `No delayed answer yet. A check is useful from ${dateFormat.format(state.delayedCheckDueAt)}.`
+          : 'No delayed answer yet.'}
+      {state.afterStudy > 0 &&
+        ` ${state.afterStudy} later correct ${state.afterStudy === 1 ? 'answer was' : 'answers were'} given within 18 hours of studying the lesson, so not counted as delayed.`}
+    </>
+  )
+}
 
 function NextAction({ concept, action, primary }: { concept: Concept; action: ConceptAction; primary: boolean }) {
   const { run, error } = useRunTarget()
@@ -95,8 +120,9 @@ export function ConceptPage() {
   const derived = useDerived()
   const concept = content.knowledgeById.get(id)
   const actions = useConceptActions(concept)
+  const state = useConceptState(concept)
   const { run, error } = useRunTarget()
-  if (!concept) {
+  if (!concept || !state) {
     return (
       <EmptyState title="This concept does not exist" action={<ButtonLink to="/concepts">All concepts</ButtonLink>}>
         It may have been renamed or removed.
@@ -104,16 +130,16 @@ export function ConceptPage() {
     )
   }
   const e = derived.conceptEvidence.get(concept.id)
-  const { summary, shown, assessable } = evidenceSummary(concept, e)
+  const { shown, assessable } = evidenceSummary(concept, e)
   const domain = FOUNDATION_DOMAINS.find((d) => d.id === concept.domain)?.title ?? concept.domain
   const lessons = lessonsTeaching(concept.id, content.lessons)
   const questionCount = concept.assessments.filter(
     (m) => m.kind === 'question' && content.questionById.has(m.id),
   ).length
   const missingPrereqs = concept.prerequisites.filter((p) => !hasIndependentSuccess(derived.conceptEvidence.get(p)))
-  const dims = Object.entries(e?.byDimension ?? {}) as [
+  const dims = Object.entries(state.dimensions) as [
     DeclarableDimension,
-    NonNullable<NonNullable<typeof e>['byDimension'][DeclarableDimension]>,
+    ConceptStateResult['dimensions'][DeclarableDimension] & {},
   ][]
   const link = (cid: string) => {
     const c = content.knowledgeById.get(cid)
@@ -148,10 +174,15 @@ export function ConceptPage() {
       {error && <Callout tone="warn">{error}</Callout>}
       <div className="flex flex-wrap gap-1.5 text-xs">
         <Badge>{domain}</Badge>
-        <Badge tone={SUMMARY_TONE[summary]}>{EVIDENCE_SUMMARY_LABEL[summary]}</Badge>
+        <Badge tone={STATE_TONE[state.state]}>{CONCEPT_STATE_LABEL[state.state]}</Badge>
+        {state.state === 'learning' && !state.enoughEvidence && <Badge>Not enough evidence</Badge>}
         {concept.review.status === 'draft' && <Badge tone="warn">Draft content</Badge>}
         {concept.aliases.length > 0 && <span className="text-muted">Also called: {concept.aliases.join(', ')}</span>}
       </div>
+
+      <Callout tone={state.state === 'needs-practice' || state.state === 'needs-review' ? 'warn' : 'info'}>
+        <span className="font-medium">{CONCEPT_STATE_LABEL[state.state]}.</span> {state.reason}
+      </Callout>
 
       <Card>
         <CardHeader
@@ -236,7 +267,7 @@ export function ConceptPage() {
       <Card>
         <CardHeader
           title="Evidence by kind"
-          description="Only independent answers count. Assisted answers (guided practice, repeats within 18 hours) are shown but never counted."
+          description="Each kind is judged on its own, so strong evidence of one kind never hides missing evidence of another. Only independent answers count; assisted answers (guided practice, repeats within 18 hours) are shown but never counted."
         />
         {dims.length ? (
           <div className="overflow-x-auto p-4">
@@ -244,6 +275,7 @@ export function ConceptPage() {
               <thead className="text-left text-xs text-muted">
                 <tr>
                   <th className="py-1 pr-4 font-medium">Kind</th>
+                  <th className="py-1 pr-4 font-medium">State</th>
                   <th className="py-1 pr-4 font-medium">Correct on your own</th>
                   <th className="py-1 pr-4 font-medium">Different questions</th>
                   <th className="py-1 pr-4 font-medium">Self-assessed</th>
@@ -251,19 +283,31 @@ export function ConceptPage() {
                 </tr>
               </thead>
               <tbody>
-                {dims.map(([d, x]) => (
-                  <tr key={d} className="border-t border-line">
-                    <td className="py-1.5 pr-4">{DIMENSION_LABEL[d]}</td>
-                    <td className="py-1.5 pr-4 tabular-nums">
-                      {x.independentCorrect} of {x.independent}
-                    </td>
-                    <td className="py-1.5 pr-4 tabular-nums">{x.distinctItemsCorrect}</td>
-                    <td className="py-1.5 pr-4 tabular-nums">{x.selfAssessed}</td>
-                    <td className="py-1.5 tabular-nums">{x.assisted}</td>
-                  </tr>
-                ))}
+                {dims.map(([d, s]) => {
+                  const x = e?.byDimension[d]
+                  return (
+                    <tr key={d} className="border-t border-line">
+                      <td className="py-1.5 pr-4">{DIMENSION_LABEL[d]}</td>
+                      <td className="py-1.5 pr-4">
+                        <Badge tone={DIMENSION_STATE_TONE[s.state]} title={s.reason}>
+                          {DIMENSION_STATE_LABEL[s.state]}
+                        </Badge>
+                      </td>
+                      <td className="py-1.5 pr-4 tabular-nums">
+                        {x?.independentCorrect ?? 0} of {x?.independent ?? 0}
+                      </td>
+                      <td className="py-1.5 pr-4 tabular-nums">{x?.distinctItemsCorrect ?? 0}</td>
+                      <td className="py-1.5 pr-4 tabular-nums">{x?.selfAssessed ?? 0}</td>
+                      <td className="py-1.5 tabular-nums">{x?.assisted ?? 0}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
+            <p className="mt-3 text-[13px]">
+              <span className="font-medium">Delayed retention: </span>
+              <RetentionNote state={state} />
+            </p>
           </div>
         ) : (
           <p className="p-4 text-sm text-muted">

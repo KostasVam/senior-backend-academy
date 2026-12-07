@@ -15,8 +15,9 @@
  *                         -> a question on that objective, or the lesson
  *  6. narrow-evidence     correct answers only recognised an option
  *                         -> a question that asks for the mechanism or an application
- *  7. retention-check     the last correct answer is three weeks old or more
- *                         -> a short Test Out
+ *  7. retention-check     demonstrated, and a week has passed since the first correct answer
+ *                         with no delayed evidence yet; or the concept needs review
+ *                         (states.ts) -> a short Test Out, which prefers unseen questions
  * Confidence alone never counts: only correct independent answers do.
  *
  * A suggestion the learner sets aside is recorded as a learning event, and that rule is not
@@ -27,6 +28,7 @@ import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import type { Lesson } from '@/domain/content/lesson'
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
+import { conceptState } from './states'
 
 export type ConceptRule =
   | 'misconception'
@@ -52,7 +54,6 @@ export interface ConceptAction {
 }
 
 export const OVERRIDE_QUIET_MS = 7 * 24 * 3_600_000
-export const RETENTION_CHECK_MS = 21 * 24 * 3_600_000
 const BEYOND_RECOGNITION: readonly DeclarableDimension[] = [
   'recall',
   'mechanism',
@@ -183,12 +184,16 @@ export function conceptActions(concept: Concept, ctx: ConceptContext): ConceptAc
     }
   }
 
-  const lastCorrect = e ? Math.max(0, ...Object.values(e.byDimension).map((d) => d.lastCorrectAt ?? 0)) : 0
-  if (success && lastCorrect && ctx.now - lastCorrect >= RETENTION_CHECK_MS && questions.length >= 2) {
+  const state = conceptState(concept, e, ctx)
+  const delayedDue =
+    state.state === 'demonstrated' && state.delayedCheckDueAt !== undefined && ctx.now >= state.delayedCheckDueAt
+  if ((delayedDue || state.state === 'needs-review') && questions.length >= 2) {
     out.push({
       rule: 'retention-check',
       title: 'Check that it has lasted',
-      reason: `The last correct answer was ${Math.floor((ctx.now - lastCorrect) / (24 * 3_600_000))} days ago. A short Test Out shows whether it is retained.`,
+      reason: delayedDue
+        ? 'A week or more has passed since the first correct answer. A short Test Out, on questions not seen before where possible, shows whether it has lasted.'
+        : `${state.reason} A short Test Out shows whether it is retained.`,
       target: { kind: 'test-out', conceptIds: [concept.id] },
     })
   }

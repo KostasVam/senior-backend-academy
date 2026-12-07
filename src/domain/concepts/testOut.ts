@@ -9,7 +9,9 @@
  *  4. misconception check: an item the learner once answered wrongly while sure, otherwise
  *     the unused item on the concept's highest-level objective.
  * Items are distinct, and items answered in the last 18 hours are left out, because their
- * attempts would not be independent. A slot without a candidate is skipped.
+ * attempts would not be independent. Questions never answered before are preferred, so that a
+ * check after a delay tests the concept rather than memory of one question. A slot without a
+ * candidate is skipped.
  *
  * The outcome describes this test only. It is never a permanent label of the learner, and a
  * concept the test could not reach is reported as not assessed, not as unknown.
@@ -58,15 +60,17 @@ export function buildTestOut(
       .filter((a) => !a.revealed && attemptScore(a) < DEMONSTRATED_SCORE && effectiveConfidence(a) === 'knew')
       .map((a) => a.itemId),
   )
+  const seen = new Set(attempts.map((a) => a.itemId))
   const perConcept = concepts.length > 1 ? TEST_OUT_PER_CONCEPT_IN_GROUP : TEST_OUT_PER_CONCEPT
   const used = new Set<string>()
   const plan: TestOutPlan = { itemIds: [], recallItems: [], slots: {}, tooFewItems: [] }
 
   for (const concept of concepts) {
     const levelOf = new Map(concept.objectives.map((o) => [o.id, o.level]))
-    const pool = rng.shuffle(
-      concept.assessments.filter((m) => m.kind === 'question' && questions.has(m.id) && !recent.has(m.id)),
-    )
+    // Shuffled, then unseen questions first; the sort is stable, so the shuffle orders each group.
+    const pool = rng
+      .shuffle(concept.assessments.filter((m) => m.kind === 'question' && questions.has(m.id) && !recent.has(m.id)))
+      .sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)))
     if (pool.length < 2) plan.tooFewItems.push(concept.id)
     const take = (slot: TestOutSlot, match: (m: (typeof pool)[number]) => boolean) => {
       if (plan.itemIds.length >= TEST_OUT_MAX_ITEMS) return

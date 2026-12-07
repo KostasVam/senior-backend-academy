@@ -3,9 +3,10 @@ import { Link } from 'react-router'
 import { useContent, useDerived } from '@/app/store'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
 import { conceptActions } from '@/domain/concepts/next'
-import { EVIDENCE_SUMMARY_LABEL, evidenceSummary } from '@/domain/concepts/evidence'
+import { evidenceSummary } from '@/domain/concepts/evidence'
+import { CONCEPT_STATE_LABEL, conceptState } from '@/domain/concepts/states'
 import { Badge, Button, Callout, Card, CardHeader, Input, PageHeader } from '@/ui/primitives'
-import { SUMMARY_TONE, useConceptContext, useRunTarget } from './useConceptActions'
+import { STATE_TONE, useConceptContext, useRunTarget } from './useConceptActions'
 
 export function ConceptsPage() {
   const content = useContent()
@@ -24,6 +25,7 @@ export function ConceptsPage() {
         .map((c) => ({
           concept: c,
           evidence: evidenceSummary(c, derived.conceptEvidence.get(c.id)),
+          state: conceptState(c, derived.conceptEvidence.get(c.id), ctx),
           next: conceptActions(c, ctx)[0],
         })),
     })).filter((g) => g.concepts.length)
@@ -33,7 +35,7 @@ export function ConceptsPage() {
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
         title="Concepts"
-        description="The ideas the questions, lessons and labs are built on, each with its objectives, what your answers show, and a suggested next step. “No evidence yet” only means you have not answered on it here."
+        description="The ideas the questions, lessons and labs are built on, each with its objectives, what your answers show, and a suggested next step. “Not assessed” only means you have not answered on it here."
       />
       <Input
         type="search"
@@ -60,7 +62,7 @@ export function ConceptsPage() {
             }
           />
           <ul className="divide-y divide-line">
-            {concepts.map(({ concept, evidence, next }) => (
+            {concepts.map(({ concept, evidence, state, next }) => (
               <li key={concept.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                 <div className="min-w-0">
                   <Link to={`/concepts/${concept.id}`} className="font-medium hover:underline">
@@ -69,7 +71,12 @@ export function ConceptsPage() {
                   {next && <p className="mt-0.5 text-[13px] text-muted">Next: {next.title}</p>}
                 </div>
                 <div className="text-right">
-                  <Badge tone={SUMMARY_TONE[evidence.summary]}>{EVIDENCE_SUMMARY_LABEL[evidence.summary]}</Badge>
+                  <Badge tone={STATE_TONE[state.state]} title={state.reason}>
+                    {CONCEPT_STATE_LABEL[state.state]}
+                  </Badge>
+                  {state.state === 'learning' && !state.enoughEvidence && (
+                    <p className="mt-1 text-xs text-muted">Not enough evidence</p>
+                  )}
                   {evidence.assessable > 0 && (
                     <p className="mt-1 text-xs text-muted">
                       {evidence.shown} of {evidence.assessable} objectives

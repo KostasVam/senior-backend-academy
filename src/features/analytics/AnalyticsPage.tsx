@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useContent, useDerived } from '@/app/store'
 import { CURRICULUM, subtopicKey } from '@/content/curriculum'
-import { weeklyTrend } from '@/domain/analytics/selectors'
+import { weeklyTrend, type ConfidenceOutcomes } from '@/domain/analytics/selectors'
 import { now } from '@/domain/clock'
 import { DIFFICULTIES } from '@/domain/content/schema'
 import { MASTERY_STATE_LABEL } from '@/domain/mastery'
@@ -12,6 +12,47 @@ import { SERIES_COLORS } from '@/ui/charts/scale'
 import { CONFIDENCE_LABEL, DIFFICULTY_LABEL, formatDate, formatDuration, percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader, Stat } from '@/ui/primitives'
+
+/** Confidence against correctness, as counts: a separate outcome from correctness itself. */
+function ConfidenceOutcomesCard({ outcomes: o }: { outcomes: ConfidenceOutcomes }) {
+  const rows: [string, number, string][] = [
+    ['Sure and correct', o.confidentCorrect, 'Confidence that matched the result.'],
+    ['Sure and wrong', o.confidentWrong, 'The clearest sign of a misconception. These are suggested first for review.'],
+    ['Unsure and correct', o.uncertainCorrect, 'Counts as correct. More than you thought you knew.'],
+    ['Unsure and wrong', o.uncertainWrong, 'An honest gap: the uncertainty was right.'],
+    ['Guessed and correct', o.guessedCorrect, 'Not counted as understanding, whatever the result.'],
+    ['Guessed and wrong', o.guessedWrong, 'An honest gap.'],
+    ['“I don’t know”', o.didNotKnow, 'An honest gap, never treated as a misconception.'],
+  ]
+  return (
+    <Card>
+      <CardHeader
+        title="Confidence and correctness"
+        description="Automatically graded answers only. Confidence is chosen before feedback. An unsure correct answer still counts as a correct answer on a concept; a sure but wrong answer is flagged as a possible misconception."
+      />
+      <div className="overflow-x-auto p-4">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted">
+            <tr>
+              <th className="py-1 pr-4 font-medium">Confidence and result</th>
+              <th className="py-1 pr-4 font-medium">Answers</th>
+              <th className="py-1 font-medium">What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, n, meaning]) => (
+              <tr key={label} className="border-t border-line">
+                <td className="py-1.5 pr-4">{label}</td>
+                <td className="py-1.5 pr-4 tabular-nums">{n}</td>
+                <td className="py-1.5 text-muted">{meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  )
+}
 
 export function AnalyticsPage() {
   const content = useContent()
@@ -90,6 +131,8 @@ export function AnalyticsPage() {
           <BarList rows={summary.calibration.map((c) => ({ key: c.confidence, label: CONFIDENCE_LABEL[c.confidence], value: c.accuracy, display: percent(c.accuracy), detail: `${c.attempts} answers` }))} />
         </ChartFrame>
       </div>
+
+      <ConfidenceOutcomesCard outcomes={summary.confidenceOutcomes} />
 
       <ChartFrame
         title="Accuracy by module"

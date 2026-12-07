@@ -255,6 +255,9 @@ describe('concepts and Test Out', () => {
     const { router } = renderAt('/concepts/java-hashmap')
     expect(await screen.findByRole('heading', { name: 'What to do next' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getAllByText('No evidence yet').length).toBeGreaterThan(0)
+    // No answers yet: the state says so, and every kind of evidence is "not assessed", not failed.
+    expect(screen.getAllByText('Not assessed').length).toBeGreaterThan(1)
+    expect(screen.getByText(/No independent answer yet\. That says nothing either way/)).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: 'Test out' })[0]!)
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/session\//))

@@ -46,6 +46,14 @@ It includes:
   evidence your answers give by kind, and a suggested next step with its reason. Test Out
   checks a concept, a lesson or a whole domain in a few questions; its result describes
   the test, and one correct answer is never enough to count as demonstrated.
+- **Learning states and retention:** each concept, and each kind of evidence on it, is
+  Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review, with
+  "Not enough evidence" instead of a number when answers are too few. Retained needs a
+  correct answer at least a week later on a question not seen before; a short check is
+  suggested once that week has passed. The rules are in `docs/ALGORITHMS.md`, sections 13
+  and 14, and are application policies, not scientific thresholds.
+- **Confidence and correctness:** sure, unsure and guessed answers are counted by result,
+  apart from correctness; sure but wrong answers are reviewed first.
 - **Recall before options:** an optional setting asks choice questions from memory
   first; the options appear after you write an answer or say you do not know.
 - **Primers:** a short orientation for each subtopic (what it is about, what

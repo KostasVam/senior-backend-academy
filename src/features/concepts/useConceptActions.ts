@@ -10,15 +10,26 @@ import {
   type ConceptActionTarget,
   type ConceptContext,
 } from '@/domain/concepts/next'
-import type { EvidenceSummary } from '@/domain/concepts/evidence'
+import { conceptState, type ConceptState, type ConceptStateResult, type DimensionState } from '@/domain/concepts/states'
 import type { Tone } from '@/ui/primitives'
 import { startCustomPractice, startTestOut } from '../session/create'
 
-export const SUMMARY_TONE: Record<EvidenceSummary, Tone> = {
-  none: 'neutral',
-  'not-yet': 'warn',
-  some: 'info',
-  all: 'ok',
+export const STATE_TONE: Record<ConceptState, Tone> = {
+  'not-assessed': 'neutral',
+  learning: 'info',
+  'needs-practice': 'warn',
+  demonstrated: 'ok',
+  'needs-review': 'warn',
+  retained: 'ok',
+}
+
+export const DIMENSION_STATE_TONE: Record<DimensionState, Tone> = {
+  'not-assessed': 'neutral',
+  learning: 'info',
+  'needs-practice': 'warn',
+  'not-enough-evidence': 'neutral',
+  demonstrated: 'ok',
+  'needs-review': 'warn',
 }
 
 /** The context the concept rules need, from the store. */
@@ -39,6 +50,11 @@ export function useConceptContext(): ConceptContext {
     }),
     [content, derived, attempts, events],
   )
+}
+
+export function useConceptState(concept: Concept | undefined): ConceptStateResult | undefined {
+  const ctx = useConceptContext()
+  return useMemo(() => (concept ? conceptState(concept, ctx.evidence.get(concept.id), ctx) : undefined), [concept, ctx])
 }
 
 export function useConceptActions(concept: Concept | undefined): ConceptAction[] {

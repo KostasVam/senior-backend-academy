@@ -171,9 +171,24 @@ export function ScoringPage() {
           questions, beyond recognising an option. Retained also needs a correct answer at least a week earlier. A single correct answer is never enough.
         </p>
         <p>Suggestions on a concept page come from fixed rules, each shown with its reason. No evidence is never treated as failure. “Not now” is recorded, and that suggestion stays quiet for a week.</p>
+        <p>
+          Each concept has a state: Not assessed, Learning, Needs practice, Demonstrated, Retained or Needs review. Demonstrated uses the same rule as Test Out, over all your independent answers, and needs the latest one to be correct. When the answers are too few or too narrow, the
+          state is Learning and the page says “Not enough evidence” rather than showing a number. Each kind of evidence also has its own state, so strong recognition never hides missing recall.
+        </p>
+        <p>
+          Retained needs a correct answer at least a week after your first correct answer, on a question you had not seen before, and not within 18 hours of studying the lesson. A delayed answer on a familiar question is shown but does not count, because it may show memory of
+          the question rather than of the idea. A week after a concept is first demonstrated, a short check is suggested; Test Out puts unseen questions first. These thresholds are this app’s choices, not scientific rules.
+        </p>
       </Section>
 
-      <Section title="9. What these numbers cannot tell you">
+      <Section title="9. Confidence and correctness">
+        <p>
+          Confidence is chosen before feedback, and the Analytics page counts sure, unsure and guessed answers by result. A sure but wrong answer is the clearest sign of a misconception and is reviewed first. A correct guess never counts as understanding. An unsure correct
+          answer counts as correct on a concept; in subtopic mastery it scores 0.75 instead of 1, a known trade-off described in the algorithms document.
+        </p>
+      </Section>
+
+      <Section title="10. What these numbers cannot tell you">
         <ul>
           <li>Recognising the right option is easier than producing an answer under questioning. Practise open questions aloud.</li>
           <li>Self-assessed scores are only as honest as your marking.</li>
