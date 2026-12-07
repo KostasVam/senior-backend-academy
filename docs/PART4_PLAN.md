@@ -187,7 +187,7 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.7 | Goals and tracks, interview relevance, daily plans | done |
 | P4.8 | Fill the foundation gaps that P4.2 identified | done |
 | P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | done |
-| P4.10 | Full verification, migration checks, documentation, Part 5 contract | next |
+| P4.10 | Full verification, migration checks, documentation, Part 5 contract | done |
 
 **Order of work.** P4.2 to P4.6 are built around the six pilot families: hash tables, processes and memory, transactions, the request lifecycle, messaging, and money. The whole workflow is shown working on them before P4.8 expands the curriculum.
 
@@ -516,7 +516,7 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 
 - **Resume point:** P4.10, full verification, migration checks, documentation and the Part 5 contract.
 
-## P4.10 result: verification, migration, documentation and the Part 5 contract (in progress)
+## P4.10 result: verification, migration, documentation and the Part 5 contract
 
 **Step 1: a planned view that was missing** (specification section 33).
 - The verification pass found that the evaluation view planned in `docs/LEARNING_SCIENCE.md` for P4.6 and P4.9 had not been built. It is now "Before and after lessons" on the analytics page (`docs/ALGORITHMS.md` section 21).
@@ -570,6 +570,10 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - The full Playwright suite was then run against https://kostasvam.github.io/senior-backend-academy/:
   - **First run:** 11 of 15 passed. Three failures came from the tests, not the site: they used root-absolute paths and a hard-coded `localhost` origin, which do not hold under the `/senior-backend-academy/` path. They now resolve against the base URL. The fourth (lesson progress after a reload) failed once while those tests were timing out beside it.
   - **After the fix:** all 15 passed against the live site, the Code Lab network and storage isolation checks and the accessibility checks included. The suite then passed again locally.
+
+**Step 6: the final report** is `docs/PART4_REPORT.md` (specification section 38). It also lists what remains open.
+
+**Part 4 is complete.** No resume point remains in Part 4. The next work is Part 5, behind `docs/PART5_CONTRACT.md`, together with the open items in the report.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
