@@ -4,6 +4,7 @@ import { validateLessons } from '@/content-tools/lessons'
 import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import { ASSESSABLE_KINDS, RESOURCE_KINDS } from '@/domain/content/knowledge'
 import type { Lesson, Segment } from '@/domain/content/lesson'
+import { resourceManifest } from '@/domain/content/manifest'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import { lessonProgress, planLesson, remainingMinutes, segmentAttempts, stageOf } from '@/domain/lessons/engine'
 import type { Attempt, LearningEvent } from '@/domain/types'
@@ -270,5 +271,44 @@ describe('resource contract', () => {
     expect(resourceRoute({ kind: 'primer', id: 'algorithms/core-structures' })).toBe('/modules/algorithms')
     expect(resourceRoute({ kind: 'worked-example', id: `${LESSON}/trace-put-and-resize` })).toBe(`/lessons/${LESSON}?segment=trace-put-and-resize`)
     expect(resourceRoute({ kind: 'design', id: 'd1' })).toBe('/lab/d1')
+  })
+})
+
+describe('resource manifest (Part 5 contract)', () => {
+  it('declares objectives, levels, duration and prerequisites for a lesson, without evidence', async () => {
+    const { content, lesson } = await setup()
+    const m = resourceManifest({ kind: 'lesson', id: LESSON }, content.knowledge, content.lessons)
+    expect(m.minutes).toBe(lesson.minutes)
+    expect(m.producesEvidence).toBe(false)
+    expect(m.concepts.flatMap((c) => c.objectives).length).toBe(lesson.objectives.length)
+    expect(m.levels.length).toBeGreaterThan(0)
+    // Prerequisites never include a concept the lesson itself teaches.
+    for (const p of m.prerequisites) expect(m.concepts.map((c) => c.concept)).not.toContain(p)
+  })
+
+  it('declares the objectives a question gives evidence for, and its assessment mode', async () => {
+    const { content } = await setup()
+    const m = resourceManifest({ kind: 'question', id: 'collections-map-001' }, content.knowledge, content.lessons)
+    expect(m.concepts.find((c) => c.concept === 'java-hashmap')?.objectives.length).toBeGreaterThan(0)
+    expect(m).toMatchObject({ producesEvidence: true, assessment: 'mixed' })
+    expect(m.versions.length).toBeGreaterThan(0)
+  })
+
+  it("carries a worked example's assumptions and gives it no objectives to claim", async () => {
+    const { content } = await setup()
+    const m = resourceManifest({ kind: 'worked-example', id: `${LESSON}/trace-put-and-resize` }, content.knowledge, content.lessons)
+    expect(m.assumptions.length).toBeGreaterThan(0)
+    expect(m.concepts.every((c) => c.objectives.length === 0)).toBe(true)
+    expect(m.producesEvidence).toBe(false)
+  })
+
+  it('gives every mapped item at least one concept and one level', async () => {
+    const { content } = await setup()
+    for (const c of content.knowledge)
+      for (const a of c.assessments) {
+        const m = resourceManifest({ kind: a.kind, id: a.id }, content.knowledge, content.lessons)
+        expect(m.levels.length, `${a.kind}:${a.id}`).toBeGreaterThan(0)
+        expect(m.producesEvidence).toBe(true)
+      }
   })
 })

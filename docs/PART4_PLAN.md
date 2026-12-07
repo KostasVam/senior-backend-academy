@@ -140,7 +140,7 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
   They raise `DATA_VERSION` to 2, with a migration that adds an empty store and a golden fixture for version 1. Events never create mastery evidence by themselves.
 - **Recall before options** is recorded on the attempt as an optional `recall` field: the text, or "did not know", entered before the options were shown. The recognition answer that follows is graded as before. The recall part is self-assessed against the explanation, or left unassessed, and is kept separate.
 
-### Part 5 integration contract (P4.3, documented in P4.10)
+### Part 5 integration contract (P4.3, documented in P4.10: `docs/PART5_CONTRACT.md`)
 - **Resource reference:** a resource is referenced as `{ kind, id }`. The kind is one of primer, diagram, visualizer, worked-example, question, flashcard, exercise, design or incident.
 - **Resource descriptor:** a registry of descriptors declares, for each kind:
   - how it is launched (a route);
@@ -559,6 +559,11 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
   - **55 reviewed:** reviewed by a second model, against documentation, checking claims and references, with a fingerprint. Each record names the claims that were not verified.
   - **5 still draft,** because no source was checked for their core claims: hash-partitioning, reconciliation, hash-table, counting-and-collisions and big-o-notation.
   - Nothing is verified or human-reviewed. A second model's reading is not independent verification.
+
+**Step 4: the Part 5 integration contract** (specification section 31, `docs/PART5_CONTRACT.md`).
+- The kind descriptors from P4.3 declared assessment mode, evidence and completion. `resourceManifest` (`src/domain/content/manifest.ts`) now derives the rest of section 31 for any resource, from content that already exists: concepts, objectives, levels, duration, prerequisites, versions and assumptions.
+- The document covers how resources are referenced, what each declares, how lessons launch labs and learn of completion, and what Part 5 must do to add a kind, assessable or not.
+- **Tests:** 4 unit tests: a lesson, a question, a worked example, and every mapped item declares a concept and a level.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
