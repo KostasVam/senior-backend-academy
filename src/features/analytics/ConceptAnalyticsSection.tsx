@@ -11,6 +11,7 @@ import { ChartFrame, DataTable } from '@/ui/charts/ChartFrame'
 import { percent } from '@/ui/labels'
 import { Card, CardHeader, Stat } from '@/ui/primitives'
 import { useConceptContext } from '../concepts/useConceptActions'
+import { EvaluationCard } from './EvaluationCard'
 
 const STATE_COLUMNS: readonly ConceptState[] = [
   'not-assessed',
@@ -180,6 +181,7 @@ export function ConceptAnalyticsSection() {
           />
         </ChartFrame>
       )}
+      <EvaluationCard />
     </section>
   )
 }

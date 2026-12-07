@@ -277,7 +277,7 @@ These rules are tested in the code. They are product policies, not research find
 
 ## Evaluating the application itself
 
-The application cannot show that it causes learning. It can help a learner see their own progress honestly. A local-only evaluation view (P4.6 and P4.9) compares:
+The application cannot show that it causes learning. It can help a learner see their own progress honestly. A local-only evaluation view compares the following (planned for P4.6 and P4.9, built in P4.10: "Before and after lessons" on the analytics page, `docs/ALGORITHMS.md` section 21):
 - the initial diagnostic, before instruction;
 - the immediate post-lesson assessment;
 - delayed independent assessment, on different but matched items where they exist;

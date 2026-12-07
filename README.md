@@ -63,6 +63,10 @@ It includes:
 - **Accessibility:** WCAG 2.2 AA is the target; an automated axe-core check runs on the Academy
   pages in both themes with learner data loaded. What is and is not covered is in
   `docs/ACCESSIBILITY.md`.
+- **Before and after lessons:** for the concepts a lesson has taught, the analytics page sets
+  answers before instruction against answers right after, a week or more later (new questions
+  only) and on transfer questions. Its limitations are on the card; it describes your record and
+  claims no effect.
 - **Concept analytics:** the analytics page adds foundations coverage by domain, evidence by
   dimension (recognition, recall, application, transfer and others), concepts recognised but
   not yet recalled, delayed retention, review workload for the coming week, prerequisite gaps and

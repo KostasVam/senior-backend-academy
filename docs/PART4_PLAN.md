@@ -516,6 +516,13 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 
 - **Resume point:** P4.10, full verification, migration checks, documentation and the Part 5 contract.
 
+## P4.10 result: verification, migration, documentation and the Part 5 contract (in progress)
+
+**Step 1: a planned view that was missing** (specification section 33).
+- The verification pass found that the evaluation view planned in `docs/LEARNING_SCIENCE.md` for P4.6 and P4.9 had not been built. It is now "Before and after lessons" on the analytics page (`docs/ALGORITHMS.md` section 21).
+- It covers the concepts a lesson has taught, in four phases: before instruction, right after, a week or more later on new questions, and transfer. Delayed repeats of a question are left out and counted. The limitations of section 33 are on the card.
+- **Tests:** 5 unit tests: no lesson, no phases; the phase boundaries; a delayed repeat left out; diagnostic answers and guesses; transfer items.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.

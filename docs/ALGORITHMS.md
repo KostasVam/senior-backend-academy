@@ -632,3 +632,27 @@ nothing here predicts an interview outcome.
 | Progress by stage | The active track's stages (section 9), with mastery and the share of subtopics tested. |
 
 Confidence calibration and accuracy by module stay where they were on the same page.
+
+## 21. Before and after lessons (learning evaluation)
+
+`src/domain/analytics/evaluation.ts` describes one learner's own record around instruction, for
+the concepts a lesson has taught. It is not a measure of what the application causes.
+
+- **Instruction starts** at the first lesson activity on a concept: a lesson event, or an answer
+  given inside a lesson, on a lesson whose objectives include the concept.
+- **Answers** are independent answers (section 3) on the concept's mapped questions. "Correct"
+  means correct, not revealed and not a guess.
+
+| Phase | Answers in it |
+|---|---|
+| Before instruction | Diagnostic answers, and any answer before instruction started |
+| Right after | Within a day of the start |
+| A week or more later | Seven days or more after the start, on a question with no earlier attempt of any kind |
+| Transfer | Questions registered as transfer evidence for the concept, after the start |
+
+- Answers between one and seven days after the start fall in no phase.
+- A delayed answer on a question seen before is counted apart and left out, because familiarity
+  inflates it.
+- The card lists the limitations: the questions and their difficulty differ by phase, the
+  learner chose what and when to study, prior experience, repeated exposure, self-assessment
+  bias, and incomplete retention data.
