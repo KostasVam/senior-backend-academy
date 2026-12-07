@@ -69,7 +69,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: CronJob', url: 'https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-005',
@@ -117,7 +117,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Configure a Pod to Use a ConfigMap', url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-006',
@@ -174,7 +174,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Kubernetes Scheduler', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-007',
@@ -249,7 +249,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Persistent Volumes', url: 'https://kubernetes.io/docs/concepts/storage/persistent-volumes/', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-008',
@@ -327,7 +327,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
     ],
     hints: ['CPU utilisation is a percentage of which value: the request or the limit?', 'The HPA multiplies the current replica count by the ratio of current to target utilisation and rounds up.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-009',
@@ -419,7 +419,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
     ],
     hints: ['Which Pods does the Service select after the rollout has finished?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-010',
@@ -502,7 +502,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Encrypting Confidential Data at Rest', url: 'https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-kubernetes-011',

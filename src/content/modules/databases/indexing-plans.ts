@@ -461,7 +461,7 @@ export default defineQuestions('databases', 'indexing-plans', [
       { title: 'Oracle Database 19c Concepts: Indexes and Index-Organized Tables', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/indexes-and-index-organized-tables.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-plans-005',
@@ -579,7 +579,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['Compare `Heap Fetches` with the number of rows returned.', 'Which process marks heap pages as all-visible, and when did it last run?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-plans-006',
@@ -681,7 +681,7 @@ export default defineQuestions('databases', 'indexing-plans', [
       { title: 'PostgreSQL documentation: Partial Indexes', url: 'https://www.postgresql.org/docs/current/indexes-partial.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-plans-007',
@@ -793,7 +793,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['What is the difference between an exact and a lossy heap block?', 'Which setting limits the memory of a bitmap?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-plans-008',
@@ -907,6 +907,6 @@ export default defineQuestions('databases', 'indexing-plans', [
       { title: 'PostgreSQL documentation: Index-Only Scans and Covering Indexes', url: 'https://www.postgresql.org/docs/current/indexes-index-only-scans.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

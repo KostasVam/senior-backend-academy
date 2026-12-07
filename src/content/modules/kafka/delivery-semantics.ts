@@ -379,7 +379,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
       { title: 'KafkaConsumer (Kafka 4.0 API): Offsets and consumer position', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-delivery-005',
@@ -459,7 +459,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
       { title: 'PostgreSQL 17 documentation: INSERT, ON CONFLICT clause', url: 'https://www.postgresql.org/docs/17/sql-insert.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-delivery-006',
@@ -547,7 +547,7 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     ],
     hints: ['Which of these calls knows about the producer\'s transaction?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-delivery-007',
@@ -630,6 +630,6 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     ],
     hints: ['Does instance 7 share a transactional id with instance 3?', 'What does `consumer.groupMetadata()` contain?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

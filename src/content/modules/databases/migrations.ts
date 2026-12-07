@@ -358,7 +358,7 @@ export default defineQuestions('databases', 'migrations', [
       { title: 'PostgreSQL documentation: ALTER TABLE', url: 'https://www.postgresql.org/docs/current/sql-altertable.html', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'databases-migrations-005',
@@ -439,7 +439,7 @@ export default defineQuestions('databases', 'migrations', [
     ],
     hints: ['Which defaults must be computed separately for every existing row?', 'Which type changes alter the on-disk size of a value?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-migrations-006',
@@ -523,7 +523,7 @@ export default defineQuestions('databases', 'migrations', [
       { title: 'Redgate Flyway documentation: Group setting', url: 'https://documentation.red-gate.com/fd/flyway-group-setting-277579001.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-migrations-007',
@@ -632,6 +632,6 @@ export default defineQuestions('databases', 'migrations', [
     ],
     hints: ['Since which version can `ADD VALUE` run inside a transaction, and with what restriction?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

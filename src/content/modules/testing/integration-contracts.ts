@@ -377,7 +377,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       { title: 'Growing Object-Oriented Software, Guided by Tests (Freeman and Pryce)', kind: 'book', locator: 'Chapter 8, Building on Third-Party Code (Only Mock Types That You Own)' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-integration-005',
@@ -526,7 +526,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       { title: 'Testcontainers for Java: JUnit 5 integration', url: 'https://java.testcontainers.org/test_framework_integration/junit_5/', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-integration-006',
@@ -602,7 +602,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       { title: 'HikariCP: configuration (minimumIdle defaults to maximumPoolSize)', url: 'https://github.com/brettwooldridge/HikariCP', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'testing-integration-007',
@@ -659,7 +659,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       { title: 'Pact Broker documentation: Recording deployments and releases', url: 'https://docs.pact.io/pact_broker/recording_deployments_and_releases', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-integration-008',

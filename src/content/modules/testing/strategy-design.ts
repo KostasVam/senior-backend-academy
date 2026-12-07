@@ -356,7 +356,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'Martin Fowler: TestCoverage', url: 'https://martinfowler.com/bliki/TestCoverage.html', kind: 'article' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'testing-strategy-005',
@@ -449,7 +449,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'Python documentation: unittest.mock, Where to patch', url: 'https://docs.python.org/3/library/unittest.mock.html#where-to-patch', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'testing-strategy-006',
@@ -535,7 +535,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'Martin Fowler: GivenWhenThen', url: 'https://martinfowler.com/bliki/GivenWhenThen.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-strategy-007',
@@ -649,7 +649,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'Martin Fowler: Mocks Aren\'t Stubs', url: 'https://martinfowler.com/articles/mocksArentStubs.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-strategy-008',

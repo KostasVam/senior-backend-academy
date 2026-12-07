@@ -440,7 +440,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sre-incidents-005',
@@ -513,7 +513,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-incidents-006',
@@ -691,7 +691,7 @@ export default defineQuestions('sre', 'incident-recovery', [
     ],
     hints: ['Compare how much each of the three series grows over the nine hours.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sre-incidents-007',
@@ -776,7 +776,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       'Add three terms: provisioning, the base backup, and the WAL.',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sre-incidents-008',

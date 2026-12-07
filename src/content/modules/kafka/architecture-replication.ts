@@ -333,7 +333,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
       { title: 'Apache Kafka 4.0 documentation: Broker configs (replica.selector.class, broker.rack)', url: 'https://kafka.apache.org/40/configuration/broker-configs/', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'kafka-replication-005',
@@ -384,7 +384,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['Does the leader send its own copy anywhere?', 'Each consumer group reads independently of the others.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-replication-006',
@@ -448,7 +448,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
       { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 6, Kafka Internals: Replication' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-replication-007',
@@ -558,7 +558,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['Compare "preferred leader for" with "currently leading".', 'Does any replica need data that it does not have?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'kafka-replication-008',
@@ -662,6 +662,6 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['What does Kafka know about zones when `broker.rack` is not set?', '`min.insync.replicas` applies to one particular `acks` setting.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

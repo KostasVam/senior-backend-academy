@@ -381,7 +381,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
       { title: 'Oracle Database 19c Concepts: Data Concurrency and Consistency', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-tx-005',
@@ -492,7 +492,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     ],
     hints: ['Does session B wait at step 4?', 'After A commits, which version of the row does B look at, and what happens to its `WHERE` clause?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-tx-006',
@@ -530,7 +530,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
       'ora-00054': 'nowait',
     },
     explanation:
-      '- **`40001` with "read/write dependencies"** is PostgreSQL\'s Serializable Snapshot Isolation at work: no row conflict occurred, but the reads and writes of concurrent `SERIALIZABLE` transactions formed a dangerous cycle. The whole transaction must be retried. (`40001` with the text "due to concurrent update" is the row-conflict variant, also raised at `REPEATABLE READ`.)\n- **`25P02`** is not a cause in itself. In PostgreSQL any error aborts the whole transaction, and every following statement is rejected until `ROLLBACK`. The real error is the one before it in the log. Oracle behaves differently: a failed statement is rolled back on its own and the transaction remains usable.\n- **`55P03` with "lock timeout"** comes from `lock_timeout`. The cancelled statement was waiting, not working; the culprit is the session holding the lock. The same SQLSTATE is raised by `NOWAIT`.\n- **ORA-08177** is Oracle `SERIALIZABLE` (snapshot isolation) detecting that a row it wants to change was changed and committed by a transaction that started later than its snapshot.\n- **ORA-01555** means the undo needed to rebuild old block versions for a long query was reused. Longer undo retention, a larger undo tablespace or a shorter query helps.\n- **ORA-00054** is raised immediately when a lock cannot be acquired with `NOWAIT`, which is the default behaviour of DDL; `DDL_LOCK_TIMEOUT` turns it into a bounded wait that ends with the same error.\n\nThe unused causes belong to deadlocks (PostgreSQL `40P01`, Oracle ORA-00060) and to `statement_timeout` (`57014`, `canceling statement due to statement timeout`).',
+      '- **`40001` with "read/write dependencies"** is PostgreSQL\'s Serializable Snapshot Isolation at work: no row conflict occurred, but the reads and writes of concurrent `SERIALIZABLE` transactions formed a dangerous cycle. The whole transaction must be retried. (`40001` with the text "due to concurrent update" is the row-conflict variant, also raised at `REPEATABLE READ`.)\n- **`25P02`** is not a cause in itself. In PostgreSQL any error aborts the whole transaction, and every following statement is rejected until `ROLLBACK`. The real error is the one before it in the log. Oracle behaves differently: a failed statement is rolled back on its own and the transaction remains usable.\n- **`55P03` with "lock timeout"** comes from `lock_timeout`. The cancelled statement was waiting, not working; the culprit is the session holding the lock. The same SQLSTATE is raised by `NOWAIT`.\n- **ORA-08177** is Oracle `SERIALIZABLE` (snapshot isolation) detecting that a row it wants to change was changed by another transaction that committed after its snapshot was taken.\n- **ORA-01555** means the undo needed to rebuild old block versions for a long query was reused. Longer undo retention, a larger undo tablespace or a shorter query helps.\n- **ORA-00054** is raised immediately when a lock cannot be acquired with `NOWAIT`, which is the default behaviour of DDL; `DDL_LOCK_TIMEOUT` turns it into a bounded wait that ends with the same error.\n\nThe unused causes belong to deadlocks (PostgreSQL `40P01`, Oracle ORA-00060) and to `statement_timeout` (`57014`, `canceling statement due to statement timeout`).',
     productionImplications:
       'Classify errors by SQLSTATE or ORA code in the data-access layer instead of by message text, and decide per class: retry the whole transaction (`40001`, `40P01`, ORA-08177, ORA-00060), back off and retry later (`55P03`, ORA-00054), or fail and alert (`25P02` hides the original error; ORA-01555 needs undo sizing or a shorter query). Log the first error of a transaction; with PostgreSQL, alerting on `25P02` alone sends people looking in the wrong place. Retrying a single statement after `40001` is not enough; the transaction\'s reads must be repeated too.',
     misconceptions: [
@@ -546,7 +546,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
       },
     ],
     modelAnswer:
-      'Forty-oh-oh-one with read/write dependencies is PostgreSQL serializable aborting a transaction because of a dependency cycle, so I retry the whole transaction. Twenty-five-P-oh-two means an earlier statement already failed and the transaction is aborted; the real error is the one before it. Fifty-five-P-oh-three with lock timeout means the statement waited too long for a lock and someone else holds it. ORA-08177 is Oracle serializable hitting a row that a newer transaction changed. ORA-01555 is undo that was overwritten before a long query finished. ORA-00054 is a lock that could not be acquired without waiting, typically DDL on a busy table.',
+      'Forty-oh-oh-one with read/write dependencies is PostgreSQL serializable aborting a transaction because of a dependency cycle, so I retry the whole transaction. Twenty-five-P-oh-two means an earlier statement already failed and the transaction is aborted; the real error is the one before it. Fifty-five-P-oh-three with lock timeout means the statement waited too long for a lock and someone else holds it. ORA-08177 is Oracle serializable hitting a row that another transaction changed and committed after its snapshot. ORA-01555 is undo that was overwritten before a long query finished. ORA-00054 is a lock that could not be acquired without waiting, typically DDL on a busy table.',
     followUps: [
       {
         prompt: 'Which of these errors should a generic retry wrapper retry automatically, and what must that wrapper retry exactly?',
@@ -581,7 +581,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
       { title: 'Oracle Database 19c Concepts: Transactions, Statement-Level Atomicity', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/transactions.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-tx-007',
@@ -688,7 +688,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     ],
     hints: ['Which row lock does a PostgreSQL foreign key check take on the parent row, and what conflicts with it?', 'What makes Oracle lock a whole child table?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-tx-008',

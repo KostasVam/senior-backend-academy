@@ -407,7 +407,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Monolith to Microservices (Newman)', kind: 'book', locator: 'Chapter 3, Splitting the Monolith: Parallel Run, Branch by Abstraction, Change Data Capture' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-styles-005',
@@ -483,7 +483,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Monolith to Microservices (Newman)', kind: 'book', locator: 'Chapter 3, Pattern: Branch by Abstraction' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-styles-006',
@@ -571,7 +571,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Martin Fowler: Architecture Decision Record', url: 'https://martinfowler.com/bliki/ArchitectureDecisionRecord.html', kind: 'article' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-styles-007',
@@ -654,7 +654,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Monolith to Microservices (Newman)', kind: 'book', locator: 'Chapter 4, Decomposing the Database: data synchronisation patterns' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-styles-008',
@@ -791,7 +791,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Stream Processing' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'arch-styles-009',
@@ -975,6 +975,6 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     ],
     hints: ['Compare `..domain` with the package that contains `Invoice`.'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

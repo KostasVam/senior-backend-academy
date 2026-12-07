@@ -327,7 +327,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
       { title: 'RabbitMQ documentation: Exchanges', url: 'https://www.rabbitmq.com/docs/exchanges', kind: 'official' },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-routing-005',
@@ -454,7 +454,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
       { title: 'RabbitMQ tutorial 5: Topics', url: 'https://www.rabbitmq.com/tutorials/tutorial-five-java', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-routing-006',
@@ -552,7 +552,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
     ],
     hints: ['Collect the set of queues each message reaches before counting copies.', 'Does an alternate exchange make a message "routed"?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-routing-007',
@@ -641,6 +641,6 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
       { title: 'RabbitMQ documentation: Time-To-Live and Expiration (queue TTL)', url: 'https://www.rabbitmq.com/docs/ttl', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

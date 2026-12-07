@@ -374,7 +374,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
       { title: 'RabbitMQ tutorial 7: Publisher Confirms', url: 'https://www.rabbitmq.com/tutorials/tutorial-seven-java', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-reliability-005',
@@ -453,7 +453,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
     ],
     hints: ['Compare how the two callbacks use their second parameter.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-reliability-006',
@@ -566,7 +566,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
     ],
     hints: ['Which deliveries does one `basicAck(tag, true)` settle?', 'Do the 16 threads finish in the order the messages were delivered?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-reliability-007',

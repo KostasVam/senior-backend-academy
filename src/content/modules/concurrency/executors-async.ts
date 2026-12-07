@@ -618,7 +618,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['What does `shutdownNow()` do with tasks that have not started yet?', 'How does `Thread.sleep` react to an interrupt?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'concurrency-executors-006',
@@ -783,7 +783,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Which timeout method completes the future exceptionally?', 'Which combinator waits for every future?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'concurrency-executors-007',
@@ -903,7 +903,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Which threads are supposed to run the inner tasks?', 'What are the eight pool threads doing?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'concurrency-executors-008',

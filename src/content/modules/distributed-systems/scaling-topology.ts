@@ -112,7 +112,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     ],
     hints: ['For 4 to 5, list `k % 4` and `k % 5` for k = 0 to 19 and count the matches.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'distsys-scaling-002',
@@ -212,7 +212,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-scaling-003',
@@ -313,7 +313,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     ],
     hints: ['At which layer does kube-proxy work, and how many connections does a gRPC channel hold?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'distsys-scaling-004',
@@ -370,7 +370,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Partitioning by Hash of Key; Rebalancing Partitions' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-scaling-005',
@@ -435,7 +435,7 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Rebalancing Partitions; Chapter 11, Change Data Capture' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-scaling-006',

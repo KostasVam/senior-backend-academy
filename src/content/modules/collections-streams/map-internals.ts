@@ -548,7 +548,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['Is the bound of `floorEntry` inclusive or exclusive?', 'Is the `toKey` of the one-argument `headMap` part of the view?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-map-006',
@@ -653,7 +653,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['For each option, find the moment where a value is read and the moment where the new value is written. Is anything in between protected?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'collections-map-007',
@@ -754,7 +754,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['Is the constructor argument a number of entries or a number of buckets?', 'At what size does a map with 1,024 buckets and load factor 0.75 resize?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-map-008',
@@ -861,6 +861,6 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['Which half of a `WeakHashMap` entry is weak, and which half is strong?', 'Follow the references from a `Method` object.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

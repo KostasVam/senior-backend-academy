@@ -415,7 +415,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
       { title: 'Python standard library: sys.setrecursionlimit', url: 'https://docs.python.org/3/library/sys.html#sys.setrecursionlimit', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-complexity-006',
@@ -499,7 +499,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['What does a list have to do to its other elements when the first one is removed?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-complexity-007',
@@ -574,7 +574,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['How many rows does the query for page k produce?', 'Sum that over k = 0 to 999.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-complexity-008',
@@ -651,7 +651,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     ],
     hints: ['How many bytes remain to be copied after the k-th frame has been taken?', 'Sum N − 64k for k from 1 to N/64.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-complexity-009',
@@ -772,7 +772,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
       { title: 'Russ Cox: Regular Expression Matching Can Be Simple And Fast', url: 'https://swtch.com/~rsc/regexp/regexp1.html', kind: 'article' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-complexity-010',

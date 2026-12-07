@@ -541,7 +541,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'java-gc-006',
@@ -611,7 +611,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'java-gc-007',
@@ -672,7 +672,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
         id: 'registry-leak',
         text: 'The registry keeps a strong reference to every `NativeImage` it has handed out, so images are never unreachable. Remove them from the registry when a request ends.',
         rationale:
-          'The registry deals in handles; nothing in the evidence shows it holding images. The 1.85 million `Finalizer` objects, one per image, are what keeps them reachable, and they exist only for objects already found unreachable or pending finalization.',
+          'The registry deals in handles; nothing in the evidence shows it holding images. The 1.85 million `Finalizer` objects, one per image, are what keeps them reachable: HotSpot registers one for every instance of a class that overrides `finalize()` when it is allocated, and once the instance becomes unreachable its `Finalizer` holds it, with its thumbnail, until the finalizer thread has run `finalize()`.',
       },
       {
         id: 'collector',
@@ -753,7 +753,7 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     hints: ['Compare the instance counts of rows 2 and 3 of the histogram.', 'What is the `Finalizer` thread waiting for, and who holds it?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-gc-008',
@@ -934,6 +934,6 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     hints: ['What happens to a periodic task after it has run once?', 'What exactly does the lambda capture?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

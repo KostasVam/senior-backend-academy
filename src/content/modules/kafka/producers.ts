@@ -444,7 +444,7 @@ export default defineQuestions('kafka', 'producers', [
     ],
     hints: ['Look at the hash code of the third key.', 'What is the largest value an `int` can hold?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'kafka-producers-005',
@@ -524,7 +524,7 @@ export default defineQuestions('kafka', 'producers', [
       { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 3, Kafka Producers: Partitions' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-producers-006',
@@ -615,7 +615,7 @@ export default defineQuestions('kafka', 'producers', [
       { title: 'Apache Kafka documentation: Producer configs', url: 'https://kafka.apache.org/documentation/#producerconfigs', kind: 'official' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'kafka-producers-007',
@@ -755,7 +755,7 @@ export default defineQuestions('kafka', 'producers', [
     ],
     hints: ['Which producer class is at the top of the Kafka part of the stack?', 'Compare `buffer-available-bytes` with `buffer.memory`.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-producers-008',

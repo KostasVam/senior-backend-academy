@@ -415,7 +415,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
       { title: 'Martin Fowler: Accounting Transaction', url: 'https://martinfowler.com/eaaDev/AccountingTransaction.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'financial-ledger-006',
@@ -521,7 +521,7 @@ export default defineQuestions('financial', 'ledger-integrity', [
     ],
     hints: ['Can you add euro cents to dollar cents?', 'Which unbalanced transaction would each query fail to report?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'financial-ledger-007',

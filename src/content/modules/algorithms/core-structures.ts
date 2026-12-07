@@ -405,7 +405,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 6, Heapsort: heaps and priority queues' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-005',
@@ -501,7 +501,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Algorithms, 4th edition (Sedgewick, Wayne)', kind: 'book', locator: 'Section 1.5, Case Study: Union-Find' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-006',
@@ -563,7 +563,7 @@ export default defineQuestions('algorithms', 'core-structures', [
     ],
     hints: ['After k probes, how large can the remaining range be?', 'What is 2^30, roughly?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-007',
@@ -669,7 +669,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'List.sort (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-008',
@@ -755,7 +755,7 @@ export default defineQuestions('algorithms', 'core-structures', [
     ],
     hints: ['Which end of the deque does `append` add to, and which end does `pop` remove from?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-009',
@@ -812,7 +812,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 6, Heapsort: building a heap' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'algorithms-structures-010',

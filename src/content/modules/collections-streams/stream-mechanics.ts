@@ -424,7 +424,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     ],
     hints: ['When is the argument of an ordinary method call evaluated?', 'What is the type of the parameter of `orElseGet`?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-stream-005',
@@ -551,7 +551,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     ],
     hints: ['Can the number of elements change in each pipeline before `count()`?', 'Does `count()` need to look at the elements if it already knows how many there are?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-stream-006',
@@ -653,7 +653,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'collections-stream-007',

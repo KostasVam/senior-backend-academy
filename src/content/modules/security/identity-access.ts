@@ -370,7 +370,7 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'RFC 6750: OAuth 2.0 Bearer Token Usage, section 3.1 (error codes)', url: 'https://www.rfc-editor.org/rfc/rfc6750.html#section-3.1', kind: 'spec' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'security-identity-005',
@@ -461,7 +461,7 @@ export default defineQuestions('security', 'identity-access', [
     ],
     hints: ['Which value identifies the caller, and where is it used?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-identity-006',
@@ -542,7 +542,7 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'RFC 6749: The OAuth 2.0 Authorization Framework, section 3.3 (access token scope)', url: 'https://www.rfc-editor.org/rfc/rfc6749#section-3.3', kind: 'spec' },
     ],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-identity-007',
@@ -634,7 +634,7 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'SPIFFE concepts', url: 'https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-identity-008',
@@ -708,6 +708,6 @@ export default defineQuestions('security', 'identity-access', [
       { title: 'Spring Security reference: Authentication Persistence and Session Management', url: 'https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

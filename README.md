@@ -16,7 +16,8 @@ It includes:
   - mock interviews: 30, 45 or 60 minutes, with follow-up chains
   - timed exams
   - flashcards
-  - bookmarks
+  - bookmarks, notes and problem reports: "Report a problem" on any item saves what looks
+    wrong; the Bookmarks page lists the reports and copies them as text to send on
 - **System Design Lab:** 16 scenarios, each with 15 sections, a visual architecture
   editor and a keyboard outline editor, capacity exercises, structural checks, failure
   injections, alternative designs with trade-offs, and a reference that stays hidden
@@ -181,9 +182,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
 - **Content:**
   - All 640 planned items exist and every module meets its target; see
     [docs/COVERAGE.md](docs/COVERAGE.md).
-  - The first 259 items have been reviewed by a second reader. The 381 added later are
-    marked `draft`: their authors ran the snippets and checked many claims against
-    official documentation, but no second reader has gone through them yet.
+  - The first 259 items had a full second-reader review. Of the 381 added later, the
+    327 automatically graded questions had a lighter answer-key review (a second model
+    checked each key, rationale and calculation, followed by a manual spot check) and are
+    marked `reviewed`. The 54 open questions are still `draft`. Authors ran every snippet
+    and checked many claims against official documentation.
 - **Grading:**
   - There is no code execution in the browser. "Predict the output" items are static;
     their outputs were verified when authored.

@@ -615,7 +615,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['Which object does each synchronized method lock?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-locks-006',
@@ -726,7 +726,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['When `await()` returns, what does the producer know about the buffer?', 'Compare how `put` and `take` wait.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-locks-007',
@@ -792,7 +792,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['Can the producer enter its synchronized block while the consumer holds the monitor?', 'When can a notified thread actually continue?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-locks-008',
@@ -852,7 +852,7 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['How many requests per second can pass through one lock that is held 2 ms each time?', 'What does the CPU allow, independently of locks?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'concurrency-locks-009',
@@ -1000,6 +1000,6 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['What can happen between reading `prices` and reading `size`?', 'Where does the exception occur relative to `validate`?'],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

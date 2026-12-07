@@ -427,7 +427,7 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
     ],
     hints: ['Which requests reach the database?'],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'redis-patterns-006',
@@ -530,7 +530,7 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
       { title: 'Redis documentation: SET', url: 'https://redis.io/docs/latest/commands/set/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'redis-patterns-007',
@@ -611,6 +611,6 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
     ],
     hints: ['Can the cache be switched without removing anything from it?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

@@ -510,7 +510,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-transactions-006',
@@ -590,7 +590,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
     ],
     hints: ['Which of these effects can a database rollback not undo?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'spring-transactions-007',
@@ -690,7 +690,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
     ],
     prerequisites: ['Declarative transactions', 'Application events', 'Transaction propagation'],
     versions: [
-      { tech: 'Spring Framework', range: '6.1+', note: 'A @Transactional listener method must declare REQUIRES_NEW; plain REQUIRED is rejected at start-up.' },
+      { tech: 'Spring Framework', range: '6.1+', note: 'A @Transactional listener method must declare REQUIRES_NEW, or NOT_SUPPORTED to run without a transaction; plain REQUIRED is rejected at start-up.' },
     ],
     references: [
       {
@@ -710,7 +710,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-transactions-008',
@@ -780,7 +780,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-transactions-009',
@@ -897,6 +897,6 @@ export default defineQuestions('spring-hibernate', 'transactions', [
     ],
     hints: ['What does PostgreSQL do when a `REPEATABLE READ` transaction tries to update a row that another transaction changed and committed after the snapshot?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

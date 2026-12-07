@@ -113,6 +113,25 @@ describe('persistence across reload', () => {
   })
 })
 
+describe('problem reports', () => {
+  it('saves a report on a question and lists it under bookmarks', async () => {
+    await bootApp()
+    const user = userEvent.setup()
+    const q = await singleQuestion()
+    renderAt(`/question/${q.id}`)
+    await user.click(await screen.findByRole('button', { name: 'Report a problem' }, { timeout: 5000 }))
+    await user.type(screen.getByLabelText('What looks wrong?'), 'Option b is also defensible.')
+    await user.click(screen.getByRole('button', { name: 'Save report' }))
+    expect(useApp.getState().itemState[q.id]?.report).toMatchObject({ text: 'Option b is also defensible.', rev: q.rev })
+    expect(screen.getByRole('button', { name: 'Problem reported' })).toBeInTheDocument()
+
+    renderAt('/bookmarks')
+    await user.click(await screen.findByRole('radio', { name: /Reported \(1\)/ }))
+    expect(await screen.findByText('Option b is also defensible.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Copy 1 report as text/ })).toBeInTheDocument()
+  })
+})
+
 describe('lab outline editor', () => {
   function Harness({ initial, onGraph }: { initial: ArchGraph; onGraph: (g: ArchGraph) => void }) {
     const [graph, setGraph] = useState(initial)

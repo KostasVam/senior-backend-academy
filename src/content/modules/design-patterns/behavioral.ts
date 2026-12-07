@@ -470,7 +470,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Refactoring.Guru: Command', url: 'https://refactoring.guru/design-patterns/command', kind: 'article' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-behavioral-005',
@@ -582,7 +582,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
     ],
     hints: ['Which handlers pass a payment on, and which return a final result?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-behavioral-006',
@@ -706,7 +706,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Refactoring.Guru: Observer', url: 'https://refactoring.guru/design-patterns/observer', kind: 'article' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'patterns-behavioral-007',
@@ -796,7 +796,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 9, Making Implicit Concepts Explicit: Specification' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'patterns-behavioral-008',
@@ -912,7 +912,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Item 19: Design and document for inheritance or else prohibit it' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'patterns-behavioral-009',

@@ -112,7 +112,16 @@ export interface ItemState {
   note?: string
   /** Flashcards the learner chose not to see again. */
   suspended?: boolean
+  /** A problem the learner reported with this item (wrong key, unclear wording), to send to the maintainer. */
+  report?: ItemReport
   updatedAt: number
+}
+
+export interface ItemReport {
+  text: string
+  /** The item's `rev` when reported, so a later fix can be told apart from the reported version. */
+  rev?: number
+  at: number
 }
 
 export interface InjectionWork {

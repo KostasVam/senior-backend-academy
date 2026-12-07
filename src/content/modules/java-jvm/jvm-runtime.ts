@@ -476,7 +476,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Is `Config.NAME` a constant variable?', 'When do the field initialisers of `Child` run relative to the `Base` constructor?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-005',
@@ -604,7 +604,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Does "Could not initialize class" say the class was not found?', 'In which thread did the original exception happen, and when?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-006',
@@ -686,7 +686,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-007',
@@ -803,7 +803,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['The message disappeared along with the trace. What object could have neither?', 'What does the JIT do with code paths that throw very often?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-008',
@@ -865,7 +865,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       { title: 'Optimizing Java (Evans, Gough, Newland)', kind: 'book', locator: 'Chapter 10: Understanding JIT Compilation' },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-009',
@@ -972,7 +972,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Runs 3 and 4 load the same classes. What differs between them?', 'What can the JIT do with a call when it knows the receiver class?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'java-runtime-010',
@@ -1040,6 +1040,6 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['A `Long` object is a header plus one `long` field, rounded up to a multiple of 8.', 'Do not forget one reference per element in the backing array.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

@@ -1,44 +1,36 @@
 import { useEffect, useState } from 'react'
-import { setNote, toggleBookmark, useApp } from '@/app/store'
+import { setNote, setReport, toggleBookmark, useApp } from '@/app/store'
 import { cn } from '../cn'
-import { Icon } from '../Icon'
-import { Textarea } from '../primitives'
+import { Icon, type IconName } from '../Icon'
+import { Button, Textarea } from '../primitives'
 
-/** Bookmark toggle and personal note for any item. */
+type Panel = 'note' | 'report' | null
+
+/** Bookmark toggle, personal note and problem report for any item. */
 export function ItemTools({ itemId, compact }: { itemId: string; compact?: boolean }) {
   const state = useApp((s) => s.itemState[itemId])
-  const [open, setOpen] = useState(false)
+  const rev = useApp((s) => s.content?.questionById.get(itemId)?.rev ?? s.content?.designById.get(itemId)?.rev ?? s.content?.incidentById.get(itemId)?.rev)
+  const [panel, setPanel] = useState<Panel>(null)
   const [draft, setDraft] = useState(state?.note ?? '')
+  const [reportDraft, setReportDraft] = useState(state?.report?.text ?? '')
   useEffect(() => {
-    setDraft(useApp.getState().itemState[itemId]?.note ?? '')
-    setOpen(false)
+    const current = useApp.getState().itemState[itemId]
+    setDraft(current?.note ?? '')
+    setReportDraft(current?.report?.text ?? '')
+    setPanel(null)
   }, [itemId])
   const hasNote = Boolean(state?.note?.trim())
+  const hasReport = Boolean(state?.report)
+  const toggle = (p: Exclude<Panel, null>) => setPanel((open) => (open === p ? null : p))
+
   return (
     <div>
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => toggleBookmark(itemId)}
-          aria-pressed={Boolean(state?.bookmarked)}
-          className={cn('inline-flex h-8 items-center gap-1.5 rounded border px-2 text-[13px]', state?.bookmarked ? 'border-accent bg-accent-soft' : 'border-line text-muted hover:bg-surface-2 hover:text-fg')}
-        >
-          <Icon name="bookmark" size={14} />
-          {!compact && (state?.bookmarked ? 'Bookmarked' : 'Bookmark')}
-          {compact && <span className="sr-only">{state?.bookmarked ? 'Remove bookmark' : 'Bookmark'}</span>}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          className={cn('inline-flex h-8 items-center gap-1.5 rounded border px-2 text-[13px]', hasNote ? 'border-accent bg-accent-soft' : 'border-line text-muted hover:bg-surface-2 hover:text-fg')}
-        >
-          <Icon name="note" size={14} />
-          {!compact && (hasNote ? 'Edit note' : 'Add note')}
-          {compact && <span className="sr-only">{hasNote ? 'Edit note' : 'Add note'}</span>}
-        </button>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ToolButton icon="bookmark" active={Boolean(state?.bookmarked)} pressed={Boolean(state?.bookmarked)} compact={compact} label={state?.bookmarked ? 'Bookmarked' : 'Bookmark'} srLabel={state?.bookmarked ? 'Remove bookmark' : 'Bookmark'} onClick={() => toggleBookmark(itemId)} />
+        <ToolButton icon="note" active={hasNote} expanded={panel === 'note'} compact={compact} label={hasNote ? 'Edit note' : 'Add note'} onClick={() => toggle('note')} />
+        <ToolButton icon="flag" active={hasReport} expanded={panel === 'report'} compact={compact} label={hasReport ? 'Problem reported' : 'Report a problem'} onClick={() => toggle('report')} />
       </div>
-      {open && (
+      {panel === 'note' && (
         <label className="mt-2 block">
           <span className="sr-only">Personal note</span>
           <Textarea
@@ -52,6 +44,78 @@ export function ItemTools({ itemId, compact }: { itemId: string; compact?: boole
           />
         </label>
       )}
+      {panel === 'report' && (
+        <form
+          className="mt-2 space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setReport(itemId, reportDraft, rev)
+            setPanel(null)
+          }}
+        >
+          <label className="block">
+            <span className="mb-1 block text-[13px] font-medium">What looks wrong?</span>
+            <Textarea
+              value={reportDraft}
+              autoFocus
+              placeholder="For example: option b is also correct because… , or the explanation contradicts the key."
+              onChange={(e) => setReportDraft(e.target.value)}
+            />
+          </label>
+          <p className="text-xs text-muted">Saved only on this device. Collect your reports under Bookmarks and notes, then copy them to send to whoever maintains the content.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="primary" size="sm" disabled={!reportDraft.trim()}>
+              Save report
+            </Button>
+            {hasReport && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setReport(itemId, '')
+                  setReportDraft('')
+                  setPanel(null)
+                }}
+              >
+                Remove report
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
     </div>
+  )
+}
+
+function ToolButton({
+  icon,
+  label,
+  srLabel,
+  active,
+  pressed,
+  expanded,
+  compact,
+  onClick,
+}: {
+  icon: IconName
+  label: string
+  srLabel?: string
+  active: boolean
+  pressed?: boolean
+  expanded?: boolean
+  compact: boolean | undefined
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      {...(pressed !== undefined && { 'aria-pressed': pressed })}
+      {...(expanded !== undefined && { 'aria-expanded': expanded })}
+      className={cn('inline-flex h-8 items-center gap-1.5 rounded border px-2 text-[13px]', active ? 'border-accent bg-accent-soft' : 'border-line text-muted hover:bg-surface-2 hover:text-fg')}
+    >
+      <Icon name={icon} size={14} />
+      {compact ? <span className="sr-only">{srLabel ?? label}</span> : label}
+    </button>
   )
 }

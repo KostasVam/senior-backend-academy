@@ -73,7 +73,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'AWS documentation: Multi-AZ deployments for Amazon RDS', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'infra-delivery-005',
@@ -149,7 +149,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'Terraform AWS provider: aws_security_group resource', url: 'https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-delivery-006',
@@ -239,7 +239,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'RFC 4632: Classless Inter-domain Routing (CIDR)', url: 'https://www.rfc-editor.org/rfc/rfc4632', kind: 'spec' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'infra-delivery-007',
@@ -253,9 +253,9 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
     options: [
       {
         id: 'sha',
-        text: 'A step that uses `some-org/some-action@v3` runs whatever commit that tag points to at run time; referencing a full commit SHA is the only immutable way to use an action.',
+        text: 'A step that uses `some-org/some-action@v3` runs whatever commit that tag points to at run time; pinning a full commit SHA fixes exactly which code runs.',
         rationale:
-          'Correct. Tags and branches are movable references. If the action\'s repository is compromised, the tag can be moved to malicious code. GitHub documents pinning to a full-length commit SHA as the only immutable reference.',
+          'Correct. Tags and branches are movable references. If the action\'s repository is compromised, the tag can be moved to malicious code. GitHub\'s security guidance recommends pinning third-party actions to a full-length commit SHA.',
       },
       {
         id: 'prt',
@@ -324,7 +324,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'GitHub documentation: Events that trigger workflows (pull_request_target)', url: 'https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-delivery-008',
@@ -513,6 +513,6 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'Kubernetes documentation: Images (image digests and pull policy)', url: 'https://kubernetes.io/docs/concepts/containers/images/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

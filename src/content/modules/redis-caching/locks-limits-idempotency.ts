@@ -470,7 +470,7 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
     ],
     hints: ['Track the token count after every call, keeping fractions.', 'What does `min` do after the ten-second gap?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'redis-locks-005',
@@ -526,7 +526,7 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
       { title: 'IETF draft: The Idempotency-Key HTTP Header Field', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'redis-locks-006',

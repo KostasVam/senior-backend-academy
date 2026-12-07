@@ -448,7 +448,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Martin Fowler: Eradicating Non-Determinism in Tests', url: 'https://martinfowler.com/articles/nonDeterminism.html', kind: 'article' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-async-005',
@@ -566,7 +566,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Awaitility: Usage', url: 'https://github.com/awaitility/awaitility/wiki/Usage', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'testing-async-006',
@@ -641,7 +641,7 @@ export default defineQuestions('testing', 'async-reliability', [
     ],
     hints: ['What does `await` return when the time is up?', 'How many times does the loop body run if the list is empty?'],
     estimatedSeconds: 80,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-async-007',
@@ -691,7 +691,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'The Art of Computer Systems Performance Analysis (Raj Jain)', kind: 'book', locator: 'Chapter 33, Operational Laws (interactive response time law)' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-async-008',
@@ -801,7 +801,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Aleksey Shipilev: Nanotrusting the Nanotime', url: 'https://shipilev.net/blog/2014/nanotrusting-nanotime/', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'testing-async-009',

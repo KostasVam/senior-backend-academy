@@ -474,7 +474,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['Can a latch\'s count go below zero?', 'Does a semaphore remember its initial number of permits?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'concurrency-coordination-005',
@@ -562,7 +562,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['Which exits from the method run the `finally` block?', 'Does a semaphore know whether the releasing thread holds a permit?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-coordination-006',
@@ -621,7 +621,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['At which points does a virtual thread leave its carrier?'],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-coordination-007',
@@ -695,7 +695,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
       { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 5.5, Synchronizers' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-coordination-008',
@@ -794,7 +794,7 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     ],
     hints: ['What kept the JVM alive while the old pool was working?', 'Are virtual threads ever reused for another task?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-coordination-009',

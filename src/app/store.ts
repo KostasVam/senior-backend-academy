@@ -189,6 +189,16 @@ export function setNote(itemId: string, note: string): void {
   patchItemState(itemId, { note })
 }
 
+/** Saves a problem report for an item, or removes it when `text` is blank. */
+export function setReport(itemId: string, text: string, rev?: number): void {
+  const previous = useApp.getState().itemState[itemId] ?? { itemId, bookmarked: false, updatedAt: 0 }
+  const { report: _old, ...rest } = previous
+  const trimmed = text.trim()
+  const next: ItemState = trimmed ? { ...rest, report: { text: trimmed, at: now(), ...(rev !== undefined && { rev }) }, updatedAt: now() } : { ...rest, updatedAt: now() }
+  useApp.setState((s) => ({ itemState: { ...s.itemState, [itemId]: next } }))
+  persist(adapter.putItemState(next))
+}
+
 export function setSuspended(itemId: string, suspended: boolean): void {
   patchItemState(itemId, { suspended })
 }

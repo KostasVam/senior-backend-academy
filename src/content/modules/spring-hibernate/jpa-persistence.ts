@@ -585,7 +585,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-006',
@@ -660,7 +660,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-007',
@@ -776,7 +776,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     ],
     hints: ['How does `SimpleJpaRepository.save` decide between `persist` and `merge`?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-008',
@@ -907,7 +907,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     ],
     hints: ['What does `Objects.equals(null, null)` return?', 'When does a `HashSet` compute the bucket for an element?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-009',
@@ -1004,7 +1004,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 140,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-010',
@@ -1126,7 +1126,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     ],
     hints: ['Is there a `DELETE` anywhere in the log?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-011',
@@ -1294,7 +1294,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'spring-jpa-012',

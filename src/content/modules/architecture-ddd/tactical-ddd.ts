@@ -421,7 +421,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 5, Entities and Value Objects' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'arch-tactical-005',
@@ -471,7 +471,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Implementing Domain-Driven Design (Vernon)', kind: 'book', locator: 'Chapter 8, Domain Events' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-tactical-006',
@@ -595,7 +595,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 6, Aggregates' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-tactical-007',
@@ -611,7 +611,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
         id: 'room-day',
         text: 'A `RoomDaySchedule` aggregate per room and date that holds that day\'s bookings, checks overlaps in its `book` method, and is protected by its version.',
         rationale:
-          'Correct. The rule only ever relates bookings of one room on one day, so that set is the consistency boundary. Two concurrent bookings for the same room and day conflict on the version; bookings for other rooms or days do not contend at all.',
+          'Correct. The rule only ever relates bookings of one room on one day, so that set is the consistency boundary. Two concurrent bookings for the same room and day conflict on the version; bookings for other rooms or days do not contend at all. (The schedule needs a unique key on room and date, or must be created up front, so that two first bookings of a day also collide.)',
       },
       {
         id: 'booking-check',
@@ -678,7 +678,7 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
     ],
     hints: ['Which bookings does one booking ever have to be compared with?', 'What does a version column protect against, and what does it not see?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-tactical-008',
@@ -810,6 +810,6 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Spring Modulith reference: Working with Application Events', url: 'https://docs.spring.io/spring-modulith/reference/events.html', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

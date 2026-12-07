@@ -343,7 +343,7 @@ export default defineQuestions('databases', 'internals-operations', [
       { title: 'Oracle Database 19c VLDB and Partitioning Guide: Index Partitioning', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/vldbg/index-partitioning.html', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-ops-005',
@@ -406,7 +406,7 @@ export default defineQuestions('databases', 'internals-operations', [
     ],
     hints: ['Use Little\'s law: items in the system equal arrival rate times time in the system.'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'databases-ops-006',
@@ -525,7 +525,7 @@ export default defineQuestions('databases', 'internals-operations', [
     ],
     hints: ['Where does a named prepared statement live?', 'In transaction pooling, which server connection does the next transaction use?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-ops-007',
@@ -653,7 +653,7 @@ export default defineQuestions('databases', 'internals-operations', [
     ],
     hints: ['Which statement in the job is the long-running reader?', 'What does a commit do to the undo of the rows the job has just updated?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-ops-008',
@@ -753,6 +753,6 @@ export default defineQuestions('databases', 'internals-operations', [
       { title: 'PostgreSQL documentation: CREATE TABLE, Storage Parameters (fillfactor)', url: 'https://www.postgresql.org/docs/current/sql-createtable.html', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

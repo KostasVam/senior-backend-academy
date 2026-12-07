@@ -299,7 +299,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-estimation-005',
@@ -363,7 +363,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
     ],
     hints: ['Compute the bytes served per day first.', 'Convert bytes per second to bits per second before applying the peak factor.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-estimation-006',
@@ -431,7 +431,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
     ],
     hints: ['How many requests per second does one instance receive?', 'In-flight requests equal arrival rate times time in the system.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-estimation-007',
@@ -496,7 +496,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
     ],
     hints: ['What has to be true of all 50 shards for the search to be fast?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-estimation-008',

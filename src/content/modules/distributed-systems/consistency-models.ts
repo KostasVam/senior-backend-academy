@@ -390,7 +390,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Jepsen: Consistency models', url: 'https://jepsen.io/consistency', kind: 'article' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-consistency-005',
@@ -451,7 +451,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 9, The Cost of Linearizability' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-consistency-006',
@@ -560,7 +560,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Jepsen: Consistency models, Read your writes', url: 'https://jepsen.io/consistency/models/read-your-writes', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'distsys-consistency-007',
@@ -669,7 +669,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
     ],
     hints: ['Is either write causally before the other?', 'Try to build one order of the two writes that explains both P3 and P4.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-consistency-008',
@@ -773,6 +773,6 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 5, Automatic Conflict Resolution; Detecting Concurrent Writes' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

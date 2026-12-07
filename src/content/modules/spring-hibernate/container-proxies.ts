@@ -456,7 +456,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-container-005',
@@ -513,7 +513,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-container-006',
@@ -658,7 +658,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['Inside `greetAll`, which object does `greet(n)` get called on?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'spring-container-007',
@@ -826,7 +826,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-container-008',
@@ -937,7 +937,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['Without a generated subclass, what is `partnerPool()` when it is called from `quotesClient()`?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-container-009',

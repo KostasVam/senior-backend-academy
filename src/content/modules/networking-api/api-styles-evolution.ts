@@ -364,7 +364,7 @@ export default defineQuestions('networking-api', 'api-styles-evolution', [
       { title: 'gRPC documentation: Core concepts, architecture and lifecycle', url: 'https://grpc.io/docs/what-is-grpc/core-concepts/', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-api-005',
@@ -479,7 +479,7 @@ Accept: text/event-stream
       { title: 'HTML Standard: Server-sent events', url: 'https://html.spec.whatwg.org/multipage/server-sent-events.html', kind: 'spec', locator: 'Section 9.2' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-api-006',
@@ -593,7 +593,7 @@ Accept: text/event-stream
       { title: 'GraphQL DataLoader reference implementation', url: 'https://github.com/graphql/dataloader', kind: 'official' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-api-007',

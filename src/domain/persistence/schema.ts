@@ -68,6 +68,8 @@ export const ItemStateSchema = z.object({
   bookmarked: z.boolean(),
   note: z.string().optional(),
   suspended: z.boolean().optional(),
+  // Optional, so exports from before reports existed stay valid without a data-version bump.
+  report: z.object({ text: z.string(), rev: z.number().int().positive().optional(), at: Timestamp }).optional(),
   updatedAt: Timestamp,
 })
 

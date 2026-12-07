@@ -85,7 +85,7 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'Kubernetes documentation: Local ephemeral storage', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#local-ephemeral-storage', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-containers-005',
@@ -194,7 +194,7 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'Docker documentation: Port publishing and mapping', url: 'https://docs.docker.com/engine/network/port-publishing/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-containers-006',
@@ -350,7 +350,7 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'Dockerfile reference: RUN --mount and ENTRYPOINT', url: 'https://docs.docker.com/reference/dockerfile/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-containers-007',
@@ -420,7 +420,7 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'Kubernetes documentation: Define a Command and Arguments for a Container', url: 'https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-containers-008',
@@ -506,7 +506,7 @@ export default defineQuestions('infrastructure', 'containers', [
     ],
     hints: ['Which instructions produce something that is stored in the image?', 'Does an `rm` in a later instruction change an earlier layer?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'infra-containers-009',
@@ -587,6 +587,6 @@ export default defineQuestions('infrastructure', 'containers', [
     ],
     hints: ['Which cgroup setting does Kubernetes derive from the limit, and which from the request?', 'Which of those does a current JDK read?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

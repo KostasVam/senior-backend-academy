@@ -544,7 +544,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['Which lines rebind a name, and which lines change an object?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-object-006',
@@ -641,7 +641,7 @@ export default defineQuestions('python', 'object-model', [
       { title: 'PEP 649: Deferred Evaluation Of Annotations Using Descriptors', url: 'https://peps.python.org/pep-0649/', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-object-007',
@@ -759,7 +759,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['Write `limits[0] += ["transfer"]` out as separate read, operate and store steps.', 'Which of those steps does a tuple reject?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-object-008',
@@ -828,6 +828,6 @@ export default defineQuestions('python', 'object-model', [
     ],
     hints: ['A `property` defined on the class cannot be hidden by an entry in the instance dictionary. What does that tell you about the first two lookups?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

@@ -437,7 +437,7 @@ export default defineQuestions('databases', 'sql-modeling', [
     ],
     hints: ['Which runs first: the join or the `WHERE` clause?', 'What is `NULL = \'PAID\'`?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-sql-005',
@@ -565,7 +565,7 @@ export default defineQuestions('databases', 'sql-modeling', [
     ],
     hints: ['Write down `day_no`, the row number and their difference for each of the seven rows.'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'databases-sql-006',
@@ -669,7 +669,7 @@ export default defineQuestions('databases', 'sql-modeling', [
       { title: 'PostgreSQL documentation: Comparison Functions and Operators', url: 'https://www.postgresql.org/docs/current/functions-comparison.html', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-sql-007',
@@ -741,7 +741,7 @@ export default defineQuestions('databases', 'sql-modeling', [
       { title: 'Oracle Database 19c SQL Language Reference: SELECT', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'databases-sql-008',

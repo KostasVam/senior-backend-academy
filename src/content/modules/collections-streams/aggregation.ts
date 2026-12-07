@@ -580,7 +580,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
       },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-aggregation-006',
@@ -736,7 +736,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
     ],
     hints: ['Which merchants reach `groupingBy` if the stream is filtered before it?', 'What does `maxBy` return, and when can that be empty?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-aggregation-007',
@@ -823,7 +823,7 @@ export default defineQuestions('collections-streams', 'aggregation', [
     ],
     hints: ['Build the key by hand for region `EU1`, store `20`, and for region `EU`, store `120`.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-aggregation-008',

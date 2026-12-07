@@ -549,7 +549,7 @@ export default defineQuestions('kafka', 'consumers', [
       { title: 'KIP-186: Increase offsets retention default to 7 days', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-186%3A+Increase+offsets+retention+default+to+7+days', kind: 'spec' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-consumers-006',
@@ -647,7 +647,7 @@ export default defineQuestions('kafka', 'consumers', [
     ],
     hints: ['What happens if two commits for the same partition complete in a different order than they were made?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'kafka-consumers-007',
@@ -718,6 +718,6 @@ export default defineQuestions('kafka', 'consumers', [
     ],
     hints: ['Can a partition be assigned to C while A still owns it?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

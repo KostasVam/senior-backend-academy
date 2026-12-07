@@ -499,7 +499,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which pairs of actions does a monitor connect with a happens-before edge?'],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-jmm-006',
@@ -578,7 +578,7 @@ export default defineQuestions('concurrency', 'memory-model', [
       { title: 'Java Language Specification, section 17.4.5: Happens-before Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-jmm-007',
@@ -691,7 +691,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Is each map call atomic? Is the whole method?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-jmm-008',
@@ -796,7 +796,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which accesses are actually accesses of the volatile variable itself?', 'Who is the ordering guarantee given to?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'concurrency-jmm-009',
@@ -909,6 +909,6 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which thread executes the body of `run()` when you call it yourself?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

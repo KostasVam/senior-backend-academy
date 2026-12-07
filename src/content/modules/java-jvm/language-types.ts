@@ -671,7 +671,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['Which method does the compiler call to box `127`?', 'What is the parameter type of `Map.get`?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-lang-006',
@@ -791,7 +791,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['Is boxing considered before or after widening?', 'Which type decides the overload: the declared type or the run-time class?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-lang-007',
@@ -862,7 +862,7 @@ export default defineQuestions('java-jvm', 'language-types', [
       },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-lang-008',
@@ -950,7 +950,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     ],
     hints: ['Which cards does the case on line 8 match?', 'In which order are case labels tried?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-lang-009',
@@ -1146,6 +1146,6 @@ export default defineQuestions('java-jvm', 'language-types', [
       },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

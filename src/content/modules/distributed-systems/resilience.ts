@@ -543,7 +543,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
       { title: 'Python documentation: Built-in Exceptions', url: 'https://docs.python.org/3/library/exceptions.html', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-resilience-006',
@@ -666,7 +666,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     ],
     hints: ['What is the value of `openedAt` after a failed probe?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'distsys-resilience-007',
@@ -728,7 +728,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     ],
     hints: ['How long does one request hold its thread now?', 'Little\'s law: concurrency equals arrival rate times time in system.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'distsys-resilience-008',

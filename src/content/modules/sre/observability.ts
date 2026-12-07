@@ -462,7 +462,7 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-observability-005',
@@ -590,7 +590,7 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-observability-006',
@@ -741,7 +741,7 @@ export default defineQuestions('sre', 'observability', [
     ],
     hints: ['Which of the three hand-offs is documented to copy the current context, and which is not?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'sre-observability-007',
@@ -847,7 +847,7 @@ export default defineQuestions('sre', 'observability', [
       'Which labels do the two sides of the division share?',
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-observability-008',
@@ -958,7 +958,7 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-observability-009',
@@ -1152,6 +1152,6 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

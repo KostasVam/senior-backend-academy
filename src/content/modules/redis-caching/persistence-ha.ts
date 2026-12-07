@@ -317,7 +317,7 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
       { title: 'Redis documentation: Redis replication (safety of replication when master has persistence turned off)', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/replication/', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'redis-ha-005',
@@ -426,7 +426,7 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
     ],
     hints: ['Which process did the kernel kill, and why would it need more memory as the night went on?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'redis-ha-006',

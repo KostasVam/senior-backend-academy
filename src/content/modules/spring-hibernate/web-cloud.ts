@@ -377,7 +377,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
       },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-web-005',
@@ -438,7 +438,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     hints: ['Multiply the request rate of one instance by the time each request holds a connection.'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'spring-web-006',
@@ -519,7 +519,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     hints: ['Which rule is the first one to match `/api/admin/reports`?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-web-007',
@@ -623,7 +623,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'spring-web-008',

@@ -357,7 +357,7 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
       { title: 'Enterprise Integration Patterns (Hohpe, Woolf)', kind: 'book', locator: 'Chapter 5, Message Construction: Request-Reply; Chapter 10, Messaging Endpoints: Competing Consumers' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-models-005',
@@ -404,7 +404,7 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
     ],
     hints: ['Messages keep arriving while the backlog drains.'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'rabbitmq-models-006',

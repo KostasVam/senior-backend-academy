@@ -398,7 +398,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Hibernate ORM 6.6 User Guide: Persistence Context', url: 'https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#pc', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-applied-005',
@@ -455,7 +455,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Working Effectively with Legacy Code (Feathers)', kind: 'book', locator: 'Chapter 13, I Need to Make a Change, but I Don\'t Know What Tests to Write (characterization tests)' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-applied-006',
@@ -530,7 +530,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Refactoring.Guru: Design patterns catalog', url: 'https://refactoring.guru/design-patterns/catalog', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-applied-007',

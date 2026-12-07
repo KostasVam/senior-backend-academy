@@ -359,7 +359,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'OWASP Content Security Policy Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-attacks-005',
@@ -437,7 +437,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'RFC 9110: HTTP Semantics, section 9.2.1 (safe methods)', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.1', kind: 'spec' },
     ],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-attacks-006',
@@ -575,7 +575,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'RFC 2104: HMAC, Keyed-Hashing for Message Authentication', url: 'https://www.rfc-editor.org/rfc/rfc2104', kind: 'spec' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-attacks-007',
@@ -664,7 +664,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'OWASP Deserialization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-attacks-008',
@@ -751,7 +751,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'OWASP: Path Traversal', url: 'https://owasp.org/www-community/attacks/Path_Traversal', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'security-attacks-009',

@@ -426,7 +426,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Python standard library: itertools.accumulate', url: 'https://docs.python.org/3/library/itertools.html#itertools.accumulate', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-005',
@@ -493,7 +493,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
     ],
     hints: ['What is the smallest limit that could possibly work, and the largest you would ever need?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-006',
@@ -662,7 +662,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Redis command reference: ZREMRANGEBYSCORE', url: 'https://redis.io/docs/latest/commands/zremrangebyscore/', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-007',
@@ -764,7 +764,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Python Sorting Techniques', url: 'https://docs.python.org/3/howto/sorting.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-008',
@@ -875,7 +875,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'The Algorithm Design Manual (Skiena)', kind: 'book', locator: 'Dynamic Programming chapter: caching versus computation' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-009',
@@ -974,7 +974,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Flajolet, Fusy, Gandouet, Meunier: HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm', kind: 'paper', locator: 'Proceedings of the 2007 Conference on Analysis of Algorithms (AofA 07)' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'algorithms-patterns-010',

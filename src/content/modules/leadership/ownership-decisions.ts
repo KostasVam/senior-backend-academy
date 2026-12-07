@@ -281,7 +281,7 @@ export default defineQuestions('leadership', 'ownership-decisions', [
     ],
     hints: ['Convert the weekly loss to hours first, then apply the share of it that the fix removes.'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'leadership-ownership-005',

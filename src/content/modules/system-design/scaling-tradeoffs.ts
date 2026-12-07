@@ -499,7 +499,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
     ],
     hints: ['Which requests reach the database: the hits or the misses?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-scaling-005',
@@ -614,7 +614,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       { title: 'Python documentation: hashlib', url: 'https://docs.python.org/3/library/hashlib.html', kind: 'official' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-scaling-006',
@@ -630,7 +630,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       { id: 'backfill', text: 'Copy existing rows from the old store to the new one, without overwriting rows that newer dual writes have already changed.' },
       { id: 'verify', text: 'Compare the stores, for example with shadow reads and checksums, and fix differences until they agree.' },
       { id: 'reads', text: 'Serve reads from the new store, while still writing to both.' },
-      { id: 'writes', text: 'Make the new store the source of truth for writes and stop writing to the old store.' },
+      { id: 'writes', text: 'Make the new store the source of truth for writes, replicating its changes back to the old store for a safety period.' },
       { id: 'remove', text: 'After a safety period, delete the old table and the dual-write code.' },
     ],
     order: ['dual-write', 'backfill', 'verify', 'reads', 'writes', 'remove'],
@@ -681,7 +681,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Change Data Capture' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-scaling-007',
@@ -776,7 +776,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-scaling-008',

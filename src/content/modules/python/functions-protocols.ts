@@ -464,7 +464,7 @@ export default defineQuestions('python', 'functions-protocols', [
       { title: 'PEP 765: Disallow return/break/continue that exit a finally block', url: 'https://peps.python.org/pep-0765/', kind: 'spec' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-functions-005',
@@ -586,7 +586,7 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['Rewrite the `with` line as two nested `with` statements.', 'What does a true return value from `__exit__` mean to the interpreter?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-functions-006',
@@ -750,7 +750,7 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['Where does the cache dictionary live, and what is in its key?', 'How many `RateClient` instances exist after a thousand requests?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-functions-008',
@@ -870,6 +870,6 @@ export default defineQuestions('python', 'functions-protocols', [
     ],
     hints: ['How many times can one `except*` clause run, and with what?', 'What happens to the part of the group that no clause matched?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

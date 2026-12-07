@@ -472,7 +472,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Building Microservices, 2nd edition (Newman)', kind: 'book', locator: 'Chapter 2, How to Model Microservices' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-boundaries-006',
@@ -576,7 +576,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Zhamak Dehghani: How to break a monolith into microservices', url: 'https://martinfowler.com/articles/break-monolith-into-microservices.html', kind: 'article' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-boundaries-007',
@@ -652,7 +652,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'PostgreSQL 17 documentation: pg_stat_statements', url: 'https://www.postgresql.org/docs/17/pgstatstatements.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-boundaries-008',
@@ -706,7 +706,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     ],
     hints: ['A request succeeds only if every service on its path is up.', 'A 30-day month has 43,200 minutes.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-boundaries-009',
@@ -806,7 +806,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     ],
     hints: ['When is each piece of data committed in the trace?', 'Which rules relate the header to its lines?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-boundaries-010',
@@ -953,6 +953,6 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Spring Modulith reference documentation', url: 'https://docs.spring.io/spring-modulith/reference/', kind: 'official' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
 ])

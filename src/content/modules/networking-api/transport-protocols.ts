@@ -324,7 +324,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     ],
     hints: ['How many local ports are in the default range?', 'How long does each closed connection keep its port unusable for the same destination?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-005',
@@ -408,7 +408,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
       { title: 'RFC 1035: Domain Names, Implementation and Specification', url: 'https://www.rfc-editor.org/rfc/rfc1035', kind: 'spec', locator: 'Section 3.2.1, Format (TTL field)' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-006',
@@ -455,7 +455,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
       { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 2.2, Key TCP Concepts' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-007',
@@ -526,7 +526,7 @@ export default defineQuestions('networking-api', 'transport-protocols', [
       { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-008',
@@ -613,7 +613,7 @@ public class PricingClient {
       { title: 'Java SE 21 API: java.net.http.HttpRequest.Builder (timeout)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-009',
@@ -652,7 +652,7 @@ public class PricingClient {
         id: 'readiness',
         text: 'The new pods are failing their readiness checks, so Kubernetes keeps them out of the Service endpoints. Fix the readiness probe so they are added to the Service.',
         rationale:
-          'Wrong. The table shows them ready and the caption says they are endpoints of the Service. They are eligible; no connection has been made to them.',
+          'Wrong. The table shows them ready, so they are endpoints of the Service. They are eligible; no connection has been made to them.',
       },
       {
         id: 'warmup',
@@ -709,7 +709,7 @@ public class PricingClient {
       { title: 'Kubernetes documentation: Service', url: 'https://kubernetes.io/docs/concepts/services-networking/service/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'networking-transport-010',
@@ -804,6 +804,6 @@ public class PricingClient {
       { title: 'RFC 9113: HTTP/2, Request Reliability', url: 'https://www.rfc-editor.org/rfc/rfc9113', kind: 'spec', locator: 'Section 8.7' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

@@ -401,7 +401,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-choice-005',
@@ -543,7 +543,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['Which of the three lists is a view, and which a copy?', 'Can the length of an array change?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-choice-006',
@@ -645,7 +645,7 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['When does a binary heap compare its elements?', 'What happens to the heap property when a key inside the heap gets smaller?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'collections-choice-007',
@@ -804,6 +804,6 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     ],
     hints: ['Which part of the chain does `reversed()` apply to?', 'Does a stream ever change the collection it came from?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

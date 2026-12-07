@@ -405,7 +405,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'PEP 506: Adding A Secrets Module To The Standard Library', url: 'https://peps.python.org/pep-0506/', kind: 'spec' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'security-crypto-005',
@@ -487,7 +487,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'RFC 5116: An Interface and Algorithms for Authenticated Encryption', url: 'https://www.rfc-editor.org/rfc/rfc5116', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-crypto-006',
@@ -541,7 +541,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'Google Cloud Key Management Service: Envelope encryption', url: 'https://cloud.google.com/kms/docs/envelope-encryption', kind: 'official' },
     ],
     estimatedSeconds: 70,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-crypto-007',
@@ -592,7 +592,7 @@ export default defineQuestions('security', 'cryptography-secrets', [
       { title: 'OWASP Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'security-crypto-008',

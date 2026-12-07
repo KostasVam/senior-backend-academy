@@ -413,7 +413,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
     ],
     hints: ['What is the reference count of each node right after `del b, c`?', 'Does `gc.disable()` affect an explicit `gc.collect()`?'],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-runtime-005',
@@ -477,7 +477,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
     ],
     hints: ['Compute the limit the 32 threads impose, then the limit the 10 ms of GIL-holding work imposes.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'python-runtime-006',
@@ -631,7 +631,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
     ],
     hints: ['Which primitives can be used with `async with`?', 'How does `gather` expect to receive several awaitables?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'python-runtime-007',
@@ -688,7 +688,7 @@ export default defineQuestions('python', 'runtime-concurrency', [
       { title: 'Developing with asyncio: detect never-retrieved exceptions', url: 'https://docs.python.org/3/library/asyncio-dev.html#detect-never-retrieved-exceptions', kind: 'official' },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-runtime-008',
@@ -793,6 +793,6 @@ export default defineQuestions('python', 'runtime-concurrency', [
       { title: 'gc.freeze', url: 'https://docs.python.org/3/library/gc.html#gc.freeze', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

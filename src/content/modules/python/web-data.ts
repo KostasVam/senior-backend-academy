@@ -81,7 +81,7 @@ export default defineQuestions('python', 'web-data', [
       { title: 'AnyIO: Working with threads', url: 'https://anyio.readthedocs.io/en/stable/threads.html', kind: 'official' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-web-002',
@@ -145,7 +145,7 @@ export default defineQuestions('python', 'web-data', [
       { title: 'PostgreSQL 17: ALTER TABLE', url: 'https://www.postgresql.org/docs/17/sql-altertable.html', kind: 'official' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-web-003',
@@ -229,7 +229,7 @@ export default defineQuestions('python', 'web-data', [
     ],
     hints: ['Where are the extra queries triggered, and where could they have been avoided?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-web-004',
@@ -324,7 +324,7 @@ export default defineQuestions('python', 'web-data', [
       { title: 'SQLAlchemy 2.0: Asynchronous I/O (asyncio)', url: 'https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-web-005',
@@ -411,7 +411,7 @@ export default defineQuestions('python', 'web-data', [
       { title: 'Alembic: Auto generating migrations', url: 'https://alembic.sqlalchemy.org/en/latest/autogenerate.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'python-web-006',

@@ -418,7 +418,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     estimatedSeconds: 50,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-targets-005',
@@ -492,7 +492,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       'Those pods are spread over two zones, and the third zone has the same size.',
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sre-targets-006',
@@ -585,7 +585,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-targets-007',
@@ -696,7 +696,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sre-targets-008',

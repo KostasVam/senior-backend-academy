@@ -412,7 +412,7 @@ export default defineQuestions('system-design', 'data-api-modeling', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-modeling-005',
@@ -504,7 +504,7 @@ export default defineQuestions('system-design', 'data-api-modeling', [
       { title: 'PostgreSQL 18 documentation: UUID Functions', url: 'https://www.postgresql.org/docs/18/functions-uuid.html', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-modeling-006',
@@ -581,7 +581,7 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
       { title: 'PostgreSQL documentation: Numeric Types', url: 'https://www.postgresql.org/docs/current/datatype-numeric.html', kind: 'official' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-modeling-007',
@@ -669,7 +669,7 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'sysdesign-modeling-008',
@@ -746,6 +746,6 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 5, Problems with Replication Lag: Reading Your Own Writes' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
 ])

@@ -514,7 +514,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['When is the value of a `return` expression evaluated, before or after `finally`?', 'Which exception survives when `finally` throws?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-contracts-005',
@@ -575,7 +575,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
       { title: 'JEP 395: Records', url: 'https://openjdk.org/jeps/395', kind: 'spec' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-contracts-006',
@@ -669,7 +669,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['What happens to the caught `SQLException` object after the catch block?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'java-contracts-007',
@@ -847,7 +847,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Which method does a `TreeMap` use to decide that two keys are the same?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'java-contracts-008',
@@ -986,7 +986,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Evaluate `p.equals(d)` and `d.equals(p)` separately.', 'Which object does `HashSet.contains` call `equals` on?'],
     estimatedSeconds: 150,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'java-contracts-009',
@@ -1190,6 +1190,6 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Which method does the generated `equals` use for a `double` component?', 'Is `0.1 + 0.2` exactly representable?'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

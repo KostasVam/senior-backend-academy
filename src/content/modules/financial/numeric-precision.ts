@@ -459,7 +459,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     ],
     hints: ['Which number does the literal `2.675` really denote after conversion to binary?', 'How does Python\'s `round` treat an exact tie?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'financial-precision-005',
@@ -522,7 +522,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     ],
     hints: ['Try `1.005 * 100` in your head as a double: is it exactly 100.5?'],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'financial-precision-006',
@@ -644,7 +644,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     ],
     hints: ['What is the scale of a product of two `BigDecimal` values?', 'How does `toString` print a `BigDecimal` with a negative scale?'],
     estimatedSeconds: 110,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'financial-precision-007',

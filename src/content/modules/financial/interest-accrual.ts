@@ -334,7 +334,7 @@ export default defineQuestions('financial', 'interest-accrual', [
     ],
     hints: ['What is the monthly rate, and how many times is it applied?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'financial-accrual-005',
@@ -489,7 +489,7 @@ export default defineQuestions('financial', 'interest-accrual', [
     ],
     hints: ['What type does `total_seconds()` return, and can it be multiplied with a Decimal?', 'Which method of Decimal sets the number of decimal places?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'financial-accrual-006',
@@ -573,6 +573,6 @@ export default defineQuestions('financial', 'interest-accrual', [
     ],
     hints: ['What scale does the two-argument `divide(divisor, roundingMode)` give its result?', 'Compute 0.04500 ÷ 365 and round it to five decimal places.'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
 ])

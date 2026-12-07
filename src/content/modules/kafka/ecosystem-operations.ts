@@ -347,17 +347,18 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
       { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 6, Kafka Internals: Physical Storage (Segments)' },
     ],
     estimatedSeconds: 60,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
   {
     id: 'kafka-operations-005',
+    rev: 2,
     tags: ['transactional-outbox', 'debezium', 'cdc', 'kafka-connect'],
     difficulty: 'intermediate',
     format: 'order-steps',
     interaction: 'ordering',
     title: 'The path of an event through a CDC-based outbox',
     prompt:
-      'An order service uses the transactional outbox pattern. A Debezium PostgreSQL source connector running on Kafka Connect reads the `outbox` table, and the Debezium outbox event router transformation turns each row into a Kafka record. A downstream consumer deduplicates by event id.\n\nPut the steps for one new order in order.',
+      'An order service uses the transactional outbox pattern. A Debezium PostgreSQL source connector running on Kafka Connect reads the `outbox` table, and the Debezium outbox event router transformation turns each row into a Kafka record. A downstream consumer deduplicates by event id.\n\nPut the steps the pipeline takes for one new order in order.',
     items: [
       { id: 'write', text: 'In one database transaction, the service inserts the order row and an outbox row containing the event id, aggregate id, event type and payload.' },
       { id: 'commit', text: 'PostgreSQL commits the transaction; the inserts are durable in the write-ahead log.' },
@@ -365,11 +366,10 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
       { id: 'route', text: 'The outbox event router builds a record for the topic of the aggregate type, keyed by the aggregate id, with the event id in a header.' },
       { id: 'produce', text: 'The Connect worker\'s producer writes the record and the brokers acknowledge it.' },
       { id: 'offset', text: 'Connect commits the source offset (the log sequence number), and the connector confirms it to the replication slot so PostgreSQL can recycle the WAL.' },
-      { id: 'consume', text: 'The consumer processes the record and skips it if it has already applied that event id.' },
     ],
-    order: ['write', 'commit', 'decode', 'route', 'produce', 'offset', 'consume'],
+    order: ['write', 'commit', 'decode', 'route', 'produce', 'offset'],
     explanation:
-      'The outbox pattern avoids the dual write of "update the database and publish to Kafka", either of which can fail alone:\n\n1. The business change and the event are written in **one local transaction**, so both exist or neither does.\n2. Only committed changes leave the database: logical decoding emits a transaction\'s changes at commit time, in commit order.\n3. Debezium reads them from the replication slot.\n4. The event router transformation turns the outbox row into a domain event: the topic comes from the aggregate type, the key from the aggregate id (preserving per-aggregate order) and the payload from the row.\n5. The Connect worker produces the record.\n6. Only after records are acknowledged does Connect commit the source offset, and the connector confirms that LSN to the slot. Until then PostgreSQL keeps the WAL.\n7. The consumer applies the event.\n\nBecause step 6 follows step 5, a crash between them makes the connector re-read and re-publish from the last committed offset. The pipeline is therefore at-least-once by default, which is why the consumer deduplicates by event id. Kafka Connect can provide exactly-once delivery for source connectors that support it (KIP-618), but consumers usually stay idempotent anyway.',
+      'The outbox pattern avoids the dual write of "update the database and publish to Kafka", either of which can fail alone:\n\n1. The business change and the event are written in **one local transaction**, so both exist or neither does.\n2. Only committed changes leave the database: logical decoding emits a transaction\'s changes at commit time, in commit order.\n3. Debezium reads them from the replication slot.\n4. The event router transformation turns the outbox row into a domain event: the topic comes from the aggregate type, the key from the aggregate id (preserving per-aggregate order) and the payload from the row.\n5. The Connect worker produces the record.\n6. Only after records are acknowledged does Connect commit the source offset, and the connector confirms that LSN to the slot. Until then PostgreSQL keeps the WAL.\n\nThe consumer is not part of this sequence: it can read the record as soon as the brokers acknowledge it, before or after Connect commits its offset.\n\nBecause step 6 follows step 5, a crash between them makes the connector re-read and re-publish from the last committed offset. The pipeline is therefore at-least-once by default, which is why the consumer deduplicates by event id. Kafka Connect can provide exactly-once delivery for source connectors that support it (KIP-618), but consumers usually stay idempotent anyway.',
     productionImplications:
       'Watch the replication slot: if the connector stops, PostgreSQL retains WAL for the slot indefinitely and the disk can fill, so alert on slot lag in bytes and on connector task failures. Outbox rows can be deleted right after insertion (the insert is still in the WAL), or cleaned up by a scheduled job; otherwise the table grows forever. Keep the outbox key equal to the aggregate id so that events of one aggregate stay in order on one partition. During failover of the database primary, check how the slot is preserved, since a lost slot means missed or replayed events.',
     misconceptions: [
@@ -407,7 +407,7 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
       { title: 'KIP-618: Exactly-Once Support for Source Connectors', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-618%3A+Exactly-Once+Support+for+Source+Connectors', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-operations-006',
@@ -472,7 +472,7 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
       { title: 'KIP-382: MirrorMaker 2.0', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-382%3A+MirrorMaker+2.0', kind: 'spec' },
     ],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-operations-007',
@@ -525,7 +525,7 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
     ],
     hints: ['Do consumer groups store anything in the topic?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'kafka-operations-008',

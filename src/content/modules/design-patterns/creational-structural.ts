@@ -441,7 +441,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Item 1: Consider static factory methods instead of constructors' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-creational-005',
@@ -585,7 +585,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'BigDecimal (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html', kind: 'official' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'patterns-creational-006',
@@ -676,7 +676,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
     ],
     hints: ['Which object does the `proxy` parameter refer to?'],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'patterns-creational-007',
@@ -726,7 +726,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Refactoring.Guru: Facade', url: 'https://refactoring.guru/design-patterns/facade', kind: 'article' },
     ],
     estimatedSeconds: 45,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-creational-008',
@@ -808,7 +808,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Refactoring.Guru: Abstract Factory', url: 'https://refactoring.guru/design-patterns/abstract-factory', kind: 'article' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'patterns-creational-009',

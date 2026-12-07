@@ -140,7 +140,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
     ],
     hints: ['Which class actually implements `addAll` for a `HashSet`?', 'What does that implementation call for each element?'],
     estimatedSeconds: 90,
-    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
   {
     id: 'arch-principles-002',
@@ -261,7 +261,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
     ],
     hints: ['Compare what the docstring promises with what each implementation accepts.'],
     estimatedSeconds: 100,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-principles-003',
@@ -347,7 +347,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
       { title: 'Robert C. Martin: The Single Responsibility Principle', url: 'https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-principles-004',
@@ -435,7 +435,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
       { title: 'Martin Fowler: Beck Design Rules', url: 'https://martinfowler.com/bliki/BeckDesignRules.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-principles-005',
@@ -517,7 +517,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
       { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Item 18, Favor composition over inheritance' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
   {
     id: 'arch-principles-006',
