@@ -94,7 +94,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done        |
 | P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done        |
 | P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | done        |
-| P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | not started |
+| P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done        |
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | not started |
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | not started |
 | P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | not started |
@@ -232,3 +232,28 @@ interface SimModel<Config, State, Action, Observation> {
   second model, with fingerprints and stated limitations; this is not independent human
   verification. The coordinator re-read the isolation-levels page against the PostgreSQL
   documentation.
+
+### P5B.1: visualizer framework and data version 3
+
+- **Simulation core** (`src/domain/sim/core.ts`): the `SimModel` interface of the plan plus
+  `actions` (for the sandbox) and `describe` (labels). `replay` folds a run's actions from the
+  initial state, stops at the first impossible action with its reason, and reports the first
+  frame that breaks an invariant. `seededRandom` is the only source of randomness.
+- **Registry**: entries in `src/content/visualizers/` (schema `src/domain/content/visualizer.ts`)
+  declare objectives, level, minutes, prerequisites, what the learner will learn, assumptions,
+  simplifications, modelled versions, guided scenario ids, predictions, independent checks,
+  references and a review. Models register in `src/domain/sim/registry.ts` and views in
+  `src/features/visualizers/views.ts`, both loaded on demand. The validator checks references
+  statically; `tests/unit/visualizers.test.ts` runs every model: scenarios exist and replay
+  without error, invariants hold after every step, runs are deterministic and serialise, and
+  every prediction's answer key equals what a resolver computes from the simulated step.
+- **Player**: guided mode (scenario, reset, step back, step forward, play and pause with three
+  speeds, narration in a polite live region) stops before each prediction until the learner
+  commits an answer, then shows whether the step matched and why. Sandbox mode offers the
+  model's legal actions, undo and reset. The state view is paired with an event timeline.
+  Playback moves in discrete steps; nothing animates continuously.
+- **Data version 3**: learning events `visualizer-scenario-completed` and
+  `visualizer-prediction` (formative; recorded with `correct` but never evidence). Migration
+  2 → 3 changes no record. Golden export `v3.json` added; v1 and v2 still import.
+- Routes `/visualizers` and `/visualizers/:id`, and search entries, exist. The navigation entry
+  is added with the first visualizers in P5B.2.

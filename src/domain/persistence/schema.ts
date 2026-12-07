@@ -151,6 +151,8 @@ export const LearningEventSchema = z.object({
     'plan-activity-replaced',
     'plan-activity-postponed',
     'plan-activity-completed',
+    'visualizer-scenario-completed',
+    'visualizer-prediction',
   ]),
   at: Timestamp,
   lessonId: z.string().optional(),
@@ -162,6 +164,10 @@ export const LearningEventSchema = z.object({
   rule: z.string().max(60).optional(),
   /** For a daily plan action: the key of the planned activity. */
   activity: z.string().max(300).optional(),
+  visualizerId: z.string().max(80).optional(),
+  scenarioId: z.string().max(80).optional(),
+  predictionId: z.string().max(80).optional(),
+  correct: z.boolean().optional(),
 })
 
 export const SettingsSchema = z.object({

@@ -8,13 +8,14 @@ import { openDB } from 'idb'
 import { classifyAttempts } from '@/domain/scoring'
 import golden from '../fixtures/exports/v1.json'
 import goldenV2 from '../fixtures/exports/v2.json'
+import goldenV3 from '../fixtures/exports/v3.json'
 
 const goldenText = JSON.stringify(golden)
 
 describe('golden exports', () => {
   it('has a golden export for every data version up to the current one', () => {
     // When DATA_VERSION goes up, add tests/fixtures/exports/v<N>.json and a migration from N-1.
-    expect(DATA_VERSION).toBe(2)
+    expect(DATA_VERSION).toBe(3)
     for (let v = 1; v < DATA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function')
   })
 
@@ -27,9 +28,9 @@ describe('golden exports', () => {
     expect(preview.firstAttemptAt).toBe(1772442090000)
   })
 
-  it('migrates version 1 to version 2 without changing any existing record', () => {
+  it('migrates version 1 to the current version without changing any existing record', () => {
     const preview = parseImport(goldenText)
-    expect(preview.snapshot.dataVersion).toBe(2)
+    expect(preview.snapshot.dataVersion).toBe(DATA_VERSION)
     expect(preview.snapshot.events).toEqual([])
     // Old attempts get no lesson context and no recall: nothing is invented.
     for (const a of preview.snapshot.attempts) {
@@ -48,6 +49,22 @@ describe('golden exports', () => {
     expect(lesson.context).toEqual({ lessonId: 'hash-tables', segmentId: 'guided-1', stage: 'guided' })
     expect(lesson.recall?.selfRating).toBe(0.5)
     expect(preview.snapshot.events[1]!.reason).toBe('Already familiar')
+  })
+
+  it('migrates version 2 to version 3 without changing any record', () => {
+    const preview = parseImport(JSON.stringify(goldenV2))
+    expect(preview.snapshot.dataVersion).toBe(3)
+    expect(preview.snapshot.events).toEqual(goldenV2.data.events)
+    expect(preview.snapshot.attempts).toEqual(goldenV2.data.attempts)
+    expect(preview.snapshot.designs).toEqual(goldenV2.data.designs)
+  })
+
+  it('imports the version 3 export with visualizer events, which are never attempts', () => {
+    const preview = parseImport(JSON.stringify(goldenV3))
+    expect(preview.fromDataVersion).toBe(3)
+    const prediction = preview.snapshot.events.find((e) => e.type === 'visualizer-prediction')!
+    expect(prediction).toMatchObject({ visualizerId: 'kafka-consumer-groups', predictionId: 'who-gets-p2', correct: false })
+    expect(preview.snapshot.attempts).toHaveLength(goldenV2.data.attempts.length)
   })
 
   it('never counts a guided lesson attempt as independent evidence', () => {
@@ -181,12 +198,12 @@ describe('upgrading a version 1 browser database', () => {
     expect(stored.dataVersion).toBe(1)
     expect(stored.events).toEqual([])
     const migrated = migrateSnapshot(stored)
-    expect(migrated.dataVersion).toBe(2)
+    expect(migrated.dataVersion).toBe(DATA_VERSION)
     expect(migrated.attempts).toEqual(v1.attempts)
     await adapter.replaceAll(migrated)
     await adapter.putEvents([{ id: 'e1', type: 'lesson-started', at: 5, lessonId: 'l' }])
     const after = await adapter.load()
-    expect(after.dataVersion).toBe(2)
+    expect(after.dataVersion).toBe(DATA_VERSION)
     expect(after.attempts).toHaveLength(2)
     expect(after.events).toEqual([{ id: 'e1', type: 'lesson-started', at: 5, lessonId: 'l' }])
     adapter.close()

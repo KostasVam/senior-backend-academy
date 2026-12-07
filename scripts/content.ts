@@ -39,6 +39,7 @@ interface Raw {
   glossary: unknown[]
   comparisons: unknown[]
   paths: unknown[]
+  visualizers: unknown[]
   sources: Record<string, string>
 }
 interface Report {
@@ -101,7 +102,7 @@ try {
 
   const scope = only ? ` matching "${only}"` : ''
   console.log(
-    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers, ${raw.knowledge.length} registry concepts, ${raw.foundations.length} foundations topics, ${raw.lessons.length} lessons, ${raw.glossary.length} glossary terms, ${raw.comparisons.length} comparisons, ${raw.paths.length} knowledge paths.`,
+    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers, ${raw.knowledge.length} registry concepts, ${raw.foundations.length} foundations topics, ${raw.lessons.length} lessons, ${raw.glossary.length} glossary terms, ${raw.comparisons.length} comparisons, ${raw.paths.length} knowledge paths, ${raw.visualizers.length} visualizers.`,
   )
   console.log(`${result.errors} error(s), ${result.warnings} warning(s).`)
   if (result.errors) exitCode = 1

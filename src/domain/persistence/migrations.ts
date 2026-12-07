@@ -21,6 +21,9 @@ export type Migration = (snapshot: Record<string, unknown>) => Record<string, un
 export const MIGRATIONS: Record<number, Migration> = {
   // 1 -> 2: learning events. Nothing existing changes; older data simply has no events.
   1: (snapshot) => ({ ...snapshot, events: Array.isArray(snapshot.events) ? snapshot.events : [] }),
+  // 2 -> 3: two learning-event types for visualizers (experiments and formative predictions).
+  // Nothing existing changes; the version marks data that older builds cannot read.
+  2: (snapshot) => snapshot,
 }
 
 export class MigrationError extends Error {}

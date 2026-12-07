@@ -21,6 +21,7 @@ export const SEARCH_KINDS = [
   'module',
   'comparison',
   'path',
+  'visualizer',
   'lesson',
   'primer',
   'design',
@@ -37,6 +38,7 @@ export const SEARCH_KIND_LABEL: Record<SearchKind, string> = {
   module: 'Module',
   comparison: 'Comparison',
   path: 'Path',
+  visualizer: 'Visualizer',
   lesson: 'Lesson',
   primer: 'Primer',
   design: 'Design',
@@ -87,6 +89,7 @@ const KIND_RANK: Record<SearchKind, number> = {
   module: 1,
   comparison: 2,
   path: 2,
+  visualizer: 2,
   lesson: 2,
   primer: 2,
   design: 3,
@@ -258,6 +261,27 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         }),
       },
       `${stripMarkdown(p.goal)} ${cs.map((x) => x.title).join(' ')}`,
+    )
+  }
+
+  for (const v of content.visualizers) {
+    const cs = v.objectives.map((o) => content.knowledgeById.get(o.concept)).filter((x): x is Concept => Boolean(x))
+    add(
+      {
+        id: `visualizer:${v.id}`,
+        kind: 'visualizer',
+        title: v.title,
+        subtitle: `Visualizer · about ${v.minutes} minutes`,
+        to: `/visualizers/${v.id}`,
+        facets: noFacets({
+          domains: [...new Set(cs.map((x) => x.domain))],
+          modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
+          levels: [v.level],
+          review: v.review.status,
+          practical: true,
+        }),
+      },
+      `${stripMarkdown(v.summary)} ${cs.map((x) => `${x.title} ${x.aliases.join(' ')}`).join(' ')}`,
     )
   }
 

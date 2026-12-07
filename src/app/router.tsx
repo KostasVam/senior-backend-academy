@@ -46,6 +46,8 @@ const Comparisons = page(() => import('@/features/explorer/ComparisonPages'), 'C
 const ComparisonDetail = page(() => import('@/features/explorer/ComparisonPages'), 'ComparisonPage')
 const Paths = page(() => import('@/features/explorer/PathPages'), 'PathsPage')
 const PathDetail = page(() => import('@/features/explorer/PathPages'), 'PathPage')
+const Visualizers = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizersPage')
+const VisualizerDetail = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizerPage')
 
 export const routes = [
   {
@@ -91,6 +93,8 @@ export const routes = [
       { path: 'compare/:id', element: <ComparisonDetail /> },
       { path: 'paths', element: <Paths /> },
       { path: 'paths/:id', element: <PathDetail /> },
+      { path: 'visualizers', element: <Visualizers /> },
+      { path: 'visualizers/:id', element: <VisualizerDetail /> },
       { path: '*', element: <NotFound /> },
     ],
   },

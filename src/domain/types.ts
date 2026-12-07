@@ -201,6 +201,8 @@ export type LearningEventType =
   | 'plan-activity-replaced'
   | 'plan-activity-postponed'
   | 'plan-activity-completed'
+  | 'visualizer-scenario-completed'
+  | 'visualizer-prediction'
 
 export interface LearningEvent {
   id: string
@@ -216,6 +218,12 @@ export interface LearningEvent {
   rule?: string
   /** For a daily plan action: the key of the planned activity. */
   activity?: string
+  /** For visualizer events (data version 3). Predictions are formative: never evidence. */
+  visualizerId?: string
+  scenarioId?: string
+  predictionId?: string
+  /** For a prediction: whether it matched what the simulation then did. */
+  correct?: boolean
 }
 
 export type Theme = 'light' | 'dark' | 'system'

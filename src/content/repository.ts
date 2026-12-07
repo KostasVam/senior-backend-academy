@@ -20,6 +20,7 @@ import type { Lesson } from '@/domain/content/lesson'
 import type { HandbookEntry } from '@/domain/content/handbook'
 import type { GlossaryTerm } from '@/domain/content/glossary'
 import type { Comparison, KnowledgePath } from '@/domain/content/explorer'
+import type { Visualizer } from '@/domain/content/visualizer'
 import { subtopicKey } from './curriculum'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -38,6 +39,7 @@ const handbookFiles = import.meta.glob('./knowledge/handbook.ts') as Record<stri
 const glossaryFiles = import.meta.glob('./knowledge/glossary.ts') as Record<string, Loader<GlossaryTerm[]>>
 const comparisonFiles = import.meta.glob('./knowledge/comparisons/*.ts') as Record<string, Loader<Comparison[]>>
 const pathFiles = import.meta.glob('./paths/*.ts') as Record<string, Loader<KnowledgePath[]>>
+const visualizerFiles = import.meta.glob('./visualizers/*.ts') as Record<string, Loader<Visualizer>>
 
 export interface RawContent {
   questions: Question[]
@@ -63,6 +65,8 @@ export interface RawContent {
   comparisons: Comparison[]
   /** Ordered routes across foundation domains towards a backend skill. */
   paths: KnowledgePath[]
+  /** Interactive visualizers: the text side; models live in src/domain/sim. */
+  visualizers: Visualizer[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -76,7 +80,7 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
 export async function loadRawContent(only?: string): Promise<RawContent> {
-  const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth] = await Promise.all([
+  const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth, vis] = await Promise.all([
     loadAll(questionFiles, only),
     loadAll(conceptFiles, only),
     loadAll(designFiles, only),
@@ -91,6 +95,7 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     loadAll(glossaryFiles, only),
     loadAll(comparisonFiles, only),
     loadAll(pathFiles, only),
+    loadAll(visualizerFiles, only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -121,6 +126,10 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     comparisons: cmp.flatMap(([path, list]) => {
       for (const x of list) sources[`comparison:${x.id}`] ??= path
       return list
+    }),
+    visualizers: vis.map(([path, v]) => {
+      sources[`visualizer:${v.id}`] ??= path
+      return v
     }),
     paths: pth.flatMap(([path, list]) => {
       for (const x of list) sources[`path:${x.id}`] ??= path

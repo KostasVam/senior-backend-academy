@@ -6,7 +6,7 @@
 import type { Attempt, DesignWorkspace, ItemState, LearningEvent, SessionRecord, Settings, Story } from '@/domain/types'
 
 /** Version of the persisted data shape. Bump it together with a migration in migrations.ts. */
-export const DATA_VERSION = 2
+export const DATA_VERSION = 3
 
 export interface Snapshot {
   dataVersion: number
