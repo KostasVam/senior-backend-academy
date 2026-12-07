@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GOAL_BY_ID, GOALS } from '@/content/goals'
 import { validateGoals } from '@/content-tools/goals'
 import { conceptRelevance, inGoalScope, type Goal } from '@/domain/content/goal'
-import { activityStatus, maxActivities, planForDay, type DailyPlan } from '@/domain/plan/daily'
+import { activityStatus, maxActivities, planForDay, planProgress, type DailyPlan } from '@/domain/plan/daily'
 import { DEFAULT_PLAN_SETTINGS, type Attempt, type LearningEvent, type PlanSettings } from '@/domain/types'
 import { DAY, HOUR, makeAttempt, T0, testContent } from '../helpers'
 
@@ -252,6 +252,25 @@ describe('acting on the plan', () => {
     expect(after.activities.map((a) => a.key)).not.toContain(key)
     expect(after.activities.length).toBeGreaterThan(0)
     expect(after.activities[0]!.key).toBe(first.extra[0]!.key)
+  })
+
+  it('reports progress: settled activities are skipped over, and only done ones count as done', async () => {
+    const { content, plan } = await setup()
+    const today = plan({ settings: { minutes: 60 }, goal: 'senior-backend' })
+    const [first, second] = today.activities
+    expect(planProgress(today, { attempts: [], events: [] }, content.knowledgeById)).toMatchObject({
+      done: 0,
+      settled: 0,
+      total: today.activities.length,
+      next: first,
+    })
+    const events = [
+      event('plan-activity-skipped', first!.key, DAY_START + HOUR, 'Covered'),
+      event('plan-activity-completed', second!.key, DAY_START + HOUR),
+    ]
+    const p = planProgress(today, { attempts: [], events }, content.knowledgeById)
+    expect(p).toMatchObject({ done: 1, settled: 2 })
+    expect(p.next).toBe(today.activities[2])
   })
 
   it('records a skip with its reason, and moves postponed work to the next day first', async () => {

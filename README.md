@@ -77,6 +77,7 @@ It includes:
   short session, never more required work than fits, and more listed only as optional. Work
   moved from an earlier day comes first, then repair of confident mistakes. Activities can be skipped with a reason, replaced or moved
   to tomorrow, and the plan can be paused; there are no streaks and nothing counts as missed.
+  With a plan, the dashboard shows its next activity instead of a separate suggestion.
   Interview relevance (essential, expected, advanced, specialist) and goal scopes are editorial
   judgements, not interview statistics.
 - **Confidence and correctness:** sure, unsure and guessed answers are counted by result,

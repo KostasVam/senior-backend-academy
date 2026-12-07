@@ -186,8 +186,8 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done (`3350069`) |
 | P4.7 | Goals and tracks, interview relevance, daily plans | done |
 | P4.8 | Fill the foundation gaps that P4.2 identified | done |
-| P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | next |
-| P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
+| P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | done |
+| P4.10 | Full verification, migration checks, documentation, Part 5 contract | next |
 
 **Order of work.** P4.2 to P4.6 are built around the six pilot families: hash tables, processes and memory, transactions, the request lifecycle, messaging, and money. The whole workflow is shown working on them before P4.8 expands the curriculum.
 
@@ -468,7 +468,7 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - **Coverage now:** 74 of 269 checklist topics are modelled by 60 concepts (61 by 50 before P4.8). Every objective has at least one assessment.
 - **Resume point:** P4.9, navigation, the foundations dashboard, the concept interface, analytics and session summaries.
 
-## P4.9 result: navigation, foundations, analytics and session summaries (in progress)
+## P4.9 result: navigation, foundations, analytics and session summaries
 
 **Step 1: navigation and the foundations dashboard.**
 - The sidebar is grouped into the three areas of specification section 25, plus a short group for analytics, bookmarks and settings: the Academy (Foundations, Concepts, Lessons, Study Modules, Learning Roadmap, Flashcards), the Engineering Labs (Code Lab, System Design Lab, Incident Simulator, Skill Drills) and Interview Prep (Diagnostic, Mock Interviews, Exam Mode, Weakness Trainer, Story Bank). Routes, labels and keyboard shortcuts are unchanged, so deep links still work. A test checks that routes and shortcuts stay unique.
@@ -476,7 +476,7 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - Untested concepts read "not assessed"; nothing is a percentage.
 
 **Step 2: study session summaries** (specification section 22, `docs/ALGORITHMS.md` section 19).
-- Every session report opens with a summary derived from the attempts: concepts studied with their state before and after, what was shown independently, what remains uncertain, misconceptions repaired, mistakes raised for follow-up, reviews scheduled, and a next action from the concept rules.
+- Every session report opens with a summary (after the Test Out result, for a Test Out), derived from the attempts: concepts studied with their state before and after, what was shown independently, what remains uncertain, misconceptions repaired, mistakes raised for follow-up, reviews scheduled, and a next action from the concept rules.
 - It replaces nothing. The rest of the report (correctness, calibration, question by question) is unchanged.
 - **Tests:** 6 unit tests, and the practice integration flow checks that every part is shown.
 
@@ -502,6 +502,19 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - Navigation links now show their `G` shortcut.
 - `@axe-core/playwright` (MPL-2.0) is a development dependency only; nothing of it ships in the build.
 - Manual checks still outstanding are listed in the document: screen reader, 400 percent zoom, forced colours, the design canvas.
+
+**Step 6: one recommendation on the dashboard** (carried over from P4.7).
+- With a daily plan that is not paused, the dashboard's top card shows the plan's next unsettled activity and how many are done, instead of the older suggestion ladder. Without a plan, or when it is paused, the ladder stays and the card links to the plan.
+- **Tests:** a unit test for plan progress; the plan integration flow checks both dashboard cards.
+
+**Commits:** `ab5436c` (navigation and Foundations), `614abd5` (session summaries), `37b7786` (analytics), `6e284a7` (lessons and accessibility), and this step.
+
+**Not done in P4.9:**
+- Concept-level progress is shown through states, evidence and counts, as planned, with no domain-level score. The P4.6 note on dividing an attempt's weight between concepts applies if one is ever added.
+- The lesson sidebar shows the minutes left as an average per step. The lessons record no per-step estimates, so it is rough, and it says so.
+- The manual accessibility checks in `docs/ACCESSIBILITY.md` are not done.
+
+- **Resume point:** P4.10, full verification, migration checks, documentation and the Part 5 contract.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

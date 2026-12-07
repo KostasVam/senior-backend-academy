@@ -559,6 +559,11 @@ not evidence of learning.
 
 **Pausing.** A paused plan shows nothing to do. There are no streaks and nothing counts as missed.
 
+**On the dashboard.** With a plan that is not paused, the dashboard shows the first planned
+activity not yet settled (done, skipped or postponed) and how many are done, instead of its own
+suggestion, so there is one recommendation, not two. Without a plan, or with a paused one, the
+dashboard keeps its rule ladder (section 9) and links to the plan.
+
 ## 17. Goals and interview relevance
 
 Goals (`src/content/goals.ts`) select part of the one concept registry and curriculum: listed

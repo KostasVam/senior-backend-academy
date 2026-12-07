@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -332,7 +332,17 @@ describe('daily plan', () => {
     // Acting on the plan is never an answer.
     expect(useApp.getState().attempts).toHaveLength(0)
 
+    // The dashboard shows the plan's next activity instead of a second, separate suggestion.
+    const { unmount } = renderAt('/')
+    expect(await screen.findByText(/Today’s plan · 0 of \d+ done/)).toBeInTheDocument()
+    expect(screen.queryByText('Suggested next')).not.toBeInTheDocument()
+    unmount()
+
     await user.click(screen.getByRole('button', { name: 'Pause plan' }))
     expect(await screen.findByText(/nothing counts as missed/)).toBeInTheDocument()
+    cleanup()
+    renderAt('/')
+    expect(await screen.findByText('Suggested next')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'daily plan' })).toBeInTheDocument()
   })
 })

@@ -565,6 +565,32 @@ export function activityStatus(
   }
 }
 
+export interface PlanProgress {
+  /** Planned activities done today. Skipped and postponed ones are settled but not done. */
+  done: number
+  /** Planned activities settled today: done, skipped or postponed. */
+  settled: number
+  total: number
+  /** The first planned activity not yet settled. */
+  next?: PlanActivity
+}
+
+/** Where today's plan stands, for showing outside the plan page. Activity, not evidence. */
+export function planProgress(
+  plan: DailyPlan,
+  today: { attempts: readonly Attempt[]; events: readonly LearningEvent[] },
+  conceptsById: ReadonlyMap<string, Concept>,
+): PlanProgress {
+  const statuses = plan.activities.map((a) => [a, activityStatus(a, today, conceptsById)] as const)
+  const open = statuses.find(([, s]) => s === 'todo' || s === 'started')
+  return {
+    done: statuses.filter(([, s]) => s === 'done').length,
+    settled: statuses.filter(([, s]) => s !== 'todo' && s !== 'started').length,
+    total: plan.activities.length,
+    ...(open ? { next: open[0] } : {}),
+  }
+}
+
 /**
  * The plan for the day that starts at `dayStart`, from the state at that moment: attempts made
  * later today do not change it. `interviewDate` is the settings' ISO date.

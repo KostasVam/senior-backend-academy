@@ -3,6 +3,7 @@ import { useApp, useContent, useDerived } from '@/app/store'
 import { CURRICULUM, moduleDef } from '@/content/curriculum'
 import { weeklyTrend } from '@/domain/analytics/selectors'
 import { now } from '@/domain/clock'
+import { PLAN_KIND_LABEL } from '@/domain/plan/daily'
 import { recommend } from '@/domain/sessions/recommend'
 import { isDue } from '@/domain/srs'
 import { BarList } from '@/ui/charts/BarList'
@@ -11,6 +12,7 @@ import { LineChart } from '@/ui/charts/LineChart'
 import { CONFIDENCE_LABEL, formatDate, formatDuration, percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { Badge, ButtonLink, Callout, Card, CardHeader, EmptyState, Meter, PageHeader, Stat } from '@/ui/primitives'
+import { useTodayProgress } from '../plan/useTodayProgress'
 
 export function DashboardPage() {
   const content = useContent()
@@ -18,6 +20,9 @@ export function DashboardPage() {
   const sessions = useApp((s) => s.sessions)
   const settings = useApp((s) => s.settings)
   const t = now()
+  // With a daily plan, the dashboard shows the plan's next activity, so there is one recommendation.
+  const planSettings = settings.plan
+  const today = useTodayProgress()
   const { mastery, summary, reviews, history } = derived
   const track = content.tracks.find((tr) => tr.id === settings.activeTrackId) ?? content.tracks[0]
   const next = recommend({ attempts: derived.attempts, reviews, weaknesses: derived.weaknesses, mastery, track, now: t })
@@ -63,18 +68,66 @@ export function DashboardPage() {
         }
       />
 
-      <Card className="mb-6 border-accent p-4 sm:p-5">
-        <p className="text-xs font-semibold tracking-wide text-accent uppercase">Suggested next</p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-          <div className="max-w-2xl min-w-0">
-            <h2 className="text-lg font-semibold">{next.title}</h2>
-            <p className="mt-0.5 text-[13px] text-muted">{next.reason}</p>
+      {today ? (
+        <Card className="mb-6 border-accent p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-wide text-accent uppercase">
+            Today’s plan · {today.done} of {today.total} done
+          </p>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-2xl min-w-0">
+              {today.next ? (
+                <>
+                  <h2 className="text-lg font-semibold">{today.next.title}</h2>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    {PLAN_KIND_LABEL[today.next.kind]}, about {today.next.minutes} min. {today.next.reason}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-lg font-semibold">Nothing left in today’s plan</h2>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    {today.total ? 'Every planned activity is settled. More is optional.' : 'Your plan has no activities for today.'}
+                  </p>
+                </>
+              )}
+            </div>
+            <ButtonLink variant="primary" icon="play" to="/plan">
+              {today.next ? 'Open today’s plan' : 'See the plan'}
+            </ButtonLink>
           </div>
-          <ButtonLink variant="primary" icon="play" to={next.to}>
-            Start
-          </ButtonLink>
-        </div>
-      </Card>
+        </Card>
+      ) : (
+        <Card className="mb-6 border-accent p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-wide text-accent uppercase">Suggested next</p>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-2xl min-w-0">
+              <h2 className="text-lg font-semibold">{next.title}</h2>
+              <p className="mt-0.5 text-[13px] text-muted">{next.reason}</p>
+              <p className="mt-1 text-[13px] text-muted">
+                {planSettings?.paused ? (
+                  <>
+                    Your{' '}
+                    <Link to="/plan" className="text-fg underline">
+                      daily plan
+                    </Link>{' '}
+                    is paused.
+                  </>
+                ) : (
+                  <>
+                    <Link to="/plan" className="text-fg underline">
+                      Set up a daily plan
+                    </Link>{' '}
+                    for a short list that fits the time you have.
+                  </>
+                )}
+              </p>
+            </div>
+            <ButtonLink variant="primary" icon="play" to={next.to}>
+              Start
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
 
       {active.length > 0 && (
         <Callout tone="info" title={`${active.length} session${active.length > 1 ? 's' : ''} in progress`} className="mb-6">
