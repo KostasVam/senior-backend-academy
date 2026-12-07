@@ -13,6 +13,7 @@ import type {
 } from '@/domain/content/schema'
 import type { Exercise, ExerciseInput } from '@/domain/content/exercise'
 import type { Primer } from '@/domain/content/primer'
+import type { Concept, ConceptInput, FoundationDomainId, FoundationTopic, FoundationTopicInput } from '@/domain/content/knowledge'
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
@@ -71,4 +72,24 @@ export function defineExercises(drafts: ExerciseInput[]): Exercise[] {
 
 export function definePrimers(module: ModuleId, drafts: Omit<Primer, 'module'>[]): Primer[] {
   return drafts.map((d) => ({ ...d, module }))
+}
+
+/** Registry concepts. Fills the empty lists so that files only write what they use. */
+export function defineKnowledge(drafts: ConceptInput[]): Concept[] {
+  return drafts.map((d) => ({
+    ...d,
+    aliases: d.aliases ?? [],
+    prerequisites: d.prerequisites ?? [],
+    related: d.related ?? [],
+    alternatives: d.alternatives ?? [],
+    resources: d.resources ?? [],
+    assessments: d.assessments ?? [],
+    readings: d.readings ?? [],
+    versions: d.versions ?? [],
+  }))
+}
+
+/** The audited topics of one foundations domain. */
+export function defineFoundations(domain: FoundationDomainId, topics: Omit<FoundationTopicInput, 'domain'>[]): FoundationTopic[] {
+  return topics.map((t) => ({ ...t, domain, concepts: t.concepts ?? [] }))
 }

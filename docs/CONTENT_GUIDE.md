@@ -18,6 +18,8 @@ your own words and cite the source in `references`.
 | Study tracks | `src/content/tracks/<name>.ts` | `defineTrack({...})` |
 | Code Lab exercises | `src/content/exercises/<name>.ts` | `defineExercises([...])`; schema in `src/domain/content/exercise.ts` |
 | Primers | `src/content/primers/<module-id>.ts` | `definePrimers(module, [...])`; schema in `src/domain/content/primer.ts`, one per subtopic |
+| Registry concepts | `src/content/knowledge/concepts/<foundation-domain>.ts` | `defineKnowledge([...])`; schema in `src/domain/content/knowledge.ts` |
+| Foundations checklist | `src/content/knowledge/foundations/<foundation-domain>.ts` | `defineFoundations(domain, [...])` |
 
 Each file has one default export. Module and subtopic ids are defined in `src/content/curriculum.ts`.
 The schema, with comments on every field, is `src/domain/content/schema.ts`. Read it before writing.
@@ -292,3 +294,38 @@ you work on one.
     may pass by luck. Do not record it as a negative.
 - Never change a `solution` to make a check pass. If you think one is wrong, report it.
 - Java exercises stay static: Java never runs in the browser.
+
+## Concept registry
+
+A registry concept is the unit of learning. It is different from a flashcard, which lives in
+`src/content/concepts/` and keeps its old name.
+
+- **One concept, one idea.** Make a concept as small as one idea that can be assessed on its
+  own, and as large as one idea that is worth naming in an interview. "Hash table" is a
+  concept; "collisions" is an objective of it.
+- **The summary says what the concept is,** in one or two sentences. Explanations stay in
+  primers and lessons, and the registry points to them.
+- **Objectives start with a verb** and have a level (1 to 4) and an interview relevance.
+  - Levels describe what can be done, not who the learner is.
+  - Relevance is an editorial judgement, not a measured frequency.
+- **Prerequisites** must form an acyclic graph. `related` links may form cycles.
+  `alternatives` names concepts that solve the same problem differently; discrimination
+  practice uses them.
+- **Assessments map existing items to one objective each,** with the evidence dimensions the
+  item really exercises for this concept.
+  - Map an item only if answering it requires the objective. Mentioning the concept in
+    passing is not enough.
+  - An item can assess several concepts, but only one objective of each.
+  - Validation rejects dimensions an item cannot give. Recognition needs options; recall
+    and communication need an answer written without options; retention is never declared
+    because it is derived from delayed attempts.
+  - Validation warns when the item's difficulty does not fit the objective's level.
+- **Readings** are copied from the references of mapped items, or added with the same care as
+  item references.
+- **Review.** A concept carries a review record like any item, and the fingerprint covers its
+  mappings. A changed mapping needs a new review.
+
+The foundations checklist records, per foundations domain, each topic of the curriculum, what
+the content offered at the audit, and which concepts now model it. Do not edit the `audit`
+block to describe later work: add concepts and list them in `concepts` instead.
+`npm run content:report` regenerates `docs/FOUNDATIONS.md` from both.

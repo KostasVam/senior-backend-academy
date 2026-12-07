@@ -3,8 +3,8 @@
  *
  *   npm run content:validate                 validate everything
  *   npm run content:validate -- --only kafka  validate only files whose path contains "kafka"
- *   npm run content:report                   validate, then write docs/COVERAGE.md and the README stats
- *   npm run content:report -- --check        fail if either of them is out of date (used by CI)
+ *   npm run content:report                   validate, then write docs/COVERAGE.md, docs/FOUNDATIONS.md and the README stats
+ *   npm run content:report -- --check        fail if any of them is out of date (used by CI)
  *   npm run content:fingerprint -- <id>...   print the fingerprint to record in each item's review
  *
  * Content files are loaded through Vite so that path aliases and
@@ -32,6 +32,8 @@ interface Raw {
   tracks: unknown[]
   exercises: unknown[]
   primers: unknown[]
+  knowledge: unknown[]
+  foundations: unknown[]
   sources: Record<string, string>
 }
 interface Report {
@@ -48,6 +50,9 @@ interface Tools {
   renderReadmeStats(raw: Raw): string
   withReadmeStats(readme: string, block: string): string
 }
+interface KnowledgeTools {
+  renderFoundationsMarkdown(raw: Raw): string
+}
 
 const server = await createServer({
   configFile: false,
@@ -63,6 +68,7 @@ let exitCode = 0
 try {
   const repository = (await server.ssrLoadModule('/src/content/repository.ts')) as Repository
   const tools = (await server.ssrLoadModule('/src/content-tools/validate.ts')) as Tools
+  const knowledgeTools = (await server.ssrLoadModule('/src/content-tools/knowledge.ts')) as KnowledgeTools
 
   if (command === 'fingerprint') {
     const ids = args.slice(1)
@@ -70,7 +76,7 @@ try {
     const raw = await repository.loadRawContent()
     for (const id of ids) {
       const value = tools.fingerprintOf(raw, id)
-      if (!value) throw new Error(`No item has the id "${id}". Primers are named primer:<module>/<subtopic>.`)
+      if (!value) throw new Error(`No item has the id "${id}". Primers are named primer:<module>/<subtopic>, registry concepts concept:<id>.`)
       console.log(ids.length > 1 ? `${id} ${value}` : value)
     }
     await server.close()
@@ -90,7 +96,7 @@ try {
 
   const scope = only ? ` matching "${only}"` : ''
   console.log(
-    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers.`,
+    `\nLoaded${scope}: ${raw.questions.length} questions, ${raw.designs.length} designs, ${raw.incidents.length} incidents, ${raw.concepts.length} concept cards, ${raw.tracks.length} tracks, ${raw.exercises.length} code exercises, ${raw.primers.length} primers, ${raw.knowledge.length} registry concepts, ${raw.foundations.length} foundations topics.`,
   )
   console.log(`${result.errors} error(s), ${result.warnings} warning(s).`)
   if (result.errors) exitCode = 1
@@ -99,6 +105,7 @@ try {
     const report = tools.buildReport(raw)
     const outputs: [string, string][] = [
       ['docs/COVERAGE.md', tools.renderCoverageMarkdown(report)],
+      ['docs/FOUNDATIONS.md', knowledgeTools.renderFoundationsMarkdown(raw)],
       ['README.md', tools.withReadmeStats(await readFile('README.md', 'utf8'), tools.renderReadmeStats(raw))],
     ]
     for (const [path, wanted] of outputs) {

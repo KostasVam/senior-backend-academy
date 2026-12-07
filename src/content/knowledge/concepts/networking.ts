@@ -1,0 +1,355 @@
+/** Concept registry: networking. See src/domain/content/knowledge.ts. */
+import { defineKnowledge } from '@/content/define'
+
+export default defineKnowledge([
+  {
+    id: 'dns-resolution',
+    title: 'DNS resolution and caching',
+    aliases: ['DNS', 'name resolution', 'DNS TTL', 'domain name lookup'],
+    domain: 'networking',
+    summary:
+      'DNS maps a hostname to records (for example A, AAAA, CNAME) by querying a recursive resolver, which asks authoritative servers. Answers are cached at several layers for the record TTL, so a change is not seen everywhere at once.',
+    modules: [
+      {
+        module: 'networking-api',
+        subtopic: 'transport-protocols',
+      },
+    ],
+    objectives: [
+      {
+        id: 'dns-resolve-and-cache',
+        level: 1,
+        text: 'Describe how a hostname is resolved through a recursive resolver and authoritative servers, and how record TTLs govern caching at each layer.',
+        relevance: 'essential',
+      },
+      {
+        id: 'dns-stale-address',
+        level: 2,
+        text: 'Explain why clients, JVMs and pooled connections keep using an old address after a DNS change, and choose TTL and client cache settings accordingly.',
+        relevance: 'expected',
+      },
+      {
+        id: 'dns-failover-judgement',
+        level: 3,
+        text: 'Evaluate DNS-based failover and load distribution given TTLs, resolver and client caching, and long-lived connections.',
+        relevance: 'advanced',
+      },
+    ],
+    related: ['request-lifecycle', 'tcp-connection'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'networking-api/transport-protocols',
+      },
+      {
+        kind: 'flashcard',
+        id: 'concept-networking-dns-ttl-failover',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-005',
+        objective: 'dns-stale-address',
+        dimensions: ['recognition', 'mechanism', 'troubleshooting'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 1035: Domain Names, Implementation and Specification',
+        url: 'https://www.rfc-editor.org/rfc/rfc1035',
+        kind: 'spec',
+        locator: 'Section 3.2.1, Format (TTL field)',
+      },
+      {
+        title: 'Java SE 21 API: java.net.InetAddress (InetAddress Caching)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetAddress.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Java',
+        range: '17+',
+        note: 'Without a security manager, successful lookups are cached for an implementation-specific period unless networkaddress.cache.ttl is set.',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations:
+        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+    },
+  },
+  {
+    id: 'tcp-connection',
+    title: 'TCP connections',
+    aliases: ['TCP', 'sockets', 'three-way handshake', 'TIME_WAIT', 'ephemeral ports'],
+    domain: 'networking',
+    summary:
+      'TCP provides a reliable, ordered byte stream between two endpoints identified by address and port pairs. A connection is opened with a three-way handshake; loss is repaired by acknowledgement and retransmission. It preserves no message boundaries.',
+    modules: [
+      {
+        module: 'networking-api',
+        subtopic: 'transport-protocols',
+      },
+    ],
+    objectives: [
+      {
+        id: 'tcp-byte-stream',
+        level: 1,
+        text: 'Describe TCP as a reliable, ordered byte stream without message boundaries, and what sequence numbers, acknowledgements and retransmission provide.',
+        relevance: 'essential',
+      },
+      {
+        id: 'tcp-socket-lifecycle',
+        level: 2,
+        text: 'Explain the three-way handshake, connection identity by address and port, and TIME-WAIT, and estimate when ephemeral ports run out under connection churn.',
+        relevance: 'expected',
+      },
+      {
+        id: 'tcp-head-of-line',
+        level: 3,
+        text: 'Evaluate how one ordered byte stream affects multiplexed protocols such as HTTP/2 under packet loss, and where UDP-based transports such as QUIC differ.',
+        relevance: 'advanced',
+      },
+    ],
+    related: ['timeouts', 'request-lifecycle'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'networking-api/transport-protocols',
+      },
+      {
+        kind: 'flashcard',
+        id: 'concept-networking-tcp-vs-udp',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-006',
+        objective: 'tcp-byte-stream',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-004',
+        objective: 'tcp-socket-lifecycle',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-002',
+        objective: 'tcp-head-of-line',
+        dimensions: ['recognition', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 9293: Transmission Control Protocol (TCP)',
+        url: 'https://www.rfc-editor.org/rfc/rfc9293',
+        kind: 'spec',
+        locator: 'Section 2.2, Key TCP Concepts',
+      },
+      {
+        title: 'Linux kernel documentation: IP Sysctl (ip_local_port_range, tcp_tw_reuse)',
+        url: 'https://docs.kernel.org/networking/ip-sysctl.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Linux',
+        range: 'current kernels',
+        note: 'Default ip_local_port_range is 32768 to 60999; tcp_tw_reuse defaults to 2 (loopback only); TIME-WAIT lasts 60 seconds.',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations:
+        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+    },
+  },
+  {
+    id: 'tls-handshake',
+    title: 'TLS handshake, certificates and termination',
+    aliases: ['TLS', 'SSL', 'HTTPS', 'TLS 1.3', 'TLS termination', 'X.509 certificates'],
+    domain: 'networking',
+    summary:
+      'TLS authenticates a server (and optionally a client) with certificates and establishes keys for an encrypted, integrity-protected channel over TCP. In TLS 1.3 the handshake takes one round trip. A proxy may terminate TLS and forward plain or re-encrypted traffic.',
+    modules: [
+      {
+        module: 'networking-api',
+        subtopic: 'transport-protocols',
+      },
+    ],
+    objectives: [
+      {
+        id: 'tls-purpose',
+        level: 1,
+        text: 'Recognise what TLS provides (confidentiality, integrity, server authentication) and the role of certificates, chains of trust and the requested server name.',
+        relevance: 'essential',
+      },
+      {
+        id: 'tls-handshake-flow',
+        level: 2,
+        text: 'Explain the TLS 1.3 handshake in order, including the key exchange, certificate verification and the point from which traffic is encrypted.',
+        relevance: 'expected',
+      },
+      {
+        id: 'tls-termination-failures',
+        level: 3,
+        text: 'Diagnose handshake failures (trust, name, expiry, protocol versions) and evaluate where in the path to terminate TLS.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['tcp-connection'],
+    related: ['reverse-proxy', 'request-lifecycle'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'networking-api/transport-protocols',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-001',
+        objective: 'tls-handshake-flow',
+        dimensions: ['recognition', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3',
+        url: 'https://www.rfc-editor.org/rfc/rfc8446',
+        kind: 'spec',
+        locator: 'Section 2, Protocol Overview',
+      },
+    ],
+    versions: [
+      {
+        tech: 'TLS',
+        range: '1.3',
+        note: 'RFC 8446. TLS 1.2 needs two round trips and allows non-ephemeral key exchange.',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations:
+        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+    },
+  },
+  {
+    id: 'reverse-proxy',
+    title: 'Reverse proxies and load balancers',
+    aliases: ['load balancer', 'API gateway', 'layer 4 versus layer 7', 'ingress', 'L7 proxy'],
+    domain: 'networking',
+    summary:
+      'A reverse proxy accepts client connections and forwards requests to backends; it may terminate TLS, route, and balance load. Layer 4 balancers distribute connections, layer 7 balancers distribute individual requests. Policies include round robin, least requests and consistent hashing.',
+    modules: [
+      {
+        module: 'networking-api',
+        subtopic: 'transport-protocols',
+      },
+      {
+        module: 'distributed-systems',
+        subtopic: 'scaling-topology',
+      },
+    ],
+    objectives: [
+      {
+        id: 'proxy-roles',
+        level: 1,
+        text: 'Define reverse proxy, API gateway and load balancer, and the difference between layer 4 and layer 7 balancing.',
+        relevance: 'essential',
+      },
+      {
+        id: 'lb-policy-choice',
+        level: 2,
+        text: 'Choose a load-balancing policy (round robin, least outstanding requests, power of two choices, consistent hashing) for a given traffic pattern.',
+        relevance: 'expected',
+      },
+      {
+        id: 'proxy-failure-modes',
+        level: 3,
+        text: 'Diagnose imbalance and resets behind proxies: per-connection balancing of HTTP/2 and gRPC, idle-timeout mismatches and health-check behaviour.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['http-semantics', 'tls-handshake'],
+    related: ['request-lifecycle', 'timeouts'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'networking-api/transport-protocols',
+      },
+      {
+        kind: 'primer',
+        id: 'distributed-systems/scaling-topology',
+      },
+      {
+        kind: 'flashcard',
+        id: 'concept-networking-l4-vs-l7-balancing',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-scaling-002',
+        objective: 'lb-policy-choice',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-scaling-003',
+        objective: 'proxy-failure-modes',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-009',
+        objective: 'proxy-failure-modes',
+        dimensions: ['recognition', 'troubleshooting', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-003',
+        objective: 'proxy-failure-modes',
+        dimensions: ['recognition', 'troubleshooting', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Envoy documentation: Supported load balancers',
+        url: 'https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers',
+        kind: 'official',
+      },
+      {
+        title: 'gRPC blog: gRPC Load Balancing',
+        url: 'https://grpc.io/blog/grpc-load-balancing/',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Kubernetes',
+        range: 'current releases',
+        note: 'ClusterIP Services are balanced per connection by kube-proxy.',
+      },
+    ],
+    review: {
+      status: 'draft',
+      on: '2026-12-07',
+      by: 'author',
+      limitations:
+        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+    },
+  },
+])
