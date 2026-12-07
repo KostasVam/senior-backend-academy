@@ -61,25 +61,25 @@ const lockDrills = defineQuestions('concurrency', 'locks-atomics', [
     options: [
       {
         id: 'two-thread-cycle',
-        text: 'The cycle consists of `exec-3` and `ledger-flush-1`. `exec-7` is stuck behind the cycle but is not part of it.',
+        text: 'The cycle consists of `exec-3` and `ledger-flush-1`; `exec-7` is stuck behind it but is not part of it.',
         rationale:
           'Correct. The report lists only those two threads, each waiting for something the other holds. `exec-7` waits for the `AccountBook` monitor that `exec-3` holds, so it will never proceed, but nothing it holds is wanted by the cycle.',
       },
       {
         id: 'inverted-order',
-        text: 'The two code paths take the two locks in opposite orders: `post` takes the `AccountBook` monitor and then the batch lock, while `flush` holds the batch lock and then needs the `AccountBook` monitor.',
+        text: 'The two code paths take the two locks in opposite orders: `post` takes the monitor and then the batch lock, while `flush` holds the batch lock and then needs the monitor.',
         rationale:
           'Correct. `exec-3` has `- locked ...AccountBook` and waits for the `ReentrantLock` at `PostingBatch.append`; `ledger-flush-1` lists that `ReentrantLock` under "Locked ownable synchronizers" and waits for the monitor at `AccountBook.snapshot`.',
       },
       {
         id: 'fixed-order',
-        text: 'Choosing one global order for the two locks (for example monitor first, then batch lock) in every code path removes the cycle. That includes `flush`, which would take the monitor before the batch lock.',
+        text: 'Taking the two locks in one global order in every code path, including `flush`, removes the cycle.',
         rationale:
-          'Correct. A cycle needs one thread to hold A and wait for B while another holds B and wait for A. If every path acquires A before B, no thread can hold B and wait for A. The alternative is to avoid holding one lock while acquiring the other.',
+          'Correct. For example the monitor first and then the batch lock, so `flush` would take the monitor before the batch lock. A cycle needs one thread to hold A and wait for B while another holds B and wait for A. If every path acquires A before B, no thread can hold B and wait for A. The alternative is to avoid holding one lock while acquiring the other.',
       },
       {
         id: 'exec-7-in-cycle',
-        text: '`exec-7` is the third member of the deadlock, because it is blocked on the same monitor.',
+        text: '`exec-7` is the third member of the deadlock, because it is blocked on the same monitor that `exec-3` holds.',
         rationale:
           'Being blocked on a lock in a deadlock is not the same as being in the cycle. The deadlock report names the participants and does not list `exec-7`. It is a victim, and every further request that needs `AccountBook` will become one too.',
       },
@@ -157,7 +157,7 @@ const lockDrills = defineQuestions('concurrency', 'locks-atomics', [
     ],
     hints: ['Read the deadlock report first, then find each thread in the dump to see where it holds and waits.'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '24be7f4bd546b35f', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against the exhibit (thread dump), which supports each changed option directly.' },
   },
 ])
 
@@ -226,37 +226,37 @@ const executorDrills = defineQuestions('concurrency', 'executors-async', [
     options: [
       {
         id: 'common-pool-saturated',
-        text: 'The common pool has three workers (4 CPUs minus 1), and all of them are inside blocking JDBC reads. Every other `supplyAsync` task waits in the pool queue, so the request threads waiting in `join()` cannot make progress.',
+        text: 'All three common-pool workers (4 CPUs minus 1) are inside blocking JDBC reads, so the other `supplyAsync` tasks wait in the pool queue.',
         rationale:
-          'Correct. Without an executor argument, `supplyAsync` runs on `ForkJoinPool.commonPool()`, whose default parallelism is the processor count minus one: 3 here. All three workers are in `PGStream.receiveChar`, and 193 request threads wait for futures whose tasks are queued behind them.',
+          'Correct. The request threads waiting in `join()` therefore cannot make progress. Without an executor argument, `supplyAsync` runs on `ForkJoinPool.commonPool()`, whose default parallelism is the processor count minus one: 3 here. All three workers are in `PGStream.receiveChar`, and 193 request threads wait for futures whose tasks are queued behind them.',
       },
       {
         id: 'shared-pool',
-        text: 'The `/export` request threads are stuck for the same reason as the `/quote` ones, although the endpoints are unrelated: both submit to the one common pool that the JVM shares among all code that uses it.',
+        text: 'The `/export` request threads are stuck for the same reason as the `/quote` ones, because both endpoints submit to the shared common pool.',
         rationale:
           'Correct. `exec-88` is in `ReportService.export`, and its futures are queued on the same three workers. A common pool has no per-feature isolation, so one slow query shape starves every feature that uses `supplyAsync` or a parallel stream.',
       },
       {
         id: 'dedicated-executor',
-        text: 'Run the blocking reads on a dedicated executor passed to `supplyAsync`, sized for what the database can take (or a virtual-thread executor with a concurrency limit), and set a query timeout.',
+        text: 'Run the blocking reads on a dedicated, bounded executor passed to `supplyAsync`, and set a query timeout.',
         rationale:
-          'Correct. Blocking I/O does not belong on the common pool, which is sized for CPU-bound work. A dedicated executor isolates the features from each other, and the limit and timeout keep a slow database from holding every caller.',
+          'Correct. The executor is sized for what the database can take; a virtual-thread executor with a concurrency limit is an alternative. Blocking I/O does not belong on the common pool, which is sized for CPU-bound work. A dedicated executor isolates the features from each other, and the limit and timeout keep a slow database from holding every caller.',
       },
       {
         id: 'raise-tomcat',
-        text: 'The request pool is too small. Raising `server.tomcat.threads.max` lets more requests through while the workers are busy.',
+        text: 'The request pool is too small: raising `server.tomcat.threads.max` above its default of 200 adds request threads, which lets the queued tasks run in parallel.',
         rationale:
           '193 of the 200 request threads are already idle in `join()`. More of them would just wait for the same three workers.',
       },
       {
         id: 'cpu-saturation',
-        text: 'The three workers are `RUNNABLE`, so they are saturating the CPU. Add cores or optimise the Java code in `loadPrice`.',
+        text: 'The three workers are `RUNNABLE` and the common pool is sized to the 4 CPUs, so the service is CPU-bound: adding cores or optimising the Java code in `loadPrice` clears the backlog.',
         rationale:
           '`RUNNABLE` in `Net.poll` under `NioSocketImpl.park` is a thread waiting for socket data; the JVM reports it as runnable because it is in native code. The `cpu=` values of about 100 ms over 1,840 seconds confirm that it does no computing.',
       },
       {
         id: 'worker-deadlock',
-        text: 'The workers are deadlocked with each other: tasks on the pool wait for results of other tasks queued on the same pool.',
+        text: 'The workers are deadlocked: each pool task calls `join()` on a future whose task is queued behind it on the same pool.',
         rationale:
           'The workers are not waiting for futures. Each one is reading from a database socket, and the dump shows no `join` or `get` frames on worker threads and no deadlock report.',
       },
@@ -322,7 +322,7 @@ const executorDrills = defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Count the common-pool worker threads and read what each is doing.', 'Which code path do the two kinds of request thread have in common?'],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '281519446d25525f', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 CompletableFuture Javadoc (default executor), the JDK 21u ForkJoinPool source (common pool parallelism is availableProcessors minus one), and the exhibits.' },
   },
 ])
 

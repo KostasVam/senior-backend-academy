@@ -251,13 +251,13 @@ export default defineQuestions('kafka', 'producers', [
     options: [
       {
         id: 'lost-response',
-        text: 'The response to a produce request is lost in a network glitch, and the client retries a batch that the leader had already appended.',
+        text: 'The response to a produce request is lost, and the client retries a batch that the leader had already appended.',
         rationale:
           'Prevented. The retried batch carries the same producer id, epoch and sequence numbers. The leader recognises it as already written and acknowledges it without appending again.',
       },
       {
         id: 'reorder',
-        text: 'Batch A to a partition fails with a retriable error while the later batch B to the same partition is in flight, so A would be written after B.',
+        text: 'Batch A to a partition fails with a retriable error while batch B to the same partition is in flight, so A would be written after B.',
         rationale:
           'Prevented. The broker accepts a batch only if its first sequence number follows the last one it wrote for that producer. B is rejected as out of sequence and the client resends both in order. This is why ordering holds with up to five in-flight requests.',
       },
@@ -340,7 +340,7 @@ export default defineQuestions('kafka', 'producers', [
       { title: 'Apache Kafka documentation: Message delivery semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06', fingerprint: 'a814fd7ee5855c3a', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kafka 4.0 producer configuration (enable.idempotence, max.in.flight.requests.per.connection) and KIP-98 (producer id, per-partition sequence numbers, single session).' },
   },
   {
     id: 'kafka-producers-004',
@@ -458,31 +458,31 @@ export default defineQuestions('kafka', 'producers', [
     options: [
       {
         id: 'per-key',
-        text: 'The events of one order reach the consumer group in the order the producer sent them.',
+        text: 'The events of one order reach the consumer group in the order the producer sent them, because they share a key and therefore a partition.',
         rationale:
           'True. Records with the same key go to the same partition, a partition is an append-only log read in offset order, and the idempotent producer keeps its retries in order.',
       },
       {
         id: 'same-partition',
-        text: 'Records of different orders that share a partition are also delivered in offset order.',
+        text: 'Records of different orders that share a partition are also delivered in offset order, whatever their keys.',
         rationale:
           'True. Ordering is a property of the partition, not of the key. Every record in a partition is read in the order it was appended, whatever its key.',
       },
       {
         id: 'global',
-        text: 'A consumer that is assigned all 12 partitions sees all events of the topic in the order they were produced.',
+        text: 'A consumer assigned all 12 partitions sees all events of the topic in produced order.',
         rationale:
           'False. There is no order across partitions. The consumer interleaves partitions according to fetch timing, so an event produced later on one partition can arrive before an earlier one on another.',
       },
       {
         id: 'add-partitions',
-        text: 'If partitions are added to the topic later, each order\'s future events stay on the partition its earlier events used.',
+        text: 'If partitions are added later, each order\'s future events stay on the partition its earlier events used.',
         rationale:
           'False. The default partitioner computes the hash of the key modulo the partition count, so a different count sends many keys to different partitions.',
       },
       {
         id: 'timestamp',
-        text: 'If two producer instances publish events for the same order, the broker orders them by the timestamp each producer put on the record.',
+        text: 'If two producers publish events for the same order, the broker orders them by their record timestamps.',
         rationale:
           'False. The broker appends records in the order the requests arrive at the leader. Record timestamps do not reorder anything, so two writers for one key can interleave in any order.',
       },
@@ -524,7 +524,7 @@ export default defineQuestions('kafka', 'producers', [
       { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 3, Kafka Producers: Partitions' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '3395a73096b662ad', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kafka 4.0 documentation: introduction (same key, same partition, per-partition order) and basic operations (adding partitions shuffles hash(key) placement).' },
   },
   {
     id: 'kafka-producers-006',

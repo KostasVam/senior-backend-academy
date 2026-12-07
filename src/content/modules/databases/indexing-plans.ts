@@ -285,13 +285,13 @@ export default defineQuestions('databases', 'indexing-plans', [
     options: [
       {
         id: 'underestimate',
-        text: 'The planner expected about 8,000 rows from `shipment` and got about 160,000, so the inner side of the nested loop ran 20 times more often than the plan was costed for.',
+        text: 'The planner expected about 8,000 rows from `shipment` and got about 160,000, so the inner side ran 20 times more often than costed.',
         rationale:
           'Correct. `rows=8000` against `rows=160247` on the sequential scan. A nested loop\'s cost is proportional to the number of outer rows, so the choice was made on a figure that was 20 times too low.',
       },
       {
         id: 'loops',
-        text: 'The inner index scan accounts for most of the runtime: its time of about 0.026 ms is per loop and has to be multiplied by 160,247 loops.',
+        text: 'The inner index scan accounts for most of the runtime: its 0.026 ms is per loop and has to be multiplied by 160,247 loops.',
         rationale:
           'Correct. Actual time and rows of a node are averages per loop. 0.026 ms times 160,247 is about 4.2 seconds of the 4.7 second total.',
       },
@@ -303,7 +303,7 @@ export default defineQuestions('databases', 'indexing-plans', [
       },
       {
         id: 'correlation',
-        text: 'The figure of 8,000 is what multiplying the two single-column selectivities gives. Extended statistics on `(carrier, service_level)` would let the planner see that the columns are dependent.',
+        text: 'The 8,000 figure is the product of the two single-column selectivities, and extended statistics on `(carrier, service_level)` would let the planner see the dependency.',
         rationale:
           'Correct. 4,000,000 times 0.05 times 0.04 is 8,000. Because `NP-EXPRESS` implies `NORDPOST`, the true selectivity is 4%, which is 160,000 rows. `CREATE STATISTICS ... (dependencies) ON carrier, service_level FROM shipment` followed by `ANALYZE` captures this.',
       },
@@ -376,7 +376,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['For each node, put the estimated and the actual row count side by side.', 'What does `loops=160247` do to the time shown on that node?'],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: '797b573ccedd6bba', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL current documentation, section 14.2.2 Extended Statistics (independence assumption, CREATE STATISTICS dependencies) and the exhibit arithmetic.' },
   },
   {
     id: 'databases-plans-004',
@@ -593,7 +593,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     options: [
       {
         id: 'ora-null',
-        text: 'Oracle: a single-column B-tree index on `cancelled_at` cannot answer `WHERE cancelled_at IS NULL`, because rows whose indexed columns are all NULL are not stored in the index.',
+        text: 'Oracle: a single-column B-tree index on `cancelled_at` cannot answer `WHERE cancelled_at IS NULL`, because rows whose key is NULL are not stored in it.',
         rationale:
           'Correct. Oracle B-tree indexes omit rows in which every key column is NULL. A common workaround is a composite index with a non-null column or constant, such as `(cancelled_at, 0)`.',
       },
@@ -605,7 +605,7 @@ export default defineQuestions('databases', 'indexing-plans', [
       },
       {
         id: 'skip-scan',
-        text: 'Oracle can use a composite index whose leading column is not restricted, through an index skip scan; PostgreSQL B-trees gained skip scan only in version 18.',
+        text: 'Oracle can use a composite index with an unrestricted leading column through an index skip scan; PostgreSQL B-trees gained skip scan only in 18.',
         rationale:
           'Correct. Oracle has had index skip scans for a long time and uses them when the leading column has few distinct values. PostgreSQL added B-tree skip scan in 18; PostgreSQL 17 must read the whole index or choose another path.',
       },
@@ -681,7 +681,7 @@ export default defineQuestions('databases', 'indexing-plans', [
       { title: 'PostgreSQL documentation: Partial Indexes', url: 'https://www.postgresql.org/docs/current/indexes-partial.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '6b1576ce54e9604b', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Oracle Database 19c Concepts (B-tree indexes and NULLs, index skip scan) and PostgreSQL 18 release notes (skip scan).' },
   },
   {
     id: 'databases-plans-007',

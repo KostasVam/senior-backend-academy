@@ -254,19 +254,19 @@ export default defineQuestions('python', 'web-data', [
       },
       {
         id: 'expire',
-        text: '`async_sessionmaker(engine, expire_on_commit=False)` is the usual configuration, because otherwise reading an attribute after `commit()` would need an implicit refresh.',
+        text: '`async_sessionmaker(engine, expire_on_commit=False)` is the usual configuration, because reading an expired attribute after `commit()` would otherwise need implicit I/O, which asyncio does not allow.',
         rationale:
           'Correct. After a commit, expired attributes are reloaded on access, which is implicit I/O. The documentation recommends `expire_on_commit=False` with asyncio.',
       },
       {
         id: 'threads',
-        text: '`AsyncSession` runs the synchronous ORM in a thread pool, so every awaited database call occupies a worker thread.',
+        text: '`AsyncSession` runs the synchronous ORM in a thread pool executor, so every awaited database call occupies a worker thread until the query returns.',
         rationale:
           'Incorrect. The ORM runs inside a greenlet, and blocking points are turned into awaits on the asyncio driver. The documentation states that no thread executor is involved.',
       },
       {
         id: 'awaitable-attrs',
-        text: 'With the `AsyncAttrs` mixin on the declarative base, `await order.awaitable_attrs.lines` loads a lazy relationship explicitly.',
+        text: 'With the `AsyncAttrs` mixin, `await order.awaitable_attrs.lines` loads a lazy relationship explicitly.',
         rationale:
           'Correct. `AsyncAttrs` (SQLAlchemy 2.0.13+) exposes every attribute as an awaitable, which makes the load an explicit `await` point.',
       },
@@ -324,7 +324,7 @@ export default defineQuestions('python', 'web-data', [
       { title: 'SQLAlchemy 2.0: Asynchronous I/O (asyncio)', url: 'https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '3bb0424b69268f5a', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against SQLAlchemy 2.0 asyncio documentation (expire_on_commit, AsyncAttrs, greenlet bridge).' },
   },
   {
     id: 'python-web-005',

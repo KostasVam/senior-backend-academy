@@ -691,13 +691,13 @@ export default defineQuestions('databases', 'internals-operations', [
       },
       {
         id: 'always',
-        text: 'An update that changes only `payload` is always a HOT update.',
+        text: 'An update that changes only `payload` is always a HOT update, because no index references `payload`.',
         rationale:
           'Wrong. HOT also requires room for the new row version on the same heap page. If the page is full, the new version goes to another page and all indexes get new entries.',
       },
       {
         id: 'pruning',
-        text: 'Dead row versions in HOT chains can be removed by ordinary queries that access the page, without waiting for VACUUM.',
+        text: 'Dead versions in HOT chains can be removed by ordinary queries that access the page, without waiting for VACUUM.',
         rationale:
           'Correct. Page pruning runs opportunistically when a page is accessed and is nearly full, and removes dead HOT versions, reclaiming space for later HOT updates.',
       },
@@ -753,6 +753,6 @@ export default defineQuestions('databases', 'internals-operations', [
       { title: 'PostgreSQL documentation: CREATE TABLE, Storage Parameters (fillfactor)', url: 'https://www.postgresql.org/docs/current/sql-createtable.html', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'c8b7ab2b116c6f2d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL current documentation, section 66.7 Heap-Only Tuples (HOT conditions, pruning, BRIN).' },
   },
 ])

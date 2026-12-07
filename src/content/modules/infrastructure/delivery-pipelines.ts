@@ -253,21 +253,21 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
     options: [
       {
         id: 'sha',
-        text: 'A step that uses `some-org/some-action@v3` runs whatever commit that tag points to at run time; pinning a full commit SHA fixes exactly which code runs.',
+        text: 'A step that uses `some-org/some-action@v3` runs whatever the `v3` tag points to at run time; pinning a full commit SHA fixes the code.',
         rationale:
           'Correct. Tags and branches are movable references. If the action\'s repository is compromised, the tag can be moved to malicious code. GitHub\'s security guidance recommends pinning third-party actions to a full-length commit SHA.',
       },
       {
         id: 'prt',
-        text: 'A workflow triggered by `pull_request_target` that checks out and builds the pull request\'s head commit lets the author of a fork run code with the base repository\'s secrets.',
+        text: 'A `pull_request_target` workflow that checks out and builds the pull request\'s head commit lets a fork\'s author run code with the base repository\'s secrets.',
         rationale:
           'Correct. `pull_request_target` runs in the context of the base repository, with access to its secrets and a token that may have write permissions. Building untrusted code in that context hands both to the pull request author.',
       },
       {
         id: 'oidc',
-        text: 'With OIDC federation, each job exchanges a GitHub-issued token for short-lived cloud credentials, and the cloud side can restrict this by repository, branch or environment, so no long-lived cloud key has to be stored.',
+        text: 'With OIDC federation, a job exchanges a GitHub-issued token for short-lived cloud credentials, so no long-lived cloud key has to be stored.',
         rationale:
-          'Correct. The job requests an ID token whose claims identify the repository, ref and environment, and the cloud provider\'s trust policy decides which claims may assume which role. Nothing reusable is stored in GitHub.',
+          'Correct. The cloud side can restrict this by repository, branch or environment. The job requests an ID token whose claims identify the repository, ref and environment, and the cloud provider\'s trust policy decides which claims may assume which role. Nothing reusable is stored in GitHub.',
       },
       {
         id: 'masking',
@@ -283,7 +283,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       },
       {
         id: 'token-fixed',
-        text: 'The permissions of `GITHUB_TOKEN` are fixed by the organisation settings and cannot be narrowed in an individual workflow.',
+        text: 'The permissions of `GITHUB_TOKEN` are fixed by the organisation settings and cannot be narrowed in an individual workflow or job.',
         rationale: 'The `permissions` key, at workflow or job level, narrows the token to what the job needs, for example `contents: read`. Organisation settings only set the default.',
       },
     ],
@@ -324,7 +324,7 @@ export default defineQuestions('infrastructure', 'delivery-cloud', [
       { title: 'GitHub documentation: Events that trigger workflows (pull_request_target)', url: 'https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '24e7d0e5409dbd74', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against GitHub Docs: security hardening for GitHub Actions, OpenID Connect, events that trigger workflows (pull_request_target), automatic token authentication.' },
   },
   {
     id: 'infra-delivery-008',

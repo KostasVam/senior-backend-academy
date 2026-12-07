@@ -383,36 +383,36 @@ export default defineQuestions('concurrency', 'executors-async', [
     options: [
       {
         id: 'skips',
-        text: 'The function passed to `thenApply` is never invoked.',
+        text: 'The function passed to `thenApply` is never invoked, because the stage it depends on has failed.',
         rationale:
           'Correct. A stage that depends on a failed stage completes exceptionally without running its function. Only handlers that accept an exception (`whenComplete`, `handle`, `exceptionally`) are called.',
       },
       {
         id: 'wrapped',
-        text: 'The log line reports `CompletionException`, not `IllegalStateException`.',
+        text: 'The log line reports `CompletionException`, and the `IllegalStateException` is only its cause.',
         rationale:
           'Correct. The exception thrown by the supplier is wrapped in a `CompletionException` when it propagates, with the original as its cause. The handler receives the wrapper.',
       },
       {
         id: 'recovers',
-        text: '`price.join()` returns `"n/a"` and throws nothing.',
+        text: '`price.join()` returns `"n/a"` and throws nothing, because `exceptionally` converts the failure into a result.',
         rationale: 'Correct. `exceptionally` turns the failure into a normal result, so the final future completes normally with the fallback value.',
       },
       {
         id: 'when-complete-swallows',
-        text: 'Because `whenComplete` received the exception, the stage it returns completes normally with `null`.',
+        text: 'Because `whenComplete` received the exception, its stage completes normally with `null`.',
         rationale:
           '`whenComplete` observes the outcome and passes it on unchanged. Its stage fails with the same exception, which is why `exceptionally` further down is still invoked. `handle` is the method that can replace the outcome.',
       },
       {
         id: 'get-raw',
-        text: 'If the `exceptionally` stage were removed, `price.get()` would throw the `IllegalStateException` itself.',
+        text: 'Without the `exceptionally` stage, `price.get()` would throw the `IllegalStateException` itself.',
         rationale:
           '`get()` throws the checked `ExecutionException` with the original exception as its cause. `join()` throws the unchecked `CompletionException`. Neither throws the original directly.',
       },
       {
         id: 'uncaught-handler',
-        text: 'If the `exceptionally` stage were removed and nobody called `join()` or `get()`, the JVM would print the stack trace through the uncaught exception handler.',
+        text: 'Without the `exceptionally` stage and without a `join()` or `get()` call, the uncaught exception handler would print the stack trace.',
         rationale:
           'The exception is stored in the future and nothing else happens. A failed future that nobody inspects fails silently, which is a common source of "the task just never did anything" bugs.',
       },
@@ -483,7 +483,7 @@ export default defineQuestions('concurrency', 'executors-async', [
     ],
     hints: ['Which stage types are invoked when the previous stage failed?', 'Does `whenComplete` return a value that could replace the failure?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06', fingerprint: '736613d5362f385d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 CompletionStage and CompletableFuture Javadoc (exceptional completion, whenComplete, exceptionally, get, join) and an executed run of the pipeline on JDK 17.0.15.' },
   },
   {
     id: 'concurrency-executors-005',

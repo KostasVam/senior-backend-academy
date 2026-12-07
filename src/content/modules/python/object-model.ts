@@ -569,19 +569,19 @@ export default defineQuestions('python', 'object-model', [
       },
       {
         id: 'protocol',
-        text: 'A class satisfies a `typing.Protocol` for a type checker by having its members, without inheriting from it; a runtime `isinstance` check needs `@runtime_checkable` and tests only that the members exist.',
+        text: 'A class satisfies a `typing.Protocol` for a type checker by having its members, without inheriting; runtime `isinstance` needs `@runtime_checkable` and only checks that the members exist.',
         rationale:
           'Correct. PEP 544 protocols are structural. `@runtime_checkable` enables `isinstance`, but the check looks only for the presence of the attributes, not their signatures or types.',
       },
       {
         id: 'optional',
-        text: 'Annotating a parameter as `Optional[int]` lets callers leave the argument out, the same as giving it a default value.',
+        text: 'Annotating a parameter as `Optional[int]` lets callers leave the argument out, because `Optional` implies a default of `None`.',
         rationale:
           'Incorrect. `Optional[int]` means `int | None`: the value may be `None`. Whether the argument may be omitted depends only on whether the parameter has a default.',
       },
       {
         id: 'frameworks',
-        text: 'FastAPI and Pydantic read annotations at runtime to parse and validate data, so in those frameworks changing an annotation changes behaviour.',
+        text: 'FastAPI and Pydantic read annotations at runtime to validate data, so changing an annotation there changes behaviour.',
         rationale:
           'Correct. These libraries introspect annotations and build validators from them. That is a library feature, not something the interpreter does for ordinary functions.',
       },
@@ -641,7 +641,7 @@ export default defineQuestions('python', 'object-model', [
       { title: 'PEP 649: Deferred Evaluation Of Annotations Using Descriptors', url: 'https://peps.python.org/pep-0649/', kind: 'spec' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'fffc1579b8a8a9f1', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Python 3 typing documentation (Optional, Protocol, runtime_checkable, annotations not enforced).' },
   },
   {
     id: 'python-object-007',

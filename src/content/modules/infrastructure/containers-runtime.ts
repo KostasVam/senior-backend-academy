@@ -112,37 +112,37 @@ export default defineQuestions('infrastructure', 'containers', [
     options: [
       {
         id: 'dns',
-        text: '`orders-api` can connect to the database at `orders-db:5432`.',
+        text: '`orders-api` can connect to the database at `orders-db:5432`, because both are on a user-defined network.',
         rationale:
           'Correct. On a user-defined network Docker runs an embedded DNS server that resolves container names to their addresses on that network, and containers on the same network can reach each other on any port.',
       },
       {
         id: 'host-ports',
-        text: 'A process on the host can reach the API at `localhost:8080`, but not PostgreSQL at `localhost:5432`.',
+        text: 'A process on the host can reach the API at `localhost:8080`, but not PostgreSQL at `localhost:5432`, because only 8080 is published.',
         rationale:
           'Correct. `-p 8080:8080` publishes the API port on the host. Nothing publishes 5432, so no host port forwards to the database; `EXPOSE` alone does not publish.',
       },
       {
         id: 'all-interfaces',
-        text: 'Because no host address was given in `-p 8080:8080`, the API is reachable on port 8080 from other machines that can reach the host, unless a firewall in front of the host blocks it.',
+        text: 'Because `-p 8080:8080` gives no host address, the API is reachable from other machines that can reach the host, unless a firewall blocks it.',
         rationale:
           'Correct. Without an address, a published port binds on all host interfaces. Use `-p 127.0.0.1:8080:8080` to restrict it to the host. Docker inserts its own packet-filter rules, so host firewall front ends that manage only the INPUT chain may not block it.',
       },
       {
         id: 'legacy',
-        text: '`legacy-report` can connect to the database at `orders-db:5432`, because every container on a host is attached to the default bridge network.',
+        text: '`legacy-report` can connect to `orders-db:5432`, because every container on a host is attached to the default bridge network.',
         rationale:
           '`legacy-report` is on the default `bridge` network and `orders-db` is only on `shop-net`. The networks are isolated from each other, and the default bridge does not resolve container names at all.',
       },
       {
         id: 'localhost',
-        text: 'Inside `orders-api`, the URL `jdbc:postgresql://localhost:5432/orders` reaches the database, because both containers run on the same host.',
+        text: 'Inside `orders-api`, `jdbc:postgresql://localhost:5432/orders` reaches the database, because both containers run on the same host.',
         rationale:
           'Each container has its own network namespace, so `localhost` inside `orders-api` is the container itself. Nothing listens on 5432 there, and the connection is refused.',
       },
       {
         id: 'expose',
-        text: 'Because the PostgreSQL image declares `EXPOSE 5432`, other machines can connect to the database through the host on port 5432 once the container runs.',
+        text: 'Because the PostgreSQL image declares `EXPOSE 5432`, other machines can connect to the database through the host on port 5432.',
         rationale:
           '`EXPOSE` is metadata that documents a port. It publishes nothing unless the container is started with `-P`, which maps exposed ports to random host ports.',
       },
@@ -194,7 +194,7 @@ export default defineQuestions('infrastructure', 'containers', [
       { title: 'Docker documentation: Port publishing and mapping', url: 'https://docs.docker.com/engine/network/port-publishing/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '757384bfba6441ca', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Docker Engine documentation: port publishing and bridge network drivers.' },
   },
   {
     id: 'infra-containers-006',

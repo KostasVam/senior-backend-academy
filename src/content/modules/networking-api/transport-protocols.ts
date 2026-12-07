@@ -723,19 +723,19 @@ public class PricingClient {
     options: [
       {
         id: 'no-new-streams',
-        text: 'After receiving a GOAWAY frame, a client must not open new streams on that connection, but it may open a new connection for further requests.',
+        text: 'After receiving GOAWAY, a client must not open new streams on that connection, but may open a new connection.',
         rationale:
           'Correct. The RFC states that receivers of GOAWAY must not open additional streams on the connection, although a new connection can be established for new streams.',
       },
       {
         id: 'higher-retry',
-        text: 'Requests on streams with identifiers higher than the last stream identifier in the GOAWAY were not processed, so the client may retry them on a new connection, even `POST` requests.',
+        text: 'Requests on streams above the last stream identifier in the GOAWAY were not processed and may be retried on a new connection, even `POST` requests.',
         rationale:
           'Correct. Section 8.7 says requests on streams numbered above the last stream identifier are guaranteed to be safe to retry, and that unprocessed requests may be retried automatically even with non-idempotent methods.',
       },
       {
         id: 'lower-failed',
-        text: 'Requests on streams with identifiers at or below the last stream identifier have failed and should be retried on a new connection.',
+        text: 'Requests on streams at or below the last stream identifier have failed because the server closed the connection, and should be retried on a new connection.',
         rationale:
           'Wrong. Those streams might have been processed and might still complete on the old connection. Retrying a non-idempotent request among them can duplicate its effect.',
       },
@@ -747,7 +747,7 @@ public class PricingClient {
       },
       {
         id: 'two-step',
-        text: 'For a graceful shutdown, the server should first send GOAWAY with the last stream identifier set to 2^31−1, wait at least one round trip, then send a GOAWAY with the actual last stream identifier.',
+        text: 'For a graceful shutdown, the server first sends GOAWAY with last stream identifier 2^31−1, waits at least one round trip, then sends GOAWAY with the actual identifier.',
         rationale:
           'Correct. The first GOAWAY announces the shutdown without cutting off streams that are already on their way; the second, sent after in-flight stream creation has had time to arrive, tells the client precisely which streams will be processed.',
       },
@@ -804,6 +804,6 @@ public class PricingClient {
       { title: 'RFC 9113: HTTP/2, Request Reliability', url: 'https://www.rfc-editor.org/rfc/rfc9113', kind: 'spec', locator: 'Section 8.7' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '172cb23e9925f7b1', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RFC 9113 sections 6.8 and 8.7.' },
   },
 ])

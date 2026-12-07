@@ -490,27 +490,27 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
       },
       {
         id: 'eu-ops-twice',
-        text: 'P1 is enqueued in `eu-ops` twice: once through `*.*.eu` and once through `analytics.x`.',
+        text: 'P1 is enqueued in `eu-ops` twice, through `*.*.eu` and through `analytics.x`.',
         rationale: 'False. Both paths lead to the same queue, and each queue in the destination set receives exactly one copy.',
       },
       {
         id: 'analytics-raw',
-        text: 'P1 reaches `analytics.raw`.',
+        text: 'P1 reaches `analytics.raw`, through the `order.#` binding to `analytics.x`.',
         rationale: 'True. `order.#` matches, so the message is routed on to the fanout `analytics.x`, which delivers to `analytics.raw`.',
       },
       {
         id: 'p1-unrouted',
-        text: 'P1 is also copied to `orders.unrouted`.',
+        text: 'P1 is also copied to `orders.unrouted`, because `orders.x` has an alternate exchange.',
         rationale: 'False. The alternate exchange is used only when the message cannot be routed to any queue. P1 reached three queues.',
       },
       {
         id: 'p2-unrouted',
-        text: 'P2 ends up in `orders.unrouted`.',
+        text: 'P2 ends up in `orders.unrouted`, republished by `orders.x` to its alternate exchange `orders.ae`.',
         rationale: 'True. No binding of `orders.x` matches `refund.created.us`, so the exchange republishes the message to `orders.ae`, a fanout bound to `orders.unrouted`.',
       },
       {
         id: 'p2-returned',
-        text: 'Because P2 is mandatory and matched no binding of `orders.x`, the broker also returns it to the publisher with `basic.return`.',
+        text: 'P2 is mandatory and matched no binding of `orders.x`, so the broker also returns it with `basic.return`.',
         rationale: 'False. A message routed through an alternate exchange counts as routed for the purpose of the mandatory flag, so no return is sent.',
       },
     ],
@@ -552,7 +552,7 @@ export default defineQuestions('rabbitmq', 'routing-topology', [
     ],
     hints: ['Collect the set of queues each message reaches before counting copies.', 'Does an alternate exchange make a message "routed"?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '154d035f92226cf7', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RabbitMQ documentation: alternate exchanges and exchange-to-exchange bindings, with the exhibit topology.' },
   },
   {
     id: 'rabbitmq-routing-007',

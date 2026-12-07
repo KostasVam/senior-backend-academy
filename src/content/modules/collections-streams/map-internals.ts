@@ -211,36 +211,36 @@ export default defineQuestions('collections-streams', 'map-internals', [
     options: [
       {
         id: 'once',
-        text: 'If two threads make this call at the same moment for the same new tenant, `connect` runs once and both threads receive the same client.',
+        text: 'If two threads call this at the same moment for the same new tenant, `connect` runs once and both receive the same client.',
         rationale:
           'Correct. The method is atomic per key: the mapping function is applied at most once, and the second thread waits for the first and then sees the installed value.',
       },
       {
         id: 'same-bin',
-        text: 'A thread inserting a **different** tenant can be blocked for those two seconds if its key falls into the same bin of the table.',
+        text: 'A thread inserting a **different** tenant can be blocked for those two seconds if its key falls into the same bin.',
         rationale:
           'Correct. The function runs while the bin is locked. The documentation warns that other update operations may be blocked during the computation, which is why it should be short.',
       },
       {
         id: 'reads-block',
-        text: 'Every `clients.get(...)` call blocks until the handshake has finished.',
+        text: 'Every `clients.get(...)` call, for any tenant, blocks until the handshake has finished, because `computeIfAbsent` takes a lock on the whole table.',
         rationale: 'Reads do not take locks in `ConcurrentHashMap`. A `get` during the computation returns the existing value or `null` immediately.',
       },
       {
         id: 'exception',
-        text: 'If `connect` throws, `null` is stored for that tenant and later calls return it without retrying.',
+        text: 'If `connect` throws, `null` is stored for that tenant, and later calls return that cached null without calling `connect` again.',
         rationale:
           'The exception propagates to the caller and no mapping is created, so the next call runs `connect` again. `ConcurrentHashMap` cannot store null values at all.',
       },
       {
         id: 'recursive',
-        text: '`connect` may itself call `clients.computeIfAbsent` for another tenant, provided the two keys are different.',
+        text: '`connect` may itself call `clients.computeIfAbsent` for another tenant, provided the two keys are different, because each key is locked separately.',
         rationale:
           'The documentation says the mapping function must not modify the map. On Java 9 and later a nested update that lands in the same bin throws `IllegalStateException: Recursive update`; one in a different bin may appear to work, so the bug depends on how keys hash. On Java 8 such calls could loop forever.',
       },
       {
         id: 'null-result',
-        text: 'If `connect` returns `null`, the call throws `NullPointerException`.',
+        text: 'If `connect` returns `null`, the call throws `NullPointerException`, because `ConcurrentHashMap` rejects null values.',
         rationale: 'A null result is allowed: nothing is stored and the method returns `null`. Only a null key or a null function is rejected.',
       },
     ],
@@ -297,7 +297,7 @@ export default defineQuestions('collections-streams', 'map-internals', [
     ],
     hints: ['What does the map have to hold while the function runs in order to guarantee "at most once"?', 'Do reads in ConcurrentHashMap acquire locks?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-06', fingerprint: '5d0f79e7ad2780ee', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 ConcurrentHashMap Javadoc (computeIfAbsent, retrieval, null handling) and an executed run on JDK 17.0.15 (null result returns null, a throwing function leaves no mapping).' },
   },
   {
     id: 'collections-map-004',

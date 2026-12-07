@@ -100,7 +100,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
     options: [
       {
         id: 'put',
-        text: '`PUT` is idempotent but not safe: sending the same `PUT` several times is intended to leave the resource in the same state as sending it once.',
+        text: '`PUT` is idempotent but not safe: repeating the same `PUT` is intended to leave the resource in the same state.',
         rationale:
           'Correct. `PUT` replaces the state of the target resource with the enclosed representation, so repeats converge on the same state. It is not safe, because it asks for a state change.',
       },
@@ -112,7 +112,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       },
       {
         id: 'patch',
-        text: '`PATCH` is idempotent by definition, because it describes a modification of a single resource.',
+        text: '`PATCH` is idempotent by definition, because RFC 5789 specifies that applying the same patch document twice gives the same result as applying it once.',
         rationale:
           'Wrong. RFC 5789 defines `PATCH` as neither safe nor idempotent. A patch such as "append this item" or "increment by 1" has a different effect each time. A specific patch can be made idempotent, for example with `If-Match`.',
       },
@@ -130,7 +130,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       },
       {
         id: 'idempotent-safe',
-        text: 'Every idempotent method is also safe.',
+        text: 'Every idempotent method is also safe, which is why `PUT` and `DELETE` can be prefetched or replayed without any change of server state.',
         rationale:
           'Wrong, it is the other way round: every safe method is idempotent. `PUT` and `DELETE` are idempotent and change state.',
       },
@@ -185,7 +185,7 @@ export default defineQuestions('networking-api', 'http-semantics', [
       { title: 'RFC 5789: PATCH Method for HTTP', url: 'https://www.rfc-editor.org/rfc/rfc5789', kind: 'spec', locator: 'Section 2' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: 'ddde8a1fcb992a2d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RFC 9110 sections 9.2.1 and 9.2.2 and RFC 5789 section 2.' },
   },
   {
     id: 'networking-http-003',
@@ -422,19 +422,19 @@ Cache-Control: {{secret}}`,
     options: [
       {
         id: 'strong-if-match',
-        text: '`If-Match` uses strong comparison, so a weak entity tag such as `W/"v7"` never satisfies it, even when the tag values are identical.',
+        text: '`If-Match` uses strong comparison, so a weak entity tag such as `W/"v7"` never satisfies it.',
         rationale:
           'Correct. The origin server must use the strong comparison function for `If-Match`, and two entity tags are strongly equal only if neither is weak. Weak tags are meant for cache validation, not for protecting writes.',
       },
       {
         id: 'create-only',
-        text: 'A `PUT` with `If-None-Match: *` succeeds only if the target resource has no current representation, which gives create-only semantics.',
+        text: 'A `PUT` with `If-None-Match: *` succeeds only if the target has no current representation, which gives create-only semantics.',
         rationale:
           'Correct. `*` matches any current representation, so the condition is false when the resource exists and the server responds 412. This prevents two clients from both creating the same resource and the second overwriting the first.',
       },
       {
         id: '304-body',
-        text: 'A `304 Not Modified` response carries the full representation, so that caches can replace their stored copy.',
+        text: 'A `304 Not Modified` response carries the full representation, so that caches can replace their stored copy and its `ETag`.',
         rationale:
           'Wrong. A 304 response cannot contain content. It tells the cache that its stored representation is still valid and may update stored header fields.',
       },
@@ -446,7 +446,7 @@ Cache-Control: {{secret}}`,
       },
       {
         id: 'date-resolution',
-        text: 'Because HTTP dates have a resolution of one second, `If-Unmodified-Since` cannot detect a second change made within the same second; an entity tag does not have this limitation.',
+        text: 'Because HTTP dates have one-second resolution, `If-Unmodified-Since` cannot detect a second change within the same second; an entity tag does not have this limitation.',
         rationale:
           'Correct. Two updates within one second share the same `Last-Modified` value, so a client holding the first version would wrongly pass the precondition. This is one reason to prefer strong entity tags for concurrency control.',
       },
@@ -501,7 +501,7 @@ Cache-Control: {{secret}}`,
       { title: 'RFC 9110: HTTP Semantics, Validator Fields and Preconditions', url: 'https://www.rfc-editor.org/rfc/rfc9110', kind: 'spec', locator: 'Sections 8.8 and 13.1' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '0ccebcecff753103', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RFC 9110 sections 8.8.1, 8.8.3, 8.8.3.2, 13.1.1, 13.1.2, 13.1.4 and 15.4.5.' },
   },
   {
     id: 'networking-http-006',

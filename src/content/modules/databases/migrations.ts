@@ -307,7 +307,7 @@ export default defineQuestions('databases', 'migrations', [
         id: 'narrow',
         text: 'Shortening `email` from `varchar(320)` to `varchar(100)`, since every stored value is shorter than 100 characters.',
         rationale:
-          'Wrong. The current version still accepts and writes longer values, which are now rejected; on PostgreSQL the change also rewrites the whole table under an exclusive lock.',
+          'Wrong. The current version still accepts and writes longer values, which are now rejected; on PostgreSQL the change also takes an `ACCESS EXCLUSIVE` lock and rewrites the whole table, because only raising or removing the limit avoids a rewrite.',
       },
     ],
     answer: ['add-nullable', 'add-table', 'add-index'],

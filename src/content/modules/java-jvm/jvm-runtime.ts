@@ -134,13 +134,13 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     options: [
       {
         id: 'thread-local',
-        text: 'It stores a plugin-defined object in a `ThreadLocal` while running on a thread of the host\'s shared pool, and never calls `remove()`.',
+        text: 'It stores a plugin object in a `ThreadLocal` on a thread of the host\'s shared pool, and never calls `remove()`.',
         rationale:
           'Correct. The pool thread outlives the plugin. Its thread-local map holds the value, the value references its class, and every class references its defining loader.',
       },
       {
         id: 'listener',
-        text: 'It registers a listener, implemented by a plugin class, with an event bus owned by the host, and `stop()` does not deregister it.',
+        text: 'It registers a plugin-class listener with a host-owned event bus, and `stop()` does not deregister it.',
         rationale:
           'Correct. The host-side registry holds an instance of a plugin class. One reachable instance is enough to pin the class, its loader and every other class that loader defined.',
       },
@@ -152,7 +152,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       },
       {
         id: 'static-cache',
-        text: 'It keeps a large cache in a `static final` field of one of its own classes.',
+        text: 'It keeps a large cache of its own objects in a `static final` field, and static fields are GC roots that pin the loader.',
         rationale:
           'Static fields belong to the class, and a class is reachable only through its loader or its instances. The cache makes each leaked loader more expensive, but it does not hold the loader alive by itself.',
       },
@@ -164,7 +164,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
       },
       {
         id: 'forname',
-        text: 'The host instantiated the plugin entry point with `Class.forName(name, true, loader)` instead of `loader.loadClass(name)`.',
+        text: 'The host instantiated the plugin entry point with `Class.forName(name, true, loader)`, which registers the class in a JVM-wide table that pins its loader.',
         rationale:
           'The two calls differ only in whether the class is initialised immediately. Neither leaves a reference behind once the host drops the returned `Class` and instance.',
       },
@@ -226,7 +226,7 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     hints: ['Draw the reference chain from an object to its class loader.', 'For each option ask: does something that outlives the plugin hold the reference?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: '8bb880939bf7f180', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against JLS SE 21 section 12.7 (a class is unloaded if and only if its loader is reclaimable); the `jit` option keeps its earlier reviewed wording, because the reworded JIT detail had no readable primary source.' },
   },
   {
     id: 'java-runtime-003',

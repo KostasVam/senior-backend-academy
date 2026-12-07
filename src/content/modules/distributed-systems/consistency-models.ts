@@ -465,7 +465,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
     options: [
       {
         id: 'lsn-wait',
-        text: 'After a user\'s write, keep the WAL position of that commit in the session. Read from the replica only if `pg_last_wal_replay_lsn()` on it has reached that position, and otherwise read from the primary.',
+        text: 'Keep the commit\'s WAL position in the user\'s session after a write, and read from the replica only once its `pg_last_wal_replay_lsn()` has reached it; otherwise read from the primary.',
         rationale:
           'Correct. Once the replica has replayed past the commit\'s position, the commit is visible there, and replay only moves forward. Otherwise the read falls back to the primary.',
       },
@@ -560,7 +560,7 @@ export default defineQuestions('distributed-systems', 'consistency-models', [
       { title: 'Jepsen: Consistency models, Read your writes', url: 'https://jepsen.io/consistency/models/read-your-writes', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '29c048e229ecf626', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL current documentation, functions-admin (pg_last_wal_replay_lsn, pg_current_wal_lsn) and runtime-config-wal (synchronous_commit).' },
   },
   {
     id: 'distsys-consistency-007',

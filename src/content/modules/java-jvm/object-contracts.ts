@@ -132,35 +132,35 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     options: [
       {
         id: 'date-in',
-        text: 'The caller keeps the `Date` it passed to the constructor and later calls `setTime` on it.',
+        text: 'The caller keeps the `Date` it passed in and later calls `setTime` on it.',
         rationale:
           'Correct. The constructor stores the caller\'s reference. `final` fixes which object the field points to, not the state of that object. Only the getter makes a copy.',
       },
       {
         id: 'list-in',
-        text: 'The caller keeps the `ArrayList` it passed as `bands` and later adds an element to it.',
+        text: 'The caller keeps the `ArrayList` it passed as `bands` and later adds an element.',
         rationale:
           'Correct. `Collections.unmodifiableList` returns a read-only **view** of the same list. Changes made through the original reference are visible through the view.',
       },
       {
         id: 'map-in',
-        text: 'The caller keeps the `HashMap` it passed as `labels` and later puts a new entry into it.',
+        text: 'The caller keeps the `HashMap` it passed as `labels` and later puts a new entry into it, which `labels()` then reports.',
         rationale:
           '`Map.copyOf` copies the entries into a new unmodifiable map (or returns the argument only if it is already such a map), so later changes to the original are not seen.',
       },
       {
         id: 'date-out',
-        text: 'A client calls `tariff.validFrom().setTime(0)`.',
+        text: 'A client calls `tariff.validFrom().setTime(0)`, which changes the date that the next call reports.',
         rationale: 'The getter returns a fresh `Date` on every call, so the client mutates its own copy.',
       },
       {
         id: 'list-out',
-        text: 'A client calls `tariff.bands().add(BigDecimal.ZERO)`.',
+        text: 'A client calls `tariff.bands().add(BigDecimal.ZERO)`, which appends to the list that the next call returns.',
         rationale: 'The unmodifiable view rejects modification through itself with `UnsupportedOperationException`.',
       },
       {
         id: 'element',
-        text: 'A client calls `tariff.bands().get(0).setScale(2)`.',
+        text: 'A client calls `tariff.bands().get(0).setScale(2)`, which rescales the element stored in the list.',
         rationale: '`BigDecimal` is immutable: `setScale` returns a new object and leaves the element in the list untouched.',
       },
     ],
@@ -220,7 +220,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Check the constructor and the getters separately.', 'Which of the collection factory calls creates a copy, and which creates a view?'],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-06', fingerprint: '856e6354d4adf485', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 Javadoc for Collections.unmodifiableList, Map.copyOf and BigDecimal.setScale, with the exhibit code.' },
   },
   {
     id: 'java-contracts-003',
@@ -905,19 +905,19 @@ export default defineQuestions('java-jvm', 'object-contracts', [
       },
       {
         id: 'hashset',
-        text: 'A `HashSet<Price>` containing only `d` reports `contains(p)` as true, and a set containing only `p` reports `contains(d)` as false.',
+        text: 'A `HashSet<Price>` containing only `d` reports `contains(p)` as true, while one containing only `p` reports `contains(d)` as false.',
         rationale:
           'Correct. Both have the same hash code, so the lookup reaches `equals`, and `HashMap` calls it on the argument: `p.equals(d)` in the first case, `d.equals(p)` in the second.',
       },
       {
         id: 'getclass',
-        text: 'Using `getClass() == o.getClass()` instead of `instanceof` in `Price.equals` makes the relation symmetric, at the cost that a subclass adding no state can never equal a plain `Price`.',
+        text: 'Using `getClass() == o.getClass()` in `Price.equals` makes the relation symmetric, but a subclass adding no state can never equal a plain `Price`.',
         rationale:
           'Correct. Then neither `p.equals(d)` nor `d.equals(p)` holds. The price is a violation of substitutability: for example a framework proxy subclass is never equal to the real object.',
       },
       {
         id: 'hashcode',
-        text: 'The `hashCode` contract is broken because `DiscountedPrice` does not override `hashCode`.',
+        text: 'The `hashCode` contract is broken because `DiscountedPrice` has a stricter `equals` but does not override `hashCode` to include `campaign`.',
         rationale:
           'Objects that `DiscountedPrice.equals` considers equal have the same `minor`, so the inherited hash is equal too. Using fewer fields than `equals` is allowed.',
       },
@@ -929,7 +929,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
       },
       {
         id: 'reflexive',
-        text: '`d.equals(d)` returns false, so reflexivity is violated as well.',
+        text: '`d.equals(d)` returns false, because the `instanceof DiscountedPrice` pattern fails when the argument is the receiver itself, so reflexivity is violated as well.',
         rationale: '`d` is a `DiscountedPrice` with the same `minor` and the same campaign as itself, so the method returns true.',
       },
     ],
@@ -986,7 +986,7 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     ],
     hints: ['Evaluate `p.equals(d)` and `d.equals(p)` separately.', 'Which object does `HashSet.contains` call `equals` on?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'c15c15e30ce950ae', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against an executed run of the exhibit classes on JDK 17.0.15 (p.equals(d) true, d.equals(p) false, d.equals(d) true, equal hash codes, HashSet results as stated).' },
   },
   {
     id: 'java-contracts-009',

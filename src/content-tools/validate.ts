@@ -493,8 +493,13 @@ export interface QualityMetrics {
   answerPosition: Record<string, number>
   /** Share of correct and of wrong options that use an absolute word (always, never, only...). */
   absolutes: { correct: number; wrong: number }
-  /** Multiple choice: share of questions whose correct options are on average longer than the wrong ones. */
-  multiCorrectLonger: { rate: number; questions: number }
+  /**
+   * Multiple choice. `rate`: share of questions whose correct options are on average longer
+   * than the wrong ones. `medianRatio`: median of (mean correct length / mean wrong length).
+   * `longestCorrect`: questions whose longest option is correct; `longestCorrectChance` is
+   * the number expected if length carried no information (the sum of correct/options).
+   */
+  multiCorrectLonger: { rate: number; questions: number; medianRatio: number; longestCorrect: number; longestCorrectChance: number }
   /** Option texts that appear in three or more questions. */
   repeatedOptions: { text: string; count: number }[]
 }
@@ -535,16 +540,28 @@ function qualityMetrics(questions: RawContent['questions']): QualityMetrics {
   }
   const multis = questions.filter((q) => q.interaction === 'multi')
   const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
-  const multiLonger = multis.filter((q) => {
+  const lengthRatio = (q: (typeof multis)[number]) => {
     const right = new Set(q.answer)
-    return mean(q.options.filter((o) => right.has(o.id)).map((o) => o.text.length)) > mean(q.options.filter((o) => !right.has(o.id)).map((o) => o.text.length))
+    return mean(q.options.filter((o) => right.has(o.id)).map((o) => o.text.length)) / (mean(q.options.filter((o) => !right.has(o.id)).map((o) => o.text.length)) || 1)
+  }
+  const multiLonger = multis.filter((q) => lengthRatio(q) > 1)
+  const ratios = multis.map(lengthRatio).sort((a, b) => a - b)
+  const longestCorrect = multis.filter((q) => {
+    const longest = Math.max(...q.options.map((o) => o.text.length))
+    return q.options.some((o) => o.text.length === longest && q.answer.includes(o.id))
   })
   return {
     singles: singles.length,
     clearlyLongest: { rate: singles.length ? clearly.length / singles.length : 0, ids: clearly.map((q) => q.id).sort() },
     answerPosition: position,
     absolutes: { correct: correctAll ? correctAbs / correctAll : 0, wrong: wrongAll ? wrongAbs / wrongAll : 0 },
-    multiCorrectLonger: { rate: multis.length ? multiLonger.length / multis.length : 0, questions: multis.length },
+    multiCorrectLonger: {
+      rate: multis.length ? multiLonger.length / multis.length : 0,
+      questions: multis.length,
+      medianRatio: ratios.length ? (ratios[Math.floor(ratios.length / 2)] ?? 0) : 0,
+      longestCorrect: longestCorrect.length,
+      longestCorrectChance: multis.reduce((sum, q) => sum + q.answer.length / q.options.length, 0),
+    },
     repeatedOptions: [...texts]
       .filter(([, ids]) => ids.size >= 3)
       .map(([text, ids]) => ({ text, count: ids.size }))
@@ -655,6 +672,8 @@ export function renderCoverageMarkdown(report: ContentReport): string {
     `- **Correct option is the longest** (single choice): ${pct(Math.round(report.longestOptionIsAnswerRate * 1000), 1000)}. Chance level is about 25% to 33%.`,
     `- **Correct option is clearly the longest** (at least 25% longer than every other option): ${pct(Math.round(q.clearlyLongest.rate * 1000), 1000)}, ${q.clearlyLongest.ids.length} questions.`,
     `- **Multiple choice, correct options longer on average than wrong ones:** ${pct(Math.round(q.multiCorrectLonger.rate * 1000), 1000)} of ${q.multiCorrectLonger.questions} questions. About 50% is neutral.`,
+    `- **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): ${q.multiCorrectLonger.medianRatio.toFixed(2)}. 1.00 is neutral.`,
+    `- **Multiple choice, longest option is correct:** ${q.multiCorrectLonger.longestCorrect} of ${q.multiCorrectLonger.questions} questions; about ${Math.round(q.multiCorrectLonger.longestCorrectChance)} would be expected if length carried no information.`,
     `- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in ${pct(Math.round(q.absolutes.wrong * 1000), 1000)} of wrong options and ${pct(Math.round(q.absolutes.correct * 1000), 1000)} of correct ones. A large gap teaches "absolute means wrong".`,
     `- **Authored position of the correct option** (single choice; most modes shuffle options): ${Object.entries(q.answerPosition)
       .sort((a, b) => Number(a[0]) - Number(b[0]))
@@ -664,6 +683,10 @@ export function renderCoverageMarkdown(report: ContentReport): string {
     '',
   )
   if (q.clearlyLongest.ids.length) lines.push('Questions where the correct option is clearly the longest:', '', q.clearlyLongest.ids.map((id) => `\`${id}\``).join(', '), '')
+  lines.push(
+    'How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.',
+    '',
+  )
   return lines.join('\n')
 }
 

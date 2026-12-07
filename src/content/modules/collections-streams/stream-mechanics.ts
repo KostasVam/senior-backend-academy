@@ -564,7 +564,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     options: [
       {
         id: 'foreach-order',
-        text: 'On a parallel stream, `forEach` may run the action for several elements at once and in any order; `forEachOrdered` runs it in encounter order, which gives up much of the parallel speed-up for that step.',
+        text: 'On a parallel stream, `forEach` may run the action concurrently and in any order, while `forEachOrdered` follows encounter order at the cost of parallelism.',
         rationale:
           'Correct. The `forEach` documentation states explicitly that for parallel pipelines it does not respect encounter order. `forEachOrdered` processes elements one at a time in encounter order, so the action itself is effectively sequential.',
       },
@@ -576,13 +576,13 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       },
       {
         id: 'shared-list',
-        text: '`IntStream.range(0, 100_000).parallel().forEach(results::add)`, where `results` is a plain `ArrayList`, can lose elements or throw `ArrayIndexOutOfBoundsException`.',
+        text: '`IntStream.range(0, 100_000).parallel().forEach(results::add)` with a plain `ArrayList` can lose elements or throw `ArrayIndexOutOfBoundsException`.',
         rationale:
           'Correct. Several threads call `ArrayList.add` concurrently. Without synchronisation they race on the size field and on growing the backing array, so elements are overwritten or an index beyond the array is written.',
       },
       {
         id: 'peek-every',
-        text: '`peek` is guaranteed to run for every source element before the terminal operation returns.',
+        text: '`peek` is guaranteed to run for every source element before the terminal operation returns, even when the pipeline ends in `findFirst` or `limit`.',
         rationale:
           'Incorrect. `peek` runs only for elements that actually flow through that stage. Short-circuiting operations such as `findFirst` or `limit` stop early, and `count()` may skip the pipeline entirely.',
       },
@@ -653,7 +653,7 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '72c9cc13649f7686', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 java.util.stream package summary (side-effects) and Stream Javadoc (peek, forEach, forEachOrdered).' },
   },
   {
     id: 'collections-stream-007',

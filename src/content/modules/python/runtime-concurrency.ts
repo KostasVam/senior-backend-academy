@@ -701,13 +701,13 @@ export default defineQuestions('python', 'runtime-concurrency', [
     options: [
       {
         id: 'default-change',
-        text: 'On 3.12 and 3.13 the default start method is `fork`; from 3.14 it is `forkserver`, so code relying on children inheriting state set up at runtime in the parent can break on upgrade.',
+        text: 'On 3.12 and 3.13 the default start method is `fork`; from 3.14 it is `forkserver`, so children no longer inherit runtime state from the parent.',
         rationale:
           'Correct. Python 3.14 changed the default on POSIX platforms other than macOS from `fork` to `forkserver`, for `multiprocessing` and for `ProcessPoolExecutor`. A forkserver child does not inherit the parent\'s runtime state.',
       },
       {
         id: 'fork-threads',
-        text: 'With `fork`, only the calling thread exists in the child; a lock that another parent thread held at that moment stays locked in the child.',
+        text: 'With `fork`, only the calling thread exists in the child, so a lock held by another parent thread at that moment stays locked.',
         rationale:
           'Correct. `fork()` copies the whole memory image, including the state of every lock, but only the thread that called it. Nobody is left in the child to release a lock held by another thread, so the first attempt to take it deadlocks. Logging handlers and allocator locks are classic cases.',
       },
@@ -793,6 +793,6 @@ export default defineQuestions('python', 'runtime-concurrency', [
       { title: 'gc.freeze', url: 'https://docs.python.org/3/library/gc.html#gc.freeze', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '7c9c77109be3d351', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Python multiprocessing documentation (start methods, 3.14 default change), os.fork 3.12 note, gc.freeze documentation, and the POSIX fork specification.' },
   },
 ])

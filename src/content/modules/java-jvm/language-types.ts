@@ -1065,7 +1065,7 @@ export default defineQuestions('java-jvm', 'language-types', [
     options: [
       {
         id: 'conflict',
-        text: '`class A implements Audited, Tracked {}` does not compile; `A` must override `tag()`, and it may call `Audited.super.tag()` inside the override.',
+        text: '`class A implements Audited, Tracked {}` does not compile; `A` must override `tag()`, for example by calling `Audited.super.tag()`.',
         rationale:
           'Correct. Two unrelated interfaces supply defaults with the same signature, so the class inherits conflicting defaults and must resolve the conflict itself. `Interface.super.method()` selects one explicitly.',
       },
@@ -1154,6 +1154,6 @@ export default defineQuestions('java-jvm', 'language-types', [
       },
     ],
     estimatedSeconds: 100,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '82a79d289f22d876', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against JLS SE 21 section 8.4.8.4 and an executed javac 17.0.15 compile of the exhibit (error: class inherits unrelated defaults for tag()).' },
   },
 ])

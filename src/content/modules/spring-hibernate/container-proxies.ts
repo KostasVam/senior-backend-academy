@@ -186,7 +186,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
       {
         id: 'jdk-injection',
-        text: 'With `spring.aop.proxy-target-class=false`, a bean that declares a constructor parameter of type `PricingService` fails to start.',
+        text: 'With `spring.aop.proxy-target-class=false`, a bean that injects `PricingService` by its concrete type fails to start.',
         rationale:
           'Correct. A JDK dynamic proxy implements `Pricing` only. It is not a `PricingService`, so injection by the concrete class fails with a "bean is not of required type" error.',
       },
@@ -198,13 +198,13 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       },
       {
         id: 'default-constructor',
-        text: 'Creating the proxy fails at start-up because `PricingService` has no no-argument constructor.',
+        text: 'Creating the proxy fails at start-up because the generated subclass must call a no-argument constructor, and `PricingService` has none.',
         rationale:
           'Since Spring 4.0 the proxy instance is created with Objenesis, which bypasses constructors. A no-argument constructor is not needed.',
       },
       {
         id: 'reference-type',
-        text: 'The cache on `quote` applies only to callers that hold the bean as `Pricing`; callers that inject `PricingService` bypass it.',
+        text: 'The cache on `quote` applies only to callers that hold the bean as `Pricing`, because the advice is attached to the interface method; callers that inject `PricingService` bypass it.',
         rationale:
           'There is one bean and one proxy object. The declared type of the reference a caller uses does not change which object receives the call.',
       },
@@ -269,7 +269,7 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
     ],
     hints: ['Think of the proxy as a subclass written by a tool. Which of these methods could that subclass override?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: '2f00464aa419aa98', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Spring Framework reference, proxying mechanisms (JDK and CGLIB proxies, Objenesis).' },
   },
   {
     id: 'spring-container-003',

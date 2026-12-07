@@ -659,31 +659,31 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       },
       {
         id: 'aggregate-version',
-        text: 'The pair (SKU, stock version), where the version of the SKU\'s stock record is incremented in the same transaction that writes the event.',
+        text: 'The pair (SKU, stock version), with the version incremented in the transaction that writes the event.',
         rationale:
           'Correct. Each adjustment of a SKU gets a new version, and a republished copy of the same event carries the same pair.',
       },
       {
         id: 'outbox-pk',
-        text: 'The name of the producing service combined with the outbox row\'s primary key.',
+        text: 'The producing service\'s name plus the outbox row\'s primary key.',
         rationale:
           'Correct. The primary key identifies the event row, so all copies published from it share it. The service name keeps keys from different producers apart.',
       },
       {
         id: 'offset',
-        text: 'The topic, partition and offset of the record as received by the consumer.',
+        text: 'The topic, partition and offset of the record as received, which the broker assigns uniquely to each record.',
         rationale:
           'They identify a broker record, not an event. When the relay republishes the same row, the copy is a new record with a new offset, so the duplicate gets through.',
       },
       {
         id: 'payload-hash',
-        text: 'A SHA-256 hash of the message payload.',
+        text: 'A SHA-256 hash of the serialised payload, which is identical for every copy of the event.',
         rationale:
           'Two legitimate adjustments with the same SKU and delta have the same payload, so the second real adjustment would be discarded as a duplicate.',
       },
       {
         id: 'send-time',
-        text: 'The timestamp set by the relay when it publishes the message.',
+        text: 'The SKU combined with the millisecond timestamp that the relay sets when it publishes the message.',
         rationale:
           'A republished copy is sent at a different time, so it gets a different key and is applied again.',
       },
@@ -734,7 +734,7 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
       { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 12, Exactly-once execution of an operation; Uniquely identifying requests' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '261ec0ce8f824297', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against microservices.io Idempotent Consumer pattern and a derivation from the stated duplicate-delivery premise.' },
   },
   {
     id: 'distsys-txmsg-008',

@@ -572,7 +572,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
     options: [
       {
         id: 'two-in-zone-unwritable',
-        text: 'Partitions that had two of their three replicas on brokers 1 and 2 reject `acks=all` produce requests with a not-enough-replicas error.',
+        text: 'Partitions with two of their three replicas on brokers 1 and 2 reject `acks=all` produce requests with a not-enough-replicas error.',
         rationale:
           'True. Without zone information, nothing stopped the assignment from putting two replicas in zone A. Those partitions keep one in-sync replica, which is below `min.insync.replicas=2`, so `acks=all` writes are refused.',
       },
@@ -584,7 +584,7 @@ export default defineQuestions('kafka', 'architecture-replication', [
       },
       {
         id: 'one-in-zone-writable',
-        text: 'Partitions with only one replica in zone A keep accepting `acks=all` writes after their ISR has shrunk to the two surviving replicas.',
+        text: 'Partitions with one replica in zone A keep accepting `acks=all` writes once their ISR has shrunk to the two survivors.',
         rationale:
           'True. Two in-sync replicas satisfy `min.insync.replicas=2`. Leadership moves if the leader was in zone A, and producers retry onto the new leader.',
       },
@@ -662,6 +662,6 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     hints: ['What does Kafka know about zones when `broker.rack` is not set?', '`min.insync.replicas` applies to one particular `acks` setting.'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '415be85f644c8cf2', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kafka 4.0 broker configuration (min.insync.replicas, unclean.leader.election.enable, broker.rack).' },
   },
 ])

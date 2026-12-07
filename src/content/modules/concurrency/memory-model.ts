@@ -705,13 +705,13 @@ export default defineQuestions('concurrency', 'memory-model', [
     options: [
       {
         id: 'publish',
-        text: 'A thread that reads `config` and sees a newly assigned `Config` also sees the field values the writer set on that object before assigning it.',
+        text: 'A thread that reads `config` and sees a newly assigned `Config` also sees the field values the writer set before assigning it.',
         rationale:
           'Correct. The writes to the fields come before the volatile write in program order, and the volatile write happens-before the read that sees it. Transitivity makes the field values visible.',
       },
       {
         id: 'mutate-later',
-        text: 'If the writer later changes a field of the already published `Config` without assigning `config` again, a reader that already holds the reference has no guarantee of seeing the change.',
+        text: 'If the writer later changes a field of the already published `Config`, a reader holding the reference has no guarantee of seeing the change.',
         rationale:
           'Correct. Only the write to the volatile field itself creates an edge. A plain write to a field of the referenced object, after publication, races with readers. Treat published objects as immutable and publish a new one instead.',
       },
@@ -723,7 +723,7 @@ export default defineQuestions('concurrency', 'memory-model', [
       },
       {
         id: 'array-elements',
-        text: '`buckets[i] = v` is a volatile write, so another thread that reads `buckets[i]` sees the new value.',
+        text: '`buckets[i] = v` is a volatile write because the array reference is volatile, so another thread that reads `buckets[i]` sees the new value.',
         rationale:
           'Only reads and writes of the `buckets` reference are volatile. Element accesses are ordinary array accesses. Use `AtomicIntegerArray` or `VarHandle` access modes for per-element volatile semantics.',
       },
@@ -796,7 +796,7 @@ export default defineQuestions('concurrency', 'memory-model', [
     ],
     hints: ['Which accesses are actually accesses of the volatile variable itself?', 'Who is the ordering guarantee given to?'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '7d3e49e93b288ae5', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against JLS SE 21 sections 17.4.1, 17.4.5 and 17.7.' },
   },
   {
     id: 'concurrency-jmm-009',

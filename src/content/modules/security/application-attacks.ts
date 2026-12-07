@@ -589,13 +589,13 @@ export default defineQuestions('security', 'application-attacks', [
     options: [
       {
         id: 'replace-format',
-        text: 'Replace Java serialization for this data with a format bound to explicit types, such as JSON mapped to one DTO class with polymorphic typing disabled.',
+        text: 'Replace Java serialization for this data with JSON mapped to one DTO class, with polymorphic typing disabled.',
         rationale:
           'Correct. A data format that can only produce the expected fields of a known class removes the mechanism by which input chooses which classes are instantiated.',
       },
       {
         id: 'filter',
-        text: 'Configure a serialization filter (`ObjectInputFilter`) that allow-lists the expected classes and rejects everything else, with limits on depth, references and array sizes.',
+        text: 'Configure an `ObjectInputFilter` that allow-lists the expected classes and sets limits on depth, references and array sizes.',
         rationale:
           'Correct. Filters run during deserialization, before an unexpected class is instantiated. An allow-list blocks gadget classes; the limits block resource exhaustion through deeply nested or huge graphs.',
       },
@@ -607,7 +607,7 @@ export default defineQuestions('security', 'application-attacks', [
       },
       {
         id: 'cast-check',
-        text: 'Cast the result of `readObject()` to the expected class and reject the request if the cast fails.',
+        text: 'Cast the result of `readObject()` to the expected class and reject the request if the cast fails, before any of the object\'s own methods run.',
         rationale:
           'The damage happens inside `readObject`, while the graph is being reconstructed and its callbacks run. By the time the cast fails, the gadget chain has already executed.',
       },
@@ -619,7 +619,7 @@ export default defineQuestions('security', 'application-attacks', [
       },
       {
         id: 'catch-all',
-        text: 'Wrap the call in `try { ... } catch (Exception e)` so that malicious input only produces a logged error.',
+        text: 'Wrap the call in `try { ... } catch (Exception e)` so that malicious input only produces a logged error and never reaches the rest of the application.',
         rationale: 'Exception handling runs after the code in the payload has already done its work. It hides the attack rather than preventing it.',
       },
     ],
@@ -664,7 +664,7 @@ export default defineQuestions('security', 'application-attacks', [
       { title: 'OWASP Deserialization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '1dc2ff701c9afb5d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Oracle Java 17 serialization filtering guide, OWASP Deserialization Cheat Sheet (JEP 290 itself returned 403).' },
   },
   {
     id: 'security-attacks-008',

@@ -426,19 +426,19 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     options: [
       {
         id: 'rising-floor',
-        text: 'The heap that marking finds in use after Remark grows from 1288 MB to 2346 MB over the five cycles, which is about 0.17 MB per second or 610 MB per hour, although traffic is steady.',
+        text: 'The live heap that marking finds after Remark grows from 1288 MB to 2346 MB over the five cycles, although traffic is steady.',
         rationale:
-          'Correct. The "after" figure of Pause Remark is 1288, 1594, 1874, 2125 and 2346 MB: increments of 306, 280, 251 and 221 MB over gaps of 1802, 1651, 1480 and 1301 seconds, a constant 0.17 MB per second. A floor that rises with constant load means that the amount of data that stays reachable is growing.',
+          'Correct. That is about 0.17 MB per second or 610 MB per hour. The "after" figure of Pause Remark is 1288, 1594, 1874, 2125 and 2346 MB: increments of 306, 280, 251 and 221 MB over gaps of 1802, 1651, 1480 and 1301 seconds, a constant 0.17 MB per second. A floor that rises with constant load means that the amount of data that stays reachable is growing.',
       },
       {
         id: 'shrinking-interval',
-        text: 'The interval between concurrent cycles shrinks from about 30 minutes to about 22 minutes, which fits a shrinking amount of free old-generation space.',
+        text: 'The interval between concurrent cycles shrinks from about 30 to about 22 minutes, which fits less free old-generation space.',
         rationale:
           'Correct. The cycles start 1801.7, 1650.8, 1480.1 and 1300.5 seconds apart. With a constant allocation rate and a higher floor, the occupancy threshold is reached sooner each time.',
       },
       {
         id: 'heap-dump',
-        text: 'A heap dump, or two class histograms some time apart, is the next step: they show which objects make up the growing live set and what keeps them reachable.',
+        text: 'A heap dump, or two class histograms some time apart, is the next step: they show which objects make up the growing live set.',
         rationale:
           'Correct. The log says that retention grows, not what is retained. Histograms taken after a collection (or a dump analysed for dominators and paths to GC roots) identify the class and the owning structure.',
       },
@@ -518,6 +518,6 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     ],
     hints: ['Look only at the figure after the arrow in the Remark lines.', 'Compute the gaps between the cycle start times.'],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'f6a0c9f6b3b1b32c', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against the exhibit, with the arithmetic re-executed (increments of 306, 280, 251 and 221 MB; 0.17 MB/s; about 611 MB/h; interval 30.0 to 21.7 minutes).' },
   },
 ])

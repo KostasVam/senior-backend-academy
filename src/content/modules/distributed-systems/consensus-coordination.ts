@@ -645,7 +645,7 @@ export default defineQuestions('distributed-systems', 'consensus-coordination', 
       },
       {
         id: 'fencing',
-        text: 'If the lock service hands out a number that increases with every grant, and storage rejects writes carrying a number lower than the highest it has seen, the first worker\'s late write is rejected.',
+        text: 'A number that increases with every grant, with storage rejecting writes below the highest number it has seen, causes the first worker\'s late write to be rejected.',
         rationale:
           'Correct. That is a fencing token. The second worker\'s write raised the highest seen number, so the first worker\'s older token fails the check, however late it arrives.',
       },
@@ -725,6 +725,6 @@ export default defineQuestions('distributed-systems', 'consensus-coordination', 
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '41d7181f22841318', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kleppmann, How to do distributed locking (fencing tokens, check-before-write race, ZooKeeper zxid).' },
   },
 ])

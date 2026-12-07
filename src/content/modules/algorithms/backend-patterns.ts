@@ -889,25 +889,25 @@ export default defineQuestions('algorithms', 'backend-patterns', [
     options: [
       {
         id: 'merge-week',
-        text: 'Merging the seven daily HyperLogLogs (`PFMERGE`, or `PFCOUNT` with several keys) estimates the weekly distinct users; users active on several days count once.',
+        text: 'Merging the seven daily HyperLogLogs with `PFMERGE` estimates the weekly distinct users, and users active on several days count once.',
         rationale:
           'True. Merging takes the register-wise maximum, which is exactly the sketch of the union of the underlying sets. The estimate of the union has the same error bound as a single sketch.',
       },
       {
         id: 'sum-shards',
-        text: 'The global daily count is the sum of the 50 per-shard `PFCOUNT` results.',
+        text: 'The global daily count is the sum of the 50 per-shard `PFCOUNT` results, because each shard sketch covers a disjoint subset of the users.',
         rationale:
           'False. With round-robin routing the same user appears in many shard sketches, so summing counts them many times. Merge the 50 sketches and count the union instead.',
       },
       {
         id: 'memory-error',
-        text: 'Each key uses at most about 12 KB, and the estimate has a standard error of about 0.81%, regardless of how many users are counted.',
+        text: 'Each key uses at most about 12 KB, with a standard error of about 0.81%, regardless of how many users are counted.',
         rationale:
           'True. Redis documents this for its HyperLogLog implementation: 16,384 registers of 6 bits, with a sparse encoding for small cardinalities.',
       },
       {
         id: 'membership',
-        text: '`PFCOUNT` on a single-user query can tell whether a particular user was active on a given day.',
+        text: '`PFCOUNT` can test whether a particular user was active on a given day, with a small false-positive rate like a Bloom filter.',
         rationale:
           'False. A HyperLogLog stores only per-register maxima of hash properties; it cannot answer membership. That needs a set or a Bloom filter.',
       },
@@ -919,7 +919,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       },
       {
         id: 'exact-size',
-        text: 'Counting exactly with a set of 64-bit ids would need about 800 MB of raw ids per day, before any data-structure overhead.',
+        text: 'Counting exactly with a set of 64-bit ids would need about 800 MB of raw ids per day.',
         rationale: 'True. 100 million × 8 bytes = 800 MB. Hash-set overhead typically multiplies that several times.',
       },
     ],
@@ -974,7 +974,7 @@ export default defineQuestions('algorithms', 'backend-patterns', [
       { title: 'Flajolet, Fusy, Gandouet, Meunier: HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm', kind: 'paper', locator: 'Proceedings of the 2007 Conference on Analysis of Algorithms (AofA 07)' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'ec4abe101487869e', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Redis HyperLogLog documentation (12 KB, 0.81% standard error, PFMERGE as union, state holds no elements).' },
   },
   {
     id: 'algorithms-patterns-010',

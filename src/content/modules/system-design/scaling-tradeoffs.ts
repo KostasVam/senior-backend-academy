@@ -695,7 +695,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
     options: [
       {
         id: 'mm1',
-        text: 'For a service that behaves like an M/M/1 queue with a mean service time of 20 ms, raising utilisation from 50% to 90% raises the mean response time from 40 ms to 200 ms.',
+        text: 'For an M/M/1 queue with a 20 ms mean service time, raising utilisation from 50% to 90% raises the mean response time from 40 ms to 200 ms.',
         rationale:
           'Correct. For M/M/1 the mean response time is S / (1 − ρ): 20 / 0.5 = 40 ms and 20 / 0.1 = 200 ms. Utilisation rose by 80%, response time by a factor of five.',
       },
@@ -707,13 +707,13 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       },
       {
         id: 'averaging',
-        text: 'A fleet that averages 55% CPU over five-minute samples can still be saturated for seconds at a time, so requests queue during bursts that the dashboard does not show.',
+        text: 'A fleet averaging 55% CPU over five-minute samples can still saturate for seconds at a time, so requests queue during bursts the dashboard does not show.',
         rationale:
           'Correct. Averaging over minutes hides bursts. Queues form on the timescale of the requests, milliseconds to seconds, so short saturation increases tail latency even though the average shows headroom.',
       },
       {
         id: 'pooling',
-        text: 'At the same utilisation per worker, one queue shared by 8 workers gives a lower mean waiting time than 8 separate queues with one worker each.',
+        text: 'At the same utilisation per worker, one queue shared by 8 workers gives a lower mean wait than 8 separate single-worker queues.',
         rationale:
           'Correct. With a shared queue no worker sits idle while work waits elsewhere. This pooling effect is why one larger pool usually beats many small partitioned ones.',
       },
@@ -776,7 +776,7 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
       { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: 'e886abe06c3e0a33', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against an executed Python calculation (M/M/1 response time 40 ms and 200 ms; mean wait 4.00 service times in 8 separate queues against 0.29 in one shared M/M/8 queue at 80% utilisation).' },
   },
   {
     id: 'sysdesign-scaling-008',

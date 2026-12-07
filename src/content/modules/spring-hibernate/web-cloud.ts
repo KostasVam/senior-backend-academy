@@ -533,37 +533,37 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     options: [
       {
         id: 'thread-limit-gone',
-        text: 'Tomcat\'s request thread-pool size (`server.tomcat.threads.max`, 200 by default) no longer limits how many requests are processed concurrently.',
+        text: '`server.tomcat.threads.max` (200 by default) no longer limits how many requests are processed concurrently.',
         rationale:
           'Correct. Requests run on virtual threads, and thread-pool sizing properties no longer have an effect. Concurrency is now bounded by other limits, such as Tomcat\'s connection limit and downstream resources.',
       },
       {
         id: 'pool-is-limit',
-        text: 'The HikariCP pool becomes the effective concurrency limit for database work: requests beyond 20 wait in the pool for up to `connectionTimeout`.',
+        text: 'The HikariCP pool becomes the effective concurrency limit for database work: requests beyond 20 wait for a connection.',
         rationale:
-          'Correct. Many more requests now reach the transactional code at once, and all of them compete for 20 connections. Previously 200 platform threads acted as a coarse limiter in front of the pool.',
+          'Correct. They wait for up to `connectionTimeout`. Many more requests now reach the transactional code at once, and all of them compete for 20 connections. Previously 200 platform threads acted as a coarse limiter in front of the pool.',
       },
       {
         id: 'non-blocking-jdbc',
-        text: 'JDBC calls become non-blocking, so the pool can be made smaller.',
+        text: 'JDBC calls become non-blocking, so one connection can serve several concurrent transactions and the pool can be made smaller.',
         rationale:
           'JDBC is still blocking; a blocked virtual thread simply releases its carrier thread. A connection is still held for the whole transaction, so the number of connections needed is unchanged.',
       },
       {
         id: 'pinning-21',
-        text: 'On Java 21, a virtual thread that blocks while holding a `synchronized` monitor pins its carrier thread; Java 24 removes this limitation for `synchronized`.',
+        text: 'On Java 21, a virtual thread that blocks inside `synchronized` pins its carrier thread; Java 24 removes this for monitors.',
         rationale:
           'Correct. JEP 491, delivered in Java 24, lets virtual threads unmount while holding monitors. On Java 21 to 23, blocking inside `synchronized` (in application code or libraries) keeps the carrier occupied, and Spring Boot\'s documentation recommends Java 24 or later.',
       },
       {
         id: 'threadlocal-broken',
-        text: '`@Transactional` stops working, because virtual threads do not support `ThreadLocal`.',
+        text: '`@Transactional` stops working, because virtual threads do not support `ThreadLocal` and Spring binds the transaction\'s connection to the thread.',
         rationale:
           'Virtual threads support thread-locals, and Spring\'s thread-bound transaction management works unchanged for a request handled on one virtual thread. Very large thread-local caches per thread become a memory concern, not a correctness one.',
       },
       {
         id: 'pool-2000',
-        text: 'The recommended adjustment is to raise the pool to 2,000 connections so that every concurrent request gets one.',
+        text: 'The recommended adjustment is to raise the pool to 2,000 connections so that no request waits and the database absorbs the extra concurrency.',
         rationale:
           'The database cannot execute 2,000 concurrent transactions efficiently, and with several instances the total would exceed typical `max_connections`. Size the pool for the database and limit concurrency in front of it.',
       },
@@ -623,7 +623,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'e8c0dd1a15c0f680', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Spring Boot reference, virtual threads, and Oracle Java 21 virtual threads guide (JEP 491 page returned 403; its title and JDK 24 target were confirmed through inside.java).' },
   },
   {
     id: 'spring-web-008',

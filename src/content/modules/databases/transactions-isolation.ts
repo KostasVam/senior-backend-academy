@@ -595,19 +595,19 @@ export default defineQuestions('databases', 'transactions-isolation', [
     options: [
       {
         id: 'pg-status',
-        text: 'PostgreSQL: `UPDATE orders SET status = \'PAID\' WHERE id = 10` completes without waiting for A.',
+        text: 'PostgreSQL: `UPDATE orders SET status = \'PAID\' WHERE id = 10` completes without waiting for A, because it changes no key column.',
         rationale:
           'Correct. The foreign key check of A\'s insert locks order 10 in `FOR KEY SHARE` mode. An `UPDATE` that changes no key column takes `FOR NO KEY UPDATE`, which does not conflict with `FOR KEY SHARE`.',
       },
       {
         id: 'pg-external-ref',
-        text: 'PostgreSQL: `UPDATE orders SET external_ref = \'X-1\' WHERE id = 10` also completes without waiting, because no foreign key references `external_ref`.',
+        text: 'PostgreSQL: `UPDATE orders SET external_ref = \'X-1\' WHERE id = 10` completes without waiting, because no foreign key references `external_ref`.',
         rationale:
           'Wrong. PostgreSQL treats every column with a unique index that a foreign key **could** use as a key column. Changing `external_ref` takes `FOR UPDATE`, which conflicts with A\'s `FOR KEY SHARE`, so the update waits.',
       },
       {
         id: 'pg-delete',
-        text: 'PostgreSQL: `DELETE FROM orders WHERE id = 10` waits until A commits or rolls back.',
+        text: 'PostgreSQL: `DELETE FROM orders WHERE id = 10` waits until A commits or rolls back, because a delete takes the strongest row lock.',
         rationale:
           'Correct. A `DELETE` takes the `FOR UPDATE` row lock, which conflicts with `FOR KEY SHARE`. After A commits, the delete fails with a foreign key violation (or cascades, if so declared).',
       },
@@ -619,9 +619,9 @@ export default defineQuestions('databases', 'transactions-isolation', [
       },
       {
         id: 'ora-delete',
-        text: 'Oracle: `DELETE FROM orders WHERE id = 10` waits for A, because with an unindexed foreign key it needs a table lock on `order_line` that A\'s uncommitted insert prevents.',
+        text: 'Oracle: `DELETE FROM orders WHERE id = 10` waits for A, because the unindexed foreign key makes it take a table lock on `order_line`.',
         rationale:
-          'Correct. Oracle takes a full table lock on the child table when a parent key is deleted or updated and the foreign key column is not indexed. That lock conflicts with the row-exclusive table lock that A\'s insert holds on `order_line`.',
+          'Correct. A\'s uncommitted insert prevents that table lock. Oracle takes a full table lock on the child table when a parent key is deleted or updated and the foreign key column is not indexed. That lock conflicts with the row-exclusive table lock that A\'s insert holds on `order_line`.',
       },
       {
         id: 'ora-row-share',
@@ -688,7 +688,7 @@ export default defineQuestions('databases', 'transactions-isolation', [
     ],
     hints: ['Which row lock does a PostgreSQL foreign key check take on the parent row, and what conflicts with it?', 'What makes Oracle lock a whole child table?'],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '37c3079cac01b456', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL current documentation, section 13.3.2 Row-Level Locks, and Oracle Database 19c Concepts (locks and unindexed foreign keys).' },
   },
   {
     id: 'databases-tx-008',

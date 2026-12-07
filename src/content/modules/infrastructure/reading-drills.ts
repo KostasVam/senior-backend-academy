@@ -75,37 +75,37 @@ export default defineQuestions('infrastructure', 'kubernetes', [
     options: [
       {
         id: 'liveness-kill',
-        text: 'The restarts of `orders-api` are triggered by the kubelet: the container is killed about 30 seconds after it starts, because the liveness probe fails three times while the application is still starting and has not opened port 8080.',
+        text: 'The restarts of `orders-api` are triggered by the kubelet, which kills the container when its liveness probe fails before the application has opened port 8080.',
         rationale:
-          'Correct. The "Killing" event says "failed liveness probe, will be restarted"; the probe error is "connection refused"; the last run lasted 33 seconds (08:59:14 to 08:59:47), and the log shows it still starting (the pool, then a schema migration that had only just finished) when the shutdown hook ran at 08:59:44, three 10-second probe periods after the first probe.',
+          'Correct. The container is killed about 30 seconds after it starts, because the probe fails three times (`failure=3`, `period=10s`) while the application is still starting. The "Killing" event says "failed liveness probe, will be restarted"; the probe error is "connection refused"; the last run lasted 33 seconds (08:59:14 to 08:59:47), and the log shows it still starting (the pool, then a schema migration that had only just finished) when the shutdown hook ran at 08:59:44, three 10-second probe periods after the first probe.',
       },
       {
         id: 'sidecar-oom',
-        text: 'The `log-shipper` sidecar is the container that is OOMKilled: reason `OOMKilled`, exit code 137, a 64Mi limit and 4 restarts. It is a separate problem, and its restarts do not restart `orders-api`.',
+        text: 'The `log-shipper` sidecar is the container that was OOMKilled, with exit code 137 and a 64Mi limit, and its restarts do not restart `orders-api`.',
         rationale:
           'Correct. `OOMKilled` appears only in the `log-shipper` section. Restart counts are kept per container (4 for the sidecar, 6 for the app), and the pod itself has not been recreated: the start time is still 08:50:31.',
       },
       {
         id: 'startup-probe',
-        text: 'A `startupProbe` (or a longer initial delay) that covers the real startup time stops the liveness probe from killing a slow start, because liveness and readiness checks are not run until the startup probe has succeeded.',
+        text: 'A `startupProbe` that covers the real startup time stops the liveness probe from killing a slow start.',
         rationale:
-          'Correct. The application needs more than 33 seconds to open its port, because of the migration. A startup probe with, for example, `failureThreshold` times `periodSeconds` of several minutes allows that, while the liveness probe keeps its fast detection afterwards.',
+          'Correct. Liveness and readiness checks are not run until the startup probe has succeeded. The application needs more than 33 seconds to open its port, because of the migration. A startup probe with, for example, `failureThreshold` times `periodSeconds` of several minutes allows that, while the liveness probe keeps its fast detection afterwards.',
       },
       {
         id: 'raise-app-memory',
-        text: 'Raising the memory limit of `orders-api` stops its restarts.',
+        text: 'Raising the memory limit of `orders-api` above 1536Mi stops its restarts, because its last run ended when the heap grew past the container limit during startup.',
         rationale:
-          'The reason of its last termination is `Error` and not `OOMKilled`, and no memory-related event or log line appears for it. A larger limit changes nothing about the 33-second probe kill.',
+          'The reason of its last termination is `Error` and not `OOMKilled`, and no memory-related event or log line appears for it; the log shows a clean graceful shutdown. A larger limit changes nothing about the 33-second probe kill.',
       },
       {
         id: 'exit-143-oom',
-        text: 'Exit code 143 on `orders-api` shows that the JVM ran out of memory.',
+        text: 'Exit code 143 on `orders-api` shows that the kernel OOM killer stopped the JVM after it exceeded its memory limit.',
         rationale:
           'Exit codes above 128 are 128 plus a signal number: 143 is SIGTERM (15), which the kubelet sends before it kills a container, and 137 is SIGKILL (9), which is what the kernel OOM killer sends. The sidecar has the 137.',
       },
       {
         id: 'pod-recreated',
-        text: 'The OOM kills of the sidecar make the kubelet recreate the whole pod, which explains the restart count of `orders-api`.',
+        text: 'Each OOM kill of the sidecar makes the kubelet recreate the whole pod, which explains the restart count of `orders-api`.',
         rationale:
           'Containers are restarted individually in the same pod. The two restart counts differ (6 and 4), and the pod start time (08:50:31) is older than every container start.',
       },
@@ -171,6 +171,6 @@ export default defineQuestions('infrastructure', 'kubernetes', [
     ],
     hints: ['Find which container has `OOMKilled` and which has exit code 143.', 'Compare the run time of the last orders-api container with the probe settings.'],
     estimatedSeconds: 210,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'a86bd11ea8e456da', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kubernetes documentation: liveness, readiness and startup probes, and Pod Lifecycle; exit codes and limits from the exhibit.' },
   },
 ])

@@ -309,27 +309,27 @@ export default defineQuestions('rabbitmq', 'reliability', [
     options: [
       {
         id: 'disk',
-        text: 'For a message routed to a durable classic queue, the broker sends `basic.ack` only once the message has been persisted to disk.',
+        text: 'For a persistent message in a durable classic queue, `basic.ack` is sent only after the message has been persisted to disk.',
         rationale: 'True. For persistent messages routed to durable queues the documentation defines acceptance as persisting to disk; the broker may batch the fsync, which delays the ack, but it does not ack earlier.',
       },
       {
         id: 'quorum-majority',
-        text: 'For a message routed to a quorum queue, `basic.ack` means that a majority of the queue\'s replicas have accepted the message.',
+        text: 'For a quorum queue, `basic.ack` means that a majority of the queue\'s replicas have accepted the message.',
         rationale: 'True. A quorum queue confirms once a quorum of its members has accepted the message and reported it to the leader.',
       },
       {
         id: 'consumer-received',
-        text: '`basic.ack` tells the publisher that a consumer has received the message.',
+        text: '`basic.ack` tells the publisher that a consumer has received the message, which is why confirms give an end-to-end delivery guarantee.',
         rationale: 'False. Publisher confirms are about the broker taking responsibility. Consumer delivery and acknowledgement are a separate, later exchange the publisher never sees.',
       },
       {
         id: 'strict-order',
-        text: 'The publisher may rely on confirms arriving in exactly the order in which it published the messages.',
+        text: 'Because a channel is an ordered stream, the publisher may rely on confirms arriving in exactly the order in which it published the messages.',
         rationale: 'False. Confirms usually arrive in publish order, but they are asynchronous and the documentation advises applications not to depend on their order.',
       },
       {
         id: 'multiple',
-        text: 'A single `basic.ack` with the `multiple` flag set can confirm every outstanding message up to and including a given sequence number.',
+        text: 'A single `basic.ack` with `multiple` set can confirm every outstanding message up to a sequence number.',
         rationale: 'True. The broker may confirm a range in one frame, so the publisher must clear all entries up to that sequence number, not just one.',
       },
       {
@@ -374,7 +374,7 @@ export default defineQuestions('rabbitmq', 'reliability', [
       { title: 'RabbitMQ tutorial 7: Publisher Confirms', url: 'https://www.rabbitmq.com/tutorials/tutorial-seven-java', kind: 'official' },
     ],
     estimatedSeconds: 90,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'caa5ed076650c868', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RabbitMQ documentation: consumer acknowledgements and publisher confirms.' },
   },
   {
     id: 'rabbitmq-reliability-005',

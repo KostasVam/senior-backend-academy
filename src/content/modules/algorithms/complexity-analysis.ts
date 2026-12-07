@@ -680,31 +680,31 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     options: [
       {
         id: 'splits',
-        text: 'Before failing at the final `!`, the engine tries the ways of splitting the run of letters among repetitions of the group; their number roughly doubles with each extra letter.',
+        text: 'Before failing at the final `!`, the engine tries every way of splitting the run of letters among repetitions of the group, and that number doubles with each extra letter.',
         rationale:
           'True. `[a-zA-Z0-9]+` and the outer `*` can share a run of letters in 2^(n−1) ways, and since `\\s?` may match nothing, every division is a legal path. A backtracking engine explores them all before concluding there is no match.',
       },
       {
         id: 'rewrite',
-        text: 'The rewrite `^(?:[a-zA-Z0-9]+(?:\\s[a-zA-Z0-9]+)*\\s?)?$` accepts exactly the same names and rejects such input in time roughly linear in its length.',
+        text: 'The rewrite `^(?:[a-zA-Z0-9]+(?:\\s[a-zA-Z0-9]+)*\\s?)?$` accepts exactly the same names and rejects such input in linear time.',
         rationale:
           'True. Every repetition of the inner group must start with a whitespace character, so a run of letters can only be matched in one way. The language is unchanged: empty, or words separated by single whitespace characters with an optional trailing one.',
       },
       {
         id: 'compile',
-        text: 'The time goes into compiling the pattern; caching the compiled object across requests would remove the problem.',
+        text: 'The time goes into compiling the pattern on every call; caching the compiled object across requests would remove the problem.',
         rationale:
           'False. The pattern is already compiled once at module level. The cost is in matching, and it depends on the input, not on compilation.',
       },
       {
         id: 'truncate',
-        text: 'Rejecting names longer than 1,000 characters before matching makes the check safe.',
+        text: 'Rejecting names longer than 1,000 characters before matching bounds the work to a few milliseconds and makes the check safe.',
         rationale:
           'False. Thirty characters already take tens of seconds, and every extra character doubles that. A length cap helps only if it is small enough for the worst case, which for this pattern means a few dozen characters.',
       },
       {
         id: 'linear-engines',
-        text: 'Linear-time engines such as RE2 cannot blow up this way on any pattern, and in exchange do not support features such as backreferences.',
+        text: 'Linear-time engines such as RE2 cannot blow up on any pattern, and give up features such as backreferences.',
         rationale:
           'True. RE2 simulates an automaton over the input and guarantees time linear in the input size. Backreferences cannot be expressed that way, so RE2 does not support them.',
       },
@@ -772,7 +772,7 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
       { title: 'Russ Cox: Regular Expression Matching Can Be Simple And Fast', url: 'https://swtch.com/~rsc/regexp/regexp1.html', kind: 'article' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'fb1baabdc802f382', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against OWASP ReDoS page (path count doubles per extra character), RE2 syntax wiki (backreferences and lookaround unsupported), Cox, Regular Expression Matching Can Be Simple And Fast (linear-time automata), and an executed Python 3.11 equivalence and timing test of the rewrite.' },
   },
   {
     id: 'algorithms-complexity-010',

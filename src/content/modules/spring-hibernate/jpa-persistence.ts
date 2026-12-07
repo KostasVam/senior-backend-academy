@@ -921,31 +921,31 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     options: [
       {
         id: 'scopes',
-        text: 'The first-level cache belongs to one `EntityManager` (persistence context); the second-level cache is shared by all sessions of the `EntityManagerFactory`.',
+        text: 'The first-level cache belongs to one persistence context; the second-level cache is shared by all sessions of the `EntityManagerFactory`.',
         rationale:
           'Correct. The persistence context is per unit of work. The second-level cache lives at the session factory level and is shared across sessions, threads and requests of that application instance.',
       },
       {
         id: 'selective',
-        text: 'With the default shared cache mode, no entity is cached until it is marked cacheable, for example with `@Cacheable`.',
+        text: 'With the default shared cache mode, no entity is cached until it is marked, for example with `@Cacheable`.',
         rationale:
           'Correct. The default is `ENABLE_SELECTIVE`: entities are not cached unless explicitly marked. Turning on the provider alone caches nothing.',
       },
       {
         id: 'collections',
-        text: 'Marking `Customer` cacheable also caches its `@OneToMany` collection of addresses.',
+        text: 'Marking `Customer` cacheable also caches its `@OneToMany` collection of addresses, because collections are part of the entity\'s cache entry.',
         rationale:
           'Collections are cached separately and only if the collection property itself carries `@Cache`. Even then, a collection of entities is stored as the ids of its elements.',
       },
       {
         id: 'queries',
-        text: 'Results of JPQL queries over cacheable entities are served from the cache as well.',
+        text: 'Results of JPQL queries over cacheable entities are served from the cache as well, because the cache is consulted for each row a query returns.',
         rationale:
           'The query cache is disabled by default and, once enabled, applies only to queries explicitly marked cacheable. Entity caching serves lookups by id, such as `find`, and association loads.',
       },
       {
         id: 'find-no-sql',
-        text: 'In a new transaction, `find` of a cached entity that is not yet in the persistence context can return it without executing SQL.',
+        text: 'In a new transaction, `find` of a cached entity that is not in the persistence context can return it without SQL.',
         rationale:
           'Correct. `find` checks the persistence context first, then the second-level cache, and goes to the database only on a miss.',
       },
@@ -1004,7 +1004,7 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
       },
     ],
     estimatedSeconds: 140,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'e3e5ff34c3028132', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Hibernate ORM 6.6 Introduction, sections 7.6 to 7.11 (second-level cache) and the Jakarta Persistence SharedCacheMode Javadoc.' },
   },
   {
     id: 'spring-jpa-010',

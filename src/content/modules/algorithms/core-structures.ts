@@ -419,19 +419,19 @@ export default defineQuestions('algorithms', 'core-structures', [
     options: [
       {
         id: 'union-find',
-        text: 'Map each contact value to the first record that had it, and union every later record with that value into the same disjoint set (path compression, union by size). Group records by root.',
+        text: 'Map each contact value to the first record that had it, union every later record with that value in a disjoint-set structure (path compression, union by size), and group by root.',
         rationale:
           'Correct. Each contact value causes at most one union per occurrence, and union-find with both optimisations costs nearly constant amortized time per operation (inverse Ackermann). Transitivity follows from merging sets.',
       },
       {
         id: 'bfs',
-        text: 'Build a graph with one node per record and one node per contact value, connect each record to its values, and run breadth-first search from every unvisited record node; each search finds one group.',
+        text: 'Build a bipartite graph of records and contact values, then run breadth-first search from every unvisited record; each search finds one group.',
         rationale:
           'Correct. Records and values form a bipartite graph whose connected components are exactly the groups. The graph has O(records + values) edges, and BFS over all components is linear in its size.',
       },
       {
         id: 'pairwise',
-        text: 'Compare every pair of records, link those that share a value, and then collect the linked groups.',
+        text: 'Compare every pair of records, union those that share a value in a disjoint-set structure with path compression, and then group by root.',
         rationale:
           'The groups are correct, but there are about 2 × 10^12 pairs. This is quadratic and infeasible at this size.',
       },
@@ -443,9 +443,9 @@ export default defineQuestions('algorithms', 'core-structures', [
       },
       {
         id: 'sort-email',
-        text: 'Sort the records by their first email address and merge adjacent records with equal addresses.',
+        text: 'Sort the records by their first email address and merge adjacent records with equal addresses, then do the same for the first phone number and take the union of both results.',
         rationale:
-          'Fast, but it ignores phone numbers and secondary addresses entirely, so most links are never seen.',
+          'Fast, but it ignores second and third emails and phone numbers entirely, so records that share only a secondary value are never linked.',
       },
       {
         id: 'propagation',
@@ -501,7 +501,7 @@ export default defineQuestions('algorithms', 'core-structures', [
       { title: 'Algorithms, 4th edition (Sedgewick, Wayne)', kind: 'book', locator: 'Section 1.5, Case Study: Union-Find' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: 'cffc83699c494cd8', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against a derivation, not a source: union-find and BFS run in near-linear time; all-pairs comparison needs about 2 x 10^12 pair checks for 2 million records; a first-email/first-phone sort ignores secondary values.' },
   },
   {
     id: 'algorithms-structures-006',

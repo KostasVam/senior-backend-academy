@@ -307,15 +307,15 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       },
       {
         id: 'throttle',
-        text: 'If the application tries to use 1.5 cores, it is throttled to its CPU limit. It is not killed or restarted for that.',
+        text: 'If the application tries to use 1.5 cores, it is throttled to its CPU limit rather than killed or restarted.',
         rationale:
           'Correct. A CPU limit is enforced as a CFS quota per period. A container that has used its quota is paused until the next period. CPU is a compressible resource; exceeding it never ends the container.',
       },
       {
         id: 'oom',
-        text: 'If the container needs more than 512Mi, the kernel OOM killer ends its process, the status shows `OOMKilled`, and the kubelet restarts the container according to the restart policy.',
+        text: 'If the container needs more than 512Mi, the kernel OOM killer ends its process and the kubelet restarts the container according to the restart policy.',
         rationale:
-          'Correct. Memory cannot be throttled. When the cgroup reaches its limit and nothing can be reclaimed, the kernel kills within that cgroup, and the container is restarted in place.',
+          'Correct. The status shows `OOMKilled`, and the restart follows the restart policy. Memory cannot be throttled. When the cgroup reaches its limit and nothing can be reclaimed, the kernel kills within that cgroup, and the container is restarted in place.',
       },
       {
         id: 'schedule-limit',
@@ -325,7 +325,7 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       },
       {
         id: 'guaranteed-core',
-        text: 'When all CPUs of the node are busy, the container is still entitled to one full core.',
+        text: 'When all CPUs of the node are busy, the container is still entitled to one full core, because its CPU limit is 1.',
         rationale:
           'Under contention the container is entitled to a share in proportion to its request, 250m. The limit is a ceiling, not a reservation.',
       },
@@ -389,6 +389,6 @@ export default defineQuestions('infrastructure', 'kubernetes', [
       { title: 'Kubernetes documentation: Node-pressure Eviction', url: 'https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: '9303d018fb3eb7eb', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kubernetes documentation: resource management for pods and containers (cpu throttling, memory OOM kill, requests) and Pod Lifecycle (restartPolicy).' },
   },
 ])

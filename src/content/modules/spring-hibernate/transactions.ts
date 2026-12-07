@@ -628,25 +628,25 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
       {
         id: 'no-tx-immediate',
-        text: 'If `OrderPlaced` is published from code that runs without an active transaction, the listener runs immediately instead.',
+        text: 'If `OrderPlaced` is published from code that runs without an active transaction, the listener runs immediately, like a plain `@EventListener`.',
         rationale:
           'Without a transaction the event is discarded and the listener is not invoked, unless `fallbackExecution = true` is set on the annotation.',
       },
       {
         id: 'log-not-committed',
-        text: 'The `notificationLog.save(...)` call may not be committed, because the listener still runs within the resources of the transaction that has already committed.',
+        text: 'The `notificationLog.save(...)` call may not be committed, because the original transaction has already completed.',
         rationale:
-          'Correct. The Javadoc warns that data access code in an after-commit listener still participates in the original transaction, but changes will not be committed. Such writes need their own transaction, for example `@Transactional(propagation = REQUIRES_NEW)` on the listener.',
+          'Correct. The listener still runs within the resources of the transaction that has already committed. The Javadoc warns that data access code in an after-commit listener still participates in the original transaction, but changes will not be committed. Such writes need their own transaction, for example `@Transactional(propagation = REQUIRES_NEW)` on the listener.',
       },
       {
         id: 'throw-rolls-back',
-        text: 'If `sendConfirmation` throws, the order is rolled back.',
+        text: 'If `sendConfirmation` throws, the order is rolled back, because the listener still runs inside the transaction of `place()`.',
         rationale:
           'By the time the listener runs, the order has been committed. Nothing can roll it back; at most the exception affects what the caller of `place()` sees.',
       },
       {
         id: 'other-thread',
-        text: 'The listener runs on a separate thread, so `place()` returns to its caller without waiting for the email.',
+        text: 'The listener runs on a separate thread started after the commit, so `place()` returns to its caller without waiting for the email.',
         rationale:
           'Transactional event listeners run synchronously on the thread that completes the transaction. Asynchronous execution needs `@Async` (or an asynchronous multicaster).',
       },
@@ -710,7 +710,7 @@ export default defineQuestions('spring-hibernate', 'transactions', [
       },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '95c73e7e8583f06c', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Spring Framework reference, transaction-bound events.' },
   },
   {
     id: 'spring-transactions-008',

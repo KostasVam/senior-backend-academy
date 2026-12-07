@@ -365,37 +365,37 @@ export default defineQuestions('databases', 'indexing-plans', [
     options: [
       {
         id: 'sort-spill',
-        text: 'The sort spilled to disk with an external merge of 61,832 kB. The `Hash Join` node accounts for 7,210 of the 14,939 temp blocks, which leaves 7,729 blocks (61,832 kB at 8 kB per block) for the sort itself.',
+        text: 'The sort spilled to disk, and the temp blocks that belong to the sort itself are the 14,939 on the `Sort` node minus the 7,210 already counted at the `Hash Join` below it.',
         rationale:
-          'Correct. Buffer counts of a node include its children. 14,939 minus 7,210 is 7,729 blocks, and 7,729 times 8 kB is 61,832 kB, exactly the `Disk` figure of the sort.',
+          'Correct. The leftover 7,729 blocks, at 8 kB per block, are 61,832 kB, the external merge size. Buffer counts of a node include its children. 14,939 minus 7,210 is 7,729 blocks, and 7,729 times 8 kB is 61,832 kB, exactly the `Disk` figure of the sort.',
       },
       {
         id: 'hash-batches',
-        text: 'The hash table did not fit in memory: the build side of 900,000 rows (estimated at 90,000) was split into 8 batches (planned as 1), and the rows of the other batches were written to temporary files for both sides of the join.',
+        text: 'The hash table did not fit in memory, so the executor split the build side into 8 batches at run time and wrote the rows of the later batches to temporary files.',
         rationale:
           'Correct. `Batches: 8 (originally 1)` shows that the executor had to partition the join at run time, and `temp written=3110` on the `Hash` node shows the inner rows written out. The join node then adds the outer rows that belong to later batches.',
       },
       {
         id: 'set-local',
-        text: 'Raising `work_mem` for this query or transaction only (for example with `SET LOCAL work_mem`) is the targeted remedy, because the limit applies per sort or hash node and per connection, and a global increase multiplies by every concurrent node.',
+        text: 'Raising `work_mem` for this query or transaction only, for example with `SET LOCAL work_mem`, is the targeted remedy for both spills.',
         rationale:
-          'Correct. Both spills are bounded by `work_mem` (the hash by `work_mem` times `hash_mem_multiplier`). A reporting role or a transaction-level setting spends memory only where it is needed, instead of reserving it for every connection.',
+          'Correct. The limit applies per sort or hash node and per connection, so a global increase multiplies by every concurrent node. Both spills are bounded by `work_mem` (the hash by `work_mem` times `hash_mem_multiplier`). A reporting role or a transaction-level setting spends memory only where it is needed, instead of reserving it for every connection.',
       },
       {
         id: 'parallel-batches',
-        text: '`Batches: 8` shows that the join was executed by 8 parallel workers.',
+        text: '`Batches: 8` shows that the join was executed by 8 parallel workers, each building the hash table for one partition of the customer rows.',
         rationale:
           'Batches are partitions of the join written to temporary files. Parallel query is disabled in this setup, and the plan has no `Gather` node.',
       },
       {
         id: 'memory-over-limit',
-        text: 'The hash table used 6,340 kB, which is more than `work_mem`; that is why it was split into batches.',
+        text: 'The hash table used 6,340 kB, which is more than the 4 MB that a hash node may use; that is why it was split into batches.',
         rationale:
           '`Memory Usage` is the peak of the in-memory part, which is one batch, and it is below the 8 MB that the hash node may use (4 MB times the multiplier of 2.0). The split happens because the whole table would not fit, not because one batch exceeded the limit.',
       },
       {
         id: 'shared-buffers',
-        text: 'The temp blocks show that `shared_buffers` is too small. Increasing it removes the temporary file traffic.',
+        text: 'The temp blocks show that `shared_buffers` is too small, so sort runs and hash batches are evicted to disk. Increasing it removes the temporary file traffic.',
         rationale:
           'Temporary file blocks are private working files for sorts and hashes, written outside the shared buffer pool. The `shared` figures (hit and read) are separate, and `shared_buffers` does not govern spills.',
       },
@@ -461,7 +461,7 @@ export default defineQuestions('databases', 'indexing-plans', [
     ],
     hints: ['Subtract the temp figure of the child node from that of its parent.', 'Compare Memory Usage with work_mem times hash_mem_multiplier.'],
     estimatedSeconds: 210,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'af575c7a3a78b988', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL 16 documentation, runtime-config-resource (work_mem, hash_mem_multiplier) and the exhibit arithmetic.' },
   },
   {
     id: 'databases-plans-012',

@@ -272,25 +272,25 @@ export default defineQuestions('financial', 'numeric-precision', [
     options: [
       {
         id: 'exponent',
-        text: 'Under A, code must look up the number of decimals for each currency (0 for JPY, 2 for EUR, 3 for KWD); a fixed division by 100 misstates JPY and KWD amounts.',
+        text: 'Under A, code must look up each currency\'s number of decimals (0 for JPY, 2 for EUR, 3 for KWD), because a fixed division by 100 misstates JPY and KWD.',
         rationale:
           'Correct. An integer of minor units means nothing without the currency exponent from ISO 4217. With a fixed factor of 100, 5000 yen would display as 50.00 and 1.500 dinar as 15.00.',
       },
       {
         id: 'no-rounding',
-        text: 'Under A, no rounding rule is needed any more, because integer arithmetic is exact.',
+        text: 'Under A, no rounding rule is needed any more, because integer arithmetic is exact and a percentage fee can be computed with plain integer division.',
         rationale:
           'Incorrect. Addition and subtraction are exact, but percentages, interest, FX rates and splits produce fractions of a minor unit. A rounding rule is still needed, and integer division truncates silently if none is chosen.',
       },
       {
         id: 'db-enforces',
-        text: 'Under B, the column type by itself guarantees that each amount has the right number of decimals for its currency.',
+        text: 'Under B, `NUMERIC(19,4)` by itself guarantees that each amount has the right number of decimals for its currency, because the scale is fixed in the column definition.',
         rationale:
           'Incorrect. `NUMERIC(19,4)` accepts 10.5 for JPY and 1.2345 for EUR. The scale per currency has to be enforced by the application or by a check constraint that involves the currency.',
       },
       {
         id: 'intermediate',
-        text: 'Under either proposal, intermediate quantities such as FX rates and daily accrued interest need more decimals than the currency\'s minor unit, so they need their own, explicitly chosen precision.',
+        text: 'Under either proposal, FX rates and daily accrued interest need more decimals than the currency\'s minor unit, so they need their own explicit precision.',
         rationale:
           'Correct. A rate such as 163.2700 JPY per EUR or a daily accrual of 0.349315 EUR cannot be held in minor units. Settled amounts and intermediate quantities are different things in both designs.',
       },
@@ -302,7 +302,7 @@ export default defineQuestions('financial', 'numeric-precision', [
       },
       {
         id: 'json',
-        text: 'Under either proposal, an amount sent as a JSON number with decimals can be parsed into binary floating point by a consumer; integer minor units or a decimal string avoid that.',
+        text: 'Under either proposal, an amount sent as a JSON number can be parsed into binary floating point by a consumer; integer minor units or a decimal string avoid that.',
         rationale:
           'Correct. JSON does not define a numeric precision, and many parsers map numbers to IEEE 754 doubles by default. The wire format matters as much as the storage type.',
       },
@@ -358,7 +358,7 @@ export default defineQuestions('financial', 'numeric-precision', [
       { title: 'PostgreSQL: Numeric types', url: 'https://www.postgresql.org/docs/current/datatype-numeric.html', kind: 'official' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: '8a98fab7b8b6923d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Java SE 21 Currency Javadoc and an executed run (JPY 0, EUR 2, KWD 3 fraction digits; 1999/100 gives 19), PostgreSQL numeric documentation, RFC 8259 section 6.' },
   },
   {
     id: 'financial-precision-004',
