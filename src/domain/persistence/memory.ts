@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Story } from '@/domain/types'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
 
 /** Keeps everything in memory. Used in tests and as a fallback when IndexedDB is unavailable. */
@@ -8,12 +8,13 @@ export class MemoryAdapter implements PersistenceAdapter {
   private sessions = new Map<string, SessionRecord>()
   private itemState = new Map<string, ItemState>()
   private designs = new Map<string, DesignWorkspace>()
+  private stories: Story[] = []
   private settings: Settings = { ...DEFAULT_SETTINGS }
   private dataVersion = DATA_VERSION
   backups: unknown[] = []
 
   constructor(initial?: Partial<Snapshot>) {
-    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
+    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
   }
 
   private assign(snapshot: Snapshot) {
@@ -22,6 +23,7 @@ export class MemoryAdapter implements PersistenceAdapter {
     this.sessions = new Map(snapshot.sessions.map((s) => [s.id, s]))
     this.itemState = new Map(snapshot.itemState.map((s) => [s.itemId, s]))
     this.designs = new Map(snapshot.designs.map((d) => [d.id, d]))
+    this.stories = [...snapshot.stories]
     this.settings = { ...snapshot.settings }
   }
 
@@ -32,6 +34,7 @@ export class MemoryAdapter implements PersistenceAdapter {
       sessions: [...this.sessions.values()],
       itemState: [...this.itemState.values()],
       designs: [...this.designs.values()],
+      stories: this.stories,
       settings: this.settings,
     })
   }
@@ -52,6 +55,9 @@ export class MemoryAdapter implements PersistenceAdapter {
   }
   async deleteDesign(id: string) {
     this.designs.delete(id)
+  }
+  async putStories(stories: readonly Story[]) {
+    this.stories = structuredClone([...stories])
   }
   async putSettings(settings: Settings) {
     this.settings = structuredClone(settings)

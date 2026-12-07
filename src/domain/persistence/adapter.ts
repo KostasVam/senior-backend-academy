@@ -3,7 +3,7 @@
  * IndexedDB implementation can be swapped for the in-memory one in tests and
  * when the browser refuses persistent storage (some private-browsing modes).
  */
-import type { Attempt, DesignWorkspace, ItemState, SessionRecord, Settings } from '@/domain/types'
+import type { Attempt, DesignWorkspace, ItemState, SessionRecord, Settings, Story } from '@/domain/types'
 
 /** Version of the persisted data shape. Bump it together with a migration in migrations.ts. */
 export const DATA_VERSION = 1
@@ -14,6 +14,8 @@ export interface Snapshot {
   sessions: SessionRecord[]
   itemState: ItemState[]
   designs: DesignWorkspace[]
+  /** Behavioural stories. Absent in files written before the story bank existed; read as empty. */
+  stories: Story[]
   settings: Settings
 }
 
@@ -27,6 +29,8 @@ export interface PersistenceAdapter {
   putItemState(state: ItemState): Promise<void>
   putDesign(workspace: DesignWorkspace): Promise<void>
   deleteDesign(id: string): Promise<void>
+  /** Stories are few and small, so the whole list is written at once. */
+  putStories(stories: readonly Story[]): Promise<void>
   putSettings(settings: Settings): Promise<void>
   /** Replaces all data in one transaction. */
   replaceAll(snapshot: Snapshot): Promise<void>

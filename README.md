@@ -31,6 +31,9 @@ It includes:
 - **Copy for AI review:** an open answer or a lab design can be copied, with its question
   and rubric, as one message to paste into an AI assistant of your choice. The app itself
   sends nothing.
+- **Story Bank:** write behavioural stories in STAR form, see which interview themes they
+  cover, check their length and balance, and rehearse them aloud against a timer. You can
+  record yourself; the recording stays in the tab's memory and is never saved or sent.
 - **System Design Lab:** 16 scenarios, each with 15 sections, a visual architecture
   editor and a keyboard outline editor, capacity exercises, structural checks, failure
   injections, alternative designs with trade-offs, and a reference that stays hidden

@@ -11,7 +11,7 @@ import { IndexedDbAdapter } from '@/domain/persistence/idb'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
 import { derive, type Derived } from '@/domain/replay'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Theme } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
 
 export interface AppState {
   status: 'loading' | 'ready' | 'error'
@@ -25,6 +25,7 @@ export interface AppState {
   sessions: Record<string, SessionRecord>
   itemState: Record<string, ItemState>
   designs: Record<string, DesignWorkspace>
+  stories: Story[]
   settings: Settings
 }
 
@@ -38,6 +39,7 @@ export const useApp = create<AppState>(() => ({
   sessions: {},
   itemState: {},
   designs: {},
+  stories: [],
   settings: { ...DEFAULT_SETTINGS },
 }))
 
@@ -55,6 +57,7 @@ function applySnapshot(snapshot: Snapshot): void {
     sessions: Object.fromEntries(snapshot.sessions.map((s) => [s.id, s])),
     itemState: Object.fromEntries(snapshot.itemState.map((s) => [s.itemId, s])),
     designs: Object.fromEntries(snapshot.designs.map((d) => [d.id, d])),
+    stories: snapshot.stories,
     settings: { ...DEFAULT_SETTINGS, ...snapshot.settings },
   })
 }
@@ -67,6 +70,7 @@ export function currentSnapshot(): Snapshot {
     sessions: Object.values(s.sessions),
     itemState: Object.values(s.itemState),
     designs: Object.values(s.designs),
+    stories: s.stories,
     settings: s.settings,
   }
 }
@@ -226,6 +230,19 @@ export function deleteDesign(id: string): void {
   persist(adapter.deleteDesign(id))
 }
 
+/** Creates or replaces a story. */
+export function saveStory(story: Story): Story {
+  const next = { ...story, updatedAt: now() }
+  useApp.setState((s) => ({ stories: s.stories.some((x) => x.id === next.id) ? s.stories.map((x) => (x.id === next.id ? next : x)) : [...s.stories, next] }))
+  schedule('stories', () => persist(adapter.putStories(useApp.getState().stories)))
+  return next
+}
+
+export function deleteStory(id: string): void {
+  useApp.setState((s) => ({ stories: s.stories.filter((x) => x.id !== id) }))
+  schedule('stories', () => persist(adapter.putStories(useApp.getState().stories)))
+}
+
 /** Patch the settings. An explicit `undefined` clears an optional setting. */
 export function updateSettings(patch: { [K in keyof Settings]?: Settings[K] | undefined }): void {
   const merged: Record<string, unknown> = { ...useApp.getState().settings, ...patch }
@@ -246,7 +263,7 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
 }
 
 export function emptySnapshot(): Snapshot {
-  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], settings: { ...DEFAULT_SETTINGS } }
+  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], settings: { ...DEFAULT_SETTINGS } }
 }
 
 // --- hooks -----------------------------------------------------------------

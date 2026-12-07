@@ -17,6 +17,7 @@ export const NAV: NavEntry[] = [
   { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },
   { to: '/incidents', label: 'Incident Simulator', icon: 'incident', key: 'i' },
   { to: '/interviews', label: 'Mock Interviews', icon: 'interview', key: 'v' },
+  { to: '/stories', label: 'Story Bank', icon: 'story', key: 'y' },
   { to: '/exam', label: 'Exam Mode', icon: 'exam', key: 'e' },
   { to: '/trainer', label: 'Weakness Trainer', icon: 'trainer', key: 'w' },
   { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', key: 'f' },

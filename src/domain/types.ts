@@ -168,3 +168,21 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = { theme: 'system', dailyReviewCap: 30 }
+
+/** A behavioural interview story in STAR form. The learner's own text; never part of the content bank. */
+export interface Story {
+  id: string
+  title: string
+  /** Competency themes the story can answer for (ids from domain/stories.ts). */
+  themes: string[]
+  situation: string
+  task: string
+  action: string
+  result: string
+  /** What you learned or would do differently: the usual follow-up. */
+  reflection: string
+  /** Timed spoken rehearsals, oldest first. Only the duration is kept, never the recording. */
+  rehearsals: { at: number; seconds: number }[]
+  createdAt: number
+  updatedAt: number
+}

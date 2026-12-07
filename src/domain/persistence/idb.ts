@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type SessionRecord, type Settings, type Story } from '@/domain/types'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
 
 const DB_NAME = 'senior-backend-academy'
@@ -41,13 +41,14 @@ export class IndexedDbAdapter implements PersistenceAdapter {
   }
 
   async load(): Promise<Snapshot> {
-    const [attempts, sessions, itemState, designs, settings, dataVersion] = await Promise.all([
+    const [attempts, sessions, itemState, designs, settings, dataVersion, stories] = await Promise.all([
       this.db.getAll('attempts') as Promise<Attempt[]>,
       this.db.getAll('sessions') as Promise<SessionRecord[]>,
       this.db.getAll('itemState') as Promise<ItemState[]>,
       this.db.getAll('designs') as Promise<DesignWorkspace[]>,
       this.db.get('kv', 'settings') as Promise<Settings | undefined>,
       this.db.get('kv', 'dataVersion') as Promise<number | undefined>,
+      this.db.get('kv', 'stories') as Promise<Story[] | undefined>,
     ])
     return {
       dataVersion: dataVersion ?? DATA_VERSION,
@@ -55,6 +56,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       sessions,
       itemState,
       designs,
+      stories: stories ?? [],
       settings: { ...DEFAULT_SETTINGS, ...settings },
     }
   }
@@ -80,6 +82,9 @@ export class IndexedDbAdapter implements PersistenceAdapter {
   async deleteDesign(id: string) {
     await this.db.delete('designs', id)
   }
+  async putStories(stories: readonly Story[]) {
+    await this.db.put('kv', [...stories], 'stories')
+  }
   async putSettings(settings: Settings) {
     await this.db.put('kv', settings, 'settings')
   }
@@ -90,6 +95,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       void tx.objectStore(store).clear()
       for (const record of snapshot[store]) void tx.objectStore(store).put(record)
     }
+    void tx.objectStore('kv').put(snapshot.stories, 'stories')
     void tx.objectStore('kv').put(snapshot.settings, 'settings')
     void tx.objectStore('kv').put(snapshot.dataVersion, 'dataVersion')
     await tx.done

@@ -24,7 +24,7 @@ export interface ImportPreview {
   exportedAt: string
   appVersion: string
   fromDataVersion: number
-  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number }
+  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number; stories: number }
   firstAttemptAt: number | undefined
   lastAttemptAt: number | undefined
 }
@@ -59,6 +59,7 @@ export function parseImport(text: string): ImportPreview {
       bookmarks: snapshot.itemState.filter((s) => s.bookmarked).length,
       notes: snapshot.itemState.filter((s) => s.note?.trim()).length,
       designs: snapshot.designs.length,
+      stories: snapshot.stories.length,
     },
     firstAttemptAt: times.length ? Math.min(...times) : undefined,
     lastAttemptAt: times.length ? Math.max(...times) : undefined,
@@ -68,7 +69,7 @@ export function parseImport(text: string): ImportPreview {
 /**
  * Merges imported data into the current data.
  * Attempts are immutable facts, so they are united by id. For records that can
- * be edited (sessions, bookmarks and notes, design workspaces) the most
+ * be edited (sessions, bookmarks and notes, design workspaces, stories) the most
  * recently updated copy wins. Current settings are kept.
  */
 export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot {
@@ -88,6 +89,7 @@ export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot 
     sessions: latest(current.sessions, incoming.sessions, (s) => s.id),
     itemState: latest(current.itemState, incoming.itemState, (s) => s.itemId),
     designs: latest(current.designs, incoming.designs, (d) => d.id),
+    stories: latest(current.stories, incoming.stories, (s) => s.id),
     settings: current.settings,
   }
 }

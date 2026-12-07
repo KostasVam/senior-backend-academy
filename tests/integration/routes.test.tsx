@@ -8,8 +8,8 @@ describe('route smoke test', () => {
     await bootApp()
   })
 
-  it('has the 12 primary navigation entries of the brief, plus the learning roadmap and the code lab', () => {
-    expect(NAV).toHaveLength(14)
+  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab and the story bank', () => {
+    expect(NAV).toHaveLength(15)
   })
 
   it.each([...NAV, ...SECONDARY_NAV].map((n) => [n.label, n.to] as const))('%s (%s) renders without an error', async (_label, to) => {

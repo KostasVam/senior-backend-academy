@@ -3,7 +3,7 @@
  * assistant of their choice. The application never sends anything itself.
  */
 import { SECTION_KEYS, type QuestionOf, type SystemDesignScenario } from './content/schema'
-import type { DesignWorkspace } from './types'
+import type { DesignWorkspace, Story } from './types'
 
 const REVIEWER =
   'You are a staff-level backend engineer acting as an interviewer for a senior/lead/staff backend role. Be direct and specific. Do not flatter.'
@@ -55,5 +55,28 @@ export function designPrompt(scenario: SystemDesignScenario, ws: DesignWorkspace
     `## My architecture diagram\nComponents:\n${nodes.length ? bullet(nodes) : '(none drawn)'}\n\nConnections:\n${edges.length ? bullet(edges) : '(none drawn)'}`,
     `## My written design\n${written.length ? written.map((s) => `### ${sectionLabels[s.k] ?? s.k}\n${s.text}`).join('\n\n') : '(nothing written)'}`,
     `${OUTPUT}\n6. The failure mode of my design that worries you most, and how you would probe it.`,
+  ].join('\n\n')
+}
+
+/** A request to review a behavioural story, for pasting into an AI assistant. */
+export function storyPrompt(story: Pick<Story, 'title' | 'situation' | 'task' | 'action' | 'result' | 'reflection'>, themes: readonly string[], question?: string): string {
+  const part = (label: string, text: string) => `### ${label}\n${text.trim() || '(empty)'}`
+  return [
+    'You are an experienced engineering manager interviewing for a senior, lead or staff backend engineer role. Review my answer to a behavioural question. Be direct and specific; do not flatter.',
+    question ? `## Question\n${question}` : `## Themes this story should serve\n${themes.join(', ') || '(none chosen)'}`,
+    `## My story: ${story.title.trim() || 'untitled'}`,
+    part('Situation', story.situation),
+    part('Task', story.task),
+    part('Action', story.action),
+    part('Result', story.result),
+    part('Reflection', story.reflection),
+    [
+      '## What I want from you',
+      '1. What level does this story show (mid, senior, staff) and which sentences make you say so?',
+      '2. Where is my own contribution unclear, or hidden behind "we"?',
+      '3. Is the result concrete and credible? What measure is missing?',
+      '4. The three follow-up questions you would ask, hardest first.',
+      '5. A tighter version of the weakest part, keeping my facts and inventing none.',
+    ].join('\n'),
   ].join('\n\n')
 }

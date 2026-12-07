@@ -106,6 +106,20 @@ export const DesignWorkspaceSchema = z.object({
   revealedAt: Timestamp.optional(),
 })
 
+export const StorySchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  themes: z.array(z.string()),
+  situation: z.string(),
+  task: z.string(),
+  action: z.string(),
+  result: z.string(),
+  reflection: z.string(),
+  rehearsals: z.array(z.object({ at: Timestamp, seconds: z.number().nonnegative() })),
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
+})
+
 export const SettingsSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
   interviewDate: z.string().optional(),
@@ -120,6 +134,7 @@ export const SnapshotSchema = z.object({
   sessions: z.array(SessionRecordSchema),
   itemState: z.array(ItemStateSchema),
   designs: z.array(DesignWorkspaceSchema),
+  stories: z.array(StorySchema).default([]),
   settings: SettingsSchema,
 })
 

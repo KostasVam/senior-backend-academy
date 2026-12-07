@@ -18,7 +18,7 @@ describe('golden exports', () => {
   it('imports the version 1 export without loss', () => {
     const preview = parseImport(goldenText)
     expect(preview.fromDataVersion).toBe(1)
-    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1 })
+    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1, stories: 0 })
     expect(preview.snapshot.settings.interviewDate).toBe('2026-04-15')
     expect(preview.snapshot.attempts[0]!.response).toEqual({ interaction: 'single', choice: 'b' })
     expect(preview.firstAttemptAt).toBe(1772442090000)
