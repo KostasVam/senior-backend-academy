@@ -162,6 +162,19 @@ really ran it. The application never executes code and tells the learner so.
 - Only `https://` URLs. Prefer stable pages (versioned API docs, numbered proposals) over blog posts.
 - `npm run content:links` checks every URL. Do not invent URLs: a missing link is better than a wrong one.
 
+### Counting rules
+
+`npm run content:report` generates the counts in `docs/COVERAGE.md` and in the README's "At
+a glance" block, and CI fails when either is out of date. Never type a count into the README.
+
+- An **item** is a question, a full system design scenario or an incident scenario.
+  Curriculum targets count items.
+- A **drill** (code review, evidence reading, low-level design) is a question with a skill
+  tag. It is counted once, as a question.
+- **Code Lab exercises**, **primers** and **flashcard concepts** are counted separately and
+  are not items.
+- A format or answer type counts as "in use" when at least one question has it.
+
 ### Review status
 
 New items start as `review: { status: 'draft', on: 'YYYY-MM-DD' }`. A second reader who checks the answer

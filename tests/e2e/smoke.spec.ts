@@ -150,6 +150,16 @@ t('indexedDB', lambda: js.indexedDB.open('probe'))
 t('caches', lambda: js.caches.keys())
 t('storage', lambda: js.navigator.storage.getDirectory())
 t('broadcast', lambda: js.BroadcastChannel.new('probe'))
+# pyodide.http is imported when the engine starts, before the worker gives up its APIs.
+# Neither helper may still hold a working reference to them.
+def pyxhr():
+    from pyodide.http import pyxhr
+    pyxhr.get('manifest.webmanifest?probe=pyxhr')
+t('pyxhr', pyxhr)
+def held_fetch():
+    import pyodide.http._pyfetch as m
+    m._jsfetch('https://example.org/?probe=held-fetch')
+t('fetch held by pyfetch', held_fetch)
 print('PROBE' + json.dumps(r, sort_keys=True))
 
 def top_k(words, k):
@@ -162,7 +172,7 @@ for (const serviceWorkers of ['block', 'allow'] as const) {
     const external: string[] = []
     context.on('request', (r) => {
       const url = new URL(r.url())
-      if (url.protocol.startsWith('http') && url.origin !== 'http://localhost:4173') external.push(r.url())
+      if (url.protocol.startsWith('http') && (url.origin !== 'http://localhost:4173' || url.search.includes('probe'))) external.push(r.url())
     })
     const page = await context.newPage()
     await page.goto('/#/code/exercise-py-top-k')
@@ -171,7 +181,7 @@ for (const serviceWorkers of ['block', 'allow'] as const) {
     await expect(page.getByText('Example cases: 0 of 2 passed')).toBeVisible({ timeout: 90_000 })
     const text = await page.locator('main').innerText()
     const result = JSON.parse(/PROBE(\{.*\})/.exec(text)?.[1] ?? '{}') as Record<string, string>
-    expect(Object.keys(result)).toHaveLength(11)
+    expect(Object.keys(result)).toHaveLength(13)
     expect(Object.entries(result).filter(([, v]) => v !== 'blocked')).toEqual([])
     // Give any request that slipped through time to show up.
     await page.waitForTimeout(1500)

@@ -3,18 +3,20 @@
  *
  *   npm run content:validate                 validate everything
  *   npm run content:validate -- --only kafka  validate only files whose path contains "kafka"
- *   npm run content:report                   validate, then write docs/COVERAGE.md
+ *   npm run content:report                   validate, then write docs/COVERAGE.md and the README stats
+ *   npm run content:report -- --check        fail if either of them is out of date (used by CI)
  *
  * Content files are loaded through Vite so that path aliases and
  * import.meta.glob behave exactly as they do in the application.
  */
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 
 const args = process.argv.slice(2)
 const command = args[0] ?? 'validate'
 const onlyIndex = args.indexOf('--only')
 const only = onlyIndex >= 0 ? args[onlyIndex + 1] : undefined
+const checkOnly = args.includes('--check')
 
 interface Finding {
   level: 'error' | 'warning'
@@ -40,7 +42,9 @@ interface Repository {
 interface Tools {
   validateContent(raw: Raw, options: { partial: boolean }): { findings: Finding[]; errors: number; warnings: number }
   buildReport(raw: Raw): Report
-  renderCoverageMarkdown(report: Report, generatedOn: string): string
+  renderCoverageMarkdown(report: Report): string
+  renderReadmeStats(raw: Raw): string
+  withReadmeStats(readme: string, block: string): string
 }
 
 const server = await createServer({
@@ -78,9 +82,25 @@ try {
 
   if (command === 'report' && !only) {
     const report = tools.buildReport(raw)
-    const today = new Date().toISOString().slice(0, 10)
-    await writeFile('docs/COVERAGE.md', tools.renderCoverageMarkdown(report, today), 'utf8')
-    console.log(`Wrote docs/COVERAGE.md (${report.totals.items} items of ${report.totals.target} targeted).`)
+    const outputs: [string, string][] = [
+      ['docs/COVERAGE.md', tools.renderCoverageMarkdown(report)],
+      ['README.md', tools.withReadmeStats(await readFile('README.md', 'utf8'), tools.renderReadmeStats(raw))],
+    ]
+    for (const [path, wanted] of outputs) {
+      const current = await readFile(path, 'utf8').catch(() => '')
+      // Compare without line-ending differences, so a Windows checkout is not reported as stale.
+      const same = current.replace(/\r\n/g, '\n') === wanted.replace(/\r\n/g, '\n')
+      if (checkOnly) {
+        if (!same) {
+          console.log(`${path} is out of date. Run \`npm run content:report\` and commit the result.`)
+          exitCode = 1
+        } else console.log(`${path} is up to date.`)
+      } else if (!same) {
+        await writeFile(path, wanted, 'utf8')
+        console.log(`Wrote ${path}.`)
+      } else console.log(`${path} was already up to date.`)
+    }
+    console.log(`${report.totals.items} items of ${report.totals.target} targeted.`)
   }
 } catch (error) {
   console.error(error)

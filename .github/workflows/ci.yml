@@ -37,6 +37,8 @@ jobs:
         run: npm test
       - name: Validate content
         run: npm run content:validate
+      - name: Generated counts are up to date (docs/COVERAGE.md, README)
+        run: npm run content:report -- --check
       - name: Set up Python 3.11
         # The version the snippet outputs were verified with; error message wording changes between releases.
         uses: actions/setup-python@v5
