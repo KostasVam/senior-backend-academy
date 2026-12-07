@@ -51,6 +51,8 @@ jobs:
         run: npm run content:snippets
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
+      - name: Verify Code Lab exercises (runs every solution)
+        run: npm run content:exercises
       - name: Build
         run: npm run build
       - name: Smoke tests (Playwright)

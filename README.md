@@ -2,7 +2,8 @@
 
 An interactive study platform for experienced Java and Python backend engineers
 preparing for Senior, Lead and Staff interviews. It is a static single-page app: no
-backend, no account and no AI service. All progress stays in your browser.
+backend, no account and no AI service. All progress stays in your browser, and the code
+you write in the Code Lab runs in your browser too.
 
 It includes:
 
@@ -18,6 +19,18 @@ It includes:
   - flashcards
   - bookmarks, notes and problem reports: "Report a problem" on any item saves what looks
     wrong; the Bookmarks page lists the reports and copies them as text to send on
+- **Code Lab:** 16 SQL and 13 Python exercises solved by writing code that really runs.
+  SQL runs on PostgreSQL ([PGlite](https://pglite.dev)) and is graded by comparing your
+  result with a reference result; you can also ask for the real execution plan. Python
+  runs on CPython ([Pyodide](https://pyodide.org)) against test cases. Both engines are
+  WebAssembly builds served from this site and run in a Web Worker, so nothing you type
+  leaves the tab and an endless loop is stopped after ten seconds.
+- **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
+  the misconception behind it) and what to read, ordered by your answers: fix, learn,
+  strengthen, maintain. It can also be viewed module by module.
+- **Copy for AI review:** an open answer or a lab design can be copied, with its question
+  and rubric, as one message to paste into an AI assistant of your choice. The app itself
+  sends nothing.
 - **System Design Lab:** 16 scenarios, each with 15 sections, a visual architecture
   editor and a keyboard outline editor, capacity exercises, structural checks, failure
   injections, alternative designs with trade-offs, and a reference that stays hidden
@@ -188,8 +201,12 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
     marked `reviewed`. The 54 open questions are still `draft`. Authors ran every snippet
     and checked many claims against official documentation.
 - **Grading:**
-  - There is no code execution in the browser. "Predict the output" items are static;
-    their outputs were verified when authored.
+  - Code runs in the browser only in the Code Lab (SQL and Python). Java does not run:
+    "predict the output" items are static, and their outputs were verified when authored.
+  - A Code Lab exercise passes when its result matches the reference on the given data
+    or cases. That shows the code is right for those inputs, not that it is efficient or
+    well written; compare with the reference solution and its explanation.
+  - The first run of each engine downloads about 15 MB (SQL) or 14 MB (Python).
   - Free-text answers are self-assessed against a rubric, and self-assessment is capped
     at 85% credit.
   - Structural checks in the lab see only component kinds and connections.

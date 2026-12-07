@@ -220,3 +220,30 @@ wrong one.
 - Without a root fix, at most 10.
 
 Your written analysis is self-assessed against a checklist and shown separately.
+
+## 8. Code Lab score
+
+Running code is free and is never recorded. One attempt is recorded per sitting, at the
+moment you either pass or reveal the solution:
+
+- **Passed on the first submit:** raw score 1, confidence "knew".
+- **Passed after failed submits:** 0.15 less for each failed submit, never below 0.4,
+  confidence "uncertain".
+- **Solution revealed:** raw score 0, recorded as "did not know".
+
+The hint factor of section 1 applies on top. A sitting you leave without passing or
+revealing records nothing.
+
+Grading:
+
+- **SQL:** your statements and the reference solution each run on freshly loaded tables,
+  and the two result sets are compared: same number of columns, same rows, and the same
+  order when the task prescribes one. Column names are not compared. Numbers are compared
+  by value, so `200.50` equals `200.5`. For tasks that change data, the table content
+  after your statements is compared instead.
+- **Python:** each case evaluates a call and an expected value and compares them with
+  `==`. Example cases run with "Run"; all cases run on submit.
+
+Exercises count toward the mastery of their subtopic like any other item (section 3).
+`npm run content:exercises` runs every reference solution through the same engines and
+grading code, and fails if a solution does not pass or a starter already does.

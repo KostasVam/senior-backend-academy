@@ -14,6 +14,7 @@ export const NAV: NavEntry[] = [
   { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
   { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
   { to: '/lab', label: 'System Design Lab', icon: 'lab', key: 'l' },
+  { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },
   { to: '/incidents', label: 'Incident Simulator', icon: 'incident', key: 'i' },
   { to: '/interviews', label: 'Mock Interviews', icon: 'interview', key: 'v' },
   { to: '/exam', label: 'Exam Mode', icon: 'exam', key: 'e' },

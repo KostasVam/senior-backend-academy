@@ -18,6 +18,7 @@ import {
   type ModuleId,
   type Question,
 } from '@/domain/content/schema'
+import { ExerciseSchema } from '@/domain/content/exercise'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -241,6 +242,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
   const designs = schemaCheck(raw.designs, SystemDesignScenarioSchema, 'design')
   const incidents = schemaCheck(raw.incidents, IncidentScenarioSchema, 'incident')
   const tracks = schemaCheck(raw.tracks, TrackSchema, 'track')
+  const exercises = schemaCheck(raw.exercises, ExerciseSchema, 'exercise')
 
   // --- Identity ------------------------------------------------------------
   const allIds = [
@@ -248,6 +250,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     ...raw.concepts.map((c) => c?.id),
     ...raw.designs.map((d) => d?.id),
     ...raw.incidents.map((i) => i?.id),
+    ...raw.exercises.map((e) => e?.id),
   ].filter((id): id is string => typeof id === 'string')
   for (const id of duplicates(allIds)) add({ level: 'error', where: id, message: 'duplicate item id' })
 
@@ -258,6 +261,15 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
     if (!subtopicDef(c.module, c.subtopic)) {
       add({ level: 'error', where: c.id, message: `unknown subtopic "${c.subtopic}" in module "${c.module}"` })
     }
+  }
+
+  for (const e of exercises) {
+    const error = (message: string) => add({ level: 'error', where: e.id, message })
+    if (!subtopicDef(e.module, e.subtopic)) error(`unknown subtopic "${e.subtopic}" in module "${e.module}"`)
+    if (!e.id.startsWith('exercise-')) error('exercise ids start with "exercise-"')
+    if (e.kind === 'python' && !e.cases.some((c) => c.example)) error('needs at least one example case')
+    if (e.kind === 'python' && e.cases.every((c) => c.example)) error('needs at least one case that is not an example')
+    if (e.starter.trim() === e.solution.trim()) error('the starter is the solution')
   }
 
   // --- Near-duplicates -----------------------------------------------------

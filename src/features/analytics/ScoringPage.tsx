@@ -1,3 +1,4 @@
+import { FAILED_SUBMIT_PENALTY, SOLVED_FLOOR } from '@/domain/exercise/grade'
 import {
   CONFIDENCE_FACTOR,
   EVIDENCE_TARGET_WEIGHT,
@@ -141,7 +142,15 @@ export function ScoringPage() {
         </ol>
       </Section>
 
-      <Section title="7. What these numbers cannot tell you">
+      <Section title="7. Code Lab">
+        <p>Running code is free. One attempt is recorded per sitting: when your code passes, or when you reveal the solution.</p>
+        <p>
+          Passing on the first submit scores 1. Each failed submit before it removes {FAILED_SUBMIT_PENALTY}, down to {SOLVED_FLOOR} at the lowest. Revealing the solution scores 0. Hints reduce the score as they do for questions.
+        </p>
+        <p>SQL is graded by comparing the rows your statements return with the rows of a reference solution on the same data. Python is graded by test cases. Passing shows the code is right for those inputs, not that it is efficient or well written.</p>
+      </Section>
+
+      <Section title="8. What these numbers cannot tell you">
         <ul>
           <li>Recognising the right option is easier than producing an answer under questioning. Practise open questions aloud.</li>
           <li>Self-assessed scores are only as honest as your marking.</li>

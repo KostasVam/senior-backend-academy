@@ -11,6 +11,7 @@ import type {
   SystemDesignScenario,
   Track,
 } from '@/domain/content/schema'
+import type { Exercise, ExerciseInput } from '@/domain/content/exercise'
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 
@@ -61,4 +62,8 @@ export function defineIncident(draft: WithOptionalRev<IncidentScenario>): Incide
 
 export function defineTrack(track: Track): Track {
   return track
+}
+
+export function defineExercises(drafts: ExerciseInput[]): Exercise[] {
+  return drafts.map((d) => ({ ...d, rev: d.rev ?? 1 }) as Exercise)
 }

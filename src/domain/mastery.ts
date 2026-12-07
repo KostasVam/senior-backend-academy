@@ -47,12 +47,13 @@ export interface CatalogItem {
   title: string
 }
 
-/** Everything that can earn mastery: questions, design scenarios and incidents. */
-export function buildCatalog(index: Pick<ContentIndex, 'questions' | 'designs' | 'incidents'>): CatalogItem[] {
+/** Everything that can earn mastery: questions, design scenarios, incidents and code exercises. */
+export function buildCatalog(index: Pick<ContentIndex, 'questions' | 'designs' | 'incidents'> & Partial<Pick<ContentIndex, 'exercises'>>): CatalogItem[] {
   return [
     ...index.questions.map((q): CatalogItem => ({ id: q.id, kind: 'question', module: q.module, subtopic: q.subtopic, difficulty: q.difficulty, rev: q.rev, title: q.title })),
     ...index.designs.map((d): CatalogItem => ({ id: d.id, kind: 'design', module: 'system-design', subtopic: 'full-designs', difficulty: d.difficulty, rev: d.rev, title: d.title })),
     ...index.incidents.map((i): CatalogItem => ({ id: i.id, kind: 'incident', module: i.module, subtopic: i.subtopic, difficulty: i.difficulty, rev: i.rev, title: i.title })),
+    ...(index.exercises ?? []).map((e): CatalogItem => ({ id: e.id, kind: 'exercise', module: e.module, subtopic: e.subtopic, difficulty: e.difficulty, rev: e.rev, title: e.title })),
   ]
 }
 

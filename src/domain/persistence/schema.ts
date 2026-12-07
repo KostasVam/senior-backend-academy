@@ -3,13 +3,13 @@ import { z } from 'zod'
 import { ArchGraphSchema, DifficultySchema, ModuleIdSchema } from '@/domain/content/schema'
 
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
-const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident'])
+const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code'])
 const Timestamp = z.number().finite().nonnegative()
 
 export const AttemptSchema = z.object({
   id: z.string().min(1),
   itemId: z.string().min(1),
-  itemKind: z.enum(['question', 'design', 'incident', 'flashcard']),
+  itemKind: z.enum(['question', 'design', 'incident', 'flashcard', 'exercise']),
   itemRev: z.number().int().positive(),
   module: ModuleIdSchema,
   subtopic: z.string(),

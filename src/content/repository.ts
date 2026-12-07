@@ -13,6 +13,7 @@ import type {
   SystemDesignScenario,
   Track,
 } from '@/domain/content/schema'
+import type { Exercise } from '@/domain/content/exercise'
 import { subtopicKey } from './curriculum'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -21,6 +22,7 @@ const questionFiles = import.meta.glob('./modules/*/*.ts') as Record<string, Loa
 const conceptFiles = import.meta.glob('./concepts/*.ts') as Record<string, Loader<ConceptCard[]>>
 const designFiles = import.meta.glob('./designs/*.ts') as Record<string, Loader<SystemDesignScenario>>
 const incidentFiles = import.meta.glob('./incidents/*.ts') as Record<string, Loader<IncidentScenario>>
+const exerciseFiles = import.meta.glob('./exercises/*.ts') as Record<string, Loader<Exercise[]>>
 const trackFiles = import.meta.glob('./tracks/*.ts') as Record<string, Loader<Track>>
 
 export interface RawContent {
@@ -29,6 +31,8 @@ export interface RawContent {
   designs: SystemDesignScenario[]
   incidents: IncidentScenario[]
   tracks: Track[]
+  /** Code Lab exercises: SQL and Python that runs in the browser. */
+  exercises: Exercise[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -42,12 +46,13 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
 export async function loadRawContent(only?: string): Promise<RawContent> {
-  const [q, c, d, i, t] = await Promise.all([
+  const [q, c, d, i, t, e] = await Promise.all([
     loadAll(questionFiles, only),
     loadAll(conceptFiles, only),
     loadAll(designFiles, only),
     loadAll(incidentFiles, only),
     loadAll(trackFiles, only),
+    loadAll(exerciseFiles, only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -62,6 +67,7 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     designs: flat(d),
     incidents: flat(i),
     tracks: flat(t),
+    exercises: flat(e),
     sources,
   }
 }
@@ -71,6 +77,7 @@ export interface ContentIndex extends RawContent {
   designById: Map<string, SystemDesignScenario>
   incidentById: Map<string, IncidentScenario>
   conceptById: Map<string, ConceptCard>
+  exerciseById: Map<string, Exercise>
   questionsByModule: Map<ModuleId, Question[]>
   /** Keyed by `module/subtopic`. */
   questionsBySubtopic: Map<string, Question[]>
@@ -94,6 +101,7 @@ export function buildIndex(raw: RawContent): ContentIndex {
     designById: new Map(raw.designs.map((d) => [d.id, d])),
     incidentById: new Map(raw.incidents.map((i) => [i.id, i])),
     conceptById: new Map(raw.concepts.map((c) => [c.id, c])),
+    exerciseById: new Map(raw.exercises.map((e) => [e.id, e])),
     questionsByModule,
     questionsBySubtopic,
   }

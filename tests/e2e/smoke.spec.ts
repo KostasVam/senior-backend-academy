@@ -91,3 +91,31 @@ test('Settings: export progress and import it again', async ({ page }) => {
   await open(page, '/bookmarks')
   await expect(page.getByText('Lazy initialisation with double-checked locking')).toBeVisible()
 })
+
+test('Code Lab: SQL runs on a real PostgreSQL engine and is graded by its result', async ({ page }) => {
+  await open(page, '/code/exercise-sql-never-paid')
+  const editor = page.getByLabel('Your SQL')
+  await editor.fill('SELECT id, name FROM customers ORDER BY id')
+  await page.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(page.getByText('Result · 5 rows')).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect(page.getByText('Expected 2 rows, but your result has 5.')).toBeVisible()
+
+  await editor.fill("SELECT id, name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.status = 'PAID') ORDER BY id")
+  await page.getByRole('button', { name: 'Explain plan' }).click()
+  await expect(page.getByText(/Anti Join/)).toBeVisible()
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect(page.getByText('Solved after 2 submits')).toBeVisible()
+  await expect(page.getByText('Reference solution')).toBeVisible()
+})
+
+test('Code Lab: Python runs against test cases', async ({ page }) => {
+  await open(page, '/code/exercise-py-top-k')
+  await page.getByRole('button', { name: 'Run examples' }).click()
+  await expect(page.getByText('Example cases: 0 of 2 passed')).toBeVisible({ timeout: 90_000 })
+  await page.getByLabel('Your Python').fill('from collections import Counter\n\ndef top_k(words, k):\n    counts = Counter(words)\n    return sorted(counts, key=lambda w: (-counts[w], w))[:k]\n')
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect(page.getByText('Solved on the first submit')).toBeVisible()
+  await open(page, '/code')
+  await expect(page.getByText('Solved', { exact: true }).nth(1)).toBeVisible()
+})

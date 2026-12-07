@@ -22,11 +22,12 @@ export function BookmarksPage() {
         const q = content.questionById.get(s.itemId)
         const d = content.designById.get(s.itemId)
         const i = content.incidentById.get(s.itemId)
-        const title = q?.title ?? d?.title ?? i?.title
+        const e = content.exerciseById.get(s.itemId)
+        const title = q?.title ?? d?.title ?? i?.title ?? e?.title
         if (!title) return []
-        const to = q ? `/question/${q.id}` : d ? `/lab/${d.id}` : `/incidents/${s.itemId}`
-        const where = q ? moduleDef(q.module).short : d ? 'System design' : 'Incident'
-        const rev = q?.rev ?? d?.rev ?? i?.rev
+        const to = q ? `/question/${q.id}` : d ? `/lab/${d.id}` : e ? `/code/${e.id}` : `/incidents/${s.itemId}`
+        const where = q ? moduleDef(q.module).short : d ? 'System design' : e ? 'Code Lab' : 'Incident'
+        const rev = q?.rev ?? d?.rev ?? i?.rev ?? e?.rev
         return [{ state: s, title, to, where, rev, isQuestion: Boolean(q) }]
       })
       .filter((r) => (filter === 'all' ? true : filter === 'bookmarks' ? r.state.bookmarked : filter === 'notes' ? Boolean(r.state.note?.trim()) : Boolean(r.state.report)))

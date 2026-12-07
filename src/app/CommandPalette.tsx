@@ -6,7 +6,7 @@ import { Badge } from '@/ui/primitives'
 import { buildSearchIndex, search } from './search'
 import { useContent } from './store'
 
-const KIND_LABEL = { page: 'Page', module: 'Module', question: 'Question', design: 'Design', incident: 'Incident' } as const
+const KIND_LABEL = { page: 'Page', module: 'Module', question: 'Question', design: 'Design', incident: 'Incident', exercise: 'Exercise' } as const
 
 /** Global search (Ctrl+K or /). A modal dialog with a listbox of results. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {

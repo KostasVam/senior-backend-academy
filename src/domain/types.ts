@@ -4,8 +4,8 @@ import type { ArchGraph, Difficulty, ModuleId, SectionKey } from './content/sche
 export type Confidence = 'knew' | 'uncertain' | 'guessed' | 'did-not-know'
 export const CONFIDENCES: readonly Confidence[] = ['knew', 'uncertain', 'guessed', 'did-not-know']
 
-export type StudyMode = 'diagnostic' | 'practice' | 'weakness' | 'mock' | 'exam' | 'flashcards' | 'lab' | 'incident'
-export type ItemKind = 'question' | 'design' | 'incident' | 'flashcard'
+export type StudyMode = 'diagnostic' | 'practice' | 'weakness' | 'mock' | 'exam' | 'flashcards' | 'lab' | 'incident' | 'code'
+export type ItemKind = 'question' | 'design' | 'incident' | 'flashcard' | 'exercise'
 
 /** The learner's answer, by interaction. */
 export type Response =

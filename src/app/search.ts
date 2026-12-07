@@ -6,7 +6,7 @@ import { NAV, SECONDARY_NAV } from './nav'
 
 export interface SearchEntry {
   id: string
-  kind: 'page' | 'module' | 'question' | 'design' | 'incident'
+  kind: 'page' | 'module' | 'question' | 'design' | 'incident' | 'exercise'
   title: string
   subtitle: string
   to: string
@@ -15,7 +15,7 @@ export interface SearchEntry {
   body_lc: string
 }
 
-const KIND_RANK: Record<SearchEntry['kind'], number> = { page: 0, module: 1, design: 2, incident: 3, question: 4 }
+const KIND_RANK: Record<SearchEntry['kind'], number> = { page: 0, module: 1, design: 2, incident: 3, exercise: 3, question: 4 }
 
 export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
   const entries: SearchEntry[] = []
@@ -33,6 +33,7 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
   }
   for (const d of content.designs) add({ id: d.id, kind: 'design', title: d.title, subtitle: 'System design scenario', to: `/lab/${d.id}` }, `${d.summary} ${d.tags.join(' ')}`)
   for (const i of content.incidents) add({ id: i.id, kind: 'incident', title: i.title, subtitle: 'Incident scenario', to: `/incidents/${i.id}` }, `${i.tags.join(' ')} ${stripMarkdown(i.alert)}`)
+  for (const e of content.exercises) add({ id: e.id, kind: 'exercise', title: e.title, subtitle: `Code Lab · ${e.kind === 'sql' ? 'SQL' : 'Python'}`, to: `/code/${e.id}` }, `${e.tags.join(' ')} ${stripMarkdown(e.prompt)}`)
   return entries
 }
 

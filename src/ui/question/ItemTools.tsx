@@ -9,7 +9,7 @@ type Panel = 'note' | 'report' | null
 /** Bookmark toggle, personal note and problem report for any item. */
 export function ItemTools({ itemId, compact }: { itemId: string; compact?: boolean }) {
   const state = useApp((s) => s.itemState[itemId])
-  const rev = useApp((s) => s.content?.questionById.get(itemId)?.rev ?? s.content?.designById.get(itemId)?.rev ?? s.content?.incidentById.get(itemId)?.rev)
+  const rev = useApp((s) => s.content?.questionById.get(itemId)?.rev ?? s.content?.designById.get(itemId)?.rev ?? s.content?.incidentById.get(itemId)?.rev ?? s.content?.exerciseById.get(itemId)?.rev)
   const [panel, setPanel] = useState<Panel>(null)
   const [draft, setDraft] = useState(state?.note ?? '')
   const [reportDraft, setReportDraft] = useState(state?.report?.text ?? '')
