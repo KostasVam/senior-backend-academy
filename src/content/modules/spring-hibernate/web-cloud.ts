@@ -695,7 +695,7 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     ],
     prerequisites: ['OAuth 2.0 and JWT', 'Spring Security filter chain', 'Public key signatures'],
     versions: [
-      { tech: 'Spring Security', range: '6.x and 7.x', note: 'Lazy issuer discovery, 60-second default clock skew, JWK set cached for five minutes by default.' },
+      { tech: 'Spring Security', range: '6.x and 7.x', note: 'Lazy issuer discovery, 60-second default clock skew, JWK set cached for five minutes by default. Key handling and issuer selection were tested on 6.5.11 and 7.2.0.' },
     ],
     references: [
       {
@@ -714,9 +714,25 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
         title: 'RFC 8725: JSON Web Token Best Current Practices',
         url: 'https://www.rfc-editor.org/rfc/rfc8725',
         kind: 'spec',
+        locator: '3.1 Perform Algorithm Verification; 3.8 Validate Issuer and Subject; 3.9 Use and Validate Audience',
+      },
+      {
+        title: 'RFC 8693: OAuth 2.0 Token Exchange',
+        url: 'https://www.rfc-editor.org/rfc/rfc8693',
+        kind: 'spec',
+        locator: 'Abstract; 1 Introduction',
       },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric', 'versions'],
+      limitations:
+        'Defaults checked against the Spring Security reference and RFCs 8725 and 8693. Issuer selection, lazy discovery, JWK caching and refresh, outage behaviour and per-issuer converters were confirmed by an integration test on Spring Security 6.5.11 and 7.2.0 (docs/verification/evidence/spring-web-008). Transition advice is judgement.',
+      fingerprint: '96c52a80d44818b1',
+    },
   },
 ])

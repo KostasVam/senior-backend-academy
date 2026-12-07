@@ -263,3 +263,42 @@ All commands were run in `C:\Users\vamva\AppData\Local\Temp\claude\s\32235274617
   - `primer:architecture-ddd/design-principles`: the OCP, ISP and DIP wording, and Liskov substitution, which was read only from search results.
 - **Executed evidence re-run.** The coordinating reviewer ran `build.sh` again on three listings: `patterns-creational-010`, `patterns-applied-009` and `patterns-behavioral-010`. It extracts the Java code from the current `low-level-design.ts`, adds the recorded scaffolding, compiles with JDK 21.0.5 and runs. Every check printed PASS, including 1000 concurrent calls against a burst of 100 admitting exactly 100.
 - **Circuit breaker red flag.** The `patterns-creational-010` correction was accepted. With Resilience4j's default aspect order, Retry wraps CircuitBreaker, so the breaker sees every attempt. A breaker placed outside the retry would see only the final outcome.
+
+## Closure check (2026-12-07)
+
+Method: a model (`second-model`) read the primary texts below. Martin's articles were fetched as PDFs from the Internet Archive copies of `objectmentor.com/resources/articles/{ocp,lsp,isp,dip}.pdf` (C++ Report, 1996; the ISP copy carries "Copyright (c) 1996 Object Mentor") and converted with `pdftotext`. Liskov and Wing, "A Behavioral Notion of Subtyping", TOPLAS 16(6), November 1994, was read from `cs.cmu.edu/~wing/publications/LiskovWing94.pdf` (text layer; OCR noise in places). Evans and Fowler, "Specifications", was read from `martinfowler.com/apsupp/spec.pdf`. The Gang of Four book could not be reached: the O'Reilly page returned 403 and the Google Books API returned 429 (quota). No further attempt was made.
+
+### primer:architecture-ddd/design-principles
+- Claims checked:
+  - OCP: "open for extension, closed for modification"; extend by adding new code, not changing old code that works; abstraction (a fixed abstract base with unbounded derivatives) is the key — Documented, Martin, OCP article, Introduction and "Abstraction is the Key". Martin attributes the phrase to Meyer (OOSC, 1988, p 23); Meyer's book was not read.
+  - LSP: derived classes must expect no more and promise no less than the base — Documented, Martin, LSP article ("Design by Contract" section, quoting Meyer on weaker preconditions and stronger postconditions) and the DIP article introduction. Invariants and history properties preserved by a subtype — Documented, Liskov and Wing 1994, section 5.2 (signature, methods and properties rules; the constraint clause states the history properties) and the Subtype Requirement.
+  - ISP: "clients should not be forced to depend upon interfaces that they do not use"; clients should know cohesive abstract interfaces, not one "fat" class — Documented, Martin, ISP article.
+  - DIP: both parts of the two-part statement (high-level modules do not depend on low-level modules, both depend on abstractions; abstractions do not depend on details) — Documented, Martin, DIP article, "The Dependency Inversion Principle" section.
+- Changes:
+  - OCP and LSP key point rewritten to the sources' wording, with Meyer credited as Martin presents it; "including exceptions" removed (exceptions are not part of what was read as Martin's or the paper's rule).
+  - ISP rewritten ("small role-focused interfaces" became cohesive interfaces rather than one fat one).
+  - DIP rewritten to Martin's statement. The old "an abstraction that it owns" is not in the 1996 article, so the Dependency Inversion versus Injection point now speaks of source-dependency direction and says that placing the abstraction with the high-level code is a design choice.
+  - Composition over inheritance now says it is a widely used guideline, not a law.
+- Left unverified: Meyer's OOSC text for OCP; composition over inheritance, DRY, coupling and cohesion definitions, separation of concerns and the design smells (judgement or common guidance, worded as such). Liskov and Wing: the paper was read for sections 5.2 and 5.3 structure, not proof-read line by line.
+- Final status: reviewed (method docs, checks claims), with the limitations above in the record.
+
+### primer:design-patterns/creational-structural
+- Claims checked: none new. The Gang of Four text was not reachable.
+- Changes: the summary now says the descriptions are working meanings used in practice, not quotations from the book. No claim is attributed to the book.
+- Left unverified: the GoF intents of Factory Method, Abstract Factory, Builder, Adapter, Facade, Decorator and Proxy, and the Singleton definition. The Java and Spring parts (singleton scope, constructor injection, `FilterInputStream`, proxies, self-invocation, Hibernate lazy loading) were verified in the original batch.
+- Final status: reviewed, on the basis that the remaining claims are vocabulary worded as common usage and that the primer does not attribute them to the book. `limitations` says the book text was not checked. Revert to draft if a book-checked definition is required.
+
+### primer:design-patterns/behavioral
+- Claims checked: Specification as an object that tests a candidate (`isSatisfiedBy`), composite specifications built with `and`, `or`, `not` nodes, and uses for selection, validation and building to order — Documented, Evans and Fowler, Specifications: introduction, the pattern summary table, and "Composite Specification". The paper also notes the hard-coded form treats a specification as a Strategy.
+- Changes: the Specification key point now follows the paper and credits Evans and Fowler; "queries" is dropped from the uses because the paper lists selection, validation and building to order. The summary says the descriptions are working meanings, not quotations from the GoF book.
+- Left unverified: the GoF definitions of Strategy, State, Template Method, Observer, Command and Chain of Responsibility (book unreachable). Strategy-as-lambda and State versus Strategy are judgement.
+- Final status: reviewed on the same basis as the creational and structural primer; revert to draft if a book-checked definition is required.
+
+### Coordinator decision on the closure check
+
+- **`primer:architecture-ddd/design-principles` is accepted as `reviewed`.** Its definitions were checked against Martin's 1996 articles and Liskov and Wing (1994). What remains unchecked (DRY, coupling and cohesion, design smells) is worded as guidance.
+- **`primer:design-patterns/creational-structural` and `primer:design-patterns/behavioral` stay `draft`.**
+  - Their descriptions of the Gang of Four patterns are substantive technical claims. Calling them "common working meanings" does not supply a source.
+  - The book could not be reached (O'Reilly 403, Google Books 429), so there is not enough evidence.
+  - The corrections made in this check are kept: the Specification pattern now follows Evans and Fowler. The limitation in each record says what is unverified.
+  - Not a release blocker: these primers are labelled as drafts in the app.

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Evidence harness for the content item spring-web-008. It is not part of the application
+  build. Run: mvn -q test -P sec6   and   mvn -q test -P sec7   (see README.md).
+  Every version is declared here; nothing floats. The two profiles use the versions that
+  Spring Boot 3.5.16 (sec6) and Spring Boot 4.2.0 (sec7) manage, plus the Nimbus version that
+  each Spring Security release declares.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>evidence</groupId>
+  <artifactId>spring-web-008</artifactId>
+  <version>1</version>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.13.4</junit.version>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>sec6</id>
+      <activation><activeByDefault>true</activeByDefault></activation>
+      <properties>
+        <spring-security.version>6.5.11</spring-security.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
+        <nimbus.version>9.37.4</nimbus.version>
+        <servlet.version>6.0.0</servlet.version>
+        <jackson.group>com.fasterxml.jackson.core</jackson.group>
+        <jackson.version>2.21.4</jackson.version>
+      </properties>
+    </profile>
+    <profile>
+      <id>sec7</id>
+      <properties>
+        <spring-security.version>7.2.0</spring-security.version>
+        <spring-framework.version>7.1.0</spring-framework.version>
+        <nimbus.version>10.9.1</nimbus.version>
+        <servlet.version>6.1.0</servlet.version>
+        <jackson.group>tools.jackson.core</jackson.group>
+        <jackson.version>3.1.8</jackson.version>
+      </properties>
+    </profile>
+  </profiles>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-framework-bom</artifactId>
+        <version>${spring-framework.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-bom</artifactId>
+        <version>${spring-security.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.nimbusds</groupId>
+        <artifactId>nimbus-jose-jwt</artifactId>
+        <version>${nimbus.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-oauth2-resource-server</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-oauth2-jose</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.nimbusds</groupId>
+      <artifactId>nimbus-jose-jwt</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>${servlet.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>${jackson.group}</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <redirectTestOutputToFile>false</redirectTestOutputToFile>
+          <trimStackTrace>true</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

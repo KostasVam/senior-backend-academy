@@ -239,7 +239,7 @@ Version note: the PostgreSQL pages were the "current" documentation (the pages r
 - Code: none.
 - Review record: reviewed, docs, checks explanation, rubric, references, claims, versions.
 
-### spring-web-008 (left draft)
+### spring-web-008 (left draft in the batch; reviewed at closure, see below)
 - Claims checked:
   - Default validation: signature with the provider's keys, `iss`, `exp`, `nbf`, 60 second clock skew — Documented, S43 — confirmed. Only `RS256` is trusted by default — Documented, S43 — added.
   - Lazy discovery with `issuer-uri` — Documented, S43 (Startup expectations) — confirmed.
@@ -274,3 +274,23 @@ confirms the correction to the transactions primer:
 The other corrections were accepted on the evidence recorded above. `spring-web-008`
 stays `draft`, because its claims about JWK refresh and outages rest on reading source
 code, not on documentation or a test.
+
+## Closure check: spring-web-008 (2026-12-07)
+
+The coordinating reviewer settled the item's unverified claims with an integration test. The test runs against a stub identity provider, with dependency versions declared explicitly: Spring Security 6.5.11 and 7.2.0, as managed by Spring Boot 3.5.16 and 4.2.0. The code, commands and full results are in [evidence/spring-web-008/](evidence/spring-web-008/README.md).
+
+All results below were Executed and identical on both versions:
+- **Unknown issuer:** rejected with "Invalid issuer" before any request to either provider.
+- **Trusted `iss` with a forged signature:** rejected with "Invalid signature" after discovery. So `iss` only selects the manager.
+- **Lazy discovery:** no requests before the first token, and one JWK set fetch for five tokens.
+- **Unknown `kid` after rotation:** triggers a refresh, and the token is accepted.
+- **Provider down:**
+  - a token with a cached key is accepted, and one with a new key is rejected;
+  - a token with a cached key is accepted at 240 s and rejected from 300 s, which is the five-minute cache.
+- **Per-issuer converters:** two different role-claim layouts map to the same authority.
+
+RFC 8725 (sections 3.1, 3.8 and 3.9) and RFC 8693 (Abstract, section 1) were read, and both were added as references with locators.
+
+The explanation and model answer needed no change. The version note now names the tested releases.
+
+Review record: `reviewed`, `method: 'docs'`, `by: 'second-model'`, with fingerprint. The executed evidence is recorded here and in the limitation, because the item itself contains no code. Transition advice is judgement.
