@@ -196,11 +196,14 @@ export default defineLessons([
     ],
     completion: { attempt: ['recall-capacity', 'apply-mutable-key', 'transfer-partitions'] },
     review: {
-      status: 'draft',
+      status: 'verified',
+      method: 'docs',
       on: '2026-12-07',
       by: 'author',
+      checks: ['claims', 'explanation'],
+      fingerprint: 'd57a4dc6ef528c96',
       limitations:
-        'Written by the coordinating model as the P4.3 exemplar. The worked example arithmetic was checked by hand; the HashMap mechanism is not yet checked line by line against the OpenJDK source, which P4.5 does.',
+        'Written and checked by a model, with no human review. HashMap claims were compared with the OpenJDK 21 source (hash, putVal, resize, treeifyBin, tableSizeFor, newHashMap); worked-example arithmetic by hand. Python dict and the production advice were not checked.',
     },
   },
 ])

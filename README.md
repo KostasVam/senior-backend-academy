@@ -37,8 +37,11 @@ It includes:
 - **Lessons:** step-by-step lessons on connected concepts: explanations at up to four
   depths, diagrams, worked examples and guided practice, then recall, application and
   transfer on your own. Steps your answers already cover are marked optional, and any
-  step can be skipped; reading and skipping never count as evidence. The first lesson
-  covers hash tables and Java's HashMap.
+  step can be skipped; reading and skipping never count as evidence. Six lessons cover
+  the pilot families: hash tables and HashMap; processes, threads and JVM memory;
+  transactions and concurrency control; the life of a request; messaging and Kafka;
+  and money in software. Each records how it was reviewed: all were written or reviewed
+  by models, and none has had a human review.
 - **Concepts and Test Out:** a page per concept with its objectives, prerequisites, the
   evidence your answers give by kind, and a suggested next step with its reason. Test Out
   checks a concept, a lesson or a whole domain in a few questions; its result describes

@@ -1,0 +1,355 @@
+import { defineLessons } from '../define'
+
+/**
+ * Messaging, Kafka and processing each event once (Part 4, P4.5).
+ * Every practice step reuses an existing, mapped item; the lesson adds explanation, a
+ * diagram and a worked example around them.
+ */
+export default defineLessons([
+  {
+    id: 'messaging-and-kafka',
+    title: 'Messaging, Kafka and processing each event once',
+    objectives: [
+      { concept: 'append-only-log', objective: 'log-vs-queue' },
+      { concept: 'kafka-partitions-ordering', objective: 'kafka-ordering-scope' },
+      { concept: 'consumer-groups-offsets', objective: 'cg-offset-commit' },
+      { concept: 'delivery-guarantees', objective: 'dg-exactly-once-effect' },
+      { concept: 'idempotency', objective: 'idem-key-dedup' },
+      { concept: 'transactional-outbox', objective: 'outbox-mechanism' },
+    ],
+    level: 2,
+    prerequisites: ['message-queue', 'hash-partitioning', 'transaction-acid'],
+    minutes: 45,
+    segments: [
+      {
+        id: 'before-you-start',
+        type: 'prerequisites',
+        title: 'What this lesson builds on',
+        concepts: ['message-queue', 'hash-partitioning', 'transaction-acid'],
+      },
+      {
+        id: 'quick-check',
+        type: 'diagnostic',
+        title: 'Quick check: ordering and delivery',
+        items: [
+          { kind: 'question', id: 'kafka-producers-005' },
+          { kind: 'question', id: 'kafka-delivery-004' },
+        ],
+      },
+      {
+        id: 'queue-log-partitions',
+        type: 'explanation',
+        title: 'Queue or log, and how Kafka orders records',
+        depths: {
+          refresher: [
+            '- A **queue** keeps per-message state. The broker hands a message to one consumer and **removes it once it is acknowledged**. An unacknowledged message is delivered again.',
+            '- A **log** keeps records in append order, addressed by **offset**. Records are kept by retention policy, not by consumption. Each reader keeps **its own position**, so it can read again.',
+            '- A Kafka topic is split into **partitions**, and each partition is a log. Order is guaranteed **only within a partition**.',
+            '- The default partitioner sends records with the same key to the same partition: **per-key order**. Changing the partition count changes the mapping.',
+          ].join('\n'),
+          foundational: [
+            'Two designs decide what “consuming a message” means.',
+            '',
+            'In a **queue** (RabbitMQ is the usual example), the broker tracks every message. A consumer takes a message, works on it and **acknowledges** it. Only then does the broker delete it. If the consumer dies first, the broker delivers the message again. Several consumers can share one queue and compete for messages, which spreads work but gives up ordering between them. Once a message is acknowledged, it is gone.',
+            '',
+            'In a **log** (Kafka is the usual example), the broker only appends records and keeps them for a configured time or size. Each record has an **offset**: its position in the log, starting at 0 and growing by one. The broker does not track who has read what. A reader remembers one number, the offset of the **next record it will read**. Because nothing is deleted on reading, a reader can start again from an earlier offset, and several independent readers can read the same records.',
+            '',
+            'Kafka splits a topic into **partitions**, so that many machines can store and serve it. Each partition is its own log, with its own offsets. Kafka guarantees order **inside one partition** and nowhere else. A producer that sets a **key** on each record gets all records with that key into the same partition, so the records of one order, account or user stay in the order they were written. Records of different keys may be in different partitions and have no order between them.',
+            '',
+            'Choose by how the work is consumed. Independent jobs with uneven duration, retry per job and no replay fit a queue. Streams of facts that several readers want, in order per key and possibly again later, fit a log.',
+          ].join('\n'),
+          mechanism: [
+            'How the Java producer picks a partition by default (Apache Kafka 3.x):',
+            '',
+            '1. If the record names a partition, that partition is used.',
+            '2. If it has a key, the partition is the **murmur2 hash of the serialized key bytes**, made non-negative, **modulo the number of partitions**.',
+            '3. If it has no key, the client chooses a partition itself, without per-key meaning.',
+            '',
+            'Two consequences. First, the mapping depends on the partition count. Adding partitions (allowed; removing is not) sends many keys to a different partition from then on, while older records of those keys stay where they were, so per-key order is broken across the change. Second, a custom partitioner written as `Math.abs(hash) % n` has a bug: `Math.abs(Integer.MIN_VALUE)` is still negative.',
+            '',
+            'Why a partition is ordered: the partition leader appends each produced batch to the end of the log in the order the requests reach it, and consumers read in offset order. With `enable.idempotence=true` (the default for clients from Kafka 3.0), a producer’s retries cannot reorder or duplicate its own records in a partition. Two producers writing the same key are not ordered relative to each other; the arrival order at the leader decides.',
+            '',
+            'A queue differs in where state lives. In RabbitMQ the **broker** holds per-message state (ready, unacknowledged, acknowledged), so rejecting one message or delaying one retry is cheap. In Kafka the **reader** holds one position per partition. There is no way to mark record 43 as failed and record 44 as done: a committed offset says that everything before it is finished.',
+          ].join('\n'),
+          production: [
+            '- **Pick the key from the entity whose events must stay in order**, usually an aggregate id such as an order id. Make one writer responsible for it at a time.',
+            '- **Never rely on order across keys.** If it matters, carry a version or sequence number in the event, or accept a single partition and its throughput limit.',
+            '- **Size partitions for the future.** Growth in partition count re-maps keys. Plan for it, or drain and re-key.',
+            '- **Do not force a job queue onto Kafka.** Per-job retry, delay and very uneven job times lead to retry topics and stuck partitions. A queue fits that workload better.',
+            '- **Do not promise replay on a queue.** If a new consumer needs history, it must come from a log or from the system of record.',
+            '- **Watch hot partitions.** A key that carries a large share of traffic sends it all to one partition, and one consumer.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Keyless partitioning is described only as “the client chooses”; the sticky and round-robin behaviours differ between client versions.',
+          'Retention and compaction are left out. They matter when a reader is away for a long time, but not to the ordering story.',
+          'RabbitMQ streams, which are logs, are not covered; “queue” means a classic or quorum queue.',
+        ],
+      },
+      {
+        id: 'consumers-and-offsets',
+        type: 'explanation',
+        title: 'Consumer groups, offsets and why delivery is at-least-once',
+        depths: {
+          refresher: [
+            '- A **consumer group** shares a topic: each partition is read by **one member of the group at a time**. Parallelism is capped by the number of partitions.',
+            '- The **committed offset** is the offset of the **next record to read**. After processing record *n*, commit *n + 1*.',
+            '- **Process, then commit** gives **at-least-once**: a crash in between means the records are read again. **Commit, then process** gives **at-most-once**: a crash in between loses them.',
+            '- Exactly-once delivery to your own side effects is not something a broker gives. The practical answer is **at-least-once delivery plus idempotent processing**.',
+          ].join('\n'),
+          foundational: [
+            'A **consumer group** is a set of consumers sharing a `group.id`. Kafka gives each partition of a topic to **one** member of the group at a time, so a partition is read in order by one consumer. Two consequences: a group can use at most as many consumers as there are partitions, and a second group with another `group.id` reads the same topic independently.',
+            '',
+            'A consumer’s position in a partition is an **offset**. The **committed offset** is the position the group saves in Kafka, so that a consumer can resume after a restart or a **rebalance** (when partitions are moved between members). Its meaning is exact: **the committed offset is the offset of the next record to read**. If you have processed offset 42, you commit 43. If you commit 42, you will read 42 again.',
+            '',
+            'When the consumer commits, relative to its work, decides what a crash costs:',
+            '',
+            '- **Commit, then process (at-most-once).** A crash after the commit and before the work loses the record. It is never read again.',
+            '- **Process, then commit (at-least-once).** A crash after the work and before the commit means the new owner reads the record again. It is processed twice, never lost.',
+            '',
+            'Most services choose at-least-once, because losing a record is usually worse than seeing one twice. That choice has a price: **duplicates are normal**. They appear after crashes, rebalances and timeouts, so the handler has to tolerate them.',
+            '',
+            'Ideally each record would be processed exactly once. A broker cannot give that for effects outside itself, such as a row in your database or a call to a payment provider. If the handler does the work and the process dies before the commit, no one can tell the broker about it. The workable design is **at-least-once delivery plus an idempotent handler**: an effect that is safe to repeat. The outcome is *effectively once*.',
+          ].join('\n'),
+          mechanism: [
+            'The consumer settings that matter here (Apache Kafka 3.x):',
+            '',
+            '- `enable.auto.commit` is `true` by default and commits positions in the background, every `auto.commit.interval.ms` (5 seconds by default), from inside `poll`. It commits positions returned by **earlier** polls, so it is at-least-once only if the loop has finished processing those records before it polls again. Handing records to another thread and polling again breaks that.',
+            '- With `enable.auto.commit=false` the code commits itself, with `commitSync` or `commitAsync`, passing for each partition an `OffsetAndMetadata` of **`lastProcessed + 1`**.',
+            '- After `poll` returns, the consumer’s **in-memory position** is already past every returned record. The committed offset is separate. After a crash, only the committed offset survives, and the new owner starts there.',
+            '- `auto.offset.reset` (default `latest`) applies only when the group has **no valid committed offset** for a partition, for example a new group. It does not apply on an ordinary restart.',
+            '- A rebalance happens when members join or leave, when a member stops sending heartbeats (`session.timeout.ms`), or when it does not call `poll` within `max.poll.interval.ms`. Partitions then move to other members, which resume from the committed offsets.',
+            '',
+            'On the producing side, from Kafka 3.0 the client defaults to `enable.idempotence=true` and `acks=all`. The broker discards a retried batch it has already written, by producer id and sequence number (KIP-98). That removes duplicates caused by **producer retries**. It does not remove duplicates caused by the consumer re-reading after a crash.',
+            '',
+            'Kafka transactions (KIP-98) make a read-process-write step atomic **inside Kafka**: output records and the input offsets commit together, and `read_committed` readers see only committed output. They do not cover a database write or an HTTP call made by the handler.',
+          ].join('\n'),
+          production: [
+            '- **Default to at-least-once with idempotent handlers.** Commit after the work, with auto-commit off if processing is not finished inside the poll loop.',
+            '- **Treat duplicates as a normal event, and alert on a sudden rise** in rejected duplicates: it signals frequent rebalances or a stuck consumer.',
+            '- **Do not commit before the work to “avoid duplicates”.** That swaps duplicates for lost records.',
+            '- **Never commit an offset past a record that is still being processed**, for example from a thread pool. Commit only up to the highest offset below which everything is finished.',
+            '- **Set `auto.offset.reset` on purpose** for each group, and write down why.',
+            '- **Audit “exactly-once” claims.** List the effects of the handler and ask, for each one, what happens if the handler runs twice.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Rebalance protocols (eager, cooperative, static membership) are not described; only the fact that a new owner resumes from the committed offset is used.',
+          'Kafka transactions and zombie fencing are mentioned for their scope only, not how they work.',
+          'Consumer lag and the assignment of partitions to members are reduced to “one owner at a time”.',
+        ],
+      },
+      {
+        id: 'make-it-idempotent',
+        type: 'explanation',
+        title: 'Idempotent handlers, and the outbox on the producing side',
+        depths: {
+          refresher: [
+            '- An operation is **idempotent** if doing it twice has the same effect as doing it once.',
+            '- Make a handler idempotent by recording an **event id** under a **unique constraint**, **in the same database transaction** as the effect. A repeat hits the constraint and is skipped.',
+            '- Choose an id that names the **business event**, such as a UUID carried with the event. A broker offset or a hash of the payload does not work.',
+            '- The **transactional outbox** fixes the producing side: the event row is written in the same transaction as the business change, and a relay publishes it later. Publication is at-least-once, so consumers stay idempotent.',
+          ].join('\n'),
+          foundational: [
+            'An operation is **idempotent** if repeating it leaves the system as if it had run once. Some database operations already are, and some are not.',
+            '',
+            '- `UPDATE accounts SET closed = true WHERE id = 7` is idempotent: running it twice gives the same row. It **sets** a value.',
+            '- `UPDATE accounts SET balance = balance + 10 WHERE id = 7` is not. Each run adds 10 again. It **increments**.',
+            '- An `INSERT` of a row with a fresh generated id is not idempotent: a second run adds a second row. An **upsert** keyed on a natural or event id is: it inserts the row the first time and leaves or overwrites the same row afterwards (`INSERT ... ON CONFLICT` in PostgreSQL).',
+            '- A **conditional update** such as `WHERE version = 5` applies once. After the first run the version is 6, so the repeat matches no row.',
+            '',
+            'When the effect is an increment or another non-idempotent step, make it safe with a **deduplication record**. Give each event a unique id. In **one database transaction**, insert the id into a `processed_events` table with a **unique constraint**, and apply the effect. If the insert collides, the event was handled before, so skip the effect. Because both are in one transaction, after a crash the database holds both or neither. Putting the marker in another system, such as a cache, or in a separate transaction opens a window where a crash loses an event or applies it twice.',
+            '',
+            'The id must identify the **event**, not the delivery. A UUID created when the event is created works, because every copy of the event carries the same value. A broker offset does not, because a republished copy gets a new offset. A hash of the payload does not, because two genuine events can have identical contents.',
+            '',
+            'Now the producing side. A service that updates its database and then publishes to a broker has a **dual-write problem**: a crash between the two leaves a change without an event, and publishing first can leave an event without a change. The **transactional outbox** removes the problem. The service inserts the event into an `outbox` table in the **same transaction** as the business change. A separate **relay** reads committed outbox rows and publishes them, and marks them sent afterwards. If the relay crashes between publishing and marking, it publishes again. So the outbox gives at-least-once publication, and consumers still have to be idempotent.',
+          ].join('\n'),
+          mechanism: [
+            'An idempotent handler, in the order that makes it correct:',
+            '',
+            '1. Read the record and take its **event id** from the payload or a header.',
+            '2. Open a database transaction.',
+            '3. `INSERT INTO processed_events (event_id) VALUES (?)`. The table has a **primary key or unique constraint** on `event_id`.',
+            '4. If the insert fails with a unique violation, roll back (or do nothing) and go to step 7: the event is a duplicate.',
+            '5. Apply the effect, in the same transaction.',
+            '6. Commit the transaction.',
+            '7. Commit the Kafka offset (`lastProcessed + 1`).',
+            '',
+            'Why the order is safe at each crash point. A crash before step 6 rolls back the marker and the effect together, and the redelivery runs again from step 1. A crash between steps 6 and 7 leaves marker and effect committed, and the redelivery stops at step 4. Step 7 only **reduces** how many records are redelivered; correctness does not depend on it.',
+            '',
+            'Do the existence check and the insert as **one statement** guarded by the constraint. “Select, and insert if absent” is a check-then-act race: after a rebalance two consumers can both see the id absent.',
+            '',
+            'The outbox works the same way one step earlier. The business row and the outbox row commit atomically, so once the commit succeeds, the event **will** be published. The relay either polls the outbox table or reads the database change log (change data capture, for example with Debezium). Using the aggregate id as the Kafka key keeps the events of one aggregate in order on one partition. The relay publishes first and marks the row second, so a crash between the two causes a repeat.',
+          ].join('\n'),
+          production: [
+            '- **Keep dedup rows for longer than the longest possible redelivery**, which is at least the topic retention if a replay from the start is possible. Purge old rows on a schedule.',
+            '- **Prefer a natural idempotent effect when there is one.** A set, an upsert on a business key or a versioned conditional update needs no extra table.',
+            '- **Monitor outbox lag**, the age of the oldest unsent row. A stuck relay is silent: the service accepts work and nothing downstream happens.',
+            '- **Do not call external systems inside a database or Kafka transaction and call the result exactly-once.** Pass the counterparty a stable idempotency key derived from the event, and reconcile against its reports.',
+            '- **Do not promise merchants or other teams exactly-once delivery.** Document at-least-once delivery, a unique event id and the need to deduplicate.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Only PostgreSQL’s `ON CONFLICT` is named for upserts; other databases spell it differently (`MERGE`, `INSERT IGNORE`).',
+          'Polling relays and change data capture are not compared: ordering, stalls and clean-up of an outbox are left for a later lesson.',
+          'Idempotency keys on HTTP APIs, stored responses and request fingerprints are not covered.',
+        ],
+      },
+      {
+        id: 'offsets-and-redelivery',
+        type: 'diagram',
+        title: 'One partition after a crash',
+        purpose:
+          'Notice three things. Offsets 40 to 42 are below the committed offset, so they are never read again. The committed offset 43 points at record 43, which was already processed: it is the first record read again, and it is a duplicate. Record 44 was only polled, never processed, and is the only one that is new work.',
+        exhibit: {
+          id: 'partition-after-crash',
+          kind: 'table',
+          title: 'Partition orders-0, records at offsets 40 to 44, committed offset 43 when the consumer crashes',
+          columns: ['Offset', 'State at the crash', 'Read again by the new owner?', 'What an idempotent handler does'],
+          rows: [
+            ['40', 'Processed. Below the committed offset.', 'No', 'Not called'],
+            ['41', 'Processed. Below the committed offset.', 'No', 'Not called'],
+            ['42', 'Processed. Below the committed offset.', 'No', 'Not called'],
+            [
+              '43',
+              'Processed, but its commit (of 44) never happened. Committed offset 43 names it as next to read.',
+              'Yes, first',
+              'Id already in processed_events: skip the effect',
+            ],
+            [
+              '44',
+              'Polled, never processed.',
+              'Yes, second',
+              'Id absent: record the id and apply the effect in one transaction',
+            ],
+          ],
+          caption:
+            'Commit semantics: enable.auto.commit=false, and after each record the consumer commits its offset plus one. A committed offset is the offset of the next record to read.',
+        },
+        alt: 'A table with five rows, one for each record at offsets 40 to 44 of partition orders-0. Offsets 40, 41 and 42 were processed and lie below the committed offset 43, so the new owner does not read them again. Offset 43 was processed but not committed past, so the committed offset 43 makes it the first record read again, and the idempotent handler skips its effect because its id is already recorded. Offset 44 was polled but never processed, so it is read second and the handler applies its effect and records its id in one transaction.',
+      },
+      {
+        id: 'trace-crash-and-redelivery',
+        type: 'worked-example',
+        title: 'Worked example: a crash between processing and committing',
+        problem:
+          'A consumer in group `billing` owns partition `orders-0`. One poll returns the records at offsets 40 to 44. The consumer processes them in order and commits after each one. It processes offset 43 and crashes before committing. After the rebalance, another consumer takes the partition. Find which records are read again and what an idempotent handler does with each.',
+        assumptions: [
+          'Apache Kafka 3.x. `enable.auto.commit=false`; after processing a record the consumer calls `commitSync` with `record.offset() + 1`.',
+          'Before this poll the committed offset of `orders-0` is 40, the next record to read.',
+          'The handler runs in one database transaction: it inserts the event id into `processed_events` (primary key on `event_id`) and applies the effect. The id comes from the event, not from the offset.',
+          'The crash happens after the database transaction for offset 43 has committed and before the commit call for it.',
+        ],
+        steps: [
+          {
+            text: 'The poll returns offsets 40 to 44. The in-memory position is now 45. The committed offset in Kafka is still 40.',
+            why: 'The position and the committed offset are different things. Only the committed offset survives a crash, so the trace must follow it, not the position.',
+            state: 'position 45 (lost on crash) · committed 40',
+          },
+          {
+            text: 'The consumer processes offset 40, then commits 41. It processes 41 and commits 42. It processes 42 and commits 43.',
+            why: 'Each commit is the offset of the next record to read: processed + 1. Committing 42 here would be an off-by-one that redelivers 42 after every restart.',
+            state: 'processed 40, 41, 42 · committed 43',
+          },
+          {
+            text: 'The consumer processes offset 43. The database transaction inserts its event id into `processed_events` and applies the effect, and commits. The process is killed before `commitSync` for 44 runs. Offset 44 is never processed.',
+            why: 'This is the unlucky moment for every at-least-once consumer: the effect is durable, and Kafka does not know. Nothing can make the two atomic from the consumer’s side.',
+            state: 'processed 40 to 43 · committed 43 · offset 44 untouched',
+          },
+          {
+            text: 'The group coordinator notices the missing heartbeats and rebalances. The new owner asks for the committed offset of `orders-0`, gets 43, and starts reading at 43. Which records does it receive?',
+            why: 'The new owner has no memory of the old position 45. The committed offset is the only input, and it names the next record to read, so reading starts at 43 itself.',
+            learnerCompletes: true,
+            state: 'redelivered: 43 and 44 · not redelivered: 40, 41, 42',
+          },
+          {
+            text: 'Offset 43 arrives again. The handler inserts its event id, which collides with the existing row, so the transaction does nothing and the effect is skipped. The consumer then commits 44.',
+            why: 'The unique constraint turns the duplicate into a no-op. The commit afterwards moves the group on, so that offset 43 is not read a third time.',
+            state: 'effect of 43 applied once · committed 44',
+          },
+          {
+            text: 'Offset 44 arrives. Its event id is absent, so the transaction inserts it and applies the effect, and commits. The consumer commits 45.',
+            why: 'This is the first and only processing of 44. A record that was never handled looks exactly like a first delivery, which is why the same code serves both cases.',
+            state: 'effects of 40 to 44 applied once each · committed 45',
+          },
+        ],
+        result:
+          'Offsets 43 and 44 are read again; 40, 41 and 42 are not. The handler skips the effect of 43 (a duplicate) and applies the effect of 44 (new). Record 43 was processed twice by the consumer, yet its effect exists once. The final committed offset is 45.',
+        incorrectApproach: {
+          approach:
+            'Committing before processing, to avoid ever seeing a duplicate: for each record, commit `offset + 1`, then run the handler. The crash is then described as “harmless, because 43 was already committed”.',
+          whyItFails:
+            'With the commit first, a crash after committing 44 and before the handler finishes offset 43 leaves the committed offset at 44. The new owner starts at 44 and offset 43 is never processed: it is lost. That is at-most-once. The duplicate was avoided only by giving up the record, and no handler can repair it afterwards.',
+        },
+        next: { kind: 'question', id: 'kafka-delivery-005' },
+      },
+      {
+        id: 'guided-commit-loop',
+        type: 'guided',
+        title: 'Guided practice: committing the right offset after a failure',
+        item: { kind: 'question', id: 'kafka-consumers-001' },
+        support:
+          'Use the trace as your checklist. After `poll`, the position is already past the whole batch, so what must the consumer do to read the failed record again? And what is the offset of the next record to read, given the last one processed? Hints are available if you are stuck.',
+      },
+      {
+        id: 'guided-outbox-order',
+        type: 'guided',
+        title: 'Guided practice: one order through an outbox and an inbox',
+        item: { kind: 'question', id: 'distsys-txmsg-002' },
+        support:
+          'Work backwards from the consumer. Ask what the state of the database is when the event is published, and which step makes the event certain to be published later. The transaction on the consuming side plays the same role as the one in the trace. Hints are available if you are stuck.',
+      },
+      {
+        id: 'recall-queue-vs-log',
+        type: 'recall',
+        title: 'Recall: what a queue cannot give a new reader',
+        item: { kind: 'question', id: 'rabbitmq-models-003' },
+      },
+      {
+        id: 'apply-processed-events',
+        type: 'application',
+        title: 'Application: where to record that an event was applied',
+        item: { kind: 'question', id: 'kafka-delivery-005' },
+      },
+      {
+        id: 'apply-dedup-key',
+        type: 'application',
+        title: 'Application: choosing the deduplication key',
+        item: { kind: 'question', id: 'distsys-txmsg-007' },
+      },
+      {
+        id: 'transfer-webhooks',
+        type: 'transfer',
+        title: 'Transfer: from a Kafka consumer to webhooks',
+        item: { kind: 'question', id: 'networking-api-007' },
+        shift:
+          'The consumer is now a merchant’s HTTP endpoint and the channel is an outbound webhook, so the same at-least-once reasoning has to be applied to a design with no offsets, no consumer group and a receiver you do not control.',
+      },
+      {
+        id: 'remember',
+        type: 'summary',
+        title: 'What to remember',
+        points: [
+          'A queue deletes a message once it is acknowledged and tracks each message. A log keeps records and each reader keeps its own position, so it can read again.',
+          'Kafka orders records only within a partition. A key sends all its records to one partition, so order holds per key. Changing the partition count changes the mapping.',
+          'The committed offset is the offset of the next record to read: after processing *n*, commit *n + 1*. After a crash only the committed offset survives.',
+          'Process then commit is at-least-once; commit then process is at-most-once. Duplicates after a crash or rebalance are normal.',
+          'Make the handler idempotent: record a unique event id in the same database transaction as the effect, and skip on conflict. Sets and upserts are idempotent; increments and plain inserts are not.',
+          'The transactional outbox writes the event in the same transaction as the change, and a relay publishes it at-least-once. Consumers still deduplicate.',
+          'Kafka transactions make output records and offsets atomic inside Kafka. They do not make a database write or an HTTP call exactly-once.',
+        ],
+      },
+    ],
+    completion: { attempt: ['recall-queue-vs-log', 'apply-processed-events', 'transfer-webhooks'] },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'explanation'],
+      fingerprint: '79e440b7f017d2d6',
+      limitations:
+        'Drafted and reviewed by models, no human review. Consumer and producer defaults, delivery semantics, read_committed and partition reduction checked in the Kafka 3.7 docs; the offset trace by hand. The partitioner hash, rebalance triggers, RabbitMQ and Debezium claims were not checked.',
+    },
+  },
+])

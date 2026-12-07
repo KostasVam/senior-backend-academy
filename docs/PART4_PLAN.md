@@ -181,9 +181,9 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.1 | Audit, `LEARNING_SCIENCE.md`, this plan, the Part 5 boundary | done (`53ff27c`) |
 | P4.2 | Foundation domains, concept registry schema and validation, mapping of existing content for the six pilot families first, curriculum mapping report | done (`7364a3b`) |
 | P4.3 | Lesson schema and engine, worked examples, guided practice, learning events (data version 2), recall before options, resource contract | done (`5a12f55`) |
-| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | done |
-| P4.5 | The six reference lesson families end to end, with verified content | next |
-| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | |
+| P4.4 | Prerequisite evaluation, Test Out, adaptive recommendations | done (`ccb822d`) |
+| P4.5 | The six reference lesson families end to end, with verified content | done |
+| P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | next |
 | P4.7 | Goals and tracks, interview relevance, daily plans | |
 | P4.8 | Fill the foundation gaps that P4.2 identified | |
 | P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
@@ -341,6 +341,32 @@ Each line says what no existing item assesses. The P4.5 lessons fill these gaps 
 - `financial-invariants` (7 items): No item tests ledger invariants under concurrent isolation (write skew on balances), deferrable constraint triggers, or an exercise that enforces a balanced entry in SQL.
 - `reconciliation` (4 items): No item covers fuzzy or many-to-one matching, handling of corrected or late statement files, or reconciliation of event streams against databases.
 
+
+## P4.5 result: the six reference lessons (2026-12-07)
+
+- **Lessons.** `src/content/lessons/` now holds one lesson per pilot family:
+  - `hash-tables-and-hashmap` (the P4.3 exemplar);
+  - `processes-threads-and-jvm-memory`;
+  - `transactions-and-concurrency-control`;
+  - `the-life-of-a-request`;
+  - `messaging-and-kafka`;
+  - `money-in-software`.
+
+  Each has prerequisites, a quick check, explanations at four depths with their simplifications named, a table diagram with its purpose and a text alternative, a worked example with a completion step and a wrong approach, guided practice, recall, application, and a summary. The hash table and Kafka lessons also have a transfer step.
+- **How they were made.** The coordinator wrote the hash table lesson. The other five were drafted by five lower-cost models, each against the schema and the concept mappings, with a list of the claims to check. All six reuse existing items only. The gaps listed below remain open and are input for P4.8.
+- **How they were checked.** The coordinator checked each lesson's version-sensitive claims against primary sources, and recorded in its review what was and was not checked.
+
+  | Lesson | Checked against | Corrected | Review |
+  |---|---|---|---|
+  | Hash tables | OpenJDK 21 `HashMap` source | nothing (all claims confirmed) | verified, by the author (a model), against the source |
+  | JVM memory | Java 17 `java` command and GC tuning docs | G1 is not the default on small machines; native memory outside `MaxDirectMemorySize`; resident-memory wording | reviewed, second model |
+  | Transactions | PostgreSQL 16 manual (13.2, `SELECT` locking clause) | nothing | reviewed, second model |
+  | Request lifecycle | Tomcat 10.1 connector docs, HikariCP README | `acceptCount` is the operating system queue beyond `maxConnections`, not the queue for busy threads | reviewed, second model |
+  | Messaging and Kafka | Kafka 3.7 consumer and producer configs, design and operations docs | nothing | reviewed, second model |
+  | Money | Code run again on Python 3.11 and Java 17 | `BigDecimal.valueOf(double)` goes through `Double.toString` | reviewed, second model, executed |
+
+  Each review carries a fingerprint, so any later edit fails validation until the lesson is reviewed again. No lesson has had a human review, and the limitations of each review name the claims that were not checked.
+- **Resume point:** P4.6, concept states, delayed assessment and calibration.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
