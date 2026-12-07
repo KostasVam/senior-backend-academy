@@ -405,7 +405,16 @@ export default defineQuestions('leadership', 'collaboration-influence', [
       { title: 'Getting to Yes (Roger Fisher and William Ury)', kind: 'book', locator: 'Chapter 3, Focus on Interests, Not Positions' },
     ],
     estimatedSeconds: 360,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references'],
+      limitations:
+        'Behavioural guidance read for balance, not verified fact. Getting to Yes and Staff Engineer\'s Path chapter titles were confirmed through publisher or retailer listings; neither book was read. Reilly chapter 4 is placed by order only.',
+      fingerprint: '19f6b47effb9e6af',
+    },
   },
   {
     id: 'leadership-collab-006',
@@ -482,7 +491,16 @@ export default defineQuestions('leadership', 'collaboration-influence', [
       { title: 'Getting to Yes (Roger Fisher and William Ury)', kind: 'book', locator: 'Chapter 4, Invent Options for Mutual Gain' },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references'],
+      limitations:
+        'Behavioural guidance read for balance, not verified fact. Chapter titles of Reilly (ch. 6) and Getting to Yes (ch. 4) were confirmed through listings; the books were not read, so how closely they support each point was not checked.',
+      fingerprint: 'c9601e13d6015d3e',
+    },
   },
   {
     id: 'leadership-collab-007',
@@ -554,10 +572,18 @@ export default defineQuestions('leadership', 'collaboration-influence', [
     prerequisites: ['The STAR method', 'Risk assessment'],
     versions: [],
     references: [
-      { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 3, Creating the Big Picture' },
       { title: 'Site Reliability Engineering (Google): Embracing Risk', url: 'https://sre.google/sre-book/embracing-risk/', kind: 'book' },
     ],
     estimatedSeconds: 360,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references'],
+      limitations:
+        'Behavioural guidance read for balance, not verified fact. The SRE book chapter Embracing Risk was read for the cost-of-reliability and error-budget framing. The Reilly chapter 3 reference was removed because it was not shown to support the item.',
+      fingerprint: 'd4cb35e5b0026fe4',
+    },
   },
 ])

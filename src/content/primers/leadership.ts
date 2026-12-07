@@ -24,7 +24,16 @@ export default definePrimers('leadership', [
     ],
     interviewAngle:
       'Interviewers want a specific decision you made, the options you considered, the criteria, the risk you accepted and what happened, including what you would change. Strong evidence is a clear role, alternatives that were real, a trade-off made with reasoning, a recorded decision, and honest results, including a miss. They listen for scale of scope (team, several teams, organisation), how you handled uncertainty, and whether you learned and changed your approach.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation'],
+      limitations:
+        'Interview and leadership guidance, read for balance and internal consistency, not verified fact. The ADR contents (Nygard) were checked; build-versus-buy, estimation, risk and debt advice are judgement and were not checked against a source.',
+      fingerprint: '535141528e14bcc9',
+    },
   },
   {
     subtopic: 'collaboration-influence',
@@ -49,7 +58,16 @@ export default definePrimers('leadership', [
     ],
     interviewAngle:
       'Interviewers ask for a time you disagreed, mentored someone, or were blocked by another team, and listen for the behaviours: understanding the other side, using evidence, staying professional, committing after the decision, and a concrete outcome for the people and the product. Strong answers show your specific actions and words, the result for the other person, and what you changed afterwards. At staff level, they look for influence across teams and for building mechanisms (review practices, guidelines) rather than one-off persuasion.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation'],
+      limitations:
+        'Interview and leadership guidance, read for balance and internal consistency, not verified fact. Mentoring, review, disagree-and-commit and influence advice is judgement and was not checked against a source.',
+      fingerprint: '66a794b3ccd2b5ab',
+    },
   },
   {
     subtopic: 'delivery-incidents',
@@ -74,6 +92,15 @@ export default definePrimers('leadership', [
     ],
     interviewAngle:
       'Interviewers probe your own story with follow-ups: what exactly did you do, what did you decide, what would you do differently, how do you know it worked. They look for composure, ownership beyond the technical fix, honest communication under pressure, evidence of impact and visible learning. A strong answer is structured (STAR), specific about your role and numbers, includes a trade-off or a mistake, and ends with a durable change, not only a resolved incident.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'claims'],
+      limitations:
+        'Interview guidance, not verified fact. The strangler approach, characterization tests and blameless review wording were checked against Fowler, Feathers and the Google SRE book; STAR, impact measurement and migration advice is judgement and was not checked.',
+      fingerprint: '656afdb1685aacd8',
+    },
   },
 ])

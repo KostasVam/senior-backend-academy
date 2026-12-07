@@ -663,7 +663,7 @@ export default defineQuestions('testing', 'strategy-design', [
     rubric: [
       { id: 'conservation', text: 'States conservation: the parts always sum exactly to the amount', weight: 3, level: 'must' },
       { id: 'fairness', text: 'States a fairness bound: each part differs from its exact proportional share by less than one minor unit, and zero weights get zero', weight: 3, level: 'must' },
-      { id: 'metamorphic', text: 'Adds structural properties: same length as weights, determinism, scaling all weights by k changes nothing, non-negative parts for non-negative amounts', weight: 2, level: 'senior' },
+      { id: 'metamorphic', text: 'Adds structural properties: same length as weights, determinism, scaling all weights by k changes nothing (for a leftover rule that depends only on the weight ratios), non-negative parts for non-negative amounts', weight: 2, level: 'senior' },
       { id: 'generators', text: 'Designs generators that include edge cases (0, 1, very large amounts, one party, many parties, zero weights) and relies on shrinking and recorded seeds', weight: 2, level: 'senior' },
       { id: 'overflow', text: 'Recognises overflow of amount multiplied by weight as a real risk that large generated values should expose', weight: 2, level: 'staff' },
       { id: 'examples', text: 'Keeps example-based tests for business decisions the properties cannot fix, such as who receives the leftover cents, and for the error contract', weight: 2, level: 'staff' },
@@ -675,9 +675,9 @@ export default defineQuestions('testing', 'strategy-design', [
       'No plan for reproducing a failure found by a random generator',
     ],
     explanation:
-      'Property-based testing replaces "for this input expect this output" with "for every input, these statements hold". For allocation, the strongest properties are:\n\n1. **Conservation**: `sum(parts) == amountMinor`. Money is never created or lost.\n2. **Fairness bound**: for each i, `|parts[i] - amount * w[i] / W| < 1`, computed exactly with rational arithmetic or `BigInteger`, never with doubles. Parties with weight 0 get 0.\n3. **Structural and metamorphic properties**: the result has one entry per weight; it is deterministic; multiplying all weights by the same factor gives the same result; parts are non-negative for a non-negative amount.\n\nTogether, conservation and the bound determine the result up to who gets the leftover units, which is a business rule (largest remainder, first parties, a rotating rule). That is where **example-based tests** belong: `allocate(100, [1, 1, 1])` must give `[34, 33, 33]` if that is the rule, plus tests for the error contract (empty list, all weights zero, negative weights).\n\n**Generators** must reach the edges: amounts 0, 1, and values close to `Long.MAX_VALUE`; one party and many; zero weights; large weights. The large values matter, because `amount * weight` overflows a `long` well before the amount does, and that is precisely the kind of bug example-based tests miss. Libraries such as jqwik or Hypothesis shrink a failing input to a minimal one and report the seed so that it can be replayed.',
+      'Property-based testing replaces "for this input expect this output" with "for every input, these statements hold". For allocation, the strongest properties are:\n\n1. **Conservation**: `sum(parts) == amountMinor`. Money is never created or lost.\n2. **Fairness bound**: for each i, `|parts[i] - amount * w[i] / W| < 1`, computed exactly with rational arithmetic or `BigInteger`, never with doubles. Parties with weight 0 get 0.\n3. **Structural and metamorphic properties**: the result has one entry per weight; it is deterministic; multiplying all weights by the same factor gives the same result, provided the leftover rule depends only on the ratios of the weights (largest remainder with a fixed tie-break does); parts are non-negative for a non-negative amount.\n\nTogether, conservation and the bound determine the result up to who gets the leftover units, which is a business rule (largest remainder, first parties, a rotating rule). That is where **example-based tests** belong: `allocate(100, [1, 1, 1])` must give `[34, 33, 33]` if that is the rule, plus tests for the error contract (empty list, all weights zero, negative weights).\n\n**Generators** must reach the edges: amounts 0, 1, and values close to `Long.MAX_VALUE`; one party and many; zero weights; large weights. The large values matter, because `amount * weight` overflows a `long` well before the amount does, and that is precisely the kind of bug example-based tests miss. Libraries such as jqwik and Hypothesis shrink a failing input to a minimal one. jqwik reports the random seed of each run so that it can be replayed; Hypothesis keeps failing examples in a local database and replays them first, and a fixed seed can be set with `@seed`.',
     productionImplications:
-      'Allocation bugs are small per transaction and large in aggregate: a cent lost per split becomes a reconciliation break at month end. Property tests document the invariants that finance cares about, and the failing examples they find should be kept as permanent example-based regression tests. Run a moderate number of tries on each build and a larger exploration nightly, and make sure every failure prints its seed.',
+      'Allocation bugs are small per transaction and large in aggregate: a cent lost per split becomes a reconciliation break at month end. Property tests document the invariants that finance cares about, and the failing examples they find should be kept as permanent example-based regression tests. Run a moderate number of tries on each build and a larger exploration nightly, and make sure every failure can be reproduced: by the reported seed in jqwik, by the saved example in Hypothesis.',
     misconceptions: [
       {
         claim: 'Property-based tests need an independent implementation to compare against.',
@@ -697,11 +697,11 @@ export default defineQuestions('testing', 'strategy-design', [
         keyPoints: [
           'The amount is 2^62; multiplying it by the weight 2 gives 2^63, which overflows a long and becomes negative',
           'The implementation computes amount * weight before dividing by the total weight',
-          'Fix: divide first using quotient and remainder (q = amount / W, r = amount % W, part = q * w + r * w / W), or use Math.multiplyHigh or BigInteger',
+          'Fix: divide first using quotient and remainder (q = amount / W, r = amount % W, part = q * w + r * w / W, rounded down, which equals the exact floor of the share), then hand out the few leftover units by the business rule; r * w can still overflow for very large weights, so check it or use BigInteger',
           'Use Math.multiplyExact where overflow should be an error, and keep the counterexample as a regression test',
         ],
         modelAnswer:
-          'That amount is 2 to the 62, and times 2 it is 2 to the 63, which wraps to a negative long, so the implementation multiplies before dividing. I would restructure it to divide first: take the quotient and remainder of the amount by the total weight, give each party quotient times weight, and distribute the remainder share, which only multiplies small numbers. Alternatively use BigInteger or multiplyHigh. The shrunk input becomes a permanent example test.',
+          'That amount is 2 to the 62, and times 2 it is 2 to the 63, which wraps to a negative long, so the implementation multiplies before dividing. I would restructure it to divide first: take the quotient and remainder of the amount by the total weight, give each party quotient times weight plus the remainder times weight divided by the total (rounded down), and then hand out the few leftover units by the agreed rule. The remaining product is much smaller but can still overflow with huge weights, so I would check it with multiplyExact. Alternatively use BigInteger. The shrunk input becomes a permanent example test.',
       },
       {
         prompt: 'The team wants property tests in every pull request build without making builds slow or unpredictable. How do you set that up?',
@@ -713,17 +713,26 @@ export default defineQuestions('testing', 'strategy-design', [
           'Treat a newly found failure on an unrelated pull request as a real bug with an owner, not as flakiness; decide whether PR builds use fixed seeds for stability and nightly runs explore',
         ],
         modelAnswer:
-          'I would give each property a modest number of tries in pull requests and run a much larger exploration nightly. Every failure prints its seed, and the library\'s failure database replays previous counterexamples first. Any failure we find gets turned into a plain example test so it is checked forever. The tension is that random exploration can surface an old bug on someone else\'s pull request; I would accept that and route it to the owner as a real bug, or, if the team prefers stable PR builds, use fixed seeds there and leave exploration to the nightly job.',
+          'I would give each property a modest number of tries in pull requests and run a much larger exploration nightly. The library reports the seed (jqwik) or saves the failing example (Hypothesis), and replays the previous counterexample first. Any failure we find gets turned into a plain example test so it is checked forever. The tension is that random exploration can surface an old bug on someone else\'s pull request; I would accept that and route it to the owner as a real bug, or, if the team prefers stable PR builds, use fixed seeds there and leave exploration to the nightly job.',
       },
     ],
     prerequisites: ['Unit testing', 'Integer overflow', 'Rounding of money amounts'],
     versions: [],
     references: [
-      { title: 'jqwik User Guide', url: 'https://jqwik.net/docs/current/user-guide.html', kind: 'official' },
-      { title: 'Hypothesis documentation (property-based testing for Python)', url: 'https://hypothesis.readthedocs.io/en/latest/', kind: 'official' },
-      { title: 'Java SE 21 API: Math.multiplyExact and Math.multiplyHigh', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', kind: 'official' },
+      { title: 'jqwik User Guide', url: 'https://jqwik.net/docs/current/user-guide.html', kind: 'official', locator: 'Shrinking; random seed; rerunning falsified properties' },
+      { title: 'Hypothesis documentation (property-based testing for Python)', url: 'https://hypothesis.readthedocs.io/en/latest/reference/api.html', kind: 'official', locator: 'Example database; seed; reproduce_failure; shrinking' },
+      { title: 'Java SE 21 API: Math.multiplyExact and Math.multiplyHigh', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', kind: 'official', locator: 'multiplyExact(long, long)' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric'],
+      limitations:
+        'Property, overflow and fix claims were run outside the repository in JDK 21 probes (recorded in the batch file); the item has no exhibit. jqwik 1.10 and Hypothesis docs were read. Interview advice on test cadence is judgement.',
+      fingerprint: '6b89870a877792bc',
+    },
   },
 ])

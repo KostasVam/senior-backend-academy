@@ -685,7 +685,7 @@ export default defineQuestions('testing', 'integration-contracts', [
       'Asserting only that no exception was thrown',
     ],
     explanation:
-      'The defect being guarded against is a **lost update** under PostgreSQL\'s default `READ COMMITTED`: two transactions both read the seat as free, both decide to book it, and both write. A `@Version` column turns the second write into `UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?`, which updates zero rows when someone else committed first, and Hibernate raises an optimistic locking exception.\n\nA convincing test has these parts:\n\n- **Real engine, real transactions.** PostgreSQL in Testcontainers; each booking in its own transaction through the service or a `TransactionTemplate`; no `@Transactional` on the test, which would put everything in one transaction and serialise it.\n- **Forced interleaving.** Two transactions are both made to read before either writes, for example with a `CyclicBarrier` or latch inside a test hook, or by driving two transactions step by step from the test. Starting threads and hoping they overlap usually tests nothing.\n- **Assertions on outcomes.** Exactly one booking succeeds; the other gets the defined conflict (for example mapped to HTTP 409); the database contains one booking for the seat.\n- **Proof the test works.** Remove `@Version` (or the version condition) and the test must fail. A unique constraint on (show, seat) in the bookings table is a second line of defence that should get its own test.\n\nAlso check where the protection does not reach: JPQL bulk updates and native SQL bypass the version check, as do other applications writing the same table.',
+      'The defect being guarded against is a **lost update** under PostgreSQL\'s default `READ COMMITTED`: two transactions both read the seat as free, both decide to book it, and both write. A `@Version` column turns the second write into `UPDATE ... SET version = ? WHERE id = ? AND version = ?`, with the incremented value bound as the new version. Under `READ COMMITTED` that statement waits for the first transaction to commit, then re-checks its `WHERE` clause against the new row version, which no longer matches, so it updates zero rows and the provider raises an optimistic locking exception (`OptimisticLockException` in Jakarta Persistence).\n\nA convincing test has these parts:\n\n- **Real engine, real transactions.** PostgreSQL in Testcontainers; each booking in its own transaction through the service or a `TransactionTemplate`; no `@Transactional` on the test: Spring would wrap the test method in one transaction that is rolled back, hiding the commits, and work on threads started by the test would not take part in it.\n- **Forced interleaving.** Two transactions are both made to read before either writes, for example with a `CyclicBarrier` or latch inside a test hook, or by driving two transactions step by step from the test. Starting threads and hoping they overlap usually tests nothing.\n- **Assertions on outcomes.** Exactly one booking succeeds; the other gets the defined conflict (for example mapped to HTTP 409); the database contains one booking for the seat.\n- **Proof the test works.** Remove `@Version` (or the version condition) and the test must fail. A unique constraint on (show, seat) in the bookings table is a second line of defence that should get its own test.\n\nAlso check where the protection does not reach: JPQL bulk updates bypass the version check (the Jakarta Persistence specification says so, and Hibernate offers `update versioned` to bump the version explicitly), and so do native SQL and other applications writing the same table.',
     productionImplications:
       'Concurrency bugs pass sequential tests and appear under load, typically in launches and sales where many people want the same seat. Back application-level checks with constraints the database enforces. Decide what the user sees on conflict and whether the service retries (only for operations that are safe to repeat). Monitor optimistic-lock failures: a rise indicates contention that may justify a different design, such as reserving seats with `SELECT ... FOR UPDATE SKIP LOCKED` or a queue per event.',
     misconceptions: [
@@ -728,15 +728,28 @@ export default defineQuestions('testing', 'integration-contracts', [
     ],
     prerequisites: ['Transaction isolation levels', 'JPA optimistic locking', 'Testcontainers'],
     versions: [
-      { tech: 'PostgreSQL', range: '16 to 18', note: 'Default isolation level is READ COMMITTED.' },
-      { tech: 'Hibernate ORM', range: '6.x and 7.x' },
+      { tech: 'PostgreSQL', range: '17', note: 'Default isolation level is READ COMMITTED; the documentation read was the PostgreSQL 17 manual.' },
+      { tech: 'Hibernate ORM', range: '6.6', note: 'Version-check and bulk update behaviour as described in the 6.6 guides; 7.x was not checked.' },
     ],
     references: [
-      { title: 'PostgreSQL 17 documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/17/transaction-iso.html', kind: 'official' },
-      { title: 'PostgreSQL 17 documentation: Explicit Locking', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official' },
-      { title: 'Jakarta Persistence 3.1 specification: Optimistic Locking and Concurrency', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html', kind: 'spec' },
+      { title: 'PostgreSQL 17 documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/17/transaction-iso.html', kind: 'official', locator: '13.2.1 Read Committed Isolation Level' },
+      { title: 'PostgreSQL 17 documentation: Explicit Locking', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official', locator: '13.3.2 Row-Level Locks; 13.3.4 Deadlocks' },
+      { title: 'PostgreSQL 17 documentation: SELECT, The Locking Clause', url: 'https://www.postgresql.org/docs/17/sql-select.html', kind: 'official', locator: 'The Locking Clause (NOWAIT, SKIP LOCKED)' },
+      { title: 'PostgreSQL 17 documentation: Client Connection Defaults, Statement Behavior', url: 'https://www.postgresql.org/docs/17/runtime-config-client.html', kind: 'official', locator: '19.11.1 lock_timeout' },
+      { title: 'Jakarta Persistence 3.1 specification: Locking and Concurrency; Bulk Update and Delete Operations', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1', kind: 'spec', locator: '3.4.1 Optimistic Locking; 3.4.2 Version Attributes; 3.4.5 OptimisticLockException; 4.10 Bulk Update and Delete Operations' },
+      { title: 'Hibernate ORM 6.6 User Guide: Optimistic locking', url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#locking-optimistic', kind: 'official', locator: '11.1 Optimistic (the generated UPDATE checks the old version in its WHERE clause)' },
+      { title: 'Hibernate ORM 6.6 Query Language guide: Update statements', url: 'https://docs.hibernate.org/orm/6.6/querylanguage/html_single/Hibernate_Query_Language.html', kind: 'official', locator: '1.5.1 Update statements (update versioned)' },
     ],
     estimatedSeconds: 900,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric', 'versions'],
+      limitations:
+        'Documented against PostgreSQL 17 (read committed, row locks, deadlocks, lock_timeout), Jakarta Persistence 3.1 (3.4, 3.4.5, 4.10), the Hibernate 6.6 User Guide (11.1, the UPDATE shape) and Hibernate 6.6 HQL. Nothing was run against a database.',
+      fingerprint: 'cd49c11a148c142e',
+    },
   },
 ])

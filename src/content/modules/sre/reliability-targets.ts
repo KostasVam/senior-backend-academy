@@ -770,7 +770,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       'Proposes only more logging, without SLIs that measure the data',
     ],
     explanation:
-      'For a request-driven service, an SLI is mostly about each request. For a pipeline, users care about three properties of the **data**: is it recent, is it all there, and is it right.\n\n**Freshness.** Measure in time, from the event\'s capture timestamp to the moment it is part of a settlement batch, or as the age of the oldest unprocessed event. Lag in messages is a poor proxy: its meaning changes with throughput, and summed over 24 partitions a stalled partition with a few thousand messages disappears into the total. Evaluate per partition and take the maximum. An SLO might read: 99% of events are in a batch within 10 minutes of capture, and no event waits longer than 60 minutes.\n\n**Completeness.** The share of captured payments that reach a batch. This needs a comparison against an independent source: count and sum of captured payments per hour in the payment database against what was settled. Skipped and dead-lettered events are bad events by definition; the error handler that logged and skipped is exactly what this SLI exists to catch.\n\n**Correctness.** Totals per merchant and currency reconcile with the source. Some teams fold this into completeness; either way it has to be checked, because a pipeline can be complete and fast and still wrong.\n\n**Deadline.** The bank file at 18:00 gives a natural objective: events captured before a cut-off, say 17:30, are in that day\'s file. Alerting must leave time to repair before the deadline.\n\n**Alerting.** Page on freshness per partition well before the deadline is at risk, on any skipped or dead-lettered payment event, and on absent input when events are expected (a silent producer looks like perfect freshness). Run reconciliation continuously, for example hourly, and page on a mismatch.\n\n**Money is different.** For payments, "99.9% of events complete" cannot mean that 0.1% may be lost. The end state must be 100% through reconciliation and repair; the SLO then applies to how quickly a gap is detected and repaired, for example within two hours and always before the file is cut.',
+      'For a request-driven service, an SLI is mostly about each request. For a pipeline, users care about three properties of the **data**: is it recent, is it all there, and is it right.\n\n**Freshness.** Measure in time, from the event\'s capture timestamp to the moment it is part of a settlement batch, or as the age of the oldest unprocessed event. Lag in messages is a poor proxy: its meaning changes with throughput, and summed over 24 partitions a stalled partition with a few thousand messages disappears into the total. Evaluate per partition and take the maximum. An SLO might read: 99% of events are in a batch within 10 minutes of capture, and no event waits longer than 60 minutes.\n\n**Completeness.** The share of captured payments that reach a batch. This needs a comparison against an independent source: count and sum of captured payments per hour in the payment database against what was settled. Skipped and dead-lettered events are bad events by definition; the error handler that logged and skipped is exactly what this SLI exists to catch.\n\n**Correctness.** Totals per merchant and currency reconcile with the source. Some teams fold this into completeness; either way it has to be checked, because a pipeline can be complete and fast and still wrong.\n\n**Deadline.** The bank file at 18:00 gives a natural objective: events captured before a cut-off, say 17:30, are in that day\'s file. Alerting must leave time to repair before the deadline.\n\n**Alerting.** Page on freshness per partition well before the deadline is at risk, on any skipped or dead-lettered payment event, and on absent input when events are expected (a silent producer looks like perfect freshness). Run reconciliation continuously, for example hourly, and page on a mismatch.\n\n**Money is different.** The SRE Workbook accepts correctness targets such as a small share of incorrect invoices per quarter for some pipelines. For settlement this item takes a stricter position, which is a design judgement: "99.9% of events complete" cannot mean that 0.1% may be lost. The end state must be 100% through reconciliation and repair; the SLO then applies to how quickly a gap is detected and repaired, for example within two hours and always before the file is cut.',
     productionImplications:
       'Pipelines fail silently far more often than services, because nothing returns an error to a user. The measurements that would have caught these incidents are cheap: carry the capture timestamp in every event, export per-partition lag in time, count skips and dead letters as a first-class metric, and run a scheduled reconciliation against the source of truth. Canary events injected at the start and detected at the end give an end-to-end freshness signal even when real traffic is quiet. Make "log and skip" a design decision that needs review, with a dead-letter topic, an alert and a replay runbook, never a default.',
     misconceptions: [
@@ -832,25 +832,49 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     prerequisites: ['SLI, SLO and error budget', 'Kafka consumer groups and partitions', 'Reconciliation'],
-    versions: [],
+    versions: [
+      {
+        tech: 'Apache Kafka',
+        range: '4.2 documentation',
+        note: 'Delivery semantics as described in the design chapter; transactional exactly-once has existed since 0.11.0.0.',
+      },
+    ],
     references: [
       {
         title: 'The Site Reliability Workbook, chapter 13: Data Processing Pipelines',
         url: 'https://sre.google/workbook/data-processing/',
         kind: 'book',
+        locator: 'Pipeline SLOs: data freshness, data correctness, coverage (completeness); How to measure',
       },
       {
         title: 'The Site Reliability Workbook, chapter 2: Implementing SLOs',
         url: 'https://sre.google/workbook/implementing-slos/',
         kind: 'book',
+        locator: 'What to Measure: Using SLIs',
       },
       {
         title: 'Site Reliability Engineering, chapter 26: Data Integrity: What You Read Is What You Wrote',
         url: 'https://sre.google/sre-book/data-integrity/',
         kind: 'book',
+        locator: 'Early Detection; Knowing That Data Recovery Will Work',
+      },
+      {
+        title: 'Apache Kafka documentation: Design, Message Delivery Semantics',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+        locator: 'Message Delivery Semantics',
       },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric', 'versions'],
+      limitations:
+        'Documented against the SRE Workbook (pipeline SLOs, implementing SLOs), SRE book ch. 26 and the Kafka 4.2 design chapter. Canary events, the stricter stance for money and the alerting design are judgement; the Workbook does not describe probers. Kafka versions other than 4.2 not read.',
+      fingerprint: 'c7b1e402263d9a78',
+    },
   },
 ])

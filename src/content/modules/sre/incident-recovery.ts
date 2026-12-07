@@ -796,7 +796,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
       {
         id: 'define-measurement',
-        text: 'Defines how RPO and RTO are measured: replication lag at the moment of failure for RPO, and time from the decision to fail over until the user-facing SLIs recover for RTO',
+        text: 'Defines how RPO and RTO are measured: replication lag at the moment of failure for RPO, and time from the interruption of service, detection and the decision to fail over included, until the user-facing SLIs recover for RTO',
         weight: 3,
         level: 'must',
       },
@@ -851,7 +851,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       'Forgets that the failed region may come back while the old primary still accepts writes',
     ],
     explanation:
-      'A recovery objective is a claim about the future behaviour of people, software and infrastructure under stress. Until it has been measured, it is a hope, and an auditor will ask for evidence.\n\n**What to measure.** RPO for an asynchronous standby is the replication lag at the moment the primary is lost: transactions committed on the primary but not yet replayed on the standby are gone. It has to be monitored continuously and observed under peak write load, not at a quiet moment. RTO is the time from the decision to fail over (or from the start of the outage, if the objective is stated that way) until users are served successfully again, measured on user-facing SLIs, not on "the database is promoted".\n\n**What this design misses.** Reading the design against a region loss shows several gaps before any test:\n\n- the secrets manager lives in the failed region, so the secondary may be unable to start new pods or connect to the database;\n- 2 pods cannot carry peak traffic served by 30, and scaling up depends on node capacity, image pulls, warm-up and the promoted database\'s connection limits;\n- a manual DNS change needs someone to decide and act, and then up to 300 s of TTL plus resolvers and clients that cache longer;\n- external partners may allow-list the primary region\'s egress addresses;\n- nothing prevents the old primary from accepting writes when the region returns, which creates two diverging histories.\n\n**How to exercise.** Increase realism in steps: a tabletop walk-through of the runbook, which usually finds the secrets and allow-list problems; component tests such as promoting a standby and starting the application against it in a non-production environment; then a planned, announced production failover at low traffic, with a rollback plan and success criteria written beforehand. Measure every phase and record the gaps.\n\n**What to report.** Tell the vice president that the numbers are not proven yet, present the plan, and afterwards report measured values with the gaps and the cost of closing them. If the business will not fund what 15 minutes requires, the honest outcome is to change the objective, not the measurement.',
+      'A recovery objective is a claim about the future behaviour of people, software and infrastructure under stress. Until it has been measured, it is a hope, and an auditor will ask for evidence.\n\n**What to measure.** RPO for an asynchronous standby is the replication lag at the moment the primary is lost: transactions committed on the primary but not yet replayed on the standby are gone. It has to be monitored continuously and observed under peak write load, not at a quiet moment. RTO is the maximum acceptable delay between the interruption of service and its restoration, so detection and the decision to fail over count; it is measured until users are served successfully again, on user-facing SLIs, not on "the database is promoted".\n\n**What this design misses.** Reading the design against a region loss shows several gaps before any test:\n\n- the secrets manager lives in the failed region, so the secondary may be unable to start new pods or connect to the database;\n- 2 pods cannot carry peak traffic served by 30, and scaling up depends on node capacity, image pulls, warm-up and the promoted database\'s connection limits;\n- a manual DNS change needs someone to decide and act, and then up to 300 s of TTL, plus whatever extra delay resolvers and clients that cache beyond it add (to be measured in the exercise);\n- external partners may allow-list the primary region\'s egress addresses;\n- nothing prevents the old primary from accepting writes when the region returns, which creates two diverging histories.\n\n**How to exercise.** Increase realism in steps: a tabletop walk-through of the runbook, which usually finds the secrets and allow-list problems; component tests such as promoting a standby and starting the application against it in a non-production environment; then a planned, announced production failover at low traffic, with a rollback plan and success criteria written beforehand. Measure every phase and record the gaps.\n\n**What to report.** Tell the vice president that the numbers are not proven yet, present the plan, and afterwards report measured values with the gaps and the cost of closing them. If the business will not fund what 15 minutes requires, the honest outcome is to change the objective, not the measurement.',
     productionImplications:
       'Untested disaster recovery tends to fail on mundane details: an expired credential, a secret or a container image only available in the failed region, a quota in the secondary region, a DNS record nobody has permission to change. These are found cheaply in exercises and expensively in disasters. Recovery paths decay as the system changes, so exercises have to recur, ideally with the steps automated and the measured RTO and RPO tracked over time like any other SLI. Failback is often harder than failover and deserves the same rehearsal.',
     misconceptions: [
@@ -872,7 +872,7 @@ export default defineQuestions('sre', 'incident-recovery', [
       },
     ],
     modelAnswer:
-      'My first answer to the vice president is that we do not know yet: the numbers come from a design, and nobody has measured them. Then I make them measurable. RPO for an async standby is the replication lag at the moment we lose the primary, so I monitor it continuously and look at it under peak write load. RTO is the time from the decision to fail over until checkout works again on our SLIs, not until the database is promoted.\n\nReading the design against a region loss already shows gaps: secrets live only in the primary region, two pods cannot carry thirty pods of peak traffic, the DNS switch is manual with a five-minute TTL plus client caching, partners may allow-list our primary egress addresses, and nothing fences the old primary when the region comes back.\n\nSo I would run it in stages over the three months: a tabletop walk-through of the runbook, a component test that promotes a standby and starts the application against it outside production, and then a planned, announced failover in production at low traffic with a rollback plan and success criteria written down. Every phase gets timed. Afterwards I report the measured numbers and the gaps with what it costs to close them, and if that is not funded we change the objective to something true. And I would make it a recurring exercise, because recovery paths rot as the system changes.',
+      'My first answer to the vice president is that we do not know yet: the numbers come from a design, and nobody has measured them. Then I make them measurable. RPO for an async standby is the replication lag at the moment we lose the primary, so I monitor it continuously and look at it under peak write load. RTO is the time from the start of the outage, detection and the decision to fail over included, until checkout works again on our SLIs, not until the database is promoted.\n\nReading the design against a region loss already shows gaps: secrets live only in the primary region, two pods cannot carry thirty pods of peak traffic, the DNS switch is manual with a five-minute TTL plus client caching, partners may allow-list our primary egress addresses, and nothing fences the old primary when the region comes back.\n\nSo I would run it in stages over the three months: a tabletop walk-through of the runbook, a component test that promotes a standby and starts the application against it outside production, and then a planned, announced failover in production at low traffic with a rollback plan and success criteria written down. Every phase gets timed. Afterwards I report the measured numbers and the gaps with what it costs to close them, and if that is not funded we change the objective to something true. And I would make it a recurring exercise, because recovery paths rot as the system changes.',
     followUps: [
       {
         prompt: 'The production exercise measures an RTO of 42 minutes: 9 minutes to decide, 6 to promote, 19 to scale the application, 8 for DNS. What do you report and change?',
@@ -916,33 +916,58 @@ export default defineQuestions('sre', 'incident-recovery', [
     versions: [
       {
         tech: 'PostgreSQL',
-        range: '16 to 18',
-        note: 'Streaming replication, promotion and pg_rewind as described; the reasoning applies to other databases.',
+        range: '17',
+        note: 'Streaming replication, promotion and pg_rewind as described in the PostgreSQL 17 manual; 16 and 18 were not read. The reasoning applies to other databases.',
       },
     ],
     references: [
       {
-        title: 'AWS Well-Architected Framework, Reliability Pillar: Plan for Disaster Recovery (DR)',
-        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html',
+        title: 'AWS Well-Architected Framework, Reliability Pillar: Disaster Recovery (DR) objectives',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html',
         kind: 'official',
+        locator: 'Recovery Time Objective (RTO); Recovery Point Objective (RPO)',
       },
       {
-        title: 'PostgreSQL documentation: High Availability, Load Balancing, and Replication (log-shipping standby servers)',
-        url: 'https://www.postgresql.org/docs/current/warm-standby.html',
+        title: 'AWS Well-Architected Framework, Reliability Pillar: REL13-BP03 Test disaster recovery implementation to validate the implementation',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html',
         kind: 'official',
+        locator: 'REL13-BP03',
       },
       {
-        title: 'PostgreSQL documentation: pg_rewind',
-        url: 'https://www.postgresql.org/docs/current/app-pgrewind.html',
+        title: 'PostgreSQL 17 documentation: High Availability, Load Balancing, and Replication (log-shipping standby servers)',
+        url: 'https://www.postgresql.org/docs/17/warm-standby.html',
         kind: 'official',
+        locator: '26.2.5 Streaming Replication; 26.2.8 Synchronous Replication',
+      },
+      {
+        title: 'PostgreSQL 17 documentation: Failover',
+        url: 'https://www.postgresql.org/docs/17/warm-standby-failover.html',
+        kind: 'official',
+        locator: '26.3 Failover (informing the old primary, STONITH)',
+      },
+      {
+        title: 'PostgreSQL 17 documentation: pg_rewind',
+        url: 'https://www.postgresql.org/docs/17/app-pgrewind.html',
+        kind: 'official',
+        locator: 'Description; Notes (requirements)',
       },
       {
         title: 'Site Reliability Engineering, chapter 17: Testing for Reliability',
         url: 'https://sre.google/sre-book/testing-reliability/',
         kind: 'book',
+        locator: 'Testing Disaster; Production Tests',
       },
     ],
     estimatedSeconds: 720,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric', 'versions'],
+      limitations:
+        'Documented against PostgreSQL 17 (replication, promotion, failover and fencing of the old primary in 26.3, pg_rewind), AWS RTO and RPO definitions and the SRE book. Client DNS caching beyond the TTL is not documented there and is stated as something to measure. PostgreSQL 16 and 18 not read.',
+      fingerprint: '385533d42224bed5',
+    },
   },
 ])

@@ -827,7 +827,7 @@ export default defineQuestions('testing', 'async-reliability', [
       'Quarantining tests with no owner or deadline',
     ],
     explanation:
-      'A strong answer treats flakiness as a reliability problem with data, policy and ownership.\n\n1. **Measure.** CI history shows which tests produced different results on the same commit. Flakiness is usually concentrated: a small share of tests causes most red builds, so a ranked list gives the first targets.\n2. **Restore the signal quickly.** Quarantine the worst tests: they still run and report, but do not block merges. Each gets an owner (from code ownership) and a deadline; at the deadline it is fixed or deliberately deleted. Main-branch failures then mean something again, which is what lets people stop rerunning.\n3. **Fix by root cause.** Common classes: order dependence and leaked state; fixed sleeps and tight timeouts; asynchronous code without proper synchronisation; real network or third-party dependencies; shared ports, files or databases; reliance on time, time zones or randomness; and infrastructure failures (runner out of memory, image pulls), which must be counted separately from test failures.\n4. **Use retries carefully.** One automatic retry can classify a failure as flaky, but a pass on retry must be recorded as flaky, not as green, or regressions with intermittent symptoms disappear.\n5. **Prevent regressions.** Run new or modified tests many times in a pre-merge job, give teams a flakiness budget, and show per-team numbers.\n\nMetrics: percentage of main-branch runs with a flaky failure (target in low single digits), median time from first flaky signal to quarantine and to fix, quarantine size and age, and rerun rate as a proxy for trust.',
+      'A strong answer treats flakiness as a reliability problem with data, policy and ownership.\n\n1. **Measure.** CI history shows which tests produced different results on the same commit. Ranking tests by how many builds they break gives the first targets.\n2. **Restore the signal quickly.** Quarantine the worst tests: they still run and report, but do not block merges. Each gets an owner (from code ownership) and a deadline; at the deadline it is fixed or deliberately deleted. Main-branch failures then mean something again, which is what lets people stop rerunning.\n3. **Fix by root cause.** Common classes: order dependence and leaked state; fixed sleeps and tight timeouts; asynchronous code without proper synchronisation; real network or third-party dependencies; shared ports, files or databases; reliance on time, time zones or randomness; and infrastructure failures (runner out of memory, image pulls), which must be counted separately from test failures.\n4. **Use retries carefully.** One automatic retry can classify a failure as flaky, but a pass on retry must be recorded as flaky, not as green, or regressions with intermittent symptoms disappear.\n5. **Prevent regressions.** Run new or modified tests many times in a pre-merge job, give teams a flakiness budget, and show per-team numbers.\n\nMetrics: percentage of main-branch runs with a flaky failure (target in low single digits), median time from first flaky signal to quarantine and to fix, quarantine size and age, and rerun rate as a proxy for trust.',
     productionImplications:
       'A flaky suite costs more than CI minutes: it trains engineers to ignore red builds, which is how the regression in this scenario shipped. Some flaky tests reveal real races in production code, so quarantine must not mean "ignore". Communicate the policy clearly, because quarantine and deletion touch team ownership, and report progress regularly to keep management support for the fix-it work.',
     misconceptions: [
@@ -841,7 +841,7 @@ export default defineQuestions('testing', 'async-reliability', [
       },
     ],
     modelAnswer:
-      'First I would get data: from CI history, which tests flip on the same commit, ranked by how many builds they break. Usually a few hundred tests cause most of it. Then I would restore trust in red builds by quarantining the worst offenders: they keep running and reporting, but do not block, and each has an owning team and a deadline to fix or consciously delete. In parallel I would group root causes, such as order dependence, sleeps, unsynchronised async code, external calls, shared resources, and infrastructure failures counted separately, and fix them by class, often with shared test utilities. Retries would only detect flakiness: a pass on retry is recorded as flaky. To stop new flakiness, changed tests run many times before merge and teams see their own numbers. I would track the share of main runs with flaky failures, time to quarantine and fix, quarantine size and the rerun rate.',
+      'First I would get data: from CI history, which tests flip on the same commit, ranked by how many builds they break, so the first targets are clear. Then I would restore trust in red builds by quarantining the worst offenders: they keep running and reporting, but do not block, and each has an owning team and a deadline to fix or consciously delete. In parallel I would group root causes, such as order dependence, sleeps, unsynchronised async code, external calls, shared resources, and infrastructure failures counted separately, and fix them by class, often with shared test utilities. Retries would only detect flakiness: a pass on retry is recorded as flaky. To stop new flakiness, changed tests run many times before merge and teams see their own numbers. I would track the share of main runs with flaky failures, time to quarantine and fix, quarantine size and the rerun rate.',
     followUps: [
       {
         prompt: 'A test fails one run in fifty and passes on retry. How do you decide whether the test or the production code is at fault?',
@@ -871,11 +871,19 @@ export default defineQuestions('testing', 'async-reliability', [
     prerequisites: ['Continuous integration', 'Test isolation', 'Asynchronous testing'],
     versions: [],
     references: [
-      { title: 'Google Testing Blog: Flaky Tests at Google and How We Mitigate Them', url: 'https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html', kind: 'article' },
-      { title: 'Martin Fowler: Eradicating Non-Determinism in Tests', url: 'https://martinfowler.com/articles/nonDeterminism.html', kind: 'article' },
-      { title: 'Software Engineering at Google (Winters, Manshreck, Wright)', kind: 'book', locator: 'Chapter 14, Larger Testing (flakiness)' },
+      { title: 'Martin Fowler: Eradicating Non-Determinism in Tests', url: 'https://martinfowler.com/articles/nonDeterminism.html', kind: 'article', locator: 'Quarantine; Lack of Isolation; Asynchronous Behavior; Remote Services; Time' },
+      { title: 'Software Engineering at Google (Winters, Manshreck, Wright)', kind: 'book', locator: 'Chapter 14, Larger Testing: Why Not Have Larger Tests?; Driving out flakiness' },
     ],
     estimatedSeconds: 900,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric'],
+      limitations:
+        'Quarantine, isolation, async and time causes checked against Fowler and Software Engineering at Google ch. 14. The Google Testing Blog article was removed: its body could not be read. Rollout steps, metrics targets and the retry policy are judgement.',
+      fingerprint: 'cfa74d132fd45dfe',
+    },
   },
 ])

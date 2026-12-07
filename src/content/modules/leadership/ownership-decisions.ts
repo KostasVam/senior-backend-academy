@@ -358,7 +358,16 @@ export default defineQuestions('leadership', 'ownership-decisions', [
       { title: 'Site Reliability Engineering (Google): Postmortem Culture: Learning from Failure', url: 'https://sre.google/sre-book/postmortem-culture/', kind: 'book' },
     ],
     estimatedSeconds: 360,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references'],
+      limitations:
+        'Behavioural guidance read for balance, not verified fact. Nygard\'s ADR format and the blameless postmortem principles were checked; the sunk-cost point is general reasoning. The document-database story is fictional.',
+      fingerprint: '7432a593efa235bb',
+    },
   },
   {
     id: 'leadership-ownership-006',
@@ -437,7 +446,16 @@ export default defineQuestions('leadership', 'ownership-decisions', [
       { title: 'Site Reliability Engineering (Google): Eliminating Toil', url: 'https://sre.google/sre-book/eliminating-toil/', kind: 'book' },
     ],
     estimatedSeconds: 540,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['explanation', 'rubric', 'references'],
+      limitations:
+        'Prioritisation guidance read for balance, not verified fact. The SRE book toil chapter was read (toil definition, 50 percent goal); Reilly chapter 4 title came from a listing and the book was not read. The reserve of capacity is judgement.',
+      fingerprint: 'f75d2926a1615d42',
+    },
   },
   {
     id: 'leadership-ownership-007',
@@ -466,7 +484,7 @@ export default defineQuestions('leadership', 'ownership-decisions', [
       'Ignores the personal conflict, or discusses it in front of the team',
     ],
     explanation:
-      'The rubric describes signals, not a single correct answer.\n\nThis question tests decision leadership under conflict on a decision that is expensive to undo. The quality of the process matters as much as the outcome, because the team must live with it and the losing side must still commit.\n\n**Separate the people from the problem.** Talk to each engineer privately first. Acknowledge their expertise, name the tone problem, and agree on how the decision will be made.\n\n**Agree criteria before options.** What does the ledger actually need? For example: regulatory audit trail and retention, the ability to reconstruct balances at any past date, read patterns and latency, operational maturity, migration risk, team skills, cost. Weigh them with the stakeholders who own them (risk, compliance, operations).\n\n**Compare options against those criteria, including middle paths.** An append-only, double-entry ledger in PostgreSQL already never updates postings and can reconstruct any historical balance; adding a transactional outbox gives downstream projections an event stream. That may deliver most of the audit and projection benefits without replacing the store. Full event sourcing brings strengths (temporal queries, rebuilding projections) and costs (event schema evolution, eventual consistency of read models, snapshotting, new operational tooling).\n\n**Buy information cheaply.** A two-week spike that replays a month of real postings through each design, measuring the hardest query and the migration path, often settles more than another round of documents.\n\n**Decide and record.** The tech lead (or the named owner) decides, with the reasoning in an architecture decision record, including what was rejected and why, and the signals that would trigger a revisit.\n\n**After the decision.** Ask the engineer whose option lost to own the part where their concern matters most, such as the audit requirements or the risk mitigation plan.',
+      'The rubric describes signals, not a single correct answer.\n\nThis question tests decision leadership under conflict on a decision that is expensive to undo. The quality of the process matters as much as the outcome, because the team must live with it and the losing side must still commit.\n\n**Separate the people from the problem.** Talk to each engineer privately first. Acknowledge their expertise, name the tone problem, and agree on how the decision will be made.\n\n**Agree criteria before options.** What does the ledger actually need? For example: regulatory audit trail and retention, the ability to reconstruct balances at any past date, read patterns and latency, operational maturity, migration risk, team skills, cost. Weigh them with the stakeholders who own them (risk, compliance, operations).\n\n**Compare options against those criteria, including middle paths.** An append-only, double-entry ledger in PostgreSQL already never updates postings and can reconstruct any historical balance; adding a transactional outbox gives downstream projections an event stream (the relay may publish a message more than once, so projections must be idempotent). That may deliver most of the audit and projection benefits without replacing the store. Full event sourcing brings strengths (temporal queries, rebuilding projections) and costs (replaying old events through changed code and rules, eventual consistency of read models, snapshotting, new operational tooling).\n\n**Buy information cheaply.** A two-week spike that replays a month of real postings through each design, measuring the hardest query and the migration path, often settles more than another round of documents.\n\n**Decide and record.** The tech lead (or the named owner) decides, with the reasoning in an architecture decision record, including what was rejected and why, and the signals that would trigger a revisit.\n\n**After the decision.** Ask the engineer whose option lost to own the part where their concern matters most, such as the audit requirements or the risk mitigation plan.',
     productionImplications:
       'A ledger is a system of record; a botched migration produces wrong balances that may take months to discover and must be remediated with customers and regulators. Hard-to-reverse decisions therefore deserve a staged path: prototype, shadow run against the existing ledger with daily reconciliation, gradual cut-over with a rollback plan. Decisions made by attrition, where the most persistent voice wins, tend to be revisited repeatedly; a recorded decision with explicit revisit criteria ends the debate without suppressing future evidence.',
     misconceptions: [
@@ -515,10 +533,19 @@ export default defineQuestions('leadership', 'ownership-decisions', [
     references: [
       { title: 'Michael Nygard: Documenting Architecture Decisions', url: 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions', kind: 'article' },
       { title: 'Martin Fowler: Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html', kind: 'article' },
-      { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 3, Creating the Big Picture' },
+      { title: 'Chris Richardson: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
       { title: 'Getting to Yes (Roger Fisher and William Ury)', kind: 'book', locator: 'Chapter 2, Separate the People from the Problem' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric'],
+      limitations:
+        'Event sourcing capabilities and costs checked against Fowler; ADR format against Nygard; outbox against microservices.io. The comparison of the two designs for a ledger and the process advice are judgement. Getting to Yes chapter 2 was confirmed by title only.',
+      fingerprint: '2b85d70a3ea9c986',
+    },
   },
 ])

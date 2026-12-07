@@ -373,7 +373,16 @@ export default defineQuestions('leadership', 'delivery-incidents', [
       { title: 'Martin Fowler: Strangler Fig Application', url: 'https://martinfowler.com/bliki/StranglerFigApplication.html', kind: 'article' },
     ],
     estimatedSeconds: 360,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric'],
+      limitations:
+        'Strangler approach and the cost of rewrites checked against Fowler; characterization tests against Feathers chapter 13 (title confirmed from a listing, book not read). The legacy-billing story and numbers are fictional and are guidance, not fact.',
+      fingerprint: '6acff535e4322530',
+    },
   },
   {
     id: 'leadership-delivery-006',
@@ -450,6 +459,15 @@ export default defineQuestions('leadership', 'delivery-incidents', [
       { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 6, Why Have We Stopped?' },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'explanation', 'rubric'],
+      limitations:
+        'Brooks\'s law (training and communication overhead) confirmed via secondary sources; The Mythical Man-Month and Reilly chapter 6 were not read, and Brooks\'s chapter number comes from a listing. Re-estimation, overtime and scope advice is judgement.',
+      fingerprint: 'fc0544a56f7d7b32',
+    },
   },
 ])
