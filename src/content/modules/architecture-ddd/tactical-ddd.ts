@@ -725,37 +725,37 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
     options: [
       {
         id: 'no-save',
-        text: 'As written, `OrderConfirmed` is never published, because Spring Data publishes registered domain events only when a repository method such as `save` or `delete` is called with the aggregate.',
+        text: 'As written, `OrderConfirmed` is never published: Spring Data publishes registered events only from repository `save` and `delete` calls.',
         rationale:
           'Correct. Publication is tied to `save`, `saveAll`, `delete`, `deleteAll`, `deleteAllInBatch` and `deleteInBatch`. Dirty checking persists the state change but never touches the event list.',
       },
       {
         id: 'after-commit',
-        text: 'Once `orders.save(order)` is added, the listener runs after the confirming transaction has committed, because `AFTER_COMMIT` is the default phase of `@TransactionalEventListener`.',
+        text: 'Once `orders.save(order)` is added, the listener runs after the confirming transaction commits, because `AFTER_COMMIT` is the default phase.',
         rationale:
-          'Correct. The listener is bound to the commit phase by default and is skipped entirely if the transaction rolls back.',
+          'Correct. `AFTER_COMMIT` is the default phase of `@TransactionalEventListener`, so the listener is bound to the commit and is skipped if the transaction rolls back.',
       },
       {
         id: 'lost-writes',
-        text: 'Inside the listener, `accounts.save(account)` takes part in the transaction that has already committed, so the points are not committed unless the listener runs in a new transaction, for example with `REQUIRES_NEW`.',
+        text: 'Inside the listener, `accounts.save(account)` joins the transaction that has already committed, so the points are not committed unless the listener uses `REQUIRES_NEW`.',
         rationale:
           'Correct. In the after-commit callback the transactional resources may still be bound; data access joins the finished transaction and no further commit follows. Spring\'s documentation advises `PROPAGATION_REQUIRES_NEW` for transactional work at that point.',
       },
       {
         id: 'rollback',
-        text: 'If the listener throws an exception, the order confirmation is rolled back together with the loyalty change.',
+        text: 'If the listener throws an exception, the order confirmation is rolled back together with the loyalty change, because both run in the transaction that `confirm` opened.',
         rationale:
-          'Incorrect. The confirmation has already committed when an `AFTER_COMMIT` listener runs. The exception propagates to the caller of `confirm`, which can make a successful confirmation look failed.',
+          'Incorrect. The confirmation has already committed when an `AFTER_COMMIT` listener runs, so an exception cannot undo it. Spring\'s `TransactionSynchronization.afterCommit` documentation says a `RuntimeException` there is propagated to the caller, which can make a successful confirmation look failed.',
       },
       {
         id: 'crash',
-        text: 'If the process stops after the commit and before the listener has finished, the points are never added unless the event was also recorded durably, for example by Spring Modulith\'s event publication registry.',
+        text: 'If the process stops after the commit and before the listener finishes, the points are lost unless the event was also stored durably, as in Spring Modulith\'s event publication registry.',
         rationale:
           'Correct. The event exists only in memory. Spring Modulith\'s registry writes a publication entry in the original business transaction and marks it complete when the listener succeeds, so incomplete publications can be retried.',
       },
       {
         id: 'async',
-        text: 'Adding `@Async` to the listener makes delivery durable, because the event is handed to the executor before the confirming transaction commits.',
+        text: 'Adding `@Async` to the listener makes delivery durable, because the event is queued on the executor before the confirming transaction commits.',
         rationale:
           'Incorrect. A transactional listener is still invoked after commit, and `@Async` hands it to an in-memory executor queue. A crash loses queued tasks just the same.',
       },
@@ -810,6 +810,6 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
       { title: 'Spring Modulith reference: Working with Application Events', url: 'https://docs.spring.io/spring-modulith/reference/events.html', kind: 'official' },
     ],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '33521a230267bee2', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against Spring Framework TransactionSynchronization.afterCommit Javadoc.' },
   },
 ])

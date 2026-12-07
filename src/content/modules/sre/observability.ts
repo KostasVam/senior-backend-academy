@@ -867,27 +867,27 @@ export default defineQuestions('sre', 'observability', [
       },
       {
         id: 'le-ratio',
-        text: '`rate(http_request_duration_seconds_bucket{le="0.3"}[5m]) / rate(http_request_duration_seconds_count[5m])` is the share of requests that took 300 ms or less, with no interpolation error.',
+        text: '`rate(http_request_duration_seconds_bucket{le="0.3"}[5m]) / rate(http_request_duration_seconds_count[5m])` is the share of requests that took 300 ms or less.',
         rationale:
-          'Correct. Buckets are cumulative: the `le="0.3"` counter counts every observation less than or equal to 0.3 s. Because 0.3 is a real boundary, the share is a plain ratio of counters, which is why SLO thresholds should coincide with a boundary.',
+          'Correct. Buckets are cumulative: the `le="0.3"` counter counts every observation less than or equal to 0.3 s. Because 0.3 is a real boundary, there is no interpolation error and the share is a plain ratio of counters, which is why SLO thresholds should coincide with a boundary.',
       },
       {
         id: 'series-cost',
-        text: 'Adding a boundary at 0.25 s adds one more time series for every combination of `instance`, `route` and `method` that already exists.',
+        text: 'A new boundary at 0.25 s adds one time series per existing combination of `instance`, `route` and `method`.',
         rationale:
           'Correct. Each bucket is its own `_bucket` series per label combination. Bucket count multiplies the cardinality of the metric, which is the cost side of finer resolution.',
       },
       {
         id: 'exact-quantile',
-        text: '`histogram_quantile(0.99, ...)` returns the duration of a real request: the one at the 99th percentile rank.',
+        text: '`histogram_quantile(0.99, ...)` returns the exact duration of the request at the 99th percentile rank, because the histogram keeps a sample of the raw observations.',
         rationale:
-          'The histogram no longer contains individual durations. `histogram_quantile` finds the bucket holding the rank and interpolates linearly inside it, so the result is an estimate whose error depends on the bucket width.',
+          'The histogram keeps no raw observations, only bucket counters, a sum and a count (Prometheus histogram documentation). `histogram_quantile` finds the bucket holding the rank and interpolates linearly inside it, so the result is an estimate whose error depends on the bucket width.',
       },
       {
         id: 'non-cumulative',
-        text: 'The `le="0.3"` counter counts only requests that took more than 0.1 s and at most 0.3 s.',
+        text: 'The `le="0.3"` counter counts only requests that took more than 0.1 s and at most 0.3 s, so `_count` is the sum of all the `_bucket` series.',
         rationale:
-          'Prometheus histogram buckets are cumulative. The `le="0.3"` bucket includes everything at or below 0.3 s, also the requests counted in the 0.05 and 0.1 buckets.',
+          'Prometheus histogram buckets are cumulative. The `le="0.3"` bucket includes everything at or below 0.3 s, also the requests counted in the 0.05 and 0.1 buckets, and `_count` equals the `le="+Inf"` bucket, not the sum of all buckets.',
       },
       {
         id: 'sum-not-additive',
@@ -958,7 +958,7 @@ export default defineQuestions('sre', 'observability', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: 'a8afa6f97bd584a6', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against the Prometheus histogram documentation.' },
   },
   {
     id: 'sre-observability-009',

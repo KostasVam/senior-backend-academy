@@ -599,7 +599,7 @@ export default defineQuestions('sre', 'reliability-targets', [
     options: [
       {
         id: 'hypothesis',
-        text: 'A steady-state hypothesis in terms of user-facing SLIs, for example that the order success ratio and p99 latency stay within the SLO during the injection.',
+        text: 'A steady-state hypothesis in user-facing SLIs, for example that order success ratio and p99 latency stay within the SLO.',
         rationale:
           'Correct. The experiment tests whether the system\'s observable behaviour stays normal under the fault. Stating it in SLIs makes the outcome measurable and ties it to what users experience.',
       },
@@ -611,7 +611,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
       {
         id: 'abort',
-        text: 'Abort conditions that stop the injection automatically when the SLIs cross a threshold, plus a manual stop that works instantly.',
+        text: 'Automatic abort conditions on SLI thresholds, plus a manual stop that works instantly.',
         rationale:
           'Correct. The purpose is to learn, not to cause an incident. An automatic and a manual stop bound the impact if the hypothesis is wrong.',
       },
@@ -623,7 +623,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
       {
         id: 'success-no-findings',
-        text: 'Counting the experiment as successful only if no weakness is found, and as failed otherwise.',
+        text: 'Counting the experiment as successful only if no weakness is found, and as failed otherwise, because the aim is to demonstrate resilience.',
         rationale:
           'Finding a weakness under controlled conditions is the most valuable outcome. An experiment fails when it produces no reliable conclusion or harms users beyond its bounds.',
       },
@@ -635,9 +635,9 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
       {
         id: 'staging-enough',
-        text: 'Skipping the production run if the same experiment passed in staging, since the code is identical.',
+        text: 'Skipping the production run if the same experiment passed in staging, since identical code behaves identically under the same injected fault.',
         rationale:
-          'Staging differs in traffic shape, data, configuration and dependencies. Rehearsing there first is sensible, but it does not show how production behaves, which is why the experiment targets production with a small blast radius.',
+          'The Principles of Chaos Engineering say that system behaviour depends on environment and traffic patterns, and that sampling real traffic is the reliable way to capture the request path. Staging differs in traffic shape, data, configuration and dependencies. Rehearsing there first is sensible, but it does not show how production behaves, which is why the experiment targets production with a small blast radius.',
       },
     ],
     answer: ['hypothesis', 'blast-radius', 'abort'],
@@ -696,7 +696,7 @@ export default defineQuestions('sre', 'reliability-targets', [
       },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '5ff64625f64b313e', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against the Principles of Chaos Engineering.' },
   },
   {
     id: 'sre-targets-008',

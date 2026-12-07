@@ -497,13 +497,13 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     options: [
       {
         id: 'context',
-        text: 'The context: the forces and constraints at the time, such as required delivery guarantees, team experience and existing infrastructure.',
+        text: 'The context: the forces and constraints at the time, such as delivery guarantees, team experience and infrastructure.',
         rationale:
           'Correct. Context explains why the decision made sense when it was taken. Without it, later readers cannot tell whether the reasons still hold.',
       },
       {
         id: 'consequences',
-        text: 'The consequences, including the negative ones the team accepts, such as operating a cluster and handling duplicate deliveries.',
+        text: 'The consequences, including accepted negatives such as operating a cluster and handling duplicate deliveries.',
         rationale:
           'Correct. Recording the costs that were knowingly accepted is what distinguishes a decision record from an announcement.',
       },
@@ -571,7 +571,7 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
       { title: 'Martin Fowler: Architecture Decision Record', url: 'https://martinfowler.com/bliki/ArchitectureDecisionRecord.html', kind: 'article' },
     ],
     estimatedSeconds: 75,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: 'ed90cc1f3b6e413c', limitations: 'Options reworded to remove answer cues on 2026-12-07; wording changes only, no new factual claims were added.' },
   },
   {
     id: 'arch-styles-007',

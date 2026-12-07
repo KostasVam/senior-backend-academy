@@ -730,38 +730,38 @@ export default defineQuestions('testing', 'async-reliability', [
     options: [
       {
         id: 'warmup',
-        text: 'There is no warm-up: much of the time is spent before the JIT compiler has optimised `parse`, so the number mixes interpretation, profiling and compilation instead of measuring steady state.',
+        text: 'There is no warm-up, so much of the time is spent before the JIT compiler has optimised `parse` and the number is not a steady-state figure.',
         rationale:
-          'Correct. A thousand calls in a fresh JVM fall largely in the interpreted and early-compiled phases. The result depends on compilation timing more than on the parser.',
+          'Correct. The number mixes interpretation, profiling and compilation. A thousand calls in a fresh JVM fall largely in the interpreted and early-compiled phases. The result depends on compilation timing more than on the parser.',
       },
       {
         id: 'dead-code',
-        text: 'The result of `parse` is discarded, so the JIT may remove work whose result is never used, and the loop can measure less than real use does.',
+        text: 'The result of `parse` is discarded, so the JIT may remove work whose result is never used.',
         rationale:
           'Correct. Dead-code elimination is a standard microbenchmark pitfall. JMH avoids it by returning the value from the benchmark method or consuming it with a `Blackhole`.',
       },
       {
         id: 'noise',
-        text: 'One run on a shared machine gives a single sample with unknown variance; a 5% threshold on it will flag noise as regressions and miss real ones.',
+        text: 'One run on a shared machine is a single sample with unknown variance, so a 5% threshold flags noise and can miss real regressions.',
         rationale:
           'Correct. Without several forks and iterations and an error estimate, there is no way to tell a 5% change from run-to-run variation, which on shared virtual machines often exceeds 5%.',
       },
       {
         id: 'nanotime',
-        text: '`System.nanoTime()` typically has a resolution of one millisecond; `System.currentTimeMillis()` would be more precise.',
+        text: '`System.nanoTime()` returns wall-clock time with about one millisecond of resolution, so `System.currentTimeMillis()` is the more precise timer for measuring elapsed time.',
         rationale:
-          'Reversed. `nanoTime` is the monotonic high-resolution timer meant for measuring elapsed time; `currentTimeMillis` is wall-clock time, coarser, and can jump when the clock is adjusted.',
+          'Reversed. The `System.nanoTime` Javadoc says it can only be used to measure elapsed time, is not related to any notion of wall-clock time, and has a resolution at least as good as `currentTimeMillis()`. `currentTimeMillis` is wall-clock time, whose granularity may be tens of milliseconds on some operating systems.',
       },
       {
         id: 'same-jvm',
-        text: 'The benchmark should run inside the same JVM as the unit tests, so that the classes are already loaded and compiled when it starts.',
+        text: 'The benchmark should run inside the same JVM as the unit tests, so that classes are already loaded and the JIT has already compiled the shared code paths.',
         rationale:
-          'That would make the result depend on which other code ran first, including the profile the JIT collected from it. JMH forks a fresh JVM per trial precisely to isolate measurements.',
+          'The JMH forking sample explains that profile data gathered by other code in the same JVM carries over and can mix into the measurement. That would make the result depend on which other code ran first, including the profile the JIT collected from it. JMH forks a fresh JVM per trial precisely to isolate measurements.',
       },
       {
         id: 'integer-division',
-        text: 'Integer division by 1,000 makes the result meaningless; the elapsed time must be converted to `double` before dividing.',
-        rationale: 'Truncating a nanosecond figure discards less than one nanosecond per operation, which is irrelevant compared with the other problems.',
+        text: 'Integer division by 1,000 makes the result meaningless: `long` division rounds the figure to whole microseconds, so the elapsed time must be converted to `double` first.',
+        rationale: 'The divisor is the loop count, not a unit conversion. Integer division rounds toward zero (JLS 15.17.2), so the figure is truncated to a whole nanosecond and loses less than one nanosecond per operation, which is irrelevant compared with the other problems.',
       },
     ],
     answer: ['warmup', 'dead-code', 'noise'],
@@ -801,7 +801,7 @@ export default defineQuestions('testing', 'async-reliability', [
       { title: 'Aleksey Shipilev: Nanotrusting the Nanotime', url: 'https://shipilev.net/blog/2014/nanotrusting-nanotime/', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: 'c294f34e0fe0d2a5', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against the System.nanoTime Javadoc, JLS 15.17.2 and the JMH forking sample.' },
   },
   {
     id: 'testing-async-009',

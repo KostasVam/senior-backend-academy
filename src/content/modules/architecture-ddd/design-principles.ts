@@ -361,31 +361,31 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
     options: [
       {
         id: 'knowledge',
-        text: 'DRY is about having one authoritative representation of each piece of knowledge, so identical code that encodes two different business rules is not in itself a DRY violation.',
+        text: 'DRY concerns one authoritative representation of each piece of knowledge, so identical code for two different business rules is not a DRY violation.',
         rationale:
           'Correct. The original formulation of DRY is about knowledge, not text. Two rules owned by different parts of the business can look the same today and still be separate pieces of knowledge.',
       },
       {
         id: 'coupling',
-        text: 'Sharing the helper couples the two rules: if collections later moves its first reminder to 21 days, someone must add a parameter or flag to the helper or risk changing billing by accident.',
+        text: 'Sharing the helper couples the two rules: if collections moves its reminder to 21 days, the helper needs a parameter or billing may change by accident.',
         rationale:
           'Correct. A shared implementation creates a dependency between the modules. When the rules diverge, the usual reaction is to add parameters to the shared code, which is how a wrong abstraction grows.',
       },
       {
         id: 'same-reason',
-        text: 'A useful test is whether the two checks must change together for the same reason, and answering that requires asking the business rather than comparing the code.',
+        text: 'A useful test is whether the two checks must change together for the same reason, which the business can answer and a code comparison cannot.',
         rationale:
           'Correct. The question is whether both lines derive from one rule, for example one contractual payment term, or from two policies owned by different people. The diff cannot tell you that.',
       },
       {
         id: 'contract-term',
-        text: 'If both 30-day figures come from one contractual payment term, a single shared definition of that term is the right design, even though the modules are separate.',
+        text: 'If both 30-day figures come from one contractual payment term, a single shared definition of that term is the right design.',
         rationale:
           'Correct. Then it is one piece of knowledge, and two copies would drift. The shared definition belongs with whichever module owns the payment terms, exposed through its API.',
       },
       {
         id: 'rule-of-three',
-        text: 'Once a third module adds the same check, the rule of three makes extraction the right call, whatever each copy represents.',
+        text: 'Once a third module adds the same check, the rule of three makes extraction the right call, whatever business rule each copy represents.',
         rationale:
           'Incorrect. The rule of three is a heuristic about when enough examples exist to see a real abstraction. Counting copies cannot turn three different rules into one.',
       },
@@ -435,7 +435,7 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
       { title: 'Martin Fowler: Beck Design Rules', url: 'https://martinfowler.com/bliki/BeckDesignRules.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '1278f7598cd1cf4e', limitations: 'Options reworded to remove answer cues on 2026-12-07; wording changes only, no new factual claims were added.' },
   },
   {
     id: 'arch-principles-005',

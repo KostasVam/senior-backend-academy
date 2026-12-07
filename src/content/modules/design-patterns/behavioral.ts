@@ -720,15 +720,15 @@ export default defineQuestions('design-patterns', 'behavioral', [
     options: [
       {
         id: 'compose',
-        text: 'Composing rules with `and`, `or` and `not` lets a rule such as "overdue and not disputed" be named once and reused, for example to validate one account and to decide which accounts a job processes.',
+        text: 'A rule such as "overdue and not disputed" can be built once from `and`, `or` and `not`, then reused to validate one account and to select accounts.',
         rationale:
           'Correct. This is the purpose of the pattern: business predicates as named, combinable objects instead of conditions repeated across services.',
       },
       {
         id: 'in-memory',
-        text: 'Selecting accounts with `findAll()` followed by filtering with `isSatisfiedBy` gives the right result, but reads every account into memory; for selection over a large table the rule has to be expressed in the query.',
+        text: 'Filtering the result of `findAll()` with `isSatisfiedBy` selects the right accounts but reads every account into memory.',
         rationale:
-          'Correct. The in-memory form is ideal for checking one object. Used for selection it turns a filter into a full table read plus entity materialisation.',
+          'Correct. For selection over a large table the rule has to be expressed in the query. The in-memory form is ideal for checking one object. Used for selection it turns a filter into a full table read plus entity materialisation.',
       },
       {
         id: 'criteria',
@@ -738,13 +738,13 @@ export default defineQuestions('design-patterns', 'behavioral', [
       },
       {
         id: 'equivalent',
-        text: 'When the in-memory and the JPA version of a rule are written from the same requirement, they are guaranteed to select the same accounts.',
+        text: 'When the in-memory and the JPA version of a rule are written from the same requirement, they are guaranteed to select the same accounts, because both apply the same predicate logic.',
         rationale:
           'Two implementations can disagree: SQL\'s three-valued logic treats `NULL` differently from Java\'s `null` checks, string comparison depends on the database collation, and date conditions depend on time zones. Equivalence has to be tested, not assumed.',
       },
       {
         id: 'class-per-combination',
-        text: 'The pattern requires a separate class for every combination of conditions that the business uses.',
+        text: 'The pattern requires a separate class for every combination of conditions that the business uses, so that each combination can be named and tested.',
         rationale:
           'The opposite: combinators build combinations from a small set of leaf specifications at run time. Classes are needed for leaf rules, not for each combination.',
       },
@@ -796,7 +796,7 @@ export default defineQuestions('design-patterns', 'behavioral', [
       { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 9, Making Implicit Concepts Explicit: Specification' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '9eac849cf5329ea6', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against Spring Data JPA Specification Javadoc.' },
   },
   {
     id: 'patterns-behavioral-008',

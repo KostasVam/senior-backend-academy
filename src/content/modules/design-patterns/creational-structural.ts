@@ -287,13 +287,13 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       },
       {
         id: 'immutable',
-        text: '`LoanOffer` can keep all of its fields `final`, because it is still created in a single constructor call that copies the values from the builder.',
+        text: '`LoanOffer` can keep all of its fields `final`, because it is still created by one constructor call.',
         rationale:
           'Correct. The mutable, step-by-step part lives in the builder. The product is constructed once, fully initialised, which is the advantage over setters on the object itself.',
       },
       {
         id: 'cross-field',
-        text: 'A rule that relates two fields, such as "fixed-rate months must not exceed the term", belongs in `build()` or the constructor it calls, not in the individual builder methods.',
+        text: 'A rule relating two fields, such as "fixed-rate months must not exceed the term", belongs in `build()` or the constructor it calls.',
         rationale:
           'Correct. Builder methods can be called in any order and any number of times, so a single method cannot know the final value of another field. Only at `build()` is the whole set of values known.',
       },
@@ -362,7 +362,7 @@ export default defineQuestions('design-patterns', 'creational-structural', [
       { title: 'Refactoring.Guru: Builder', url: 'https://refactoring.guru/design-patterns/builder', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: 'bea2e94abc4a6481', limitations: 'Options reworded to remove answer cues on 2026-12-07; wording changes only, no new factual claims were added.' },
   },
   {
     id: 'patterns-creational-004',

@@ -88,7 +88,7 @@ Cues that let a test-wise reader pick the answer without knowing the subject. Lo
 
 - **Correct option is the longest** (single choice): 35%. Chance level is about 25% to 33%.
 - **Correct option is clearly the longest** (at least 25% longer than every other option): 0%, 0 questions.
-- **Multiple choice, correct options longer on average than wrong ones:** 79% of 71 questions. About 50% is neutral.
-- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 20% of wrong options and 21% of correct ones. A large gap teaches "absolute means wrong".
+- **Multiple choice, correct options longer on average than wrong ones:** 68% of 71 questions. About 50% is neutral.
+- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 20% of wrong options and 20% of correct ones. A large gap teaches "absolute means wrong".
 - **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 162, position 2: 16, position 3: 16, position 4: 5.
 - **Option texts repeated in three or more questions:** none.

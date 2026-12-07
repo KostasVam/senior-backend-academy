@@ -578,19 +578,19 @@ export default defineQuestions('testing', 'strategy-design', [
     options: [
       {
         id: 'no-outcome',
-        text: 'The outcome is never checked: no assertion on the balances after the transfer, so moving the wrong amount, or in the wrong direction, would still pass.',
+        text: 'No assertion checks the balances after the transfer, so moving the wrong amount, or in the wrong direction, would still pass.',
         rationale:
           'Correct. The test checks that the service talked to the repository, not that money moved correctly. The balances of `from` and `to` (or the saved arguments) are the behaviour that matters.',
       },
       {
         id: 'verify-stubs',
-        text: 'Verifying the `findById` calls repeats the stubbing and ties the test to how the service loads data, so a harmless refactoring breaks it without protecting behaviour.',
+        text: 'Verifying the `findById` calls repeats the stubbing and ties the test to how the service loads data.',
         rationale:
-          'Correct. If the service did not call `findById`, it could not get the accounts and the outcome assertions would fail anyway. Verifying stubbed queries only adds coupling to implementation details.',
+          'Correct. A harmless refactoring would break the test without any behaviour being at risk. If the service did not call `findById`, it could not get the accounts and the outcome assertions would fail anyway. Verifying stubbed queries only adds coupling to implementation details.',
       },
       {
         id: 'name',
-        text: 'The name `transfer` states no expected behaviour; when the test fails, the report does not say which rule was broken.',
+        text: 'The name `transfer` states no expected behaviour, so a failure report does not say which rule broke.',
         rationale:
           'Correct. A name such as `movesAmountFromSourceToTarget` documents the rule and makes a red build informative. It matters more as the class gains tests for insufficient funds and other cases.',
       },
@@ -602,15 +602,15 @@ export default defineQuestions('testing', 'strategy-design', [
       },
       {
         id: 'one-assert',
-        text: 'A test may contain only one assertion, so the three `verify` calls should be split into three separate tests.',
+        text: 'A test may contain only one assertion, so the three `verify` calls should be split into three separate tests, each failing for exactly one reason.',
         rationale:
           'The useful rule is one behaviour per test, not one assertion. Several assertions about the same outcome belong together.',
       },
       {
         id: 'matcher',
-        text: '`any(Account.class)` is a bug, because Mockito argument matchers cannot be used inside `verify`.',
+        text: '`any(Account.class)` is a bug, because Mockito argument matchers work only in `when` stubbing, and `verify` needs a concrete `Account` instance.',
         rationale:
-          'Matchers are allowed in `verify` and are common there. The only rule is that if one argument uses a matcher, all arguments of that call must.',
+          'Mockito\'s `ArgumentMatchers` documentation says matchers can be used for both verification and stubbing, and they are common in `verify`. The only rule is that if one argument uses a matcher, all arguments of that call must.',
       },
     ],
     answer: ['no-outcome', 'verify-stubs', 'name'],
@@ -649,7 +649,7 @@ export default defineQuestions('testing', 'strategy-design', [
       { title: 'Martin Fowler: Mocks Aren\'t Stubs', url: 'https://martinfowler.com/articles/mocksArentStubs.html', kind: 'article' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: 'f94fa575229d10be', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against Mockito ArgumentMatchers documentation.' },
   },
   {
     id: 'testing-strategy-008',

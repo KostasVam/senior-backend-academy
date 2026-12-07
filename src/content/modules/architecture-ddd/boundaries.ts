@@ -502,37 +502,37 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
     options: [
       {
         id: 'pricing-together',
-        text: 'Pricing and promotions belong in the same service, or should stay in the monolith together: split apart, most of their changes would become coordinated releases of two services.',
+        text: 'Pricing and promotions should be kept together, in one service or in the monolith.',
         rationale:
-          'Correct. 184 of 230 pricing commits (80%) and 184 of 205 promotions commits (90%) touch both. Add 14 calls per checkout and two jointly written tables, and the pair behaves as one capability.',
+          'Correct. Split apart, most of their changes would become coordinated releases of two services. 184 of 230 pricing commits (80%) and 184 of 205 promotions commits (90%) touch both. Add 14 calls per checkout and two jointly written tables, and the pair behaves as one capability.',
       },
       {
         id: 'invoicing-first',
-        text: 'Invoicing is a reasonable early extraction candidate: it rarely changes together with checkout, is called once per checkout, and writes no tables that other modules write.',
+        text: 'Invoicing is a reasonable early extraction candidate, as it rarely changes together with checkout and shares no written tables.',
         rationale:
-          'Correct. Only 21 of 140 invoicing commits (15%) also touch checkout, the runtime interaction is a single call, and there is no shared write ownership to untangle.',
+          'Correct. Only 21 of 140 invoicing commits (15%) also touch checkout, the runtime interaction is a single call per checkout, and there is no shared write ownership to untangle.',
       },
       {
         id: 'cart-owner',
-        text: 'Before checkout is extracted, the `cart` table that both cart and checkout write needs a single owner, with the other module going through its API.',
+        text: 'Before checkout is extracted, the `cart` table that both cart and checkout write needs a single owner.',
         rationale:
-          'Correct. Two writers of one table cannot be separated into two services without either keeping a shared database or deciding who owns the data.',
+          'Correct. Two writers of one table cannot be separated into two services without either keeping a shared database or deciding who owns the data. The other module then reaches it through the owner\'s API.',
       },
       {
         id: 'catalog-merge',
-        text: 'Catalog and shipping should be merged into one module, since some changes still cross between them.',
+        text: 'Catalog and shipping should be merged into one module, since 9 commits touching both show that their changes are coupled.',
         rationale:
           'Nine co-changes against 150 and 120 commits is about 6 to 8%, which is normal background coupling, with no calls and no shared tables. It is no argument for merging.',
       },
       {
         id: 'cache',
-        text: 'Pricing and promotions can be split safely if a cache is placed between them to absorb the 14 calls per checkout.',
+        text: 'Pricing and promotions can be split safely if a cache is placed between them to absorb the 14 calls per checkout, since the change coupling then no longer matters.',
         rationale:
           'A cache addresses latency, not the 80 to 90% change coupling or the jointly written tables, which would still force coordinated releases and cross-service consistency.',
       },
       {
         id: 'low-cochange-safe',
-        text: 'Any pair with low co-change can be split safely, whatever the number of synchronous calls between them at run time.',
+        text: 'Any pair with under 10% shared commits can be split safely, whatever the number of synchronous calls between them at run time.',
         rationale:
           'Change coupling is one signal. Runtime coupling matters too: a pair with low co-change but many synchronous calls per request would add latency and failure points on the critical path.',
       },
@@ -576,7 +576,7 @@ export default defineQuestions('architecture-ddd', 'boundaries', [
       { title: 'Zhamak Dehghani: How to break a monolith into microservices', url: 'https://martinfowler.com/articles/break-monolith-into-microservices.html', kind: 'article' },
     ],
     estimatedSeconds: 150,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '50cd5cf70b52d725', limitations: 'Options reworded to remove answer cues on 2026-12-07; new distractors checked against the exhibit.' },
   },
   {
     id: 'arch-boundaries-007',

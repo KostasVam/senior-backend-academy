@@ -259,25 +259,25 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
     options: [
       {
         id: 'proxy',
-        text: 'A bean with `@Transactional` methods is handed to its callers as a proxy object, which begins and completes the transaction around a call to the real bean.',
+        text: 'A bean with `@Transactional` methods is handed to callers as a proxy that starts and completes the transaction around calls to the real bean.',
         rationale:
           'Correct. Spring creates a JDK dynamic proxy or a generated subclass that exposes the same type as the target and intercepts calls. This is the Proxy pattern, and it is why only calls that arrive through the proxy are transactional.',
       },
       {
         id: 'template',
-        text: '`JdbcTemplate.query(sql, rowMapper)` keeps the fixed steps (obtain connection, execute, iterate, translate exceptions, release) and takes the varying step as a callback object.',
+        text: '`JdbcTemplate.query(sql, rowMapper)` keeps the fixed steps (connection, execute, iterate, exception translation, release) and takes the varying step as a callback.',
         rationale:
           'Correct. It serves the purpose of Template Method, a fixed skeleton with a variable step, but supplies the variable step by composition (a callback) instead of by subclassing.',
       },
       {
         id: 'factory-bean',
-        text: 'A `FactoryBean<T>` is a bean whose purpose is to create another object: the container exposes the result of `getObject()`, not the factory itself, under the bean name.',
+        text: 'A `FactoryBean<T>` is a bean that creates another object: the container exposes the result of `getObject()`, not the factory, under the bean name.',
         rationale:
           'Correct. It is a factory plugged into the container, used when constructing an object needs code that a plain bean definition cannot express.',
       },
       {
         id: 'observer',
-        text: '`ApplicationEventPublisher` together with `@EventListener` methods is an Observer implementation: the publishing bean has no reference to the beans that react.',
+        text: '`ApplicationEventPublisher` with `@EventListener` methods is an Observer implementation: the publisher has no reference to the listeners.',
         rationale:
           'Correct. The application context acts as the subject, keeps the registry of listeners and dispatches each event to those whose parameter type matches.',
       },
@@ -346,7 +346,7 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
       { title: 'Spring Framework reference: Bean scopes', url: 'https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html', kind: 'official' },
     ],
     estimatedSeconds: 120,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06', fingerprint: 'ebed1aa6c10594f6', limitations: 'Options reworded to remove answer cues on 2026-12-07; wording changes only, no new factual claims were added.' },
   },
   {
     id: 'patterns-applied-004',
