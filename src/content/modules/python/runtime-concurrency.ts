@@ -289,4 +289,510 @@ export default defineQuestions('python', 'runtime-concurrency', [
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'python-runtime-004',
+    tags: ['reference-counting', 'garbage-collection', 'reference-cycles', 'finalizers'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'When objects with and without a reference cycle are freed',
+    prompt: 'Assume the default CPython build (with the GIL), version 3.11 or later. What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          import gc
+
+          freed = []
+
+
+          class Node:
+              def __init__(self, name):
+                  self.name = name
+                  self.peer = None
+
+              def __del__(self):
+                  freed.append(self.name)
+
+
+          gc.disable()
+
+          a = Node("a")
+          del a
+          print("after del a:", freed)
+
+          b = Node("b")
+          c = Node("c")
+          b.peer = c
+          c.peer = b
+          del b, c
+          print("after del b, c:", freed)
+
+          gc.collect()
+          print("after collect:", sorted(freed))
+        `,
+        expectedOutput: "after del a: ['a']\nafter del b, c: ['a']\nafter collect: ['a', 'b', 'c']\n",
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: "`after del a: []`, `after del b, c: []`, `after collect: ['a', 'b', 'c']`",
+        rationale:
+          'This treats CPython like a tracing-only runtime such as the JVM, where nothing is freed until a collection runs. CPython frees an object as soon as its reference count drops to zero.',
+      },
+      {
+        id: 'b',
+        text: "`after del a: ['a']`, `after del b, c: ['a', 'b', 'c']`, `after collect: ['a', 'b', 'c']`",
+        rationale:
+          '`del` removes names, not objects. After `del b, c` each node is still referenced by the other\'s `peer` attribute, so neither count reaches zero.',
+      },
+      {
+        id: 'c',
+        text: "`after del a: ['a']`, `after del b, c: ['a']`, `after collect: ['a', 'b', 'c']`",
+        rationale:
+          'Correct. `a` is freed immediately by reference counting. The cycle keeps `b` and `c` alive until the cyclic garbage collector runs, which `gc.collect()` forces even while automatic collection is disabled.',
+      },
+      {
+        id: 'd',
+        text: "`after del a: ['a']`, `after del b, c: ['a']`, `after collect: ['a']`",
+        rationale:
+          'Before Python 3.4, cycles containing objects with `__del__` were not collected and ended up in `gc.garbage`. PEP 442 removed that restriction, so the cycle is collected and both finalizers run.',
+      },
+    ],
+    answer: 'c',
+    explanation:
+      'CPython uses two mechanisms.\n\n**Reference counting** is the primary one. Every object counts the references to it; when the count drops to zero the object is destroyed at once, `__del__` runs, and memory is released. `del a` removes the only reference, so `"a"` is recorded immediately.\n\n**The cyclic garbage collector** handles what reference counting cannot: groups of objects that refer to each other. After `del b, c` no name refers to the nodes, but each still has a count of one from the other\'s `peer` attribute. They stay alive until the collector finds the unreachable cycle. `gc.disable()` only stops *automatic* collection; `gc.collect()` still runs a full collection.\n\nSince Python 3.4 (PEP 442), objects with `__del__` inside a cycle are finalized and collected normally. The order in which `b` and `c` are finalized is not specified, which is why the program sorts the list.',
+    productionImplications:
+      'Reference counting makes resource release prompt and predictable for acyclic objects, which is why many CPython programs get away without `with` blocks for files. Do not rely on it: cycles delay release until a collection, other Python implementations do not use reference counting, and exceptions keep frames alive through tracebacks. Release sockets, files and locks explicitly. Cycles are also a latency concern: large heaps with many container objects make full collections take noticeable time, which is why some services tune `gc.set_threshold` or call `gc.freeze()` after start-up. Use `weakref` for back-references (parent pointers, caches, observers) to avoid creating cycles in the first place.',
+    misconceptions: [
+      {
+        claim: '`del x` deletes the object.',
+        correction: 'It deletes the name. The object is destroyed only when no references remain, which may be immediately or, with a cycle, at the next collection.',
+      },
+      {
+        claim: 'Python frees memory only when the garbage collector runs.',
+        correction: 'In CPython most objects are freed by reference counting the moment their last reference disappears. The collector exists for cycles.',
+      },
+    ],
+    modelAnswer:
+      'It prints a list with a after the first delete, still only a after deleting b and c, and a, b and c after the collect. CPython frees objects through reference counting, so a goes away immediately. b and c reference each other, so deleting the names leaves each with a count of one, and only the cyclic collector can reclaim them. Disabling gc stops automatic collection, but an explicit collect still runs, and since PEP 442 objects with finalizers in cycles are collected too. In practice I avoid relying on finalizers and use weak references for back-pointers.',
+    followUps: [
+      {
+        prompt: 'An exception object is stored in a variable that outlives the `except` block. Why can that keep large objects alive, and what does Python do to limit it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The exception holds its traceback, the traceback holds frames, and frames hold all their local variables',
+          'A frame that refers to the exception creates a cycle that only the collector can break',
+          'Python deletes the `as` name at the end of the `except` block for this reason',
+          'Store only what is needed (message, type) or clear the traceback if the exception must be kept',
+        ],
+      },
+      {
+        prompt: 'Why do services that fork workers sometimes call `gc.freeze()` before forking?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'After fork, memory pages are shared copy-on-write between parent and child',
+          'A collection in the child writes to GC metadata of objects inherited from the parent, which copies the pages they live on',
+          '`gc.freeze()` moves current objects into a permanent generation that later collections ignore',
+          'Reference count updates still write to objects, so it reduces copy-on-write rather than preventing it',
+        ],
+      },
+    ],
+    prerequisites: ['Objects and references', 'What a reference cycle is'],
+    versions: [
+      { tech: 'CPython', range: '3.4+', note: 'PEP 442: objects with __del__ in reference cycles are collected.' },
+      { tech: 'CPython', range: '3.13+ free-threaded', note: 'Reference counting is implemented differently (biased and deferred counting); the question assumes the default build.' },
+    ],
+    references: [
+      { title: 'gc: garbage collector interface', url: 'https://docs.python.org/3/library/gc.html', kind: 'official' },
+      { title: 'PEP 442: Safe object finalization', url: 'https://peps.python.org/pep-0442/', kind: 'spec' },
+      { title: 'Data model: object.__del__', url: 'https://docs.python.org/3/reference/datamodel.html#object.__del__', kind: 'spec' },
+    ],
+    hints: ['What is the reference count of each node right after `del b, c`?', 'Does `gc.disable()` affect an explicit `gc.collect()`?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-runtime-005',
+    tags: ['gil', 'thread-pool', 'throughput', 'littles-law'],
+    difficulty: 'advanced',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Throughput ceiling of a thread pool calling a slow API',
+    prompt:
+      'A worker process on **CPython 3.12 (default build, with the GIL)** pulls tasks from an always-full queue and runs them on a `ThreadPoolExecutor` with **32 threads**. Each task:\n\n1. waits **240 ms** for an HTTP response (the GIL is released while waiting);\n2. then spends **10 ms** of pure-Python CPU time parsing the response (holding the GIL).\n\nThe host has 8 idle cores. Ignoring thread-switching overhead, what is the maximum sustainable throughput of this one process, in tasks per second?',
+    unit: 'tasks per second',
+    expected: 100,
+    fullWithinPct: 10,
+    partialWithinFactor: 1.2,
+    explanation:
+      'Two limits apply; the lower one wins.\n\n**Thread limit (Little\'s law).** Each task occupies a thread for at least 240 + 10 = 250 ms. With 32 threads, at most 32 tasks are in progress, so throughput is at most 32 ÷ 0.25 s = **128 tasks per second**.\n\n**GIL limit.** The 10 ms of parsing must hold the GIL, and only one thread can hold it at a time, however many cores the host has. The process can therefore do at most 1 s ÷ 0.010 s = **100 parses per second**.\n\nThe ceiling is **100 tasks per second**, set by the GIL, not by the pool size. At that rate about 100 × 0.25 = 25 threads are busy on average, so adding threads changes nothing; as the GIL saturates, threads queue for it and per-task latency rises.\n\nTo go higher: run more processes (8 processes give roughly 800 per second if the API allows it), make parsing cheaper or move it into native code that releases the GIL, or use a free-threaded build once every dependency supports it.',
+    productionImplications:
+      'This is the usual shape of a threaded Python service that "stops scaling": throughput flattens while CPU use of the process sits at about one core, latency climbs, and adding threads makes it worse. Measure CPU time per task (`time.process_time` or a profiler) as well as wall time; the CPU part caps throughput per process at 1 ÷ CPU-seconds-per-task. Size by processes, not threads, once the CPU part matters, and keep the thread count only as high as needed to cover the waiting.',
+    misconceptions: [
+      {
+        claim: 'Adding threads to a pool raises throughput as long as tasks spend most of their time waiting.',
+        correction: 'Only until the CPU part saturates the GIL. Beyond that point more threads add contention and latency but no throughput.',
+      },
+      {
+        claim: 'An 8-core host lets eight threads of one CPython process parse in parallel.',
+        correction: 'On a GIL-enabled build only one thread executes Python bytecode at a time; the other cores help only separate processes or native code that releases the GIL.',
+      },
+    ],
+    modelAnswer:
+      'About a hundred tasks per second. The threads alone would allow thirty-two divided by a quarter of a second, so a hundred and twenty-eight. But the ten milliseconds of parsing holds the GIL, so the whole process can do at most a hundred parses a second regardless of cores. The lower limit wins. If I need more, I add processes, or make the parsing cheaper or native, rather than adding threads.',
+    followUps: [
+      {
+        prompt: 'The team raises the pool from 32 to 128 threads and throughput stays at about 100 per second. What happens to latency, and why?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'More tasks are in flight, so more responses arrive and wait to acquire the GIL',
+          'By Little\'s law, with throughput fixed at 100 per second, more tasks in progress means longer time per task',
+          'Tail latency grows most, and timeouts toward the API may start to fire',
+          'More threads also mean more memory and more concurrent connections to the API',
+        ],
+      },
+      {
+        prompt: 'How would the answer change on a free-threaded CPython 3.14 build, and what would you verify first?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Without the GIL, parsing can run on several cores at once, so the thread limit of 128 per second (or more threads) becomes the ceiling',
+          'Single-threaded code is somewhat slower on the free-threaded build, so the 10 ms may grow',
+          'Every C extension in use must support free threading, otherwise importing it re-enables the GIL',
+          'Shared mutable state in the parsing path needs real locks; contention on them can bring back serialisation',
+        ],
+      },
+    ],
+    prerequisites: ['The GIL and when it is released', 'Little\'s law'],
+    versions: [
+      { tech: 'CPython', range: '3.12 default build', note: 'The GIL serialises Python bytecode execution.' },
+      { tech: 'CPython', range: '3.13+ free-threaded', note: 'The GIL ceiling does not apply; the thread limit and core count do.' },
+    ],
+    references: [
+      { title: 'Python glossary: global interpreter lock', url: 'https://docs.python.org/3/glossary.html#term-global-interpreter-lock', kind: 'official' },
+      { title: 'concurrent.futures: ThreadPoolExecutor', url: 'https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor', kind: 'official' },
+    ],
+    hints: ['Compute the limit the 32 threads impose, then the limit the 10 ms of GIL-holding work imposes.'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'python-runtime-006',
+    tags: ['asyncio', 'semaphore', 'timeouts', 'gather'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Bounded concurrent fetching with asyncio',
+    prompt:
+      'Complete `fetch_all` for Python 3.11+. It must request all pairs concurrently, never have more than 20 requests in flight, give each request at most 2 seconds once it has started, and return a dict from pair to rate.',
+    template: {
+      language: 'python',
+      code: code`
+        import asyncio
+
+
+        async def fetch_rate(client, pair: str) -> str:
+            ...
+
+
+        async def fetch_all(client, pairs: list[str]) -> dict[str, str]:
+            limit = {{limit}}
+
+            async def one(pair: str) -> tuple[str, str]:
+                {{acquire}}
+                    async with asyncio.timeout(2.0):
+                        return pair, await fetch_rate(client, pair)
+
+            results = await {{run}}
+            return dict(results)
+      `,
+    },
+    blanks: [
+      {
+        id: 'limit',
+        options: [
+          {
+            id: 'async-semaphore',
+            text: '`asyncio.Semaphore(20)`',
+            rationale: 'Correct. An asyncio semaphore lets 20 holders in; further `async with` callers suspend without blocking the event loop until a slot is released.',
+          },
+          {
+            id: 'thread-semaphore',
+            text: '`threading.Semaphore(20)`',
+            rationale:
+              'A thread semaphore does not implement the asynchronous context manager protocol, so `async with` fails with `TypeError`. Its blocking `acquire()` would also freeze the event loop thread when the slots are taken.',
+          },
+          {
+            id: 'async-lock',
+            text: '`asyncio.Lock()`',
+            rationale: 'A lock admits one holder at a time, so the requests run one after another. The code works but is no longer concurrent.',
+          },
+          {
+            id: 'queue',
+            text: '`asyncio.Queue(maxsize=20)`',
+            rationale: 'A queue is not a context manager; `async with` on it raises `TypeError`. Queues are used for producer and consumer pipelines, not as a bare limit.',
+          },
+        ],
+        answer: 'async-semaphore',
+      },
+      {
+        id: 'acquire',
+        options: [
+          {
+            id: 'with',
+            text: '`with limit:`',
+            rationale: '`asyncio.Semaphore` supports only `async with`. A plain `with` raises `TypeError` because acquiring may need to suspend the coroutine.',
+          },
+          {
+            id: 'async-with',
+            text: '`async with limit:`',
+            rationale: 'Correct. Acquiring awaits a free slot, and the slot is released when the block exits, also when the request raises or times out.',
+          },
+          {
+            id: 'if-locked',
+            text: '`if not limit.locked():`',
+            rationale: 'This never acquires the semaphore, so it is never locked and every request starts at once. No limit is enforced.',
+          },
+        ],
+        answer: 'async-with',
+      },
+      {
+        id: 'run',
+        options: [
+          {
+            id: 'gather-unpacked',
+            text: '`asyncio.gather(*(one(p) for p in pairs))`',
+            rationale: 'Correct. `gather` takes each awaitable as a separate argument, schedules them all as tasks and returns their results in input order.',
+          },
+          {
+            id: 'gather-generator',
+            text: '`asyncio.gather(one(p) for p in pairs)`',
+            rationale:
+              'This passes one argument, a generator object, which is not an awaitable of the kind `gather` expects. The call fails at runtime; the exact error differs between versions.',
+          },
+          {
+            id: 'wait',
+            text: '`asyncio.wait([one(p) for p in pairs])`',
+            rationale:
+              'Since Python 3.11 `asyncio.wait` rejects bare coroutines with `TypeError`. Even with tasks it returns a pair of sets `(done, pending)`, not the results, so `dict(results)` would be wrong.',
+          },
+        ],
+        answer: 'gather-unpacked',
+      },
+    ],
+    explanation:
+      'Three pieces combine.\n\n- **`asyncio.Semaphore(20)`** caps concurrency. All 100 or 1,000 coroutines are scheduled at once by `gather`, but only 20 get past `async with limit:` at a time; the rest wait cooperatively.\n- **`async with limit:`** pairs acquire and release, so a slot is returned even when the request fails or is cancelled.\n- **`asyncio.timeout(2.0)`** (3.11+) cancels the request if it takes longer and raises `TimeoutError` outside the block. Because it sits *inside* the semaphore, the two seconds start when the request starts, not while it waits for a slot. Swapping the two `async with` lines would count queueing time against the deadline.\n\n`asyncio.gather(*aws)` returns the results in input order. With the default `return_exceptions=False`, the first exception propagates to the caller, but the other awaitables are **not cancelled** and keep running. If one failure should cancel the rest, use `asyncio.TaskGroup`, which cancels the remaining tasks and raises an `ExceptionGroup`; if partial results are acceptable, use `return_exceptions=True` and inspect each result.',
+    productionImplications:
+      'Unbounded `gather` over a large list is a common way to overload a partner API, exhaust a connection pool or trip rate limits; the semaphore turns it into a predictable concurrency level that should match the downstream limit. Per-request timeouts prevent one slow request from holding a slot forever. Also set an overall deadline for the batch, and decide explicitly what a single failure means, because the default `gather` behaviour leaves orphaned requests running after the caller has already seen an error.',
+    misconceptions: [
+      {
+        claim: '`asyncio.gather` cancels the other awaitables when one of them raises.',
+        correction: 'With `return_exceptions=False` it propagates the first exception and leaves the others running. `TaskGroup` is the construct that cancels the rest.',
+      },
+      {
+        claim: 'A `threading` primitive works the same way in async code.',
+        correction: 'Thread primitives block the whole event loop thread when they wait. Async code needs the `asyncio` versions, used with `async with` or `await`.',
+      },
+    ],
+    modelAnswer:
+      'The limit is an asyncio Semaphore of twenty, entered with async with, and the coroutines are started with asyncio gather, unpacking the generator so that each coroutine is a separate argument. gather schedules all of them, the semaphore lets twenty through at a time, and results come back in input order. I put the timeout inside the semaphore so the two seconds measure the request and not the wait for a slot. I would also decide what one failure means: plain gather leaves the others running, so if a failure should cancel the batch I would use a TaskGroup.',
+    followUps: [
+      {
+        prompt: 'The list grows to 200,000 pairs. What is wrong with creating all coroutines up front, and what would you do instead?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '`gather` wraps every coroutine in a Task at once, so 200,000 tasks and their frames sit in memory even though only 20 run',
+          'Scheduling and cancellation overhead grows with the number of tasks',
+          'Use a fixed set of 20 worker tasks consuming from an `asyncio.Queue`, or submit in bounded batches',
+          'Stream results to the consumer instead of building one huge dict when possible',
+        ],
+      },
+      {
+        prompt: 'A caller cancels `fetch_all` while requests are in flight. What happens with `gather` here, and what happens with a `TaskGroup` version?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Cancelling the task awaiting `gather` cancels the gather, which cancels all child tasks that are not done',
+          'With `TaskGroup`, cancellation of the enclosing task cancels all tasks in the group and waits for them to finish',
+          'Semaphore slots are released as each `async with` block unwinds',
+          'Code must not swallow `CancelledError`; cleanup belongs in `finally` or `async with` blocks',
+        ],
+      },
+    ],
+    prerequisites: ['Coroutines and await', 'Event loop basics', 'Semaphores'],
+    versions: [
+      { tech: 'Python', range: '3.11+', note: '`asyncio.timeout` and `asyncio.TaskGroup` were added in 3.11; passing coroutines to `asyncio.wait` was removed in 3.11.' },
+    ],
+    references: [
+      { title: 'asyncio synchronization primitives: Semaphore', url: 'https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore', kind: 'official' },
+      { title: 'asyncio: Coroutines and tasks (gather, timeout, TaskGroup)', url: 'https://docs.python.org/3/library/asyncio-task.html', kind: 'official' },
+    ],
+    hints: ['Which primitives can be used with `async with`?', 'How does `gather` expect to receive several awaitables?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-runtime-007',
+    tags: ['asyncio', 'create-task', 'weak-references', 'fire-and-forget'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Fire-and-forget tasks in asyncio',
+    prompt:
+      'In asyncio, a task started with `asyncio.create_task(send_audit_event(order))` whose return value is not stored anywhere is guaranteed to run to completion, because the event loop keeps a strong reference to every task it schedules.',
+    answer: false,
+    explanation:
+      'The statement is **false**. The asyncio documentation says so explicitly: the event loop keeps only **weak references** to tasks, and a task that is not referenced elsewhere may be garbage-collected at any time, even before it is done. The documented advice is to save a reference to the result of `create_task`.\n\nThe standard pattern for background tasks:\n\n```python\nbackground_tasks = set()\n\ntask = asyncio.create_task(send_audit_event(order))\nbackground_tasks.add(task)\ntask.add_done_callback(background_tasks.discard)\n```\n\nThe set keeps each task alive; the callback removes it when it finishes, so the set does not grow. In structured code, `asyncio.TaskGroup` (3.11+) holds its tasks and waits for them when the `async with` block exits, which also makes failures visible.\n\nIn practice a task that is waiting on a future is often kept alive indirectly by that future\'s callbacks, which is why the bug is intermittent. That is exactly what makes relying on it dangerous.',
+    productionImplications:
+      'Unreferenced fire-and-forget tasks fail in the worst way: audit events, cache invalidations or outbox notifications occasionally never happen, with no exception at the call site, and only under particular memory and timing conditions. Their exceptions are also easy to lose: an exception in a task that nobody awaits is reported only as "Task exception was never retrieved" when the task is destroyed. Keep references, attach a done callback that logs failures, and drain or cancel background tasks on shutdown. For work that must happen, an asyncio task is the wrong tool anyway; use a durable queue or an outbox table.',
+    misconceptions: [
+      {
+        claim: 'Once scheduled, an asyncio task always runs to completion.',
+        correction: 'The loop holds tasks weakly. Without another reference a task can be garbage-collected mid-execution.',
+      },
+      {
+        claim: 'Errors in a background task show up where it was created.',
+        correction: 'Nothing awaits it, so the exception is stored on the task and reported only when the task is destroyed, if at all. Add a done callback that logs it.',
+      },
+    ],
+    modelAnswer:
+      'False. The asyncio docs warn that the loop keeps only weak references to tasks, so a task nobody else references can be garbage-collected before it finishes. For background work I keep the task in a set and remove it with a done callback, or I use a TaskGroup so the tasks are owned and awaited. And if the work must happen, such as an audit event, I do not use a fire-and-forget task at all; I write it to an outbox or a durable queue.',
+    followUps: [
+      {
+        prompt: 'The service shuts down while background tasks are still running. What should the shutdown code do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Stop accepting new work first',
+          'Await the outstanding tasks with a deadline, for example `asyncio.wait(tasks, timeout=...)`',
+          'Cancel those still pending after the deadline and await them so their cleanup runs',
+          '`asyncio.run` cancels remaining tasks when the main coroutine returns, which may cut work off mid-way',
+        ],
+      },
+      {
+        prompt: 'Why might a `TaskGroup` not be suitable for a request handler that wants to return immediately and send a notification afterwards?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A TaskGroup waits for all its tasks when the block exits, so the handler would wait for the notification',
+          'Detached work outlives the request, so it needs an owner with a longer lifetime, such as an application-level task set or supervisor',
+          'Frameworks offer background-task hooks that run after the response, but they are still in-process and lost on a crash',
+          'For guaranteed delivery, persist the intent (outbox) and let a separate worker send it',
+        ],
+      },
+    ],
+    prerequisites: ['asyncio tasks', 'Garbage collection basics'],
+    versions: [{ tech: 'Python', range: '3.7+', note: '`asyncio.create_task` was added in 3.7; `TaskGroup` in 3.11.' }],
+    references: [
+      { title: 'asyncio.create_task: important note on keeping references', url: 'https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task', kind: 'official' },
+      { title: 'Developing with asyncio: detect never-retrieved exceptions', url: 'https://docs.python.org/3/library/asyncio-dev.html#detect-never-retrieved-exceptions', kind: 'official' },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'python-runtime-008',
+    tags: ['multiprocessing', 'start-methods', 'fork', 'copy-on-write'],
+    difficulty: 'expert',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Process start methods and what children inherit',
+    prompt: 'Assume CPython on Linux. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'default-change',
+        text: 'On 3.12 and 3.13 the default start method is `fork`; from 3.14 it is `forkserver`, so code relying on children inheriting state set up at runtime in the parent can break on upgrade.',
+        rationale:
+          'Correct. Python 3.14 changed the default on POSIX platforms other than macOS from `fork` to `forkserver`, for `multiprocessing` and for `ProcessPoolExecutor`. A forkserver child does not inherit the parent\'s runtime state.',
+      },
+      {
+        id: 'fork-threads',
+        text: 'With `fork`, only the calling thread exists in the child; a lock that another parent thread held at that moment stays locked in the child.',
+        rationale:
+          'Correct. `fork()` copies the whole memory image, including the state of every lock, but only the thread that called it. Nobody is left in the child to release a lock held by another thread, so the first attempt to take it deadlocks. Logging handlers and allocator locks are classic cases.',
+      },
+      {
+        id: 'spawn-globals',
+        text: 'With `spawn`, a child sees module-level globals exactly as the parent had modified them at runtime before starting the child.',
+        rationale:
+          'Incorrect. A spawned child is a fresh interpreter that imports the main module again. Module globals have their import-time values; runtime changes in the parent are not transferred unless passed as arguments.',
+      },
+      {
+        id: 'cow-refcount',
+        text: 'Under `fork`, pages are shared copy-on-write, but CPython writes to objects it merely reads (reference counts, GC headers), so shared pages are gradually copied.',
+        rationale:
+          'Correct. Touching an object updates its reference count, which writes to the page holding it, and the kernel then copies that page. This is why forked worker memory grows over time even when the workers only read inherited data; `gc.freeze()` reduces the GC part of it.',
+      },
+      {
+        id: 'forkserver-direct',
+        text: '`forkserver` forks each new worker directly from the parent at the moment `Process.start()` is called, so it carries the same thread risks as `fork`.',
+        rationale:
+          'Incorrect. A separate, normally single-threaded server process is started first, and workers are forked from that server on request. The parent\'s threads and their locks are not involved.',
+      },
+      {
+        id: 'no-pickle',
+        text: 'Under `fork`, arguments passed to `ProcessPoolExecutor.submit` are shared with the worker by reference, so no pickling takes place.',
+        rationale:
+          'Incorrect. The pool\'s workers already exist; each task\'s callable, arguments and result travel through a pipe and must be pickled whatever the start method.',
+      },
+      {
+        id: 'deprecation',
+        text: 'Since Python 3.12, `os.fork()` emits a `DeprecationWarning` when it can detect that the process has more than one thread.',
+        rationale:
+          'Correct. The `fork` start method calls `os.fork()` internally, so this warning is often the first sign that a multithreaded parent is forking workers.',
+      },
+    ],
+    answer: ['default-change', 'fork-threads', 'cow-refcount', 'deprecation'],
+    explanation:
+      '**The three start methods.**\n\n- **fork** duplicates the parent with `os.fork()`. The child starts with a copy of everything: imported modules, globals, open file descriptors, sockets, and the state of every lock. It is fast, but only the calling thread is copied, so a lock held by another thread is never released in the child. Python 3.12 warns when it detects forking a multithreaded process.\n- **spawn** starts a fresh interpreter, imports the main module (hence the `if __name__ == "__main__":` guard) and unpickles the target and its arguments. Nothing from the parent\'s runtime state is inherited. It is the default on Windows and macOS and the slowest to start.\n- **forkserver** starts a server process early; later workers are forked from that server, which is normally single-threaded, so the fork is safe and cheaper than spawn. Since 3.14 it is the default on Linux and other POSIX systems except macOS.\n\n**Copy-on-write is weaker in CPython than it looks.** Reading an object increments and decrements its reference count, which writes to its memory page and triggers a copy. GC passes write to object headers too, which `gc.freeze()` avoids for objects that existed before the fork.\n\n**Pools always pickle task data.** Only the state that existed when the worker was created is inherited (under fork); tasks submitted later cross a pipe.',
+    productionImplications:
+      'The 3.14 default change is an upgrade risk for code that configured something in the parent at runtime (loaded a model, set a global, opened a connection) and expected workers to see it. Make worker set-up explicit with an `initializer`, or select the start method explicitly with `multiprocessing.get_context()`. Conversely, `fork` from a process that already runs threads (metrics exporters, gRPC clients, database drivers) can produce rare child deadlocks that are very hard to diagnose; the 3.12 warning is worth turning into an error in tests. For memory planning, do not count on copy-on-write sharing of large Python object graphs; data that must be shared efficiently belongs in shared memory, memory-mapped files or a native buffer.',
+    misconceptions: [
+      {
+        claim: 'Forked workers share the parent\'s memory, so large read-only Python data costs nothing per worker.',
+        correction: 'Reference count updates write to the objects, so pages are copied as workers touch them. Memory per worker grows toward a full copy of what it reads.',
+      },
+      {
+        claim: 'The start method only affects start-up speed.',
+        correction: 'It decides what a child inherits (state, descriptors, lock states) and whether forking a multithreaded parent is safe. Changing it can change program behaviour.',
+      },
+    ],
+    modelAnswer:
+      'Four are correct. On Linux the default was fork up to 3.13 and is forkserver from 3.14, which breaks code that relied on runtime state being inherited. Fork copies only the calling thread, so a lock held by another thread stays locked forever in the child, and since 3.12 Python warns when it detects forking a multithreaded process. Copy-on-write is weaker than people expect because touching an object writes its reference count. The others are wrong: spawn re-imports the main module and does not see runtime changes, forkserver forks from a separate single-threaded server, and pool tasks are always pickled. In practice I set the start method explicitly and do per-worker setup in an initializer.',
+    followUps: [
+      {
+        prompt: 'A Gunicorn application with `preload_app` enabled creates a database engine at import. After a deploy, workers report intermittent protocol errors from the database. Explain the cause and the fix.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'With preloading the app is imported in the master, and workers are created by fork',
+          'Connections opened in the master are inherited by every worker, so several processes use the same socket',
+          'Their reads and writes interleave on the wire, producing protocol and SSL errors',
+          'Create connections after fork, or in each worker discard the inherited pool without closing it (SQLAlchemy `engine.dispose(close=False)`)',
+        ],
+      },
+      {
+        prompt: 'When would you still choose `fork` explicitly on 3.14, and how do you make it safe?',
+        difficulty: 'expert',
+        keyPoints: [
+          'When start-up cost matters and workers need large state prepared once in the parent',
+          'Fork before starting any threads, or from a process that is known to be single-threaded',
+          'Re-create sockets, connections and thread pools in the child; use `os.register_at_fork` hooks for libraries that hold locks',
+          'Select it explicitly with `multiprocessing.get_context("fork")` so the choice survives default changes, and test for the DeprecationWarning',
+        ],
+      },
+    ],
+    prerequisites: ['Processes and fork', 'Pickling', 'Threads and locks'],
+    versions: [
+      { tech: 'CPython', range: '3.12+', note: '`os.fork()` warns when it detects multiple threads.' },
+      { tech: 'CPython', range: '3.14+', note: 'Default start method on POSIX except macOS changed from fork to forkserver.' },
+      { tech: 'CPython', range: '3.8+', note: 'spawn is the default on macOS.' },
+    ],
+    references: [
+      { title: 'multiprocessing: contexts and start methods', url: 'https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods', kind: 'official' },
+      { title: 'os.fork', url: 'https://docs.python.org/3/library/os.html#os.fork', kind: 'official' },
+      { title: 'gc.freeze', url: 'https://docs.python.org/3/library/gc.html#gc.freeze', kind: 'official' },
+    ],
+    estimatedSeconds: 180,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

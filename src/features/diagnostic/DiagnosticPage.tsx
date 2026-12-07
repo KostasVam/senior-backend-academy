@@ -48,7 +48,7 @@ export function DiagnosticPage() {
             <strong className="text-fg">40 or 60 questions</strong> are spread across modules, weighted toward the areas that matter most for senior backend roles, with a difficulty mix of roughly 20% foundational, 40% intermediate, 30% advanced and 10%
             expert.
           </li>
-          <li>Only automatically graded questions are used. Leadership is assessed through open questions in mock interviews instead.</li>
+          <li>Only automatically graded questions are used. Open, self-assessed questions are practised in mock interviews instead.</li>
           <li>For each answer, say how sure you were. A correct guess is reported as a gap, not as knowledge.</li>
         </ul>
         <div className="mt-5 flex flex-wrap items-center gap-3">

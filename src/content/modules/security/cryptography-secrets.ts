@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('security', 'cryptography-secrets', [
   {
@@ -300,5 +300,373 @@ export default defineQuestions('security', 'cryptography-secrets', [
     ],
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'security-crypto-004',
+    tags: ['randomness', 'csprng', 'password-reset', 'python', 'secrets-module'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Reset tokens from two replicas started together',
+    prompt:
+      'A service generates password-reset tokens. Each replica seeds Python\'s `random` module with its start time in whole seconds. The program simulates two replicas that started in the same second.\n\nWhat does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          import random
+          import secrets
+
+          ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+
+
+          def reset_token(rng):
+              return "".join(rng.choice(ALPHABET) for _ in range(20))
+
+
+          # Two application instances started in the same second, each seeding
+          # its generator with the start time in whole seconds.
+          start_time = 1764950400
+          node_a = random.Random(start_time)
+          node_b = random.Random(start_time)
+
+          a1 = reset_token(node_a)
+          b1 = reset_token(node_b)
+          a2 = reset_token(node_a)
+
+          print(len(a1), a1 == b1, a1 == a2)
+          print(len(secrets.token_urlsafe(32)))
+        `,
+        expectedOutput: '20 True False\n43',
+      },
+    ],
+    options: [
+      {
+        id: 'same-tokens',
+        text: '`20 True False`, then `43`',
+        rationale:
+          'Correct. Generators seeded with the same value produce the same sequence, so both replicas issue the same first token. Within one generator the sequence moves on, so the second token differs. `token_urlsafe(32)` encodes 32 random bytes in URL-safe Base64 without padding, which is 43 characters.',
+      },
+      {
+        id: 'independent',
+        text: '`20 False False`, then `43`',
+        rationale:
+          'This assumes that two `Random` instances are independent sources. They are deterministic functions of their seed: identical seeds give identical output.',
+      },
+      {
+        id: 'repeats',
+        text: '`20 True True`, then `43`',
+        rationale: 'The first token is the same across the replicas, but each call advances the generator\'s state, so the next token from the same replica is different.',
+      },
+      {
+        id: 'bytes-length',
+        text: '`20 True False`, then `32`',
+        rationale:
+          'The argument of `token_urlsafe` is the number of random **bytes**, not the length of the result. Base64 turns 32 bytes into 43 characters once padding is removed.',
+      },
+    ],
+    answer: 'same-tokens',
+    explanation:
+      'Python\'s `random` module is a Mersenne Twister: a fast, statistically good, **deterministic** generator. Everything it produces follows from its seed. Seeding with the start time in seconds leaves very few possibilities: anyone who can estimate when a replica started can try every second in a window and regenerate its token sequence. Two replicas started in the same second, which is normal in a rolling deployment, even issue identical tokens.\n\nThere is a second problem even without a guessable seed: the Mersenne Twister\'s internal state can be reconstructed from enough consecutive outputs, after which all future outputs are predictable. The Python documentation states plainly that the `random` module must not be used for security purposes.\n\nSecurity tokens must come from a **cryptographically secure** generator seeded by the operating system: `secrets.token_urlsafe()` or `secrets.token_bytes()` in Python (PEP 506), `SecureRandom` in Java. `token_urlsafe(32)` gives 256 bits of randomness, encoded as 43 Base64url characters.',
+    productionImplications:
+      'Search the codebase for `random.` and `java.util.Random` or `Math.random()` near anything named token, code, nonce, password, salt or id that is used for access. Treat reset tokens like passwords: store only a hash, make them single-use, expire them within minutes to an hour, and invalidate outstanding tokens when the password changes. If predictable tokens were ever issued, assume they could have been reproduced, and invalidate them all.',
+    misconceptions: [
+      {
+        claim: 'A random generator seeded with the current time produces unpredictable values.',
+        correction: 'The seed has only as much uncertainty as the attacker has about the time, often a few thousand possibilities, which are trivial to try.',
+      },
+      {
+        claim: 'Any generator with good statistical properties is fine for tokens.',
+        correction:
+          'Statistical quality and unpredictability are different properties. A non-cryptographic generator\'s future outputs can be computed from its past outputs.',
+      },
+    ],
+    modelAnswer:
+      'It prints 20 True False and then 43. Two Random instances seeded with the same value produce the same sequence, so both replicas hand out the same first token, and the second token from one replica differs only because its state has moved on. The 43 is 32 bytes in URL-safe Base64 without padding. The lesson is that random is a deterministic Mersenne Twister: seeded with the start second, an attacker can just try nearby seconds and regenerate tokens, and its state can be recovered from outputs anyway. Tokens must come from the secrets module, which uses the operating system\'s secure generator.',
+    followUps: [
+      {
+        prompt: 'How should the reset token be stored and checked on the server?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Store a hash of the token (a fast hash such as SHA-256 is enough for 256 random bits), never the token itself',
+          'Bind it to the user, with an expiry and a used flag; delete or mark it on first use',
+          'Look up by hash so the comparison does not leak timing information about the token',
+          'Invalidate all outstanding tokens after a successful reset or password change',
+        ],
+      },
+    ],
+    prerequisites: ['Pseudo-random number generators', 'Base64 encoding'],
+    versions: [{ tech: 'Python', range: '3.6+', note: 'The `secrets` module was added in Python 3.6 (PEP 506).' }],
+    references: [
+      { title: 'Python documentation: secrets, generate secure random numbers for managing secrets', url: 'https://docs.python.org/3/library/secrets.html', kind: 'official' },
+      { title: 'Python documentation: random (warning against security use)', url: 'https://docs.python.org/3/library/random.html', kind: 'official' },
+      { title: 'PEP 506: Adding A Secrets Module To The Standard Library', url: 'https://peps.python.org/pep-0506/', kind: 'spec' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'security-crypto-005',
+    tags: ['aes-gcm', 'nonce-reuse', 'authenticated-encryption', 'key-management'],
+    difficulty: 'expert',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'An in-memory nonce counter for AES-GCM',
+    prompt:
+      'A document service encrypts customer files with AES-256-GCM under one long-lived key loaded from a secret store. To avoid random nonces, it uses a 96-bit counter held in memory that starts at 0 whenever the process starts. The service runs as three replicas and is redeployed several times a week.\n\nWhich statement describes the consequence correctly?',
+    options: [
+      {
+        id: 'both-lost',
+        text: 'Nonces repeat across replicas and restarts. Each repeated pair reveals the XOR of two plaintexts and lets an observer solve for the authentication subkey, after which forged ciphertexts pass verification.',
+        rationale:
+          'Correct. Reusing a nonce under the same key breaks both properties GCM provides: confidentiality for the affected messages, and integrity for all messages under the key.',
+      },
+      {
+        id: 'confidentiality-only',
+        text: 'Only confidentiality suffers: the XOR of the two plaintexts leaks, but the authentication tag still guarantees that a modified ciphertext is rejected.',
+        rationale:
+          'The tag is computed with a polynomial in the subkey H, masked by a value that depends on the nonce. Two tags with the same mask give an equation in H that can be solved, so integrity is lost as well.',
+      },
+      {
+        id: 'per-process',
+        text: 'Nothing is lost: nonces only need to be unique within one process, because the key, not the nonce, protects messages encrypted by different processes.',
+        rationale:
+          'Uniqueness is required per key, not per process. All three replicas use the same key, so their counters produce the same nonces.',
+      },
+      {
+        id: 'limit',
+        text: 'Repetition only matters after 2^32 messages; below that limit GCM tolerates a repeated nonce, so the design is safe at the current volume.',
+        rationale:
+          'The 2^32 figure is the NIST limit on invocations per key when nonces are random, chosen to keep the probability of an accidental collision negligible. It does not make any actual repetition safe.',
+      },
+      {
+        id: 'key-recovery',
+        text: 'The repeated nonces expose the AES key itself, so every file ever encrypted under that key can be decrypted directly.',
+        rationale:
+          'Nonce reuse does not reveal the AES key. It reveals the keystream for that nonce and the authentication subkey, which is bad enough, but files under unique nonces stay confidential.',
+      },
+    ],
+    answer: 'both-lost',
+    explanation:
+      'GCM is counter mode plus a polynomial MAC. Both parts depend on the (key, nonce) pair being unique.\n\n- **Confidentiality.** The ciphertext is the plaintext XORed with a keystream derived from key and nonce. Two messages under the same pair share the keystream, so XORing the ciphertexts gives the XOR of the plaintexts. With any known or guessable content, such as file headers, both are exposed.\n- **Integrity.** The tag is GHASH over the ciphertext with subkey H = AES(K, 0), masked by AES(K, nonce-derived counter block). With the same mask, the difference of two tags is a polynomial in H with known coefficients. Solving it leaves few candidates for H, and with H an attacker can compute valid tags for modified ciphertexts under that nonce. This is Joux\'s "forbidden attack".\n\nHere the counter restarts at 0 in each process and the replicas share the key, so nonce 0, 1, 2 and so on are used again and again.\n\nCorrect designs: random 96-bit nonces with the key rotated well before 2^32 encryptions (NIST SP 800-38D); deterministic nonces that are guaranteed unique per key, for example a replica-unique prefix plus a counter persisted before use; a misuse-resistant mode such as AES-GCM-SIV (RFC 8452); or envelope encryption with a fresh data key per file, where the nonce problem disappears because each key encrypts one message.',
+    productionImplications:
+      'Nonce management is the most common way to break GCM in practice, and it usually comes from operational details: restarts, cloned virtual machines, multiple replicas, restored snapshots. Prefer a library API that generates the nonce itself, such as Tink\'s AEAD primitive, over hand-built `Cipher` calls. If reuse may already have happened, rotate the key, re-encrypt the data, and treat the integrity of anything accepted under the old key as unproven. Count encryptions per key so that the usage limit is observable.',
+    misconceptions: [
+      {
+        claim: 'A nonce only has to be unpredictable.',
+        correction: 'For GCM it has to be unique per key. A predictable counter is fine; a repeated value is not.',
+      },
+      {
+        claim: 'Authenticated encryption protects integrity even when nonces repeat.',
+        correction: 'Nonce reuse in GCM leaks the authentication subkey and allows forgeries. Only misuse-resistant modes such as GCM-SIV degrade gracefully.',
+      },
+    ],
+    modelAnswer:
+      'Every replica starts its counter at zero after each restart and they all share one key, so nonces repeat constantly. In GCM that is catastrophic in two ways. The keystream repeats, so two ciphertexts under the same nonce XOR to the XOR of their plaintexts. And the tag masks repeat, so an observer can set up an equation in the GHASH subkey, recover it and forge valid ciphertexts. The key itself is not exposed. I would fix it with random 96-bit nonces from a library that handles them, rotating keys before the NIST limit, or with per-file data keys via envelope encryption; GCM-SIV is an option if nonce discipline cannot be guaranteed.',
+    followUps: [
+      {
+        prompt: 'Why does NIST limit AES-GCM with random 96-bit nonces to 2^32 encryptions per key?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Random nonces collide by the birthday bound: the probability grows with the square of the number of messages',
+          'With 96-bit nonces and 2^32 messages, the collision probability is about 2^-33, which NIST treats as acceptable',
+          'A single collision has the consequences above, so the limit is a key-rotation requirement, not a tolerance',
+          'Envelope encryption or key derivation per message avoids the limit in high-volume systems',
+        ],
+        modelAnswer:
+          'It is the birthday bound. With random nonces the chance that two of them collide grows roughly with n squared over 2^97. At 2^32 messages that is about 2^-33, which NIST considers negligible; beyond that it climbs quickly, and one collision is enough to lose the subkey. So it is a rotation requirement. For high volume I would use a data key per object or derive per-message keys so that no single key approaches the limit.',
+      },
+    ],
+    prerequisites: ['Block cipher modes', 'Authenticated encryption', 'XOR properties'],
+    versions: [],
+    references: [
+      { title: 'NIST SP 800-38D: Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC', url: 'https://csrc.nist.gov/pubs/sp/800/38/d/final', kind: 'spec' },
+      { title: 'RFC 8452: AES-GCM-SIV: Nonce Misuse-Resistant Authenticated Encryption', url: 'https://www.rfc-editor.org/rfc/rfc8452', kind: 'spec' },
+      { title: 'RFC 5116: An Interface and Algorithms for Authenticated Encryption', url: 'https://www.rfc-editor.org/rfc/rfc5116', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-crypto-006',
+    tags: ['envelope-encryption', 'kms', 'data-keys', 'encryption-at-rest'],
+    difficulty: 'foundational',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Encrypting and later reading a record with a KMS',
+    prompt:
+      'A service encrypts sensitive records at the application level using **envelope encryption** with a cloud key management service (KMS). The key-encryption key never leaves the KMS.\n\nPut the steps in order, from encrypting a new record to reading it back later.',
+    items: [
+      { id: 'generate', text: 'Ask the KMS for a new data key under the key-encryption key; it returns the data key both in plaintext and encrypted under the key-encryption key' },
+      { id: 'encrypt', text: 'Encrypt the record locally with the plaintext data key, using an authenticated cipher such as AES-GCM' },
+      { id: 'store', text: 'Store the ciphertext together with the encrypted data key, and erase the plaintext data key from memory' },
+      { id: 'unwrap', text: 'When reading, send the stored encrypted data key to the KMS, which checks the caller\'s permission and returns the plaintext data key' },
+      { id: 'decrypt', text: 'Decrypt the record locally and verify its authentication tag before using any of the plaintext' },
+    ],
+    order: ['generate', 'encrypt', 'store', 'unwrap', 'decrypt'],
+    explanation:
+      'Envelope encryption uses two levels of keys.\n\n1. The **key-encryption key** (KEK) lives inside the KMS or an HSM and is never exported. The KMS uses it to wrap and unwrap data keys.\n2. A **data key** (DEK) encrypts the actual data, locally in the application. The KMS returns it in two forms: plaintext for immediate use, and wrapped under the KEK for storage.\n\nThe application encrypts with the plaintext DEK, stores the wrapped DEK next to the ciphertext, and discards the plaintext DEK. To read, it asks the KMS to unwrap the stored DEK; this is where access control and audit logging happen, because without the KMS the wrapped key is useless. Then it decrypts locally and verifies the tag, so tampered data is rejected before use.\n\nThis design keeps bulk data out of the KMS (which has request size limits and per-request cost), lets each record or batch have its own key, and makes KEK rotation cheap: only the small wrapped DEKs need re-wrapping, not the data.',
+    productionImplications:
+      'Every read costs a KMS call unless plaintext data keys are cached briefly, which trades security for latency and cost; cache with short lifetimes and a maximum number of uses. KMS availability becomes a dependency of reads, so plan for throttling and regional outages. Use the encryption context or associated data to bind a wrapped key to the record it belongs to, so that keys cannot be swapped between records. Access to the unwrap operation is the real control: grant it narrowly and alert on unusual use.',
+    misconceptions: [
+      {
+        claim: 'With a KMS, the data is sent to the KMS to be encrypted.',
+        correction: 'In envelope encryption only the small data key goes to the KMS. The data itself is encrypted locally with the data key.',
+      },
+      {
+        claim: 'Rotating the master key requires re-encrypting all data.',
+        correction: 'Only the wrapped data keys must be re-wrapped, and many KMSs keep old key versions to unwrap existing keys, so rotation can be gradual.',
+      },
+    ],
+    modelAnswer:
+      'First I ask the KMS to generate a data key; I get it in plaintext and wrapped under the master key. I encrypt the record locally with the plaintext key using an authenticated cipher, store the ciphertext with the wrapped key, and wipe the plaintext key. To read, I send the wrapped key back to the KMS, which checks my permission, logs the call and unwraps it; then I decrypt locally and verify the tag before trusting anything. The point is that the master key never leaves the KMS, bulk data never goes to it, and access is enforced and audited at the unwrap call.',
+    followUps: [
+      {
+        prompt: 'An attacker obtains a full database backup containing ciphertexts and wrapped data keys. What do they need to read the data, and how do you detect an attempt?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'They need the KMS to unwrap the data keys, which requires credentials with decrypt permission on the key-encryption key',
+          'The backup alone is useless without that permission',
+          'KMS audit logs show every unwrap with caller identity, so unusual volume or callers can be alerted on',
+          'Encryption context bound to record ids also prevents moving wrapped keys between records',
+        ],
+      },
+    ],
+    prerequisites: ['Symmetric encryption', 'Authenticated encryption'],
+    versions: [],
+    references: [
+      { title: 'AWS Key Management Service Developer Guide: AWS KMS cryptography essentials (envelope encryption)', url: 'https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html', kind: 'official' },
+      { title: 'Google Cloud Key Management Service: Envelope encryption', url: 'https://cloud.google.com/kms/docs/envelope-encryption', kind: 'official' },
+    ],
+    estimatedSeconds: 70,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-crypto-007',
+    tags: ['argon2', 'password-hashing', 'capacity-planning', 'denial-of-service'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'CPU cores for password hashing at peak',
+    prompt:
+      'A login service hashes passwords with Argon2id, m = 64 MiB, t = 3, p = 1. On the production hardware, one hash takes 45 ms of one CPU core and holds its 64 MiB for that time. Peak traffic is 400 login attempts per second, failed attempts included.\n\nIgnoring everything except password hashing, how many CPU cores are busy with hashing at peak, on average?',
+    unit: 'cores',
+    expected: 18,
+    fullWithinPct: 10,
+    partialWithinFactor: 2,
+    explanation:
+      'Each hash keeps one core busy for 45 ms, because p = 1 means a single lane computed by a single thread. The CPU work per second is:\n\n400 hashes/s × 0.045 core-seconds per hash = **18 core-seconds per second**, that is 18 cores busy on average.\n\nThe same number is the average count of hashes in progress (Little\'s law: concurrency = rate × time = 400 × 0.045 = 18), so memory for hashing is about 18 × 64 MiB = 1,152 MiB on average. Bursts above the average need headroom on top of both figures.\n\nThis cost is the point of a memory-hard hash: an attacker with a stolen database pays it for every guess. But it also means that the login endpoint is an expensive operation that anyone on the internet can trigger, including with wrong passwords.',
+    productionImplications:
+      'Size and protect the hashing capacity separately: a bounded worker pool or semaphore for hashing, so that a flood of logins queues or is rejected instead of exhausting CPU and memory for the whole service. Rate-limit attempts per account and per source before hashing, and reject oversized password inputs early. Do not respond to load by lowering the parameters globally; tune them once against a latency budget (OWASP lists minimum Argon2id settings) and re-hash on login when parameters are raised. Monitor hash latency and queue length as first-class metrics.',
+    misconceptions: [
+      {
+        claim: 'Password hashing cost only matters for the attacker.',
+        correction: 'The defender pays the same cost on every login attempt, which makes the login endpoint a cheap way to load the service unless it is rate-limited and isolated.',
+      },
+      {
+        claim: 'Raising p (parallelism) makes each login cheaper.',
+        correction:
+          'Parallelism spreads one hash over several threads, which can reduce latency, but the total CPU and memory per hash stay about the same.',
+      },
+    ],
+    modelAnswer:
+      'Four hundred hashes a second at 45 milliseconds of one core each is 18 core-seconds per second, so about 18 cores on average, and by Little\'s law about 18 hashes in flight, which is roughly 1.1 GiB of memory. I would add headroom for bursts. The bigger point is that this is attacker-triggerable work, so I would put hashing behind a bounded pool, rate-limit per account and per source before hashing, and keep the parameters instead of lowering them under pressure.',
+    followUps: [
+      {
+        prompt: 'An attacker sends 5,000 login attempts per second with random usernames. What happens to this service, and how do you protect it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'At 45 ms per hash that needs 225 cores, so CPU saturates and legitimate logins time out',
+          'Hashing even for unknown usernames is needed to avoid a timing oracle, so the cost cannot be skipped selectively',
+          'Rate limiting per source and globally before hashing, with a bounded hashing pool that rejects rather than queues forever',
+          'Bot detection or proof-of-work challenges for suspicious traffic; separate capacity so that other endpoints keep working',
+        ],
+      },
+    ],
+    prerequisites: ['Password hashing with Argon2', 'Little\'s law'],
+    versions: [],
+    references: [
+      { title: 'RFC 9106: Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications', url: 'https://www.rfc-editor.org/rfc/rfc9106', kind: 'spec' },
+      { title: 'OWASP Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html', kind: 'official' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-crypto-008',
+    tags: ['otp', 'totp', 'mfa', 'sms', 'rate-limiting', 'phishing'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Designing one-time codes for high-risk payment actions',
+    prompt:
+      'You are designing the one-time code step for high-risk actions in a payments app, such as adding a new payee or making a large transfer. Codes have six digits and are either sent by SMS or generated by an authenticator app (TOTP).\n\nDescribe how you would generate, store, deliver, verify and limit the codes, and name the main risks that remain.',
+    rubric: [
+      { id: 'generation-expiry', text: 'Generates SMS codes with a cryptographically secure generator, with a short expiry (minutes) and single use', weight: 3, level: 'must' },
+      { id: 'attempt-limits', text: 'Limits verification attempts per code and per account, and explains why: a six-digit space is small', weight: 3, level: 'must' },
+      { id: 'binding', text: 'Binds the code to the user, the action and its parameters (payee, amount), and shows those details in the message', weight: 2, level: 'senior' },
+      { id: 'storage', text: 'Stores a hash or HMAC of the code rather than the code, compares in constant time, and does not reveal why verification failed', weight: 2, level: 'senior' },
+      { id: 'totp-details', text: 'For TOTP: protects the shared secret at rest, accepts a small window of time steps, and rejects reuse of an already accepted code', weight: 2, level: 'senior' },
+      { id: 'residual-risks', text: 'Names residual risks: SIM swap and number porting, real-time phishing relay, SMS pumping fraud; notes that OTPs are not phishing-resistant and proposes passkeys for the highest risk', weight: 3, level: 'staff' },
+    ],
+    redFlags: [
+      'Unlimited verification attempts, or a counter that resets when a new code is sent',
+      'Codes generated with a non-cryptographic random generator',
+      'A code that is valid for any action rather than the one it was issued for',
+      'Treating SMS codes as phishing-resistant',
+    ],
+    explanation:
+      'A strong design treats the code as a short-lived, single-use, action-bound secret with tight attempt limits.\n\n- **Generation and lifetime.** Six digits from a CSPRNG; NIST SP 800-63B requires at least six digits from an approved generator and that an out-of-band secret be used within ten minutes and accepted only once. A few minutes is typical for payments.\n- **Attempt limits.** One million values is small. With five attempts per code the chance of guessing it is 5 in 10^6, but an attacker can request new codes, so the failure count must be per account and must not reset when a new code is issued (SP 800-63B says this explicitly).\n- **Binding.** Store the code with the user, the action type and a hash of its parameters. Verification checks all of them, so a code for "add payee A" cannot authorise "add payee B". The SMS states the action ("Code for new payee ending 4411"), which helps users notice a manipulated request.\n- **Storage and verification.** Keep an HMAC of the code with the expiry and attempt count; compare in constant time; give the same error for wrong, expired and used codes.\n- **TOTP (RFC 6238).** The shared secret is encrypted at rest; accept the current step and at most one adjacent step for clock drift; record the last accepted step so that the same code cannot be replayed within its window.\n- **Residual risks.** SMS can be redirected through SIM swap or number porting, and NIST classes PSTN delivery as *restricted*. No OTP is phishing-resistant: a fake site can relay a code in real time. SMS sending can be abused to generate toll fraud traffic. For the riskiest actions, WebAuthn passkeys bind the authentication to the real origin.',
+    productionImplications:
+      'Instrument the flow: codes sent, verified, failed, expired, per country and per account, with alerts on spikes in sends to unusual destinations (SMS pumping) and on failed-verification patterns across many accounts. Rate-limit sends per account, per phone number and per source. Check carrier signals for recent SIM changes where available. Keep the step-up decision risk-based, so that low-risk actions are not burdened and high-risk ones get the strongest available factor.',
+    misconceptions: [
+      {
+        claim: 'A six-digit code expiring in five minutes is secure by itself.',
+        correction: 'Without attempt limits the space can be brute-forced quickly, and without action binding a valid code can be used for a different action.',
+      },
+      {
+        claim: 'Two-factor authentication with codes stops phishing.',
+        correction: 'A phishing site can ask for the code and relay it within seconds. Only origin-bound authenticators such as WebAuthn resist this.',
+      },
+    ],
+    modelAnswer:
+      'I would generate six-digit codes with a secure generator, valid for a few minutes and usable once, and store only an HMAC of the code together with the user, the action and a hash of its parameters, so a code for one payee cannot approve another. Verification is constant-time with one generic error. The attempt limit is essential because a million values is small: a handful of attempts per code, plus a per-account counter that does not reset when a new code is sent. For TOTP I would encrypt the seed, allow one step of drift and remember the last accepted step to block replay. The remaining risks are SIM swap for SMS, real-time phishing relay for any code, and SMS pumping fraud, so I would monitor sends and failures and offer passkeys for the highest-risk actions.',
+    followUps: [
+      {
+        prompt: 'With six-digit codes and five attempts per code, what is an attacker\'s chance per code, and how does it change if they can request 1,000 codes for one account?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '5 in 1,000,000 per code, that is 0.0005%',
+          'Across 1,000 codes it is about 1,000 × 5 / 10^6 = 0.5%, which is no longer negligible for a valuable account',
+          'Hence a per-account failure budget that persists across new codes, and limits on how many codes can be sent',
+          'Lock to a stronger recovery path after the budget is spent, and alert',
+        ],
+        modelAnswer:
+          'Per code it is five in a million. If they can get a thousand codes, it becomes roughly half a percent, which is real money for a targeted account. So the limit must be on the account, not the code: failures accumulate across codes, sends are capped per day, and after the budget the account moves to a stronger recovery path with an alert.',
+      },
+      {
+        prompt: 'Customers are being phished by a fake site that relays their codes in real time. What do you change?',
+        difficulty: 'expert',
+        keyPoints: [
+          'OTPs cannot detect a relay, because the code is valid wherever it is typed',
+          'Show the action details with the code so users can notice they are approving something else',
+          'Move high-risk actions to WebAuthn passkeys, whose signatures are bound to the real origin',
+          'Add risk signals: new device, new location, payee age, velocity; hold or review suspicious transfers',
+        ],
+        modelAnswer:
+          'Codes cannot solve this: the user types a valid code into the fake site and the attacker uses it within seconds. Short term, I would put the action details into the message and add risk checks such as new device, new payee and velocity, with holds for suspicious transfers. The real fix is origin-bound authentication: passkeys for high-risk actions, because the browser only produces a signature for our real domain, so the relay gets nothing it can use.',
+      },
+    ],
+    prerequisites: ['Multi-factor authentication', 'HMAC', 'Rate limiting'],
+    versions: [{ tech: 'NIST SP 800-63B', range: 'Revision 4 (2025)', note: 'Six-digit minimum, ten-minute validity for out-of-band secrets, PSTN as a restricted authenticator, OTPs not phishing-resistant.' }],
+    references: [
+      { title: 'NIST SP 800-63B-4: Digital Identity Guidelines, Authentication and Authenticator Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html', kind: 'spec' },
+      { title: 'RFC 6238: TOTP: Time-Based One-Time Password Algorithm', url: 'https://www.rfc-editor.org/rfc/rfc6238', kind: 'spec' },
+      { title: 'OWASP Multifactor Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
   },
 ])

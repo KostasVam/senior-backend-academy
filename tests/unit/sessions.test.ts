@@ -33,7 +33,8 @@ describe('diagnostic', async () => {
     const modules = new Set(plan.itemIds.map((id) => content.questionById.get(id)!.module))
     const eligibleModules = CURRICULUM.filter((m) => content.questions.some((q) => q.module === m.id && isDiagnosticEligible(q)))
     expect(modules.size).toBe(eligibleModules.length)
-    expect(plan.notAssessed).toContain('leadership')
+    const ineligible = CURRICULUM.filter((m) => !eligibleModules.includes(m)).map((m) => m.id)
+    expect(plan.notAssessed).toEqual(ineligible)
   })
 
   it('is deterministic for a seed', () => {

@@ -433,4 +433,470 @@ export default defineQuestions('spring-hibernate', 'transactions', [
     estimatedSeconds: 420,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'spring-transactions-005',
+    tags: ['rollback-rules', 'checked-exceptions', 'transactional'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'A checked exception leaving a transactional method',
+    prompt:
+      'Spring Boot 3 with Spring Framework 6.1, default transaction configuration (no `rollbackOn` setting on `@EnableTransactionManagement`, no `rollbackFor` on the annotation). `LedgerUnavailableException` extends `Exception`. `invoices` is a Spring Data JPA repository and `ledger` is another bean.\n\n**Statement:** when `ledger.post(invoice)` throws `LedgerUnavailableException`, the invoice row is rolled back, because `issue()` did not complete normally.',
+    exhibits: [
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Service
+          public class InvoiceService {
+
+              @Transactional
+              public Invoice issue(IssueInvoice cmd) throws LedgerUnavailableException {
+                  Invoice invoice = invoices.save(Invoice.from(cmd));
+                  ledger.post(invoice);          // declares throws LedgerUnavailableException
+                  return invoice;
+              }
+          }
+        `,
+      },
+    ],
+    answer: false,
+    explanation:
+      'By default Spring\'s transaction interceptor rolls back only for **unchecked** exceptions: `RuntimeException` and `Error` and their subclasses. A checked exception that propagates out of a `@Transactional` method leads to a **commit** of everything done so far, and the exception is then rethrown to the caller.\n\nHere the invoice insert is flushed and committed, and the caller receives `LedgerUnavailableException`. The result is an invoice with no ledger posting, which is usually exactly the inconsistency the transaction was meant to prevent.\n\nThe rule is inherited from EJB, where checked exceptions were meant to be business outcomes that do not invalidate the work. Ways to change it:\n\n- `@Transactional(rollbackFor = LedgerUnavailableException.class)` on the method, or `rollbackFor = Exception.class`;\n- since Spring Framework 6.2, `@EnableTransactionManagement(rollbackOn = RollbackOn.ALL_EXCEPTIONS)` to roll back on any exception globally;\n- or model such failures as unchecked exceptions.',
+    productionImplications:
+      'This produces partial writes that look like a bug in the downstream system: rows committed although the operation "failed" and the client got an error. Code reviews should flag checked exceptions thrown from transactional methods without an explicit `rollbackFor`. On Spring Framework 6.2 and later, consider switching the global default to roll back on all exceptions, as its Javadoc recommends unless you rely on commit-on-checked-exception semantics. Integration tests for failure paths must check what was committed, not only which exception came out.',
+    misconceptions: [
+      {
+        claim: 'Any exception that leaves a `@Transactional` method rolls the transaction back.',
+        correction:
+          'Only unchecked exceptions and errors do by default. Checked exceptions commit unless a rollback rule says otherwise.',
+      },
+      {
+        claim: 'Wrapping the checked exception in a `RuntimeException` somewhere in the call stack makes no difference.',
+        correction:
+          'It does: the rule is evaluated on the exception that crosses the transactional proxy. An unchecked wrapper triggers the rollback.',
+      },
+    ],
+    modelAnswer:
+      'False. Spring\'s default rollback rule covers runtime exceptions and errors only. A checked exception like this one leaves the method, the interceptor commits what was done so far, and then rethrows. So the invoice is committed without its ledger posting. I would add rollbackFor for that exception, or on Spring 6.2 and later switch the global default to roll back on all exceptions, or make the exception unchecked.',
+    followUps: [
+      {
+        prompt: 'You add `rollbackFor = Exception.class`. A teammate then catches `LedgerUnavailableException` inside `ledger.post`, which is itself `@Transactional` with default propagation, logs it and returns normally. What is committed now?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'If the exception is caught inside `post` before it crosses any transactional proxy, nothing marks the transaction',
+          'The invoice and whatever `post` wrote before failing are committed',
+          'Rollback rules apply only to exceptions that cross a proxy boundary',
+          'Swallowing exceptions inside transactional code needs an explicit decision about partial work',
+        ],
+      },
+    ],
+    prerequisites: ['Declarative transactions', 'Checked and unchecked exceptions'],
+    versions: [
+      { tech: 'Spring Framework', range: '5.x to 7.x', note: 'Default rule: roll back on RuntimeException and Error.' },
+      { tech: 'Spring Framework', range: '6.2+', note: '@EnableTransactionManagement(rollbackOn = RollbackOn.ALL_EXCEPTIONS) changes the global default.' },
+    ],
+    references: [
+      {
+        title: 'Spring Framework reference: Rolling Back a Declarative Transaction',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework Javadoc: @EnableTransactionManagement (rollbackOn)',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/annotation/EnableTransactionManagement.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-transactions-006',
+    tags: ['side-effects', 'transaction-boundary', 'after-commit', 'email'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'Confirmation emails for orders that do not exist',
+    prompt:
+      'Support reports that some customers receive an order confirmation email, but no order exists in the database and the client received an error. `OutOfStockException` is unchecked. `mailer` sends the email synchronously through an SMTP relay.\n\nSelect the line that causes customers to receive emails for orders that were never stored.',
+    snippet: {
+      language: 'java',
+      code: code`
+        @Service
+        public class OrderPlacement {
+
+            @Transactional
+            public OrderId place(PlaceOrder cmd) {
+                Customer customer = customers.findById(cmd.customerId()).orElseThrow();
+                Order order = orders.save(Order.create(customer, cmd.lines()));
+                mailer.sendConfirmation(customer.email(), order.getId());
+                inventory.reserve(order);            // throws OutOfStockException
+                return order.getId();
+            }
+        }
+      `,
+    },
+    answer: [8],
+    lineNotes: {
+      '4': 'The transaction boundary itself is right: saving the order and reserving stock should succeed or fail together.',
+      '7': '`save` takes part in the transaction. When the transaction rolls back, the order row disappears with it, which is correct behaviour.',
+      '9': 'Throwing when stock is missing is legitimate. It rolls back the order as intended; the problem is that something irreversible already happened.',
+    },
+    explanation:
+      'A database transaction can undo database writes. It cannot undo an email.\n\nThe email is sent on line 8, **inside** the transaction and before its outcome is known. Two later events can still roll the order back:\n\n- `inventory.reserve` throws `OutOfStockException`, an unchecked exception, so the transaction rolls back;\n- even if everything in the method succeeds, the commit itself can fail, for example when the flush at commit violates a constraint or the connection drops.\n\nIn both cases the customer already has a confirmation for an order that does not exist.\n\nThe fix is to perform the side effect only after the commit:\n\n- publish an `OrderPlaced` event and handle it in a `@TransactionalEventListener` (default phase `AFTER_COMMIT`), or register a `TransactionSynchronization` with an `afterCommit` callback;\n- or, if the email must not be lost when the process dies right after the commit, write an outbox row in the same transaction and let a separate process send it.\n\nSending the email synchronously inside the transaction also keeps the transaction and its connection open for as long as the SMTP relay takes.',
+    productionImplications:
+      'Any irreversible side effect inside a transaction (emails, payment captures, messages to a broker without a transactional outbox, calls to partner APIs) produces these "ghost" effects at a rate equal to the rollback rate, which tends to spike exactly during incidents. Audit transactional methods for remote calls. Choose between after-commit hooks (simple, but at-most-once if the process crashes) and an outbox (at-least-once, needs idempotent consumers) based on whether losing the effect is acceptable.',
+    misconceptions: [
+      {
+        claim: 'Everything done inside a `@Transactional` method is rolled back together on failure.',
+        correction:
+          'Only work done through transactional resources enlisted in that transaction, normally the database connection, is rolled back. Emails, HTTP calls and most messaging are not.',
+      },
+      {
+        claim: 'Moving the email call to the last line of the method makes it safe.',
+        correction:
+          'It narrows the window but the commit happens after the method returns, and the commit can still fail. Only an after-commit hook or an outbox ties the email to a successful commit.',
+      },
+    ],
+    modelAnswer:
+      'The email on line 8 is sent inside the transaction, before we know whether it commits. The reservation can throw afterwards, which rolls back the order, and even the commit itself can fail, but the email cannot be recalled. I would move the email behind the commit: publish an event and handle it in a transactional event listener in the after-commit phase, or, if losing an email on a crash is not acceptable, write an outbox row in the same transaction and send it from a relay.',
+    followUps: [
+      {
+        prompt: 'You move the email into an `AFTER_COMMIT` transactional event listener. What new failure mode do you accept, and when would you choose an outbox instead?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If the process crashes or the SMTP call fails after the commit, the email is lost: at-most-once delivery',
+          'Retrying inside the listener helps with transient failures but not with crashes',
+          'An outbox row committed atomically with the order gives at-least-once delivery through a relay',
+          'At-least-once requires deduplication or idempotent sending on the receiving side',
+        ],
+      },
+    ],
+    prerequisites: ['Declarative transactions', 'Default rollback rules'],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }],
+    references: [
+      {
+        title: 'Spring Framework reference: Transaction-bound Events',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework Javadoc: TransactionSynchronization (afterCommit)',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which of these effects can a database rollback not undo?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-transactions-007',
+    tags: ['transactional-event-listener', 'after-commit', 'domain-events', 'propagation'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Behaviour of an after-commit event listener',
+    prompt:
+      'Spring Boot 3, `JpaTransactionManager`. `OrderService.place()` is `@Transactional` and publishes `OrderPlaced` through `ApplicationEventPublisher` after saving the order. The listener below has no `@Transactional` and no `@Async`.\n\nWhich statements are correct? Select all that apply.',
+    exhibits: [
+      {
+        id: 'listener',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Component
+          public class OrderPlacedNotifier {
+
+              @TransactionalEventListener
+              public void on(OrderPlaced event) {
+                  mailer.sendConfirmation(event.customerEmail(), event.orderId());
+                  notificationLog.save(new NotificationLogEntry(event.orderId()));  // Spring Data repository
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'only-after-commit',
+        text: 'If the transaction of `place()` rolls back, the listener does not run.',
+        rationale:
+          'Correct. The default phase is `AFTER_COMMIT`: the event is held until the transaction completes and delivered only if it committed.',
+      },
+      {
+        id: 'no-tx-immediate',
+        text: 'If `OrderPlaced` is published from code that runs without an active transaction, the listener runs immediately instead.',
+        rationale:
+          'Without a transaction the event is discarded and the listener is not invoked, unless `fallbackExecution = true` is set on the annotation.',
+      },
+      {
+        id: 'log-not-committed',
+        text: 'The `notificationLog.save(...)` call may not be committed, because the listener still runs within the resources of the transaction that has already committed.',
+        rationale:
+          'Correct. The Javadoc warns that data access code in an after-commit listener still participates in the original transaction, but changes will not be committed. Such writes need their own transaction, for example `@Transactional(propagation = REQUIRES_NEW)` on the listener.',
+      },
+      {
+        id: 'throw-rolls-back',
+        text: 'If `sendConfirmation` throws, the order is rolled back.',
+        rationale:
+          'By the time the listener runs, the order has been committed. Nothing can roll it back; at most the exception affects what the caller of `place()` sees.',
+      },
+      {
+        id: 'other-thread',
+        text: 'The listener runs on a separate thread, so `place()` returns to its caller without waiting for the email.',
+        rationale:
+          'Transactional event listeners run synchronously on the thread that completes the transaction. Asynchronous execution needs `@Async` (or an asynchronous multicaster).',
+      },
+      {
+        id: 'crash-lost',
+        text: 'If the process dies after the commit but before the listener has run, the email is never sent.',
+        rationale:
+          'Correct. The pending event lives only in memory, bound to the transaction on that thread. An after-commit listener gives at-most-once delivery; a transactional outbox is needed for at-least-once.',
+      },
+    ],
+    answer: ['only-after-commit', 'log-not-committed', 'crash-lost'],
+    explanation:
+      '`@TransactionalEventListener` registers the event with the current transaction instead of delivering it immediately. When the transaction completes, the listener is invoked if the completion matches its phase: `AFTER_COMMIT` by default, or `BEFORE_COMMIT`, `AFTER_ROLLBACK`, `AFTER_COMPLETION`.\n\nConsequences worth knowing:\n\n- **No transaction, no delivery.** If the event is published outside a transaction, it is dropped unless `fallbackExecution = true`. A refactoring that removes a `@Transactional` silently disables the listener.\n- **Same thread, synchronous.** The listener runs on the thread that committed, before control returns from the transactional proxy to the caller of `place()`.\n- **Writes in the listener need their own transaction.** The original transaction has committed, but its resources can still be bound to the thread. A repository call joins that finished transaction and its changes are not committed. Annotate the listener with `@Transactional(propagation = Propagation.REQUIRES_NEW)`. Since Spring Framework 6.1, Spring rejects a plain `@Transactional` (default `REQUIRED`) on a transactional event listener method at start-up, precisely because it cannot work.\n- **In-memory only.** The pending event is not persisted. A crash between commit and delivery loses it, which makes this an at-most-once mechanism.',
+    productionImplications:
+      'After-commit listeners are a good fit for best-effort side effects: cache eviction, notifications where a rare loss is acceptable, metrics. For effects that must happen, use a transactional outbox. Watch for the "listener silently never runs" failure when an event is published outside a transaction, for example from a scheduled job or a test without a transaction; consider `fallbackExecution` deliberately, not as a reflex. Slow listeners delay the response of the request that published the event, because they run on its thread.',
+    misconceptions: [
+      {
+        claim: 'An after-commit listener is a reliable way to trigger follow-up work.',
+        correction:
+          'Delivery depends on the process surviving until the listener runs. It is at-most-once; reliable follow-up needs the intent to be stored in the same transaction.',
+      },
+      {
+        claim: 'Repository calls inside an after-commit listener start their own transaction automatically.',
+        correction:
+          'They join the transaction that is still bound to the thread, which has already committed, so their changes are not committed. Use `REQUIRES_NEW`.',
+      },
+    ],
+    modelAnswer:
+      'The listener runs only after a successful commit, so a rollback means no email. If the event is published without a transaction it is dropped unless fallback execution is enabled. It runs synchronously on the committing thread, not in the background. The repository save in the listener is a trap: it joins the transaction that is still bound to the thread but has already committed, so the change is not committed; the listener needs its own transaction with requires-new. An exception there cannot undo the order. And because the pending event is held only in memory, a crash after commit loses it, so for anything that must happen I would use an outbox instead.',
+    followUps: [
+      {
+        prompt: 'You add `@Async` to the listener so that slow SMTP calls do not delay responses. What changes, and what do you need to check?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The listener runs on an executor thread after the commit; the request no longer waits',
+          'No transaction or thread-bound context (security context, MDC) is available on that thread unless propagated',
+          'The executor\'s queue is another in-memory buffer: work is lost on shutdown or crash, and an unbounded queue hides overload',
+          'Exceptions go to the async uncaught exception handler, so failures must be logged and monitored explicitly',
+        ],
+      },
+    ],
+    prerequisites: ['Declarative transactions', 'Application events', 'Transaction propagation'],
+    versions: [
+      { tech: 'Spring Framework', range: '6.1+', note: 'A @Transactional listener method must declare REQUIRES_NEW; plain REQUIRED is rejected at start-up.' },
+    ],
+    references: [
+      {
+        title: 'Spring Framework reference: Transaction-bound Events',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework Javadoc: @TransactionalEventListener',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/event/TransactionalEventListener.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework 6.1 Release Notes',
+        url: 'https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.1-Release-Notes',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-transactions-008',
+    tags: ['commit-sequence', 'transaction-synchronization', 'flush', 'transactional-event-listener'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'What happens between a transactional method returning and the connection going back',
+    prompt:
+      'A `@Transactional` method (Spring Boot 3, `JpaTransactionManager`, HikariCP, open-in-view disabled) modifies a managed entity and publishes an event. One listener uses `@TransactionalEventListener(phase = BEFORE_COMMIT)`, another uses the default `AFTER_COMMIT` phase. No query runs after the entity is modified, so nothing has been flushed yet.\n\nPut the events in the order in which they happen once the method body returns normally.',
+    items: [
+      { id: 'return', text: 'The method body returns normally to the transaction interceptor, which asks the transaction manager to commit.' },
+      { id: 'before-commit', text: 'The `BEFORE_COMMIT` listener runs.' },
+      { id: 'flush', text: 'Hibernate flushes the persistence context and sends the `UPDATE` to the database.' },
+      { id: 'commit', text: 'The database commits the transaction.' },
+      { id: 'after-commit', text: 'The `AFTER_COMMIT` listener runs.' },
+      { id: 'release', text: 'The `EntityManager` is closed and the JDBC connection is returned to the pool.' },
+    ],
+    order: ['return', 'before-commit', 'flush', 'commit', 'after-commit', 'release'],
+    explanation:
+      '`AbstractPlatformTransactionManager` drives the commit through a fixed sequence of callbacks:\n\n1. The interceptor sees a normal return and calls `commit`.\n2. **`beforeCommit`** synchronizations run, which is where `BEFORE_COMMIT` listeners are invoked. The transaction is still fully open, so the listener can read and write within it, and an exception thrown here rolls the transaction back.\n3. `beforeCompletion` callbacks run.\n4. **`doCommit`**: `JpaTransactionManager` commits the JPA `EntityTransaction`, and Hibernate flushes pending changes as part of that commit, then the JDBC connection commits.\n5. **After-commit and after-completion** callbacks run, which is where `AFTER_COMMIT` listeners are invoked. The data is durable, but the transaction\'s resources are still bound to the thread.\n6. **Cleanup**: resources are unbound, the transaction-scoped `EntityManager` is closed and the connection goes back to the pool.\n\nTwo practical consequences follow. A `BEFORE_COMMIT` listener is the right place for work that must be atomic with the transaction, such as writing an outbox row, because its changes are flushed by the commit that follows. And an `AFTER_COMMIT` listener still holds the connection while it runs, so a slow listener extends the connection hold time of every request.',
+    productionImplications:
+      'Slow after-commit work (HTTP calls, emails) keeps a pool connection checked out even though the data is already committed; under load this shows up as pool exhaustion with an idle database. Measure connection usage time, not only transaction time. Validation that must be able to veto the commit belongs in a before-commit hook or the method itself, never after the commit.',
+    misconceptions: [
+      {
+        claim: 'The connection is returned to the pool as soon as the database commits.',
+        correction:
+          'After-commit and after-completion callbacks run before the transaction manager cleans up and releases the connection.',
+      },
+      {
+        claim: 'A `BEFORE_COMMIT` listener runs after Hibernate has flushed, so it cannot add changes to the transaction.',
+        correction:
+          'With no earlier flush, `BEFORE_COMMIT` callbacks run before the commit-time flush, and changes they make in the same transaction are flushed and committed with it.',
+      },
+    ],
+    modelAnswer:
+      'The method returns and the interceptor asks the transaction manager to commit. First the before-commit synchronizations run, so the before-commit listener runs while the transaction is still open. Then the JPA transaction commits, and Hibernate flushes the pending update as part of that, followed by the database commit. Then the after-commit callbacks, including the after-commit listener. Only after that does cleanup close the EntityManager and give the connection back. So slow work in an after-commit listener still occupies a pool connection.',
+    followUps: [
+      {
+        prompt: 'An exception is thrown in the `BEFORE_COMMIT` listener. In the `AFTER_COMMIT` listener instead? What does the caller see in each case, and what is in the database?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Before commit: the exception propagates to the commit caller and the transaction rolls back; nothing is stored',
+          'After commit: the data is already committed and cannot be rolled back',
+          'Whether the caller sees an after-commit exception depends on the callback type: afterCommit exceptions propagate, afterCompletion exceptions are only logged',
+          'Design after-commit work so that its failure is handled inside the listener and never confused with a failed business operation',
+        ],
+      },
+    ],
+    prerequisites: ['Declarative transactions', 'Persistence context and flushing', 'Connection pools'],
+    versions: [{ tech: 'Spring Framework', range: '5.x to 7.x' }, { tech: 'Hibernate ORM', range: '6.x and 7.x' }],
+    references: [
+      {
+        title: 'Spring Framework Javadoc: TransactionSynchronization',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework reference: Transaction-bound Events',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html',
+        kind: 'official',
+      },
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Flushing (AUTO flush on commit)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#flushing',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-transactions-009',
+    tags: ['isolation', 'repeatable-read', 'serialization-failure', 'retry', 'postgresql'],
+    difficulty: 'expert',
+    format: 'concurrency-issue',
+    interaction: 'single',
+    title: 'Two concurrent withdrawals at REPEATABLE READ',
+    prompt:
+      'Spring Boot 3, Hibernate 6, PostgreSQL 17. `Account` has no `@Version` field. The balance of account 7 is 100. Two requests call `withdraw(7, 70)` at the same time; both transactions read the account before either of them has written anything. Transaction A reaches commit first.\n\nWhat happens to transaction B?',
+    exhibits: [
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Transactional(isolation = Isolation.REPEATABLE_READ)
+          public void withdraw(long accountId, BigDecimal amount) {
+              Account account = accounts.findById(accountId).orElseThrow();
+              if (account.getBalance().compareTo(amount) < 0) {
+                  throw new InsufficientFundsException(accountId);
+              }
+              account.setBalance(account.getBalance().subtract(amount));
+          }   // UPDATE account SET balance = ? WHERE id = ? is flushed at commit
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'lost-update',
+        text: 'B\'s `UPDATE` waits for A, then writes balance 30 and commits; one withdrawal is lost.',
+        rationale:
+          'That is what happens at PostgreSQL\'s default `READ COMMITTED`, where the waiting update proceeds against the newly committed row. At `REPEATABLE READ` PostgreSQL refuses to update a row that changed after B\'s snapshot was taken.',
+      },
+      {
+        id: 'recheck',
+        text: 'B\'s `UPDATE` waits for A, after which Hibernate re-reads the row and B fails the balance check with `InsufficientFundsException`.',
+        rationale:
+          'Neither Hibernate nor PostgreSQL re-runs application logic. The balance check already ran against B\'s snapshot; there is no automatic re-read.',
+      },
+      {
+        id: 'serialization',
+        text: 'B\'s `UPDATE` waits for A, then fails with a serialization error; the whole method must be retried in a new transaction.',
+        rationale:
+          'Correct. At `REPEATABLE READ`, an update to a row modified by a transaction that committed after B\'s snapshot raises "could not serialize access due to concurrent update" (SQLSTATE 40001). Only a retry of the entire transaction with a fresh snapshot can succeed or correctly fail the balance check.',
+      },
+      {
+        id: 'deadlock',
+        text: 'A and B deadlock on the account row, and PostgreSQL aborts one of them after `deadlock_timeout`.',
+        rationale:
+          'A deadlock needs a cycle of waits. B waits for A\'s row lock, but A waits for nothing from B and simply commits.',
+      },
+      {
+        id: 'select-blocks',
+        text: 'B blocks already in `findById` until A commits, because A has read the row at `REPEATABLE READ`.',
+        rationale:
+          'Plain `SELECT`s in PostgreSQL take no row locks and never block writers or readers. The prompt also says both reads happened before any write.',
+      },
+    ],
+    answer: 'serialization',
+    explanation:
+      'Both transactions read balance 100 and decide that a withdrawal of 70 is allowed. The decision is made in Java, so the database only sees `UPDATE account SET balance = 30 WHERE id = 7` from each.\n\n- A flushes and commits first.\n- B\'s `UPDATE` finds the row locked by A and waits. When A commits, PostgreSQL checks whether the row B wants to update is still the version visible in B\'s snapshot. At `REPEATABLE READ` it is not, so B fails with `ERROR: could not serialize access due to concurrent update` (SQLSTATE 40001) and must roll back.\n\nAt `READ COMMITTED` the same code would let B overwrite the row with 30 and commit: a lost update, and money withdrawn twice.\n\nThe error is the database telling you to **retry the whole transaction**. That has consequences for Spring code:\n\n- The retry must wrap the `@Transactional` boundary from outside, so each attempt gets a new transaction, a new snapshot and a fresh persistence context. A retry loop inside `withdraw` cannot work: the transaction is already aborted.\n- Retry only on serialization failures and deadlocks, with a small bounded number of attempts and backoff.\n- On retry, B reads balance 30 and correctly throws `InsufficientFundsException`.\n\nAlternatives with different trade-offs: a `@Version` column (optimistic locking, which also detects the conflict at `READ COMMITTED`), `SELECT ... FOR UPDATE` via a pessimistic lock (B waits and then reads 30), or a single conditional statement `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?`.',
+    productionImplications:
+      'Raising the isolation level without adding a retry turns silent data corruption into user-facing errors under contention, which is better but not finished. Make retry logic explicit and observable: count serialization failures as a metric, because a rising rate signals contention hot spots. Keep these transactions short; the longer they run, the more conflicts they cause. Never retry non-idempotent side effects that happened inside the failed attempt, which is another reason to keep remote calls out of transactions.',
+    misconceptions: [
+      {
+        claim: 'At `REPEATABLE READ` concurrent updates simply queue up behind each other.',
+        correction:
+          'In PostgreSQL the second updater waits, and if the first commits, the second fails with a serialization error instead of proceeding.',
+      },
+      {
+        claim: 'A retry annotation on the transactional method itself handles serialization failures.',
+        correction:
+          'It works only if the retry advice wraps the transactional advice, so that each attempt starts a new transaction. A retry inside the same transaction cannot recover an aborted transaction.',
+      },
+    ],
+    modelAnswer:
+      'B\'s update blocks on A\'s row lock, and when A commits, PostgreSQL sees that the row changed after B\'s snapshot. At repeatable read that is a serialization failure, SQLSTATE 40001, and B rolls back. That is the database preventing the lost update we would get at read committed, where B would have written 30 as well. The application has to retry the whole transaction, from outside the transactional boundary, so it gets a fresh snapshot; on the retry it reads 30 and throws insufficient funds. I would bound the retries and monitor the failure rate, or avoid the read-modify-write altogether with a conditional update or a version column.',
+    followUps: [
+      {
+        prompt: 'Compare three fixes for this method: `REPEATABLE READ` with retry, a pessimistic `SELECT ... FOR UPDATE`, and a single conditional `UPDATE`. When would you choose each?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Retry at higher isolation: no blocking on reads, but wasted work and retries under contention',
+          'Pessimistic lock: B waits and then sees the committed balance; simple semantics, but lock waits and deadlock risk if several rows are locked in different orders',
+          'Conditional update: one statement, no read-modify-write race, check the affected row count; works at READ COMMITTED but only for logic expressible in SQL',
+          'Choice depends on contention level, how complex the invariant is, and whether other rows are involved',
+        ],
+        modelAnswer:
+          'For a single balance the conditional update is hard to beat: one statement that subtracts only if the balance suffices, and I check the affected row count; there is no race and it works at read committed. If the decision needs logic that cannot be expressed in SQL, I choose by contention. With low contention, repeatable read or a version column plus a bounded retry is cheap and never blocks readers. With high contention on the same rows, retries waste work, so a pessimistic lock is better: the second transaction waits and then sees the committed balance, as long as I lock rows in a consistent order and set a lock timeout.',
+      },
+    ],
+    prerequisites: ['Isolation levels', 'MVCC snapshots', 'Declarative transactions'],
+    versions: [
+      { tech: 'PostgreSQL', range: '16 to 18', note: 'REPEATABLE READ raises a serialization failure on concurrent update of the same row.' },
+      { tech: 'Spring Framework', range: '6.x and 7.x' },
+    ],
+    references: [
+      {
+        title: 'PostgreSQL 17 documentation: Transaction Isolation (Repeatable Read Isolation Level)',
+        url: 'https://www.postgresql.org/docs/17/transaction-iso.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 17 documentation: Serialization Failure Handling',
+        url: 'https://www.postgresql.org/docs/17/mvcc-serialization-failure-handling.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework reference: Using @Transactional (isolation attribute)',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['What does PostgreSQL do when a `REPEATABLE READ` transaction tries to update a row that another transaction changed and committed after the snapshot?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

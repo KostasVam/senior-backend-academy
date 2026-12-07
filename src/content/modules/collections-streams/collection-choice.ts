@@ -303,4 +303,507 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'collections-choice-004',
+    tags: ['iteration-order', 'linkedhashmap', 'enummap', 'priorityqueue', 'arraydeque'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Iteration order of six standard collections',
+    prompt:
+      'A report iterates over a collection and prints the elements in the order the iterator returns them. Match each collection, filled as described, with the order that its iterator guarantees. Two descriptions on the right are not used.',
+    left: [
+      { id: 'hash', text: 'A `HashMap<String, Long>`, iterated with `keySet()`' },
+      { id: 'linked', text: 'A `LinkedHashMap<String, Long>` built with the default constructor, in which some keys are later `put` again with new values' },
+      { id: 'tree', text: 'A `TreeMap<String, Long>` built with `new TreeMap<>(Comparator.reverseOrder())`' },
+      { id: 'enum', text: 'An `EnumMap<DayOfWeek, Long>` filled in the order FRIDAY, MONDAY, SUNDAY' },
+      { id: 'pq', text: 'A `PriorityQueue<Task>` ordered by deadline, iterated with a for-each loop' },
+      { id: 'deque', text: 'An `ArrayDeque<Task>` used as a stack with `push`, iterated with a for-each loop' },
+    ],
+    right: [
+      { id: 'unspecified', text: 'No guaranteed order; it can change when the table is resized' },
+      { id: 'insertion', text: 'The order in which keys were first inserted; putting an existing key again does not move it' },
+      { id: 'descending', text: 'Descending key order' },
+      { id: 'ordinal', text: 'The declaration order of the enum constants' },
+      { id: 'heap', text: 'No guaranteed order; only `peek` and `poll` follow the priority' },
+      { id: 'lifo', text: 'Most recently pushed element first' },
+      { id: 'access', text: 'Least recently accessed key first' },
+      { id: 'ascending', text: 'Ascending key order' },
+    ],
+    pairs: {
+      hash: 'unspecified',
+      linked: 'insertion',
+      tree: 'descending',
+      enum: 'ordinal',
+      pq: 'heap',
+      deque: 'lifo',
+    },
+    explanation:
+      'The iteration order is part of each class\'s contract, or explicitly not part of it.\n\n- **`HashMap`** makes no guarantee. In practice the order follows the bucket array, so it changes when the map resizes and differs between keys with different hash codes. It is stable enough to pass tests and unstable enough to break reports later.\n- **`LinkedHashMap`** keeps a doubly linked list through its entries. With the default constructor it is **insertion order**, and the documentation states that re-inserting a key does not affect it. Only the `accessOrder = true` constructor gives access order, the basis of LRU caches.\n- **`TreeMap`** iterates in the order of its comparator; `Comparator.reverseOrder()` gives descending keys.\n- **`EnumMap`** is an array indexed by `ordinal()`, so it iterates in the **declaration order** of the constants (MONDAY before FRIDAY before SUNDAY for `DayOfWeek`), regardless of insertion order.\n- **`PriorityQueue`** is a binary heap in an array. Its iterator walks the array, which is **not** sorted; only the head is guaranteed to be the smallest. To get elements in priority order, `poll` repeatedly or sort a copy.\n- **`ArrayDeque`** iterates from head to tail. `push` adds at the head, so the iterator returns the most recently pushed element first, which is the order of successive `pop` calls.',
+    productionImplications:
+      'Reports, exports, API responses and test assertions that depend on `HashMap` order are a classic latent bug: they work until the data volume crosses a resize threshold, a JDK upgrade changes the hashing, or a key type changes its `hashCode`. Pick the map type for the order you need: `LinkedHashMap` for "as received", `TreeMap` for sorted, and say so in the type you return. `PriorityQueue.toString()` and for-each loops over it show heap order, which regularly confuses people debugging schedulers. `EnumMap` and `EnumSet` are the most compact and fastest choice for enum keys, and their order is stable by construction.',
+    misconceptions: [
+      {
+        claim: 'Iterating a PriorityQueue returns its elements in priority order.',
+        correction: 'The iterator walks the heap array in no particular order. Only `peek` and `poll` respect the priority.',
+      },
+      {
+        claim: 'A LinkedHashMap moves a key to the end when it is put again.',
+        correction: 'In the default insertion-order mode a repeated `put` only replaces the value. Moving entries on use requires the access-order constructor.',
+      },
+    ],
+    modelAnswer:
+      'HashMap gives no order guarantee and the order can change on resize. LinkedHashMap with the default constructor is insertion order, and putting an existing key again does not move it. The TreeMap with reverseOrder iterates in descending key order. EnumMap follows the declaration order of the enum constants, because it is an array indexed by ordinal. A PriorityQueue iterator walks the heap array, which is not sorted; only peek and poll follow the priority. And an ArrayDeque used as a stack iterates from the head, so the most recently pushed element comes first. When order matters to a consumer, I make it explicit in the type I choose.',
+    followUps: [
+      {
+        prompt: 'A REST endpoint returns `Map<String, Total>` serialised to JSON, and a client relies on the field order. What do you change, and what do you tell the client?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Build the map as a LinkedHashMap or TreeMap so that the order is deterministic',
+          'JSON objects are unordered by specification, so clients should not rely on member order',
+          'If order matters to the client, return an array of entries instead of an object',
+          'Add a test that asserts the order so that a later refactoring to HashMap is caught',
+        ],
+      },
+      {
+        prompt: 'How would you return the 10 earliest tasks from a PriorityQueue of 100,000 without disturbing the queue?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Iterating the queue does not give priority order, and polling would remove tasks',
+          'Copy into a new PriorityQueue and poll 10 times: O(n) copy plus O(10 log n)',
+          'Or stream the queue with sorted(comparator).limit(10), which sorts all n elements: O(n log n)',
+          'Or keep a bounded max-heap of size 10 over one pass: O(n log 10)',
+        ],
+      },
+    ],
+    prerequisites: ['Map and Queue interfaces', 'Binary heap basics'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title: 'LinkedHashMap (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html',
+        kind: 'official',
+      },
+      {
+        title: 'PriorityQueue (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html',
+        kind: 'official',
+      },
+      {
+        title: 'EnumMap (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html',
+        kind: 'official',
+      },
+      {
+        title: 'ArrayDeque (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-choice-005',
+    tags: ['arrays-aslist', 'unmodifiable-view', 'list-copyof', 'immutable-collections'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'A fixed-size list, a read-only view and a copy of one array',
+    prompt: 'What does this program print on OpenJDK 17 or later? The five lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.Arrays;
+          import java.util.Collections;
+          import java.util.List;
+
+          public class Views {
+              public static void main(String[] args) {
+                  String[] codes = {"EUR", "USD", "GBP"};
+                  List<String> fixedSize = Arrays.asList(codes);
+                  List<String> readOnly = Collections.unmodifiableList(fixedSize);
+                  List<String> copy = List.copyOf(fixedSize);
+
+                  codes[0] = "CHF";
+                  fixedSize.set(1, "JPY");
+
+                  System.out.println(readOnly);
+                  System.out.println(copy);
+                  System.out.println(codes[1]);
+                  try {
+                      fixedSize.add("SEK");
+                      System.out.println("added");
+                  } catch (UnsupportedOperationException e) {
+                      System.out.println("add rejected");
+                  }
+                  try {
+                      System.out.println(copy.contains(null));
+                  } catch (NullPointerException e) {
+                      System.out.println("NPE");
+                  }
+              }
+          }
+        `,
+        expectedOutput: '[CHF, JPY, GBP]\n[EUR, USD, GBP]\nJPY\nadd rejected\nNPE\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`[CHF, JPY, GBP]`, `[EUR, USD, GBP]`, `JPY`, `add rejected`, `NPE`',
+        rationale:
+          'Correct. `Arrays.asList` is a fixed-size view that writes through to the array in both directions, `unmodifiableList` is a read-only view of that view, and `List.copyOf` took an independent copy before the changes. The immutable list rejects `contains(null)`.',
+      },
+      {
+        id: 'b',
+        text: '`[EUR, USD, GBP]`, `[EUR, USD, GBP]`, `USD`, `add rejected`, `NPE`',
+        rationale:
+          'This assumes that `Arrays.asList` and `unmodifiableList` copy their input. Both are views: a change to the array or through the list is visible in each of them.',
+      },
+      {
+        id: 'c',
+        text: '`[CHF, JPY, GBP]`, `[CHF, JPY, GBP]`, `JPY`, `add rejected`, `false`',
+        rationale:
+          '`List.copyOf` returns an unmodifiable **copy**, not a view, so later changes do not reach it. Its `contains(null)` throws instead of returning `false`.',
+      },
+      {
+        id: 'd',
+        text: '`[CHF, JPY, GBP]`, `[EUR, USD, GBP]`, `JPY`, `added`, `false`',
+        rationale:
+          'The list from `Arrays.asList` is backed by the array, whose length cannot change, so `add` and `remove` throw `UnsupportedOperationException`. It is not a `java.util.ArrayList`.',
+      },
+      {
+        id: 'e',
+        text: '`[EUR, JPY, GBP]`, `[EUR, USD, GBP]`, `JPY`, `add rejected`, `NPE`',
+        rationale:
+          'This assumes that the list copied the array when it was created, so the later write to `codes[0]` is lost. The array **is** the list\'s storage, so the write shows through.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Four kinds of "list over the same data" behave differently:\n\n- **`Arrays.asList(array)`** returns a fixed-size list **backed by the array**. `set` writes into the array and array writes are visible in the list; `add` and `remove` throw `UnsupportedOperationException` because an array cannot change length.\n- **`Collections.unmodifiableList(list)`** returns a read-only **view**. It blocks writes through itself, but changes made through the underlying list (or here the underlying array) are visible in it.\n- **`List.copyOf(collection)`** (Java 10) and **`List.of(...)`** (Java 9) return an **unmodifiable copy**. Later changes to the source do not affect it.\n- The `List.of`/`List.copyOf` lists **reject nulls**: they cannot contain them, and in OpenJDK `contains(null)` and `indexOf(null)` throw `NullPointerException`. The `Collection.contains` contract allows this for collections that do not permit nulls.\n\nSo: `readOnly` shows both changes (`CHF` from the array write, `JPY` from the list write), `copy` shows neither, `codes[1]` is `JPY` because the list wrote into the array, `add` is rejected, and `contains(null)` throws.',
+    productionImplications:
+      'Returning `Collections.unmodifiableList(internalList)` from a getter protects against callers writing, not against callers seeing your later changes, and it is not safe for callers on other threads if you keep mutating the list. Return `List.copyOf` when you want a snapshot. `Arrays.asList` passed into code that expects a growable list fails at the first `add`, often far from where the list was created. The null hostility of `List.of` and `Set.of` surprises code migrated from `Arrays.asList`: a defensive `if (allowed.contains(value))` with a null `value` now throws.',
+    misconceptions: [
+      {
+        claim: '`Collections.unmodifiableList` makes an immutable copy.',
+        correction: 'It is a read-only view. Changes made through the underlying list are visible through it.',
+      },
+      {
+        claim: '`Arrays.asList` returns a `java.util.ArrayList`.',
+        correction: 'It returns a private fixed-size list class backed by the array. Wrap it in `new ArrayList<>(...)` for a growable, independent list.',
+      },
+    ],
+    modelAnswer:
+      'The read-only view prints CHF, JPY, GBP; the copy prints EUR, USD, GBP; codes one is JPY; the add is rejected; and contains null throws a NullPointerException. Arrays.asList is a fixed-size list backed by the array, so writes go through in both directions but add is unsupported. unmodifiableList is just a read-only view, so it sees both changes. List.copyOf is an independent unmodifiable copy taken before the changes, and those immutable lists reject null even in contains. When I hand out internal state I use List.copyOf, because a view still exposes my later changes.',
+    followUps: [
+      {
+        prompt: 'A class stores a `List` passed to its constructor and exposes it through a getter. How do you make the class immutable in fact?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Copy on the way in: List.copyOf(argument), so the caller cannot change it afterwards',
+          'Return the stored unmodifiable list directly; no copy is needed on the way out',
+          'List.copyOf also rejects nulls, which validates the input',
+          'The elements themselves must be immutable too, or the class is only shallowly immutable',
+        ],
+      },
+      {
+        prompt: 'What is the difference between `stream.toList()` and `collect(Collectors.toList())`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Stream.toList (Java 16) returns an unmodifiable list',
+          'Unlike List.of and List.copyOf, Stream.toList allows null elements',
+          'Collectors.toList makes no guarantee about type or mutability; in practice it returns an ArrayList',
+          'Code that adds to the result of collect(toList()) breaks when switched to toList()',
+        ],
+      },
+    ],
+    prerequisites: ['List interface', 'Views versus copies'],
+    versions: [{ tech: 'Java', range: '10+', note: '`List.of` needs Java 9 and `List.copyOf` Java 10.' }],
+    references: [
+      {
+        title: 'Arrays.asList (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#asList(T...)',
+        kind: 'official',
+      },
+      {
+        title: 'List (Java SE 21 API): unmodifiable lists',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#unmodifiable',
+        kind: 'official',
+      },
+      {
+        title: 'Collections.unmodifiableList (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html#unmodifiableList(java.util.List)',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which of the three lists is a view, and which a copy?', 'Can the length of an array change?'],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-choice-006',
+    tags: ['priorityqueue', 'heap-invariant', 'mutable-elements', 'scheduling'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'Expedited jobs that are dispatched late',
+    prompt:
+      'A dispatcher hands out jobs earliest due time first. Operators can expedite a pending job by moving its due time earlier. After an expedite, the expedited job is often dispatched **after** jobs whose due time is later than its new one. `pending()` is documented to return the pending jobs in no particular order.\n\nSelect the **one line** that causes the misordering.',
+    snippet: {
+      language: 'java',
+      code: code`
+        final class Job {
+            final String id;
+            private Instant dueAt;
+
+            Job(String id, Instant dueAt) { this.id = id; this.dueAt = dueAt; }
+            Instant dueAt() { return dueAt; }
+            void setDueAt(Instant dueAt) { this.dueAt = dueAt; }
+        }
+
+        final class Dispatcher {
+            private final PriorityQueue<Job> queue =
+                    new PriorityQueue<>(Comparator.comparing(Job::dueAt));
+
+            synchronized void submit(Job job) {
+                queue.add(job);
+            }
+
+            synchronized void expedite(Job job, Instant newDueAt) {
+                job.setDueAt(newDueAt);
+            }
+
+            synchronized Job next() {
+                return queue.poll();
+            }
+
+            synchronized List<Job> pending() {
+                return new ArrayList<>(queue);
+            }
+        }
+      `,
+    },
+    answer: [19],
+    lineNotes: {
+      '7': 'A mutable field is not wrong in itself. The heap breaks when the field is changed while the job is inside the queue, which happens on line 19.',
+      '12': 'The comparator is correct: earliest `dueAt` first. It is evaluated whenever the heap compares elements, so it sees whatever value the field has at that moment.',
+      '23': '`poll` removes the root of the heap, which is the smallest element only as long as the heap invariant holds.',
+      '27': 'Copying the queue gives the heap\'s array order, which is not sorted. The prompt states that this method promises no order, so this line is correct.',
+    },
+    explanation:
+      '`PriorityQueue` is a binary heap. Its invariant, "every parent is less than or equal to its children", is established when an element is **inserted** (`siftUp`) and restored when the root is **removed** (`siftDown`). The queue compares elements only during those operations; it has no way of knowing that a field used by the comparator changed later.\n\nLine 19 lowers `dueAt` of a job that is somewhere inside the heap. The job is now smaller than its parent, but nothing moves it up. It stays at its position until enough elements above it have been polled, so jobs due later are handed out first.\n\nThe fix is to take the job out, change it and put it back, all under the same lock:\n\n```java\nsynchronized void expedite(Job job, Instant newDueAt) {\n    if (queue.remove(job)) {\n        job.setDueAt(newDueAt);\n        queue.add(job);\n    }\n}\n```\n\n`remove(Object)` is a linear search, O(n), followed by an O(log n) repair. Better still, make `Job` immutable and replace it with a new instance, so the defect cannot recur. The same rule applies to every sorted structure: elements of a `TreeSet` or keys of a `TreeMap` and `HashMap` must not change in a way that affects ordering or hashing while they are inside.',
+    productionImplications:
+      'This defect produces no exception, only wrong priorities, and only for the jobs that were changed, so it is reported as "the scheduler is sometimes slow for urgent work". If priorities change frequently, the O(n) remove becomes a bottleneck for large queues; options are a `TreeSet` keyed by (due time, id), which removes in O(log n), or lazy deletion: insert a new entry with the new priority and skip stale entries when they are polled, tracking the current version per job. `PriorityQueue` is not thread-safe; the `synchronized` methods here are required, or use `PriorityBlockingQueue`, which has the same restriction on mutating elements.',
+    misconceptions: [
+      {
+        claim: 'A PriorityQueue re-sorts itself whenever it is read.',
+        correction: 'It compares elements only on insertion and removal. Changing an element in place leaves the heap in an invalid state.',
+      },
+      {
+        claim: 'Making the setter synchronized would fix the ordering.',
+        correction: 'Locking prevents data races but does not repair the heap. The element has to be removed and re-inserted.',
+      },
+    ],
+    modelAnswer:
+      'It is line nineteen, the setDueAt call inside expedite. A PriorityQueue is a binary heap that only restores its ordering when you add or poll. Changing the due time of a job that is already in the heap makes it smaller than its parent, but nothing sifts it up, so it waits behind jobs that are due later. I would remove the job, change it and re-add it under the same lock, or better make the job immutable and replace it. If expedites are frequent I would switch to a TreeSet ordered by due time and id, or use lazy deletion with versions, because remove on a PriorityQueue is linear.',
+    followUps: [
+      {
+        prompt: 'Why does a `TreeSet<Job>` ordered only by `dueAt` lose jobs, and how do you fix the comparator?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A TreeSet treats elements that compare as 0 as duplicates',
+          'Two jobs with the same due time would be stored once; the second add returns false',
+          'Add a unique tie-breaker: comparing(Job::dueAt).thenComparing(Job::id)',
+          'A PriorityQueue keeps duplicates, so the problem only appears after switching structures',
+        ],
+      },
+      {
+        prompt: 'Describe the lazy-deletion approach for a heap with frequent priority changes and its costs.',
+        difficulty: 'expert',
+        keyPoints: [
+          'On a change, insert a new immutable entry (job id, new due time, version) and record the current version per job in a map',
+          'When polling, discard entries whose version is not current',
+          'Each change is O(log n) instead of O(n)',
+          'Stale entries consume memory; rebuild the heap when stale entries exceed a fraction of the size',
+        ],
+      },
+    ],
+    prerequisites: ['Binary heap invariant', 'Comparator basics'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title: 'PriorityQueue (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html',
+        kind: 'official',
+      },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 6, Heapsort: priority queues and heap property' },
+    ],
+    hints: ['When does a binary heap compare its elements?', 'What happens to the heap property when a key inside the heap gets smaller?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-choice-007',
+    tags: ['comparator', 'nullslast', 'thencomparing', 'sorting'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'A three-key sort order for a payment review screen',
+    prompt:
+      'Complete the code so that `payments` (a mutable `ArrayList<Payment>`) ends up in the order described by the comments. Some payments have no merchant (`merchant()` returns `null`).',
+    template: {
+      language: 'java',
+      code: code`
+        record Payment(String id, String merchant, long amountMinor, Instant createdAt) {}
+
+        // 1. Merchant name in natural (alphabetical) order; payments without a merchant last.
+        // 2. Within one merchant, the largest amount first.
+        // 3. Remaining ties: the oldest payment first.
+        Comparator<Payment> reviewOrder =
+                Comparator.comparing(Payment::merchant, {{merchant}})
+                          .{{amount}}
+                          .thenComparing(Payment::createdAt);
+
+        // 4. Sort the list in place.
+        {{sort}}
+      `,
+    },
+    blanks: [
+      {
+        id: 'merchant',
+        options: [
+          {
+            id: 'nulls-last',
+            text: '`Comparator.nullsLast(Comparator.naturalOrder())`',
+            rationale: 'Correct. `nullsLast` wraps a comparator so that `null` sorts after every non-null value and delegates non-null pairs to natural order.',
+          },
+          {
+            id: 'natural',
+            text: '`Comparator.naturalOrder()`',
+            rationale: 'Natural order calls `compareTo` on the keys, so the first comparison involving a `null` merchant throws `NullPointerException`.',
+          },
+          {
+            id: 'nulls-first',
+            text: '`Comparator.nullsFirst(Comparator.naturalOrder())`',
+            rationale: 'This handles `null` safely but puts payments without a merchant at the top instead of the end.',
+          },
+          {
+            id: 'nulls-last-reverse',
+            text: '`Comparator.nullsLast(Comparator.reverseOrder())`',
+            rationale: 'Nulls are last, but the merchants are sorted in reverse alphabetical order.',
+          },
+        ],
+        answer: 'nulls-last',
+      },
+      {
+        id: 'amount',
+        options: [
+          {
+            id: 'key-reversed',
+            text: '`thenComparing(Payment::amountMinor, Comparator.reverseOrder())`',
+            rationale: 'Correct. The key comparator reverses only this key: amounts descending, while the merchant order before it and the date order after it are untouched.',
+          },
+          {
+            id: 'chain-reversed',
+            text: '`thenComparingLong(Payment::amountMinor).reversed()`',
+            rationale:
+              '`reversed()` reverses the whole comparator built so far. Amounts come out descending, but merchants are now in reverse alphabetical order with the `null` group first.',
+          },
+          {
+            id: 'ascending',
+            text: '`thenComparingLong(Payment::amountMinor)`',
+            rationale: 'This sorts amounts ascending, smallest first, within each merchant.',
+          },
+          {
+            id: 'subtraction',
+            text: '`thenComparing((a, b) -> (int) (b.amountMinor() - a.amountMinor()))`',
+            rationale:
+              'Descending for small amounts, but the cast of a `long` difference to `int` drops the high bits and flips the sign for large differences, which breaks the comparator contract.',
+          },
+        ],
+        answer: 'key-reversed',
+      },
+      {
+        id: 'sort',
+        options: [
+          {
+            id: 'list-sort',
+            text: '`payments.sort(reviewOrder);`',
+            rationale: 'Correct. `List.sort` sorts the list in place. For `ArrayList` it sorts the backing array directly; the algorithm is a stable merge sort (TimSort).',
+          },
+          {
+            id: 'stream-sorted',
+            text: '`payments.stream().sorted(reviewOrder);`',
+            rationale: 'It compiles, but a stream never changes its source, and without a terminal operation the pipeline does not even run. The list stays as it was.',
+          },
+          {
+            id: 'sort-null',
+            text: '`payments.sort(null);`',
+            rationale: 'A `null` comparator means natural ordering. `Payment` does not implement `Comparable`, so the sort throws `ClassCastException` at run time.',
+          },
+        ],
+        answer: 'list-sort',
+      },
+    ],
+    explanation:
+      'The `Comparator` factory methods compose left to right: the first key decides, and each `thenComparing` is consulted only for ties.\n\n- **Nulls in a key.** `Comparator.comparing(keyExtractor, keyComparator)` passes the extracted keys to `keyComparator`. Wrapping natural order in `nullsLast` (or `nullsFirst`) handles `null` keys explicitly; plain natural order throws.\n- **Reversing one key.** Pass `Comparator.reverseOrder()` as the key comparator of that step. `reversed()` applies to everything chained before it, which silently reverses the earlier keys as well.\n- **Primitive keys.** `thenComparingLong` avoids boxing but has no key-comparator overload, so a descending primitive key is written as `thenComparing(Payment::amountMinor, Comparator.reverseOrder())` (boxing) or as an explicit `(a, b) -> Long.compare(b.amountMinor(), a.amountMinor())`.\n- **Sorting.** `List.sort` sorts in place and is guaranteed **stable**, so elements that compare as equal keep their relative order.',
+    productionImplications:
+      'Comparator chains are where ordering bugs hide in reports and review screens: a misplaced `reversed()` passes a test with a single merchant, and a missing `nullsLast` passes until the first payment without a merchant arrives in production and the whole screen fails with a `NullPointerException`. Test comparators with nulls, ties on every key and boundary values. If the same order is needed in SQL, remember that databases have their own null ordering (PostgreSQL sorts nulls last in ascending order by default, and offers `NULLS FIRST`/`NULLS LAST`) and collation rules, so an in-memory sort and an `ORDER BY` can disagree on the same data.',
+    misconceptions: [
+      {
+        claim: '`.reversed()` at the end of a `thenComparing` call reverses only that key.',
+        correction: 'It reverses the entire comparator built so far. To reverse one key, give that key its own reversed key comparator.',
+      },
+      {
+        claim: '`stream().sorted(...)` sorts the underlying list.',
+        correction: 'Streams never modify their source. `sorted` affects only the elements flowing to the terminal operation, and nothing runs without one.',
+      },
+    ],
+    modelAnswer:
+      'For the merchant I pass nullsLast of natural order as the key comparator, because plain natural order throws on a null merchant and nullsFirst puts them at the top. For the amount I use thenComparing with the amount and reverseOrder as its key comparator, so only that key is descending; calling reversed on the chain would also flip the merchant order and move the nulls to the front. Then thenComparing on createdAt for the oldest first. And I sort with payments.sort, which is in place and stable; stream sorted would not change the list at all.',
+    followUps: [
+      {
+        prompt: 'Merchant names must sort the way a human expects: "apple", "Banana", "Émile" in that order. What changes?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'String natural order compares UTF-16 code units, so uppercase sorts before lowercase and accented letters after z',
+          'String.CASE_INSENSITIVE_ORDER fixes case but not accents',
+          'java.text.Collator for a Locale handles both, wrapped in nullsLast',
+          'The database ORDER BY must use a matching collation if both sides have to agree',
+        ],
+      },
+      {
+        prompt: 'Why does it matter that `List.sort` is stable, and how can you exploit it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Stable means equal elements keep their relative input order',
+          'Multi-key order can be obtained by sorting by the least significant key first and the most significant last',
+          'A user-driven "sort by column" UI preserves the previous order as a secondary order for free',
+          'Arrays.sort on primitives is not stable, which does not matter for primitives but matters if code relies on index positions',
+        ],
+      },
+    ],
+    prerequisites: ['Comparator contract', 'Method references'],
+    versions: [{ tech: 'Java', range: '16+', note: 'The comparator factories exist since Java 8; the `record` needs Java 16.' }],
+    references: [
+      {
+        title: 'Comparator (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html',
+        kind: 'official',
+      },
+      {
+        title: 'List.sort (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which part of the chain does `reversed()` apply to?', 'Does a stream ever change the collection it came from?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
 ])

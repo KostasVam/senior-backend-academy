@@ -260,4 +260,550 @@ export default defineQuestions('networking-api', 'transport-protocols', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'networking-transport-004',
+    tags: ['tcp', 'time-wait', 'ephemeral-ports', 'connection-pooling', 'linux'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'New outbound connections per second before local ports run out',
+    prompt:
+      'A batch worker on Linux calls one downstream endpoint, `10.20.0.15:443`, opening a **new TCP connection for every request** and **closing it itself** after reading the response. The kernel settings are the defaults: `net.ipv4.ip_local_port_range = 32768 60999`, `net.ipv4.tcp_tw_reuse = 2` (reuse only for loopback), and the fixed TIME-WAIT duration of **60 seconds**. The worker uses one local IP address.\n\nAt a steady rate, roughly how many new connections per second to that endpoint can the worker open before `connect()` starts failing with `EADDRNOTAVAIL` (Cannot assign requested address)?',
+    unit: 'connections/second',
+    expected: 470,
+    fullWithinPct: 5,
+    partialWithinFactor: 1.5,
+    explanation:
+      'A TCP connection is identified by its 4-tuple: local IP, local port, remote IP, remote port. To one remote endpoint, from one local IP, only the local port varies.\n\n1. Ports available: 60,999 − 32,768 + 1 = **28,232**.\n2. The side that closes a connection first (the *active closer*, here the worker) keeps it in **TIME-WAIT** for 60 seconds, so that delayed segments of the old connection cannot be mistaken for a new one with the same 4-tuple. During that time the 4-tuple, and so the local port, cannot be reused for that endpoint.\n3. Each new connection therefore occupies a port for at least 60 seconds after it closes: 28,232 / 60 ≈ **470 new connections per second** at steady state.\n\nAbove that rate the free ports run out and `connect()` fails, although the worker and the downstream service are both idle. The limit is per destination: connections to other remote addresses can reuse the same local ports, because their 4-tuples differ.\n\nThe usual remedy is not kernel tuning but **connection reuse**: a keep-alive pool turns thousands of requests per second into a handful of long-lived connections and also saves the TCP and TLS handshakes.',
+    productionImplications:
+      'This failure appears in batch jobs, health checkers and services whose HTTP client was created per request or configured without keep-alive, typically after a traffic increase. Watch the TIME-WAIT count (`ss -s` or `ss -tan state time-wait | wc -l`) and the rate of new connections per destination. If connection reuse is impossible, the options are more local IP addresses or destination addresses, a wider port range, or enabling `tcp_tw_reuse` for outgoing connections, which relies on TCP timestamps; change it only with a clear reason. Behind a NAT gateway the same exhaustion happens at the gateway, where many hosts share its ports.',
+    misconceptions: [
+      {
+        claim: 'Lowering net.ipv4.tcp_fin_timeout shortens TIME-WAIT.',
+        correction:
+          'tcp_fin_timeout controls how long an orphaned connection stays in FIN-WAIT-2. On Linux the TIME-WAIT duration is a compile-time constant of 60 seconds.',
+      },
+      {
+        claim: 'TIME-WAIT is a sign of a bug and should be eliminated.',
+        correction:
+          'It is a required part of TCP that protects new connections from stray segments of old ones. The problem is only creating and closing connections at a high rate to the same destination.',
+      },
+      {
+        claim: 'The server, not the client, holds TIME-WAIT.',
+        correction: 'Whichever side closes first holds it. With HTTP keep-alive disabled, that can be either side depending on who closes.',
+      },
+    ],
+    modelAnswer:
+      'To one destination from one local IP only the local port varies, and the default range gives about twenty-eight thousand ports. Because the worker closes each connection, it holds each one in TIME-WAIT for sixty seconds, during which that port cannot be reused for the same destination. So the steady-state ceiling is twenty-eight thousand divided by sixty, about 470 new connections a second. Beyond that, connect fails with cannot assign requested address. The real fix is connection reuse with a keep-alive pool, which also removes a TCP and TLS handshake per request; kernel tweaks are a last resort.',
+    followUps: [
+      {
+        prompt: 'The worker is changed to use a connection pool of 20 keep-alive connections. What happens to the TIME-WAIT count and to latency?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'New connections drop to almost none, so TIME-WAIT entries disappear apart from occasional pool turnover',
+          'Each request saves the TCP handshake and the TLS handshake, at least one or two round trips',
+          'Throughput per connection is limited by request latency (Little\'s law), so the pool size must match rate × latency',
+        ],
+      },
+      {
+        prompt: 'Two hundred hosts reach the internet through one NAT gateway with one public IP. Why can they hit the same limit, and what changes it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The gateway rewrites source addresses, so all hosts share its port space towards each destination',
+          'High rates of short connections to one popular destination exhaust the gateway\'s ports',
+          'More public IPs on the gateway, connection reuse in the clients, or private connectivity to the destination',
+          'Monitor port allocation errors on the gateway',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connection lifecycle', 'Connection pooling'],
+    versions: [{ tech: 'Linux', range: 'current kernels', note: 'Default ip_local_port_range is 32768 to 60999; tcp_tw_reuse defaults to 2 (loopback only); TIME-WAIT lasts 60 seconds.' }],
+    references: [
+      { title: 'Linux kernel documentation: IP Sysctl (ip_local_port_range, tcp_tw_reuse)', url: 'https://docs.kernel.org/networking/ip-sysctl.html', kind: 'official' },
+      { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 3.3.2, State Machine Overview (TIME-WAIT)' },
+    ],
+    hints: ['How many local ports are in the default range?', 'How long does each closed connection keep its port unusable for the same destination?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-005',
+    tags: ['dns', 'connection-pooling', 'keep-alive', 'migration', 'jvm'],
+    difficulty: 'foundational',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Traffic that keeps reaching the old address after a DNS change',
+    prompt:
+      'At 09:00 the team changes the A record of `inventory.internal.example` (TTL 60 seconds) from the old VM `10.0.1.15` to a new VM `10.0.2.40`. The old VM is left running. `cart-service` is a long-running JVM service that calls inventory directly, without a load balancer, through a pooled HTTP client with keep-alive.\n\nObservations at 11:00:\n\n- About 40% of inventory requests from `cart-service` still arrive at the old VM.\n- `dig inventory.internal.example` on the `cart-service` hosts returns `10.0.2.40`.\n- The client\'s connection log shows that every connection opened after 09:01 went to `10.0.2.40`.\n- Instances of `cart-service` started after 09:00 send nothing to the old VM.\n\nWhich explanation fits all of the observations?',
+    options: [
+      {
+        id: 'pooled',
+        text: 'Connections opened before the change are still in the pool and are reused; the name is resolved only when a new connection is opened.',
+        rationale:
+          'Correct. DNS maps a name to an address at connection time. A busy keep-alive connection can live for hours, and nothing in it refers to the name again, so existing connections keep going to the old VM while every new one goes to the new address.',
+      },
+      {
+        id: 'jvm-forever',
+        text: 'The JVM caches successful DNS lookups forever by default, so the old instances will use the old address until they restart.',
+        rationale:
+          'Wrong. The connection log shows that new connections from the same processes already go to the new address, so the processes did re-resolve. Without a security manager, the JVM caches lookups for a finite, implementation-specific time.',
+      },
+      {
+        id: 'resolver-ttl',
+        text: 'The DNS resolver on the hosts ignores the 60-second TTL and still hands out the old address for part of the lookups.',
+        rationale:
+          'Wrong. `dig` on the same hosts returns the new address, and every connection opened after 09:01 used it, so name resolution is already correct.',
+      },
+      {
+        id: 'round-robin',
+        text: 'Both addresses are still published, and the client picks between them round-robin, which explains the 40% share.',
+        rationale:
+          'Wrong. The record was changed, not extended, `dig` returns one address, and new connections never go to the old one. A round-robin record would also send new connections to both.',
+      },
+    ],
+    answer: 'pooled',
+    explanation:
+      'DNS is consulted when a client needs an address, which for TCP means when it opens a connection. After that, the connection is just a 4-tuple of addresses and ports; the name plays no further part. A pool with keep-alive keeps connections as long as they are used regularly and not closed by either side, so a service with steady traffic can keep connections for hours or days.\n\nThe evidence separates the explanations: name resolution is correct (`dig`), the processes do re-resolve (new connections use the new address), and fresh processes have no old connections at all. The only thing left that points at the old VM is connections that existed before the change. As they are closed over time, for example by idle timeouts or errors, the share falls, but on a busy service that can take a very long time.',
+    productionImplications:
+      'Before decommissioning an address behind a DNS name, assume clients will keep existing connections. Options: set a maximum connection lifetime in the client pools (many HTTP and database pools support it), have the old server close connections gracefully (for HTTP/1.1 `Connection: close`, for HTTP/2 a GOAWAY frame) so clients reconnect and re-resolve, or put a load balancer in front so the address does not change. Watch connection counts on the old host before switching it off rather than relying on the TTL.',
+    misconceptions: [
+      {
+        claim: 'Once the TTL has expired, all clients use the new address.',
+        correction:
+          'TTL controls how long an answer may be cached. It does not affect connections that are already open, which keep using the address they were opened to.',
+      },
+      {
+        claim: 'The JVM never refreshes DNS by default.',
+        correction:
+          'It caches forever only when a security manager is installed. Otherwise it caches for a finite period, and networkaddress.cache.ttl configures it explicitly.',
+      },
+    ],
+    modelAnswer:
+      'Name resolution is clearly fine: dig returns the new address and every connection opened after the change goes there. What still reaches the old VM is connections that were opened before nine o\'clock and are kept alive in the pool. DNS is only consulted when a connection is opened, so a busy pooled connection can stay on the old address for hours. I would fix it with a maximum connection lifetime in the pool, or by having the old server close its connections gracefully so clients reconnect and resolve again.',
+    followUps: [
+      {
+        prompt: 'How would you make future migrations of this kind finish within minutes?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Configure a maximum connection lifetime or time-to-live in client pools, for example a few minutes',
+          'Have the old server stop accepting new requests and close idle connections, using Connection: close or GOAWAY',
+          'Or route through a stable load balancer or service address so the client\'s target does not change',
+          'Verify with connection counts on the old host, not by waiting for the TTL',
+        ],
+      },
+      {
+        prompt: 'A team sets networkaddress.cache.ttl=0 in the JVM to fix this. What do you tell them?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It does not affect connections already open, which is the actual cause here',
+          'It makes every new connection perform a lookup, which adds latency and load on DNS',
+          'A short positive TTL, such as the default or a few seconds, plus a pool connection lifetime is the better pair',
+        ],
+      },
+    ],
+    prerequisites: ['DNS resolution and TTL', 'HTTP keep-alive and connection pools'],
+    versions: [{ tech: 'Java', range: '17+', note: 'Without a security manager, successful lookups are cached for an implementation-specific period unless networkaddress.cache.ttl is set.' }],
+    references: [
+      { title: 'Java SE 21 API: java.net.InetAddress (InetAddress Caching)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/InetAddress.html', kind: 'official' },
+      { title: 'RFC 1035: Domain Names, Implementation and Specification', url: 'https://www.rfc-editor.org/rfc/rfc1035', kind: 'spec', locator: 'Section 3.2.1, Format (TTL field)' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-006',
+    tags: ['tcp', 'framing', 'byte-stream', 'protocol-design'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Two writes on a TCP socket and what the receiver reads',
+    prompt:
+      'A client writes two 100-byte messages to a connected TCP socket with two separate `write` calls, and no packets are lost.\n\n**Statement:** TCP delivers the data so that the receiving application gets exactly two reads of 100 bytes each, one per message, in the original order.',
+    answer: false,
+    explanation:
+      'TCP provides an ordered, reliable **byte stream**, not a sequence of messages. It guarantees that the bytes arrive in order and without gaps; it says nothing about how they are grouped into reads.\n\nThe sender\'s kernel may combine both writes into one segment (Nagle\'s algorithm, or simply because the application wrote faster than the network sent), a segment may be split by the path MTU, and the receiver\'s kernel may hold data from several segments in its buffer before the application reads. So the receiver can see one read of 200 bytes, reads of 150 and 50, or any other split that preserves the order.\n\nThe order part of the statement is true; the "exactly two reads of 100 bytes" part is false. Message boundaries must be defined by the application protocol: a length prefix (as in HTTP/2 frames, gRPC messages and most binary protocols), a delimiter (as in HTTP/1.1 header lines) or a fixed size.',
+    productionImplications:
+      'Code that assumes one read equals one message works on a developer laptop, where reads often line up with writes, and then fails under load or across real networks with corrupted or truncated messages. Custom TCP protocols need explicit framing and a read loop that accumulates bytes until a full frame is available. Prefer established protocols and libraries that already do this. UDP, by contrast, preserves datagram boundaries but not order or delivery.',
+    misconceptions: [
+      {
+        claim: 'Each send on a TCP socket arrives as one packet and one receive.',
+        correction: 'TCP may merge or split writes freely. Only the order of bytes is preserved.',
+      },
+      {
+        claim: 'Disabling Nagle\'s algorithm with TCP_NODELAY preserves message boundaries.',
+        correction:
+          'It reduces coalescing on the sending side, but segments can still be split or merged in the receiver\'s buffer. Framing is still required.',
+      },
+    ],
+    modelAnswer:
+      'False. TCP is a byte stream: it guarantees order and completeness of bytes, not message boundaries. The two writes can be merged into one segment, split by the path, or accumulated in the receive buffer, so the receiver may read 200 bytes at once or 150 and then 50. The application protocol has to frame messages, usually with a length prefix or a delimiter, and the reader loops until it has a complete frame.',
+    followUps: [
+      {
+        prompt: 'Design the framing for a simple binary request protocol over TCP. What do you include, and what attacks or bugs do you guard against?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A fixed-size header with a length field, then the payload; possibly a version and a type field',
+          'A maximum frame size, checked before allocating, so a bogus length cannot exhaust memory',
+          'A read loop that handles partial headers and payloads',
+          'Timeouts for incomplete frames, so slow or stalled senders cannot hold resources forever',
+        ],
+      },
+    ],
+    prerequisites: ['TCP basics'],
+    versions: [],
+    references: [
+      { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 2.2, Key TCP Concepts' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-007',
+    tags: ['timeouts', 'http-clients', 'connection-pooling', 'deadlines', 'load-balancers'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching client-side timeouts to the failures they bound',
+    prompt:
+      'A service calls a downstream API through a pooled HTTP client. Match each requirement with the client-side setting that addresses it **most directly**. Two settings are not used.',
+    left: [
+      { id: 'host-down', text: 'When the downstream host is unreachable and SYN packets get no answer, the call should fail within 1 second instead of waiting for the operating system\'s retransmission limit.' },
+      { id: 'stall', text: 'A large export download sometimes stalls in the middle for minutes. Stalls should be detected after 10 seconds without data, without limiting how long a healthy download may take.' },
+      { id: 'budget', text: 'The caller has 800 ms left of its own latency budget, and the call, including any retries, must be abandoned once that time is used.' },
+      { id: 'lb-idle', text: 'The load balancer silently drops connections idle for 350 seconds, and requests sent on such a connection fail with a reset.' },
+      { id: 'pool-wait', text: 'When all pooled connections are busy, threads should fail fast instead of queueing for a connection indefinitely.' },
+    ],
+    right: [
+      { id: 'connect', text: 'Connect timeout' },
+      { id: 'read', text: 'Read (socket inactivity) timeout' },
+      { id: 'deadline', text: 'Overall request deadline, propagated to retries' },
+      { id: 'idle', text: 'Pool idle timeout shorter than the load balancer\'s idle timeout' },
+      { id: 'acquire', text: 'Connection acquisition timeout on the pool' },
+      { id: 'dns-ttl', text: 'DNS cache TTL in the client' },
+      { id: 'tls-session', text: 'TLS session ticket lifetime' },
+    ],
+    pairs: {
+      'host-down': 'connect',
+      stall: 'read',
+      budget: 'deadline',
+      'lb-idle': 'idle',
+      'pool-wait': 'acquire',
+    },
+    explanation:
+      'A call goes through phases, and each phase can hang for a different reason, so clients expose several timeouts.\n\n- **Connect timeout** bounds establishing the TCP connection (and, in some clients, the TLS handshake). Without it an unreachable host costs the kernel\'s SYN retransmission time, which on Linux defaults to more than a minute.\n- **Read timeout** is usually an *inactivity* limit: the maximum time between two successive reads of data. It catches a stalled transfer while letting a long but progressing download continue.\n- **Overall deadline** bounds the whole operation, including retries and waiting. It is the only setting that directly expresses "I have 800 ms left"; read and connect timeouts apply per attempt and per phase and can add up to much more.\n- **Pool idle timeout** closes connections that have been idle for a while. If it is shorter than the idle timeout of the load balancer or firewall, the client discards connections before the middlebox silently forgets them, so requests are not sent into dead connections.\n- **Connection acquisition timeout** bounds waiting for a free connection from the pool, so pool exhaustion turns into fast errors instead of piled-up threads.\n\nThe DNS TTL and the TLS session ticket lifetime are real settings but do not bound any of these waits.',
+    productionImplications:
+      'A client with only a connect timeout, or with defaults that are infinite, turns every slow dependency into thread exhaustion in the caller. Set all of these deliberately, derive the per-attempt values from the overall deadline, and propagate the remaining deadline downstream (gRPC does this with deadlines; with HTTP it is often a header) so that work nobody is waiting for gets cancelled. Log which timeout fired: a connect timeout points at reachability, a read timeout at a slow server, an acquisition timeout at your own pool sizing.',
+    misconceptions: [
+      {
+        claim: 'A read timeout of 2 seconds means a call can never take more than 2 seconds.',
+        correction:
+          'Most read timeouts measure inactivity between reads, so a slow trickle of data can run far longer. Retries multiply it too. Only an overall deadline bounds total time.',
+      },
+      {
+        claim: 'One timeout setting is enough for an HTTP client.',
+        correction:
+          'Connect, read, pool acquisition and idle eviction protect against different failures. Leaving any one unset leaves a way for calls to hang or fail.',
+      },
+    ],
+    modelAnswer:
+      'The unreachable host is the connect timeout. The stalled download is a read timeout, because it measures time without data, so healthy long downloads still finish. The 800 milliseconds left in my budget is an overall deadline that covers retries, which none of the per-phase timeouts does. The load balancer dropping idle connections is fixed by making the pool\'s idle timeout shorter than the balancer\'s, so I close connections first. And threads waiting for a busy pool need an acquisition timeout. In practice I derive the per-phase values from the overall deadline and log which one fired.',
+    followUps: [
+      {
+        prompt: 'The overall deadline is 800 ms and you allow one retry. How would you set the per-attempt timeout, and what else must the retry respect?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Per-attempt timeout below half the budget minus backoff, for example around 350 ms, or computed from the remaining deadline at each attempt',
+          'Base it on the downstream latency distribution, a little above its p99',
+          'Retry only idempotent requests or those with an idempotency key, and only on retryable failures',
+          'Respect a retry budget so retries cannot multiply load during an outage',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP connection pooling', 'TCP connection establishment'],
+    versions: [],
+    references: [
+      { title: 'Java SE 21 API: java.net.http.HttpClient.Builder (connectTimeout)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Builder.html', kind: 'official' },
+      { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-008',
+    tags: ['java-httpclient', 'connection-pooling', 'timeouts', 'http-clients'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A pricing client that handshakes on every call and can hang',
+    prompt:
+      '`quote-service` calls `pricing-service` with the class below (Java 21, `java.net.http`). In production two things are observed:\n\n1. The load balancer in front of `pricing-service` reports a new TCP connection and TLS handshake for almost every request.\n2. During an incident in which `pricing-service` accepted connections but stopped responding, request threads of `quote-service` stayed blocked in `fetchPrice` until the pods were restarted.\n\nSelect the lines that cause these two problems. `baseUri` ends with a slash.',
+    snippet: {
+      language: 'java',
+      code: `package com.example.quotes;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
+public class PricingClient {
+
+    private final URI baseUri;
+
+    public PricingClient(URI baseUri) {
+        this.baseUri = baseUri;
+    }
+
+    public String fetchPrice(String sku) throws IOException, InterruptedException {
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofMillis(200))
+                .build();
+        URI uri = baseUri.resolve("prices/" + sku);
+        HttpRequest request = HttpRequest.newBuilder(uri).header("Accept", "application/json").build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != 200) {
+            throw new IOException("pricing-service returned " + response.statusCode());
+        }
+        return response.body();
+    }
+}`,
+    },
+    answer: [19, 23],
+    lineNotes: {
+      '20': 'The connect timeout is reasonable, but it only bounds establishing a new connection. In the incident the connections were accepted, so it never fired. It is not the cause of either symptom.',
+      '21': 'Part of the client construction that starts on line 19; the problem is where the client is built, not this call.',
+      '22': 'Resolving a relative path against a base URI that ends with a slash produces the intended URL.',
+      '24': 'A blocking send is acceptable for this design; it would be bounded if the request had a timeout.',
+    },
+    explanation:
+      '**Line 19** builds a new `HttpClient` on every call. An `HttpClient` owns its connection pool, and the JDK documentation notes that pools are typically not shared between instances, so creating a client per operation prevents connection reuse. Every call pays a TCP handshake and a TLS handshake, and each client also carries its own internal resources until it is garbage collected (since Java 21 it can be closed explicitly). The client is thread-safe and meant to be built once and shared, for example as a field built in the constructor.\n\n**Line 23** builds the request without `.timeout(...)`. For `HttpRequest.Builder.timeout`, the documentation states that not setting a timeout has the same effect as an infinite duration: `send` blocks until a response arrives. The connect timeout on line 20 does not help when the server accepts the connection and then does not answer, and it has no effect at all when a pooled connection is reused. Adding, for example, `.timeout(Duration.ofMillis(300))` makes `send` throw `HttpTimeoutException` instead of holding the thread.\n\nA corrected version moves the client into a field and adds a request timeout derived from the caller\'s latency budget.',
+    productionImplications:
+      'Per-call clients are a common cause of high latency, CPU spent on TLS, TIME-WAIT build-up and port exhaustion under load; check for them whenever new-connection rates equal request rates. Missing response timeouts turn a hung dependency into an outage of every caller, because blocked threads accumulate until the pool or memory is exhausted. In code review, look for one long-lived client per downstream, explicit connect and request timeouts, and a metric for timeouts per dependency. With virtual threads, blocked calls no longer exhaust platform threads, but they still hold memory, connections and the caller\'s request open forever.',
+    misconceptions: [
+      {
+        claim: 'A connect timeout bounds the whole HTTP call.',
+        correction:
+          'It covers only establishing a new connection. Waiting for the response needs a request or read timeout, and on a reused connection the connect timeout does not apply at all.',
+      },
+      {
+        claim: 'Creating an HTTP client per request is harmless because the objects are lightweight.',
+        correction:
+          'The client holds the connection pool. A new client per request means a new connection and TLS handshake per request, plus per-client resources.',
+      },
+    ],
+    modelAnswer:
+      'Line 19 creates a new HttpClient for every call. The client owns the connection pool, so nothing is ever reused and each request does a TCP and TLS handshake, which is exactly what the load balancer reports. The client should be built once and shared. Line 23 builds the request without a timeout, and the JDK treats that as infinite, so when pricing accepted connections but never answered, send blocked forever. The connect timeout on line 20 does not cover that case. I would add a request timeout from the latency budget, for example three hundred milliseconds.',
+    followUps: [
+      {
+        prompt: 'After the fix, pricing-service is scaled from 3 to 9 instances, but the new instances get almost no traffic from quote-service. Why might that be, and what do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A shared client keeps long-lived connections, and with HTTP/2 multiplexes all requests over few of them',
+          'Connections were established before the new instances existed, so a connection-level balancer never sends them traffic',
+          'Limit connection lifetime so clients reconnect periodically, or balance per request with an L7 load balancer or client-side balancing',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP keep-alive', 'Java HttpClient basics'],
+    versions: [{ tech: 'Java', range: '11+', note: 'java.net.http.HttpClient is standard since Java 11; it implements AutoCloseable since Java 21.' }],
+    references: [
+      { title: 'Java SE 21 API: java.net.http.HttpClient', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html', kind: 'official' },
+      { title: 'Java SE 21 API: java.net.http.HttpRequest.Builder (timeout)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-009',
+    tags: ['grpc', 'http2', 'load-balancing', 'kubernetes', 'long-lived-connections'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'New gRPC server pods that receive no traffic after scaling out',
+    prompt:
+      '`order-service` (4 pods, grpc-java with default channel settings) calls `pricing-service` over gRPC through a Kubernetes ClusterIP Service, using the target `pricing:9090`. Under rising load `pricing-service` is scaled from 3 to 6 pods. Twenty minutes later the per-pod metrics look like the table below, and `order-service` latency is still high.\n\nWhich explanation and change fit the evidence?',
+    exhibits: [
+      {
+        id: 'pods',
+        kind: 'table',
+        title: 'pricing-service pods, 20 minutes after scaling',
+        columns: ['Pod', 'Ready', 'Age', 'gRPC requests/s', 'Open TCP connections', 'CPU'],
+        rows: [
+          ['pricing-7f9c-a', 'true', '6d', 1460, 2, '93%'],
+          ['pricing-7f9c-b', 'true', '6d', 1510, 1, '95%'],
+          ['pricing-7f9c-c', 'true', '6d', 1430, 1, '92%'],
+          ['pricing-7f9c-d', 'true', '21m', 0, 0, '3%'],
+          ['pricing-7f9c-e', 'true', '21m', 0, 0, '3%'],
+          ['pricing-7f9c-f', 'true', '21m', 0, 0, '2%'],
+        ],
+        caption: 'All six pods are listed as ready endpoints of the Service.',
+      },
+    ],
+    options: [
+      {
+        id: 'l4-long-lived',
+        text: 'The Service balances TCP connections, not requests, and each client keeps one long-lived HTTP/2 connection carrying all its calls. Balance per request: client-side round robin over a headless Service, or an L7 proxy, plus a maximum connection age on the server.',
+        rationale:
+          'Correct. kube-proxy picks a backend when a connection is opened. The four clients opened their connections days ago and multiplex every RPC over them, so the new pods are never chosen. Per-request balancing fixes the distribution; a maximum connection age makes clients reconnect periodically and pick up new pods.',
+      },
+      {
+        id: 'readiness',
+        text: 'The new pods are failing their readiness checks, so Kubernetes keeps them out of the Service endpoints. Fix the readiness probe so they are added to the Service.',
+        rationale:
+          'Wrong. The table shows them ready and the caption says they are endpoints of the Service. They are eligible; no connection has been made to them.',
+      },
+      {
+        id: 'warmup',
+        text: 'kube-proxy weights endpoints by age to protect new pods, and the new pods will reach their full share after a warm-up period of about an hour.',
+        rationale:
+          'Wrong. kube-proxy has no age-based weighting. New connections are spread across ready endpoints, but no new connections are being made.',
+      },
+      {
+        id: 'hpa-clients',
+        text: 'The four order-service pods are the bottleneck; scaling order-service to 8 pods would spread calls evenly across all six pricing pods.',
+        rationale:
+          'Wrong as an explanation and unreliable as a fix. New client pods would open new connections, which may land on the new servers, but distribution would still be decided per connection and by chance, and the old servers would stay overloaded.',
+      },
+    ],
+    answer: 'l4-long-lived',
+    explanation:
+      'gRPC runs on HTTP/2, which multiplexes many concurrent calls over one long-lived TCP connection. grpc-java\'s default load-balancing policy, `pick_first`, connects to one address and sends everything there; with a ClusterIP target, DNS returns the single virtual IP of the Service anyway.\n\nA ClusterIP Service is load-balanced by kube-proxy at layer 4: when a TCP connection is opened, it is assigned to one ready endpoint, and stays there. The four client connections were opened days ago, which matches the old pods having one or two connections each and the new pods none. Scaling out the servers changes nothing for existing connections, so the new pods sit idle while the old ones run at more than 90% CPU.\n\nFixes, from most to least common:\n\n- **Client-side balancing**: point the channel at a headless Service (`dns:///pricing-headless:9090`), which returns all pod IPs, and use the `round_robin` policy, so the client keeps a connection to every pod and spreads calls across them.\n- **An L7 proxy or service mesh** that terminates HTTP/2 and balances each request.\n- **A maximum connection age** on the server (gRPC\'s server-side connection management), which sends GOAWAY periodically so clients reconnect and are redistributed. On its own it rebalances slowly; with round robin it also refreshes the set of addresses.',
+    productionImplications:
+      'Any protocol with long-lived multiplexed connections (gRPC, HTTP/2, many database drivers) behaves this way behind connection-level balancers, and autoscaling then appears not to work. Watch per-pod request rates, not only the Service total, after scaling. With client-side balancing, DNS refresh intervals and address-change handling matter, and very large client fleets multiply the number of connections per server. Server-side maximum connection age with a grace period is a cheap safeguard even when a mesh is used.',
+    misconceptions: [
+      {
+        claim: 'A Kubernetes Service spreads requests evenly across its pods.',
+        correction:
+          'A ClusterIP Service spreads connections. With long-lived, multiplexed connections, request distribution follows wherever the few connections happened to land.',
+      },
+      {
+        claim: 'HTTP/2 connection reuse is always good for load distribution.',
+        correction:
+          'It is good for latency and efficiency, but it concentrates traffic. It has to be paired with request-level balancing or periodic reconnection.',
+      },
+    ],
+    modelAnswer:
+      'The new pods are ready but have zero connections, which points at connection-level balancing. A ClusterIP Service picks a backend per TCP connection, and gRPC sends every call over one long-lived HTTP/2 connection per client, using pick-first by default. The four clients connected days ago, so all traffic stays on the three old pods. I would switch the clients to round robin over a headless Service, so they connect to every pod, or put an L7 proxy or mesh in front, and I would set a maximum connection age on the server so connections are recycled and new pods pick up traffic after scaling.',
+    followUps: [
+      {
+        prompt: 'With round robin over a headless Service, how do clients learn about pods added later, and what can still go wrong?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The DNS resolver re-resolves periodically or when connections fail, so new pod IPs appear after a delay',
+          'A maximum connection age on the server forces reconnections, which also trigger re-resolution',
+          'Removed pods must drain gracefully, sending GOAWAY, so in-flight calls are not cut off',
+          'Each client holds a connection to every pod, which grows as clients times servers',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP/2 multiplexing', 'Kubernetes Services'],
+    versions: [
+      { tech: 'gRPC', range: 'grpc-java current releases', note: 'Default load-balancing policy is pick_first; round_robin must be configured.' },
+      { tech: 'Kubernetes', range: 'current releases', note: 'ClusterIP Services are balanced per connection by kube-proxy.' },
+    ],
+    references: [
+      { title: 'gRPC blog: gRPC Load Balancing', url: 'https://grpc.io/blog/grpc-load-balancing/', kind: 'official' },
+      { title: 'gRPC proposal A9: Server-side Connection Management', url: 'https://github.com/grpc/proposal/blob/master/A9-server-side-conn-mgt.md', kind: 'spec' },
+      { title: 'Kubernetes documentation: Service', url: 'https://kubernetes.io/docs/concepts/services-networking/service/', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-transport-010',
+    tags: ['http2', 'goaway', 'graceful-shutdown', 'retries', 'grpc'],
+    difficulty: 'expert',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'GOAWAY, refused streams and safe retries during a server shutdown',
+    prompt:
+      'A server speaking HTTP/2 (RFC 9113) is shut down during a rolling deployment while clients have requests in flight, including non-idempotent `POST` requests. Which statements are **correct** according to RFC 9113? Select all that apply.',
+    options: [
+      {
+        id: 'no-new-streams',
+        text: 'After receiving a GOAWAY frame, a client must not open new streams on that connection, but it may open a new connection for further requests.',
+        rationale:
+          'Correct. The RFC states that receivers of GOAWAY must not open additional streams on the connection, although a new connection can be established for new streams.',
+      },
+      {
+        id: 'higher-retry',
+        text: 'Requests on streams with identifiers higher than the last stream identifier in the GOAWAY were not processed, so the client may retry them on a new connection, even `POST` requests.',
+        rationale:
+          'Correct. Section 8.7 says requests on streams numbered above the last stream identifier are guaranteed to be safe to retry, and that unprocessed requests may be retried automatically even with non-idempotent methods.',
+      },
+      {
+        id: 'lower-failed',
+        text: 'Requests on streams with identifiers at or below the last stream identifier have failed and should be retried on a new connection.',
+        rationale:
+          'Wrong. Those streams might have been processed and might still complete on the old connection. Retrying a non-idempotent request among them can duplicate its effect.',
+      },
+      {
+        id: 'refused',
+        text: 'A stream reset with the error code `REFUSED_STREAM` was closed before any processing, so the request sent on it can be retried safely.',
+        rationale:
+          'Correct. This is the second mechanism in Section 8.7, and the server may use it only when no frames of the stream reached the application.',
+      },
+      {
+        id: 'two-step',
+        text: 'For a graceful shutdown, the server should first send GOAWAY with the last stream identifier set to 2^31−1, wait at least one round trip, then send a GOAWAY with the actual last stream identifier.',
+        rationale:
+          'Correct. The first GOAWAY announces the shutdown without cutting off streams that are already on their way; the second, sent after in-flight stream creation has had time to arrive, tells the client precisely which streams will be processed.',
+      },
+      {
+        id: 'increase',
+        text: 'If the server decides it can handle more work after all, it may send a second GOAWAY with a higher last stream identifier.',
+        rationale:
+          'Wrong. Endpoints must not increase the value, because the peer may already have retried the unprocessed requests on another connection; processing them now would duplicate them.',
+      },
+      {
+        id: 'rst-equivalent',
+        text: 'Closing the TCP connection without GOAWAY is equivalent, because the client can tell from the TCP reset which requests the server had started to process.',
+        rationale:
+          'Wrong. A TCP close or reset carries no information about individual streams. The RFC gives exactly this example: without GOAWAY, a client that sent a POST cannot know whether the server started to process it.',
+      },
+    ],
+    answer: ['no-new-streams', 'higher-retry', 'refused', 'two-step'],
+    explanation:
+      'HTTP/2 multiplexes many requests on one connection, so closing a connection affects requests in very different states. RFC 9113 gives the server two ways to tell the client precisely which requests were **not** processed, which turns an ambiguous failure into a safe retry.\n\n**GOAWAY** carries the *last stream identifier*: the highest client-initiated stream that was or might be processed. Streams above it are ignored by the server, and the client can treat them as if they were never created and retry them on a new connection, even for `POST`. Streams at or below it may still complete normally; the server keeps the connection open until they finish. A client that has received GOAWAY must not start new streams on that connection.\n\nBecause a client may be opening streams at the moment the server sends GOAWAY, a graceful shutdown uses **two GOAWAY frames**: first with 2^31−1 and `NO_ERROR` ("stop sending, nothing is cut off yet"), then, after at least a round trip, with the real last stream identifier. The server may send several GOAWAY frames but must never increase the identifier.\n\n**RST_STREAM with REFUSED_STREAM** does the same for a single stream, for example when the server is at its concurrency limit, and is allowed only if the stream never reached the application.\n\nWithout GOAWAY, a closed connection leaves every in-flight request ambiguous, and non-idempotent requests cannot be retried safely.',
+    productionImplications:
+      'Graceful shutdown is what makes rolling deployments invisible: servers should stop accepting new streams with GOAWAY, finish in-flight work within a grace period and only then exit, and orchestration must allow enough time between the termination signal and the kill. gRPC and HTTP/2 client libraries use GOAWAY and REFUSED_STREAM to retry transparently; a server that just closes sockets turns every deployment into a burst of errors, or worse, into duplicated non-idempotent requests if clients retry blindly. Proxies in between must propagate this correctly, so test deployments under load and count errors.',
+    misconceptions: [
+      {
+        claim: 'Non-idempotent requests can never be retried automatically.',
+        correction:
+          'They can when the protocol guarantees they were not processed, as HTTP/2 does for streams above the GOAWAY last stream identifier and for REFUSED_STREAM.',
+      },
+      {
+        claim: 'GOAWAY means all in-flight requests on the connection are lost.',
+        correction:
+          'Requests up to the last stream identifier continue and may complete; only the higher-numbered ones are dropped, and those are safe to retry.',
+      },
+    ],
+    modelAnswer:
+      'GOAWAY tells the client two things: stop opening streams on this connection, and which streams the server might have processed, through the last stream identifier. Anything above that number was not processed, so the client can retry it on a new connection, even a POST. Streams at or below it can still complete, so they must not be retried. REFUSED_STREAM gives the same guarantee for a single stream. A graceful shutdown sends a first GOAWAY with the maximum identifier, waits a round trip, then sends the real one, and the identifier may never increase because the client may already have retried. Just closing the socket loses all that information, which is why it causes errors or duplicates during deploys.',
+    followUps: [
+      {
+        prompt: 'In Kubernetes, the gRPC server receives SIGTERM while the endpoint is still being removed from load balancers. How would you sequence the shutdown?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Endpoint removal and SIGTERM happen concurrently, so new connections can still arrive for a few seconds',
+          'Use a short preStop delay or keep accepting briefly, then send GOAWAY on all connections',
+          'Let in-flight calls finish within a deadline shorter than terminationGracePeriodSeconds, then force-close',
+          'Fail readiness immediately so the pod is removed from endpoints as early as possible',
+        ],
+        modelAnswer:
+          'Removing the pod from endpoints and sending SIGTERM happen at the same time, so for a few seconds new connections can still arrive. I would fail readiness at once, wait briefly in a preStop hook so load balancers catch up, then send GOAWAY on every connection, first the announcement and then the real last stream id. In-flight calls get a drain deadline that is comfortably shorter than the termination grace period, and whatever is left after that is cancelled, which clients see as a retryable error only for unprocessed streams.',
+      },
+    ],
+    prerequisites: ['HTTP/2 streams and multiplexing', 'Idempotency and retries'],
+    versions: [{ tech: 'HTTP/2', range: 'RFC 9113 (2022)', note: 'Obsoletes RFC 7540; GOAWAY and REFUSED_STREAM semantics are unchanged.' }],
+    references: [
+      { title: 'RFC 9113: HTTP/2, GOAWAY', url: 'https://www.rfc-editor.org/rfc/rfc9113', kind: 'spec', locator: 'Section 6.8' },
+      { title: 'RFC 9113: HTTP/2, Request Reliability', url: 'https://www.rfc-editor.org/rfc/rfc9113', kind: 'spec', locator: 'Section 8.7' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

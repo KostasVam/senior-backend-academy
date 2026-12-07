@@ -302,4 +302,441 @@ export default defineQuestions('testing', 'integration-contracts', [
     estimatedSeconds: 110,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'testing-integration-004',
+    tags: ['wiremock', 'http-clients', 'mocking', 'serialization', 'test-fidelity'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Mocked HTTP client versus a stub HTTP server',
+    prompt:
+      'An `ExchangeRateClient` calls a third-party HTTP API through Spring\'s `RestClient` and returns an `ExchangeRate` object. Its unit tests mock the `RestClient` with Mockito so that it returns prepared `ExchangeRate` objects, and they pass. A colleague proposes to test the client against WireMock instead: a local HTTP server that answers with stubbed JSON responses.\n\nWhich defect would the WireMock tests catch that the Mockito tests are **structurally unable** to catch?',
+    options: [
+      {
+        id: 'mapping',
+        text: 'The API returns a field named `rate_value`, but `ExchangeRate` expects `rateValue`, so every real response is mapped with a `null` rate.',
+        rationale:
+          'Correct. With a mocked `RestClient`, the test hands back a finished object and JSON mapping never runs. Against WireMock the real client receives real bytes, so the mapping is exercised.',
+      },
+      {
+        id: 'rounding',
+        text: 'The code that rounds the returned rate to four decimal places uses the wrong rounding mode.',
+        rationale: 'That logic runs after the client returns, on an object either kind of test can supply. Both approaches can catch it, and a plain unit test is the cheapest.',
+      },
+      {
+        id: 'provider-change',
+        text: 'The provider renames a field in its response format next month.',
+        rationale:
+          'Neither catches this. WireMock replays stubs that you wrote, so it keeps returning the old format. Detecting provider changes needs contract tests with the provider or monitoring of real responses.',
+      },
+      {
+        id: 'call-count',
+        text: 'The service calls the client twice for each incoming request instead of once.',
+        rationale: 'Mockito can verify how often a mock was called, and so can WireMock. This is not something only the HTTP-level test can see.',
+      },
+      {
+        id: 'peak-latency',
+        text: 'The provider\'s production servers respond slowly at peak hours.',
+        rationale: 'A local stub server knows nothing about the real provider\'s latency. WireMock can simulate delays to test timeouts, but it cannot reveal how the real servers behave.',
+      },
+    ],
+    answer: 'mapping',
+    explanation:
+      'Mocking `RestClient` replaces exactly the code where most client defects live: building the URL and query parameters, setting headers and authentication, serialising the request, mapping the status code, and deserialising the response body into objects. The test then only proves that the client passes through whatever the mock returns.\n\nA stub HTTP server such as WireMock lets the **real** client run end to end over a real socket. It catches field-name and type mismatches, wrong paths or query encoding, missing headers, unexpected status handling (what happens on 404, 429 or 503), and, with configured delays or faults, missing timeouts and broken retry logic.\n\nThis is the reasoning behind the advice "don\'t mock types you don\'t own": a mock of a third-party API encodes your assumptions about it, and those assumptions are what need testing. Neither approach detects the provider changing its format; that requires contract testing or production monitoring, because both kinds of tests use your own idea of the response.',
+    productionImplications:
+      'Base WireMock stubs on real recorded responses, including error bodies, and keep them in the repository so that changes are reviewed. Add stubs for failure modes: slow responses beyond the client timeout, connection resets, 429 with `Retry-After`, malformed JSON. Configure the client in tests exactly as in production (same timeouts, same object mapper) so that the test checks the real configuration. Keep a small number of mocked unit tests only for logic around the client.',
+    misconceptions: [
+      {
+        claim: 'A test with a mocked HTTP client tests the HTTP client.',
+        correction: 'It tests the code that uses the client. The mapping, URL building and error handling inside the client are bypassed.',
+      },
+      {
+        claim: 'WireMock tests guarantee compatibility with the real provider.',
+        correction: 'They guarantee compatibility with your stubs. Whether the stubs match the provider needs contract tests or monitoring.',
+      },
+    ],
+    modelAnswer:
+      'The field name mismatch. When I mock RestClient, the mock returns a finished ExchangeRate, so JSON mapping, URL building and status handling never run; the test just proves the code passes through what the mock returns. With WireMock the real client parses real bytes, so rate_value versus rateValue shows up immediately, as would wrong paths, headers or error handling, and I can simulate delays to test timeouts. Neither catches the provider changing its format, because both use my own idea of the response; that needs contract tests or monitoring.',
+    followUps: [
+      {
+        prompt: 'Which failure scenarios would you stub in WireMock for this client, and what should each test assert?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A delay beyond the read timeout: the client fails fast with a clear exception and does not hang',
+          '429 or 503 with Retry-After: the retry policy waits and gives up after the configured attempts',
+          'Malformed or partial JSON: a mapped error, not a null-filled object',
+          '404 for an unknown currency: a domain-level result such as an empty Optional',
+        ],
+      },
+    ],
+    prerequisites: ['Test doubles', 'HTTP clients'],
+    versions: [{ tech: 'Spring Framework', range: '6.1+', note: '`RestClient` was introduced in Spring Framework 6.1 (Spring Boot 3.2).' }],
+    references: [
+      { title: 'WireMock documentation: Stubbing', url: 'https://wiremock.org/docs/stubbing/', kind: 'official' },
+      { title: 'WireMock documentation: Simulating Faults', url: 'https://wiremock.org/docs/simulating-faults/', kind: 'official' },
+      { title: 'Growing Object-Oriented Software, Guided by Tests (Freeman and Pryce)', kind: 'book', locator: 'Chapter 8, Building on Third-Party Code (Only Mock Types That You Own)' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-integration-005',
+    tags: ['testcontainers', 'spring-boot-test', 'dynamic-property-source', 'junit5'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Wiring a PostgreSQL container into a Spring Boot test',
+    prompt:
+      'Complete the integration test so that one PostgreSQL container is started for the test class **before** the Spring application context is created, and the context connects to that container.',
+    template: {
+      language: 'java',
+      code: code`
+        @SpringBootTest
+        @Testcontainers
+        class OrderRepositoryIT {
+
+            @Container
+            {{modifier}} PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+
+            {{annotation}}
+            static void datasourceProperties(DynamicPropertyRegistry registry) {
+                registry.add("spring.datasource.url", {{url}});
+                registry.add("spring.datasource.username", postgres::getUsername);
+                registry.add("spring.datasource.password", postgres::getPassword);
+            }
+
+            @Autowired
+            OrderRepository orders;
+
+            @Test
+            void findsOpenOrdersOfCustomer() {
+                // ...
+            }
+        }
+      `,
+    },
+    blanks: [
+      {
+        id: 'modifier',
+        options: [
+          {
+            id: 'static',
+            text: '`static`',
+            rationale:
+              'Correct. The Testcontainers JUnit 5 extension starts a static `@Container` field once before all tests of the class and stops it afterwards, and the static property method can refer to it.',
+          },
+          {
+            id: 'none',
+            text: '(no modifier, an instance field)',
+            rationale:
+              'The extension would start and stop a container for every test method, and the static `datasourceProperties` method could not refer to an instance field at all: the class would not compile.',
+          },
+          {
+            id: 'private',
+            text: '`private`',
+            rationale: 'Still an instance field, with the same problems: one container per test method, and no access from the static method.',
+          },
+        ],
+        answer: 'static',
+      },
+      {
+        id: 'annotation',
+        options: [
+          {
+            id: 'dynamic',
+            text: '`@DynamicPropertySource`',
+            rationale:
+              'Correct. Spring calls this static method while building the context and adds the supplied properties with high precedence, so the data source uses the container.',
+          },
+          {
+            id: 'test-property-source',
+            text: '`@TestPropertySource`',
+            rationale:
+              'This annotation declares fixed properties on a class. It cannot mark a method, and its values must be known when the code is compiled, while the container\'s port is only known at run time.',
+          },
+          {
+            id: 'before-all',
+            text: '`@BeforeAll`',
+            rationale:
+              'A JUnit lifecycle method knows nothing about Spring properties. JUnit has no resolver for a `DynamicPropertyRegistry` parameter, so the test fails before it starts.',
+          },
+        ],
+        answer: 'dynamic',
+      },
+      {
+        id: 'url',
+        options: [
+          {
+            id: 'jdbc-url',
+            text: '`postgres::getJdbcUrl`',
+            rationale: 'Correct. A supplier that asks the running container for its JDBC URL, including the host and the randomly mapped port.',
+          },
+          {
+            id: 'fixed-url',
+            text: '`() -> "jdbc:postgresql://localhost:5432/test"`',
+            rationale:
+              'Testcontainers maps the container\'s port 5432 to a random free port on the host, precisely so that parallel builds do not collide. A fixed URL points at whatever happens to run on 5432, or at nothing.',
+          },
+          {
+            id: 'host',
+            text: '`postgres::getHost`',
+            rationale: 'This supplies only the host name, not a JDBC URL, so the data source cannot be created.',
+          },
+        ],
+        answer: 'jdbc-url',
+      },
+    ],
+    explanation:
+      'Three things have to line up for a container-backed Spring test.\n\n1. **Lifecycle.** With `@Testcontainers`, a `static` `@Container` field is started once before the first test of the class and stopped after the last; an instance field is started and stopped around each test method.\n2. **Timing of configuration.** The container\'s address is only known after it has started, so it cannot be written in `application-test.yml`. `@DynamicPropertySource` (Spring Framework 5.2.5+) registers a static method that Spring calls while preparing the context, by which time the static container is running.\n3. **Values as suppliers.** `registry.add` takes a `Supplier`, so `postgres::getJdbcUrl` is evaluated when the property is resolved and returns the real host and mapped port.\n\nSince Spring Boot 3.1, `@ServiceConnection` on the container field achieves the same without the property method: Boot derives the connection details from the container. The lifecycle rules stay the same.',
+    productionImplications:
+      'Spring caches application contexts between test classes, and the property method is part of the cache key. A context cached by one class can outlive that class\'s container, so later classes that reuse it may find the database gone. Common remedies are a single container shared by all classes, started once in a base class or a static initialiser and left to Testcontainers\' cleanup at JVM exit, or a container managed as a bean by the test configuration. Pin the image tag to the production major version so that tests run against the same PostgreSQL behaviour.',
+    misconceptions: [
+      {
+        claim: 'A test container can be configured with a fixed port in the test properties file.',
+        correction: 'The host port is chosen at random when the container starts. The configuration has to be supplied at run time, through `@DynamicPropertySource` or `@ServiceConnection`.',
+      },
+      {
+        claim: 'Making the container field static is only a performance optimisation.',
+        correction: 'It also determines ordering: the container must be running before the context is built, and the static property method can only reference static state.',
+      },
+    ],
+    modelAnswer:
+      'The container field is static so the extension starts it once before all tests in the class, before Spring builds the context. The property method gets @DynamicPropertySource, which is how Spring lets me add properties whose values are only known at run time, and I pass postgres::getJdbcUrl as a supplier so it returns the real host and the randomly mapped port. On Spring Boot 3.1 or later I could use @ServiceConnection instead and drop the method. I would also watch the context cache, because a cached context can outlive a per-class container.',
+    followUps: [
+      {
+        prompt: 'Twelve test classes each declare their own static container like this. What happens to build time and correctness, and how would you restructure it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Each class starts its own container, adding seconds of start-up per class',
+          'Each class also has a different dynamic property set, so the Spring context cache cannot share contexts between them',
+          'A cached context from an earlier class can point at a container that has already stopped',
+          'Use one shared container (singleton pattern in a base class or a shared test configuration) and isolate tests by data cleanup, not by containers',
+        ],
+      },
+    ],
+    prerequisites: ['JUnit 5 extensions', 'Spring Boot testing', 'Docker basics'],
+    versions: [
+      { tech: 'Spring Framework', range: '5.2.5+', note: '`@DynamicPropertySource` was introduced in 5.2.5.' },
+      { tech: 'Spring Boot', range: '3.1+', note: '`@ServiceConnection` can replace the property method.' },
+      { tech: 'Testcontainers', range: '1.x API shown', note: 'Testcontainers 2.x moved module classes to new packages, such as `org.testcontainers.postgresql`.' },
+    ],
+    references: [
+      { title: 'Spring Framework reference: Context Configuration with Dynamic Property Sources', url: 'https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/dynamic-property-sources.html', kind: 'official' },
+      { title: 'Spring Boot reference: Testing with Testcontainers', url: 'https://docs.spring.io/spring-boot/reference/testing/testcontainers.html', kind: 'official' },
+      { title: 'Testcontainers for Java: JUnit 5 integration', url: 'https://java.testcontainers.org/test_framework_integration/junit_5/', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-integration-006',
+    tags: ['spring-test-context-cache', 'mockitobean', 'connection-pool', 'test-performance'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A slow integration suite that runs out of database connections',
+    prompt:
+      'A Spring Boot service has 46 `@SpringBootTest` classes. Over time, developers added `@MockitoBean` fields as needed, so almost every class mocks a different combination of one to three beans. The suite now takes 25 minutes. After the first few minutes, tests start failing with `FATAL: sorry, too many clients already` from the single PostgreSQL test container, which has `max_connections = 100`. Each application context uses HikariCP with `maximumPoolSize = 10` and no other pool settings. Test logs show 44 application contexts being started during the run.\n\nWhich explanation is correct?',
+    options: [
+      {
+        id: 'cache-key',
+        text: 'Each distinct set of `@MockitoBean` fields is part of the context cache key, so most classes start a new context; cached contexts stay open, each holding its own pool of connections.',
+        rationale:
+          'Correct. Bean overrides are part of the key that Spring uses to cache test contexts. Different mock sets mean different contexts, and the cache keeps up to 32 of them open, each with its own Hikari pool.',
+      },
+      {
+        id: 'per-method',
+        text: 'A class that declares `@MockitoBean` gets a fresh application context for every test method, and old contexts are only closed at the end of the run.',
+        rationale:
+          'Contexts are cached per configuration, not per method. Mocks created by `@MockitoBean` are reset after each test method by default, but the context is reused within the class and by any class with the same configuration.',
+      },
+      {
+        id: 'mocks-hold',
+        text: 'The mocked beans wrap the `DataSource`, and Mockito keeps a reference to every connection that passes through a mock, so connections are never returned.',
+        rationale: 'Mocks of unrelated beans do not touch the data source. And a mock records invocations on itself; it does not take over connections from the pool.',
+      },
+      {
+        id: 'unbounded-cache',
+        text: 'The context cache is unbounded by default, so every context ever created stays open; setting `spring.test.context.cache.maxSize` solves both the failures and the slowness.',
+        rationale:
+          'The default maximum is 32 with least-recently-used eviction. Lowering it reduces open pools, but every class would still start its own context, so the suite stays slow.',
+      },
+    ],
+    answer: 'cache-key',
+    explanation:
+      'The Spring TestContext framework caches application contexts so that test classes with the same configuration share one. The cache key includes the configuration classes, active profiles, property sources and **context customizers**, which include `@DynamicPropertySource` methods and bean overrides such as `@MockitoBean`. Two classes that mock different beans therefore cannot share a context.\n\nThe arithmetic explains the symptom. HikariCP\'s `minimumIdle` defaults to `maximumPoolSize`, so each started context opens 10 connections and keeps them. The cache holds up to 32 contexts (`spring.test.context.cache.maxSize`, least recently used evicted), so ten or so open contexts already reach PostgreSQL\'s limit of 100, minus the reserved superuser connections. At the same time, starting 44 contexts instead of a handful is where most of the 25 minutes go.\n\nThe fix is to **reduce the number of distinct configurations**: move a standard set of mocks into a shared base class or annotation, use test slices (`@DataJpaTest`, `@WebMvcTest`) where a full context is not needed, and avoid `@DirtiesContext`, which forces new contexts. For safety, give test contexts small pools (for example `maximumPoolSize=3` and `minimumIdle=0`) and consider a lower cache size.',
+    productionImplications:
+      'Monitor the number of contexts per test run: enable debug logging for `org.springframework.test.context.cache` to see cache statistics, and treat a rising miss count as a build-performance regression. Establish a convention for mocks in full-context tests, because each ad-hoc combination costs a context start of several seconds. The same mechanism explains other symptoms: scheduled jobs running several times in parallel, embedded brokers with multiple consumers, and port conflicts, all from many live contexts.',
+    misconceptions: [
+      {
+        claim: 'Spring creates a new application context for every test class.',
+        correction: 'It caches contexts by configuration and reuses them across classes. Only differences in configuration, including mocked beans, force new ones.',
+      },
+      {
+        claim: 'Adding `@DirtiesContext` to failing tests makes the suite more reliable.',
+        correction: 'It discards the context and forces a rebuild, which slows the suite and often hides shared-state bugs instead of fixing them.',
+      },
+    ],
+    modelAnswer:
+      'The mocks are part of the context cache key. Spring shares a context between test classes only if their configuration is identical, and each different set of mocked beans is a different configuration, so we start 44 contexts. That is where the time goes. The cache keeps up to 32 of them alive, each with a Hikari pool that keeps ten idle connections because minimum idle defaults to the maximum, so about ten contexts already exhaust PostgreSQL\'s 100 connections. I would standardise the mocks in a shared base class, use slices where a full context is not needed, shrink the pools in tests, and track the context count as a build metric.',
+    followUps: [
+      {
+        prompt: 'How would you find which test classes cause new contexts, and decide which configurations to merge?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Enable debug logging for the context cache to see hits, misses and cache size per class',
+          'Group classes by their mocked beans, profiles and properties; the groups are the contexts',
+          'Merge by defining a few standard test configurations, for example a base class with the usual mocks',
+          'Prefer real beans with test data over mocks in full-context tests; mock only external systems',
+        ],
+      },
+    ],
+    prerequisites: ['Spring TestContext framework', 'Connection pooling'],
+    versions: [
+      { tech: 'Spring Framework', range: '6.2+', note: '`@MockitoBean` and `@MockitoSpyBean` replace Spring Boot\'s `@MockBean` and `@SpyBean`.' },
+      { tech: 'Spring Boot', range: '3.4 and 4.x', note: '`@MockBean` was deprecated in 3.4 and removed in 4.0. It affected the cache key in the same way.' },
+    ],
+    references: [
+      { title: 'Spring Framework reference: Context Caching', url: 'https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html', kind: 'official' },
+      { title: 'Spring Framework reference: @MockitoBean and @MockitoSpyBean', url: 'https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-mockitobean.html', kind: 'official' },
+      { title: 'HikariCP: configuration (minimumIdle defaults to maximumPoolSize)', url: 'https://github.com/brettwooldridge/HikariCP', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-integration-007',
+    tags: ['contract-testing', 'pact', 'consumer-driven-contracts', 'can-i-deploy', 'provider-states'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The consumer-driven contract workflow with a broker',
+    prompt:
+      'Two teams use Pact with a Pact Broker for consumer-driven contract testing between an `orders-web` consumer and a `customers-api` provider.\n\nPut the steps in order, from the consumer team writing a test to a version running safely in production.',
+    items: [
+      { id: 'consumer-test', text: 'The consumer team writes a test that runs its client code against a Pact mock provider configured with the expected requests and minimal responses' },
+      { id: 'publish', text: 'The passing consumer test produces a contract file, which is published to the broker with the consumer\'s version' },
+      { id: 'verify', text: 'The provider pipeline fetches the contracts it must support and replays each request against the real provider, setting up the named provider states first' },
+      { id: 'results', text: 'The verification results are published to the broker for that provider version' },
+      { id: 'can-i-deploy', text: 'Before deploying, the pipeline asks the broker whether this version is compatible with the versions already deployed in the target environment' },
+      { id: 'record', text: 'After deploying, the pipeline records in the broker which version now runs in that environment' },
+    ],
+    order: ['consumer-test', 'publish', 'verify', 'results', 'can-i-deploy', 'record'],
+    explanation:
+      'Consumer-driven contract testing turns "will these two services work together?" into two independent tests connected by a shared artefact.\n\n1. **Consumer side.** The consumer\'s test exercises its real client code against a mock provider. The expectations, only the fields the consumer actually uses, are recorded into a contract (the pact).\n2. **Publish.** The pact goes to the broker, identified by the consumer version (usually the commit), so that the broker knows exactly which consumer code it describes.\n3. **Provider verification.** The provider replays every request from the relevant pacts against its real implementation. **Provider states** ("customer 42 exists") let it set up the data each interaction assumes.\n4. **Results.** The broker records which provider version satisfies which consumer version. This builds the compatibility matrix.\n5. **can-i-deploy.** Before either side deploys, it asks the broker whether its version is verified against the versions currently in the target environment.\n6. **Record deployment.** Telling the broker what is now deployed keeps the matrix accurate for the next can-i-deploy check.\n\nWithout the last two steps, contract tests only show that some version once worked with some other version.',
+    productionImplications:
+      'Run provider verification on every provider build and also when a consumer publishes a changed pact (via a broker webhook), so that consumers learn quickly whether their new expectations are met. Gate deployments of both sides on can-i-deploy. Keep consumer expectations minimal and use matchers for types and formats rather than exact values, or contracts become brittle. Provider states need maintained setup code; neglected states are the most common reason verification gets disabled.',
+    misconceptions: [
+      {
+        claim: 'Contract tests replace integration tests between the services.',
+        correction: 'They check that messages have the agreed shape and meaning for each interaction, not that the combined system works. Some end-to-end checks remain useful.',
+      },
+      {
+        claim: 'The provider team writes the contract.',
+        correction: 'In consumer-driven contracts the consumers write expectations of what they use; the provider proves it satisfies all of them.',
+      },
+    ],
+    modelAnswer:
+      'The consumer writes a test against a Pact mock provider, which records the requests and the parts of the response it relies on into a pact. That pact is published to the broker with the consumer version. The provider pipeline pulls the relevant pacts, sets up each provider state and replays the requests against the real service, then publishes the verification results. Before deploying, either side runs can-i-deploy against the target environment, and after deploying it records the deployment, so the broker knows what is live for the next check.',
+    followUps: [
+      {
+        prompt: 'A consumer publishes a pact that expects a new field the provider has not built yet. How do you keep both pipelines moving?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The provider verification fails for that pact version, which correctly blocks can-i-deploy for the consumer',
+          'Pending pacts: a new, never-verified pact does not fail the provider build until it has passed once',
+          'Work-in-progress pacts let the provider verify feature-branch pacts without breaking main',
+          'The consumer can deploy only when a deployed provider version has verified the new pact',
+        ],
+      },
+    ],
+    prerequisites: ['Consumer-driven contracts', 'CI/CD pipelines'],
+    versions: [],
+    references: [
+      { title: 'Pact documentation: Introduction', url: 'https://docs.pact.io/', kind: 'official' },
+      { title: 'Pact documentation: Provider states', url: 'https://docs.pact.io/getting_started/provider_states', kind: 'official' },
+      { title: 'Pact Broker documentation: Can I Deploy', url: 'https://docs.pact.io/pact_broker/can_i_deploy', kind: 'official' },
+      { title: 'Pact Broker documentation: Recording deployments and releases', url: 'https://docs.pact.io/pact_broker/recording_deployments_and_releases', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-integration-008',
+    tags: ['transaction-testing', 'optimistic-locking', 'concurrency-testing', 'postgresql', 'testcontainers'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Proving that a seat cannot be booked twice',
+    prompt:
+      'A booking service must never sell the same seat twice. The implementation reads the seat in a transaction, checks that it is free, and updates it; the team says a JPA `@Version` column makes this safe. The existing tests call the service sequentially and pass. Production runs on PostgreSQL with the default isolation level.\n\nHow would you test that double booking is really impossible? Say against which database, how you would produce the race, what you would assert, and what would convince you.',
+    rubric: [
+      { id: 'real-db', text: 'Tests against the production engine (PostgreSQL, for example in Testcontainers), without a test-managed transaction wrapping the test', weight: 3, level: 'must' },
+      { id: 'concurrent', text: 'Runs competing bookings in separate transactions and threads, and asserts exactly one success, a defined conflict result for the others, and one booking in the database', weight: 3, level: 'must' },
+      { id: 'deterministic', text: 'Forces the interleaving deterministically (both transactions read before either writes) rather than hoping threads collide', weight: 3, level: 'senior' },
+      { id: 'mechanism', text: 'Checks the mechanism: the update carries the version condition, conflicts are mapped and retried or reported correctly, and a database constraint backs it up', weight: 2, level: 'senior' },
+      { id: 'isolation', text: 'Explains read committed and the lost update, and knows where `@Version` does not apply (bulk or native updates, other writers)', weight: 2, level: 'staff' },
+      { id: 'convincing', text: 'Shows the test fails when the protection is removed, so it is known to detect the defect', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Running the concurrency test inside a @Transactional test method',
+      'Using Thread.sleep to create the race',
+      'Testing against H2 and assuming PostgreSQL behaves the same',
+      'Asserting only that no exception was thrown',
+    ],
+    explanation:
+      'The defect being guarded against is a **lost update** under PostgreSQL\'s default `READ COMMITTED`: two transactions both read the seat as free, both decide to book it, and both write. A `@Version` column turns the second write into `UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?`, which updates zero rows when someone else committed first, and Hibernate raises an optimistic locking exception.\n\nA convincing test has these parts:\n\n- **Real engine, real transactions.** PostgreSQL in Testcontainers; each booking in its own transaction through the service or a `TransactionTemplate`; no `@Transactional` on the test, which would put everything in one transaction and serialise it.\n- **Forced interleaving.** Two transactions are both made to read before either writes, for example with a `CyclicBarrier` or latch inside a test hook, or by driving two transactions step by step from the test. Starting threads and hoping they overlap usually tests nothing.\n- **Assertions on outcomes.** Exactly one booking succeeds; the other gets the defined conflict (for example mapped to HTTP 409); the database contains one booking for the seat.\n- **Proof the test works.** Remove `@Version` (or the version condition) and the test must fail. A unique constraint on (show, seat) in the bookings table is a second line of defence that should get its own test.\n\nAlso check where the protection does not reach: JPQL bulk updates and native SQL bypass the version check, as do other applications writing the same table.',
+    productionImplications:
+      'Concurrency bugs pass sequential tests and appear under load, typically in launches and sales where many people want the same seat. Back application-level checks with constraints the database enforces. Decide what the user sees on conflict and whether the service retries (only for operations that are safe to repeat). Monitor optimistic-lock failures: a rise indicates contention that may justify a different design, such as reserving seats with `SELECT ... FOR UPDATE SKIP LOCKED` or a queue per event.',
+    misconceptions: [
+      {
+        claim: 'If a concurrent test passes many times in a row, the code is safe.',
+        correction: 'If the race window was never hit, the test proves nothing. The interleaving has to be forced, and the test shown to fail without the protection.',
+      },
+      {
+        claim: 'Transactions alone prevent double booking.',
+        correction: 'Under read committed, two transactions can read the same state and both write. A version check, a lock, a stricter isolation level or a constraint is needed.',
+      },
+    ],
+    modelAnswer:
+      'I would test against PostgreSQL in a container, never H2, and without a transactional test wrapper, because each booking needs its own real transaction. The bug to catch is the lost update under read committed: both read the seat as free and both write. I would force that interleaving: both transactions read, wait at a barrier, then both try to commit. The assertions are exactly one success, a defined conflict for the other, and one booking row. To trust the test I would remove the version column and watch it fail. I would also add a unique constraint on show and seat with its own test, and check for bulk or native updates that bypass the version check.',
+    followUps: [
+      {
+        prompt: 'Your concurrent test with 50 threads passes 1,000 times in a row. Does that prove the code is correct? How do you make the test meaningful?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Not necessarily: threads may never interleave in the critical window, especially if the read and write are microseconds apart',
+          'Force the interleaving with barriers or test hooks between read and write',
+          'Demonstrate sensitivity: the test must fail when the protection is removed',
+          'Assert the end state in the database, not just the absence of exceptions',
+        ],
+        modelAnswer:
+          'No. Fifty threads can easily run one after another if the critical section is short, so the race never happens. I would force it with a barrier between the read and the write so both transactions have read before either writes, and I would prove the test can fail by removing the version column. And I would assert the end state in the database, one booking, not only that no exception escaped.',
+      },
+      {
+        prompt: 'The team switches from optimistic locking to `SELECT ... FOR UPDATE` on the seat row. How does your test change, and which new failure modes must you test?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The second transaction now blocks until the first commits, then sees the seat taken; assert that it waits and then gets the "already booked" result',
+          'Bookings of several seats can deadlock if seats are locked in different orders; PostgreSQL aborts one transaction with a deadlock error',
+          'Test multi-seat bookings in opposite orders; fix with a consistent lock order, for example by seat id',
+          'Lock waits hold connections: test lock_timeout handling and pool exhaustion under contention',
+        ],
+        modelAnswer:
+          'With a row lock, the second transaction does not fail at commit; it waits on the lock and then reads the seat as booked. So the test asserts that it blocks while the first is open and then gets the booked result. The new risks are deadlocks and waiting. Two multi-seat bookings that lock seats in opposite orders can deadlock, so I would test exactly that and fix it by always locking in seat id order. And long waits hold pool connections, so I would test lock_timeout and behaviour when the pool runs dry.',
+      },
+    ],
+    prerequisites: ['Transaction isolation levels', 'JPA optimistic locking', 'Testcontainers'],
+    versions: [
+      { tech: 'PostgreSQL', range: '16 to 18', note: 'Default isolation level is READ COMMITTED.' },
+      { tech: 'Hibernate ORM', range: '6.x and 7.x' },
+    ],
+    references: [
+      { title: 'PostgreSQL 17 documentation: Transaction Isolation', url: 'https://www.postgresql.org/docs/17/transaction-iso.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Explicit Locking', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official' },
+      { title: 'Jakarta Persistence 3.1 specification: Optimistic Locking and Concurrency', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html', kind: 'spec' },
+    ],
+    estimatedSeconds: 900,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

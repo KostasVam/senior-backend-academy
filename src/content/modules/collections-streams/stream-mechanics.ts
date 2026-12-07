@@ -302,4 +302,449 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'collections-stream-004',
+    tags: ['optional', 'orelse', 'orelseget', 'eager-evaluation'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Falling back to a default rate with Optional',
+    prompt: 'What does this program print? The output lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.Map;
+          import java.util.Optional;
+
+          public class Rates {
+              static int lookups = 0;
+
+              static String loadDefaultRate() {
+                  lookups++;
+                  System.out.println("loading default");
+                  return "0.00";
+              }
+
+              public static void main(String[] args) {
+                  Map<String, String> rates = Map.of("EUR", "0.25");
+
+                  String a = Optional.ofNullable(rates.get("EUR")).orElse(loadDefaultRate());
+                  String b = Optional.ofNullable(rates.get("EUR")).orElseGet(Rates::loadDefaultRate);
+                  String c = Optional.ofNullable(rates.get("SEK")).orElseGet(Rates::loadDefaultRate);
+
+                  System.out.println(a + " " + b + " " + c);
+                  System.out.println(lookups);
+              }
+          }
+        `,
+        expectedOutput: 'loading default\nloading default\n0.25 0.25 0.00\n2\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`loading default`, `loading default`, `0.25 0.25 0.00`, `2`',
+        rationale:
+          'Correct. The argument of `orElse` is an ordinary method argument, so `loadDefaultRate()` runs before `orElse` is called, although the value is present and the result is discarded. `orElseGet` calls its supplier only for the empty Optional of `SEK`.',
+      },
+      {
+        id: 'b',
+        text: '`loading default`, `0.25 0.25 0.00`, `1`',
+        rationale:
+          'This assumes `orElse` evaluates its fallback only when the Optional is empty. Java evaluates method arguments before the call, so the default is loaded for `a` as well.',
+      },
+      {
+        id: 'c',
+        text: '`loading default`, `loading default`, `loading default`, `0.25 0.25 0.00`, `3`',
+        rationale:
+          '`orElseGet` receives a `Supplier`, not a value. The method reference is not invoked until the Optional turns out to be empty, so it does not run for `b`.',
+      },
+      {
+        id: 'd',
+        text: '`loading default`, then a `NullPointerException` on the line that computes `c`',
+        rationale:
+          '`Map.of(...)` rejects `null` keys and values, but `get` with an absent key simply returns `null`. `Optional.ofNullable(null)` is an empty Optional; only `Optional.of(null)` throws.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      '`orElse(T other)` and `orElseGet(Supplier<? extends T> supplier)` return the same thing, but they differ in **when the fallback is computed**:\n\n- `orElse(loadDefaultRate())`: Java evaluates arguments before calling a method. `loadDefaultRate()` runs first, prints, increments the counter, and only then does `orElse` look at the Optional and discard the value it was given.\n- `orElseGet(Rates::loadDefaultRate)`: the argument is a `Supplier`. Creating the method reference does not call it; `orElseGet` invokes it only when the Optional is empty.\n\nSo the fallback runs for `a` (needlessly) and for `c` (needed), but not for `b`: two lines of `loading default`, then `0.25 0.25 0.00`, then `2`.\n\nThe rule of thumb: use `orElse` for constants and values that already exist (`orElse(BigDecimal.ZERO)`), and `orElseGet` for anything that computes, allocates, logs or performs I/O.',
+    productionImplications:
+      'The eager `orElse` is a frequent hidden cost: `findById(id).orElse(createDefaultAccount())` inserts a default account on every lookup, `orElse(remoteClient.fetch())` makes a network call even on cache hits, and a fallback that throws or logs an error does so on the happy path. These show up as unexplained load on a dependency or as phantom rows. Code review heuristic: if the argument to `orElse` contains parentheses, check whether it should be `orElseGet`, or `orElseThrow` if absence is an error.',
+    misconceptions: [
+      {
+        claim: '`orElse` only evaluates its argument when the Optional is empty.',
+        correction: 'Its argument is evaluated before the call, every time. Only the supplier passed to `orElseGet` is deferred.',
+      },
+      {
+        claim: '`Optional.ofNullable(map.get(k))` throws when the key is missing.',
+        correction: 'A missing key makes `get` return `null`, and `ofNullable(null)` is simply an empty Optional.',
+      },
+    ],
+    modelAnswer:
+      'It prints loading default twice, then 0.25 0.25 0.00, then two. orElse takes a value, and Java evaluates arguments before the call, so loadDefaultRate runs for the EUR lookup even though the rate is present; the result is just thrown away. orElseGet takes a supplier, which is only invoked when the Optional is empty, so it runs for SEK but not for the second EUR lookup. In real code that difference is a database call or an insert on every request, so I use orElse only for constants and orElseGet for anything that does work.',
+    followUps: [
+      {
+        prompt: 'When is `Optional` a poor choice as a field type or method parameter?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Optional was designed as a return type that signals "maybe no result"',
+          'As a field it adds an allocation and is not Serializable',
+          'As a parameter it forces callers to wrap values and still allows a null Optional',
+          'Overloads or a nullable parameter with clear documentation are usually simpler',
+        ],
+      },
+      {
+        prompt: 'A lookup chain tries a cache, then a database, then a remote service. How do you express it with Optional so that each step runs only if needed?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Optional.or(Supplier<Optional<T>>) (Java 9) chains lazily: cache().or(this::fromDb).or(this::fromRemote)',
+          'Each supplier is invoked only when the previous result is empty',
+          'Using orElse(fromDb()) would query every source on every call',
+          'Errors in a step should propagate or be mapped explicitly, not be turned into an empty Optional silently',
+        ],
+      },
+    ],
+    prerequisites: ['Argument evaluation order', 'Method references and Supplier'],
+    versions: [{ tech: 'Java', range: '9+', note: '`Map.of` needs Java 9; `Optional` and `orElseGet` exist since Java 8.' }],
+    references: [
+      {
+        title: 'Optional (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java Language Specification (SE 21): 15.12.4 Run-Time Evaluation of Method Invocation',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4',
+        kind: 'spec',
+      },
+    ],
+    hints: ['When is the argument of an ordinary method call evaluated?', 'What is the type of the parameter of `orElseGet`?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-stream-005',
+    tags: ['streams', 'count', 'lazy-evaluation', 'side-effects', 'sized-streams'],
+    difficulty: 'advanced',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Counting a mapped stream that has a side effect',
+    prompt:
+      'A developer adds an audit counter inside stream lambdas to check how many ids were processed. What does this program print on OpenJDK 17 or later? The three lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.List;
+          import java.util.concurrent.atomic.AtomicInteger;
+
+          public class Audit {
+              public static void main(String[] args) {
+                  List<String> ids = List.of("p1", "p2", "p3", "p4");
+                  AtomicInteger audited = new AtomicInteger();
+
+                  long a = ids.stream()
+                          .map(id -> { audited.incrementAndGet(); return id.toUpperCase(); })
+                          .count();
+                  System.out.println(a + " " + audited.get());
+
+                  long b = ids.stream()
+                          .filter(id -> id.startsWith("p"))
+                          .map(id -> { audited.incrementAndGet(); return id.toUpperCase(); })
+                          .count();
+                  System.out.println(b + " " + audited.get());
+
+                  long c = ids.stream()
+                          .peek(id -> audited.incrementAndGet())
+                          .count();
+                  System.out.println(c + " " + audited.get());
+              }
+          }
+        `,
+        expectedOutput: '4 0\n4 4\n4 4\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`4 4`, `4 8`, `4 12`',
+        rationale:
+          'This assumes every intermediate operation runs once per element. Since Java 9, `count()` may skip the pipeline when the size is known from the source and no operation can change it, which is the case for the first and third pipelines.',
+      },
+      {
+        id: 'b',
+        text: '`4 0`, `4 4`, `4 4`',
+        rationale:
+          'Correct. The first and third pipelines are SIZED end to end (`map` and `peek` do not change the number of elements), so `count()` returns the list size without traversing. The `filter` in the second pipeline makes the size unknown, so that pipeline runs and the counter reaches 4.',
+      },
+      {
+        id: 'c',
+        text: '`4 0`, `4 0`, `4 0`',
+        rationale:
+          'The second pipeline cannot be skipped: after a `filter` the number of elements is unknown until each element has been tested, and every element that passes goes through `map`.',
+      },
+      {
+        id: 'd',
+        text: '`4 4`, `4 8`, `4 8`',
+        rationale:
+          'This assumes only `peek` is skipped. The optimisation does not distinguish between `peek` and `map`: it applies whenever no stage can change the element count, and then no lambda of the pipeline runs.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      'The `Stream.count()` documentation says that an implementation may choose not to execute the pipeline if it can compute the count directly from the source; then no source elements are traversed and **no intermediate operations are evaluated**, and behavioural parameters with side effects "may be affected".\n\nOpenJDK (since Java 9) does this when the stream is **SIZED** at the terminal operation:\n\n1. `List.of(...).stream()` is SIZED: the source knows it has 4 elements.\n2. `map` and `peek` preserve the size, so the pipeline is still SIZED and `count()` returns 4 without calling either lambda. The counter stays at 0.\n3. `filter` clears the SIZED flag, because the count depends on the predicate. That pipeline must run: 4 elements pass the filter, `map` runs 4 times.\n4. The third pipeline is SIZED again, so `peek` is skipped and the counter stays at 4.\n\nThe broader lesson is the one in the `java.util.stream` package documentation: side effects in behavioural parameters are discouraged, and the stream implementation is free to elide, reorder or batch their invocation as long as the result is the same.',
+    productionImplications:
+      'Code that relies on side effects inside `map` or `peek`, such as audit counters, metrics, logging or "mark as processed" updates, can silently stop doing them when the terminal operation changes (`collect` to `count`), when a `filter` is removed in a refactoring, or when the source changes from a SIZED list to an unsized one. The behaviour change happened on a JDK upgrade (8 to 9), which is the worst time to discover it. Put effects where they are guaranteed: in `forEach`, or in an explicit loop, and keep `map` and `peek` pure. Use `peek` only for debugging.',
+    misconceptions: [
+      {
+        claim: 'Every intermediate operation runs once for every element that reaches it.',
+        correction: 'Only as far as the terminal operation needs it. Short-circuiting stops early, and `count()` on a sized pipeline may not traverse at all.',
+      },
+      {
+        claim: '`peek` is a safe place to record that an element was processed.',
+        correction: 'Its documentation describes it as mainly a debugging aid; the implementation may skip it, for example under `count()`.',
+      },
+    ],
+    modelAnswer:
+      'It prints four zero, four four, four four. Since Java 9, count is allowed to skip the pipeline when it can get the size directly from the source. A list stream is sized, and map and peek do not change the size, so in the first and third pipelines count just returns four and the lambdas never run. The filter in the second pipeline makes the size unknown, so that pipeline really runs and map is called four times. The takeaway for me is that side effects do not belong in map or peek; if I need to audit or count processing, I do it in forEach or in a loop where execution is guaranteed.',
+    followUps: [
+      {
+        prompt: 'Which other pipeline shapes cause intermediate operations to run for fewer elements than the source has?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Short-circuiting terminal operations: findFirst, findAny, anyMatch, allMatch, noneMatch',
+          'Short-circuiting intermediate operations: limit and takeWhile',
+          'Since Java 10 flatMap is lazy with respect to short-circuiting, so inner streams are not fully consumed',
+          'Under sorted(), all upstream elements are consumed before any downstream element is produced',
+        ],
+      },
+      {
+        prompt: 'How would you count the elements a pipeline really processes, for monitoring, without relying on side effects in `map`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Make the count part of the result: collect into a summary record that holds both the data and the count',
+          'Or use Collectors.teeing to compute the count and the main result in one pass',
+          'Or move the work to a loop or forEach where every element is guaranteed to be visited',
+          'Metrics updates from inside lambdas are acceptable only where the terminal operation forces traversal and the effect is idempotent',
+        ],
+      },
+    ],
+    prerequisites: ['Stream laziness', 'Intermediate and terminal operations'],
+    versions: [{ tech: 'Java', range: '9+', note: 'count() may skip the pipeline for sized streams since Java 9; Java 8 always traversed.' }],
+    references: [
+      {
+        title: 'Stream.count (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#count()',
+        kind: 'official',
+      },
+      {
+        title: 'java.util.stream package summary: side effects',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html#SideEffects',
+        kind: 'official',
+      },
+    ],
+    hints: ['Can the number of elements change in each pipeline before `count()`?', 'Does `count()` need to look at the elements if it already knows how many there are?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-stream-006',
+    tags: ['parallel-streams', 'encounter-order', 'side-effects', 'unordered', 'foreach'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Ordering and side effects in parallel streams',
+    prompt: 'Which statements about Java streams are correct? Select **all** that apply.',
+    options: [
+      {
+        id: 'foreach-order',
+        text: 'On a parallel stream, `forEach` may run the action for several elements at once and in any order; `forEachOrdered` runs it in encounter order, which gives up much of the parallel speed-up for that step.',
+        rationale:
+          'Correct. The `forEach` documentation states explicitly that for parallel pipelines it does not respect encounter order. `forEachOrdered` processes elements one at a time in encounter order, so the action itself is effectively sequential.',
+      },
+      {
+        id: 'collect-needs-sync',
+        text: '`collect(Collectors.toList())` on a parallel stream needs a synchronized result list, because several worker threads add to the same list.',
+        rationale:
+          'Incorrect. A collector gives each subtask its own container from the supplier and merges the partial results with the combiner. No container is shared between threads, and the result keeps encounter order.',
+      },
+      {
+        id: 'shared-list',
+        text: '`IntStream.range(0, 100_000).parallel().forEach(results::add)`, where `results` is a plain `ArrayList`, can lose elements or throw `ArrayIndexOutOfBoundsException`.',
+        rationale:
+          'Correct. Several threads call `ArrayList.add` concurrently. Without synchronisation they race on the size field and on growing the backing array, so elements are overwritten or an index beyond the array is written.',
+      },
+      {
+        id: 'peek-every',
+        text: '`peek` is guaranteed to run for every source element before the terminal operation returns.',
+        rationale:
+          'Incorrect. `peek` runs only for elements that actually flow through that stage. Short-circuiting operations such as `findFirst` or `limit` stop early, and `count()` may skip the pipeline entirely.',
+      },
+      {
+        id: 'unordered',
+        text: 'Calling `unordered()` on a parallel pipeline can make `distinct()` and `limit(n)` cheaper, because they no longer have to respect encounter order.',
+        rationale:
+          'Correct. The package documentation names these operations: preserving order in parallel requires buffering and coordination. Without the ordering constraint, `limit` can take any n elements and `distinct` can keep any occurrence.',
+      },
+      {
+        id: 'sorted-foreach',
+        text: '`list.parallelStream().sorted().forEach(System.out::println)` prints the elements in sorted order, because `sorted()` imposes an encounter order.',
+        rationale:
+          'Incorrect. `sorted()` does define an encounter order, but `forEach` on a parallel stream ignores it. Use `forEachOrdered`, or collect first and then print.',
+      },
+    ],
+    answer: ['foreach-order', 'shared-list', 'unordered'],
+    explanation:
+      'Three ideas explain all six statements.\n\n**Encounter order is a property of the stream; respecting it is a property of the operation.** A stream from a `List` or after `sorted()` has an encounter order. `collect`, `toList`, `forEachOrdered`, `findFirst` and `limit` respect it even in parallel. `forEach` and `findAny` explicitly do not. So `sorted().forEach(...)` in parallel prints in an unpredictable order.\n\n**Respecting order in parallel has a cost.** `limit(n)` must return the *first* n elements, `distinct()` the *first* occurrence, which requires buffering and coordination across subtasks. `unordered()` removes that constraint when the caller does not care.\n\n**Side effects on shared state are the caller\'s problem.** Collectors are safe in parallel because each subtask has its own container and the framework merges them. A lambda that writes into a shared, non-thread-safe collection is a data race. The fix is not a synchronized list (which serialises the work) but a collector. And because the framework may skip or reorder lambda invocations, `peek` and other side effects are not guaranteed to run per element.',
+    productionImplications:
+      'Parallel streams fail in two quiet ways: wrong order (reports and files whose line order changes between runs) and lost data (a shared `ArrayList` or `HashMap` filled from `forEach`). Neither shows up reliably in tests on a laptop with small inputs. In code review, flag any parallel stream whose lambdas touch external mutable state, and any `forEach` whose output order matters. Before going parallel at all, measure: the common `ForkJoinPool` is shared by the whole JVM, and small or I/O-bound workloads usually get slower.',
+    misconceptions: [
+      {
+        claim: 'Collecting a parallel stream into a list requires a thread-safe list.',
+        correction: 'Collectors use per-subtask containers and merge them. Only manual `forEach(list::add)` needs synchronisation, and should be replaced by `collect`.',
+      },
+      {
+        claim: 'Sorting a stream makes the next operation process elements in sorted order.',
+        correction: 'Only operations that respect encounter order do so. `forEach` on a parallel stream does not.',
+      },
+    ],
+    modelAnswer:
+      'Three are correct. forEach on a parallel stream runs elements concurrently in any order, and forEachOrdered restores encounter order at the cost of parallelism for that step. Adding to a plain ArrayList from a parallel forEach is a data race and can lose elements or throw. And unordered can make distinct and limit cheaper in parallel because they no longer have to find the first elements. The false ones: collect with toList does not need a synchronized list, because each subtask has its own container; peek is not guaranteed to see every element; and sorted followed by a parallel forEach does not print in order.',
+    followUps: [
+      {
+        prompt: 'How does `collect(supplier, accumulator, combiner)` stay correct in parallel, and what must the combiner satisfy?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The supplier creates a fresh container per subtask; accumulator adds elements into it; combiner merges two containers',
+          'Combining must be associative and compatible with the accumulator, so that any split gives the same result',
+          'For ordered streams the combiner is called with the left and right partial results in order',
+          'Mutable containers are fine because no container is shared between threads',
+        ],
+      },
+      {
+        prompt: 'When is `Collectors.groupingByConcurrent` preferable to `groupingBy` on a parallel stream, and what do you give up?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'groupingBy merges per-subtask maps, which is expensive when there are many keys',
+          'groupingByConcurrent accumulates into one ConcurrentMap shared by all threads, avoiding the merge',
+          'It is an unordered collector: the order of elements inside each group is not preserved',
+          'Worth it only for large parallel inputs where the merge dominates; measure',
+        ],
+      },
+    ],
+    prerequisites: ['Parallel streams basics', 'Encounter order', 'Data races'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title: 'java.util.stream package summary: ordering, side effects and parallelism',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html',
+        kind: 'official',
+      },
+      {
+        title: 'Stream.forEach (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html#forEach(java.util.function.Consumer)',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-stream-007',
+    tags: ['streams', 'resource-management', 'try-with-resources', 'spring-data', 'lazy-evaluation'],
+    difficulty: 'expert',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Streams backed by database cursors and files',
+    prompt:
+      'A reporting endpoint exports up to ten million payments as CSV. The repository returns `Stream<Payment>` from a Spring Data JPA query method so that rows are read lazily; another code path uses `Files.lines` over a nightly export file. The service layer maps and filters the stream and returns it, and the controller writes it to the response.\n\nUnder load the service leaks database connections and file handles, and some requests fail with errors saying that the connection or result set is already closed.\n\nExplain how a stream over an I/O resource differs from a stream over a collection, what causes each symptom, and how you would design this code path.',
+    rubric: [
+      { id: 'lazy-resource', text: 'Explains that the stream is lazy and holds an open resource (cursor, connection, file handle) until it is closed, unlike a stream over an in-memory collection', weight: 3, level: 'must' },
+      { id: 'close', text: 'States that terminal operations do not close a stream, and that the code that consumes it must close it with try-with-resources', weight: 3, level: 'must' },
+      { id: 'leak-cause', text: 'Attributes the leaks to streams that are returned but never closed, or abandoned when an exception or client disconnect interrupts the write', weight: 2, level: 'must' },
+      { id: 'tx-scope', text: 'Attributes the "already closed" errors to consuming the stream outside the transaction or persistence context that opened it, for example after the service method returned', weight: 3, level: 'senior' },
+      { id: 'ownership', text: 'Designs a single owner: open, consume and close in one scope (callback or consumer passed in), instead of returning a live stream across layers', weight: 2, level: 'senior' },
+      { id: 'memory', text: 'Addresses memory: fetch size, read-only transaction, detaching or clearing the persistence context so that entities do not accumulate', weight: 2, level: 'senior' },
+      { id: 'operations', text: 'Considers operational limits: long-held connections exhaust the pool, statement timeouts, a dedicated pool or replica for exports, or an asynchronous export to object storage', weight: 2, level: 'staff' },
+      { id: 'exceptions', text: 'Mentions that I/O errors surface during the terminal operation (for example UncheckedIOException from Files.lines), possibly after part of the response is written', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Believes that a terminal operation such as forEach closes the stream automatically',
+      'Fixes the closed-connection errors by enabling open-session-in-view or keeping a transaction open for the whole HTTP request without discussing the cost',
+      'Proposes collecting all ten million rows into a list to avoid the problem',
+      'Adds .parallel() to make the export faster',
+    ],
+    explanation:
+      'The rubric lists signals of a strong answer; designs vary.\n\n**Collections versus resources.** A stream over a `List` holds nothing that needs releasing; abandoning it is harmless. A stream over a cursor or a file holds an OS or database resource from the moment it is created until `close()` is called. `BaseStream` implements `AutoCloseable`, and the documentation is explicit: streams backed by I/O channels, such as those returned by `Files.lines`, must be closed, typically with try-with-resources. **Terminal operations do not close the stream.**\n\n**Symptom 1: leaks.** The service returns a live stream; nobody calls `close()`. Even if the controller consumes it fully, the cursor and connection, or the file handle, stay open until something else reclaims them. An exception or a client that disconnects in the middle of the write leaves the stream half consumed and open.\n\n**Symptom 2: already closed.** The Spring Data reference documentation states that a returned `Stream` wraps store-specific resources and must be closed after use. Spring Data JPA also refuses to execute a streaming query method without a surrounding transaction, because the cursor needs its connection for as long as the stream is read. When the service method that opened the transaction returns the stream to the controller, the transaction commits and releases the connection; the controller then pulls rows from a cursor whose connection is gone.\n\n**Design.** Give the stream a single owner that opens, consumes and closes it in one scope:\n\n```java\n@Transactional(readOnly = true)\npublic void exportPayments(LocalDate day, Consumer<Payment> sink) {\n    try (Stream<Payment> rows = repository.streamByDay(day)) {\n        rows.filter(...).forEach(p -> {\n            sink.accept(p);\n            entityManager.detach(p);\n        });\n    }\n}\n```\n\nThe controller passes a sink that writes CSV to the response, so nothing escapes the transaction. Set a JDBC fetch size so the driver really streams (some drivers buffer the whole result otherwise), detach or periodically clear entities so that the persistence context does not grow to ten million objects, and give the query a timeout. For the file path, the same structure: `try (Stream<String> lines = Files.lines(path))`, and expect `UncheckedIOException` during the terminal operation, possibly after part of the response was already sent, which affects how errors are reported to the client.\n\nOperationally, a ten-million-row export holds a connection for minutes. Exports should use a separate small pool or a read replica, or run asynchronously into object storage with a download link, so that they cannot starve the request path.',
+    productionImplications:
+      'Leaked cursors show up as a connection pool stuck at its maximum with active connections that do nothing, followed by request timeouts across unrelated endpoints; leaked file handles show up as "Too many open files". Both develop slowly and look like load problems. Enable pool leak detection (for example HikariCP\'s leak detection threshold) in non-production environments, add a test that the export closes its stream when the consumer throws, and keep long-running exports off the main pool. Returning a live `Stream` from a repository or service method across a transaction boundary should be treated as a review finding.',
+    misconceptions: [
+      {
+        claim: 'A stream is closed automatically when its terminal operation completes.',
+        correction: 'Terminal operations do not call `close()`. Streams that hold resources must be closed explicitly, normally with try-with-resources.',
+      },
+      {
+        claim: 'Returning a lazy stream from a transactional service method is fine because the data is read later.',
+        correction: 'Reading later is exactly the problem: the transaction and connection are released when the method returns, so the cursor is no longer usable.',
+      },
+    ],
+    modelAnswer:
+      'A stream over a list holds nothing, so dropping it is harmless. A stream over a cursor or a file holds a connection or a file handle until close is called, and terminal operations do not call close. That explains the leaks: the service returns the stream and nobody closes it, and if the client disconnects mid-download it is abandoned half-read. The closed-connection errors come from crossing the transaction boundary: Spring Data needs the stream consumed inside the transaction that opened it, and when the service method returns, the transaction ends and the cursor loses its connection.\n\nSo I give the stream one owner. The service method is read-only transactional, opens the stream in try-with-resources, and pushes each row into a sink that the controller provides, so the stream never leaves that scope. I set a fetch size so the driver really streams, detach or clear entities so the persistence context does not grow, and put a timeout on the query. Files.lines gets the same try-with-resources, and I handle the UncheckedIOException that can come in the middle of the write.\n\nFinally, a ten-million-row export holds a connection for minutes, so I would put exports on a separate pool or replica, or make them asynchronous into object storage, so they cannot exhaust the pool for normal requests.',
+    followUps: [
+      {
+        prompt: 'The client disconnects halfway through the download. Walk through what happens to the stream, the transaction and the connection in your design.',
+        difficulty: 'expert',
+        keyPoints: [
+          'The next write to the response throws an IOException (wrapped or unchecked), which propagates out of forEach',
+          'try-with-resources closes the stream, which closes the result set and statement',
+          'The exception leaves the @Transactional method, which rolls back the read-only transaction and returns the connection to the pool',
+          'Without the try-with-resources and transaction scope, the cursor would stay open until the pool or database reclaimed it',
+        ],
+        modelAnswer:
+          'The next write to the response fails with an I/O exception, which bubbles out of the sink and out of forEach. Because the stream is in try-with-resources, close runs on the way out, which closes the result set and the statement. The exception then leaves the transactional method, so the read-only transaction is rolled back and the connection goes back to the pool. I would log it at a low level, because a disconnecting client is normal. In the original design nothing closes the cursor, so each aborted download leaves a connection busy until a timeout reclaims it.',
+      },
+      {
+        prompt: 'The export must be consistent: all rows as of one moment, although reading takes ten minutes while payments keep arriving. How do you achieve that, and what does it cost?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Run the whole read in one transaction at REPEATABLE READ (snapshot in PostgreSQL), so every row comes from the same snapshot',
+          'A long snapshot holds back vacuum (PostgreSQL) or undo retention (Oracle), causing bloat or snapshot-too-old errors',
+          'Alternatively filter by an immutable high-water mark (created_at or id up to a captured value) if rows are append-only',
+          'Or export from a replica or a periodic snapshot table to keep the load off the primary',
+        ],
+        modelAnswer:
+          'The simplest way is to read everything in one transaction at repeatable read, which in PostgreSQL gives one snapshot for the whole read, so rows arriving during the export are invisible. The cost is a ten-minute snapshot: it holds back vacuum on the primary and in Oracle it can hit snapshot too old. If payments are append-only, I prefer capturing a high-water mark first, such as the maximum id or a cut-off timestamp, and exporting everything up to it, which is consistent without a long snapshot. And I would run it against a replica so the primary is not affected.',
+      },
+    ],
+    prerequisites: ['Stream laziness', 'try-with-resources', 'Transactions and connection pools'],
+    versions: [
+      { tech: 'Java', range: '8+', note: 'BaseStream is AutoCloseable; Files.lines streams must be closed.' },
+      { tech: 'Spring Boot', range: '3 and 4', note: 'Spring Data JPA stream query methods must run inside a transaction, and the returned stream must be closed.' },
+    ],
+    references: [
+      {
+        title: 'BaseStream (Java SE 21 API): closing streams',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/BaseStream.html',
+        kind: 'official',
+      },
+      {
+        title: 'Files.lines (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html#lines(java.nio.file.Path)',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Data JPA reference: streaming query results',
+        url: 'https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

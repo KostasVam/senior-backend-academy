@@ -485,4 +485,516 @@ export default defineQuestions('concurrency', 'executors-async', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'concurrency-executors-005',
+    tags: ['executor-service', 'shutdown', 'interruption', 'rejection'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Stopping a single-thread executor with work still queued',
+    prompt:
+      'The first task is running (it has counted down the latch and is sleeping) when the main thread calls `shutdownNow()`. Two more tasks are waiting in the queue.\n\nWhat does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.List;
+          import java.util.concurrent.CountDownLatch;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+          import java.util.concurrent.RejectedExecutionException;
+          import java.util.concurrent.TimeUnit;
+
+          public class ShutdownNow {
+              public static void main(String[] args) throws InterruptedException {
+                  ExecutorService pool = Executors.newSingleThreadExecutor();
+                  CountDownLatch started = new CountDownLatch(1);
+
+                  pool.execute(() -> {
+                      started.countDown();
+                      try {
+                          Thread.sleep(10_000);
+                          System.out.println("first finished");
+                      } catch (InterruptedException e) {
+                          System.out.println("first interrupted");
+                      }
+                  });
+                  pool.execute(() -> System.out.println("second ran"));
+                  pool.execute(() -> System.out.println("third ran"));
+
+                  started.await();
+                  List<Runnable> neverStarted = pool.shutdownNow();
+                  pool.awaitTermination(5, TimeUnit.SECONDS);
+                  System.out.println("never started: " + neverStarted.size());
+
+                  try {
+                      pool.execute(() -> System.out.println("fourth ran"));
+                  } catch (RejectedExecutionException e) {
+                      System.out.println("fourth: rejected");
+                  }
+                  System.out.println("terminated: " + pool.isTerminated());
+              }
+          }
+        `,
+        expectedOutput: 'first interrupted\nnever started: 2\nfourth: rejected\nterminated: true\n',
+      },
+    ],
+    options: [
+      {
+        id: 'interrupt-and-drain',
+        text: '`first interrupted`, `never started: 2`, `fourth: rejected`, `terminated: true`',
+        rationale:
+          'Correct. `shutdownNow()` interrupts the running task, removes the two queued tasks without running them and returns them. A terminated executor rejects new tasks.',
+      },
+      {
+        id: 'run-queued',
+        text: '`first interrupted`, `second ran`, `third ran`, `never started: 0`, `fourth: rejected`, `terminated: true`',
+        rationale:
+          'That is closer to `shutdown()`, which lets queued tasks run (though it would not interrupt the first one). `shutdownNow()` drains the queue and hands the tasks back instead of executing them.',
+      },
+      {
+        id: 'no-interrupt',
+        text: '`first finished`, `never started: 2`, `fourth: rejected`, `terminated: true`',
+        rationale:
+          '`shutdownNow()` interrupts running workers, and `Thread.sleep` responds to interruption by throwing `InterruptedException`. The task never reaches the "finished" line. (If it ignored the interrupt, `awaitTermination` would also give up after 5 seconds, before the 10-second sleep ended.)',
+      },
+      {
+        id: 'restart',
+        text: '`first interrupted`, `never started: 2`, `fourth ran`, `terminated: false`',
+        rationale:
+          'An executor cannot be restarted after shutdown. Any task submitted afterwards is passed to the rejection handler, which for this executor throws `RejectedExecutionException`.',
+      },
+    ],
+    answer: 'interrupt-and-drain',
+    explanation:
+      '`ExecutorService` has two ways to stop:\n\n- `shutdown()`: stop accepting new tasks, but **run** every task already submitted, including the queued ones. Running tasks are not interrupted.\n- `shutdownNow()`: stop accepting new tasks, **remove** the queued tasks and return them as a list, and attempt to stop running tasks by **interrupting** their threads.\n\nHere the first task is in `Thread.sleep`, which reacts to the interrupt by throwing `InterruptedException`, so it prints `first interrupted` and ends. The second and third tasks never start; they are the two elements of the returned list. `awaitTermination` returns once the worker has exited, so the line from the worker is printed before `never started: 2`.\n\nAfter shutdown, `execute` hands new tasks to the rejection handler, which by default throws `RejectedExecutionException`. Finally `isTerminated()` is `true`: shutdown was requested and all tasks have completed.\n\nInterruption is cooperative. A task that neither blocks in an interruptible method nor checks `Thread.interrupted()` keeps running after `shutdownNow()`, and `awaitTermination` would time out.',
+    productionImplications:
+      'Graceful shutdown of a service is usually: `shutdown()`, `awaitTermination` with a bounded grace period, then `shutdownNow()` for what remains, and logging or persisting the tasks it returns, because they will never run. Tasks must respond to interruption, which means not swallowing `InterruptedException` (restore the flag with `Thread.currentThread().interrupt()` if you cannot rethrow) and using I/O clients with timeouts, since classic blocking socket reads do not respond to interrupts. Frameworks such as Spring manage executor shutdown for their own beans, but executors created by hand need it explicitly; otherwise their non-daemon threads can keep the JVM alive.',
+    misconceptions: [
+      {
+        claim: '`shutdownNow()` forcibly stops running threads.',
+        correction: 'It only interrupts them. A task that ignores interruption keeps running; there is no safe way to kill a Java thread.',
+      },
+      {
+        claim: '`shutdown()` discards the tasks that are still in the queue.',
+        correction: '`shutdown()` runs them all. Only `shutdownNow()` drains the queue, and it returns the drained tasks so the caller can decide what to do with them.',
+      },
+    ],
+    modelAnswer:
+      'It prints first interrupted, never started two, fourth rejected and terminated true. shutdownNow interrupts the worker, and since the first task is sleeping it gets an InterruptedException. The two queued tasks are removed and returned without running, and once an executor is shut down it rejects new work. The contrast is with shutdown, which runs everything already queued and does not interrupt. For a real service I combine them: shutdown, wait for a grace period, then shutdownNow and log or persist whatever it returns, and I make sure tasks actually respond to interruption.',
+    followUps: [
+      {
+        prompt: 'A task catches `InterruptedException`, logs it and continues its loop. What does that do to shutdown, and what should it do instead?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Catching the exception clears the interrupt status, so later checks and blocking calls no longer see it',
+          'The task keeps running, and awaitTermination times out',
+          'Either propagate the exception or restore the flag with Thread.currentThread().interrupt() and exit the loop',
+          'Long-running loops should also check Thread.currentThread().isInterrupted()',
+        ],
+      },
+      {
+        prompt: 'The tasks returned by `shutdownNow()` were submitted with `submit()`, not `execute()`. What do the callers holding their `Future` objects observe?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The returned Runnables are the FutureTask wrappers, which were never run',
+          'Their futures are not completed or cancelled automatically, so get() without a timeout blocks forever',
+          'The shutting-down code should cancel them, for example by casting to Future and calling cancel',
+          'This is a common cause of hangs during shutdown',
+        ],
+      },
+    ],
+    prerequisites: ['ExecutorService lifecycle', 'Thread interruption'],
+    versions: [{ tech: 'Java', range: '5+' }],
+    references: [
+      {
+        title: 'ExecutorService (Java SE 21 API): shutdown, shutdownNow and awaitTermination',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html',
+        kind: 'official',
+      },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 7.2, Stopping a thread-based service' },
+    ],
+    hints: ['What does `shutdownNow()` do with tasks that have not started yet?', 'How does `Thread.sleep` react to an interrupt?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-executors-006',
+    tags: ['completable-future', 'fan-out', 'timeouts', 'all-of'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Collecting quotes from several partners with a deadline',
+    prompt:
+      'Complete `bestQuotes` so that:\n\n- each partner call runs on `ioPool`;\n- a partner that fails or does not answer within 800 ms appears in the result as `Quote.unavailable(p)`;\n- the returned future completes once every partner has answered or timed out, and no thread blocks while waiting.\n\nThe code targets Java 17.',
+    template: {
+      language: 'java',
+      code: code`
+        CompletableFuture<List<Quote>> bestQuotes(List<Partner> partners, String sku) {
+            List<CompletableFuture<Quote>> futures = partners.stream()
+                    .map(p -> CompletableFuture.{{start}}
+                            .{{deadline}}
+                            .exceptionally(ex -> Quote.unavailable(p)))
+                    .toList();
+
+            return CompletableFuture.{{combine}}(futures.toArray(new CompletableFuture[0]))
+                    .thenApply(ignored -> futures.stream()
+                            .map(CompletableFuture::{{collect}})
+                            .toList());
+        }
+      `,
+    },
+    blanks: [
+      {
+        id: 'start',
+        options: [
+          {
+            id: 'supply-pool',
+            text: '`supplyAsync(() -> p.quote(sku), ioPool)`',
+            rationale: 'Correct. The call runs asynchronously on the named I/O pool, and the future carries its result.',
+          },
+          {
+            id: 'supply-default',
+            text: '`supplyAsync(() -> p.quote(sku))`',
+            rationale:
+              'Without an executor the call runs on `ForkJoinPool.commonPool()`, which is small and shared by the whole JVM. Blocking partner calls there starve parallel streams and other async work, and the requirement names `ioPool`.',
+          },
+          {
+            id: 'completed',
+            text: '`completedFuture(p.quote(sku))`',
+            rationale:
+              'The call runs synchronously on the calling thread while the stream is evaluated, so the partners are queried one after another and the timeout can never fire: the future is already complete when `orTimeout` is attached.',
+          },
+        ],
+        answer: 'supply-pool',
+      },
+      {
+        id: 'deadline',
+        options: [
+          {
+            id: 'or-timeout',
+            text: '`orTimeout(800, TimeUnit.MILLISECONDS)`',
+            rationale: 'Correct. If the call has not completed after 800 ms, the future completes exceptionally with a `TimeoutException`, and `exceptionally` maps that to `Quote.unavailable(p)`.',
+          },
+          {
+            id: 'complete-on-timeout',
+            text: '`completeOnTimeout(null, 800, TimeUnit.MILLISECONDS)`',
+            rationale:
+              'This completes the future *normally* with `null` on timeout. `exceptionally` is not invoked, so the list contains `null` instead of `Quote.unavailable(p)`. Passing `Quote.unavailable(p)` as the value would have worked.',
+          },
+          {
+            id: 'get-timeout',
+            text: '`get(800, TimeUnit.MILLISECONDS)`',
+            rationale:
+              '`get` blocks the calling thread and returns a `Quote`, not a future, so the chain does not compile; it also throws checked exceptions that a lambda for `map` cannot propagate.',
+          },
+        ],
+        answer: 'or-timeout',
+      },
+      {
+        id: 'combine',
+        options: [
+          {
+            id: 'all-of',
+            text: '`allOf`',
+            rationale: 'Correct. `allOf` returns a future that completes when all given futures have completed, without blocking any thread.',
+          },
+          {
+            id: 'any-of',
+            text: '`anyOf`',
+            rationale:
+              '`anyOf` completes as soon as the first future completes. The `thenApply` function would then call `join` on futures that are still running and block the thread executing the stage, which violates the requirement.',
+          },
+          {
+            id: 'then-combine',
+            text: '`thenCombine`',
+            rationale: '`thenCombine` is an instance method that combines exactly two stages. It is not a static method taking an array, so this does not compile.',
+          },
+        ],
+        answer: 'all-of',
+      },
+      {
+        id: 'collect',
+        options: [
+          {
+            id: 'join',
+            text: '`join`',
+            rationale:
+              'Correct. After `allOf` completes, every future is done, so `join` returns immediately. It throws only unchecked exceptions, so it can be used as a method reference in `map`.',
+          },
+          {
+            id: 'get',
+            text: '`get`',
+            rationale:
+              '`get` declares the checked `InterruptedException` and `ExecutionException`. A method reference to it cannot be used as a `Function`, so the code does not compile.',
+          },
+        ],
+        answer: 'join',
+      },
+    ],
+    explanation:
+      'This is the standard **fan-out with a deadline** in `CompletableFuture`:\n\n1. `supplyAsync(supplier, executor)` starts each call on a pool chosen for blocking I/O.\n2. `orTimeout` (Java 9+) bounds each call: after the deadline the future completes exceptionally with `TimeoutException`.\n3. `exceptionally` turns any failure, a timeout or an exception from the partner, into a fallback value, so one bad partner cannot fail the whole result.\n4. `allOf` gives a future that completes when all of them have completed. Its type is `CompletableFuture<Void>`; the results are collected from the original futures.\n5. Inside `thenApply`, `join` is safe and non-blocking because every future is already complete.\n\nTwo details matter in practice. `orTimeout` completes the future but **does not stop the underlying call**: the partner request keeps running on its `ioPool` thread until it returns, so the HTTP client still needs its own timeout. And `completeOnTimeout(value, ...)` is the alternative when you want a fallback value rather than an exception.',
+    productionImplications:
+      'Because timed-out calls keep occupying `ioPool` threads, a partner that hangs can still exhaust the pool even though every response is produced on time; configure connect and read timeouts on the client, ideally slightly below the composite deadline. Size `ioPool` from the expected concurrency (requests per second times partners times call latency) and bound its queue. Record which partners timed out, because the fallback hides the failure from the caller. On Java 21 or later, a virtual-thread-per-task executor is a natural choice for `ioPool`, since the work is blocking I/O.',
+    misconceptions: [
+      {
+        claim: '`orTimeout` cancels the slow operation.',
+        correction: 'It only completes the future exceptionally. The supplier keeps running on its thread; cancellation of the real work needs a timeout or cancellation mechanism in the client being called.',
+      },
+      {
+        claim: '`allOf` returns the list of results.',
+        correction: 'It returns `CompletableFuture<Void>`. Results are read from the original futures, typically with `join` after `allOf` has completed.',
+      },
+    ],
+    modelAnswer:
+      'I start each call with supplyAsync on the I/O pool, put orTimeout of eight hundred milliseconds on it, and map any failure, including the timeout, to an unavailable quote with exceptionally. Then allOf gives me a future that completes when every call is done, and in thenApply I collect with join, which cannot block at that point and does not throw checked exceptions. The caveat I would mention is that orTimeout does not stop the partner call, it only completes the future, so the HTTP client needs its own timeout or the pool fills up with abandoned calls.',
+    followUps: [
+      {
+        prompt: 'The product owner wants the response as soon as **three** partners have answered successfully, or after 800 ms with whatever has arrived. How would you implement that?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'anyOf does not count; use a result future completed by a counter (AtomicInteger) when the third success arrives',
+          'Collect successful quotes in a concurrent collection as each future completes',
+          'Use completeOnTimeout on the result future with a snapshot of what has arrived',
+          'Remaining calls keep running; cancel or ignore them, and make sure their client timeouts free the threads',
+        ],
+      },
+      {
+        prompt: 'With 200 incoming requests per second, 5 partners and a typical partner latency of 150 ms, how many `ioPool` threads are in use on average, and how does a partner that hangs change that?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Little\'s law: 200 × 5 × 0.15 s = 150 concurrent calls on average',
+          'A hanging partner holds a thread until the client timeout, not the 800 ms future timeout',
+          'Without a client timeout, threads for that partner accumulate without bound',
+          'Per-partner bulkheads keep one bad partner from consuming the whole pool',
+        ],
+      },
+    ],
+    prerequisites: ['CompletableFuture composition', 'Executors', 'Timeouts'],
+    versions: [{ tech: 'Java', range: '9+', note: 'orTimeout and completeOnTimeout were added in Java 9; Stream.toList in Java 16.' }],
+    references: [
+      {
+        title: 'CompletableFuture (Java SE 21 API): allOf, orTimeout, completeOnTimeout',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which timeout method completes the future exceptionally?', 'Which combinator waits for every future?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-executors-007',
+    tags: ['thread-starvation-deadlock', 'nested-tasks', 'fixed-thread-pool', 'future-get'],
+    difficulty: 'advanced',
+    format: 'concurrency-issue',
+    interaction: 'single',
+    title: 'A statement service that stops under month-end load',
+    prompt:
+      'The service works at normal traffic. At month-end, when a few dozen statements are requested at once, it stops responding. CPU is idle; a thread dump shows all 8 pool threads in state `WAITING` inside `FutureTask.get`; the pool queue holds hundreds of tasks; `jstack` reports no deadlock.\n\nWhat is happening, and which change removes the problem?',
+    exhibits: [
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class StatementService {
+              private final ExecutorService pool = Executors.newFixedThreadPool(8);
+
+              public Future<Statement> build(String accountId) {
+                  return pool.submit(() -> {
+                      Future<Profile> profile = pool.submit(() -> profiles.load(accountId));
+                      Future<List<Trade>> trades = pool.submit(() -> tradeStore.load(accountId));
+                      return Statement.of(profile.get(), trades.get());
+                  });
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'starvation',
+        text: 'The outer tasks occupy all 8 threads while waiting for inner tasks that sit in the queue behind them. Run the loads on a separate executor, or compose them with `CompletableFuture` so no pool thread waits for work in its own pool.',
+        rationale:
+          'Correct. This is a thread-starvation deadlock: the threads that would run the inner tasks are exactly the ones blocked waiting for them. Removing the dependency of a pool\'s tasks on other tasks of the same pool removes the cycle.',
+      },
+      {
+        id: 'bigger-pool',
+        text: 'Eight threads are too few for month-end volume. Raise the pool to 64 threads, which removes the hang.',
+        rationale:
+          'It raises the threshold, not the cause. As soon as 64 outer tasks are running at once, all threads wait again for queued inner tasks. The hang becomes rarer and harder to diagnose.',
+      },
+      {
+        id: 'lock-order',
+        text: '`profiles` and `tradeStore` lock shared rows in opposite order. Make both loads acquire their locks in the same order.',
+        rationale:
+          'Nothing in the evidence involves locks: the threads are `WAITING` on futures, not `BLOCKED` on monitors. That is also why `jstack` finds no deadlock: its detector looks for cycles of monitors and ownable synchronizers, not for tasks waiting on queued work.',
+      },
+      {
+        id: 'max-pool',
+        text: 'Replace the factory call with `new ThreadPoolExecutor(8, 64, 60, SECONDS, new LinkedBlockingQueue<>())` so that the pool can grow under load.',
+        rationale:
+          'With an unbounded queue the queue never refuses a task, so the pool never grows beyond its core size of 8. This configuration behaves exactly like the original.',
+      },
+      {
+        id: 'swallowed',
+        text: 'One of the loads throws, `submit` swallows the exception, and its future never completes. Wrap the loads in try-catch.',
+        rationale:
+          'An exception thrown by a submitted task completes its future exceptionally, and `get()` then throws `ExecutionException`. It cannot leave the future incomplete, and the inner tasks here have not even started.',
+      },
+    ],
+    answer: 'starvation',
+    explanation:
+      'Each outer task submits two inner tasks to the **same** bounded pool and then blocks until they finish. That is safe only while there are free threads to run the inner tasks.\n\nAt month-end, eight `build` calls arrive together. Their eight outer tasks take all eight threads. Each submits two inner tasks, which go into the queue, and calls `profile.get()`. Now every thread is waiting for a task that can only run on one of those same threads. Nothing progresses, the CPU is idle, and more requests pile up in the queue. This is a **thread-starvation deadlock** (Goetz et al., section 8.1.1). Thread-dump deadlock detection does not report it, because no thread is waiting for a lock held by another thread.\n\nRemedies, in order of preference:\n\n- **Do not block on work in your own pool.** Compose instead: `supplyAsync(() -> profiles.load(id), ioPool).thenCombine(supplyAsync(() -> tradeStore.load(id), ioPool), Statement::of)`. The waiting is done by the future, not by a thread.\n- **Separate pools for dependent levels.** If the outer task must block, run the inner tasks on a different executor so the two levels cannot starve each other.\n- On Java 21 or later, a virtual-thread-per-task executor has no fixed number of threads to exhaust, though downstream limits still apply.',
+    productionImplications:
+      'The bug is invisible at low load and absolute at high load, which makes it a classic month-end or Black-Friday outage. Watch for any `Future.get()` or `join()` executed inside a task of the same executor, including indirectly through library code, and for `@Async` methods that call other `@Async` methods on the same executor and wait. A useful alert is "pool fully active, queue growing, CPU low". Bounded queues with rejection would turn the silent hang into visible errors, but they do not remove the dependency; the structure must change.',
+    misconceptions: [
+      {
+        claim: 'A deadlock always shows up in the thread dump\'s deadlock detection.',
+        correction:
+          'The detector finds cycles of threads waiting for locks held by each other. Threads waiting for tasks stuck in a queue form a resource deadlock that it cannot see.',
+      },
+      {
+        claim: 'A larger thread pool fixes pool deadlocks.',
+        correction: 'It only raises the load at which the deadlock happens. Any bound on threads combined with tasks that wait for other tasks in the same pool can deadlock.',
+      },
+    ],
+    modelAnswer:
+      'It is a thread-starvation deadlock. Each outer task blocks on two inner tasks it submitted to the same eight-thread pool. When eight outer tasks run at once, every thread is waiting for inner tasks that sit in the queue behind them, and there is no thread left to run them. No locks are involved, so jstack reports nothing, and the CPU is idle. A bigger pool only moves the threshold, and adding a maximum size does nothing with an unbounded queue. I would compose the two loads asynchronously with thenCombine so no thread waits, or at least run them on a separate executor, and add an alert for a saturated pool with a growing queue and low CPU.',
+    followUps: [
+      {
+        prompt: 'Rewrite `build` so that it returns a `CompletableFuture<Statement>` and no thread blocks while waiting for the two loads.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Start both loads with supplyAsync on an I/O executor',
+          'Combine with thenCombine(other, Statement::of)',
+          'Return the resulting future; callers compose further or join at the edge',
+          'Add timeouts and exceptionally or handle for failures of either load',
+        ],
+      },
+      {
+        prompt: '`ForkJoinPool` tasks routinely wait for subtasks with `join()`. Why does that usually not deadlock in the same way?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A ForkJoinTask.join on a worker thread can execute pending tasks itself (work stealing and helping) instead of only blocking',
+          'Subtasks are usually pushed to the worker\'s own deque, so the joining thread can run them directly',
+          'For blocking that is not a ForkJoinTask join, the pool may add compensation threads, for example through ManagedBlocker',
+          'Blocking on unrelated futures or I/O inside fork-join tasks can still exhaust the pool',
+        ],
+      },
+    ],
+    prerequisites: ['Thread pools', 'Futures', 'Deadlock'],
+    versions: [{ tech: 'Java', range: '5+', note: 'The virtual-thread executor mentioned in the explanation requires Java 21.' }],
+    references: [
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 8.1.1, Thread starvation deadlock' },
+      {
+        title: 'ThreadPoolExecutor (Java SE 21 API): Queuing',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html',
+        kind: 'official',
+      },
+      {
+        title: 'CompletableFuture (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which threads are supposed to run the inner tasks?', 'What are the eight pool threads doing?'],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-executors-008',
+    tags: ['producer-consumer', 'blocking-queue', 'backpressure', 'rate-limiting', 'batch-processing'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Designing a concurrent import job with a rate-limited dependency',
+    prompt:
+      'A nightly job must import a 20 GB CSV file of about 50 million rows into PostgreSQL. Each row must be enriched by calling an internal pricing API that allows at most **200 requests per second** and **32 concurrent connections**; a call typically takes 80 ms. The job runs in one JVM on Java 21 with a 4 GB heap.\n\nThe first version read the whole file into a list and called the API from `parallelStream()`; it ran out of memory. Design the concurrent structure of the job: threads or tasks, queues, backpressure, rate limiting, error handling, and how the job knows it has finished. Estimate how long it will take.',
+    rubric: [
+      { id: 'streaming', text: 'Streams the file instead of loading it: one reader feeding a bounded queue, so memory is bounded by queue capacity, not file size', weight: 3, level: 'must' },
+      { id: 'backpressure', text: 'Uses blocking put on a bounded queue (or an equivalent) so the reader slows down to the speed of the workers', weight: 3, level: 'must' },
+      { id: 'rate-limit', text: 'Enforces both limits explicitly: a rate limiter for 200 per second and a concurrency limit at or below 32 connections', weight: 3, level: 'must' },
+      { id: 'estimate', text: 'Does the arithmetic: 50 million rows at 200 per second is 250,000 seconds, about 69 hours, so the job cannot finish overnight as specified', weight: 3, level: 'must' },
+      { id: 'littles-law', text: 'Uses Little\'s law to size the workers: 200 per second times 0.08 s is about 16 calls in flight, well within 32', weight: 2, level: 'senior' },
+      { id: 'batching', text: 'Batches database writes (JDBC batch or COPY) through a separate writer stage, with its own bounded queue', weight: 2, level: 'senior' },
+      { id: 'errors', text: 'Handles failures per row: retries with backoff for transient errors, a dead-letter file for bad rows, and a failure threshold that aborts the job', weight: 2, level: 'senior' },
+      { id: 'completion', text: 'Detects completion and shutdown correctly: poison pills or a latch per stage, and orderly draining before closing resources', weight: 2, level: 'senior' },
+      { id: 'restart', text: 'Makes the job restartable and idempotent: checkpoints by file offset or row number and idempotent upserts', weight: 2, level: 'staff' },
+      { id: 'reframe', text: 'Challenges the requirement: a batch pricing endpoint, caching or deduplicating price lookups by key, or a negotiated higher limit for the nightly window', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Keeps parallelStream for blocking network calls',
+      'Proposes an unbounded queue or a larger heap as the memory fix',
+      'Uses a thread pool of 32 as the only rate control, ignoring the 200 per second limit',
+      'Never computes the total duration',
+      'Has no answer for how the consumers know the input is exhausted',
+    ],
+    explanation:
+      '**Why the first version failed.** Reading 20 GB into a list cannot fit a 4 GB heap. `parallelStream()` adds a second problem: it runs blocking HTTP calls on the common `ForkJoinPool`, sized to the number of cores, and has no notion of a rate limit.\n\n**A sound structure** is a pipeline of stages connected by bounded queues:\n\n1. **Reader**: one thread parses the file sequentially and `put`s rows into a bounded `ArrayBlockingQueue` (say 10,000 rows). When the queue is full, `put` blocks, so the reader runs exactly as fast as the rest of the pipeline. Memory is bounded by queue capacities.\n2. **Enrichers**: a fixed number of workers, or on Java 21 virtual threads guarded by a `Semaphore`, take rows, acquire a rate-limiter permit, call the API and put the result on the next queue. **Little\'s law** sizes the concurrency: 200 requests per second × 0.08 s ≈ 16 calls in flight, comfortably under the 32-connection cap. The rate limiter enforces 200 per second; the concurrency cap protects the API when it slows down.\n3. **Writer**: one or two threads drain results in batches of a few thousand and write them with JDBC batching or `COPY`, committing per batch.\n\n**Completion.** The reader puts one poison-pill marker per enricher after the last row; each enricher forwards a marker to the writer stage and exits; the writer finishes when it has seen all markers, flushes and commits. A `CountDownLatch` or `ExecutorService.awaitTermination` per stage works too.\n\n**Errors.** Transient API errors are retried with exponential backoff and jitter, counted against the same rate limit. Rows that fail permanently go to a dead-letter file with the reason. A failure-rate threshold aborts the job instead of producing a mostly empty import. Checkpointing the last committed row makes a rerun resume rather than start over, and an idempotent upsert makes replays harmless.\n\n**The estimate changes the design.** 50,000,000 rows / 200 per second = 250,000 seconds ≈ **69 hours**. No amount of threading fixes that; the rate limit, not the JVM, is the bottleneck. The real conversation is about a batch pricing endpoint, deduplicating lookups when many rows share a price key, caching, or a higher limit for the nightly window.',
+    productionImplications:
+      'Batch jobs fail in the middle, so restartability matters more than raw speed: checkpoints, idempotent writes and a clear report of which rows were rejected. Expose progress metrics (rows read, enriched, written, failed, queue depths, API latency and rate-limit waits) so an operator can tell a slow job from a stuck one. Coordinate the rate limit with the API owners: if other clients share the same 200 requests per second, the job must use only its agreed share, and a nightly job that saturates a shared dependency becomes someone else\'s incident.',
+    misconceptions: [
+      {
+        claim: 'More threads make an I/O-bound job proportionally faster.',
+        correction: 'Throughput is capped by the scarcest resource, here 200 requests per second. Beyond about 16 concurrent calls, extra threads only wait for permits.',
+      },
+      {
+        claim: 'A fixed pool of N threads is a rate limit.',
+        correction: 'It limits concurrency, not rate. With 32 threads and 80 ms calls the pool would issue about 400 requests per second, double the limit.',
+      },
+    ],
+    modelAnswer:
+      'I would build it as a pipeline with bounded queues. One reader thread streams the file and puts rows into a bounded blocking queue, so when the workers are slower the put blocks and memory stays flat. A group of enrichers takes rows, acquires a rate-limiter permit for two hundred a second, makes the call under a concurrency cap below thirty-two, and passes results to a writer that batches inserts with JDBC batching or COPY. By Little\'s law, two hundred a second at eighty milliseconds is about sixteen calls in flight, so sixteen to twenty workers is plenty.\n\nFor completion, the reader sends one poison pill per enricher, the enrichers forward them, and the writer flushes and commits when it has seen them all. Transient errors get retries with backoff inside the same rate budget, bad rows go to a dead-letter file, and a failure threshold aborts the run. I would checkpoint committed row numbers and use upserts so a rerun resumes safely.\n\nBut before building any of it I would point out the arithmetic: fifty million rows at two hundred a second is two hundred and fifty thousand seconds, nearly seventy hours. The rate limit is the bottleneck, so I would go to the pricing team about a batch endpoint, or deduplicate the lookups by price key, because that is the only thing that makes this a nightly job.',
+    followUps: [
+      {
+        prompt: 'How do you implement the 200-requests-per-second limit inside one JVM, and what changes if the job is split across four instances?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'In one JVM: a token-bucket limiter (for example from a resilience library) or a scheduled task refilling a Semaphore each interval',
+          'Combine with a separate concurrency limit, because rate and in-flight count are different constraints',
+          'Across instances: a static split of 50 per second each, or a shared limiter in a store such as Redis',
+          'Static splits waste capacity when instances are uneven; shared limiters add a dependency and latency',
+        ],
+        modelAnswer:
+          'Inside one JVM I would use a token-bucket limiter, either from a resilience library or a small one of my own, and acquire a token before each call, plus a semaphore for the connection cap, because rate and concurrency are different limits. If the job runs on four instances, the simplest correct answer is a static split, fifty per second each, which wastes some capacity when partitions are uneven. The alternative is a shared limiter in something like Redis, which uses the full budget but adds a dependency on the hot path. For a nightly batch I would take the static split unless the numbers say otherwise.',
+      },
+      {
+        prompt: 'An enricher thread throws an unexpected `RuntimeException` and dies. What happens to the pipeline, and how do you make it robust?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If the dead worker held the only path for its poison pill, the writer waits forever for a marker that never comes',
+          'Catch per row inside the loop, so one bad row is recorded as a failure instead of killing the worker',
+          'Run workers in an executor and observe their futures; on unexpected death, abort the whole job cleanly',
+          'Use timeouts on queue operations in the writer so a stuck pipeline is detected',
+        ],
+        modelAnswer:
+          'The worst case is a hang. The worker never forwards its poison pill, so the writer waits forever for the last marker, and the job neither finishes nor fails. I make each worker catch exceptions per row and record the row as failed, so one bad row cannot kill a thread. I also run the workers as tasks in an executor and watch their futures: if one ends unexpectedly, I cancel the others, flush what is safe and fail the job with a clear error. And the writer uses timed polls, so a pipeline that stops moving is reported instead of waiting silently.',
+      },
+      {
+        prompt: 'The job is moved to virtual threads, one per row, with no other change. What happens?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Spawning 50 million virtual threads without bounding intake recreates the memory problem: every pending row lives in a thread',
+          'Backpressure must still come from somewhere: a bounded queue or a semaphore acquired before reading the next row',
+          'The rate limiter and the connection cap are still required; virtual threads remove only the thread-count limit',
+          'Virtual threads fit the enrichment stage well once intake is bounded',
+        ],
+        modelAnswer:
+          'If the reader starts a virtual thread per row as fast as it can parse, it will create millions of threads, each holding its row, almost all waiting on the rate limiter. That brings back the out-of-memory problem in a new form, because the backpressure that the bounded queue provided is gone. Virtual threads are a good fit for the enrichment calls, but intake must still be bounded, for example by acquiring a semaphore permit before reading the next row and releasing it when the row is written. The rate limiter and the connection cap stay exactly as they were.',
+      },
+    ],
+    prerequisites: ['Blocking queues', 'Producer-consumer', 'Little\'s law', 'Rate limiting'],
+    versions: [{ tech: 'Java', range: '21+', note: 'Virtual threads, discussed in a follow-up, are final from Java 21.' }],
+    references: [
+      { title: 'BlockingQueue (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html', kind: 'official' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 5.3, Blocking queues and the producer-consumer pattern; section 7.2.3, Poison pills' },
+      { title: 'Semaphore (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html', kind: 'official' },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

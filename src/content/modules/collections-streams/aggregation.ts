@@ -517,4 +517,397 @@ export default defineQuestions('collections-streams', 'aggregation', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'collections-aggregation-005',
+    tags: ['partitioningby', 'groupingby', 'empty-groups', 'downstream-collectors'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Splitting amounts by sign with two different collectors',
+    prompt:
+      '`amounts` is a `List<Long>` that contains only positive values.\n\nTrue or false: `amounts.stream().collect(Collectors.partitioningBy(a -> a < 0, Collectors.counting()))` returns a map that contains the key `true` mapped to `0`, whereas `amounts.stream().collect(Collectors.groupingBy(a -> a < 0, Collectors.counting()))` returns a map with no `true` key at all.',
+    answer: true,
+    explanation:
+      'The statement is true. The two collectors look interchangeable for a boolean classifier, but they build their maps differently.\n\n- **`partitioningBy`** always produces a map with exactly two entries, `false` and `true`. If a partition receives no elements, its value is the downstream collector applied to nothing: `0L` for `counting()`, an empty list for the default `toList()`, an empty `Optional` for `maxBy`.\n- **`groupingBy`** creates a key only when the first element mapped to it arrives. With only positive values, every element maps to `false`, so the result is `{false=3}` for three elements, and `get(true)` returns `null`.\n\nThe practical consequence: code that reads `result.get(true)` and unboxes it works with `partitioningBy` and throws `NullPointerException` with `groupingBy` on inputs where one side is empty.',
+    productionImplications:
+      'A daily report that splits payments into "refunds" and "charges" with `groupingBy` works every day until a day without refunds, when `map.get(true)` returns `null` and an unboxing or a `.size()` call throws. Use `partitioningBy` for two-way splits that are read unconditionally, or read `groupingBy` results with `getOrDefault`. The same "no empty groups" rule applies to every `groupingBy` key: a merchant with no orders in the input does not appear in the result, so a report that must list all merchants has to start from the merchant list and join the aggregates onto it.',
+    misconceptions: [
+      {
+        claim: '`groupingBy` with a boolean classifier is the same as `partitioningBy`.',
+        correction: '`groupingBy` only creates keys that occur in the data. `partitioningBy` always has both `true` and `false`, with an empty downstream result where there were no elements.',
+      },
+      {
+        claim: 'An aggregation result contains a zero entry for every category that had no data.',
+        correction: 'Grouping collectors never produce empty groups. Categories that must always appear need to be supplied separately.',
+      },
+    ],
+    modelAnswer:
+      'True. partitioningBy always returns a map with both keys, and an empty partition gets the downstream collector\'s result for no elements, which is zero for counting. groupingBy only creates a key when an element maps to it, so with only positive amounts there is just a false key and get of true returns null. That difference matters for code that reads both sides unconditionally; I use partitioningBy for two-way splits, and for groupingBy results I read with getOrDefault or start from the full list of categories.',
+    followUps: [
+      {
+        prompt: 'A report must list every merchant from the merchant table with its order total, including merchants with no orders today. How do you build it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'groupingBy over the orders only yields merchants that have orders',
+          'Start from the list of all merchants and look up each total with getOrDefault(merchant, 0L)',
+          'Or pre-populate a map with zeros and merge the order amounts into it',
+          'In SQL the equivalent is a LEFT JOIN from merchants to the aggregated orders with COALESCE',
+        ],
+      },
+      {
+        prompt: 'You need the refunded and non-refunded totals and also the count of each side in one pass. Which collector composition do you use?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'partitioningBy(Order::refunded, summarizingLong(Order::amountMinor)) gives count, sum, min, max and average per side',
+          'Or partitioningBy with teeing(summingLong(...), counting(), Summary::new) for exactly two values',
+          'Both sides are always present, so the result can be read without null checks',
+          'One pass over the data instead of four separate streams',
+        ],
+      },
+    ],
+    prerequisites: ['Collectors.groupingBy', 'Downstream collectors'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title: 'Collectors.partitioningBy (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#partitioningBy(java.util.function.Predicate,java.util.stream.Collector)',
+        kind: 'official',
+      },
+      {
+        title: 'Collectors.groupingBy (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#groupingBy(java.util.function.Function,java.util.stream.Collector)',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-aggregation-006',
+    tags: ['filtering', 'flatmapping', 'collectingandthen', 'downstream-collectors'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Per-merchant refunds, tags and largest order',
+    prompt:
+      'Complete the three aggregations so that each compiles and produces what its comment says. `orders` is a `List<Order>`, and the static members of `java.util.stream.Collectors` are imported.',
+    template: {
+      language: 'java',
+      code: code`
+        record Order(String merchant, long amountMinor, boolean refunded, List<String> tags) {}
+
+        // 1. Number of refunded orders per merchant. Every merchant that has orders
+        //    must appear, with 0 if none of its orders was refunded.
+        Map<String, Long> refundsByMerchant = orders.stream()
+                {{refunds}};
+
+        // 2. The distinct tags used by each merchant across all of its orders.
+        Map<String, Set<String>> tagsByMerchant = orders.stream()
+                .collect(groupingBy(Order::merchant, {{tags}}));
+
+        // 3. The largest order of each merchant (every group has at least one order).
+        Map<String, Order> largestByMerchant = orders.stream()
+                .collect(groupingBy(Order::merchant, {{largest}}));
+      `,
+    },
+    blanks: [
+      {
+        id: 'refunds',
+        options: [
+          {
+            id: 'filtering',
+            text: '`.collect(groupingBy(Order::merchant, filtering(Order::refunded, counting())))`',
+            rationale:
+              'Correct. Every order is classified first, so every merchant gets a group; `filtering` then passes only refunded orders to `counting()`, which yields 0 for a group where none pass.',
+          },
+          {
+            id: 'filter-first',
+            text: '`.filter(Order::refunded).collect(groupingBy(Order::merchant, counting()))`',
+            rationale:
+              'The counts are right for merchants with refunds, but a merchant without any refunded order never reaches `groupingBy`, so it is missing from the map instead of mapped to 0.',
+          },
+          {
+            id: 'counting',
+            text: '`.collect(groupingBy(Order::merchant, counting()))`',
+            rationale: 'This counts all orders per merchant, refunded or not.',
+          },
+          {
+            id: 'partitioning',
+            text: '`.collect(partitioningBy(Order::refunded, counting()))`',
+            rationale: 'This produces a `Map<Boolean, Long>` with the total number of refunded and non-refunded orders across all merchants, which does not match the declared type.',
+          },
+        ],
+        answer: 'filtering',
+      },
+      {
+        id: 'tags',
+        options: [
+          {
+            id: 'flatmapping-set',
+            text: '`flatMapping(o -> o.tags().stream(), toSet())`',
+            rationale: 'Correct. `flatMapping` turns each order into the stream of its tags and feeds every tag to `toSet()`, which removes duplicates.',
+          },
+          {
+            id: 'mapping-set',
+            text: '`mapping(Order::tags, toSet())`',
+            rationale: 'This collects the tag *lists* themselves: a `Set<List<String>>`, which does not match `Set<String>`.',
+          },
+          {
+            id: 'flatmapping-list',
+            text: '`flatMapping(o -> o.tags().stream(), toList())`',
+            rationale: 'The flattening is right, but a list keeps duplicate tags and its type `List<String>` does not match the declared `Set<String>`.',
+          },
+        ],
+        answer: 'flatmapping-set',
+      },
+      {
+        id: 'largest',
+        options: [
+          {
+            id: 'collecting-and-then',
+            text: '`collectingAndThen(maxBy(Comparator.comparingLong(Order::amountMinor)), Optional::get)`',
+            rationale:
+              'Correct. `maxBy` yields an `Optional<Order>` per group, and `collectingAndThen` applies a finisher to each result. Unwrapping is safe because `groupingBy` never creates an empty group.',
+          },
+          {
+            id: 'max-by',
+            text: '`maxBy(Comparator.comparingLong(Order::amountMinor))`',
+            rationale: 'This produces `Map<String, Optional<Order>>`, which does not match the declared `Map<String, Order>`.',
+          },
+          {
+            id: 'reducing',
+            text: '`reducing(BinaryOperator.maxBy(Comparator.comparingLong(Order::amountMinor)))`',
+            rationale: 'The one-argument `reducing` also returns an `Optional<Order>`, because it has no identity value for an empty input.',
+          },
+          {
+            id: 'summing',
+            text: '`summingLong(Order::amountMinor)`',
+            rationale: 'This gives the total amount per merchant as a `Long`, not the largest order.',
+          },
+        ],
+        answer: 'collecting-and-then',
+      },
+    ],
+    explanation:
+      'Downstream collectors are the tools for per-group work, and three of them mirror stream operations:\n\n- **`filtering(predicate, downstream)`** (Java 9) is `filter` applied **inside** each group. The difference from filtering the stream first is which groups exist: a stream-level `filter` removes elements before they are classified, so groups that would end up empty are never created. Filtering inside the group keeps every group and lets the downstream collector produce its "empty" result, 0 for `counting()`.\n- **`flatMapping(mapper, downstream)`** (Java 9) is `flatMap` inside each group: one element becomes zero or more elements for the downstream collector.\n- **`collectingAndThen(downstream, finisher)`** transforms each group\'s result, here from `Optional<Order>` to `Order`. `Optional::get` is safe only because groups are never empty; for a `partitioningBy` partition it would not be.\n\n`mapping(f, downstream)` is the third relative, `map` inside each group.',
+    productionImplications:
+      'The "filter first, then group" pattern is a common source of incomplete reports: dashboards that show only merchants with refunds, or alerting that treats a missing key as "no data" instead of "zero". Decide whether zero-valued groups must appear and choose stream-level `filter` or `filtering` accordingly; write a test with a group that has no matching elements. `flatMapping` over large nested lists can create big intermediate sets per key; if only counts are needed, count instead of collecting.',
+    misconceptions: [
+      {
+        claim: '`stream.filter(p).collect(groupingBy(...))` and `groupingBy(..., filtering(p, ...))` always give the same result.',
+        correction: 'They give the same values for groups that have matching elements, but only `filtering` keeps groups with none, mapped to the downstream collector\'s empty result.',
+      },
+      {
+        claim: 'Calling `Optional::get` on the result of `maxBy` inside `groupingBy` is unsafe.',
+        correction: 'It is safe there, because `groupingBy` never creates an empty group. It is unsafe with `partitioningBy`, whose partitions can be empty.',
+      },
+    ],
+    modelAnswer:
+      'For the refunds I group by merchant first and use filtering inside the group, with counting downstream, so every merchant appears and those without refunds get zero; filtering the stream before grouping would drop them. For the tags I use flatMapping from each order to the stream of its tags into a set. For the largest order I use maxBy with a comparator on the amount, wrapped in collectingAndThen with Optional::get, which is safe because groupingBy never produces an empty group.',
+    followUps: [
+      {
+        prompt: 'Why can `Optional::get` in the third aggregation not be reused after `partitioningBy(Order::refunded, ...)`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'partitioningBy always creates both partitions, even when one receives no elements',
+          'maxBy on an empty partition yields Optional.empty(), and get throws NoSuchElementException',
+          'Keep the Optional in the result type, or map it with orElse or orElseThrow with a clear message',
+        ],
+      },
+      {
+        prompt: 'Tags must be counted per merchant (how often each tag was used), sorted by tag. Write the downstream collector.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'flatMapping(o -> o.tags().stream(), groupingBy(Function.identity(), TreeMap::new, counting()))',
+          'The result type becomes Map<String, Map<String, Long>>',
+          'The inner TreeMap gives tag order; the outer map type is a separate choice',
+          'For very large inputs consider whether a nested map per merchant fits in memory',
+        ],
+      },
+    ],
+    prerequisites: ['Collectors.groupingBy', 'flatMap', 'Optional'],
+    versions: [{ tech: 'Java', range: '16+', note: '`filtering` and `flatMapping` need Java 9; the `record` needs Java 16.' }],
+    references: [
+      {
+        title: 'Collectors (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which merchants reach `groupingBy` if the stream is filtered before it?', 'What does `maxBy` return, and when can that be empty?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-aggregation-007',
+    tags: ['groupingby', 'composite-key', 'key-collision', 'records'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A store totals report with one store too many in a total',
+    prompt:
+      'A report shows sales totals per store. Region codes look like `EU`, `EU1` and `US`; store codes are unpadded numbers within a region, such as `7`, `20` and `120`. Finance reports that the total of one store is larger than the sum of its receipts, and that another store is missing from the report altogether.\n\nSelect the **one line** that causes this.',
+    snippet: {
+      language: 'java',
+      code: code`
+        record Sale(String region, String storeCode, long amountMinor) {}
+
+        static Map<String, Long> totalsByStore(List<Sale> sales) {
+            Map<String, Long> totals = sales.stream()
+                    .collect(Collectors.groupingBy(
+                            s -> s.region() + s.storeCode(),
+                            TreeMap::new,
+                            Collectors.summingLong(Sale::amountMinor)));
+            return Collections.unmodifiableMap(totals);
+        }
+      `,
+    },
+    answer: [6],
+    lineNotes: {
+      '1': '`long` minor units are a sound representation for the amounts. The record is also a good candidate for the key, but the key is not built from it.',
+      '7': 'The map factory only decides the map type and the order of keys. A `TreeMap` of strings does not merge distinct strings.',
+      '8': '`summingLong` adds every amount of a group correctly. The problem is which sales end up in the same group.',
+      '9': 'Wrapping the result in a read-only view changes nothing about its contents.',
+    },
+    explanation:
+      'Line 6 builds the grouping key by concatenating two strings without a separator. Different (region, store) pairs can produce the same string:\n\n- region `EU1`, store `20` → `EU120`\n- region `EU`, store `120` → `EU120`\n\nBoth stores land in one group: that total contains the sales of two stores, and the second store disappears from the report.\n\nThe robust fix is a composite key with real structure instead of a string:\n\n```java\nrecord StoreKey(String region, String storeCode) {}\n\nMap<StoreKey, Long> totals = sales.stream()\n        .collect(Collectors.groupingBy(\n                s -> new StoreKey(s.region(), s.storeCode()),\n                () -> new TreeMap<>(Comparator.comparing(StoreKey::region)\n                                              .thenComparing(StoreKey::storeCode)),\n                Collectors.summingLong(Sale::amountMinor)));\n```\n\nA record provides `equals` and `hashCode` over its components, so two keys are equal only if both components are. A separator such as `region + "|" + storeCode` also works, but only as long as the separator can never occur in either part, which is a rule someone has to remember and enforce. A `List.of(region, storeCode)` key works too, at the cost of readability.',
+    productionImplications:
+      'Concatenated keys are a frequent cause of silently merged data in aggregations, caches (`cache.get(userId + orderId)`), idempotency keys and database natural keys. The failure appears only for specific value combinations, so tests with tidy data pass, and the symptom, a total that is too large and an entity that is missing, looks like a data problem upstream. Use typed composite keys (records in Java, tuples or dataclasses in Python), and if a string key is required, encode it unambiguously with a separator that is escaped or forbidden in the parts, or with length prefixes.',
+    misconceptions: [
+      {
+        claim: 'Concatenating the fields of a composite key gives a unique key as long as each field is unique within its own scope.',
+        correction: 'Without an unambiguous separator, different splits of the same string collide: "EU1" + "20" equals "EU" + "120".',
+      },
+      {
+        claim: 'A record cannot be used as a TreeMap key.',
+        correction: 'It can, with a comparator, or by implementing `Comparable`. In a `HashMap` it works directly, because records generate `equals` and `hashCode`.',
+      },
+    ],
+    modelAnswer:
+      'It is line six, the key. Concatenating region and store code without a separator is ambiguous: EU1 plus 20 and EU plus 120 are both EU120, so two stores are summed into one group and the other store disappears. I would use a record with the two fields as the key, which gets equals and hashCode over both components, and give the TreeMap a comparator on region then store code. A separator would also work, but only if it can never appear in the data, which is an assumption I would rather not depend on.',
+    followUps: [
+      {
+        prompt: 'The same report is produced in SQL with `GROUP BY region || store_code`. Is it affected, and what is the right query?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Yes: the concatenated expression collides the same way',
+          'GROUP BY region, store_code groups by the pair of values',
+          'Concatenation also loses the ability to use an index on (region, store_code) for the grouping',
+          'NULL handling differs too: concatenation with NULL yields NULL in standard SQL, merging all such rows',
+        ],
+      },
+      {
+        prompt: 'An idempotency key for a payment API is built as `merchantId + orderId`. What can go wrong, and how do you design the key?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Two different (merchant, order) pairs can produce the same string, so a legitimate payment is rejected as a duplicate or, worse, returns another merchant\'s stored response',
+          'Scope the key per caller: a unique constraint on (merchant_id, idempotency_key) as separate columns',
+          'If one string is needed, use an unambiguous encoding such as a delimiter forbidden in both parts or length prefixes',
+          'Hashing the concatenation does not help, because the collision exists before hashing',
+        ],
+      },
+    ],
+    prerequisites: ['Collectors.groupingBy', 'equals and hashCode of records'],
+    versions: [{ tech: 'Java', range: '16+', note: 'Records need Java 16; the defect is independent of them.' }],
+    references: [
+      {
+        title: 'Collectors.groupingBy (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html#groupingBy(java.util.function.Function,java.util.function.Supplier,java.util.stream.Collector)',
+        kind: 'official',
+      },
+      {
+        title: 'Java Language Specification (SE 21): 8.10 Record Classes',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Build the key by hand for region `EU1`, store `20`, and for region `EU`, store `120`.'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'collections-aggregation-008',
+    tags: ['groupingby', 'tomap', 'map-merge', 'concurrency', 'code-review'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'open',
+    title: 'groupingBy, toMap or a loop with Map.merge',
+    prompt:
+      'In a code review a colleague asks why the team writes per-key aggregates in three different ways: `Collectors.groupingBy` with downstream collectors, `Collectors.toMap` with a merge function, and an explicit loop with `Map.merge` or `computeIfAbsent`.\n\nCompare the three on readability, handling of duplicates and nulls, ordering, performance and memory, and concurrency. Then say which you would choose for: (a) a one-off summary of a list already in memory, (b) a long-lived in-memory aggregate updated by many request threads, and (c) totals over a 50 GB input file.',
+    rubric: [
+      { id: 'semantics', text: 'Describes what each builds: groupingBy collects a group per key and reduces it with a downstream collector; toMap builds one value per key with an explicit merge; the loop updates an existing map in place', weight: 3, level: 'must' },
+      { id: 'duplicates-nulls', text: 'Knows the sharp edges: toMap without a merge function throws on a duplicate key; groupingBy rejects a null key; toMap and Map.merge reject null values', weight: 3, level: 'must' },
+      { id: 'ordering', text: 'Notes that the default map type of both collectors is unspecified (in practice HashMap) and that order must be requested with a map factory', weight: 2, level: 'must' },
+      { id: 'choice-a', text: 'Chooses a collector for (a), and justifies groupingBy versus toMap by the shape of the result', weight: 2, level: 'must' },
+      { id: 'choice-b', text: 'For (b) uses a ConcurrentHashMap with atomic per-key updates (merge, compute, or LongAdder values), not a collector, and mentions visibility and contention', weight: 3, level: 'senior' },
+      { id: 'choice-c', text: 'For (c) reads the file as a stream or in chunks with bounded memory, aggregates incrementally, and considers whether the key space fits in memory, or pushes the work to a database or batch engine', weight: 2, level: 'senior' },
+      { id: 'performance', text: 'Reasons about cost: one pass in all cases, intermediate lists in groupingBy with toList, boxing, presizing, and that parallel collection pays a merge cost', weight: 2, level: 'senior' },
+      { id: 'team-guidance', text: 'Turns the comparison into team guidance: a default per situation, tests for duplicates and nulls, and consistency over personal preference', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims that the three approaches are interchangeable in every respect',
+      'Uses a collector to update a shared map from many threads',
+      'Proposes reading the 50 GB file into a list before aggregating',
+      'Is unaware that two-argument toMap throws on duplicate keys',
+    ],
+    explanation:
+      'The rubric lists signals of a strong answer, not one required design.\n\n**What each one is.**\n\n- `groupingBy(classifier, mapFactory, downstream)` is declarative grouping: a key per element, and a downstream collector that reduces each group (`counting`, `summingLong`, `mapping`, `filtering`, `teeing`). It reads well when the result is "per key, something about all its elements".\n- `toMap(keyFn, valueFn, mergeFn, mapFactory)` produces one value per key directly and makes the duplicate rule explicit. Without `mergeFn` it throws `IllegalStateException` on the first duplicate, which is a feature when keys must be unique.\n- A loop with `merge` or `computeIfAbsent` updates a map that already exists and can update several structures in one pass.\n\n**Sharp edges.** `groupingBy` throws `NullPointerException` for a null key. `toMap` rejects null values, and so does `HashMap.merge`. The default map of both collectors is unspecified; pass `TreeMap::new` or `LinkedHashMap::new` when order matters. `groupingBy` never creates empty groups.\n\n**Cost.** All are one pass. `groupingBy` with `toList()` materialises every group before you reduce it; a downstream reduction such as `summingLong` does not. Boxing of `Long` values is common to all three unless the loop uses primitive accumulators. In parallel, collectors build partial maps and merge them, which costs a lot when there are many keys; `groupingByConcurrent` avoids the merge but drops ordering.\n\n**The three situations.**\n\n- (a) A collector. `groupingBy` with a downstream reduction for "per key, aggregate"; `toMap` when each key should map to one derived value and duplicates need an explicit rule.\n- (b) Not a collector at all: collectors build a new map from a finite source. A long-lived shared aggregate is a `ConcurrentHashMap` updated with `merge` or `compute` (atomic per key), or with `LongAdder` values for hot counters. Readers see weakly consistent iteration, and snapshots must be taken explicitly if a consistent view is needed.\n- (c) Stream the file (`Files.lines` in try-with-resources, or a buffered reader), aggregate incrementally into a map of totals, and check that the number of distinct keys fits in memory. If it does not, sort or partition by key on disk, load into a database and use `GROUP BY`, or use a batch engine. Parallelism only helps if parsing is the bottleneck and the input can be split.',
+    productionImplications:
+      'Most production defects in this area are not about choosing the "wrong" API but about its edge cases appearing with real data: the first duplicate id that makes `toMap` throw in a nightly job, a null merchant that breaks `groupingBy`, a report whose order changes between runs, a shared `HashMap` updated from a parallel stream. Agreeing on team defaults (collectors for one-shot transformations, concurrent maps with atomic updates for shared state, explicit map factories when order matters) and testing duplicates, nulls and empty input removes most of them. For large inputs, memory is decided by the number of distinct keys, not the number of records, so estimate the key cardinality before choosing an in-memory design.',
+    misconceptions: [
+      {
+        claim: '`groupingBy` and `toMap` are just two spellings of the same operation.',
+        correction: 'They differ in duplicate handling, null rules and the shape of the result. `toMap` without a merge function throws on duplicates; `groupingBy` collects them into a group.',
+      },
+      {
+        claim: 'A parallel stream with a collector is the fastest way to aggregate a large input.',
+        correction: 'Parallel collection merges per-thread maps, which can dominate with many keys, and the input must be splittable. For files, parsing and I/O usually decide the speed.',
+      },
+    ],
+    modelAnswer:
+      'They answer slightly different questions. groupingBy says "per key, aggregate all its elements", with a downstream collector doing the reduction. toMap says "one value per key", and its merge function makes the duplicate rule explicit; without it, a duplicate key throws, which I sometimes want. A loop with merge or computeIfAbsent updates a map that already exists. The edge cases I always check: groupingBy throws on a null key, toMap and merge throw on null values, and the default map type of both collectors is unspecified, so if order matters I pass a TreeMap or LinkedHashMap factory.\n\nFor a one-off summary of a list I use a collector: groupingBy with summingLong or teeing for aggregates, toMap when each key maps to one value. For a long-lived aggregate updated by request threads, a collector is the wrong tool, because collectors build a new map from a finite source. I use a ConcurrentHashMap with merge or compute, which are atomic per key, or LongAdder values for hot counters. For a 50 GB file I stream it with Files.lines in try-with-resources and aggregate incrementally, and before that I estimate how many distinct keys there are, because that decides the memory. If the keys do not fit, I would load it into a database and group there, or partition by key on disk first.',
+    followUps: [
+      {
+        prompt: 'In case (b), the metrics endpoint must return a consistent snapshot of all totals, so that the grand total equals the sum of the per-key totals. How do you provide it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Iteration over a ConcurrentHashMap is weakly consistent: updates during the iteration may or may not be seen, so sums can disagree',
+          'Options: a read-write lock where updates take the read lock and the snapshot takes the write lock briefly; or an immutable map swapped atomically with copy-on-write for low write rates',
+          'Or route all updates through a single writer thread or an actor that also serves snapshots',
+          'Each option trades update throughput for snapshot consistency; state which is needed',
+        ],
+        modelAnswer:
+          'Iterating a ConcurrentHashMap while it is being updated is weakly consistent, so the per-key values I read come from slightly different moments and the grand total can disagree with their sum. If I need a consistent snapshot, I have to pay for it somewhere. One option is a read-write lock used the other way round: updates take the shared lock, because they are already atomic per key, and the snapshot takes the exclusive lock briefly to copy the map. If writes are rare, an immutable map replaced atomically on each update is simpler. If throughput matters most, a single writer that applies updates in order and serves snapshots is the cleanest. I would choose based on how often snapshots are taken and how much contention the update path can tolerate.',
+      },
+      {
+        prompt: 'In case (c) the number of distinct keys turns out to be 400 million. What do you do?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A HashMap entry with boxed keys and values costs on the order of 50 to 100 bytes, so 400 million keys need tens of gigabytes: it does not fit a typical heap',
+          'External approach: partition records by hash of key into N files, then aggregate each partition in memory, or sort by key externally and aggregate runs',
+          'Or load into a database or columnar engine and GROUP BY, which handles spilling to disk',
+          'If an approximate answer suffices, sketches (for example HyperLogLog for distinct counts, count-min for heavy hitters) bound memory',
+        ],
+        modelAnswer:
+          'Then an in-memory map is out: with boxed keys and values each entry costs somewhere around fifty to a hundred bytes, so four hundred million keys are tens of gigabytes. I would partition the input by a hash of the key into, say, a few hundred files in one pass, and then aggregate each partition in memory, since every key lands in exactly one partition. An external sort by key followed by aggregating consecutive runs works too. Often the pragmatic answer is to load the file into a database or a columnar engine and let GROUP BY spill to disk for me. And if the consumer only needs approximate figures, such as distinct counts or top keys, sketches give bounded memory with known error.',
+      },
+    ],
+    prerequisites: ['Collectors.groupingBy and toMap', 'Map.merge', 'ConcurrentHashMap'],
+    versions: [{ tech: 'Java', range: '9+', note: 'Map.merge and the collectors exist since Java 8; filtering and flatMapping need Java 9, teeing Java 12.' }],
+    references: [
+      {
+        title: 'Collectors (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html',
+        kind: 'official',
+      },
+      {
+        title: 'ConcurrentHashMap (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html',
+        kind: 'official',
+      },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 10, Batch Processing: sort-merge joins and grouping' },
+    ],
+    estimatedSeconds: 540,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

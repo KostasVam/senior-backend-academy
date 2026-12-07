@@ -476,4 +476,248 @@ export default defineQuestions('kafka', 'consumers', [
     estimatedSeconds: 100,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'kafka-consumers-005',
+    tags: ['auto-offset-reset', 'new-consumer-group', 'committed-offsets', 'offset-retention'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A new consumer group that skips the history',
+    prompt:
+      'Topic `card-authorizations` keeps 7 days of data (`cleanup.policy=delete`). On Monday a team deploys a new service with a new consumer group, `fraud-features`, to compute features from the full 7 days. The consumer uses the default configuration apart from `group.id` and the deserializers.\n\nThe group starts without errors and its lag stays near zero, but it only ever processes authorizations produced after its first start. Which explanation and fix are correct?',
+    options: [
+      {
+        id: 'latest',
+        text: 'A group with no committed offsets starts where `auto.offset.reset` says, and the default is `latest`. Set it to `earliest` for this group before its first start, or reset the group\'s offsets to the earliest position.',
+        rationale:
+          'Correct. The reset policy applies only when the group has no valid committed offset for a partition, which is exactly the situation of a brand-new group. With `latest` it starts at the log end, so the existing seven days are never read.',
+      },
+      {
+        id: 'seek-every-start',
+        text: 'Consumers always start at the log end. Call `seekToBeginning` on the assigned partitions every time the service starts.',
+        rationale:
+          'The first sentence is wrong: an existing group resumes from its committed offsets. Seeking to the beginning on every start would also reprocess seven days of data after each deployment or rebalance.',
+      },
+      {
+        id: 'retention',
+        text: 'The older records were removed by retention when the new group subscribed, because a topic\'s retention counts from the time a group starts reading it.',
+        rationale:
+          'Retention is based on record timestamps and segment age, not on consumers. Reading never deletes or expires anything, and the seven days are still on the brokers.',
+      },
+      {
+        id: 'isolation',
+        text: 'The default `isolation.level` hides records that were written before the consumer joined. Set `isolation.level=read_uncommitted`.',
+        rationale:
+          '`read_uncommitted` is already the default, and isolation level concerns transactional records, not the age of records. It has nothing to do with where a new group starts.',
+      },
+    ],
+    answer: 'latest',
+    explanation:
+      'A consumer group resumes each partition from its **committed offset**. When there is none, because the group is new or because its offsets have expired, the consumer falls back to `auto.offset.reset`:\n\n- `latest` (the default) starts at the end of the log, so only records produced from now on are read.\n- `earliest` starts at the oldest record still retained.\n- `none` throws an exception, forcing the application to decide.\n\nThe group behaves as configured: no committed offsets, so it starts at the log end, and lag near zero only confirms that it keeps up with new data. Setting `auto.offset.reset=earliest` before the first start, or resetting the group with `kafka-consumer-groups.sh --group fraud-features --reset-offsets --to-earliest --all-topics --execute` while it is stopped, makes it read the seven days. After the first commits the setting no longer matters for partitions that have committed offsets.',
+    productionImplications:
+      'The same fallback applies when committed offsets expire. With the default `offsets.retention.minutes` of 7 days, a group that has had no active members for a week loses its offsets and, with `latest`, silently skips everything produced while it was away; with `earliest` it reprocesses everything still retained. Choose the policy per group deliberately and write it down: `earliest` for consumers that must see every record and are idempotent, `latest` for consumers that only care about current events, and `none` where silent skipping or reprocessing would both be harmful. For backfills, an explicit offset reset by time or to earliest is clearer than relying on the policy.',
+    misconceptions: [
+      {
+        claim: 'A new consumer group reads a topic from the beginning.',
+        correction: 'With the default `auto.offset.reset=latest`, a new group starts at the end and skips existing records.',
+      },
+      {
+        claim: '`auto.offset.reset` decides where the consumer starts on every restart.',
+        correction: 'It is used only when there is no valid committed offset, for example for a new group or after offsets expired or fell out of retention.',
+      },
+    ],
+    modelAnswer:
+      'The group is new, so it has no committed offsets, and in that case the consumer uses auto.offset.reset, which defaults to latest. It started at the end of the log and has been keeping up with new records ever since, which is why lag is zero. I would stop it, reset its offsets to earliest with the consumer groups tool, or set auto.offset.reset to earliest before the first start, and let it work through the seven days. The same thing would happen to an existing group that was idle long enough for its offsets to expire, so I choose that setting deliberately for every group.',
+    followUps: [
+      {
+        prompt: 'The `fraud-features` group is switched off for 10 days during a migration and then started again with `auto.offset.reset=earliest`. What happens, and why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'With the default offsets.retention.minutes of 7 days, the offsets of an empty group expire',
+          'The group falls back to earliest and starts at the oldest retained record',
+          'Records from the first three days of the downtime have been deleted by the 7-day retention, so they are lost to this group',
+          'The rest is reprocessed, so processing must be idempotent',
+        ],
+      },
+    ],
+    prerequisites: ['Consumer groups and committed offsets'],
+    versions: [
+      { tech: 'Apache Kafka', range: '2.0+', note: 'offsets.retention.minutes defaults to 7 days (1 day before, KIP-186).' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Consumer configs (auto.offset.reset)', url: 'https://kafka.apache.org/documentation/#consumerconfigs', kind: 'official' },
+      { title: 'KIP-186: Increase offsets retention default to 7 days', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-186%3A+Increase+offsets+retention+default+to+7+days', kind: 'spec' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-consumers-006',
+    tags: ['commit-async', 'offset-commit', 'duplicates', 'commit-callback'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A committed offset that moves backwards',
+    prompt:
+      'This consumer projects ledger events into a read model; `projection.apply` is idempotent. The team accepts a few duplicates after a rebalance. What they cannot explain is that monitoring occasionally shows the **committed offset of a partition moving backwards**, by thousands of records, shortly after brief group coordinator disruptions. After the next rebalance those records are processed again.\n\nSelect the **one line** that causes the committed offset to move backwards.',
+    snippet: {
+      language: 'java',
+      code: code`
+        public final class LedgerProjector implements OffsetCommitCallback {
+            private final KafkaConsumer<String, LedgerEvent> consumer;
+            private final Projection projection;
+            private volatile boolean running = true;
+
+            LedgerProjector(KafkaConsumer<String, LedgerEvent> consumer, Projection projection) {
+                this.consumer = consumer;   // enable.auto.commit=false
+                this.projection = projection;
+            }
+
+            void run() {
+                consumer.subscribe(List.of("ledger-events"));
+                while (running) {
+                    ConsumerRecords<String, LedgerEvent> records = consumer.poll(Duration.ofMillis(200));
+                    Map<TopicPartition, OffsetAndMetadata> offsets = new HashMap<>();
+                    for (ConsumerRecord<String, LedgerEvent> r : records) {
+                        projection.apply(r.value());
+                        offsets.put(new TopicPartition(r.topic(), r.partition()),
+                                new OffsetAndMetadata(r.offset() + 1));
+                    }
+                    if (!offsets.isEmpty()) {
+                        consumer.commitAsync(offsets, this);
+                    }
+                }
+                consumer.commitSync();
+                consumer.close();
+            }
+
+            @Override
+            public void onComplete(Map<TopicPartition, OffsetAndMetadata> offsets, Exception e) {
+                if (e instanceof RetriableCommitFailedException) {
+                    consumer.commitAsync(offsets, this);   // try again
+                } else if (e != null) {
+                    log.warn("offset commit failed: {}", offsets, e);
+                }
+            }
+        }
+      `,
+    },
+    answer: [32],
+    lineNotes: {
+      '19': 'Committing the last processed offset plus one is correct: the committed offset names the next record to read.',
+      '22': 'Committing asynchronously after each processed batch is a normal pattern. It is the retry in the callback that breaks ordering of commits.',
+      '25': 'A final synchronous commit on shutdown is the recommended counterpart to asynchronous commits in the loop.',
+      '31': 'Detecting retriable failures is fine; what matters is what the code does with an old offset map.',
+    },
+    explanation:
+      'Line 32 retries a failed asynchronous commit with the **old** offsets.\n\nThe consumer sends asynchronous commits in the order they are made and invokes their callbacks in that order, but by the time a callback for a failed commit runs, later commits may already have been sent and accepted. Consider:\n\n1. Commit A for offset 10,000 is sent; the coordinator is briefly unavailable, so it will fail.\n2. The loop processes more records and sends commit B for offset 14,000.\n3. A\'s callback runs with a retriable error and re-sends offset 10,000.\n4. B succeeds, and then the retried A succeeds. The committed offset is now 10,000 again.\n\nNothing visibly fails, but the group has stepped back 4,000 records, and the next rebalance or restart replays them. This is the "moving backwards" pattern in the monitoring.\n\nThe usual fix is simply not to retry asynchronous commits: the next commit in the loop supersedes a failed one anyway, and the final `commitSync` on shutdown (plus one on partition revocation) covers the end. If a retry is wanted, keep a monotonically increasing commit sequence number and retry only when no newer commit has been made since.',
+    productionImplications:
+      'Asynchronous commits trade a small window of redelivery for throughput; that is fine with idempotent processing, but a backward-moving committed offset turns a small window into an unbounded one. Pair `commitAsync` in the loop with `commitSync` in `onPartitionsRevoked` of a `ConsumerRebalanceListener` and on shutdown, so a rebalance starts from the latest processed position. Committed offsets that decrease are worth alerting on, since in normal operation they only move forward unless someone resets them.',
+    misconceptions: [
+      {
+        claim: 'Retrying a failed offset commit is always safe because it only repeats what was intended.',
+        correction: 'A retry of an old asynchronous commit can land after a newer one and overwrite it with a smaller offset.',
+      },
+      {
+        claim: 'A failed `commitAsync` loses progress unless it is retried.',
+        correction: 'The next commit for the same partition carries a later offset and supersedes it. Only the final commit before revocation or shutdown matters, which is why that one is synchronous.',
+      },
+    ],
+    modelAnswer:
+      'The retry in the commit callback. Async commits are sent in order, but when the callback for a failed commit runs, a newer commit with a higher offset may already be on its way or done. Re-sending the old offsets can then succeed after the newer one and move the committed position backwards, which is exactly what monitoring shows. I would drop the retry, because the next async commit supersedes the failed one, and make the commits that really matter synchronous: in the revocation callback and on shutdown. If I really wanted retries, I would guard them with a sequence number so only the latest commit is retried.',
+    followUps: [
+      {
+        prompt: 'The class has no `ConsumerRebalanceListener`. What does that cost during a rebalance, and what would the listener do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'An async commit may still be in flight or may have failed when partitions are revoked, so the new owner restarts from an older offset',
+          'In onPartitionsRevoked, commit the processed offsets of the revoked partitions synchronously',
+          'With the cooperative protocol only the revoked partitions need this; the others keep being consumed',
+          'Processing must stay idempotent because a crash still causes redelivery',
+        ],
+      },
+    ],
+    prerequisites: ['Offset commit strategies', 'Asynchronous callbacks'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '0.9+', note: 'commitAsync sends commits in invocation order and invokes callbacks in the same order.' },
+    ],
+    references: [
+      { title: 'KafkaConsumer (Kafka 4.0 API): commitAsync', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 4, Kafka Consumers: Commits and Offsets (Asynchronous Commit)' },
+    ],
+    hints: ['What happens if two commits for the same partition complete in a different order than they were made?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-consumers-007',
+    tags: ['cooperative-rebalancing', 'incremental-rebalance', 'cooperative-sticky-assignor', 'kip-429'],
+    difficulty: 'advanced',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'A third member joins a cooperative consumer group',
+    prompt:
+      'Consumers A and B form a group that uses the **classic** group protocol with `partition.assignment.strategy=org.apache.kafka.clients.consumer.CooperativeStickyAssignor`. They own six partitions, three each. Consumer C starts and joins the group. A rebalance listener commits offsets on revocation.\n\nPut the events in the order in which they happen until C is consuming.',
+    items: [
+      { id: 'join', text: 'C sends a JoinGroup request, and the coordinator starts a rebalance.' },
+      { id: 'rejoin', text: 'A and B rejoin, each reporting the partitions it owns, and keep processing those partitions meanwhile.' },
+      { id: 'compute', text: 'The group leader computes an assignment that removes one partition each from A and B, without giving those partitions to C yet.' },
+      { id: 'revoke', text: 'A and B receive their assignments, call `onPartitionsRevoked` for only the removed partitions, and commit their offsets.' },
+      { id: 'second', text: 'Because they gave up partitions, A and B rejoin, which starts a second rebalance.' },
+      { id: 'assign', text: 'The leader assigns the two now unowned partitions to C.' },
+      { id: 'start', text: 'C calls `onPartitionsAssigned`, fetches the committed offsets of the two partitions, and starts consuming.' },
+    ],
+    order: ['join', 'rejoin', 'compute', 'revoke', 'second', 'assign', 'start'],
+    explanation:
+      'The **eager** protocol made every member revoke all its partitions at the start of a rebalance, so the whole group stopped. The **cooperative** (incremental) protocol of KIP-429 avoids that by splitting the move into two rebalances:\n\n1. C\'s JoinGroup triggers a rebalance.\n2. The existing members rejoin and include the partitions they own in their subscription metadata. They do **not** revoke anything up front and keep processing.\n3. The leader computes the target assignment but only *takes away* partitions that must move. A partition is never handed to a new owner in the same rebalance in which the old owner still holds it, so no partition is ever owned twice.\n4. Each member compares its new assignment with what it owns and revokes only the difference, calling `onPartitionsRevoked` for those partitions so it can commit their offsets.\n5. A member that revoked something rejoins, which triggers a second rebalance.\n6. Now the freed partitions are unowned and the leader gives them to C.\n7. C starts from the committed offsets, which is why committing on revocation matters.\n\nPartitions that do not move are processed throughout. The price is a second rebalance round.',
+    productionImplications:
+      'Cooperative rebalancing removes the stop-the-world pause during scaling and rolling deploys, which matters most for groups with many partitions or slow-starting consumers. Upgrading a running group from eager to cooperative needs a two-step rolling bounce (first list both assignors, then remove the eager one), and every member must support the cooperative protocol. Since Kafka 3.0 the default `partition.assignment.strategy` lists `RangeAssignor` first and `CooperativeStickyAssignor` second, so groups are still eager unless configured. On Kafka 4.x the new consumer group protocol (`group.protocol=consumer`, KIP-848) moves assignment to the broker and makes rebalances incremental without a group-wide synchronization barrier.',
+    misconceptions: [
+      {
+        claim: 'In a cooperative rebalance, partitions move directly from the old owner to the new one in a single round.',
+        correction: 'They are revoked in the first round and assigned in the second, so that no partition is ever owned by two members at once.',
+      },
+      {
+        claim: 'Cooperative rebalancing means no consumer ever pauses.',
+        correction: 'Members keep processing the partitions that stay with them. The partitions that move are idle between revocation and assignment.',
+      },
+    ],
+    modelAnswer:
+      'C joins and triggers a rebalance. A and B rejoin and say which partitions they own, but unlike the eager protocol they do not revoke anything and keep processing. The leader works out the target assignment but only takes partitions away in this round: one each from A and B, not yet given to C. A and B revoke just those two, commit their offsets in the revocation callback, and because they gave something up they rejoin, which starts a second rebalance. In that round the two partitions are free and go to C, which starts from the committed offsets. The two-round design is what guarantees a partition is never consumed by two members at once.',
+    followUps: [
+      {
+        prompt: 'How do you move a running group from the eager `RangeAssignor` to `CooperativeStickyAssignor` without downtime?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'First rolling bounce: configure both assignors with the cooperative one listed and the eager one still supported',
+          'The group keeps using the eager protocol until every member supports cooperative',
+          'Second rolling bounce: remove the eager assignor',
+          'A single bounce that switches directly can mix protocols and fail or behave eagerly',
+        ],
+      },
+      {
+        prompt: 'On Kafka 4.x the group could use `group.protocol=consumer` instead. How does the same scale-out look under that protocol?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Members send heartbeats to the group coordinator, which computes the target assignment itself (KIP-848)',
+          'There are no JoinGroup and SyncGroup rounds and no group-wide barrier; each member converges independently',
+          'A partition is still released by its old owner before the coordinator assigns it to C',
+          'Client-side assignors such as CooperativeStickyAssignor are replaced by server-side assignors',
+        ],
+      },
+    ],
+    prerequisites: ['Consumer groups and rebalancing', 'Rebalance listeners'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '2.4+', note: 'Incremental cooperative rebalancing and CooperativeStickyAssignor (KIP-429).' },
+      { tech: 'Apache Kafka clients', range: '3.0+', note: 'Default partition.assignment.strategy is [RangeAssignor, CooperativeStickyAssignor].' },
+      { tech: 'Apache Kafka', range: '4.0+', note: 'The new consumer group protocol (KIP-848) is generally available; the classic protocol remains supported.' },
+    ],
+    references: [
+      { title: 'KIP-429: Kafka Consumer Incremental Rebalance Protocol', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-429%3A+Kafka+Consumer+Incremental+Rebalance+Protocol', kind: 'spec' },
+      { title: 'KIP-848: The Next Generation of the Consumer Rebalance Protocol', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol', kind: 'spec' },
+    ],
+    hints: ['Can a partition be assigned to C while A still owns it?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

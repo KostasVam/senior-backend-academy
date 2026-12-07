@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('kafka', 'delivery-semantics', [
   {
@@ -318,5 +318,318 @@ export default defineQuestions('kafka', 'delivery-semantics', [
     ],
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'kafka-delivery-004',
+    tags: ['at-most-once', 'at-least-once', 'exactly-once', 'auto-commit', 'commit-order'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Consumer designs and the delivery guarantee they give',
+    prompt:
+      'Each design below describes how a Java consumer handles records and offsets. Assume the process can crash at any instruction. Match each design to the guarantee it provides for processing records. One guarantee matches no design.',
+    left: [
+      { id: 'commit-first', text: '`enable.auto.commit=false`. After each `poll`, call `commitSync()`, then process the returned records.' },
+      { id: 'auto-sync', text: '`enable.auto.commit=true`. Process every returned record synchronously inside the poll loop before calling `poll` again.' },
+      { id: 'auto-async', text: '`enable.auto.commit=true`. Submit each returned record to a thread pool and call `poll` again immediately.' },
+      { id: 'transactional', text: 'Read from one topic and write results to another topic; the results and the input offsets are committed in one Kafka transaction, and downstream consumers use `read_committed`.' },
+    ],
+    right: [
+      { id: 'at-most-once', text: 'At-most-once: a record can be lost, but is never processed twice' },
+      { id: 'at-least-once', text: 'At-least-once: no record is lost, but a record can be processed twice' },
+      { id: 'neither', text: 'No guarantee: records can be lost and can also be processed twice' },
+      { id: 'exactly-once-kafka', text: 'Exactly-once for the results written to Kafka' },
+      { id: 'exactly-once-external', text: 'Exactly-once including side effects in external systems such as a payment provider' },
+    ],
+    pairs: { 'commit-first': 'at-most-once', 'auto-sync': 'at-least-once', 'auto-async': 'neither', transactional: 'exactly-once-kafka' },
+    explanation:
+      'The guarantee follows from **when the offset is committed relative to when the work is done**.\n\n- **Commit, then process.** A crash during processing leaves the offset already past the records, so they are never redelivered: at-most-once.\n- **Auto-commit with synchronous processing.** The auto-commit runs inside `poll` (and `close`) and commits the positions returned by *earlier* polls, whose records the loop has already processed. A crash loses at most the uncommitted progress, which is redelivered: at-least-once.\n- **Auto-commit with hand-off to a thread pool.** The next `poll` can commit offsets of records still waiting in the pool, so a crash loses them. Records that were processed but whose offsets were not yet committed are redelivered. Both failure modes exist: no guarantee.\n- **Transactional consume-transform-produce.** Output records and input offsets become visible atomically, and `read_committed` consumers never see aborted output: exactly-once, but only for effects inside Kafka.\n\nNothing on the list gives exactly-once for external side effects. That requires the external system to deduplicate, for example by an idempotency key.',
+    productionImplications:
+      'The thread-pool variant is common in real code because it raises throughput, and it silently gives the weakest guarantee. If processing must be asynchronous, disable auto-commit and commit per partition only up to the highest offset below which every record is finished. Default to at-least-once with idempotent handlers for most services; reserve transactions for Kafka-to-Kafka pipelines where duplicates in the output topic are expensive.',
+    misconceptions: [
+      {
+        claim: 'Auto-commit always risks losing records.',
+        correction: 'With processing finished before the next `poll`, auto-commit gives at-least-once. It loses records when processing continues after `poll` returns, for example on another thread.',
+      },
+      {
+        claim: 'Kafka transactions make any consumer exactly-once.',
+        correction: 'They make the Kafka outputs and offsets atomic. Database writes, emails or payment calls made during processing are outside the transaction.',
+      },
+    ],
+    modelAnswer:
+      'It all depends on whether the offset is committed before or after the work. Committing right after poll and then processing is at-most-once. Auto-commit with processing done inside the loop is at-least-once, because the auto-commit in poll only covers records the loop already finished. Auto-commit with a thread pool is the bad one: the next poll can commit records still queued, and processed records can still be redelivered, so you get both loss and duplicates. A transaction that commits outputs and offsets together is exactly-once, but only for what is written to Kafka.',
+    followUps: [
+      {
+        prompt: 'How would you keep the thread pool for throughput but get at-least-once back?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Disable auto-commit',
+          'Track completed offsets per partition and commit only the highest contiguous completed offset plus one',
+          'Pause partitions or bound the queue so the pool cannot fall arbitrarily far behind poll',
+          'Commit synchronously on revocation and shutdown',
+        ],
+      },
+    ],
+    prerequisites: ['Offset commits', 'Consumer poll loop'],
+    versions: [
+      { tech: 'Apache Kafka', range: '0.11+', note: 'Transactions and read_committed (KIP-98).' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Message delivery semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' },
+      { title: 'KafkaConsumer (Kafka 4.0 API): Offsets and consumer position', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-delivery-005',
+    tags: ['idempotent-consumer', 'deduplication', 'at-least-once', 'database-transaction'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Where to record that an event was applied',
+    prompt:
+      'A consumer applies `BalanceAdjusted` events to an `accounts` table in PostgreSQL. Each event carries a unique `eventId`. The consumer commits Kafka offsets manually, and delivery is at-least-once, so redeliveries after crashes and rebalances are expected. The process can crash at any point.\n\nWhich design ensures that each adjustment changes the balance exactly once?',
+    options: [
+      {
+        id: 'same-tx',
+        text: 'In one database transaction, insert `eventId` into a `processed_events` table with a unique key, skip the update on conflict, and update the balance. Commit the Kafka offset after the database commit.',
+        rationale:
+          'Correct. The marker and the effect are committed atomically, so after any crash either both exist or neither does. A redelivered event hits the unique key and is skipped. Committing the offset last only reduces redeliveries; correctness does not depend on it.',
+      },
+      {
+        id: 'redis-check',
+        text: 'Check a Redis set for `eventId`. If absent, update the balance in PostgreSQL, then add `eventId` to the Redis set with a 7-day expiry.',
+        rationale:
+          'A crash after the database commit but before the Redis write leaves no marker, so the redelivered event is applied again. Two consumers checking at the same time after a rebalance can also both see it absent.',
+      },
+      {
+        id: 'marker-first',
+        text: 'Insert `eventId` into `processed_events` in its own transaction first, and if that succeeds, update the balance in a second transaction.',
+        rationale:
+          'A crash between the two transactions records the event as processed although the balance never changed. The redelivery is then skipped, so the adjustment is lost.',
+      },
+      {
+        id: 'commit-first',
+        text: 'Commit the Kafka offset before touching the database, so that a crash can never lead to the event being delivered again.',
+        rationale:
+          'This removes duplicates by turning the consumer into at-most-once: a crash after the offset commit and before the update loses the adjustment.',
+      },
+      {
+        id: 'producer-idempotence',
+        text: 'Have the publishing service enable `enable.idempotence=true`, so that each event is stored in the topic only once.',
+        rationale:
+          'Producer idempotence prevents duplicates from producer retries. Redelivery to the consumer after a crash or rebalance happens even when the topic holds every event exactly once.',
+      },
+    ],
+    answer: 'same-tx',
+    explanation:
+      'At-least-once delivery means the consumer must make processing idempotent. The decisive property is **atomicity between the deduplication marker and the effect**:\n\n- Marker and effect in the same database transaction: after a crash the database contains both or neither. Redelivery either finds the marker and skips, or finds nothing and applies the event once.\n- Marker in another system or another transaction: there is a window where one exists without the other. If the effect is committed without the marker, a redelivery applies it twice. If the marker is committed without the effect, the redelivery is skipped and the event is lost.\n\nThe Kafka offset can then be committed after the database transaction. If the process dies between the two, the event is delivered again and skipped by the unique key. The unique constraint also covers the case where two consumers process the same event concurrently around a rebalance, because one of the inserts must wait for and then conflict with the other.',
+    productionImplications:
+      'Keep the `processed_events` table bounded: delete rows older than the longest possible redelivery window, which is at least the topic retention if replays from the beginning are possible. An alternative that needs no extra table is to store the last applied offset per partition in the same transaction and to seek to it on assignment, which makes the database the source of truth for consumer position. Where the business data has a natural version or sequence per account, a conditional update (`WHERE version = expected`) gives idempotence and ordering checks at once.',
+    misconceptions: [
+      {
+        claim: 'Checking a cache for "already processed" makes a consumer idempotent.',
+        correction: 'Only if the check-and-mark is atomic with the effect. A separate store leaves a crash window and a race between concurrent consumers.',
+      },
+      {
+        claim: 'Committing the offset after the database write is what prevents duplicates.',
+        correction: 'It narrows the window but cannot close it. The deduplication marker in the same transaction is what makes the redelivery harmless.',
+      },
+    ],
+    modelAnswer:
+      'The marker that says "this event was applied" has to commit atomically with the effect. So I insert the event id into a processed-events table with a unique key in the same database transaction as the balance update, and skip on conflict. Then I commit the Kafka offset. If I crash anywhere, the database has both or neither, and a redelivery either skips or applies once. Redis or a separate transaction leaves a window where one exists without the other, which gives either a double adjustment or a lost one. Committing the offset first just trades duplicates for loss.',
+    followUps: [
+      {
+        prompt: 'The handler must also call an external card network for each event, which the database transaction cannot cover. How do you keep that call from happening twice?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Pass the eventId, or a key derived from it, as an idempotency key to the external API if it supports one',
+          'Record the intent and the external outcome in the database, with states such as pending and confirmed',
+          'On redelivery or timeout, query the external system for the outcome instead of calling again blindly',
+          'Exactly-once with external effects needs cooperation from the external system',
+        ],
+      },
+    ],
+    prerequisites: ['At-least-once delivery', 'Database transactions and unique constraints'],
+    versions: [],
+    references: [
+      { title: 'Apache Kafka documentation: Message delivery semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' },
+      { title: 'Microservices.io: Idempotent Consumer pattern', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
+      { title: 'PostgreSQL 17 documentation: INSERT, ON CONFLICT clause', url: 'https://www.postgresql.org/docs/17/sql-insert.html', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-delivery-006',
+    tags: ['transactions', 'exactly-once', 'send-offsets-to-transaction', 'consume-transform-produce'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A transactional loop that loses postings',
+    prompt:
+      'This loop turns validated payments into ledger postings. The producer has a `transactional.id`; the consumer uses `enable.auto.commit=false` and `isolation.level=read_committed`. During deployments, when pods are killed, reconciliation occasionally finds a validated payment with **no posting at all**, and nothing was logged.\n\nSelect the **one line** that must change.',
+    snippet: {
+      language: 'java',
+      code: code`
+        producer.initTransactions();
+        consumer.subscribe(List.of("payments-validated"));
+
+        while (running) {
+            ConsumerRecords<String, Payment> records = consumer.poll(Duration.ofMillis(500));
+            if (records.isEmpty()) {
+                continue;
+            }
+            producer.beginTransaction();
+            try {
+                Map<TopicPartition, OffsetAndMetadata> offsets = new HashMap<>();
+                for (ConsumerRecord<String, Payment> r : records) {
+                    producer.send(new ProducerRecord<>("ledger-postings", r.key(), toPosting(r.value())));
+                    offsets.put(new TopicPartition(r.topic(), r.partition()),
+                            new OffsetAndMetadata(r.offset() + 1));
+                }
+                consumer.commitSync(offsets);
+                producer.commitTransaction();
+            } catch (ProducerFencedException e) {
+                producer.close();   // another instance now owns this transactional.id
+                return;
+            } catch (KafkaException e) {
+                producer.abortTransaction();
+                rewindToLastCommitted(consumer);   // seeks every assigned partition to its committed offset
+            }
+        }
+      `,
+    },
+    answer: [17],
+    lineNotes: {
+      '1': '`initTransactions` must run once before the first transaction. It also fences older instances with the same `transactional.id` and aborts their open transactions.',
+      '15': 'Offset plus one is the correct value: the committed offset names the next record to read.',
+      '18': 'Committing the transaction here is right. The problem is that the input offsets are not part of it.',
+      '24': 'Rewinding after an abort is necessary, because the consumer position is already past the aborted records. It is correct as long as the committed offsets are only written by the transaction.',
+    },
+    explanation:
+      'Line 17 must be `producer.sendOffsetsToTransaction(offsets, consumer.groupMetadata());`.\n\n`consumer.commitSync` writes the offsets to the group coordinator **immediately and outside the transaction**. The postings, however, only become visible to `read_committed` consumers when line 18 commits the transaction. That opens two paths to losing a payment:\n\n- The pod is killed between lines 17 and 18. The offsets are committed, the open transaction is later aborted (when it times out, or when the replacement instance calls `initTransactions` with the same `transactional.id`), and the postings are discarded. The new owner starts after the committed offsets and never sees those payments again.\n- `commitTransaction` throws a `KafkaException`. The catch block aborts and rewinds to the committed offsets, but those were already advanced on line 17, so the rewind skips the batch.\n\n`sendOffsetsToTransaction` instead adds the offsets to the transaction: they are committed if and only if the postings are. Passing `consumer.groupMetadata()` also lets the group coordinator reject offsets from an instance that has lost its partitions in a rebalance.',
+    productionImplications:
+      'Exactly-once in Kafka is a property of the whole loop, not of the `transactional.id` setting: output and input offsets must commit together, the consumer must not auto-commit, and downstream readers must use `read_committed`. This kind of bug passes every test that does not kill the process at the exact moment between the two commits, so test it with fault injection, or use a framework (Kafka Streams with `exactly_once_v2`, or Spring Kafka transactions) that implements the loop correctly. Reconciliation between input and output counts per partition is a cheap way to detect gaps in production.',
+    misconceptions: [
+      {
+        claim: 'Calling `commitSync` inside `beginTransaction` and `commitTransaction` makes the offset commit part of the transaction.',
+        correction: 'The consumer knows nothing about the producer\'s transaction. Only `sendOffsetsToTransaction` puts offsets into it.',
+      },
+      {
+        claim: 'Setting `transactional.id` is enough for exactly-once processing.',
+        correction: 'It enables transactions and fencing. The application still has to include the input offsets in each transaction and read with `read_committed` downstream.',
+      },
+    ],
+    modelAnswer:
+      'Line 17. commitSync on the consumer commits the offsets straight away, outside the producer\'s transaction, while the postings only become visible when the transaction commits on the next line. If the pod dies in between, the offsets have moved but the transaction is aborted, so those payments are skipped for good. The same happens if commitTransaction fails, because the rewind goes back to offsets that were already advanced. The fix is sendOffsetsToTransaction with the consumer\'s group metadata, so offsets and outputs commit atomically.',
+    followUps: [
+      {
+        prompt: 'Why does `sendOffsetsToTransaction` take `consumer.groupMetadata()` and not just the group id?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The metadata carries the generation (or member epoch) and member id of the consumer',
+          'The group coordinator rejects transactional offset commits from a member that has been removed from the group',
+          'That fences a zombie instance that lost its partitions in a rebalance but is still running',
+          'It lets one transactional producer per instance be used safely, instead of one per input partition (KIP-447)',
+        ],
+      },
+    ],
+    prerequisites: ['Kafka transactions', 'Offset commits'],
+    versions: [
+      { tech: 'Apache Kafka', range: '0.11+', note: 'Transactions and sendOffsetsToTransaction (KIP-98).' },
+      { tech: 'Apache Kafka', range: '2.5+', note: 'sendOffsetsToTransaction(offsets, ConsumerGroupMetadata) for fencing by group generation (KIP-447).' },
+    ],
+    references: [
+      { title: 'KafkaProducer (Kafka 4.0 API): transactions and sendOffsetsToTransaction', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html', kind: 'official' },
+      { title: 'KIP-98: Exactly Once Delivery and Transactional Messaging', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-98+-+Exactly+Once+Delivery+and+Transactional+Messaging', kind: 'spec' },
+    ],
+    hints: ['Which of these calls knows about the producer\'s transaction?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-delivery-007',
+    tags: ['zombie-fencing', 'transactions', 'consumer-group-generation', 'kip-447'],
+    difficulty: 'expert',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Fencing a paused instance with per-instance transactional ids',
+    prompt:
+      'An exactly-once consume-transform-produce service on Kafka 4.x runs 10 instances in one consumer group (classic group protocol, default `session.timeout.ms` of 45 s and `transaction.timeout.ms` of 60 s). Each instance has a single transactional producer whose `transactional.id` is fixed per instance, and it commits input offsets with `sendOffsetsToTransaction(offsets, consumer.groupMetadata())`. Downstream consumers use `read_committed`.\n\nInstance 3 has written output records for input partition 12 in an open transaction, but has not yet called `sendOffsetsToTransaction`, when it freezes in a 50-second GC pause. The group removes it, partition 12 moves to instance 7, and instance 7 reprocesses the same input records in its own transaction and commits. Then instance 3 wakes up and tries to finish its transaction.\n\nWhat keeps instance 3\'s output records from becoming visible as duplicates?',
+    options: [
+      {
+        id: 'generation',
+        text: 'The group coordinator rejects the offsets that instance 3 sends with its transaction, because the group metadata it passes belongs to a generation that is no longer current. Instance 3 cannot commit and has to abort, so its records are marked aborted.',
+        rationale:
+          'Correct. Since KIP-447 the transactional offset commit carries the member id and generation. Instance 3 was removed from the group, so its commit is fenced, the transaction cannot complete, and `read_committed` consumers skip its aborted records.',
+      },
+      {
+        id: 'epoch-bump',
+        text: 'When partition 12 moves to instance 7, the transaction coordinator bumps the producer epoch of instance 3\'s `transactional.id`, so instance 3\'s next request fails with a fencing error.',
+        rationale:
+          'An epoch bump happens when a producer calls `initTransactions` with the **same** `transactional.id`. Instance 7 uses its own id, and partition moves are invisible to the transaction coordinator, so nothing bumps instance 3\'s epoch.',
+      },
+      {
+        id: 'sequence',
+        text: 'The leader of the output partition rejects instance 3\'s records as duplicates, because their sequence numbers repeat those already written by instance 7.',
+        rationale:
+          'Sequence numbers are tracked per producer id. Instance 3 and instance 7 have different producer ids, so the broker has no way to relate their records, whatever their content.',
+      },
+      {
+        id: 'timeout',
+        text: 'The transaction coordinator aborts instance 3\'s transaction because it was open for longer than `transaction.timeout.ms` while the instance was paused.',
+        rationale:
+          'The pause lasted 50 seconds, less than the 60-second transaction timeout, so the transaction is still open when instance 3 wakes up. A timeout is a backstop, not the mechanism that makes this case safe.',
+      },
+      {
+        id: 'dedupe-key',
+        text: 'Consumers using `read_committed` discard records whose key and offset range were already delivered in a committed transaction from another producer.',
+        rationale:
+          '`read_committed` filters records of aborted transactions and holds back records of open ones. It does no content or key based deduplication.',
+      },
+    ],
+    answer: 'generation',
+    explanation:
+      'Transactions fence zombies through the **transactional id**: a new producer with the same id bumps the epoch and the old one is rejected. That model assumed a fixed mapping from transactional id to input partitions, which is why Kafka Streams once used one producer per input partition.\n\nWith one producer per *instance*, partition 12 moves to a producer with a *different* transactional id, so epoch fencing cannot help. KIP-447 closed that gap by fencing on the **consumer group** instead. `sendOffsetsToTransaction(offsets, consumer.groupMetadata())` sends the member id and generation with the transactional offset commit, and the group coordinator validates them exactly like a normal offset commit.\n\nIn this scenario:\n\n1. After 45 seconds without heartbeats, instance 3 is removed and the group moves to a new generation; partition 12 goes to instance 7.\n2. Instance 7 reads the committed offset, reprocesses the records and commits outputs and offsets atomically.\n3. Instance 3 wakes, still inside its open transaction, and calls `sendOffsetsToTransaction` with the old generation. The group coordinator rejects it, the transaction can no longer be committed, and it must be aborted. Its output records stay in the log but are marked aborted and are invisible to `read_committed` consumers.\n\nA related safeguard covers the other ordering: if instance 3 had already sent its offsets before freezing, instance 7 would be told that a transactional offset commit is pending for the partition and would wait until that transaction completed or timed out, so it would never start from an offset that is about to change.',
+    productionImplications:
+      'Per-instance transactional producers are what make exactly-once affordable at scale, but only with the group metadata overload: the older `sendOffsetsToTransaction(offsets, groupId)` call is deprecated and gives no generation fencing. Keep `transaction.timeout.ms` comfortably above normal processing time but low enough that a stuck transaction does not block `read_committed` consumers for long. Expect fencing errors in the logs after long pauses or network partitions; the right reaction is to abort, drop local state for the lost partitions and rejoin, not to retry the commit.',
+    misconceptions: [
+      {
+        claim: 'A zombie is always fenced by the transactional id epoch.',
+        correction: 'Only a new producer with the same transactional id bumps the epoch. With per-instance ids, the consumer group generation does the fencing.',
+      },
+      {
+        claim: 'Brokers deduplicate identical records from different producers.',
+        correction: 'Deduplication is per producer id and sequence number. Records from different producers are always distinct.',
+      },
+    ],
+    modelAnswer:
+      'Not the transactional id: instance 7 has its own, so instance 3\'s epoch never changes. What fences it is the consumer group. Since KIP-447 the offsets are sent to the transaction together with the consumer group metadata, which includes the generation. Instance 3 was kicked out after its session timed out, so when it wakes and sends its offsets with the old generation, the group coordinator rejects them. It cannot commit, it aborts, and read_committed consumers never see its records. Instance 7\'s output, with the offsets, is the only committed version.',
+    followUps: [
+      {
+        prompt: 'Change the timing: instance 3 had already called `sendOffsetsToTransaction` and only `commitTransaction` was left when it froze. What does instance 7 see, and how is consistency preserved?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The offsets of instance 3 were accepted under the old generation and are pending in its open transaction',
+          'Instance 7\'s offset fetch for partition 12 reports a pending transaction and instance 7 waits and retries',
+          'If instance 3 commits after waking, instance 7 starts after those offsets and does not reprocess; if the transaction times out and aborts, instance 7 starts from the older offset',
+          'Either way exactly one transaction\'s output and offsets take effect',
+        ],
+      },
+    ],
+    prerequisites: ['Kafka transactions', 'Consumer group generations', 'Zombie fencing'],
+    versions: [
+      { tech: 'Apache Kafka', range: '2.5+', note: 'Group-metadata fencing for transactional offset commits (KIP-447).' },
+      { tech: 'Kafka Streams', range: '3.0+', note: 'exactly_once_v2 uses one transactional producer per stream thread, relying on KIP-447.' },
+    ],
+    references: [
+      { title: 'KIP-447: Producer scalability for exactly once semantics', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-447%3A+Producer+scalability+for+exactly+once+semantics', kind: 'spec' },
+      { title: 'KafkaProducer (Kafka 4.0 API): sendOffsetsToTransaction', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html', kind: 'official' },
+    ],
+    hints: ['Does instance 7 share a transactional id with instance 3?', 'What does `consumer.groupMetadata()` contain?'],
+    estimatedSeconds: 180,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
   },
 ])

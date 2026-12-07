@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('redis-caching', 'persistence-ha', [
   {
@@ -252,5 +252,250 @@ export default defineQuestions('redis-caching', 'persistence-ha', [
     ],
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'redis-ha-004',
+    tags: ['persistence', 'rdb', 'aof', 'appendfsync', 'durability'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'What each persistence setting loses when the power fails',
+    prompt:
+      'A single Redis 7 instance with no replicas receives a steady stream of writes. Its host **loses power** without warning, and Redis is restarted from its files on disk. Match each persistence configuration with the writes that can be missing after the restart. Two outcomes are not used.',
+    left: [
+      { id: 'rdb', text: 'RDB snapshots with `save 900 1`; AOF disabled' },
+      { id: 'everysec', text: '`appendonly yes`, `appendfsync everysec`' },
+      { id: 'always', text: '`appendonly yes`, `appendfsync always`' },
+      { id: 'no', text: '`appendonly yes`, `appendfsync no`' },
+    ],
+    right: [
+      { id: 'since-snapshot', text: 'Everything written since the last completed snapshot, which can be many minutes of writes' },
+      { id: 'one-second', text: 'About the last second of writes' },
+      { id: 'none', text: 'No acknowledged write, provided the disk honours `fsync`' },
+      { id: 'kernel', text: 'Whatever the kernel had not yet flushed, typically up to about 30 seconds on Linux' },
+      { id: 'everything', text: 'The whole data set: Redis starts empty' },
+      { id: 'last-command', text: 'Only the single command that was executing at the moment of the failure' },
+    ],
+    pairs: {
+      rdb: 'since-snapshot',
+      everysec: 'one-second',
+      always: 'none',
+      no: 'kernel',
+    },
+    explanation:
+      'The question is what had reached stable storage when the power went.\n\n- **RDB only.** A snapshot is a point-in-time copy written by a forked child. `save 900 1` takes one if at least one key changed in 900 seconds. Everything after the last completed snapshot is lost, often minutes of writes, and more if snapshots have been failing.\n- **AOF, `everysec`.** Every write is appended to the file, and a background thread calls `fsync` once a second. The documentation states that about one second of data can be lost.\n- **AOF, `always`.** Redis fsyncs the appended commands before it replies to the clients (grouping concurrent writes into one fsync). A write that was acknowledged is on disk, assuming the disk does not lie about completed flushes. It is by far the slowest setting.\n- **AOF, `no`.** Redis writes to the file but never fsyncs; the operating system decides when to flush. The documentation notes that Linux normally flushes about every 30 seconds.\n\nThe scenario specifies power loss on purpose. If only the Redis **process** crashes, data already written to the kernel survives, so AOF with `everysec` or `no` loses much less. Persistence settings are about the whole machine failing.',
+    productionImplications:
+      'Choose persistence from the loss you can accept on a host failure, not on a process crash, and remember that replicas change the picture: with asynchronous replication, a failover can lose acknowledged writes regardless of `appendfsync`. A master configured without persistence that restarts automatically comes back empty, and its replicas then synchronise to the empty data set, which is a documented way to lose everything. Monitor `rdb_last_bgsave_status`, `aof_last_write_status` and fsync latency, and test a restore from the files you actually back up.',
+    misconceptions: [
+      {
+        claim: 'With AOF enabled, Redis never loses acknowledged writes.',
+        correction: 'Only `appendfsync always` fsyncs before replying. The default `everysec` can lose about a second on a power failure.',
+      },
+      {
+        claim: 'RDB snapshots lose at most the configured interval.',
+        correction: 'They lose everything since the last *successful* snapshot. If snapshots fail, for example because a fork fails, the loss keeps growing.',
+      },
+    ],
+    modelAnswer:
+      'It comes down to what was fsynced when the power went. With RDB only, I lose everything since the last completed snapshot, potentially many minutes. AOF with everysec loses about the last second, because the fsync runs once a second in the background. AOF with always fsyncs before replying, so no acknowledged write is lost if the disk honours fsync, at a big throughput cost. AOF with no leaves flushing to the kernel, typically up to about thirty seconds on Linux. And all of this is per instance: with asynchronous replicas, a failover can still lose acknowledged writes.',
+    followUps: [
+      {
+        prompt: 'Why would you often run both RDB and AOF on the same instance, and which file is used on restart?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'AOF gives a small loss window; RDB files are compact, good for backups and faster to load',
+          'When both are enabled, Redis restarts from the AOF because it is the most complete',
+          'Since 7.0 the AOF is multi-part, with a base file that can be in RDB format plus incremental files',
+          'Backups should copy RDB files or the AOF directory consistently',
+        ],
+      },
+    ],
+    prerequisites: ['RDB snapshots and AOF', 'fsync and the page cache'],
+    versions: [{ tech: 'Redis', range: '7.0+', note: 'Multi-part AOF; appendfsync semantics unchanged.' }],
+    references: [
+      { title: 'Redis documentation: Redis persistence', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/', kind: 'official' },
+      { title: 'Redis documentation: Redis replication (safety of replication when master has persistence turned off)', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/replication/', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-ha-005',
+    tags: ['rdb', 'fork', 'copy-on-write', 'memory', 'misconf'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A nightly snapshot followed by rejected writes',
+    prompt:
+      'A Redis instance with no replicas runs on a 16 GB host that also runs a 3 GB sidecar process. Redis uses about 9.8 GB, has `maxmemory 10gb`, RDB snapshots enabled and default settings otherwise. Write traffic is heavy around 03:00, when a batch job rewrites most keys. The disk has 200 GB free.\n\nSince 03:00 the application receives errors on every write, while reads still work. Based on the evidence, what happened?',
+    exhibits: [
+      {
+        id: 'logs',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Redis log and kernel log, merged',
+        code: code`
+          03:00:01.112 redis  * 10000 changes in 60 seconds. Saving...
+          03:00:01.398 redis  * Background saving started by pid 4121
+          03:01:12.904 kernel Out of memory: Killed process 4121 (redis-rdb-bgsav)
+          03:01:12.951 redis  # Background saving terminated by signal 9
+          03:01:13.020 app    ERR MISCONF Redis is configured to save RDB snapshots, but it's currently unable to persist to disk. Commands that may modify the data set are disabled...
+        `,
+      },
+      {
+        id: 'metrics',
+        kind: 'table',
+        title: 'Selected metrics',
+        columns: ['Metric', 'Value'],
+        rows: [
+          ['used_memory (Redis, before 03:00)', '9.8 GB'],
+          ['Copy-on-write memory reported by the previous night\'s successful save', '2.9 GB'],
+          ['Host memory in use at 03:01:10', '15.9 of 16 GB'],
+          ['rdb_last_bgsave_status (now)', 'err'],
+          ['stop-writes-on-bgsave-error', 'yes'],
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'cow',
+        text: 'Pages the batch job modified during the save were duplicated by copy-on-write, the host ran out of memory and the kernel killed the snapshot child; because the last save failed, Redis refuses writes.',
+        rationale:
+          'Correct. Parent and child share memory after `fork`, and every page the parent modifies is copied. With most keys rewritten during a 70-second save, the copies plus Redis plus the sidecar filled the host. The failed save sets `rdb_last_bgsave_status:err`, and with `stop-writes-on-bgsave-error yes` Redis rejects writes with `MISCONF`.',
+      },
+      {
+        id: 'fork-copies',
+        text: '`fork` copied the whole 9.8 GB data set into the child before saving, which doubled memory at once; writes now fail because Redis has reached `maxmemory`.',
+        rationale:
+          '`fork` copies page tables, not data; memory is duplicated page by page only as pages are modified. And reaching `maxmemory` produces `OOM` errors or evictions, not `MISCONF`.',
+      },
+      {
+        id: 'buffer-in-memory',
+        text: 'The child builds the whole RDB file in memory before writing it, so a 9.8 GB data set needs another 9.8 GB; Redis rejects writes until there is space for the next snapshot.',
+        rationale:
+          'The child streams the snapshot to a temporary file on disk and renames it when complete. The error refers to the failed save, not to space reserved for the next one.',
+      },
+      {
+        id: 'disk',
+        text: 'The snapshot could not be written because the disk was too slow, and `MISCONF` reports that the data directory is misconfigured.',
+        rationale:
+          'The kernel log shows the child was killed for lack of memory, and the disk has ample space. `MISCONF` is the generic response when writes are stopped after a failed background save.',
+      },
+      {
+        id: 'maxmemory-child',
+        text: 'Redis killed its own child because the child\'s memory counted against `maxmemory`, then switched to read-only mode to protect the data.',
+        rationale:
+          'The kill came from the kernel out-of-memory killer, not from Redis, and `maxmemory` covers the data set of the main process, not the child\'s copy-on-write pages.',
+      },
+    ],
+    answer: 'cow',
+    explanation:
+      'Read the evidence in order.\n\n1. At 03:00:01 a save point triggers and Redis **forks** a child to write the snapshot. Right after `fork`, parent and child share all memory pages.\n2. The batch job keeps rewriting keys. Each page the parent modifies while the child is alive must be **copied** so that the child keeps seeing the snapshot (copy-on-write). The previous night already needed 2.9 GB of copies; tonight the job touches more pages for longer.\n3. Redis (9.8 GB) plus the sidecar (3 GB) plus the growing copies reach the 16 GB of the host. The kernel **out-of-memory killer** kills process 4121, the child (its name truncated to 15 characters).\n4. Redis records the failed save (`rdb_last_bgsave_status:err`). With the default `stop-writes-on-bgsave-error yes`, it rejects commands that modify data with **`MISCONF`**, so that the operator notices that persistence is broken instead of silently losing durability. Reads are unaffected.\n\nWrites resume after a successful save, or if the setting is changed. The underlying fix is memory headroom: Redis needs room for its data **plus** copy-on-write during saves, which can approach the size of the data set when most pages are written during a snapshot. Also make sure transparent huge pages are disabled, since with huge pages a small write copies a much larger page, and set `vm.overcommit_memory=1` as the Redis documentation recommends so that `fork` itself does not fail.',
+    productionImplications:
+      'Size hosts for peak copy-on-write, not for `used_memory`: the rule of thumb of keeping `maxmemory` well below physical memory exists because of fork-based persistence and replication full syncs, which also fork. Schedule batch rewrites away from save points, or trigger the snapshot from a replica instead of the master. Alert on `rdb_last_bgsave_status`, `latest_fork_usec` and host memory. Turning off `stop-writes-on-bgsave-error` restores availability but hides failed persistence; do it only with monitoring that catches failed saves.',
+    misconceptions: [
+      {
+        claim: '`fork` doubles Redis memory immediately.',
+        correction: 'It copies page tables. Data pages are copied lazily, only when the parent modifies them while the child runs.',
+      },
+      {
+        claim: 'A `MISCONF` error means the configuration file is wrong.',
+        correction: 'It means a background save failed and Redis is configured to stop accepting writes until persistence works again.',
+      },
+    ],
+    modelAnswer:
+      'The snapshot forks a child, and parent and child share pages until the parent modifies them. The batch job rewrites most keys during the save, so copy-on-write duplicates a large part of the 9.8 GB; with the 3 GB sidecar the host runs out of memory and the kernel kills the child, which is pid 4121 in the kernel log. The save fails, and with stop-writes-on-bgsave-error at its default of yes, Redis refuses writes with MISCONF while reads continue. The fix is headroom for copy-on-write, moving the batch away from save points or snapshotting from a replica, and alerting on the bgsave status.',
+    followUps: [
+      {
+        prompt: 'What would change if this instance had a replica and you moved RDB snapshots to the replica?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The master no longer forks for snapshots, so its copy-on-write and fork latency disappear in normal operation',
+          'The master still forks for a full resynchronisation of a replica (unless diskless replication is used, which still forks)',
+          'The replica needs the same memory headroom for its own snapshots',
+          'Persistence now depends on replication lag: the replica\'s snapshot may miss the most recent writes',
+        ],
+      },
+    ],
+    prerequisites: ['RDB snapshots', 'fork and copy-on-write', 'Linux OOM killer'],
+    versions: [{ tech: 'Redis', range: '6.x to 8.x', note: 'stop-writes-on-bgsave-error defaults to yes.' }],
+    references: [
+      { title: 'Redis documentation: Redis persistence (snapshotting, how it works)', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/', kind: 'official' },
+      { title: 'Redis documentation: Diagnosing latency issues (fork and transparent huge pages)', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/', kind: 'official' },
+      { title: 'Redis documentation: Redis administration', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/admin/', kind: 'official' },
+    ],
+    hints: ['Which process did the kernel kill, and why would it need more memory as the night went on?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-ha-006',
+    tags: ['redis-cluster', 'network-partition', 'failover', 'data-loss', 'node-timeout'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Redis Cluster when one availability zone is cut off',
+    prompt:
+      'A Redis Cluster has three masters (M1, M2, M3) and three replicas, spread over three availability zones: zone A holds M1 and the replica of M3, zone B holds M2 and the replica of M1, zone C holds M3 and the replica of M2. `cluster-node-timeout` is 15 seconds. Application instances run in all three zones and use Redis for shopping carts.\n\nZone C is cut off from zones A and B for **two minutes**; application instances inside zone C keep serving users. Explain what happens on each side of the partition, during and after it, which writes are lost, and what you would change.',
+    rubric: [
+      { id: 'majority-side', text: 'Majority side (A and B, two of three masters): after the node timeout plus an election, M3\'s replica in zone A is promoted, and M3\'s slots become writable again there', weight: 3, level: 'must' },
+      { id: 'minority-side', text: 'Minority side: M3 keeps accepting writes from zone C clients until it has been cut off from the majority for the node timeout, then refuses writes; zone C clients cannot reach M1 or M2 at all', weight: 3, level: 'must' },
+      { id: 'lost-writes', text: 'Identifies the lost writes: those accepted by M3 in the first seconds of the partition, which are discarded when M3 rejoins as a replica of the promoted node (last failover wins)', weight: 3, level: 'must' },
+      { id: 'async', text: 'Explains the cause: asynchronous replication, with no quorum commit, so the cluster gives best-effort write safety', weight: 2, level: 'must' },
+      { id: 'unavailability', text: 'Describes unavailability during the partition: M3\'s slots unwritable on the majority side until promotion, and most of the key space unavailable to zone C clients for the whole two minutes', weight: 2, level: 'senior' },
+      { id: 'replica-placement', text: 'Checks replica placement: each master\'s replica is in another zone, which is what makes failover possible; notes that zone B now holds no master and zone A holds two', weight: 1, level: 'senior' },
+      { id: 'mitigations', text: 'Proposes mitigations with their costs: `WAIT` for important writes, `min-replicas-to-write`, a shorter node timeout, routing zone-C traffic away during the partition, keeping carts in a durable store if loss matters', weight: 2, level: 'senior' },
+      { id: 'coverage', text: 'Mentions `cluster-require-full-coverage` (and `cluster-allow-reads-when-down`) as the choice between serving the covered part of the key space and stopping entirely when slots have no master', weight: 1, level: 'staff' },
+      { id: 'business', text: 'Translates into business impact and decides whether losing seconds of cart updates is acceptable, versus the cost of a consensus-backed store', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims Redis Cluster never loses acknowledged writes because every master has a replica',
+      'Believes both sides keep accepting writes for the whole partition and merge afterwards',
+      'Believes the minority master is failed over immediately when the partition starts',
+      'Ignores the clients inside the isolated zone',
+    ],
+    explanation:
+      'Redis Cluster uses asynchronous replication and failover by a majority of masters, with "last failover wins" as the only merge rule. The cluster specification describes exactly this case.\n\n**Majority side (zones A and B).** M1 and M2 are reachable, so their slots keep working. M3 is unreachable; after `cluster-node-timeout` (15 s) it is flagged as failing by a majority of masters, and its replica in zone A wins an election (usually a second or two). M3\'s slots are then served by the new master in zone A. Between the start of the partition and the promotion, writes for M3\'s slots from zones A and B fail.\n\n**Minority side (zone C).** M3 still receives writes from application instances in zone C and acknowledges them. The specification says a master that cannot reach the majority for the node timeout **stops accepting writes**, so after about 15 seconds M3 refuses them. Zone C clients cannot reach M1 or M2 at all, so most of the key space is unavailable there for the whole two minutes.\n\n**After the partition.** M3 learns of the newer configuration and rejoins as a **replica** of the promoted node. Its data set is replaced, so every write it accepted in the first ~15 seconds of the partition, and anything it had not replicated before the cut, is lost. The specification calls this window larger for clients on the minority side.\n\n**What to change, with costs.**\n\n- `WAIT 1 <timeout>` after important writes reduces loss of writes that did not reach a replica, but cannot help a minority master whose replica is on the other side.\n- `min-replicas-to-write 1` with a small `min-replicas-max-lag` makes M3 stop accepting writes within seconds when it loses its replica, shrinking the minority window at the price of availability.\n- A shorter node timeout shortens both the unavailability and the loss window, at the risk of failovers during brief network blips.\n- Route users away from an isolated zone at the load balancer, so fewer writes go to the minority master.\n- If losing seconds of cart updates is unacceptable, keep the cart in a store with synchronous quorum replication and use Redis as a cache in front of it.',
+    productionImplications:
+      'Test the partition, not just a node crash: crashes lose writes only within the replication lag, but partitions with clients on the minority side lose everything accepted until the node timeout. Watch topology after recovery, since failovers leave masters unevenly spread over zones and a second zone failure then hurts more; rebalance with manual failovers. Make the decision about carts explicit: for many shops a few seconds of lost cart edits are acceptable, for payment state they are not.',
+    misconceptions: [
+      {
+        claim: 'A master on the minority side stops accepting writes as soon as the partition begins.',
+        correction: 'It keeps accepting them until it has been unable to reach the majority for the node timeout; those writes are lost if it is failed over.',
+      },
+      {
+        claim: 'When the partition heals, Redis Cluster merges writes made on both sides.',
+        correction: 'There is no merge. The last elected master\'s data set wins and the old master\'s divergent writes are discarded.',
+      },
+      {
+        claim: '`WAIT` makes Redis Cluster strongly consistent.',
+        correction: 'It reports how many replicas received a write, and a failover can still lose it; the cluster specification describes write safety as best effort.',
+      },
+    ],
+    modelAnswer:
+      'Zone A and B hold two of the three masters, so they are the majority. M1 and M2 keep working. M3 is unreachable from there; after the fifteen second node timeout the majority marks it as failed and its replica in zone A is elected, a second or two later. Until then, writes for M3\'s slots fail on that side.\n\nIn zone C, M3 is still alive and the local app instances keep writing to it, and it acknowledges them, but only for its own slots; M1 and M2 are unreachable from there. After fifteen seconds without the majority, M3 stops accepting writes. When the partition heals, M3 sees the newer configuration and rejoins as a replica of the promoted node, which discards everything it accepted in those first fifteen seconds. That is the loss: there is no merge, last failover wins, because replication is asynchronous and there is no quorum commit.\n\nTo reduce it, I can make M3 stop earlier with min-replicas-to-write, use WAIT on important writes, shorten the node timeout if the network is stable, and drain an isolated zone at the load balancer. If losing a few seconds of cart edits is unacceptable, the cart belongs in a store with quorum replication and Redis becomes a cache in front of it. After the incident I would also rebalance, since zone A now holds two masters.',
+    followUps: [
+      {
+        prompt: 'The team sets `min-replicas-to-write 1` and `min-replicas-max-lag 5`. Walk through the same partition again. What changes, and what new failure mode appears?',
+        difficulty: 'expert',
+        keyPoints: [
+          'M3 loses contact with its replica in zone A at the start of the partition and stops accepting writes after about 5 seconds instead of 15',
+          'The window of writes that will be discarded shrinks to roughly the lag limit',
+          'New failure mode: any master whose replica is down or lagging rejects writes even without a partition, for example during replica maintenance',
+          'It still does not protect writes that reached the master but not the replica within the lag window',
+        ],
+        modelAnswer:
+          'At the start of the partition M3 can no longer hear from its replica, which is in zone A. With a maximum lag of five seconds it stops accepting writes after about five seconds rather than waiting for the fifteen-second node timeout, so the writes that will later be thrown away shrink to roughly five seconds\' worth. The cost is availability in normal operation: whenever a master\'s only replica is down for maintenance, lagging or being resynchronised, that master rejects writes for its slots even though nothing is partitioned. And it is still not synchronous replication; writes inside the lag window can still be lost. I would accept it if bounded loss matters more than write availability during replica problems, and I would run two replicas per master so that one replica\'s maintenance does not stop writes.',
+      },
+    ],
+    prerequisites: ['Redis Cluster slots and failover', 'Asynchronous replication', 'Network partitions'],
+    versions: [{ tech: 'Redis', range: '3.0+', note: 'Redis Cluster failure detection, failover and write safety as described in the cluster specification.' }],
+    references: [
+      { title: 'Redis documentation: Redis cluster specification (write safety, availability, failure detection)', url: 'https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/', kind: 'official' },
+      { title: 'Redis documentation: Scale with Redis Cluster', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/', kind: 'official' },
+      { title: 'Redis documentation: WAIT', url: 'https://redis.io/docs/latest/commands/wait/', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
   },
 ])

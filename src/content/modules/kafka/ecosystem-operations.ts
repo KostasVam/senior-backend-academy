@@ -300,4 +300,313 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'kafka-operations-004',
+    tags: ['retention', 'log-segments', 'segment-ms', 'cleanup-policy'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'How old the oldest record in a 7-day topic can be',
+    prompt:
+      'A low-volume audit topic receives a few hundred small records per day. It uses `cleanup.policy=delete`, `retention.ms=604800000` (7 days), and the default segment settings (`segment.bytes` of 1 GiB, `segment.ms` of 7 days). Producers use the default `CreateTime` timestamps.\n\nTrue or false: a consumer that reads this topic from the beginning never receives a record older than 7 days.',
+    answer: false,
+    explanation:
+      'False. Retention is enforced **per log segment**, not per record. A partition log is a sequence of segment files, and the broker deletes a whole segment once the newest timestamp in it is older than `retention.ms`. The **active** segment, the one being written to, is never deleted.\n\nA segment is closed (rolled) when it reaches `segment.bytes` or when it is `segment.ms` old. This topic writes far less than 1 GiB a week, so each segment is rolled by time and holds about 7 days of records. Its oldest record is therefore up to 7 days old when the segment closes, and the segment only becomes deletable once its *newest* record is 7 days old, another 7 days later. Just before deletion the segment still serves records almost 14 days old, plus up to `log.retention.check.interval.ms` (5 minutes by default) until the cleanup thread notices.\n\nRetention is a lower bound on how long data stays readable, not an upper bound.',
+    productionImplications:
+      'Do not use `retention.ms` as a precise data-deletion control, for example for privacy obligations, without also lowering `segment.ms` so segments roll often enough; the effective maximum age is roughly `retention.ms + segment.ms`. Very small `segment.ms` values create many small files and more open file handles, so pick a value that matches the precision you need. Consumers that rely on data being gone (or present) after a certain age should not assume exact retention either. For deleting individual keys, compaction with tombstones is the tool, and it has its own timing rules.',
+    misconceptions: [
+      {
+        claim: 'Kafka deletes each record as soon as it is older than `retention.ms`.',
+        correction: 'Kafka deletes whole closed segments once their newest record is past retention. Records can live up to about `retention.ms + segment.ms`.',
+      },
+      {
+        claim: 'Lowering `retention.ms` frees disk space immediately.',
+        correction: 'Only closed segments whose newest record is past the new limit are removed. The active segment stays until it rolls.',
+      },
+    ],
+    modelAnswer:
+      'False. Kafka deletes whole segments, and only closed ones, once the newest record in the segment is past retention. On a quiet topic a segment is only rolled after segment.ms, seven days, so it holds a week of data, and then it lives another week until its newest record expires. Just before it goes, the oldest records in it are nearly fourteen days old. If I need a tighter bound I lower segment.ms as well.',
+    followUps: [
+      {
+        prompt: 'A legal requirement says audit records must not be readable after 10 days. How would you configure the topic, and what else would you check?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Choose retention.ms plus segment.ms below 10 days with margin, for example 7 days and 1 day',
+          'Account for log.retention.check.interval.ms and for tiered or remote storage if used',
+          'Check copies outside the topic: mirrored clusters, sink connectors, consumer-side stores and backups',
+          'Make sure producer timestamps are sane; retention by time uses record timestamps',
+        ],
+      },
+    ],
+    prerequisites: ['Partitions as logs'],
+    versions: [
+      { tech: 'Apache Kafka', range: '0.10.1+', note: 'Time-based retention and rolling use record timestamps.' },
+    ],
+    references: [
+      { title: 'Apache Kafka 4.0 documentation: Topic configs (retention.ms, segment.ms, segment.bytes)', url: 'https://kafka.apache.org/40/configuration/topic-level-configs/', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 6, Kafka Internals: Physical Storage (Segments)' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-operations-005',
+    tags: ['transactional-outbox', 'debezium', 'cdc', 'kafka-connect'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The path of an event through a CDC-based outbox',
+    prompt:
+      'An order service uses the transactional outbox pattern. A Debezium PostgreSQL source connector running on Kafka Connect reads the `outbox` table, and the Debezium outbox event router transformation turns each row into a Kafka record. A downstream consumer deduplicates by event id.\n\nPut the steps for one new order in order.',
+    items: [
+      { id: 'write', text: 'In one database transaction, the service inserts the order row and an outbox row containing the event id, aggregate id, event type and payload.' },
+      { id: 'commit', text: 'PostgreSQL commits the transaction; the inserts are durable in the write-ahead log.' },
+      { id: 'decode', text: 'The connector receives the committed outbox insert through logical decoding from its replication slot.' },
+      { id: 'route', text: 'The outbox event router builds a record for the topic of the aggregate type, keyed by the aggregate id, with the event id in a header.' },
+      { id: 'produce', text: 'The Connect worker\'s producer writes the record and the brokers acknowledge it.' },
+      { id: 'offset', text: 'Connect commits the source offset (the log sequence number), and the connector confirms it to the replication slot so PostgreSQL can recycle the WAL.' },
+      { id: 'consume', text: 'The consumer processes the record and skips it if it has already applied that event id.' },
+    ],
+    order: ['write', 'commit', 'decode', 'route', 'produce', 'offset', 'consume'],
+    explanation:
+      'The outbox pattern avoids the dual write of "update the database and publish to Kafka", either of which can fail alone:\n\n1. The business change and the event are written in **one local transaction**, so both exist or neither does.\n2. Only committed changes leave the database: logical decoding emits a transaction\'s changes at commit time, in commit order.\n3. Debezium reads them from the replication slot.\n4. The event router transformation turns the outbox row into a domain event: the topic comes from the aggregate type, the key from the aggregate id (preserving per-aggregate order) and the payload from the row.\n5. The Connect worker produces the record.\n6. Only after records are acknowledged does Connect commit the source offset, and the connector confirms that LSN to the slot. Until then PostgreSQL keeps the WAL.\n7. The consumer applies the event.\n\nBecause step 6 follows step 5, a crash between them makes the connector re-read and re-publish from the last committed offset. The pipeline is therefore at-least-once by default, which is why the consumer deduplicates by event id. Kafka Connect can provide exactly-once delivery for source connectors that support it (KIP-618), but consumers usually stay idempotent anyway.',
+    productionImplications:
+      'Watch the replication slot: if the connector stops, PostgreSQL retains WAL for the slot indefinitely and the disk can fill, so alert on slot lag in bytes and on connector task failures. Outbox rows can be deleted right after insertion (the insert is still in the WAL), or cleaned up by a scheduled job; otherwise the table grows forever. Keep the outbox key equal to the aggregate id so that events of one aggregate stay in order on one partition. During failover of the database primary, check how the slot is preserved, since a lost slot means missed or replayed events.',
+    misconceptions: [
+      {
+        claim: 'The outbox pattern makes event publication exactly-once.',
+        correction: 'It removes lost and phantom events from the dual write. Delivery to Kafka is still at-least-once by default, so consumers must be idempotent.',
+      },
+      {
+        claim: 'Debezium sees changes as soon as a row is inserted.',
+        correction: 'Logical decoding emits changes when the transaction commits. Rolled-back transactions never produce events.',
+      },
+    ],
+    modelAnswer:
+      'The service writes the order and the outbox row in one transaction, and Postgres commits it to the WAL. Debezium gets the committed insert from its replication slot, the outbox router turns it into a record on the aggregate\'s topic keyed by aggregate id, and the Connect producer writes it. Only after the broker acknowledges does Connect commit the source offset and confirm the LSN to the slot, so a crash in between means the event is published again. That is why the consumer deduplicates by event id as the last step.',
+    followUps: [
+      {
+        prompt: 'The connector was down for six hours over a weekend. What happened in PostgreSQL meanwhile, and what happens when it restarts?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The replication slot kept all WAL since the last confirmed LSN, so disk usage grew',
+          'On restart the connector resumes from its committed offset and publishes six hours of events in commit order',
+          'Consumers see a burst of old events; lag alerts fire and downstream rate limits matter',
+          'If the slot had been dropped or invalidated (for example by max_slot_wal_keep_size), events would be lost and a new snapshot or reconciliation is needed',
+        ],
+      },
+    ],
+    prerequisites: ['Dual-write problem', 'Change data capture'],
+    versions: [
+      { tech: 'Apache Kafka Connect', range: '3.3+', note: 'Exactly-once support for source connectors (KIP-618), when the connector supports it.' },
+      { tech: 'PostgreSQL', range: '13+', note: 'max_slot_wal_keep_size can invalidate a slot that retains too much WAL.' },
+    ],
+    references: [
+      { title: 'Debezium documentation: Outbox Event Router', url: 'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html', kind: 'official' },
+      { title: 'Microservices.io: Transactional outbox pattern', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      { title: 'KIP-618: Exactly-Once Support for Source Connectors', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-618%3A+Exactly-Once+Support+for+Source+Connectors', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-operations-006',
+    tags: ['kafka-connect', 'kafka-streams', 'mirrormaker', 'schema-registry', 'tool-choice'],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'matching',
+    title: 'Choosing a Kafka ecosystem component for each need',
+    prompt: 'Match each need of a retail platform to the component that fits it best. Two components are not the best fit for any of the needs.',
+    left: [
+      { id: 'cdc', text: 'Publish every committed change of a PostgreSQL `inventory` table to Kafka without changing the application that writes the table' },
+      { id: 'sink', text: 'Load the `orders` topic continuously into a search index, with retries and offset tracking, without writing a custom consumer' },
+      { id: 'windowed', text: 'Inside a Java service, compute 5-minute order totals per store and join them with a store reference topic, keeping state that survives restarts' },
+      { id: 'dr', text: 'Copy topics to a cluster in another region for disaster recovery, including translated consumer group offsets' },
+      { id: 'contracts', text: 'Let producers and consumers agree on payload structure and block incompatible changes to it' },
+    ],
+    right: [
+      { id: 'debezium', text: 'A Debezium source connector on Kafka Connect' },
+      { id: 'sink-connector', text: 'A sink connector on Kafka Connect' },
+      { id: 'streams', text: 'Kafka Streams' },
+      { id: 'mm2', text: 'MirrorMaker 2' },
+      { id: 'registry', text: 'A schema registry with a compatibility mode per subject' },
+      { id: 'plain-consumer', text: 'A plain consumer group with auto-commit' },
+      { id: 'compaction', text: 'Log compaction on the topic' },
+    ],
+    pairs: { cdc: 'debezium', sink: 'sink-connector', windowed: 'streams', dr: 'mm2', contracts: 'registry' },
+    explanation:
+      '- **Change data capture** reads the database\'s replication log, so the writing application stays unchanged and every committed change, including deletes, is captured in commit order. Debezium connectors run on Kafka Connect.\n- **Sink connectors** move data out of Kafka with built-in offset management, retries, dead-letter queues for some error types and scaling across tasks, which a hand-written consumer would have to reimplement.\n- **Kafka Streams** is a library embedded in the application. Windowed aggregations and stream-table joins are built in, and local state stores are backed by changelog topics so state is restored after a restart or a move.\n- **MirrorMaker 2** is built on Connect and replicates topics, topic configuration and consumer group offsets (through checkpoints and offset translation) to another cluster.\n- **A schema registry** stores versioned schemas per subject and rejects a new schema that breaks the configured compatibility mode; serializers register or look up schemas and embed a schema id in each record.\n\nA plain consumer could do some of these jobs with a lot of custom code, but it is the best fit for none of them. Log compaction keeps the latest value per key; it is a retention policy, not a data-movement or processing tool.',
+    productionImplications:
+      'Choosing the managed component over custom code moves operational concerns into well-known places: Connect worker health and task restarts, Streams state directories and restore times, MirrorMaker 2 replication lag and offset translation, schema registry availability on the producer path. Each also has failure modes to plan for: a schema registry outage blocks producers that need to register or look up new schemas, a failed connector task stops data silently unless monitored, and MirrorMaker 2 translates offsets only for groups that it checkpoints, so failover runbooks must be tested.',
+    misconceptions: [
+      {
+        claim: 'Kafka Streams is a separate cluster that processing jobs are submitted to.',
+        correction: 'It is a library inside your application. Scaling means running more instances of the application, which share work through a consumer group.',
+      },
+      {
+        claim: 'Mirroring topics to another cluster lets consumers resume at the same numeric offsets.',
+        correction: 'Offsets differ between clusters. MirrorMaker 2 emits checkpoints that translate consumer group offsets for the target cluster.',
+      },
+    ],
+    modelAnswer:
+      'For the inventory table I would use Debezium on Connect, because CDC reads the WAL and needs no change to the writer. Loading orders into search is a sink connector, which gives me offsets and retries for free. Windowed totals joined with a reference table inside a Java service is Kafka Streams, with state stores backed by changelogs. Cross-region disaster recovery with consumer offsets is MirrorMaker 2. And agreeing on payload structure is a schema registry with a compatibility mode. Compaction is a retention policy, not one of these tools.',
+    followUps: [
+      {
+        prompt: 'After a regional failover with MirrorMaker 2, a consumer group resumes in the target cluster. Which records may it reprocess or miss, and why?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Replication is asynchronous, so the latest records in the source may never have reached the target',
+          'Checkpoints are emitted periodically, so translated offsets lag and some records are reprocessed',
+          'Consumers must be idempotent and the business must accept a recovery point objective greater than zero',
+          'Test the failover, including how producers are redirected and how failback works',
+        ],
+      },
+    ],
+    prerequisites: ['Kafka topics and consumer groups', 'Change data capture'],
+    versions: [
+      { tech: 'Apache Kafka', range: '2.4+', note: 'MirrorMaker 2 (KIP-382); automatic group offset sync from 2.7 (KIP-545).' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Kafka Connect', url: 'https://kafka.apache.org/documentation/#connect', kind: 'official' },
+      { title: 'Apache Kafka documentation: Kafka Streams', url: 'https://kafka.apache.org/documentation/streams/', kind: 'official' },
+      { title: 'KIP-382: MirrorMaker 2.0', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-382%3A+MirrorMaker+2.0', kind: 'spec' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-operations-007',
+    tags: ['capacity-planning', 'retention', 'disk-sizing', 'replication-factor'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Disk needed for a three-day topic',
+    prompt:
+      'A clickstream topic receives **25 MB/s** on average, measured as compressed batches as they are stored. It uses `retention.ms` of **3 days** and **replication factor 3**. Two consumer groups read it in full.\n\nEstimate the total disk space the topic occupies across the whole cluster, in TB (10^12 bytes). Ignore index files and segment granularity, and use 1 MB = 10^6 bytes.',
+    unit: 'TB',
+    expected: 19.44,
+    fullWithinPct: 5,
+    partialWithinFactor: 1.5,
+    explanation:
+      '1. Seconds in 3 days: 3 × 86,400 = 259,200 s.\n2. Data written in that time: 25 MB/s × 259,200 s = 6,480,000 MB = 6.48 TB.\n3. Every byte is stored on 3 replicas: 6.48 × 3 = **19.44 TB**.\n\nThe number of consumer groups does not matter for storage: Kafka keeps one log per replica regardless of how many groups read it. Compression matters only in that the measured rate is already the stored size.\n\nIn practice add headroom on top: segments are deleted only when entirely past retention, which adds up to one `segment.ms` or `segment.bytes` worth of data per partition, traffic is not flat, and disks should not run near full. On a 6-broker cluster with balanced replicas, the raw figure is 3.24 TB per broker before that headroom.',
+    productionImplications:
+      'Disk exhaustion takes a broker\'s log directory offline, so capacity plans should include retention slack, traffic growth, the replica that a failed broker\'s partitions will move to during recovery, and a free-space alert well before the limit. Retention is often the cheapest lever, and tiered storage (production-ready since Kafka 3.9) can move older segments to object storage when long retention is needed. Consumer groups add network traffic but no disk, which is a common surprise in estimates.',
+    misconceptions: [
+      {
+        claim: 'Each consumer group needs its own copy of the data.',
+        correction: 'All groups read the same log. Storage depends on write rate, retention and replication factor only.',
+      },
+      {
+        claim: 'Retention of 3 days means the disk holds exactly 3 days of data.',
+        correction: 'Deletion happens per closed segment, so the disk holds somewhat more than the retention period, especially on low-volume partitions.',
+      },
+    ],
+    modelAnswer:
+      'Three days is about 259,000 seconds, so at 25 megabytes a second that is roughly 6.5 terabytes of log. Three replicas make it about 19.4 terabytes across the cluster. The two consumer groups do not change that, since they read the same log. Then I would add headroom for segment slack, growth and broker failure, so I would plan for perhaps 30 percent more and keep disks well below full.',
+    followUps: [
+      {
+        prompt: 'One of six brokers fails permanently and its partitions are reassigned to the other five. How much data must be copied, and what limits how fast?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The failed broker held about one sixth of the replicas: roughly 3.24 TB to recreate',
+          'The surviving brokers each need about 0.65 TB more disk',
+          'Copy speed is bounded by network, disk and the replication throttle chosen to protect client traffic',
+          'Until the copy finishes, the affected partitions run with one replica fewer',
+        ],
+      },
+    ],
+    prerequisites: ['Retention', 'Replication factor'],
+    versions: [
+      { tech: 'Apache Kafka', range: '3.9+', note: 'Tiered storage (KIP-405) is production-ready.' },
+    ],
+    references: [
+      { title: 'Apache Kafka 4.0 documentation: Topic configs (retention.ms)', url: 'https://kafka.apache.org/40/configuration/topic-level-configs/', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 2, Installing Kafka: Hardware Selection (disk capacity)' },
+    ],
+    hints: ['Do consumer groups store anything in the topic?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-operations-008',
+    tags: ['kafka-streams', 'state-stores', 'changelog', 'standby-replicas', 'kubernetes'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A stateful stream processor that stalls after every deployment',
+    prompt:
+      'A fraud-scoring service is a Kafka Streams application (Kafka 4.x, `at_least_once`) with six instances on Kubernetes, deployed as a Deployment with a rolling update. It keeps per-card aggregates in RocksDB state stores of about 40 GB per instance; `state.dir` points to an `emptyDir` volume. `num.standby.replicas` is 0.\n\nEvery deployment causes 30 to 40 minutes during which several tasks are reported as restoring, input lag climbs, and fraud scores arrive late. Between deployments the service is healthy.\n\nExplain what is happening and propose a plan to make deployments uneventful. Say how you would verify the result.',
+    rubric: [
+      { id: 'restore-cause', text: 'Identifies that each new pod starts with an empty state directory, so every task it receives must rebuild its stores by replaying the changelog topics from the start', weight: 3, level: 'must' },
+      { id: 'persistent-state', text: 'Proposes persistent local state, for example a StatefulSet with a persistent volume per instance, so a restarted instance only restores the changelog tail after its checkpoint', weight: 3, level: 'must' },
+      { id: 'standbys', text: 'Proposes standby replicas (`num.standby.replicas=1` or more), explaining that a standby keeps a warm copy on another instance so that failover needs little or no restore, at the cost of extra disk and changelog reads', weight: 2, level: 'must' },
+      { id: 'static-membership', text: 'Uses static membership (`group.instance.id`) with a session timeout longer than a pod restart, so a restarting instance keeps its tasks instead of triggering task movement', weight: 2, level: 'senior' },
+      { id: 'warmup', text: 'Explains warmup replicas and `acceptable.recovery.lag` (KIP-441): tasks stay on caught-up instances while warmups restore in the background, with probing rebalances moving them when ready', weight: 2, level: 'senior' },
+      { id: 'changelog-size', text: 'Looks at the changelog itself: compaction settings, retention of windowed stores and state that could be smaller, since restore time scales with changelog size', weight: 1, level: 'senior' },
+      { id: 'verify', text: 'Defines verification: restore duration and remaining records via a state restore listener or metrics, lag during a deployment, end-to-end scoring latency, and a test deployment under production-like state size', weight: 2, level: 'staff' },
+      { id: 'tradeoffs', text: 'Discusses costs and risks: double disk for standbys, rack-aware standby placement, slower rollouts with StatefulSets, and what happens on node loss', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes making the internal changelog topics non-compacted or shorter-lived to speed up restores',
+      'Assumes the state is reloaded from the input topics rather than from changelog topics',
+      'Suggests turning off logging for the state stores in production without addressing recovery',
+      'Recommends increasing partitions of the input topic as the main fix',
+      'Treats the problem as consumer lag that more instances will fix',
+    ],
+    explanation:
+      '**What happens.** A Kafka Streams state store is a local cache of a **changelog topic**: every update to the store is also written to a compacted internal topic. When an instance is given a stateful task and has no usable local copy of the store, it must replay the changelog from the beginning before the task can process input. With `emptyDir`, a new pod always starts empty. A rolling update replaces every pod, so each one restores about 40 GB from Kafka, and while it does, its tasks are idle and lag grows. With `num.standby.replicas=0` no other instance has a warm copy to take over.\n\n**The plan.**\n\n1. **Keep local state across restarts.** Run as a StatefulSet with a persistent volume per instance, so the same identity returns with its RocksDB files and checkpoint file. It then restores only the changelog records written since the checkpoint, typically seconds of data.\n2. **Avoid task movement during a restart.** Set `group.instance.id` per pod (the StatefulSet ordinal is a natural value) and a session timeout longer than a normal pod restart. The tasks wait for the instance instead of moving to others that would have to restore them.\n3. **Standby replicas.** With `num.standby.replicas=1`, each store is continuously replicated to another instance from the changelog. If an instance is lost for good, its tasks fail over to warm standbys. Use `rack.aware.assignment.tags` to place standbys in another zone.\n4. **Let the assignor protect availability.** With the KIP-441 assignor, Streams keeps an active task on an instance whose state is within `acceptable.recovery.lag` and restores elsewhere through warmup replicas (`max.warmup.replicas`), moving tasks with probing rebalances only when the new owner has caught up.\n5. **Shrink what must be restored.** Check that changelogs are compacted effectively, that windowed stores do not retain more than needed, and whether the aggregates can be smaller.\n\n**Verification.** Register a state restore listener or use the restore metrics to measure restore time and remaining records per store, run a deployment against production-sized state, and watch input lag and scoring latency during it.',
+    productionImplications:
+      'Stateful stream processing turns deployments, node failures and scaling into data-movement events whose cost is proportional to state size. Plan for that from the start: persistent state, standbys, static identities and capacity for restore traffic on the brokers. Remember that restoring reads the whole changelog from the brokers, so many instances restoring at once can also slow other consumers of the cluster. Losing a persistent volume, for example after a node replacement, falls back to a full restore; standbys are what keep that case fast.',
+    misconceptions: [
+      {
+        claim: 'Kafka Streams rebuilds state by reprocessing the input topics.',
+        correction: 'It restores stores from their changelog topics, which contain the store updates, not the input.',
+      },
+      {
+        claim: 'Standby replicas make local persistent storage unnecessary.',
+        correction: 'Standbys help when tasks move. In a rolling update, every instance restarts, and without persistent state each one still restores what it is assigned when it comes back.',
+      },
+    ],
+    modelAnswer:
+      'The state stores live on emptyDir, so every new pod starts with no RocksDB data and has to replay the changelog topics for each stateful task it gets, around forty gigabytes per instance. A rolling update does that six times, and with zero standbys nobody has a warm copy, so tasks sit idle while they restore and lag builds up.\n\nI would fix it in layers. First, a StatefulSet with persistent volumes, so a restarted instance comes back with its files and checkpoint and only restores the tail of the changelog. Second, static membership with the pod ordinal as instance id and a session timeout longer than a restart, so tasks wait for the pod instead of moving. Third, one standby replica, placed in another zone, so losing an instance or a volume does not mean a full restore. The newer assignor then keeps tasks on caught-up instances and warms up new ones in the background. I would also look at whether the stores and changelogs are bigger than they need to be.\n\nTo verify, I would measure restore time and remaining records with a restore listener, and do a rolling deployment with production-sized state while watching lag and scoring latency.',
+    followUps: [
+      {
+        prompt: 'A node fails and a pod comes back on another node without its persistent volume. Walk through what happens with and without standby replicas.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Without standbys, the tasks of that instance move or wait, and whoever runs them restores the full changelog',
+          'With standbys, the assignor promotes an instance with a warm, nearly caught-up copy to active almost immediately',
+          'The returning empty instance gets warmup replicas and receives active tasks only after catching up (acceptable.recovery.lag)',
+          'Rack-aware standby placement prevents the standby from sharing the failed failure domain',
+        ],
+        modelAnswer:
+          'Without standbys, whichever instance ends up running those tasks has to replay their changelogs from the beginning, so we are back to the thirty-minute stall for those partitions. With one standby, another instance already has a copy that is only slightly behind, so the assignor makes it active and processing resumes after a short catch-up. The pod that came back empty is not given active tasks straight away: it gets warmup replicas, restores in the background, and the probing rebalances move tasks to it once it is within the acceptable recovery lag. I would place standbys in a different zone with the rack-aware tags, otherwise a zone failure could take out the active and the standby together.',
+      },
+      {
+        prompt: 'The team proposes switching to `exactly_once_v2` at the same time. What does that change for state, restores and the deployment plan?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Store updates, changelog writes, output and input offsets become part of Kafka transactions',
+          'Changelog and output topics are read with read_committed during restore, so aborted updates are skipped',
+          'After an unclean crash, local state may have to be rebuilt more completely, because uncommitted local changes cannot be trusted',
+          'Make one change at a time and measure restore behaviour under each guarantee',
+        ],
+        modelAnswer:
+          'Exactly-once puts the changelog writes, the output records and the input offsets into one transaction per commit, and restores read the changelog with read committed, so state never reflects an aborted transaction. The catch for this problem is crash behaviour: local RocksDB may contain writes from a transaction that was aborted, so after an unclean shutdown Streams cannot trust the local copy as freely and may rebuild more of it from the changelog. That makes persistent volumes alone less effective after crashes and makes standbys more important. I would not combine the two changes; I would fix restores first, measure, and then switch the guarantee and measure again.',
+      },
+    ],
+    prerequisites: ['Kafka Streams state stores and changelog topics', 'Consumer group rebalancing', 'Kubernetes StatefulSets'],
+    versions: [
+      { tech: 'Kafka Streams', range: '2.3+', note: 'Static membership via group.instance.id (KIP-345).' },
+      { tech: 'Kafka Streams', range: '2.6+', note: 'Warmup replicas, acceptable.recovery.lag and probing rebalances (KIP-441).' },
+      { tech: 'Kafka Streams', range: '3.2+', note: 'Rack-aware standby placement with rack.aware.assignment.tags (KIP-708).' },
+    ],
+    references: [
+      { title: 'Apache Kafka 4.0 documentation: Kafka Streams configuration', url: 'https://kafka.apache.org/40/streams/developer-guide/config-streams/', kind: 'official' },
+      { title: 'KIP-441: Smooth Scaling Out for Kafka Streams', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-441%3A+Smooth+Scaling+Out+for+Kafka+Streams', kind: 'spec' },
+      { title: 'KIP-345: Introduce static membership protocol to reduce consumer rebalances', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-345%3A+Introduce+static+membership+protocol+to+reduce+consumer+rebalances', kind: 'spec' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

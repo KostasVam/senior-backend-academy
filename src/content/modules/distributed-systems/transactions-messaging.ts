@@ -380,4 +380,457 @@ export default defineQuestions('distributed-systems', 'transactions-messaging', 
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'distsys-txmsg-005',
+    tags: ['transactional-outbox', 'relay', 'kafka', 'ordering', 'at-least-once'],
+    difficulty: 'advanced',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Completing a polling relay for a transactional outbox',
+    prompt:
+      'An order service writes events to an `outbox` table in the same PostgreSQL transaction as its business changes. The relay below publishes them to Kafka. Exactly one relay instance runs at a time. Requirements: every committed event is published at least once, none is skipped, and events of the same order reach consumers in the order they were written.\n\nComplete the code.',
+    template: {
+      language: 'java',
+      code: code`
+        @Scheduled(fixedDelay = 200)
+        @Transactional
+        public void publishPending() throws Exception {
+            List<OutboxRow> batch = jdbc.query("""
+                SELECT id, aggregate_id, payload
+                FROM outbox
+                WHERE {{filter}}
+                ORDER BY id
+                LIMIT 500
+                """, OutboxRow.MAPPER);
+
+            for (OutboxRow row : batch) {
+                producer.send(new ProducerRecord<>("order-events", {{key}}, row.payload())){{wait}};
+            }
+
+            jdbc.update("UPDATE outbox SET published_at = now() WHERE id = ANY(?)", idsOf(batch));
+        }
+      `,
+    },
+    blanks: [
+      {
+        id: 'filter',
+        options: [
+          {
+            id: 'unpublished',
+            text: '`published_at IS NULL`',
+            rationale:
+              'Correct. The relay selects by state, not by position, so a row from a transaction that committed late is still found on a later poll.',
+          },
+          {
+            id: 'after-last-id',
+            text: '`id > :lastPublishedId`',
+            rationale:
+              'Sequence values are assigned at insert, not at commit. A transaction that took id 41 and commits after id 42 has been published is skipped for ever.',
+          },
+          {
+            id: 'after-last-poll',
+            text: '`created_at > :lastPollStartedAt`',
+            rationale:
+              '`created_at` is set when the row is inserted. A transaction that inserted before the last poll but committed after it is invisible to that poll and excluded from every later one.',
+          },
+        ],
+        answer: 'unpublished',
+      },
+      {
+        id: 'key',
+        options: [
+          {
+            id: 'aggregate',
+            text: '`row.aggregateId()`',
+            rationale:
+              'Correct. All events of one order go to the same partition, and Kafka preserves order within a partition.',
+          },
+          {
+            id: 'event-id',
+            text: '`row.id()`',
+            rationale:
+              'Each event has a different key, so events of one order are spread over partitions and consumed in parallel, in any order.',
+          },
+          {
+            id: 'null-key',
+            text: '`null`',
+            rationale:
+              'Without a key the producer chooses partitions itself, batch by batch, so events of one order can land on different partitions.',
+          },
+        ],
+        answer: 'aggregate',
+      },
+      {
+        id: 'wait',
+        options: [
+          {
+            id: 'get',
+            text: '`.get()`',
+            rationale:
+              'Correct. Waiting for the broker\'s acknowledgement makes a failed send throw, which rolls the transaction back, so the rows stay unpublished and are retried.',
+          },
+          {
+            id: 'fire-forget',
+            text: 'nothing (fire and forget)',
+            rationale:
+              'The rows are marked as published when the transaction commits, whether or not the sends later succeed. A failed send loses the event.',
+          },
+          {
+            id: 'tiny-timeout',
+            text: '`.get(1, TimeUnit.MILLISECONDS)`',
+            rationale:
+              'An acknowledgement rarely arrives within a millisecond, so this throws `TimeoutException` on most batches. The transaction rolls back after sends that may well succeed, and every poll republishes the same events.',
+          },
+        ],
+        answer: 'get',
+      },
+    ],
+    explanation:
+      'Each blank protects one of the three requirements.\n\n**No event skipped: select by state.** A relay that remembers a position (the last id or the last poll time) assumes rows become visible in that order. They do not. Ids and `created_at` are fixed at insert, but rows become visible at commit, and transactions commit in a different order from the one in which they inserted. A short transaction can commit id 42 while a longer one holding id 41 is still open; the relay publishes 42, records it as the high-water mark, and never looks back at 41. Selecting `published_at IS NULL` finds every committed, unpublished row, whenever it became visible. A partial index on unpublished rows keeps that query cheap.\n\n**Per-order ordering: key by aggregate.** Kafka orders records only within a partition, and the default partitioner sends equal keys to the same partition. Keying by the order id therefore keeps one order\'s events in sequence; keying by the event id or by nothing spreads them out.\n\n**At least once: wait for the acknowledgement before marking.** The update that marks rows as published commits with the transaction. It must only commit if the sends succeeded, so the relay waits for each send\'s result. If the relay crashes after sending and before committing, the rows are sent again on the next run. That duplicate is the "at least once", and consumers deduplicate by event id.\n\nOne refinement for throughput: calling `.get()` inside the loop waits for each record in turn. Sending the whole batch first, collecting the futures, and then waiting for all of them keeps the same guarantee with far fewer round trips; with the idempotent producer, which is the default in current clients, the producer\'s own retries do not reorder or duplicate records within a partition.',
+    productionImplications:
+      'The relay is where outbox designs fail quietly. Alert on the age of the oldest unpublished row, not on relay errors alone, because a relay that stops polling logs nothing. Make sure only one instance is active, or the second instance will publish the same rows and can reorder events of one order; if you need parallelism, partition the outbox by aggregate and give each relay its own share. Purge published rows on a schedule, and keep the polling query on a partial index such as `WHERE published_at IS NULL`, or it slows down as the table grows. Change data capture from the WAL is the alternative when polling latency or load becomes a problem.',
+    misconceptions: [
+      {
+        claim: 'Polling by increasing id is safe because ids come from a sequence.',
+        correction: 'Sequence order is insert order, not commit order. Rows from transactions that commit late appear behind the high-water mark and are skipped.',
+      },
+      {
+        claim: 'Kafka keeps all messages from one producer in order.',
+        correction: 'It keeps order per partition. Related events need the same key to share a partition.',
+      },
+      {
+        claim: 'Marking rows as published after calling `send` is enough.',
+        correction: '`send` is asynchronous. Unless the relay waits for the acknowledgement, the rows can be marked while the send is still pending or has failed.',
+      },
+    ],
+    modelAnswer:
+      'The filter has to be published_at IS NULL, because ids and created_at are assigned at insert time while rows become visible at commit time; a high-water mark skips rows from transactions that commit late. The key is the aggregate id, since Kafka only orders within a partition and equal keys share one. And I wait for the send result before the update commits, so a failed send rolls back and the rows are retried; a crash after sending just republishes, which consumers deduplicate. For throughput I would send the batch, collect the futures and wait on them all instead of blocking per record.',
+    followUps: [
+      {
+        prompt: 'Throughput requires more than one relay instance. How do you scale out without breaking per-order ordering or publishing rows twice concurrently?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Partition the work by aggregate: each instance owns a set of hash buckets of aggregate_id',
+          'Assign buckets through leader election or a lease per bucket, with fencing if a paused instance might resume',
+          '`FOR UPDATE SKIP LOCKED` alone spreads rows of one order across instances and can reorder them',
+          'Alternatively switch to log-based change data capture, which reads in commit order',
+        ],
+      },
+      {
+        prompt: 'The outbox table has grown to 200 million rows and the poll takes seconds. What do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Add a partial index on unpublished rows so the poll touches only pending ones',
+          'Delete or archive published rows regularly, in small batches to avoid long locks and bloat',
+          'Consider partitioning the outbox table by time and dropping old partitions',
+          'Watch autovacuum on the table, since it has a high rate of inserts, updates and deletes',
+        ],
+      },
+    ],
+    prerequisites: ['Transactional outbox', 'Kafka partitions and keys', 'Transaction visibility'],
+    versions: [
+      { tech: 'Kafka clients', range: '3.0+ (including 4.x)', note: '`enable.idempotence` defaults to true, so producer-internal retries do not duplicate or reorder within a partition.' },
+    ],
+    references: [
+      { title: 'Microservices.io: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      {
+        title: 'Apache Kafka 4.0 Javadoc: KafkaProducer',
+        url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',
+        kind: 'official',
+      },
+      {
+        title: 'KIP-679: Producer will enable the strongest delivery guarantee by default',
+        url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-679%3A+Producer+will+enable+the+strongest+delivery+guarantee+by+default',
+        kind: 'spec',
+      },
+    ],
+    hints: ['When does a row get its id, and when does it become visible to the relay?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-txmsg-006',
+    tags: ['transactional-outbox', 'idempotent-consumer', 'idempotency-key', 'compensation', 'saga'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching four workflow failures to the mechanism that prevents them',
+    prompt:
+      'Each failure on the left happened in a system of services that communicate through a message broker and HTTP. Match it with the mechanism that prevents it. One mechanism is not used.',
+    left: [
+      {
+        id: 'lost-event',
+        text: 'The order service commits a new order, then crashes before sending `OrderPlaced` to the broker. Billing never hears about the order.',
+      },
+      {
+        id: 'double-credit',
+        text: 'The broker redelivers a `RefundIssued` message after a consumer restart, and the customer\'s account is credited twice.',
+      },
+      {
+        id: 'client-retry',
+        text: 'A mobile app\'s `POST /payments` times out, the app retries, and the customer is charged twice although the first request had succeeded.',
+      },
+      {
+        id: 'half-done',
+        text: 'A trip booking reserved a hotel and then failed to book the flight. The hotel reservation stays in place although the trip was never booked.',
+      },
+    ],
+    right: [
+      { id: 'outbox', text: 'Transactional outbox' },
+      { id: 'inbox', text: 'Idempotent consumer with a processed-message table (inbox)' },
+      { id: 'idem-key', text: 'Idempotency key sent by the client and stored by the server' },
+      { id: 'compensation', text: 'Compensating transaction in a saga' },
+      { id: 'backoff', text: 'Exponential backoff with jitter on retries' },
+    ],
+    pairs: {
+      'lost-event': 'outbox',
+      'double-credit': 'inbox',
+      'client-retry': 'idem-key',
+      'half-done': 'compensation',
+    },
+    explanation:
+      '- **Lost event: transactional outbox.** The failure is a dual write: database and broker updated separately. The outbox writes the event into the same database transaction as the order, and a relay publishes it afterwards, so a committed order always produces its event.\n- **Duplicate processing of a redelivered message: idempotent consumer.** Brokers deliver at least once. The consumer records each message id in the same transaction as its effect, under a unique constraint, and skips ids it has seen.\n- **Client retry after a timeout: idempotency key.** A timeout does not tell the client whether the request succeeded. The client sends a unique key per intent; the server stores the key with the result and answers a repeat with the stored result instead of charging again.\n- **Half-finished multi-service workflow: compensation.** Each step committed locally, so there is nothing to roll back. A saga runs a compensating action for every completed step (cancel the hotel reservation) when a later step fails.\n\n**Backoff with jitter** controls *when* retries happen so that they do not overwhelm a recovering service. It does nothing to stop a retry from being applied twice, which is the danger in the client-retry case.',
+    productionImplications:
+      'These four mechanisms are usually needed together, because they cover different hops: producer to broker (outbox), broker to consumer (inbox), client to API (idempotency key), and across services (saga). A design review can walk each hop and ask what happens on a crash between two steps and on a retry. Each mechanism adds state to keep and purge (outbox rows, inbox ids, stored keys and responses) with retention longer than the longest possible retry or redelivery delay.',
+    misconceptions: [
+      {
+        claim: 'Retries with backoff make it safe to retry any request.',
+        correction: 'Backoff spaces retries out. Whether a retry is safe depends on the operation being idempotent, for example through an idempotency key.',
+      },
+      {
+        claim: 'A broker with exactly-once settings removes the need for idempotent consumers.',
+        correction: 'Side effects outside the broker, such as a database credit, are not covered by the broker\'s guarantees and must be deduplicated by the consumer.',
+      },
+    ],
+    modelAnswer:
+      'The lost event is a dual-write problem, so a transactional outbox: write the event in the same transaction as the order and relay it afterwards. The double credit comes from at-least-once redelivery, so the consumer must be idempotent, recording the message id in the same transaction as the credit. The double charge after a client timeout needs an idempotency key, so the server can recognise the retry and return the original result. The dangling hotel reservation needs a saga compensation, since each step already committed. Backoff with jitter is useful for retries but prevents none of these.',
+    followUps: [
+      {
+        prompt: 'How long must the server keep idempotency keys, and what happens if it forgets one too early?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'At least as long as any client may retry the same intent, including offline mobile clients that retry later',
+          'A forgotten key makes a late retry look new, and the operation runs again',
+          'Publish the retention period in the API contract and reject keys that are too old if you can detect them',
+          'Store keys with the response and an expiry, and purge them on a schedule',
+        ],
+      },
+      {
+        prompt: 'The compensating action fails too: the hotel API refuses the cancellation. What now?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Compensations must be retried until they succeed, with backoff and an idempotency key of their own',
+          'Keep the saga in a visible "compensating" state rather than reporting success or failure',
+          'After a limit, alert and hand over to a manual process with full context',
+          'Some actions cannot be undone; the design should order steps so those come last',
+        ],
+      },
+    ],
+    prerequisites: ['At-least-once delivery', 'Local transactions'],
+    versions: [],
+    references: [
+      { title: 'Microservices.io: Pattern: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
+      { title: 'Microservices.io: Pattern: Saga', url: 'https://microservices.io/patterns/data/saga.html', kind: 'article' },
+      {
+        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
+        kind: 'article',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-txmsg-007',
+    tags: ['deduplication', 'idempotent-consumer', 'message-identity', 'transactional-outbox'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which identifiers can serve as a consumer\'s deduplication key',
+    prompt:
+      'An inventory service publishes `StockAdjusted { sku, delta }` events through a transactional outbox and a relay. The relay can publish the same outbox row more than once after a crash. Identical adjustments (the same SKU and the same delta) legitimately occur many times a day. A consumer must apply each adjustment exactly once by recording a deduplication key in the same transaction as its effect.\n\nSelect every value that works as that key.',
+    options: [
+      {
+        id: 'event-uuid',
+        text: 'A UUID generated when the outbox row is inserted and carried in a message header.',
+        rationale:
+          'Correct. It is created once per business event, inside the producing transaction, and every republication carries the same value.',
+      },
+      {
+        id: 'aggregate-version',
+        text: 'The pair (SKU, stock version), where the version of the SKU\'s stock record is incremented in the same transaction that writes the event.',
+        rationale:
+          'Correct. Each adjustment of a SKU gets a new version, and a republished copy of the same event carries the same pair.',
+      },
+      {
+        id: 'outbox-pk',
+        text: 'The name of the producing service combined with the outbox row\'s primary key.',
+        rationale:
+          'Correct. The primary key identifies the event row, so all copies published from it share it. The service name keeps keys from different producers apart.',
+      },
+      {
+        id: 'offset',
+        text: 'The topic, partition and offset of the record as received by the consumer.',
+        rationale:
+          'They identify a broker record, not an event. When the relay republishes the same row, the copy is a new record with a new offset, so the duplicate gets through.',
+      },
+      {
+        id: 'payload-hash',
+        text: 'A SHA-256 hash of the message payload.',
+        rationale:
+          'Two legitimate adjustments with the same SKU and delta have the same payload, so the second real adjustment would be discarded as a duplicate.',
+      },
+      {
+        id: 'send-time',
+        text: 'The timestamp set by the relay when it publishes the message.',
+        rationale:
+          'A republished copy is sent at a different time, so it gets a different key and is applied again.',
+      },
+    ],
+    answer: ['event-uuid', 'aggregate-version', 'outbox-pk'],
+    explanation:
+      'A deduplication key must identify the **business event**, not a particular delivery of it. It has to satisfy two conditions:\n\n1. **Stable across copies.** Every redelivery and every republication of the same event carries the same key. That means the key must be fixed when the event is created, inside the producing transaction, and stored with it.\n2. **Unique across events.** Two different events never share a key, even if their content is identical.\n\nApplying the test:\n\n- A **UUID written into the outbox row** is fixed at creation and unique. This is the standard choice.\n- **(SKU, version)** is fixed in the same transaction and unique per adjustment. It also lets the consumer detect gaps and reordering, since versions are consecutive.\n- **Service plus outbox primary key** is fixed at creation and unique for the producer; the service name prevents collisions between producers using the same id range.\n- **Topic-partition-offset** is assigned by the broker each time a record is appended. A republished copy is a new record with a new offset, so it fails condition 1. It is fine for deduplicating redeliveries of the *same* record, and useless for producer-side duplicates.\n- **A hash of the payload** fails condition 2 here, because identical adjustments are legitimate. Content-based deduplication only works when the payload itself contains a unique id.\n- **The publish timestamp** changes with each publication, failing condition 1.',
+    productionImplications:
+      'Put the event id into the event when it is created and propagate it unchanged through relays, retries, dead-letter queues and replays. Tooling that "re-sends" events by building new ones from the database without the original id breaks deduplication downstream. Size the consumer\'s deduplication table by retention: keep keys longer than the longest possible delay between copies, including replays from backups or from the beginning of a topic, or use a version-based key that never expires because it is compared rather than looked up.',
+    misconceptions: [
+      {
+        claim: 'The broker offset uniquely identifies a message, so it is a good deduplication key.',
+        correction: 'It identifies a record in the log. A producer-side duplicate is a second record with its own offset.',
+      },
+      {
+        claim: 'Identical messages are duplicates.',
+        correction: 'Two distinct events can have identical content. Deduplication needs an identity assigned when the event is created.',
+      },
+    ],
+    modelAnswer:
+      'The key has to be fixed when the event is created and travel with every copy, and it has to differ between distinct events. A UUID stored in the outbox row works, so does the SKU plus a version bumped in the same transaction, and so does the outbox primary key qualified by the service name. The offset fails because a republished copy is a new record with a new offset, the publish timestamp changes on every publication, and a payload hash would throw away genuine repeated adjustments with the same SKU and delta.',
+    followUps: [
+      {
+        prompt: 'With the (SKU, version) key, the consumer receives version 12 before version 11. What should it do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Versions reveal the gap: 11 is missing',
+          'If adjustments commute (pure deltas), it can apply 12 and later 11, deduplicating both',
+          'If the consumer keeps derived state that depends on order, it should hold 12 or reject it until 11 arrives',
+          'Find out why order was lost: different partition keys, parallel relays or retries via a dead-letter queue',
+        ],
+      },
+      {
+        prompt: 'A team wants to replay all events from the start of a topic into a new consumer. What does that require of deduplication?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The new consumer starts with an empty deduplication store, so duplicates within the history must still be caught by their keys',
+          'Keys must be stored for the whole replay, or a version-based comparison used instead of a time-limited table',
+          'Existing consumers must not receive the replay, or they must recognise every key, including ones older than their retention',
+          'Effects with external side effects (emails, payments) must be suppressed during a replay',
+        ],
+      },
+    ],
+    prerequisites: ['Idempotent consumer', 'Transactional outbox'],
+    versions: [],
+    references: [
+      { title: 'Microservices.io: Pattern: Idempotent Consumer', url: 'https://microservices.io/patterns/communication-style/idempotent-consumer.html', kind: 'article' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 12, Exactly-once execution of an operation; Uniquely identifying requests' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-txmsg-008',
+    tags: ['idempotency-key', 'http-api', 'payments', 'retries'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'An idempotency key reused with a different request body',
+    prompt:
+      'A payments API accepts an `Idempotency-Key` header on `POST /payments` and stores each key with a fingerprint of the request and the response. A client sends a payment of 100.00 EUR with key `k-7f3a`, which succeeds with `201 Created`. Ten minutes later the same client sends `POST /payments` with the same key `k-7f3a` but an amount of 250.00 EUR.\n\nWhat should the server do?',
+    options: [
+      {
+        id: 'reject',
+        text: 'Reject the request with a client error saying the key was already used for a different request, and create no payment.',
+        rationale:
+          'Correct. The key names one intent. A different body under the same key is a client bug, and the only safe response is to refuse and say why. The IETF draft recommends 422.',
+      },
+      {
+        id: 'replay',
+        text: 'Return the stored `201 Created` response of the 100.00 EUR payment, because the key has already been processed.',
+        rationale:
+          'The client would believe that its 250.00 EUR payment succeeded. Replaying a stored response is right only for a true retry of the same request.',
+      },
+      {
+        id: 'new-payment',
+        text: 'Create a new 250.00 EUR payment, because a different body shows that this is a different payment.',
+        rationale:
+          'Then the key no longer protects anything: a client that reuses keys by mistake gets duplicate or unexpected charges, and the server silently changes what the key means.',
+      },
+      {
+        id: 'update',
+        text: 'Change the existing payment to 250.00 EUR and return its updated representation.',
+        rationale:
+          'A `POST` with an idempotency key creates at most one resource; it is not an update. Silently changing an executed payment amount is worse than either alternative.',
+      },
+      {
+        id: 'conflict-retry',
+        text: 'Return `409 Conflict` and ask the client to retry later, when the first request has finished.',
+        rationale:
+          'That response is for a repeat that arrives while the original request is still being processed. Here the original finished ten minutes ago, and retrying later will never succeed.',
+      },
+    ],
+    answer: 'reject',
+    explanation:
+      'An idempotency key identifies **one client intent**. The server\'s contract is: the first request with a key is executed; any later request with the same key and the same content gets the same result without executing again.\n\nA request with the same key and **different content** is neither a retry nor a legitimate new request. It is a client bug, usually a key generated once and reused, or a key derived from something that is not unique per intent. Every way of "handling" it silently is harmful:\n\n- Replaying the old response tells the client that the 250.00 EUR payment exists.\n- Executing it as new defeats the purpose of the key.\n- Updating the payment changes money movement without a request to do so.\n\nSo the server refuses, creates nothing and explains. That is why the server stores a **fingerprint of the request** (a hash of the method, path and body) with the key: to tell a true retry from a misuse. The IETF HTTP API working group\'s draft for the `Idempotency-Key` header recommends `422` for a reused key with a different payload, `409` for a repeat that arrives while the first request is still in progress, and `400` when a required key is missing.',
+    productionImplications:
+      'Log and count key-misuse rejections; a spike usually means a client release that generates keys wrongly, such as one key per session instead of per payment. Document which fields form the fingerprint, since some (timestamps, tracing headers) legitimately vary between retries and must be excluded. Store the key, fingerprint and response atomically with the payment itself, or in a store with the same durability, so that a crash cannot leave a payment without its key record.',
+    misconceptions: [
+      {
+        claim: 'An idempotency key means "return the stored response for this key", whatever the request.',
+        correction: 'Only for a repeat of the same request. A different request under the same key must be rejected, which requires storing a fingerprint.',
+      },
+      {
+        claim: '`409 Conflict` is the right answer for any reuse of a key.',
+        correction: 'In the IETF draft, 409 signals that the original request is still being processed. A reuse with a different payload gets 422.',
+      },
+    ],
+    modelAnswer:
+      'It should reject the request with a client error, 422 in the IETF draft, saying the key was already used for a different request, and create nothing. The key stands for one intent, so the same key with a different amount is a client bug, not a retry. Replaying the stored 201 would make the client believe the 250 euro payment happened, and executing or updating defeats the key. That is why the server stores a request fingerprint with each key, to distinguish a real retry from misuse, and I would alert on these rejections because they usually mean a client is generating keys wrongly.',
+    followUps: [
+      {
+        prompt: 'The retry arrives while the first request is still running, for example waiting on the card processor. How should the server behave, and how do you implement that safely?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Answer 409 (or ask the client to retry later) without starting a second execution',
+          'Insert the key with an "in progress" state under a unique constraint before doing the work, so the second request fails the insert',
+          'Record the final response with the key when the work completes',
+          'Handle crashes that leave a key in progress: expire or resolve it by checking the downstream state',
+        ],
+      },
+      {
+        prompt: 'Which request fields should the fingerprint include, and which not?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Include everything that defines the intent: method, path, amount, currency, payee, other body fields',
+          'Exclude fields that vary legitimately between retries: tracing headers, request timestamps, client-generated nonces for other purposes',
+          'Normalise the body (field order, whitespace) before hashing JSON',
+          'Document the rule so that client developers know what a retry must keep identical',
+        ],
+      },
+    ],
+    prerequisites: ['Idempotency', 'HTTP methods and status codes'],
+    versions: [],
+    references: [
+      {
+        title: 'IETF draft: The Idempotency-Key HTTP Header Field',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/',
+        kind: 'spec',
+      },
+      {
+        title: 'AWS Builders\' Library: Making retries safe with idempotent APIs',
+        url: 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/',
+        kind: 'article',
+      },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

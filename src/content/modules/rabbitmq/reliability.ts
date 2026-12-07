@@ -297,4 +297,363 @@ export default defineQuestions('rabbitmq', 'reliability', [
     estimatedSeconds: 540,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
+  {
+    id: 'rabbitmq-reliability-004',
+    tags: ['publisher-confirms', 'durability', 'quorum-queues', 'at-least-once'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What a publisher confirm does and does not tell you',
+    prompt:
+      'A publisher puts its channel in confirm mode (`confirm.select`) and publishes persistent messages to a RabbitMQ 4.x broker. Which statements about the acknowledgements it receives are true? Select all that apply.',
+    options: [
+      {
+        id: 'disk',
+        text: 'For a message routed to a durable classic queue, the broker sends `basic.ack` only once the message has been persisted to disk.',
+        rationale: 'True. For persistent messages routed to durable queues the documentation defines acceptance as persisting to disk; the broker may batch the fsync, which delays the ack, but it does not ack earlier.',
+      },
+      {
+        id: 'quorum-majority',
+        text: 'For a message routed to a quorum queue, `basic.ack` means that a majority of the queue\'s replicas have accepted the message.',
+        rationale: 'True. A quorum queue confirms once a quorum of its members has accepted the message and reported it to the leader.',
+      },
+      {
+        id: 'consumer-received',
+        text: '`basic.ack` tells the publisher that a consumer has received the message.',
+        rationale: 'False. Publisher confirms are about the broker taking responsibility. Consumer delivery and acknowledgement are a separate, later exchange the publisher never sees.',
+      },
+      {
+        id: 'strict-order',
+        text: 'The publisher may rely on confirms arriving in exactly the order in which it published the messages.',
+        rationale: 'False. Confirms usually arrive in publish order, but they are asynchronous and the documentation advises applications not to depend on their order.',
+      },
+      {
+        id: 'multiple',
+        text: 'A single `basic.ack` with the `multiple` flag set can confirm every outstanding message up to and including a given sequence number.',
+        rationale: 'True. The broker may confirm a range in one frame, so the publisher must clear all entries up to that sequence number, not just one.',
+      },
+      {
+        id: 'nack-unroutable',
+        text: 'A message that matches no binding is reported to the publisher with `basic.nack`.',
+        rationale: 'False. An unroutable message is confirmed positively as soon as the exchange has determined that no queue matches. `basic.nack` signals an internal error in a queue process, or a queue refusing the message, such as `reject-publish` overflow.',
+      },
+    ],
+    answer: ['disk', 'quorum-majority', 'multiple'],
+    explanation:
+      'A publisher confirm is the broker saying "I have taken responsibility for this message". What that means depends on where the message went:\n\n- **Routed to durable queues, persistent message:** accepted once persisted to disk. Fsyncs are batched, so confirm latency can be a few hundred milliseconds under light load.\n- **Routed to a quorum queue:** accepted once a majority of the members have the message.\n- **Unroutable:** confirmed as soon as the exchange finds no destination. A mandatory message is first returned with `basic.return`.\n\nConfirms are asynchronous. Each carries a sequence number and possibly the `multiple` flag, which covers every outstanding message up to and including that number. They usually arrive in order, but code should not depend on it.\n\nA confirm says nothing about consumers. A consumer receiving and acknowledging the message happens later, on another channel, and is invisible to the publisher.\n\n`basic.nack` means the broker could not take responsibility, for example because of an internal error in the queue process or a queue that rejects publishes when full. The publisher should publish again. If the connection fails before a confirm arrives, the outcome is unknown, and republishing may create a duplicate.',
+    productionImplications:
+      'Publishers must keep every unconfirmed message until it is confirmed, handle `multiple`, republish on nack or connection loss, and bound the number of outstanding messages so that a slow broker applies back-pressure instead of exhausting memory. Because republishing after an unknown outcome creates duplicates, consumers must deduplicate. Confirms do not prove routing: pair them with `mandatory` and a return handler, or an alternate exchange. Monitor confirm latency; a sudden rise usually means disk or replication pressure on the broker.',
+    misconceptions: [
+      {
+        claim: 'A publisher confirm means the message was delivered.',
+        correction: 'It means the broker accepted responsibility for it. Delivery to a consumer is a separate step the publisher does not observe.',
+      },
+      {
+        claim: 'Each published message gets its own confirm.',
+        correction: 'The broker may confirm many messages with one `basic.ack` carrying the `multiple` flag.',
+      },
+    ],
+    modelAnswer:
+      'A confirm means the broker has taken responsibility for the message. For a persistent message to a durable classic queue that is after it is on disk; for a quorum queue it is when a majority of replicas have it. The broker can confirm a range at once with the multiple flag, so I clear everything up to that sequence number. Two things it does not mean: it is not a delivery receipt from a consumer, and an unroutable message is acked too, not nacked. And I should not depend on confirms arriving in publish order.',
+    followUps: [
+      {
+        prompt: 'The connection drops while 300 messages are unconfirmed. What does the publisher know about them, and what should it do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Their outcome is unknown: some may be enqueued, some not',
+          'The publisher republishes all of them on a new channel after reconnecting',
+          'Sequence numbers restart on the new channel, so tracking must be rebuilt',
+          'Consumers will see some duplicates and must be idempotent',
+        ],
+      },
+    ],
+    prerequisites: ['Publishing to exchanges', 'Durable queues and persistent messages'],
+    versions: [{ tech: 'RabbitMQ', range: '3.x and 4.x', note: 'Publisher confirm semantics per queue type as described in the documentation.' }],
+    references: [
+      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official' },
+      { title: 'RabbitMQ tutorial 7: Publisher Confirms', url: 'https://www.rabbitmq.com/tutorials/tutorial-seven-java', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'rabbitmq-reliability-005',
+    tags: ['publisher-confirms', 'multiple-flag', 'duplicates', 'outstanding-confirms'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'An order publisher whose map of pending confirms keeps growing',
+    prompt:
+      'An order publisher tracks unconfirmed messages in a map keyed by publish sequence number. A scheduled job (not shown) republishes every entry that has stayed in the map for more than 30 seconds.\n\nIn production the map grows steadily during busy periods, and the fulfilment service receives duplicates of orders that the broker had in fact confirmed. There are no nacks in the logs.\n\nSelect the **one line** that causes this.',
+    snippet: {
+      language: 'java',
+      code: code`
+        ConcurrentNavigableMap<Long, Order> outstanding = new ConcurrentSkipListMap<>();
+        channel.confirmSelect();
+        channel.addConfirmListener(
+            (seqNo, multiple) -> {                            // ack
+                outstanding.remove(seqNo);
+            },
+            (seqNo, multiple) -> {                            // nack
+                if (multiple) {
+                    ConcurrentNavigableMap<Long, Order> nacked = outstanding.headMap(seqNo, true);
+                    retryQueue.addAll(nacked.values());
+                    nacked.clear();
+                } else {
+                    retryQueue.add(outstanding.remove(seqNo));
+                }
+            });
+
+        for (Order order : batch) {
+            outstanding.put(channel.getNextPublishSeqNo(), order);
+            channel.basicPublish("orders.x", "order.created", true,
+                    MessageProperties.PERSISTENT_BASIC, serialize(order));
+        }
+      `,
+    },
+    answer: [5],
+    lineNotes: {
+      '9': 'The nack path handles a range correctly: `headMap(seqNo, true)` is a view of every entry up to and including `seqNo`, and clearing the view removes them from the map.',
+      '18': 'Taking the sequence number before `basicPublish` is the documented pattern. The number returned is the one this publish will carry.',
+      '19': 'Publishing with `mandatory=true` is good practice. Returns would need a return listener, but they do not explain confirmed messages being republished.',
+    },
+    explanation:
+      'Line 5 ignores the `multiple` flag. When the broker confirms with `multiple=true` and sequence number 120, it confirms **every** outstanding message up to and including 120. The listener removes only entry 120; entries 101 to 119 stay in the map although the broker has them.\n\nThe broker uses `multiple` whenever it can batch, which happens most under load. So during busy periods many confirmed messages stay behind, the map grows, and the 30-second sweeper republishes them. Fulfilment receives a second copy of orders that were never at risk.\n\nThe fix mirrors the nack branch:\n\n```java\nif (multiple) {\n    outstanding.headMap(seqNo, true).clear();\n} else {\n    outstanding.remove(seqNo);\n}\n```\n\nThe rest of the publisher is sound: the sequence number is read before the publish, the map is concurrent because the listener runs on a different thread, and the nack branch handles ranges.',
+    productionImplications:
+      'This bug is invisible in tests that publish slowly, because the broker then tends to confirm one message at a time. It shows up as memory growth in the publisher and as duplicate processing downstream, which teams often blame on the consumer. Prefer a maintained abstraction (for example the confirm callbacks of a framework) over hand-written bookkeeping, test it with bursts, and export the number of outstanding confirms as a metric: it should stay near the in-flight window, not grow.',
+    misconceptions: [
+      {
+        claim: 'The broker sends one confirm per message.',
+        correction: 'It may confirm many messages with one ack carrying `multiple=true`; the publisher must treat it as a range.',
+      },
+      {
+        claim: 'Duplicates downstream always mean the consumer redelivered or failed to acknowledge.',
+        correction: 'Publishers that republish messages they wrongly believe unconfirmed are an equally common source.',
+      },
+    ],
+    modelAnswer:
+      'The ack callback ignores the multiple flag. When the broker confirms sequence number 120 with multiple set, everything up to 120 is confirmed, but line 5 only removes 120. The rest stays in the map, the map grows under load because that is when the broker batches confirms, and the sweeper republishes orders that were already safe, which is where the duplicates come from. The fix is to clear the head map up to and including the sequence number when multiple is true, exactly as the nack branch already does.',
+    followUps: [
+      {
+        prompt: 'Even with the fix, the sweeper can still republish a message that the broker had accepted. When, and what does that imply for the consumer?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If the confirm is delayed past 30 seconds, or lost because the connection drops, the outcome is unknown',
+          'Republishing in that case is correct for at-least-once delivery but creates a duplicate',
+          'The consumer must deduplicate on a stable business id, such as the order id, carried in the message',
+          'The sweeper timeout should be well above normal confirm latency to keep duplicates rare',
+        ],
+      },
+    ],
+    prerequisites: ['Publisher confirms', 'Concurrent maps in Java'],
+    versions: [{ tech: 'RabbitMQ Java client', range: '5.x', note: 'ConfirmListener callbacks receive the sequence number and the multiple flag.' }],
+    references: [
+      { title: 'RabbitMQ tutorial 7: Publisher Confirms (handling confirms asynchronously)', url: 'https://www.rabbitmq.com/tutorials/tutorial-seven-java', kind: 'official' },
+      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official' },
+    ],
+    hints: ['Compare how the two callbacks use their second parameter.'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'rabbitmq-reliability-006',
+    tags: ['consumer-acknowledgements', 'multiple-flag', 'message-loss', 'concurrency'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'single',
+    title: 'Payouts that vanish after a worker pod is killed',
+    prompt:
+      'A payout worker consumes the quorum queue `payouts` and processes messages on a pool of 16 threads. To reduce acknowledgement traffic, a single scheduler thread acknowledges in batches, as shown. All channel calls for acknowledgements are made from that one thread.\n\nAfter a worker pod was killed by the out-of-memory killer, reconciliation found 11 payouts that were never executed. The broker shows no redeliveries for them, the queue is empty and no error was logged for those messages.\n\nWhat explains the loss?',
+    exhibits: [
+      {
+        id: 'worker-code',
+        kind: 'code',
+        language: 'java',
+        title: 'Payout worker (RabbitMQ Java client)',
+        code: code`
+          channel.basicQos(50);
+          AtomicLong highestDone = new AtomicLong();
+          long[] lastAcked = {0};
+
+          ackScheduler.scheduleWithFixedDelay(() -> {
+              long tag = highestDone.get();
+              if (tag > lastAcked[0]) {
+                  try {
+                      channel.basicAck(tag, true);
+                      lastAcked[0] = tag;
+                  } catch (IOException e) {
+                      log.error("ack failed", e);
+                  }
+              }
+          }, 100, 100, TimeUnit.MILLISECONDS);
+
+          channel.basicConsume("payouts", false, (consumerTag, delivery) -> {
+              long tag = delivery.getEnvelope().getDeliveryTag();
+              workers.submit(() -> {
+                  payoutService.execute(parse(delivery.getBody()));
+                  highestDone.accumulateAndGet(tag, Math::max);
+              });
+          }, consumerTag -> { });
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'multiple-covers-in-flight',
+        text: 'Acknowledging the highest finished tag with `multiple=true` also acknowledges lower tags that other threads were still processing.',
+        rationale:
+          'Correct. Threads finish out of order. When tag 40 finishes, the batch ack for 40 also settles tags 29 to 39 even if several are still running. When the pod died, those were already acknowledged, so the broker had no reason to redeliver them.',
+      },
+      {
+        id: 'prefetch-buffer',
+        text: 'The prefetch of 50 exceeds the 16 threads, so up to 34 messages wait in the client buffer, and buffered messages are lost when the process dies.',
+        rationale:
+          'Messages in the client buffer are unacknowledged deliveries. When the connection closes, the broker returns every unacknowledged delivery to the queue. A large prefetch causes uneven distribution, not loss.',
+      },
+      {
+        id: 'acker-lag',
+        text: 'The single scheduler thread falls behind under load, so acknowledgements are delayed and the broker drops messages that are not acknowledged in time.',
+        rationale:
+          'A slow acknowledgement does not drop a message. Unacknowledged deliveries stay with the consumer until settled or until the channel closes, after which they are requeued.',
+      },
+      {
+        id: 'not-replicated',
+        text: 'The payouts were lost on the broker side, because the process that died held the only copy of the queue state.',
+        rationale:
+          'The pod that died is a consumer. The queue is a quorum queue on the broker cluster, replicated independently of any client.',
+      },
+      {
+        id: 'channel-thread-safety',
+        text: 'Calling `basicAck` from a thread other than the consumer thread is not allowed, so some acknowledgements were applied to the wrong messages.',
+        rationale:
+          'The prompt states that all acknowledgement calls are made from one thread. Delivery tags identify deliveries on the channel; acknowledging from a single dedicated thread does not misattribute them.',
+      },
+    ],
+    answer: 'multiple-covers-in-flight',
+    explanation:
+      '`basic.ack` with `multiple=true` acknowledges **all outstanding deliveries on the channel up to and including** the given delivery tag. That is safe only when every lower tag is really finished, which is the case for a consumer that processes messages one at a time in delivery order.\n\nThis worker runs 16 threads, so completion order differs from delivery order. Suppose tags 29 to 40 are in flight and tag 40 finishes first. `highestDone` becomes 40, and the next batch ack settles 29 to 40. If the pod is killed now, the broker sees no unacknowledged deliveries for tags 29 to 39 and has nothing to requeue. Those payouts are lost without an error anywhere.\n\nThe same flaw has a second effect: a payout whose `execute` throws never updates `highestDone`, but a later tag will cover it, so failures are also acknowledged silently.\n\nFixes, in order of simplicity:\n\n- Acknowledge each delivery individually with `multiple=false` once its work is done (and reject failures explicitly).\n- If batching is needed, track completed tags and acknowledge with `multiple=true` only up to the highest tag below which **every** delivery has completed (a contiguous watermark).',
+    productionImplications:
+      'Batch acknowledgement is a micro-optimisation that rarely matters: per-message acks are cheap compared with a payout call. Where it does matter, a contiguous watermark is the only safe form with parallel processing. Losses like this surface only in reconciliation, so financial consumers should have one. Also note that a prefetch larger than the thread pool is not a loss risk, but it holds messages back from other workers and should roughly match the concurrency.',
+    misconceptions: [
+      {
+        claim: 'Messages prefetched but not yet processed are lost when a consumer crashes.',
+        correction: 'They are unacknowledged deliveries, and the broker requeues them when the channel or connection closes.',
+      },
+      {
+        claim: '`multiple=true` acknowledges a batch of messages that this thread processed.',
+        correction: 'It acknowledges every outstanding delivery on the channel up to the tag, whoever is processing them.',
+      },
+    ],
+    modelAnswer:
+      'The batch ack uses multiple true with the highest finished delivery tag, and multiple means everything up to and including that tag on the channel. With sixteen threads, tags finish out of order, so acking 40 also acks 29 to 39 even if some are still being processed. When the pod was killed, those deliveries were already settled, so the broker did not requeue them, and nothing logged an error. A failed payout is also swallowed, because a later tag covers it. I would ack each message individually after it succeeds and reject failures to a dead-letter queue, or, if batching really matters, ack only up to a contiguous watermark of completed tags.',
+    followUps: [
+      {
+        prompt: 'How would you implement a contiguous watermark for batch acknowledgements, and what does it cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Record completed tags in a sorted set; the watermark is the highest tag such that every tag up to it is completed',
+          'Ack with multiple=true up to the watermark, then discard those entries',
+          'One slow message holds back acknowledgement of everything after it, which can fill the prefetch window',
+          'Failed messages must be rejected individually, or they block the watermark for ever',
+        ],
+      },
+    ],
+    prerequisites: ['Consumer acknowledgements and delivery tags', 'Thread pools'],
+    versions: [{ tech: 'RabbitMQ', range: '3.x and 4.x', note: 'Semantics of basic.ack with multiple are unchanged.' }],
+    references: [
+      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms (acknowledging multiple deliveries)', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official' },
+      { title: 'RabbitMQ documentation: Java Client API Guide', url: 'https://www.rabbitmq.com/client-libraries/java-api-guide', kind: 'official' },
+    ],
+    hints: ['Which deliveries does one `basicAck(tag, true)` settle?', 'Do the 16 threads finish in the order the messages were delivered?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'rabbitmq-reliability-007',
+    tags: ['retry-strategies', 'backpressure', 'circuit-breaker', 'dead-letter-exchange', 'quorum-queues', 'resource-alarms'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A consumer whose downstream partner is down for two hours',
+    prompt:
+      'A notification service consumes about 50,000 messages an hour from a quorum queue on a RabbitMQ 4.x cluster and calls a partner\'s HTTP API for each one. Today the consumer retries each failure three times in-process with a short sleep, then rejects the message without requeue to a dead-letter queue.\n\nYesterday the partner API was down for two hours. Within minutes, almost every message was in the dead-letter queue, and the team spent the evening replaying them by hand. Some recipients received a notification twice.\n\nDesign the failure handling you would put in place instead. Cover transient versus permanent failures, a long outage, duplicates, and the effect on the broker.',
+    rubric: [
+      { id: 'classify', text: 'Separates permanent failures (bad payload, 4xx that will never succeed) from transient ones (timeouts, 5xx, 429), and dead-letters only the permanent ones immediately', weight: 3, level: 'must' },
+      { id: 'backoff', text: 'Uses delayed retries with increasing delays outside the consumer thread (wait queues per delay tier, or the broker\'s delayed retry features) and a bounded number of attempts', weight: 2, level: 'must' },
+      { id: 'outage-mode', text: 'Recognises that during an outage retrying each message is pointless: a circuit breaker stops consuming (pause or cancel the consumer) and probes the partner, so messages wait in the queue instead of burning attempts', weight: 3, level: 'must' },
+      { id: 'idempotency', text: 'Explains the duplicates (a call that succeeded but timed out, a crash before ack, manual replay) and proposes an idempotency key sent to the partner or a sent-log checked before calling', weight: 3, level: 'must' },
+      { id: 'capacity', text: 'Sizes the backlog (about 100,000 messages for two hours) and checks disk, memory and queue limits so that the backlog does not trigger resource alarms that block publishers of unrelated flows', weight: 2, level: 'senior' },
+      { id: 'delivery-limit', text: 'Knows that quorum queues enforce a delivery limit (20 by default since 4.0) and sets it, and a dead-letter target, deliberately', weight: 2, level: 'senior' },
+      { id: 'ordering-ttl', text: 'Considers whether notifications go stale: a message TTL or a business deadline after which sending is wrong, and whether order matters per recipient', weight: 1, level: 'senior' },
+      { id: 'recovery', text: 'Plans the recovery: ramp up gradually after the breaker closes, respect partner rate limits, avoid a thundering herd of retries', weight: 2, level: 'staff' },
+      { id: 'observability', text: 'Defines signals and runbooks: breaker state, queue depth and age of oldest message, retry counts per tier, dead-letter rate, and a replay tool that is idempotent', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Requeues failed messages immediately with requeue=true as the retry mechanism',
+      'Keeps retrying every message during a known outage until each one is dead-lettered',
+      'Claims duplicates can be avoided by acknowledging before calling the partner',
+      'Ignores the backlog\'s effect on broker disk and memory',
+      'Treats all HTTP errors the same way',
+    ],
+    explanation:
+      'The current design treats a **systemic** failure as many **individual** failures. Three in-process retries take seconds, so during a two-hour outage every message exhausts its attempts and is dead-lettered. The dead-letter queue becomes a second backlog that needs manual work.\n\n**Classify failures.** A payload the partner rejects with 400 will never succeed: dead-letter it at once with the reason. Timeouts, 5xx and 429 are transient: retry later.\n\n**Retry with delay, outside the consumer.** Sleeping in the handler blocks a prefetch slot and the thread. Republish the message to a wait queue for the right delay tier (one queue per delay, because TTL expiry happens at the head of a queue), or use the broker\'s delayed retry features where available, and acknowledge the original after the republish is confirmed. Count attempts in a header and stop after a bound.\n\n**Detect the outage and stop consuming.** When the error rate crosses a threshold, open a circuit breaker: cancel the consumer (or stop requesting deliveries), so messages stay in the queue in order, untouched. A probe calls the partner periodically; when it succeeds, the breaker half-opens, the consumer resumes at a low rate and ramps up. Attempts are spent only when there is a chance of success.\n\n**Bound the broker impact.** Two hours at 50,000 an hour is about 100,000 messages. Check that queue limits will not drop them (`x-max-length` with the default overflow drops from the head) and that disk headroom stays well above the free disk limit, because a disk or memory alarm blocks **all** publishers on the cluster, not only this flow. Quorum queues also have a delivery limit (20 by default since 4.0), after which returned messages are dropped or dead-lettered; set it and the dead-letter target deliberately.\n\n**Make it idempotent.** Duplicates are inherent: a call that succeeded but timed out is retried, a crash after the call and before the ack causes redelivery, and replays repeat work. Send a stable idempotency key (the message or notification id) to the partner if it supports one, otherwise record "sent" in a store keyed by that id and check it before calling. The replay tool must use the same path.\n\n**Consider staleness.** A "your code is 4821" message is useless after its expiry. A per-message TTL or a deadline field lets the consumer drop or divert messages that are too old to send.',
+    productionImplications:
+      'Most retry designs are tested against a single bad message and fail against an outage. Test both: inject a poison message and take the dependency down for an hour in staging. Expose the breaker state and the age of the oldest message as primary signals; queue depth alone does not distinguish a healthy backlog from a stuck one. Keep dead-letter queues for messages that need a human, and make replay a supported, idempotent tool rather than a shovel run by hand.',
+    misconceptions: [
+      {
+        claim: 'More retries make a consumer more reliable during an outage.',
+        correction: 'During a systemic failure retries only consume attempts and add load. Pausing consumption keeps messages safe in the queue at no cost.',
+      },
+      {
+        claim: 'Dead-letter queues are the place for messages that failed for any reason.',
+        correction: 'They should hold messages that need intervention. Messages that failed because a dependency was down belong back in the main flow once it recovers.',
+      },
+      {
+        claim: 'A large backlog only affects the queue that has it.',
+        correction: 'Disk and memory alarms are node-wide and block publishers on every connection, so one backlog can stall unrelated flows.',
+      },
+    ],
+    modelAnswer:
+      'The problem is that an outage is treated as fifty thousand separate failures. I would split it into three paths. Permanent failures, like a 400 for a bad payload, go to the dead-letter queue straight away with the reason. Transient failures for individual messages get delayed retries outside the consumer thread: republish to a wait queue for the delay tier, or use the broker\'s delayed retry, acknowledge the original once that is confirmed, count attempts in a header and give up after a bound.\n\nThe outage itself is handled by a circuit breaker. When the error rate crosses a threshold, the consumer stops taking messages, so they wait in the queue in order without spending attempts. A probe checks the partner, and when it recovers we resume slowly and ramp up within their rate limit.\n\nFor the broker, two hours is about a hundred thousand messages. I check that no length limit drops them and that disk headroom is ample, because a disk alarm would block every publisher on the cluster. I also set the quorum queue delivery limit and dead-letter target on purpose.\n\nDuplicates are unavoidable: a timed-out call that actually succeeded, a crash before the ack, a replay. So I send the notification id as an idempotency key, or keep a sent-log checked before each call. And if a notification is useless after some time, it carries a deadline and we drop it rather than send it late.',
+    followUps: [
+      {
+        prompt: 'How exactly would you pause consumption in the circuit breaker, and what happens to messages already delivered to the consumer?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Cancel the consumer with basic.cancel (or stop the listener container); resume by consuming again',
+          'Deliveries already in the prefetch window remain unacknowledged; reject them with requeue so they return to the queue, or let them finish',
+          'Requeued messages keep their place near the head, while dead-lettered or republished ones go to the back',
+          'Closing the channel also requeues everything unacknowledged, at the cost of reconnect churn',
+        ],
+        modelAnswer:
+          'I would cancel the consumer, which in Spring terms means stopping the listener container, and start consuming again when the breaker half-opens. Messages already prefetched are unacknowledged deliveries; I reject them with requeue so they go back near the head of the queue instead of spending an attempt, or let the in-flight call finish if it is nearly done. Closing the channel would have the same effect on unacknowledged messages, but it causes reconnect churn and loses the consumer\'s state, so a cancel is cleaner. Because nothing is republished or dead-lettered, the order in the queue is kept for when we resume.',
+      },
+      {
+        prompt: 'The partner offers no idempotency key. A call times out after 10 seconds. How do you decide whether to retry, and what residual risk remains?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A timeout is an unknown outcome: the partner may or may not have sent the notification',
+          'If the partner has a status or lookup endpoint, query it with a correlation id before retrying',
+          'Otherwise decide per message type which error is worse: a duplicate or a missing notification',
+          'A local sent-log records attempts, not outcomes, so it cannot resolve this case on its own',
+          'Document the residual duplicate rate and push the partner for an idempotency key',
+        ],
+        modelAnswer:
+          'A timeout is an unknown outcome, not a failure, so retrying may duplicate and not retrying may lose. If the partner has any way to look up what was sent, for example by a reference I pass in, I query that before retrying. If not, the decision is per message type: for a one-time security code a duplicate is harmless and a missing message is not, so I retry; for a marketing message I would rather drop it. My sent-log helps with crashes and replays, but it records that I attempted the call, not whether it succeeded, so it cannot resolve the timeout. I would make the residual duplicate rate visible and ask the partner for an idempotency key, because that is the only real fix.',
+      },
+    ],
+    prerequisites: ['Dead-letter exchanges and TTL-based retries', 'Consumer acknowledgements', 'Circuit breakers'],
+    versions: [
+      { tech: 'RabbitMQ', range: '4.0+', note: 'Quorum queues have a default delivery limit of 20.' },
+      { tech: 'RabbitMQ', range: '3.x and 4.x', note: 'Disk and memory alarms block publishing connections cluster-wide.' },
+    ],
+    references: [
+      { title: 'RabbitMQ documentation: Dead Letter Exchanges', url: 'https://www.rabbitmq.com/docs/dlx', kind: 'official' },
+      { title: 'RabbitMQ documentation: Quorum Queues (poison message handling)', url: 'https://www.rabbitmq.com/docs/quorum-queues', kind: 'official' },
+      { title: 'RabbitMQ documentation: Memory and Disk Alarms', url: 'https://www.rabbitmq.com/docs/alarms', kind: 'official' },
+      { title: 'Release It!, second edition (Nygard)', kind: 'book', locator: 'Chapter 5, Stability Patterns: Circuit Breaker' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

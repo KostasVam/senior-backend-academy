@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('system-design', 'scaling-tradeoffs', [
   {
@@ -430,5 +430,432 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
     ],
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'sysdesign-scaling-004',
+    tags: ['caching', 'hit-ratio', 'database-load', 'capacity-estimation'],
+    difficulty: 'foundational',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Database read load after a cache hit-ratio improvement',
+    prompt:
+      'A product catalogue serves **20,000 reads per second** through a cache placed in front of its database (cache-aside: a miss reads from the database and fills the cache). The cache hit ratio is **90%**. After the team increases the cache size and fixes key normalisation, the hit ratio rises to **98%**, with the same read traffic.\n\nBy what factor does the read load on the database fall? (For example, enter 2 if it halves.)',
+    unit: 'times lower',
+    expected: 5,
+    fullWithinPct: 2,
+    partialWithinFactor: 1.5,
+    explanation:
+      'The database sees only the misses, so look at the **miss ratio**, not the hit ratio.\n\n- Before: 10% misses × 20,000 = 2,000 reads per second reach the database.\n- After: 2% misses × 20,000 = 400 reads per second.\n- Factor: 2,000 / 400 = **5**.\n\nAn 8-point improvement of the hit ratio sounds modest, but the miss ratio dropped from 10% to 2%. The same reasoning works in reverse: a hit ratio falling from 99% to 95% multiplies the database load by five, which is why a small change in the cache, a deploy that changes keys or an eviction storm, can overload a database sized for the cached load.',
+    productionImplications:
+      'Size and monitor the database for the miss rate you would see on a bad day, not for the usual one: a cold cache after a restart, a mass expiry or a new key format turns hits into misses at once. Alert on the miss rate in requests per second, not only on the hit ratio percentage, because the absolute miss rate is what the database feels. Warm-up procedures, staggered expiry and request coalescing on misses keep the database from seeing the worst case.',
+    misconceptions: [
+      {
+        claim: 'Raising the hit ratio from 90% to 98% reduces database load by about 8%.',
+        correction: 'Database load follows the miss ratio. Misses went from 10% to 2%, a fivefold reduction.',
+      },
+      {
+        claim: 'With a high hit ratio, the database can be sized for a small fraction of the traffic and forgotten.',
+        correction:
+          'The database must survive the cases where the cache is cold or lost, or there must be a plan, such as load shedding or warm-up, that keeps traffic away from it during those periods.',
+      },
+    ],
+    modelAnswer:
+      'The database only sees misses. At ninety percent hits that is ten percent of twenty thousand, two thousand reads a second; at ninety-eight percent it is two percent, four hundred. So the load falls by a factor of five. The flip side is what worries me operationally: the database is now sized for four hundred reads a second, and a cold cache would send it fifty times that, so I would want warm-up and request coalescing before trusting that number.',
+    followUps: [
+      {
+        prompt: 'The cache cluster restarts and comes back empty. What reaches the database, and how would you protect it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Up to all 20,000 reads per second until the cache refills, fifty times the steady 400',
+          'Coalesce concurrent misses for the same key so only one request loads it',
+          'Warm the most popular keys before taking traffic, or ramp traffic gradually',
+          'Shed or rate-limit load at the service so the database is not overloaded while it refills',
+        ],
+      },
+      {
+        prompt: 'Doubling the cache size again would raise the hit ratio from 98% to 99%. How do you decide whether it is worth it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It halves the database read load again, from 400 to 200 reads per second',
+          'Compare the cost of the memory with the cost of the database capacity it saves',
+          'Diminishing returns: popularity is usually skewed, so the extra memory holds rarely used keys',
+          'Consider whether latency for misses or freshness matters more than the load reduction',
+        ],
+      },
+    ],
+    prerequisites: ['Cache-aside pattern', 'Hit ratio and miss ratio'],
+    versions: [],
+    references: [
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 1, Scalability',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures',
+        url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+        kind: 'book',
+      },
+    ],
+    hints: ['Which requests reach the database: the hits or the misses?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-scaling-005',
+    tags: ['sharding', 'consistent-hashing', 'rendezvous-hashing', 'rebalancing', 'partitioning'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Keys that change node when a fifth node joins',
+    prompt:
+      'The Python program below assigns 100,000 keys to cache nodes with two placement functions, then adds a fifth node and measures, for each function, the share of keys whose node changed.\n\nWhich output does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'placement.py',
+        code: code`
+          import hashlib
+
+
+          def h(text):
+              return int.from_bytes(hashlib.sha256(text.encode()).digest()[:8], "big")
+
+
+          def modulo(key, nodes):
+              return nodes[h(key) % len(nodes)]
+
+
+          def rendezvous(key, nodes):
+              return max(nodes, key=lambda node: h(node + ":" + key))
+
+
+          keys = [f"user-{i}" for i in range(100_000)]
+          before = ["node-a", "node-b", "node-c", "node-d"]
+          after = before + ["node-e"]
+
+          for name, place in [("modulo", modulo), ("rendezvous", rendezvous)]:
+              moved = sum(place(k, before) != place(k, after) for k in keys)
+              print(f"{name}: {moved / len(keys):.2f}")
+        `,
+        expectedOutput: 'modulo: 0.80\nrendezvous: 0.20\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '```\nmodulo: 0.80\nrendezvous: 0.20\n```',
+        rationale:
+          'Correct. With modulo placement a key stays only if h mod 4 equals h mod 5, which holds for 4 of every 20 hash values, so 80% move. With rendezvous hashing a key moves only if the new node wins its comparison, which happens for about one key in five.',
+      },
+      {
+        id: 'both-fifth',
+        text: '```\nmodulo: 0.20\nrendezvous: 0.20\n```',
+        rationale:
+          'Wrong. One fifth is the minimum any scheme must move to give the new node its share, and rendezvous achieves it. Modulo placement changes the divisor for every key, so most keys land somewhere else.',
+      },
+      {
+        id: 'quarter',
+        text: '```\nmodulo: 0.25\nrendezvous: 0.05\n```',
+        rationale:
+          'Wrong. Neither figure follows from the placement rules: modulo moves far more than a quarter, and rendezvous must move about a fifth for the new node to receive its fair share of keys.',
+      },
+      {
+        id: 'both-most',
+        text: '```\nmodulo: 0.80\nrendezvous: 0.80\n```',
+        rationale:
+          'Wrong. In rendezvous hashing each node\'s score for a key does not depend on the other nodes, so adding a node cannot change which of the old nodes wins. A key moves only to the new node.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      '**Modulo placement** (`hash mod N`) spreads keys evenly, but its result depends on N. Going from 4 to 5 nodes, a key stays on its node only when `h mod 4 == h mod 5`. Over any 20 consecutive hash values that is true for 0, 1, 2 and 3 only, so 4 / 20 = 20% stay and **80% move**. For a cache, that means 80% misses right after scaling out.\n\n**Rendezvous hashing** (highest random weight) scores every node for each key with `h(node + key)` and picks the highest score. A node\'s score does not depend on which other nodes exist. When node-e joins, a key changes only if node-e\'s score beats the previous winner, which happens for about 1 in 5 keys, and those keys move **to the new node**. 20% is also the minimum possible, since the new node should own a fifth of the keys.\n\nConsistent hashing on a ring with virtual nodes has the same property with a different mechanism, and is cheaper when there are many nodes, because rendezvous computes one hash per node per lookup.\n\nThe program is deterministic because it uses SHA-256 rather than Python\'s built-in `hash`, which is randomised per process for strings.',
+    productionImplications:
+      'With modulo placement, adding capacity to a cache cluster during a traffic peak causes a miss storm on the database behind it, the moment you can least afford it, and for a sharded store it means migrating most of the data. Use a placement scheme with minimal movement (consistent hashing, rendezvous, or a fixed number of logical partitions mapped to nodes, as many databases do) and still add nodes gradually. Note that client libraries must agree on the algorithm and node list exactly, or different clients look for the same key on different nodes.',
+    misconceptions: [
+      {
+        claim: 'Any even hash-based distribution makes adding a node cheap.',
+        correction:
+          'An even spread says nothing about stability. `hash mod N` is perfectly even and moves almost every key when N changes.',
+      },
+      {
+        claim: 'Consistent hashing means no keys move when a node is added.',
+        correction: 'About 1/N of the keys must move so the new node gets its share. Good schemes move only those, and only to the new node.',
+      },
+    ],
+    modelAnswer:
+      'It prints 0.80 for modulo and 0.20 for rendezvous. With modulo, a key stays put only if its hash gives the same remainder mod four and mod five, which is four values in twenty, so eighty percent move, which for a cache is an eighty percent miss storm. With rendezvous each node\'s score for a key is independent of the others, so the only keys that move are the ones the new node wins, about a fifth, which is the minimum needed to give it a fair share.',
+    followUps: [
+      {
+        prompt: 'Many databases split data into a fixed number of logical partitions, far more than nodes, and move whole partitions. Why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The key-to-partition mapping never changes; only the partition-to-node assignment does',
+          'Rebalancing moves whole partitions, which is easy to track, throttle and resume',
+          'The partition count must be chosen up front with room for growth, since splitting later is harder',
+        ],
+      },
+      {
+        prompt: 'One node in a rendezvous-hashed cache has twice the memory of the others. How do you give it twice the keys?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Use weighted rendezvous hashing, which transforms the score with the node weight, for example -weight / ln(u) with u a uniform hash in (0, 1)',
+          'Or give the node several virtual identities, which is the ring-based approach',
+          'Changing a weight moves keys only between that node and the others, not among the others',
+        ],
+      },
+    ],
+    prerequisites: ['Hash functions', 'Sharding'],
+    versions: [{ tech: 'Python', range: '3.11+', note: 'String hash() is randomised per process, so the snippet uses hashlib for deterministic placement.' }],
+    references: [
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 6, Rebalancing Partitions' },
+      { title: 'Python documentation: hashlib', url: 'https://docs.python.org/3/library/hashlib.html', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-scaling-006',
+    tags: ['online-migration', 'dual-writes', 'backfill', 'zero-downtime', 'data-stores'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Moving a live table to a new data store without downtime',
+    prompt:
+      'A subscriptions table has outgrown its database, and the team moves it to a new, sharded store while the service keeps taking traffic. Writes are done by one service, which the team controls. They want to be able to switch back at every step until the end.\n\nPut the steps in the order that achieves this without losing or corrupting data.',
+    items: [
+      { id: 'dual-write', text: 'Write every change to both stores, with the old store still the source of truth.' },
+      { id: 'backfill', text: 'Copy existing rows from the old store to the new one, without overwriting rows that newer dual writes have already changed.' },
+      { id: 'verify', text: 'Compare the stores, for example with shadow reads and checksums, and fix differences until they agree.' },
+      { id: 'reads', text: 'Serve reads from the new store, while still writing to both.' },
+      { id: 'writes', text: 'Make the new store the source of truth for writes and stop writing to the old store.' },
+      { id: 'remove', text: 'After a safety period, delete the old table and the dual-write code.' },
+    ],
+    order: ['dual-write', 'backfill', 'verify', 'reads', 'writes', 'remove'],
+    explanation:
+      'The sequence is built so that each step can be reversed and each step is checked before the next.\n\n1. **Dual writes first.** From this moment every new change reaches the new store. Starting the backfill before this would miss rows changed while the copy runs.\n2. **Backfill.** Copy the history. It must not overwrite newer data written by the dual writes, for example by inserting only absent rows or comparing a version column.\n3. **Verify.** Only after both the backfill and the dual writes are in place can the stores be expected to agree. Shadow reads (read both, serve the old, log differences) find bugs in the new write path without users seeing them.\n4. **Switch reads.** Reads are the less risky half: if the new store misbehaves, reads go back to the old one, which is still complete because writes still go to both.\n5. **Switch writes.** Now the new store is authoritative. Until the old store is removed, you can still return to it if you keep it updated, for example by writing back to it for a while.\n6. **Remove** the old path once nothing reads it and the team is confident.\n\nThe same expand, migrate and contract pattern is used for database schema changes and API versions.',
+    productionImplications:
+      'Dual writes to two stores are not atomic: one write can succeed and the other fail. Treat the old store as the truth during the migration, log or queue failed writes to the new store, and rely on verification to find what slipped through, or use change data capture from the old store instead of application dual writes. Expect the migration to take weeks for a large table, run the backfill with throttling so it does not hurt production, and give each step a metric, such as the mismatch rate from shadow reads, that decides whether to proceed.',
+    misconceptions: [
+      {
+        claim: 'Copy the data first, then turn on dual writes.',
+        correction:
+          'Rows changed during the copy would be missing or stale in the new store. Start capturing changes first, then backfill without overwriting newer data.',
+      },
+      {
+        claim: 'Switching reads and writes at the same moment is simpler and just as safe.',
+        correction:
+          'Switching them separately gives a step that can be undone cheaply. If reads go first, the old store stays complete and is a valid fallback.',
+      },
+    ],
+    modelAnswer:
+      'I start dual writes, with the old store as the source of truth, so every new change lands in both. Then I backfill the history without overwriting anything newer. Then I verify, with checksums and shadow reads that compare answers without serving them. Once the mismatch rate is zero, I move reads to the new store, while still writing to both, so going back is just a flag. Then I make the new store authoritative for writes, and only after a safety period do I delete the old table and the dual-write code.',
+    followUps: [
+      {
+        prompt: 'A dual write succeeds on the old store and fails on the new one. What should the service do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Do not fail the user request: the old store is the source of truth during this phase',
+          'Record the failure, for example in a retry queue or outbox, and repair asynchronously',
+          'Rely on verification to catch anything the repair misses',
+          'Change data capture from the old store avoids the problem by making the copy asynchronous and ordered',
+        ],
+      },
+      {
+        prompt: 'How would change data capture replace application dual writes here, and what new problems does it bring?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Read the old database\'s log (for example logical replication) and apply changes to the new store in commit order',
+          'No code path can forget to write, and failures are retried from the log position',
+          'New problems: lag between the stores, schema mapping, handling of deletes, and running the connector reliably',
+          'Reads must not switch until the lag is near zero, and the write switch needs a short pause or a fence',
+        ],
+      },
+    ],
+    prerequisites: ['Replication and backfills', 'Feature flags'],
+    versions: [],
+    references: [
+      { title: 'Stripe engineering blog: Online migrations at scale', url: 'https://stripe.com/blog/online-migrations', kind: 'article' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Change Data Capture' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-scaling-007',
+    tags: ['queueing', 'utilisation', 'headroom', 'latency', 'autoscaling'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Utilisation, queueing and headroom',
+    prompt:
+      'A team argues that its services run at 50% utilisation and could be packed much tighter to save money. Which of the following statements are **correct**? Select all that apply.',
+    options: [
+      {
+        id: 'mm1',
+        text: 'For a service that behaves like an M/M/1 queue with a mean service time of 20 ms, raising utilisation from 50% to 90% raises the mean response time from 40 ms to 200 ms.',
+        rationale:
+          'Correct. For M/M/1 the mean response time is S / (1 − ρ): 20 / 0.5 = 40 ms and 20 / 0.1 = 200 ms. Utilisation rose by 80%, response time by a factor of five.',
+      },
+      {
+        id: 'linear',
+        text: 'Queueing delay grows roughly in proportion to utilisation, so running at 90% instead of 50% costs about 80% more latency.',
+        rationale:
+          'Wrong. Waiting time grows with ρ / (1 − ρ), which is gentle at low utilisation and explodes as utilisation approaches 100%. The last 10 to 20 points are the expensive ones.',
+      },
+      {
+        id: 'averaging',
+        text: 'A fleet that averages 55% CPU over five-minute samples can still be saturated for seconds at a time, so requests queue during bursts that the dashboard does not show.',
+        rationale:
+          'Correct. Averaging over minutes hides bursts. Queues form on the timescale of the requests, milliseconds to seconds, so short saturation increases tail latency even though the average shows headroom.',
+      },
+      {
+        id: 'pooling',
+        text: 'At the same utilisation per worker, one queue shared by 8 workers gives a lower mean waiting time than 8 separate queues with one worker each.',
+        rationale:
+          'Correct. With a shared queue no worker sits idle while work waits elsewhere. This pooling effect is why one larger pool usually beats many small partitioned ones.',
+      },
+      {
+        id: 'cpu-scaling',
+        text: 'For an I/O-bound service whose requests wait for a fixed-size database connection pool, autoscaling on CPU utilisation reliably adds capacity before latency rises.',
+        rationale:
+          'Wrong. The bottleneck is the connection pool or the database, and CPU stays low while requests queue for connections. Scaling on CPU reacts late or not at all, and adding instances may add connections that the database cannot serve.',
+      },
+      {
+        id: 'p99-means-cpu',
+        text: 'A rising p99 latency means the service is short of CPU, so adding instances is the right first response.',
+        rationale:
+          'Wrong. Tail latency also rises from garbage collection, lock contention, a slow dependency, a hot partition or a noisy neighbour. Adding instances helps only when the service itself is saturated.',
+      },
+    ],
+    answer: ['mm1', 'averaging', 'pooling'],
+    explanation:
+      'Queueing theory gives the shape of the curve even when the exact model does not fit.\n\nFor the simplest model, M/M/1 (random arrivals, random service times, one server), the mean response time is **T = S / (1 − ρ)**, where S is the mean service time and ρ the utilisation. At 50% the response time is twice the service time; at 90%, ten times; at 95%, twenty times. Real services differ in detail, but the hockey stick is universal: latency is flat for a long time and then rises steeply.\n\nTwo consequences matter for capacity planning:\n\n- **Measure utilisation at the timescale of queueing.** A five-minute average of 55% can contain seconds at 100%. Bursts, not averages, decide the tail.\n- **Pooling helps.** Several workers sharing one queue (M/M/c) wait much less than the same workers each with their own queue, because idle capacity is never stranded.\n\nAnd two traps: scaling signals must track the real bottleneck (connections, threads, queue length), not a convenient metric like CPU, and a rising p99 is a symptom with many causes, not a proof of CPU shortage.\n\nSo the team can pack tighter, but the target should come from measured latency at each utilisation level, not from the idea that idle capacity is waste.',
+    productionImplications:
+      'Pick utilisation targets from load tests that plot latency against throughput, and keep headroom for failure (the loss of an instance or zone shifts its load onto the rest), for bursts and for deploys. Autoscale on the signal that saturates first, such as concurrency, queue depth or connection pool wait time, and measure at short intervals. When cost pressure argues for higher utilisation, offer the trade explicitly: for example, 70% target with a known p99 increase and a load-shedding policy for spikes.',
+    misconceptions: [
+      {
+        claim: 'A server at 50% utilisation is wasting half its capacity.',
+        correction:
+          'The spare half is what keeps queueing delay low and absorbs bursts and failures. Removing it trades money for latency and resilience, which may or may not be the right trade.',
+      },
+      {
+        claim: 'CPU utilisation is the universal signal for scaling.',
+        correction: 'Only for CPU-bound services. Services that wait on I/O, pools or locks saturate with low CPU.',
+      },
+    ],
+    modelAnswer:
+      'I would push back on the idea that fifty percent is waste. Queueing delay is not linear: in the simplest model response time is service time divided by one minus utilisation, so going from fifty to ninety percent turns forty milliseconds into two hundred. Five-minute CPU averages also hide second-long saturation, which is what users feel in the tail. And sharing one queue across workers beats partitioning them. So I would load test to find the latency curve, set the target from that plus headroom for losing a zone, and autoscale on whatever saturates first, which for an I/O-bound service is often the connection pool, not CPU.',
+    followUps: [
+      {
+        prompt: 'Using the M/M/1 formula, what utilisation keeps the mean response time at or below three times the service time?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'S / (1 − ρ) ≤ 3S gives 1 − ρ ≥ 1/3',
+          'ρ ≤ 2/3, about 67%',
+          'Percentiles grow faster than the mean, so a p99 target needs more headroom',
+        ],
+      },
+      {
+        prompt: 'Which signal would you autoscale an I/O-bound service on, and how do you keep scaling out from overloading its database?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Concurrency per instance, request queue depth, or time spent waiting for a pool connection',
+          'Total database connections grow with instances: cap them with a pooler or a per-instance pool sized from the database limit',
+          'Set a maximum instance count derived from the downstream capacity',
+          'Prefer shedding load to scaling into a saturated dependency',
+        ],
+      },
+    ],
+    prerequisites: ['Utilisation', 'Latency percentiles', 'Autoscaling'],
+    versions: [],
+    references: [
+      { title: 'Systems Performance, 2nd edition (Gregg)', kind: 'book', locator: 'Chapter 2, Methodologies: Queueing Theory' },
+      { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-scaling-008',
+    tags: ['multi-region', 'active-active', 'disaster-recovery', 'rto-rpo', 'trade-offs', 'cost'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Responding to a request for active-active across two regions',
+    prompt:
+      'An online retailer runs its order platform in one cloud region across three availability zones: stateless services, a PostgreSQL primary with replicas, Kafka, and calls to an external payment provider. Peak load is about 2,000 orders per minute. Last month a regional outage of the cloud provider stopped all sales for three hours.\n\nThe CTO asks your team to "make the platform active-active in two regions so this never happens again". As the staff engineer, how do you respond? Cover the questions you ask, the options, their costs and risks, your recommendation and how you would prove it works.',
+    rubric: [
+      { id: 'targets', text: 'Turns "never again" into recovery targets: acceptable downtime (RTO) and data loss (RPO) for a regional outage, based on the cost of downtime and how often regional outages happen', weight: 3, level: 'must' },
+      { id: 'options', text: 'Lays out the spectrum: backup and restore, pilot light, warm standby (active-passive with asynchronous replication), and active-active, with what each achieves', weight: 3, level: 'must' },
+      { id: 'data', text: 'Identifies data as the hard part: asynchronous cross-region replication means some data loss on failover; synchronous replication adds tens of milliseconds to every write', weight: 3, level: 'must' },
+      { id: 'invariants', text: 'Names the invariants that do not tolerate two writers, such as stock levels, order state and payment status, and explains why multi-writer active-active needs conflict resolution or partitioning', weight: 2, level: 'senior' },
+      { id: 'failover', text: 'Designs the failover decision: who or what decides, how split brain is prevented (fencing, a single authority), and how the system fails back', weight: 2, level: 'senior' },
+      { id: 'dependencies', text: 'Checks the dependencies that also need to survive: DNS and traffic steering, identity, secrets, CI/CD, the payment provider, and the cloud control plane during the outage', weight: 2, level: 'senior' },
+      { id: 'cost', text: 'Quantifies the cost: roughly double infrastructure for active-active, cross-region data transfer, slower delivery and more complex operations', weight: 2, level: 'senior' },
+      { id: 'recommend', text: 'Makes a phased recommendation, for example warm standby first, with an option to partition customers by home region later, and ties it to the agreed targets', weight: 2, level: 'staff' },
+      { id: 'prove', text: 'Proves the capability with regular failover drills in production-like conditions, runbooks and measured recovery times, since an untested standby is not a standby', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Agrees to active-active without asking for recovery targets or cost of downtime',
+      'Assumes a multi-master database solves consistency of stock and payments automatically',
+      'Ignores the data loss of asynchronous replication or the latency of synchronous replication',
+      'Leaves failover to automatic health checks without addressing split brain',
+      'Never mentions testing failover',
+    ],
+    explanation:
+      '**Start with the goal, not the topology.** "Never again" has to become a recovery time objective and a recovery point objective for a regional outage, weighed against the cost of downtime: three hours at 2,000 orders per minute is about 360,000 orders delayed or lost. Regional outages are rare; zone outages, bad deploys and data corruption are not, and multi-region does not help with the latter two unless designed for them.\n\n**The options**, in increasing cost and complexity:\n\n- **Backup and restore** in another region: hours of recovery, data loss up to the last backup.\n- **Pilot light**: data replicated continuously, minimal compute in the second region, scaled up during failover: tens of minutes to recover.\n- **Warm standby**: a scaled-down but running copy with asynchronous database and Kafka replication: minutes to recover, seconds of data loss.\n- **Active-active**: both regions take traffic. Either each customer has a home region (data partitioned, each partition single-writer, failover moves partitions), or every region writes everything, which requires conflict resolution.\n\n**Data is the hard part.** Synchronous replication between regions adds a cross-region round trip, often tens of milliseconds, to every commit; asynchronous replication loses the last seconds of writes on failover. Stock reservations, order state transitions and payment status are invariants that two independent writers break: two regions can each sell the last item. Active-active with multiple writers therefore needs either partitioned ownership or data types that merge safely, which most of this domain does not have.\n\n**Failover itself is a design problem**: someone must decide that a region is down, the old primary must be fenced so it cannot keep accepting writes, and traffic steering, identity, secrets and deployment tooling must work without the failed region. The payment provider must also be reachable, and payments in flight need reconciliation.\n\n**A sound recommendation** is usually phased: warm standby that meets an agreed target such as RTO under 30 minutes and RPO under a minute, practised quarterly; then, if the business case holds, active-active by customer home region for the parts that need it. It costs significantly less than full active-active and removes most of the risk.',
+    productionImplications:
+      'The most common failure of multi-region setups is that failover was never exercised and does not work when needed: configuration drifted, capacity in the standby region was not available, or a hidden dependency still pointed at the failed region. Regular game days, running production from the second region for a period, are what make the investment real. Monitor replication lag continuously, because it is your actual RPO at any moment, and treat cross-region data transfer as a recurring cost line.',
+    misconceptions: [
+      {
+        claim: 'Active-active is simply two copies of the system behind global load balancing.',
+        correction:
+          'Stateless services are easy to duplicate. Data with invariants is not: two regions writing independently will violate stock, ordering and payment rules unless ownership is partitioned or conflicts are resolved.',
+      },
+      {
+        claim: 'Multi-region deployment makes the platform immune to outages.',
+        correction:
+          'It addresses regional infrastructure failures. Bad deploys, data corruption and dependency failures replicate to every region unless releases and backups are designed for them too.',
+      },
+    ],
+    modelAnswer:
+      'I would take the concern seriously but reframe the request. First I would agree targets: how long can we be down in a regional outage and how much data can we lose, given that three hours cost us about 360,000 orders. Then I would show the options: pilot light, warm standby and active-active, with recovery times, data loss and cost for each.\n\nThe crux is the data. Cross-region synchronous replication adds tens of milliseconds to every commit; asynchronous means losing a few seconds of writes on failover. And our core data has invariants, stock, order state, payment status, that two writing regions would break, so true active-active means partitioning customers by home region or building conflict resolution, which is a large, risky project.\n\nMy recommendation would be phased: a warm standby with asynchronous replication, fenced failover and a target like thirty minutes recovery and under a minute of data loss, plus making DNS, identity, secrets and deployment work without the primary region. We prove it with quarterly drills where we actually run from the second region. If the business still needs more after that, we look at active-active per home region for the order path. I would also point out that zone failures and bad releases cause more downtime than regions, so part of the budget should go there.',
+    followUps: [
+      {
+        prompt: 'During a failover drill, the old primary region comes back after 10 minutes, and some orders written there were never replicated. What do you do with them?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Fencing should have stopped the old primary from accepting writes; this shows that fencing failed or came too late',
+          'The unreplicated orders must be recovered from the old primary\'s log, not discarded',
+          'Reconcile each one against the new primary: stock may have been sold twice, payments may exist without orders',
+          'Resolve per business rules, with customer communication, and fix fencing before the next drill',
+        ],
+        modelAnswer:
+          'First, it tells me fencing failed, because the old primary should not have been able to accept writes once we failed over. For the orders themselves, I would extract them from the old primary\'s write-ahead log and reconcile each against the new primary: was the stock sold again, was the payment captured. Some will apply cleanly, some need a refund or a customer contact. They must not be silently dropped. Then the action item is to make fencing reliable, for example by revoking the old region\'s write access at the traffic and credential level, and to rerun the drill.',
+      },
+      {
+        prompt: 'How would you partition customers by home region for active-active, and what happens to a customer whose home region fails?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Assign each customer to a home region that owns their writes; route requests by customer id',
+          'Replicate each region\'s data asynchronously to the other as a standby copy',
+          'On failure, promote the standby copy of the failed region\'s partitions in the surviving region, accepting the RPO of the replication lag',
+          'Shared data such as global stock needs its own owner or a per-region allocation of stock',
+        ],
+        modelAnswer:
+          'Each customer gets a home region that owns their writes, and the routing layer sends their requests there by customer id. Each region replicates its partitions asynchronously to the other. When a region fails, the survivor promotes its copy of the failed region\'s partitions and starts serving those customers, losing whatever had not replicated yet. The hard part is shared data like stock: I would either keep one owner for stock with a fallback, or allocate stock quotas per region so each region can sell without asking the other, and rebalance quotas periodically.',
+      },
+    ],
+    prerequisites: ['Replication', 'Recovery time and recovery point objectives', 'Availability zones'],
+    versions: [],
+    references: [
+      { title: 'AWS whitepaper: Disaster recovery options in the cloud', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html', kind: 'official' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 5, Multi-Leader Replication' },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

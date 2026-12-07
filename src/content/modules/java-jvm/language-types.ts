@@ -547,4 +547,605 @@ export default defineQuestions('java-jvm', 'language-types', [
     estimatedSeconds: 110,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'java-lang-005',
+    tags: ['autoboxing', 'integer-cache', 'wrapper-types', 'hash-collections'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Boxed numbers compared and used as map keys',
+    prompt: 'What does this program print? The five values appear one per line in the real output. The JVM runs with default settings.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.HashMap;
+          import java.util.Map;
+
+          public class Boxing {
+              public static void main(String[] args) {
+                  Integer a = 127, b = 127;
+                  Integer c = 128, d = 128;
+                  System.out.println(a == b);
+                  System.out.println(c == d);
+                  System.out.println(c.equals(d));
+
+                  Map<Long, String> owners = new HashMap<>();
+                  owners.put(42L, "ledger");
+                  int accountId = 42;
+                  System.out.println(owners.get(accountId));
+                  System.out.println(owners.containsKey(42L));
+              }
+          }
+        `,
+        expectedOutput: 'true\nfalse\ntrue\nnull\ntrue\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`true`, `false`, `true`, `null`, `true`',
+        rationale:
+          'Correct. Autoboxing uses `Integer.valueOf`, which returns cached instances for -128 to 127, so `==` happens to be true for 127 and false for 128. The `int` key is boxed to an `Integer`, and an `Integer` is never equal to a `Long`.',
+      },
+      {
+        id: 'b',
+        text: '`true`, `true`, `true`, `ledger`, `true`',
+        rationale:
+          'This assumes `==` compares the numeric values of two wrappers. It compares references; only the cache makes it look right for small values.',
+      },
+      {
+        id: 'c',
+        text: '`false`, `false`, `true`, `null`, `true`',
+        rationale:
+          'Boxing goes through `Integer.valueOf`, which must return the same cached object for values between -128 and 127, so `a == b` is true.',
+      },
+      {
+        id: 'd',
+        text: '`true`, `false`, `true`, `ledger`, `true`',
+        rationale:
+          '`Map.get` takes an `Object`, so `accountId` is boxed to `Integer`, not widened to `long` first. `Integer.equals(Long)` is false even though the hash codes match.',
+      },
+      {
+        id: 'e',
+        text: '`true`, `false`, `true`, then a `ClassCastException` from `owners.get(accountId)`',
+        rationale:
+          '`HashMap.get(Object)` never casts its argument to the key type. It hashes it and calls `equals`, which simply returns false for an `Integer` compared with a `Long`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Two separate boxing rules are at work.\n\n**Identity of boxed values.** `Integer a = 127` compiles to `Integer.valueOf(127)`. The JLS requires boxing to return the same object for `int` values from -128 to 127, and `Integer.valueOf` implements this with a cache. Above that range each boxing normally creates a new object, so `c == d` compares two different references and is false, while `c.equals(d)` compares values and is true.\n\n**Boxing picks the wrapper of the static type.** `Map.get` and `containsKey` are declared with an `Object` parameter, so the compiler accepts any argument. An `int` argument is boxed to `Integer`; it is not widened to `long` first, because widening followed by boxing is not an allowed conversion. `HashMap` finds the right bucket (`Integer.hashCode(42)` and `Long.hashCode(42L)` are both 42) and then calls `Integer.equals(Long)`, which is false because the classes differ. The lookup returns `null` without any error, while `containsKey(42L)` with a `long` literal finds the entry.',
+    productionImplications:
+      'Both defects pass unit tests that use small numbers. `==` on wrapper types works for ids below 128 and fails for real ids in production; static analysers flag it, and it should be treated as a bug. The `Map<Long, ...>` lookup with an `int` silently returns `null`, which shows up as "not found" errors or cache misses. Typical sources are ids read as `int` from one API and stored as `long` in another, and `Map.get` or `remove`, whose `Object` parameter defeats compile-time type checking. Keep id types consistent, or wrap ids in small value types such as a record `AccountId(long value)`.',
+    misconceptions: [
+      {
+        claim: '`==` on two `Integer` objects compares their values.',
+        correction:
+          'It compares references. It appears to work for -128 to 127 only because those values come from a cache, and the upper bound can even be raised with a JVM option.',
+      },
+      {
+        claim: 'The compiler stops me from looking up a `Map<Long, V>` with an `int`.',
+        correction: '`get`, `containsKey` and `remove` take `Object`, so any argument compiles. The `int` becomes an `Integer` and never matches a `Long` key.',
+      },
+    ],
+    modelAnswer:
+      'It prints true, false, true, null, true. Boxing goes through Integer.valueOf, which caches minus 128 to 127, so double equals is true for 127 only because both variables point to the same cached object, and false for 128. equals compares values, so that is true. The map lookup is the nastier one: get takes an Object, so the int is boxed to an Integer, and an Integer is never equal to a Long, even though the hash codes are the same. So get returns null with no error, while the lookup with a long literal works. In production I treat double equals on wrappers as a bug and keep id types consistent.',
+    followUps: [
+      {
+        prompt: 'A method returns `Integer` and its result is assigned to an `int` local. In production it occasionally throws `NullPointerException` on that assignment line. Explain.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Unboxing calls `intValue()` on the reference, which throws when the reference is null',
+          'Common sources: `Map.get` on a missing key, nullable database columns mapped to wrappers, ternaries that mix `int` and `Integer`',
+          'A ternary `cond ? someInteger : 0` has type `int` and unboxes the null branch',
+          'Since Java 14 the helpful NPE message names the `intValue()` call',
+        ],
+      },
+      {
+        prompt: 'What does boxing cost in a hot loop that sums a `List<Long>`, and how would you avoid it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each element is a separate heap object with a header, reached through a reference: more memory and worse cache locality',
+          'Summing creates new `Long` objects for each intermediate value if the accumulator is a `Long`',
+          'Escape analysis can remove some temporary boxes, but not the ones stored in the list',
+          'Use `long[]`, `LongStream` or a primitive collection library for large numeric data',
+        ],
+      },
+    ],
+    prerequisites: ['Primitive and wrapper types', 'How HashMap uses hashCode and equals'],
+    versions: [{ tech: 'Java', range: '5+', note: 'Autoboxing and the required cache for -128 to 127 date from Java 5.' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 5.1.7: Boxing Conversion',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7',
+        kind: 'spec',
+      },
+      {
+        title: 'Integer.valueOf(int) (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#valueOf(int)',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which method does the compiler call to box `127`?', 'What is the parameter type of `Map.get`?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-lang-006',
+    tags: ['overloading', 'method-resolution', 'autoboxing', 'varargs'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Which overload the compiler chooses',
+    prompt: 'What does this program print? The five values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Overloads {
+              static String describe(long value) { return "long"; }
+              static String describe(Integer value) { return "Integer"; }
+              static String describe(Object value) { return "Object"; }
+              static String describe(int... values) { return "int..."; }
+
+              public static void main(String[] args) {
+                  short small = 5;
+                  Integer boxed = 5;
+                  Object anything = boxed;
+                  System.out.println(describe(5));
+                  System.out.println(describe(small));
+                  System.out.println(describe(boxed));
+                  System.out.println(describe(anything));
+                  System.out.println(describe(5, 6));
+              }
+          }
+        `,
+        expectedOutput: 'long\nlong\nInteger\nObject\nint...\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`long`, `long`, `Integer`, `Object`, `int...`',
+        rationale:
+          'Correct. Overload resolution first tries methods that need no boxing and no varargs, so widening `int` or `short` to `long` wins over boxing. `boxed` matches `Integer` exactly, and `anything` has the static type `Object`.',
+      },
+      {
+        id: 'b',
+        text: '`Integer`, `long`, `Integer`, `Integer`, `int...`',
+        rationale:
+          'Boxing `5` to `Integer` is only considered when no method applies without boxing; `describe(long)` does. The last-but-one call is resolved by the static type `Object`, not by the run-time class.',
+      },
+      {
+        id: 'c',
+        text: '`long`, `long`, `Integer`, `Integer`, `int...`',
+        rationale:
+          'Overloads are chosen at compile time from the static types of the arguments. `anything` is declared as `Object`, so `describe(Object)` is selected even though the object is an `Integer`.',
+      },
+      {
+        id: 'd',
+        text: '`int...`, `long`, `Integer`, `Object`, `int...`',
+        rationale:
+          'Variable-arity methods are considered only in the last phase, after every fixed-arity candidate has failed. `describe(long)` applies to `5` in the first phase.',
+      },
+      {
+        id: 'e',
+        text: '`long`, `Object`, `Integer`, `Object`, `int...`',
+        rationale:
+          'A `short` widens to `long` without boxing, so the first phase already finds `describe(long)`. Boxing a `short` would give a `Short`, which only `Object` could accept.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'The compiler selects an overload in three phases (JLS 15.12.2) and stops at the first phase that finds an applicable method:\n\n1. **Strict invocation**: identity and widening primitive or reference conversions only. No boxing, no varargs.\n2. **Loose invocation**: boxing and unboxing are allowed as well.\n3. **Variable arity**: varargs methods are considered.\n\nWithin a phase, the most specific applicable method wins.\n\n- `describe(5)`: in phase 1, `int` widens to `long`, and `describe(Object)` would need boxing. Result: `long`.\n- `describe(small)`: `short` widens to `long` in phase 1. Result: `long`.\n- `describe(boxed)`: in phase 1 both `describe(Integer)` and `describe(Object)` apply; `Integer` is more specific. Result: `Integer`.\n- `describe(anything)`: the static type is `Object`; only `describe(Object)` accepts it. The run-time class plays no part. Result: `Object`.\n- `describe(5, 6)`: only the varargs method accepts two arguments. Result: `int...`.\n\nThe phases exist for backward compatibility: code written before Java 5 had to keep calling the same methods after boxing and varargs were added.',
+    productionImplications:
+      'Overload surprises appear when an API offers overloads that differ by primitive versus wrapper or by a supertype, for example `remove(int index)` and `remove(Object o)` on `List<Integer>`: `list.remove(1)` removes the element at index 1, not the value 1. Adding an overload to a published API can silently change which method existing callers bind to when they recompile. Prefer distinct method names when parameters are related by boxing or subtyping, and remember that run-time polymorphism applies only to the receiver, never to arguments.',
+    misconceptions: [
+      {
+        claim: 'An exact match after boxing (`int` to `Integer`) is preferred over widening (`int` to `long`).',
+        correction: 'Widening is tried in the first phase, boxing only in the second. A widening match always wins over a boxing match.',
+      },
+      {
+        claim: 'Java picks the overload from the run-time type of the argument.',
+        correction: 'Overload selection is static. Only the choice of override for the receiver object is dynamic.',
+      },
+    ],
+    modelAnswer:
+      'It prints long, long, Integer, Object, and int dot dot dot. Overload resolution runs in phases: first without boxing or varargs, then with boxing, then with varargs, and it stops at the first phase that finds a match. So the int literal and the short both widen to long before boxing is even considered. The boxed variable matches Integer exactly, and Integer is more specific than Object. The variable declared as Object goes to the Object overload, because overloads are chosen from static types at compile time. Only the call with two arguments needs varargs. The production version of this is List of Integer remove with an int, which removes by index.',
+    followUps: [
+      {
+        prompt: 'With the same four methods, what happens to `describe(null)`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          '`null` is not applicable to `long`, but to `Integer`, `Object` and `int[]` (the varargs method used with fixed arity)',
+          '`Integer` and `int[]` are both more specific than `Object` but unrelated to each other',
+          'So the call is ambiguous and does not compile',
+          'A cast such as `describe((Integer) null)` resolves it',
+        ],
+      },
+      {
+        prompt: 'A library adds `describe(int value)` in a minor release. What happens to already compiled callers and to callers that recompile?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Compiled bytecode stores the exact method descriptor, so old binaries keep calling `describe(J)` (the long overload)',
+          'On recompilation, `describe(5)` binds to the new exact `int` overload',
+          'Behaviour can therefore change between two builds of unchanged caller code',
+          'Adding overloads is binary compatible but can be behaviourally incompatible',
+        ],
+      },
+    ],
+    prerequisites: ['Method overloading', 'Primitive widening conversions', 'Autoboxing'],
+    versions: [{ tech: 'Java', range: '5+', note: 'The three-phase resolution was introduced with boxing and varargs in Java 5.' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 15.12.2: Compile-Time Step 2: Determine Method Signature',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.2',
+        kind: 'spec',
+      },
+      { title: 'Effective Java, 3rd edition (Bloch)', kind: 'book', locator: 'Item 52: Use overloading judiciously' },
+    ],
+    hints: ['Is boxing considered before or after widening?', 'Which type decides the overload: the declared type or the run-time class?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-lang-007',
+    tags: ['generics', 'type-erasure', 'reflection', 'signature-attribute'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Generic type information on a declared field',
+    prompt:
+      'Because of type erasure, reflection cannot tell that a field declared as `private List<Payment> payments;` holds `Payment` elements: `Field.getGenericType()` on that field returns only the raw `List` class.',
+    answer: false,
+    explanation:
+      'Erasure removes type arguments from the **bytecode that runs**: method descriptors, casts and the run-time class of objects. `new ArrayList<Payment>()` and `new ArrayList<String>()` create objects of the same class, and nothing in the object records the type argument.\n\nDeclarations are different. For every generic class, method and field, the compiler writes a **`Signature` attribute** into the class file containing the full generic type. Reflection exposes it:\n\n- `Field.getGenericType()` returns a `ParameterizedType` whose raw type is `List` and whose actual type argument is `Payment`.\n- `Method.getGenericReturnType()` and `getGenericParameterTypes()` do the same for methods.\n- `Class.getGenericSuperclass()` reveals the type arguments a class passed to its superclass.\n\nWhat cannot be recovered is the type argument of a **local variable or an instance**: given only the list object, there is no way to know it was created as a `List<Payment>`. That is the distinction to remember: declarations keep their generic signature, objects do not.',
+    productionImplications:
+      'Frameworks depend on this. Jackson, JPA providers, Spring dependency injection and validation read generic field and method signatures to know that `List<Payment>` contains `Payment` objects or that a bean of type `Repository<Order>` is wanted. When the type exists only at a call site, as in `mapper.readValue(json, List.class)`, it is lost, and libraries ask for a "super type token" instead: an anonymous subclass such as `new TypeReference<List<Payment>>() {}`, whose generic superclass is recorded in its class file. Code shrinkers and obfuscators that strip `Signature` attributes break this, which is why their configurations keep them.',
+    misconceptions: [
+      {
+        claim: 'Type erasure means generic type information does not exist at run time at all.',
+        correction:
+          'It is gone from objects and from executed bytecode, but generic signatures of classes, fields and methods are kept in the class file and available through reflection.',
+      },
+      {
+        claim: 'A deserializer can find out the element type of any `List` it is given.',
+        correction: 'Only if it can see a declaration (a field, a method signature or a subclass). The list object itself carries no type argument.',
+      },
+    ],
+    modelAnswer:
+      'False. Erasure removes type arguments from objects and from the executed bytecode, so a list instance does not know its element type. But the compiler keeps the full generic signature of declarations in a Signature attribute in the class file, and Field.getGenericType returns a ParameterizedType with Payment as the type argument. That is exactly how Jackson or JPA know what a List field contains. The type of a local variable or of an instance cannot be recovered, which is why libraries use super type tokens: an anonymous subclass of TypeReference records the type argument in its own generic superclass.',
+    followUps: [
+      {
+        prompt: 'Why does `new TypeReference<List<Payment>>() {}` work, but a generic helper method `<T> T read(String json)` cannot know `T`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The anonymous subclass is a real class whose declared superclass is `TypeReference<List<Payment>>`, stored in its class file',
+          'The library reads it with `getClass().getGenericSuperclass()`',
+          'A method type parameter is inferred at the call site and erased; the method body sees only its bound',
+          'So such helpers need a `Class<T>` or `Type` parameter',
+        ],
+      },
+      {
+        prompt: 'Where does erasure still bite in everyday code, even though declarations keep their signatures?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'No `instanceof List<Payment>`, no `new T()` and no `new T[]`',
+          'Two overloads whose parameters differ only in type arguments clash: same erasure',
+          'A generic class cannot implement the same generic interface twice with different arguments',
+          'Heap pollution through raw types or unchecked casts fails later, at a compiler-inserted cast',
+        ],
+      },
+    ],
+    prerequisites: ['Generic classes', 'Basic reflection'],
+    versions: [{ tech: 'Java', range: '5+' }],
+    references: [
+      {
+        title: 'Field.getGenericType() (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Field.html#getGenericType()',
+        kind: 'official',
+      },
+      {
+        title: 'Java Virtual Machine Specification, section 4.7.9: The Signature Attribute',
+        url: 'https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.9',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 4.6: Type Erasure',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.6',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-lang-008',
+    tags: ['pattern-matching', 'record-patterns', 'switch-dominance', 'sealed-classes'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A pattern switch over payment types that does not compile',
+    prompt:
+      'A developer adds a cheaper fee for cards issued outside Germany. With Java 21 the file no longer compiles.\n\nSelect the **one line** the compiler reports as an error.',
+    snippet: {
+      language: 'java',
+      code: code`
+        sealed interface Payment permits Card, Transfer {}
+        record Card(long amountMinor, String country) implements Payment {}
+        record Transfer(long amountMinor, String iban) implements Payment {}
+
+        final class Fees {
+            static long fee(Payment payment) {
+                return switch (payment) {
+                    case Card c -> c.amountMinor() / 100;
+                    case Card(long amount, String country) when !country.equals("DE") -> amount / 50;
+                    case Transfer t when t.amountMinor() > 1_000_000 -> 500;
+                    case Transfer t -> 100;
+                };
+            }
+        }
+      `,
+    },
+    answer: [9],
+    lineNotes: {
+      '1': 'The sealed interface and its two permitted records are declared correctly; they are what makes the switch exhaustive without `default`.',
+      '8': 'This case compiles. It matches every `Card`, which is precisely why the next line can never be reached. The fix is to move line 9 above it.',
+      '10': 'A guarded case before an unguarded case of the same type is the correct order. The guard limits what this case matches, so line 11 is still reachable.',
+      '12': 'No `default` is needed: `Card c` covers all cards and the unguarded `Transfer t` covers all transfers, so the switch is exhaustive.',
+    },
+    explanation:
+      'In a pattern `switch`, case labels are tried from top to bottom, and the compiler rejects a label that can never be selected because an earlier one already matches everything it would match. This is called **dominance** (JLS 14.11.1).\n\n`case Card c` is an unguarded type pattern: it matches every `Card`. The record pattern on line 9, `Card(long amount, String country)` with a guard, matches a subset of cards, so it is dominated, and javac reports "this case label is dominated by a preceding case label" on line 9.\n\nThe rule is the same as for `catch` clauses, where a subclass after its superclass is an error. The fix is to order cases from specific to general:\n\n```java\ncase Card(long amount, String country) when !country.equals("DE") -> amount / 50;\ncase Card c -> c.amountMinor() / 100;\n```\n\nLines 10 and 11 already follow that rule: the guarded `Transfer` case comes before the unguarded one.',
+    productionImplications:
+      'Dominance errors are a gift: they turn a silent logic error (a rule that never fires) into a compile error. They do not protect you everywhere, though. Guards are not analysed for overlap, so two guarded cases whose conditions overlap compile, and the first one wins. In fee, risk and routing rules, keep the most specific cases first, make every special case visible as its own case rather than nested `if` statements, and cover each case with a test that proves it can be reached.',
+    misconceptions: [
+      {
+        claim: 'In a pattern switch the most specific matching case is chosen, wherever it is written.',
+        correction: 'Cases are tried in order and the first match wins. The compiler only rejects a case that an earlier unguarded case makes unreachable.',
+      },
+      {
+        claim: 'The compiler checks guarded cases for overlap.',
+        correction: 'Guards are arbitrary boolean expressions and are not analysed. Only unguarded patterns, and constant labels, take part in the dominance check.',
+      },
+    ],
+    modelAnswer:
+      'The error is on line nine. Case labels in a pattern switch are tried top to bottom, and case Card c on line eight is an unguarded type pattern that matches every card. The record pattern with the country guard can never be reached, so the compiler reports that it is dominated by a preceding case label. I would move it above the general Card case. The transfer cases are already in the right order, guarded first, and the switch needs no default because the interface is sealed and both types have an unguarded case.',
+    followUps: [
+      {
+        prompt: 'After the fix, a second guarded card case `when amount > 1_000_000` is added after the country case. A German card of 2,000,000 minor units and a French card of the same amount: which cases do they hit?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The French card matches the country guard first and never reaches the amount case',
+          'The German card fails the country guard and then matches the amount case',
+          'Guards are not checked for overlap, so this compiles without warning',
+          'Overlapping business rules need an explicit precedence decision and tests',
+        ],
+      },
+      {
+        prompt: 'What does a pattern switch do with a `null` selector, and how do you handle it in Java 21?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Without a `case null` label, a null selector throws `NullPointerException`, as switch always did',
+          'Java 21 allows `case null ->` or `case null, default ->`',
+          'Type patterns such as `case Card c` never match null',
+          'Rejecting null at the boundary is usually clearer than handling it in every switch',
+        ],
+      },
+    ],
+    prerequisites: ['Records', 'Sealed interfaces', 'Switch expressions'],
+    versions: [{ tech: 'Java', range: '21+', note: 'Record patterns (JEP 440) and pattern matching for switch (JEP 441) are final in Java 21.' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 14.11.1: Switch Blocks',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1',
+        kind: 'spec',
+      },
+      { title: 'JEP 441: Pattern Matching for switch', url: 'https://openjdk.org/jeps/441', kind: 'spec' },
+      { title: 'JEP 440: Record Patterns', url: 'https://openjdk.org/jeps/440', kind: 'spec' },
+    ],
+    hints: ['Which cards does the case on line 8 match?', 'In which order are case labels tried?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-lang-009',
+    tags: ['sealed-classes', 'records', 'polymorphism', 'domain-modelling', 'pattern-matching'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'open',
+    title: 'Modelling a closed set of payment outcomes',
+    prompt:
+      'A payment service returns one of a fixed set of outcomes: approved (with an authorisation code), declined (with a reason code), pending a customer challenge (with a challenge id and an expiry), or failed technically (with a retryable flag). Different parts of the system do different things with an outcome: the API layer maps it to a response, the ledger posts entries, notifications send messages, and metrics count it.\n\nCompare modelling the outcome as (a) an enum with nullable fields, (b) an abstract class with polymorphic methods such as `toResponse()` and `post(Ledger)`, and (c) a sealed interface with records handled by pattern-matching `switch`. Which would you choose on Java 21, and what are the trade-offs?',
+    rubric: [
+      { id: 'enum-limits', text: 'Explains why an enum fits poorly: per-variant data does not fit constants, leading to nullable fields and invalid combinations', weight: 2, level: 'must' },
+      { id: 'expression-problem', text: 'States the core trade-off: polymorphic methods make adding variants easy and adding operations hard; sealed types plus switch make adding operations easy and variants a compile-checked change', weight: 3, level: 'must' },
+      { id: 'coupling', text: 'Notes that polymorphic methods pull API, ledger and notification concerns into the domain type, coupling layers', weight: 2, level: 'must' },
+      { id: 'exhaustiveness', text: 'Uses exhaustiveness: no `default` in switches so a new outcome breaks the build in every place that must handle it', weight: 3, level: 'must' },
+      { id: 'records-data', text: 'Uses records for per-variant data with validation in compact constructors, making invalid states unrepresentable', weight: 2, level: 'senior' },
+      { id: 'when-polymorphism', text: 'Recognises when polymorphism is still better: behaviour intrinsic to the variant, open hierarchies extended by others, plugin points', weight: 2, level: 'senior' },
+      { id: 'boundaries', text: 'Addresses boundaries: serialisation of the hierarchy (type discriminator), persistence, and that adding a permitted subtype is a breaking change for consumers of a published library', weight: 2, level: 'staff' },
+      { id: 'visitor', text: 'Mentions the visitor pattern as the pre-Java-21 way to get exhaustive operations, and why sealed types replace it', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Chooses the enum and handles per-variant data with nullable fields or a map of attributes',
+      'Adds `default` branches to every switch "to be safe"',
+      'Claims pattern matching is always better than polymorphism, or the reverse, without naming the trade-off',
+      'Uses `instanceof` chains with casts and no compiler exhaustiveness check',
+    ],
+    explanation:
+      'The question is a version of the **expression problem**: a design makes either new variants or new operations cheap, not both.\n\n**Enum with nullable fields.** Enums are ideal for a closed set of *constants*. Here every variant carries different data, so an enum-based design needs a wrapper with optional fields, and nothing stops "approved with a decline reason". It also tends to grow `switch` statements with `default` branches.\n\n**Abstract class with polymorphic methods.** Each variant implements `toResponse()`, `post(Ledger)`, `notify(...)`. Adding a variant is local: write one class. But every new *operation* touches every variant, and the domain type now depends on HTTP, ledger and notification concerns. That coupling is the bigger problem in a layered service.\n\n**Sealed interface with records.** Each variant is a record with exactly its own data, validated in a compact constructor. Each layer owns its operation as a `switch` over the sealed type. Without `default`, the switch is checked for exhaustiveness, so adding `PartiallyApproved` breaks the build in exactly the places that need a decision. Adding an operation is local to the layer that needs it.\n\nOn Java 21, (c) fits this case: the set of outcomes is closed and owned by the team, operations are spread over layers, and the data differs per variant. Polymorphism stays the right tool when the behaviour is intrinsic to the variant (for example a fee calculation that each tariff type defines), or when the hierarchy is open to extension by other teams or plugins. Before Java 21 the visitor pattern provided exhaustive operations at the cost of boilerplate.',
+    productionImplications:
+      'Outcome types cross process boundaries, so decide how they are serialised (a type discriminator property, and what an old consumer does with an unknown variant). Adding a permitted subtype to a type published in a shared library breaks consumers: their exhaustive switches throw `MatchException` until they recompile and handle it. Within one service, the exhaustiveness check is a strong safety net for payment state handling, but only if the team agrees not to add `default` to switches over domain types and enforces it in review or with static analysis.',
+    misconceptions: [
+      {
+        claim: 'Switching on types is an anti-pattern; polymorphism is always the object-oriented answer.',
+        correction:
+          'That advice targets unchecked `instanceof` chains over open hierarchies. Over a sealed hierarchy the compiler checks exhaustiveness, and keeping operations in the layer that owns them can reduce coupling.',
+      },
+      {
+        claim: 'Records and sealed types are just shorter syntax for the same class hierarchy.',
+        correction: 'Sealing changes what the compiler can prove: the complete set of subtypes. That is what enables exhaustive switches without `default`.',
+      },
+    ],
+    modelAnswer:
+      'I would use a sealed interface with one record per outcome. The enum does not fit, because each outcome carries different data, so I would end up with nullable fields and states like approved with a decline reason. The abstract class with polymorphic methods makes adding a new outcome easy, but every new operation touches every class, and it drags HTTP, ledger and notification code into the domain type.\n\nWith sealed records, each record holds exactly its data and validates it in the compact constructor, and each layer writes its own switch. I leave out default, so when someone adds a new outcome the compiler lists every switch that has to decide what to do with it. That is the trade-off: polymorphism makes variants cheap and operations expensive, sealed types make operations cheap and turn new variants into a compile-checked change.\n\nI would still use polymorphism for behaviour that really belongs to the variant, or for a hierarchy other teams extend. And at the boundaries I need a type discriminator for JSON, and I treat a new outcome in a shared library as a breaking change.',
+    followUps: [
+      {
+        prompt: 'A consumer service deserialises outcomes from a queue and must keep working when the producer adds a new outcome before the consumer is upgraded. How do you design for that?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Exhaustive compile-time checking only covers code compiled against the same hierarchy',
+          'Model an explicit `Unknown` variant at the deserialisation boundary that carries the raw payload',
+          'Decide the safe behaviour for unknown outcomes: park, alert, or treat as pending, never silently as approved',
+          'Version the contract and roll out consumers before producers emit the new variant',
+        ],
+        modelAnswer:
+          'Compile-time exhaustiveness does not help across services, so I make the unknown case explicit. The deserialiser maps any unrecognised type discriminator to an Unknown record that keeps the raw payload, and that record is part of the sealed hierarchy, so every switch must decide what to do with it. For payments the safe default is usually to park the message and alert, never to treat it as approved. Then I sequence the rollout: consumers first learn the new type, and only after that does the producer start emitting it.',
+      },
+      {
+        prompt: 'The ledger posting logic differs per outcome and is about two hundred lines in total. Is one big switch in the ledger service still the right structure?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The switch should dispatch, not contain the logic: each case calls a focused method or handler',
+          'Exhaustiveness is kept as long as the dispatch switch has no default',
+          'If the logic per variant is mostly shared with variations, a strategy per variant may be clearer',
+          'Testability: each handler tested separately, plus one test that every variant is dispatched',
+        ],
+        modelAnswer:
+          'The switch stays, but only as a dispatcher. Each case calls a small method or handler for that outcome, so the switch itself is a dozen lines and still exhaustive because it has no default. If I see the handlers sharing most of their code with small variations, I would extract that into a common posting routine with a strategy per outcome, but I keep the single sealed switch as the place where a new outcome forces a decision. Each handler gets its own tests, plus one test that every outcome reaches a handler.',
+      },
+    ],
+    prerequisites: ['Sealed interfaces', 'Records', 'Pattern matching for switch', 'Polymorphism'],
+    versions: [{ tech: 'Java', range: '21+', note: 'Sealed classes are final since Java 17; pattern matching for switch and record patterns since Java 21.' }],
+    references: [
+      { title: 'JEP 409: Sealed Classes', url: 'https://openjdk.org/jeps/409', kind: 'spec' },
+      { title: 'JEP 441: Pattern Matching for switch', url: 'https://openjdk.org/jeps/441', kind: 'spec' },
+      { title: 'JEP 395: Records', url: 'https://openjdk.org/jeps/395', kind: 'spec' },
+      { title: 'Design Patterns (Gamma, Helm, Johnson, Vlissides)', kind: 'book', locator: 'Chapter 5: Behavioral Patterns, Visitor' },
+    ],
+    estimatedSeconds: 420,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'java-lang-010',
+    tags: ['default-methods', 'interfaces', 'multiple-inheritance', 'api-evolution'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Resolving conflicting default methods',
+    prompt: 'Given the declarations in the exhibit, which statements are true? Select all that apply.',
+    exhibits: [
+      {
+        id: 'types',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          interface Audited { default String tag() { return "audited"; } }
+          interface Tracked { default String tag() { return "tracked"; } }
+          interface PriorityTracked extends Tracked {
+              @Override default String tag() { return "priority"; }
+          }
+          abstract class Base { public String tag() { return "base"; } }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'conflict',
+        text: '`class A implements Audited, Tracked {}` does not compile; `A` must override `tag()`, and it may call `Audited.super.tag()` inside the override.',
+        rationale:
+          'Correct. Two unrelated interfaces supply defaults with the same signature, so the class inherits conflicting defaults and must resolve the conflict itself. `Interface.super.method()` selects one explicitly.',
+      },
+      {
+        id: 'specific',
+        text: '`class B implements Tracked, PriorityTracked {}` compiles, and `new B().tag()` returns `"priority"`.',
+        rationale:
+          'Correct. `PriorityTracked` is a subinterface of `Tracked` and overrides its default, so it is more specific and there is no conflict.',
+      },
+      {
+        id: 'class-wins',
+        text: '`class C extends Base implements Audited {}` compiles, and `new C().tag()` returns `"base"`.',
+        rationale:
+          'Correct. A method inherited from a superclass takes precedence over any interface default ("class wins"), so the default in `Audited` is ignored.',
+      },
+      {
+        id: 'object-equals',
+        text: 'An interface can declare `default boolean equals(Object o)` to give all its implementations value equality.',
+        rationale:
+          'A default method may not override a public method of `Object`; javac rejects it. Every class inherits `equals` from `Object`, so such a default could never be selected anyway.',
+      },
+      {
+        id: 'plain-super',
+        text: 'Inside `A`, the override can be written as `return super.tag();` to call the first interface listed.',
+        rationale:
+          '`super.tag()` refers to the superclass, here `Object`, which has no `tag()`. Interface defaults are reached only with the `Interface.super` form.',
+      },
+      {
+        id: 'safe-evolution',
+        text: 'Adding a new default method to a published interface cannot break the compilation of existing implementing classes.',
+        rationale:
+          'It can: a class that also implements another interface with a default of the same signature now has a conflict, and a class with an existing method of that name and a different return type no longer compiles.',
+      },
+    ],
+    answer: ['conflict', 'specific', 'class-wins'],
+    explanation:
+      'Default methods brought a limited form of multiple inheritance of behaviour in Java 8, with three resolution rules (JLS 8.4.8 and 9.4.1):\n\n1. **Classes win.** A method declared in the class or inherited from a superclass beats any interface default. `C` gets `"base"`.\n2. **More specific interfaces win.** If one interface overrides another\'s default, the subinterface\'s version is used. `B` gets `"priority"`.\n3. **Otherwise the class must decide.** If two unrelated interfaces provide the same default, the class does not compile until it overrides the method. Inside the override, `Audited.super.tag()` calls a specific default.\n\nTwo restrictions complete the picture: `super.tag()` always means the superclass, and an interface cannot provide defaults for `equals`, `hashCode` or `toString`, because the "classes win" rule would make them unreachable.',
+    productionImplications:
+      'Default methods exist to evolve interfaces without breaking implementations, as the JDK did when it added `forEach`, `stream` and `removeIf` to collections. They are not free: a new default can collide with a method of the same name in an implementing class or with another interface\'s default, and it inherits whatever thread-safety and invariants the implementation lacks (a default `putIfAbsent` is not atomic on a custom concurrent map). When adding a default to a published interface, search for implementations with conflicting names and document the behaviour that overrides must keep.',
+    misconceptions: [
+      {
+        claim: 'When two interfaces provide the same default, the one listed first in `implements` wins.',
+        correction: 'Order in the `implements` clause has no meaning. Unrelated conflicting defaults are a compile error until the class overrides the method.',
+      },
+      {
+        claim: 'Interfaces can now provide `equals` and `hashCode` for their implementations.',
+        correction: 'A default method that overrides a public `Object` method is a compile error. Records and abstract classes are the tools for shared equality.',
+      },
+    ],
+    modelAnswer:
+      'The first three are true. Two unrelated interfaces with the same default force the class to override the method, and it can delegate with Audited dot super dot tag. If one interface extends the other and overrides the default, the more specific one wins, so B returns priority. And a superclass method always beats an interface default, so C returns base. The other three are false: an interface cannot provide equals as a default, plain super refers to the superclass, and adding a default to a published interface can break implementers that have a clashing method or another conflicting default.',
+    followUps: [
+      {
+        prompt: 'When would you choose an abstract class over an interface with default methods?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'When shared state (fields) or constructors are needed; interfaces cannot have instance fields',
+          'When non-public or final template methods must be enforced',
+          'Interfaces allow multiple inheritance of type and suit capabilities; a class can extend only one abstract class',
+          'Defaults are best for convenience methods built on the abstract methods, not for core behaviour',
+        ],
+      },
+      {
+        prompt: 'An interface in a shared library gains a default method whose name matches a private helper in one implementing class. What happens?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A private method does not override, and reducing visibility of an inherited public method is an error',
+          'With the same signature, the class fails to compile ("attempting to assign weaker access privileges")',
+          'Already compiled classes keep working until recompiled, since linking does not check this',
+          'Choose distinctive names for new defaults and scan known implementations before releasing',
+        ],
+      },
+    ],
+    prerequisites: ['Interfaces and abstract classes', 'Method overriding'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Default methods were introduced in Java 8.' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 9.4.1: Inheritance and Overriding (interfaces)',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.4.1',
+        kind: 'spec',
+      },
+      {
+        title: 'The Java Tutorials: Default Methods',
+        url: 'https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
 ])

@@ -368,4 +368,231 @@ export default defineQuestions('redis-caching', 'locks-limits-idempotency', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'redis-locks-004',
+    tags: ['rate-limiting', 'token-bucket', 'lazy-refill', 'bursts'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Counting the requests a lazily refilled bucket admits',
+    prompt:
+      'The class below is the arithmetic of a token-bucket limiter, the same logic a Redis Lua script would run per client, written as plain Python with explicit timestamps so it can run without a server. What does the program print?',
+    exhibits: [
+      {
+        id: 'bucket',
+        kind: 'code',
+        language: 'python',
+        title: 'bucket.py',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_sec):
+                  self.capacity = capacity
+                  self.rate = refill_per_sec
+                  self.tokens = capacity
+                  self.updated = 0.0
+
+              def allow(self, now):
+                  elapsed = now - self.updated
+                  self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+                  self.updated = now
+                  if self.tokens >= 1:
+                      self.tokens -= 1
+                      return True
+                  return False
+
+
+          bucket = TokenBucket(capacity=4, refill_per_sec=0.5)
+          arrivals = [0.0] * 6 + [1.0, 2.0, 3.0, 4.0] + [14.0] * 5
+          accepted = [t for t in arrivals if bucket.allow(t)]
+          print(len(accepted), accepted)
+        `,
+        expectedOutput: '10 [0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 14.0, 14.0, 14.0, 14.0]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'ten',
+        text: '`10 [0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 14.0, 14.0, 14.0, 14.0]`',
+        rationale:
+          'Correct. Four requests drain the full bucket at 0. Half a token accrues per second, so the calls at 1 and 3 see 0.5 and are rejected, while those at 2 and 4 see 1.0 and pass. By 14 the bucket would hold 5 tokens but is capped at 4, so four of the five pass.',
+      },
+      {
+        id: 'eleven',
+        text: '`11 [0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 14.0, 14.0, 14.0, 14.0, 14.0]`',
+        rationale: 'This ignores the `min(self.capacity, ...)` cap. Ten idle seconds at 0.5 per second would give 5 tokens, but the bucket never holds more than 4.',
+      },
+      {
+        id: 'eight',
+        text: '`8 [0.0, 0.0, 0.0, 0.0, 14.0, 14.0, 14.0, 14.0]`',
+        rationale:
+          'This assumes a rejected call throws away its half token. The code keeps fractional tokens: the call at 1 stores 0.5 and updates the timestamp, so at 2 the bucket holds 1.0.',
+      },
+      {
+        id: 'twelve',
+        text: '`12 [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 14.0, 14.0, 14.0, 14.0]`',
+        rationale: 'This reads `refill_per_sec=0.5` as one token every half second, that is 2 per second. The rate is half a token per second.',
+      },
+    ],
+    answer: 'ten',
+    explanation:
+      'A lazily refilled bucket does not run a timer. On each request it adds `elapsed × rate` tokens, caps the result at the capacity, records the time, and spends a token if at least one is available.\n\n- **t = 0** (six calls): the bucket starts full with 4 tokens. Four calls pass, two are rejected. Tokens: 0.\n- **t = 1**: +0.5, tokens 0.5: rejected. The fractional token is kept.\n- **t = 2**: +0.5, tokens 1.0: accepted. Tokens: 0.\n- **t = 3**: 0.5: rejected. **t = 4**: 1.0: accepted.\n- **t = 14** (five calls): ten seconds × 0.5 = 5 tokens, capped at **4**. Four pass, one is rejected.\n\nTotal: 4 + 1 + 1 + 4 = **10**.\n\nThe example shows the two parameters at work: the capacity bounds the burst (4 at once, even after a long idle period) and the rate bounds the sustained throughput (one request every two seconds).',
+    productionImplications:
+      'In Redis this logic runs as one Lua script per request, storing `tokens` and `updated` in a hash per client with a TTL so idle clients cost nothing. Take the time from one source (the Redis server time inside the script, or a single clock) because application servers disagree by milliseconds to seconds, and a client whose clock runs behind gets negative elapsed time. Keep fractional tokens, as here; implementations that round down on every call silently lower the rate for clients that poll often. Choose the capacity from the burst you are willing to absorb and the rate from the sustained load.',
+    misconceptions: [
+      {
+        claim: 'A token bucket refills to capacity after any idle period, plus whatever accrued.',
+        correction: 'Refill is capped at the capacity; a long idle period never allows more than one full burst.',
+      },
+      {
+        claim: 'Lazy refill loses the partial tokens of rejected requests.',
+        correction: 'Only if the implementation rounds or resets them. This one keeps fractions, so the accrual continues across rejected calls.',
+      },
+    ],
+    modelAnswer:
+      'The bucket starts with four tokens, so four of the six requests at time zero pass. It refills half a token per second, kept as a fraction: at one second there is half a token, rejected; at two there is one, accepted; same pattern at three and four. At fourteen, ten seconds would give five tokens but the cap is four, so four of the five pass. That is ten accepted, and it prints 10 followed by the list of those timestamps.',
+    followUps: [
+      {
+        prompt: 'How would you implement this bucket in Redis so that concurrent requests from many API servers cannot both spend the last token?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Keep tokens and the last update time in a hash per client',
+          'Run read, refill, check and decrement in one Lua script, which executes atomically',
+          'Use the server time (TIME) inside the script, or pass one trusted clock, to avoid skew between servers',
+          'Set a TTL of about capacity divided by rate so idle clients disappear',
+        ],
+      },
+    ],
+    prerequisites: ['Token bucket algorithm', 'Floating-point arithmetic in Python'],
+    versions: [{ tech: 'Python', range: '3.11+', note: 'The snippet uses only the standard language.' }],
+    references: [
+      { title: 'Redis documentation: Scripting with Lua', url: 'https://redis.io/docs/latest/develop/programmability/eval-intro/', kind: 'official' },
+      { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
+    ],
+    hints: ['Track the token count after every call, keeping fractions.', 'What does `min` do after the ten-second gap?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-locks-005',
+    tags: ['idempotency-keys', 'set-nx', 'payments', 'request-fingerprint', 'retries'],
+    difficulty: 'advanced',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The life of a payment request carrying an idempotency key',
+    prompt:
+      'A payments API supports client-supplied idempotency keys. Redis is the fast path; the payments database is the authority. A client sends a payment request, the server completes it, but the response is lost on the network and the client retries.\n\nPut the steps in order.',
+    items: [
+      { id: 'client-key', text: 'The client generates one idempotency key for this logical payment, before its first attempt.' },
+      { id: 'fingerprint', text: 'The server receives the request and computes a hash of its significant fields (amount, currency, payee).' },
+      { id: 'claim', text: 'The server runs `SET idem:<key> <in-progress, hash> NX EX 86400`, and the command succeeds.' },
+      { id: 'commit', text: 'The server charges the payment, committing the payment row and the idempotency key (under a unique constraint) in one database transaction.' },
+      { id: 'store-response', text: 'The server overwrites the Redis entry with the final status code and body, then sends the response.' },
+      { id: 'retry', text: 'The response is lost on the way back; after its timeout the client retries with the same key and body.' },
+      { id: 'replay', text: 'The server\'s `SET ... NX` fails; it reads the entry, checks that the stored hash matches the new request, and returns the stored response without charging again.' },
+    ],
+    order: ['client-key', 'fingerprint', 'claim', 'commit', 'store-response', 'retry', 'replay'],
+    explanation:
+      'Each step depends on the one before it.\n\n1. **The key belongs to the logical operation**, so it is created once before the first attempt and reused on every retry. A key generated per attempt would make every retry look new.\n2. **The fingerprint is computed first**, because it is stored with the claim. It lets the server detect a client that reuses a key for a *different* request, which should be rejected (typically with 422), not answered with an unrelated stored response.\n3. **Claim before acting.** `SET ... NX` is atomic, so of two concurrent requests with the same key only one proceeds; the other sees "in progress" and gets a retryable conflict. Claiming *after* charging would let two concurrent requests both charge.\n4. **The database is the authority.** Redis replication is asynchronous and keys can be lost in a failover or evicted. Committing the key with the payment, under a unique constraint, guarantees that even if Redis forgets, a second charge cannot commit.\n5. **Store the response before sending it**, so that any retry arriving afterwards can be answered.\n6. **The lost response** is the case idempotency keys exist for.\n7. **Replay**: the claim fails, the hash matches, and the stored response is returned. No second charge.',
+    productionImplications:
+      'Decide what happens to the "in progress" marker if the server crashes after the claim: with a TTL of a day, the client would be blocked for a day, so many designs use a short TTL for the in-progress state and extend it when the final response is stored, or fall back to the database record. Retain keys for longer than clients retry (a day is common). Return a distinct, retryable status for "in progress". Monitor key reuse with mismatched fingerprints; it usually reveals a client bug. And never let Redis be the only record: an evicted or lost key must not turn into a duplicate charge.',
+    misconceptions: [
+      {
+        claim: 'Checking whether the key exists and then setting it is equivalent to `SET ... NX`.',
+        correction: 'Two concurrent requests can both see "absent" before either sets it. `SET ... NX` makes check and set one atomic step.',
+      },
+      {
+        claim: 'If Redis holds the idempotency keys, the database does not need a unique constraint.',
+        correction: 'Redis can lose keys through eviction or asynchronous failover. The database constraint is what finally prevents a duplicate charge.',
+      },
+    ],
+    modelAnswer:
+      'The client creates the key once for the payment and reuses it on every retry. On the server I hash the significant fields first, because I store that hash with the claim. Then I claim the key atomically with SET NX and an expiry, so concurrent duplicates cannot both proceed. I charge the payment and commit the idempotency key in the same database transaction with a unique constraint, because Redis can lose keys and the database is the real guard. I write the final response into Redis and only then reply. When the reply is lost and the client retries, the SET NX fails, I check the hash matches, and I return the stored response without charging again.',
+    followUps: [
+      {
+        prompt: 'The server crashes right after the `SET ... NX` succeeds and before the database transaction starts. What does the client experience on retry, and how would you improve it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The Redis entry says "in progress" and nothing happened in the database',
+          'With a 24-hour TTL, every retry gets "in progress" for a day',
+          'Use a short TTL for the in-progress state (seconds to minutes) and extend it when storing the final response',
+          'On a stale in-progress entry, check the database: no payment means it is safe to proceed after re-claiming',
+        ],
+      },
+    ],
+    prerequisites: ['Redis SET NX', 'Database unique constraints', 'At-least-once retries'],
+    versions: [{ tech: 'Redis', range: '2.6.12+', note: 'SET with NX and EX options.' }],
+    references: [
+      { title: 'Redis documentation: SET', url: 'https://redis.io/docs/latest/commands/set/', kind: 'official' },
+      { title: 'IETF draft: The Idempotency-Key HTTP Header Field', url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-locks-006',
+    tags: ['distributed-sessions', 'session-store', 'jwt', 'session-revocation', 'eviction'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Moving web sessions out of the application servers',
+    prompt:
+      'A web application keeps HTTP sessions in the memory of its servers, behind a load balancer with sticky sessions. It is being moved to 12 stateless instances that scale automatically. Today a session holds the user id, roles, a CSRF token and the shopping cart (up to 50 KB). Two new requirements arrive with the move:\n\n- a user can "log out everywhere", and an administrator can revoke a user\'s access, effective within one minute;\n- a deployment or the loss of one instance must not log users out.\n\nThe team proposes either a Redis session store or signed JWTs in a cookie with no server-side state. Evaluate both and describe the design you would choose, including how it fails.',
+    rubric: [
+      { id: 'jwt-revocation', text: 'Explains that stateless JWTs cannot be revoked before expiry without server-side state, so the one-minute revocation requires short-lived tokens plus a server-side check or denylist', weight: 3, level: 'must' },
+      { id: 'redis-store', text: 'Describes a Redis session store: random session id in a cookie, session data under a key with a TTL refreshed on activity, any instance can serve any request', weight: 2, level: 'must' },
+      { id: 'logout-everywhere', text: 'Implements "log out everywhere" with a per-user index of session ids (a set) so all of a user\'s sessions can be deleted, or a per-user session version checked on each request', weight: 2, level: 'must' },
+      { id: 'cart-out', text: 'Moves the cart out of the session into a durable store, since it is business data that should survive logout and session loss, and keeps sessions small', weight: 2, level: 'senior' },
+      { id: 'eviction-ha', text: 'Configures the session store as a store: noeviction with sized memory, TTL on every key, persistence and replication chosen knowing that a failover can lose recent sessions', weight: 2, level: 'senior' },
+      { id: 'concurrency', text: 'Addresses concurrent requests of one user writing the same session (last write wins on the whole blob versus per-attribute writes in a hash)', weight: 1, level: 'senior' },
+      { id: 'security', text: 'Covers session security: new session id at login (fixation), HttpOnly, Secure and SameSite cookies, TLS and authentication to Redis, no secrets in the session', weight: 2, level: 'senior' },
+      { id: 'failure-mode', text: 'States the behaviour when Redis is unavailable (everyone appears logged out or requests fail) and how to limit the blast radius', weight: 1, level: 'staff' },
+      { id: 'capacity', text: 'Sizes the store: concurrent sessions times session size and the refresh write rate, and the cost of sliding expiry writes', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims JWTs can be revoked instantly without any server-side state',
+      'Keeps the 50 KB cart in a JWT cookie',
+      'Puts sessions in a Redis instance shared with a cache under an allkeys eviction policy',
+      'Ignores what happens to users when Redis fails over or becomes unavailable',
+    ],
+    explanation:
+      '**Stateless JWTs.** A signed token carries the claims, and any instance can verify it without a lookup, which is attractive for scaling. Its weakness is exactly the first requirement: a valid token stays valid until it expires. Revocation within a minute needs either access tokens that live at most about a minute (with refresh tokens that *are* checked server-side) or a denylist checked on every request, which is server-side state again. A 50 KB cart also cannot live in a cookie: browsers limit cookies to about 4 KB.\n\n**Redis session store.** The cookie holds only a random session id; the session lives in Redis under that id with a TTL that is extended on activity. Any instance can serve any request, so deployments and instance loss do not log anyone out. For "log out everywhere", keep a set of session ids per user and delete them all; an administrator\'s revocation is the same operation, effective at once.\n\n**Design details that decide whether it works.**\n\n- Move the **cart** to a durable store keyed by user: it is business data, users expect it after logging in on another device, and it keeps sessions small (a few hundred bytes).\n- Treat the instance as a **store**: `noeviction`, every key with a TTL, memory sized for peak sessions, alerts well below the limit. Under an eviction policy, sessions disappear under memory pressure and users are logged out at random.\n- **Replication and failover:** replication is asynchronous, so a failover can lose sessions created or extended in the last moments; for sessions that is usually acceptable (the user logs in again), and it should be stated.\n- **Concurrency:** two parallel requests that each read, modify and write the whole session overwrite each other; storing attributes as hash fields and writing only changed fields avoids most of it.\n- **Security:** issue a new session id at login, set `HttpOnly`, `Secure` and `SameSite` on the cookie, use TLS and authentication (ACL users) to Redis, and keep no secrets in the session.\n- **Unavailability:** if Redis is down, nobody can be authenticated. Decide whether to fail closed (errors) and keep the session store separate from caches so that cache incidents cannot cause it.\n\nA common hybrid is short-lived JWT access tokens for stateless verification plus a Redis-backed refresh token or session record that enforces revocation.',
+    productionImplications:
+      'Sessions in Redis turn "the cache is having a bad day" into "everyone is logged out", so give the session store its own instance, policy and alerts. Sliding expiration means a write on many requests; refresh the TTL only when a meaningful part of it has elapsed to cut write load. Monitor session count, memory, evictions (which should be zero), and failover events correlated with login spikes. Rehearse an instance loss and a Redis failover in staging and measure how many users must log in again.',
+    misconceptions: [
+      {
+        claim: 'JWTs remove the need for any server-side session state.',
+        correction: 'They remove the lookup for verification. Revocation before expiry, logout everywhere and refresh still need state on the server.',
+      },
+      {
+        claim: 'A Redis session store with replicas never loses sessions.',
+        correction: 'Replication is asynchronous, so a failover can lose recent session writes. That is usually acceptable for sessions, but it should be a conscious decision.',
+      },
+    ],
+    modelAnswer:
+      'The revocation requirement decides it. A stateless JWT is valid until it expires, so revoking within a minute means either one-minute tokens with a server-checked refresh, or a denylist on every request, and both are server-side state. A 50 KB cart cannot go in a cookie anyway. So I would use a Redis session store: the cookie carries a random id, the session is a small hash in Redis with a TTL extended on activity, and any instance can serve the user, so deployments do not log anyone out. For log out everywhere I keep a set of session ids per user and delete them all, which also serves admin revocation instantly.\n\nI would take the cart out of the session into the database, keyed by user. The Redis instance is dedicated to sessions, with noeviction, a TTL on every key, memory sized for peak sessions, and alerts well below the limit. Replication is asynchronous, so a failover may log out a few users who just signed in; I would state that and accept it. Security basics: new session id at login, HttpOnly, Secure and SameSite cookies, TLS and ACLs to Redis. And if Redis is down, authentication fails, so it needs its own HA and must not share fate with the cache.',
+    followUps: [
+      {
+        prompt: 'With sliding expiration, every request extends the session TTL. At 30,000 requests per second, what does that cost, and how would you reduce it?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Each request adds a write (EXPIRE or a hash write) to Redis and to its replication stream and AOF',
+          'Refresh only when the remaining TTL has dropped below a threshold, for example half, which cuts writes by orders of magnitude',
+          'Read the session and refresh in one round trip, or pipeline them',
+          'Accept that the effective idle timeout then varies between half and the full TTL, and document it',
+        ],
+        modelAnswer:
+          'Naively it doubles the Redis traffic: thirty thousand reads plus thirty thousand writes a second, and every write also goes into the replication stream and the AOF. Most of those writes change nothing useful, because the session was extended a second ago. I would refresh only when the remaining TTL has fallen below some threshold, say half of a thirty-minute timeout, which means at most one write per session every fifteen minutes. The trade-off is that the effective idle timeout becomes somewhere between fifteen and thirty minutes, which I would document and agree with security.',
+      },
+    ],
+    prerequisites: ['HTTP sessions and cookies', 'JWT basics', 'Redis eviction and replication'],
+    versions: [{ tech: 'Redis', range: '6.0+', note: 'ACL users and TLS support are available from 6.0.' }],
+    references: [
+      { title: 'OWASP Session Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html', kind: 'article' },
+      { title: 'RFC 7519: JSON Web Token (JWT)', url: 'https://www.rfc-editor.org/rfc/rfc7519', kind: 'spec' },
+      { title: 'Redis documentation: Key eviction', url: 'https://redis.io/docs/latest/develop/reference/eviction/', kind: 'official' },
+      { title: 'Spring Session reference documentation', url: 'https://docs.spring.io/spring-session/reference/', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

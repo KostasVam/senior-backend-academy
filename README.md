@@ -6,7 +6,8 @@ backend, no account and no AI service. All progress stays in your browser.
 
 It includes:
 
-- **Question bank:** 233 questions across 21 modules, in 18 pedagogical formats and 9
+- **Question bank:** 614 questions across 21 modules, plus 16 system design scenarios and
+  10 incidents (640 items), in 18 pedagogical formats and 9
   answer types. Every option explains why it is right or wrong.
 - **Study modes:**
   - diagnostic: 20, 40 or 60 items
@@ -178,10 +179,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
 ## Known limitations
 
 - **Content:**
-  - About 259 of a planned 640 items exist; see [docs/COVERAGE.md](docs/COVERAGE.md).
-  - Every module has content, but depth varies.
-  - Items have been reviewed by a second reader, but most are marked `reviewed`, not
-    `verified` by execution or against a primary source.
+  - All 640 planned items exist and every module meets its target; see
+    [docs/COVERAGE.md](docs/COVERAGE.md).
+  - The first 259 items have been reviewed by a second reader. The 381 added later are
+    marked `draft`: their authors ran the snippets and checked many claims against
+    official documentation, but no second reader has gone through them yet.
 - **Grading:**
   - There is no code execution in the browser. "Predict the output" items are static;
     their outputs were verified when authored.

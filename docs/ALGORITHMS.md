@@ -138,7 +138,7 @@ All builders are seeded, so a session can be reproduced from its seed.
 - Avoids items you saw in the last 14 days where the pool allows.
 - A 20-item run reports by domain, because 20 items cannot cover 21 modules. Larger runs
   report by module.
-- Leadership has only self-assessed items, so it is listed as not assessed.
+- A module with no automatically graded questions (only open, self-assessed ones) is listed as not assessed.
 
 **Exam:**
 - Uses auto-graded items with a difficulty mix of 10/35/40/15%.

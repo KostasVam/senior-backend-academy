@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('databases', 'migrations', [
   {
@@ -256,5 +256,382 @@ export default defineQuestions('databases', 'migrations', [
     ],
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'databases-migrations-004',
+    tags: ['backward-compatibility', 'rolling-deployments', 'zero-downtime', 'expand-contract'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Schema changes that the running version can live with',
+    prompt:
+      'A service is deployed with rolling updates, and the migration runs before the new version starts, so the **current version keeps running against the changed schema** for a while. The current version maps its tables with explicit column lists (JPA entities, no `SELECT *`) and inserts rows with every column it knows about. The tables are populated.\n\nWhich changes can the current version keep working with? Select all that apply.',
+    options: [
+      {
+        id: 'add-nullable',
+        text: 'Adding a nullable column `loyalty_tier` that the current version does not know about.',
+        rationale:
+          'Correct. Old queries do not mention the column, and old inserts leave it NULL, which the schema allows.',
+      },
+      {
+        id: 'add-table',
+        text: 'Creating a new table `loyalty_event` that only the new version uses.',
+        rationale:
+          'Correct. The current version never touches it.',
+      },
+      {
+        id: 'add-index',
+        text: 'Creating a non-unique index on an existing column, built so that it does not block writes.',
+        rationale:
+          'Correct. Indexes do not change what queries return, and a non-unique index cannot reject any write. Built concurrently, it does not block traffic either.',
+      },
+      {
+        id: 'rename',
+        text: 'Renaming the column `surname`, which the current version reads and writes, to `family_name`.',
+        rationale:
+          'Wrong. Every query of the current version that mentions `surname` fails as soon as the rename commits. A rename needs the expand-and-contract sequence.',
+      },
+      {
+        id: 'not-null',
+        text: 'Adding a column `region` declared `NOT NULL` with no default.',
+        rationale:
+          'Wrong. On a populated table the statement itself fails, because existing rows would violate the constraint; and even on an empty table, inserts from the current version, which do not set `region`, would be rejected.',
+      },
+      {
+        id: 'drop',
+        text: 'Dropping the column `fax_number`, which the current version still maps but no longer displays.',
+        rationale:
+          'Wrong. The entity mapping still selects and inserts the column, so those statements fail. Stop mapping it in one release, drop it in a later one.',
+      },
+      {
+        id: 'narrow',
+        text: 'Shortening `email` from `varchar(320)` to `varchar(100)`, since every stored value is shorter than 100 characters.',
+        rationale:
+          'Wrong. The current version still accepts and writes longer values, which are now rejected; on PostgreSQL the change also rewrites the whole table under an exclusive lock.',
+      },
+    ],
+    answer: ['add-nullable', 'add-table', 'add-index'],
+    explanation:
+      'During a rolling deployment, and during any rollback, the schema must serve **at least two application versions**. A change is backward compatible when the old version\'s statements keep their meaning and keep succeeding.\n\n**Additive changes are compatible**: a new nullable column (or one with a default), a new table, a new non-unique index, a new view. Old code does not reference them, and old writes still satisfy every constraint.\n\n**Changes that remove or restrict are not**: renaming or dropping a column the old version uses, adding `NOT NULL` without a default, narrowing a type, adding a unique or check constraint that old writes might violate. They have to be split into steps (expand and contract): first make the schema accept both versions, deploy code that no longer depends on the old shape, then remove the old shape in a later release.\n\nTwo details matter for the "compatible" changes too. A new column is compatible only if old code does not use `SELECT *` mapped by position or `INSERT` without a column list. And "compatible" is about semantics; locks still apply: on PostgreSQL even adding a nullable column needs a brief `ACCESS EXCLUSIVE` lock, and a plain `CREATE INDEX` blocks writes for the whole build, so use `lock_timeout` and `CREATE INDEX CONCURRENTLY`.',
+    productionImplications:
+      'Adopt a rule that each release may only make additive schema changes, and that removals happen at least one release after the code stopped using the old shape. Check it in review or with a migration linter. Keep rollbacks in mind: if version N+1 adds a column and starts writing it, rolling back to N is safe only if N tolerates the column, which additive changes guarantee. Put destructive migrations in their own release so they can be scheduled and rehearsed.',
+    misconceptions: [
+      {
+        claim: 'If the new version works with the new schema, the migration is safe.',
+        correction:
+          'During a rolling deployment and after a rollback, the old version runs against the new schema too. Both must work.',
+      },
+      {
+        claim: 'Dropping a column the UI no longer shows is harmless.',
+        correction:
+          'What matters is whether the code still references it. ORM mappings select and insert every mapped column, displayed or not.',
+      },
+    ],
+    modelAnswer:
+      'The safe ones are the additive changes: a new nullable column the old code ignores, a new table only the new code uses, and a non-unique index built concurrently, which cannot change results or reject writes. The rename and the drop break the old version immediately because its mappings still reference those columns. A not null column without a default fails on a populated table and would reject old inserts anyway. Narrowing the email can reject values the old version writes. Those need expand and contract across several releases.',
+    followUps: [
+      {
+        prompt: 'The new version needs `region` to be mandatory. Describe the sequence of releases that gets there without breaking the old version.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Add region as nullable (or with a sensible constant default)',
+          'Release code that always writes region',
+          'Backfill existing rows in batches',
+          'When no old version remains, enforce NOT NULL (on PostgreSQL via a NOT VALID check constraint, validation, then SET NOT NULL)',
+        ],
+      },
+      {
+        prompt: 'Why is adding a unique constraint usually not backward compatible, even if the current data has no duplicates?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The old version may insert duplicates in the future, which would now be rejected with errors it does not handle',
+          'Building the unique index on a large table takes locks unless done concurrently (CREATE UNIQUE INDEX CONCURRENTLY, then attach as a constraint)',
+          'Deduplicate and make the application handle the conflict before enforcing',
+        ],
+      },
+    ],
+    prerequisites: ['Rolling deployments', 'Expand and contract migrations'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: ParallelChange', url: 'https://martinfowler.com/bliki/ParallelChange.html', kind: 'article' },
+      { title: 'Refactoring Databases: Evolutionary Database Design (Ambler, Sadalage)', kind: 'book', locator: 'Chapter 3, The Process of Database Refactoring' },
+      { title: 'PostgreSQL documentation: ALTER TABLE', url: 'https://www.postgresql.org/docs/current/sql-altertable.html', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-migrations-005',
+    tags: ['table-rewrite', 'alter-table', 'ddl-locks', 'zero-downtime', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'The statements in a migration that copy the whole table',
+    prompt:
+      'PostgreSQL 16. The `payment` table has 300 million rows and is written to around the clock. Before this migration, its columns include `amount_cents integer`, `note varchar(50)` and `reference varchar(40)`.\n\nEvery statement takes an `ACCESS EXCLUSIVE` lock, so each must finish in milliseconds. Select every line that **rewrites the whole table** and therefore holds that lock for the duration of a full copy.',
+    snippet: {
+      language: 'sql',
+      code: code`
+        -- V58__payment_changes.sql
+        ALTER TABLE payment ADD COLUMN currency char(3) NOT NULL DEFAULT 'EUR';
+        ALTER TABLE payment ADD COLUMN public_id uuid NOT NULL DEFAULT gen_random_uuid();
+        ALTER TABLE payment ALTER COLUMN note TYPE varchar(200);
+        ALTER TABLE payment ALTER COLUMN reference TYPE text;
+        ALTER TABLE payment ALTER COLUMN amount_cents TYPE bigint;
+        ALTER TABLE payment ADD COLUMN updated_at timestamptz DEFAULT now();
+      `,
+    },
+    answer: [3, 6],
+    lineNotes: {
+      '2': 'Since PostgreSQL 11 a non-volatile default is evaluated once and stored in the catalog; existing rows are not touched, so this is a metadata change even with `NOT NULL`.',
+      '4': 'Raising the length limit of a `varchar` cannot invalidate existing values, so PostgreSQL only updates the catalog. Lowering it would rewrite the table.',
+      '5': '`varchar` and `text` share the same storage format, so converting to `text` (or removing the limit) needs no rewrite.',
+      '7': '`now()` is stable, not volatile: it is evaluated once at `ALTER` time and every existing row reads the same stored value. Only volatile defaults force a rewrite.',
+    },
+    explanation:
+      'PostgreSQL decides per statement whether existing rows must be rewritten.\n\n**Line 3 rewrites.** `gen_random_uuid()` is **volatile**: every row must get its own value, so PostgreSQL computes it for every existing row and writes a new copy of the table and all its indexes. The fast-default optimisation of PostgreSQL 11 applies only to non-volatile defaults.\n\n**Line 6 rewrites.** `integer` and `bigint` have different on-disk sizes (4 and 8 bytes), so every row must be converted and the table and its indexes rebuilt.\n\n**No rewrite:**\n\n- Line 2: the constant default is stored once in the catalog (`pg_attribute.attmissingval`) and returned for old rows.\n- Line 4: a longer `varchar` limit is binary compatible with existing data.\n- Line 5: `varchar` to `text` is binary compatible.\n- Line 7: `now()` is evaluated once at `ALTER` time, giving all existing rows the same stored value.\n\nTo make lines 3 and 6 safe: add `public_id` as nullable without a default, set a default for new rows, backfill in batches, then enforce `NOT NULL` with a `NOT VALID` check constraint and validation. For the key widening, add a new `bigint` column, dual-write and backfill it, then switch over in a short transaction, or rely on a tool that does this online.\n\nA practical check: compare `pg_relation_filenode(\'payment\')` before and after the statement on a test copy. A rewrite gives the table a new file.',
+    productionImplications:
+      'A rewrite holds `ACCESS EXCLUSIVE` for minutes or hours on a large table, blocking every read and write, and needs disk space for a second copy of the table and its indexes plus the matching WAL, which also floods replicas. Integer primary keys that approach 2^31 are a common reason to need the `integer` to `bigint` change under pressure; plan it early with the add-column-and-backfill approach. Rehearse migrations on a production-sized copy and check the filenode, because rules have version-specific exceptions (for example, `timestamp` to `timestamptz` skips the rewrite only when the session time zone is UTC).',
+    misconceptions: [
+      {
+        claim: 'Adding a NOT NULL column with a default always rewrites the table.',
+        correction:
+          'Since PostgreSQL 11 a non-volatile default is stored in the catalog and the rewrite is skipped. A volatile default such as `gen_random_uuid()` or `clock_timestamp()` still forces it.',
+      },
+      {
+        claim: 'Any ALTER COLUMN ... TYPE rewrites the table.',
+        correction:
+          'Binary-compatible changes such as increasing a `varchar` limit or converting `varchar` to `text` only update the catalog. Changes of storage format, such as `integer` to `bigint`, rewrite.',
+      },
+    ],
+    modelAnswer:
+      'Lines three and six. Line three adds a column with gen random uuid as default, which is volatile, so every existing row needs its own value and the table is rewritten. Line six changes integer to bigint, a different storage size, so every row and every index is rebuilt. The others are catalog changes: a constant default has been stored in the catalog since version eleven, widening a varchar or converting it to text is binary compatible, and now is stable, so it is evaluated once for all existing rows. For the two dangerous ones I would add nullable columns, backfill in batches and switch over, and verify on a copy by checking whether the table\'s filenode changes.',
+    followUps: [
+      {
+        prompt: 'The `id integer` primary key of the same table will run out of values in four months. Plan the change to `bigint` without a long lock.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Add id_new bigint, nullable; a trigger or the application keeps it equal to id for new and updated rows',
+          'Backfill existing rows in batches',
+          'Build a unique index on id_new concurrently',
+          'In one short transaction with lock_timeout: swap the columns or names, switch the primary key using the prepared unique index, move the sequence and foreign keys',
+          'Referencing foreign key columns must also become bigint, which needs the same treatment',
+        ],
+      },
+      {
+        prompt: 'How do you prove on a staging copy that a migration statement does not rewrite the table and does not scan it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Compare pg_relation_filenode before and after: a rewrite assigns a new file',
+          'Time the statement on a production-sized copy; a scan of a large table takes seconds or minutes even without a rewrite',
+          'Check the documentation of the specific ALTER TABLE form for the version used',
+          'Watch lock waits with lock_timeout set, since even catalog changes need the exclusive lock briefly',
+        ],
+      },
+    ],
+    prerequisites: ['PostgreSQL lock modes', 'ALTER TABLE', 'Volatility of functions'],
+    versions: [
+      { tech: 'PostgreSQL', range: '13 to 18', note: 'Fast defaults since 11; gen_random_uuid() is built in since 13.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: ALTER TABLE (notes on table rewrites)', url: 'https://www.postgresql.org/docs/current/sql-altertable.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Explicit Locking, Table-Level Locks', url: 'https://www.postgresql.org/docs/current/explicit-locking.html', kind: 'official' },
+    ],
+    hints: ['Which defaults must be computed separately for every existing row?', 'Which type changes alter the on-disk size of a value?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-migrations-006',
+    tags: ['flyway', 'baseline', 'repair', 'out-of-order', 'repeatable-migrations', 'validation'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Flyway commands and settings for five situations',
+    prompt:
+      'Match each situation with the Flyway command, setting or migration type that addresses it. Each item on the right is used at most once, and two are not used.',
+    left: [
+      { id: 'legacy', text: 'A production database created by hand years ago is to be managed by Flyway. Running the existing scripts would try to create tables that already exist.' },
+      { id: 'failed', text: 'A migration failed halfway on Oracle. After the leftover objects were removed by hand, the failed entry in the schema history table still blocks every `migrate`.' },
+      { id: 'hotfix', text: 'A hotfix adds `V41_1__fix_rounding.sql`, but production has already applied `V42`. The hotfix must still be applied there.' },
+      { id: 'view', text: 'A reporting view is maintained in one file and should be re-applied whenever that file changes.' },
+      { id: 'ci', text: 'The build must fail if somebody edits a migration that has already been applied to the test database.' },
+    ],
+    right: [
+      { id: 'baseline', text: '`baseline`' },
+      { id: 'repair', text: '`repair`' },
+      { id: 'out-of-order', text: '`outOfOrder = true`' },
+      { id: 'repeatable', text: 'A repeatable migration (`R__` prefix)' },
+      { id: 'validate', text: '`validate`' },
+      { id: 'clean', text: '`clean`' },
+      { id: 'group', text: '`group = true`' },
+    ],
+    pairs: {
+      legacy: 'baseline',
+      failed: 'repair',
+      hotfix: 'out-of-order',
+      view: 'repeatable',
+      ci: 'validate',
+    },
+    explanation:
+      '- **`baseline`** records a baseline marker at `baselineVersion` in the schema history table. Flyway treats every migration up to and including that version as applied and runs only later ones. This is how an existing database is brought under Flyway without replaying the scripts that describe its current state.\n- **`repair`** removes failed migration entries, realigns stored checksums, descriptions and types with the available files, and marks missing migrations as deleted. It does not undo anything in the schema: objects left behind by a failed migration must be cleaned up by hand first. Failed entries remain mainly on databases without transactional DDL, such as Oracle or MySQL.\n- **`outOfOrder`** (default false) lets Flyway apply a migration whose version is lower than the highest applied one. Without it, `V41_1` is reported as ignored, and validation fails.\n- **Repeatable migrations** have no version; they are re-applied whenever their checksum changes, after all pending versioned migrations. They suit views, functions and procedures written idempotently (`CREATE OR REPLACE`).\n- **`validate`** compares the applied migrations with the files: changed checksums, missing or unapplied migrations fail it. `migrate` runs it first by default, and running it explicitly in CI catches edits before deployment.\n\nThe unused items: **`clean`** drops every object in the configured schemas and must never run against production (`cleanDisabled` is true by default in current Flyway versions); **`group = true`** applies all pending migrations in a single transaction, which only matters on databases with transactional DDL.',
+    productionImplications:
+      'Each of these commands changes what Flyway believes about the database, so they need the same care as schema changes: run `repair` only after checking what the failed migration left behind, and run it in every environment where the failure happened. `outOfOrder` makes environments diverge in the order migrations were applied, so hotfix migrations must be independent of the versions they jump over. Keep `cleanDisabled` set in every configuration that can reach production, and gate deployments on `validate` so drift is found in CI instead of at startup.',
+    misconceptions: [
+      {
+        claim: 'repair rolls back the changes of a failed migration.',
+        correction:
+          'It only edits the schema history table. Partial changes in the schema must be undone manually before the migration is retried.',
+      },
+      {
+        claim: 'Flyway applies a newly added lower-numbered migration automatically.',
+        correction:
+          'By default it ignores a migration whose version is below the highest applied version and reports it during validation; `outOfOrder` must be enabled for it to be applied.',
+      },
+    ],
+    modelAnswer:
+      'The hand-built database gets a baseline, so Flyway records it at a version and only applies later migrations. The failed Oracle migration needs manual cleanup and then repair, which removes the failed entry from the history table. The hotfix with a lower version than one already applied needs out of order enabled, otherwise Flyway ignores it. The view belongs in a repeatable migration, which is re-applied whenever its checksum changes. And CI should run validate, which fails on checksum mismatches. Clean is the dangerous one: it drops everything and must stay disabled anywhere near production.',
+    followUps: [
+      {
+        prompt: 'What must be true of a hotfix migration applied with outOfOrder, given that other environments apply it in a different position?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'It must not depend on objects created or changed by the migrations it jumps over, and vice versa',
+          'Production applies it after V42, while a fresh environment applies it before V42',
+          'Both orders must end in the same schema',
+          'Prefer giving the hotfix the next free version on main when possible',
+        ],
+      },
+      {
+        prompt: 'Why is a migration failure much easier to recover from on PostgreSQL than on Oracle, and what is the exception on PostgreSQL?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'PostgreSQL runs DDL transactionally, so Flyway rolls the whole migration back and no failed entry remains',
+          'Oracle commits implicitly around each DDL statement, so a failed script is partially applied',
+          'Exception: statements that cannot run in a transaction block, such as CREATE INDEX CONCURRENTLY, run in non-transactional migrations and can be partially applied',
+          'Keep such migrations to a single statement and make them re-runnable',
+        ],
+      },
+    ],
+    prerequisites: ['Flyway basics', 'Versioned and repeatable migrations'],
+    versions: [{ tech: 'Flyway', range: '9 to 11' }],
+    references: [
+      { title: 'Redgate Flyway documentation: Baseline', url: 'https://documentation.red-gate.com/fd/baseline-277578867.html', kind: 'official' },
+      { title: 'Redgate Flyway documentation: Repair', url: 'https://documentation.red-gate.com/fd/repair-277578892.html', kind: 'official' },
+      { title: 'Redgate Flyway documentation: Out Of Order setting', url: 'https://documentation.red-gate.com/fd/flyway-out-of-order-setting-277579015.html', kind: 'official' },
+      { title: 'Redgate Flyway documentation: Clean Disabled setting', url: 'https://documentation.red-gate.com/fd/flyway-clean-disabled-setting-277578981.html', kind: 'official' },
+      { title: 'Redgate Flyway documentation: Group setting', url: 'https://documentation.red-gate.com/fd/flyway-group-setting-277579001.html', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-migrations-007',
+    tags: ['enum-types', 'transactional-ddl', 'flyway', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'Adding an enum value and using it in one migration',
+    prompt:
+      'PostgreSQL 16. `payment.status` has the enum type `payment_status`. Flyway runs the migration below in a single transaction, as it does by default for PostgreSQL migrations.\n\nWhat happens when the migration runs?',
+    exhibits: [
+      {
+        id: 'migration',
+        kind: 'code',
+        language: 'sql',
+        title: 'V40__add_refunded_status.sql',
+        code: code`
+          ALTER TYPE payment_status ADD VALUE 'REFUNDED';
+
+          UPDATE payment
+             SET status = 'REFUNDED'
+           WHERE id IN (SELECT payment_id FROM refund);
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'unsafe-use',
+        text: 'The `UPDATE` fails with `unsafe use of new value "REFUNDED"`; the transaction rolls back, including the new enum value, and the migration fails.',
+        rationale:
+          'Correct. Since PostgreSQL 12, `ADD VALUE` may run inside a transaction block, but the new value cannot be used until that transaction has committed. Transactional DDL then rolls back the `ALTER TYPE` too.',
+      },
+      {
+        id: 'not-in-transaction',
+        text: 'The `ALTER TYPE` fails immediately, because `ADD VALUE` cannot be executed inside a transaction block.',
+        rationale:
+          'That was the rule up to PostgreSQL 11. From 12 the statement is allowed in a transaction; only using the new value before commit is forbidden.',
+      },
+      {
+        id: 'works',
+        text: 'Both statements succeed, because changes made earlier in a transaction are visible to its later statements.',
+        rationale:
+          'That holds for ordinary data and most DDL, but enum values are a documented exception: a value added in an uncommitted transaction cannot be used, to prevent it from appearing in indexes if the transaction rolls back.',
+      },
+      {
+        id: 'rewrite',
+        text: 'Both statements succeed, but `ADD VALUE` rewrites every table that uses the type while holding an `ACCESS EXCLUSIVE` lock on it.',
+        rationale:
+          'Adding an enum value changes only the catalog. Existing values keep their stored representation, so no table is rewritten.',
+      },
+      {
+        id: 'ddl-commits',
+        text: 'The `ALTER TYPE` commits on its own, as DDL does on Oracle; only the `UPDATE` fails, so the value exists but no rows use it.',
+        rationale:
+          'PostgreSQL DDL is transactional and does not commit implicitly. The rollback removes the new value along with everything else in the transaction.',
+      },
+    ],
+    answer: 'unsafe-use',
+    explanation:
+      'PostgreSQL stores enum values in the `pg_enum` catalog. Up to version 11, `ALTER TYPE ... ADD VALUE` could not run inside a transaction block at all. PostgreSQL 12 relaxed this: the statement may run in a transaction, but **the new value cannot be used until the transaction has committed**. Any use of it fails with:\n\n```\nERROR:  unsafe use of new value "REFUNDED" of enum type payment_status\nHINT:  New enum values must be committed before they can be used.\n```\n\nThe restriction exists because a value from an uncommitted, later rolled-back transaction could otherwise end up in table rows or index pages and leave dangling references.\n\nBecause Flyway wraps the PostgreSQL migration in one transaction, the `UPDATE` fails, the whole transaction rolls back (the enum value disappears too), and Flyway reports the migration as failed. Nothing is half-applied, thanks to transactional DDL.\n\nThe fix is to split the work: `V40` adds the value, `V41` performs the `UPDATE`. Flyway runs each migration in its own transaction by default (`group = false`), so `V40` commits before `V41` starts. Many teams avoid the question entirely by using a lookup table with a foreign key, or a `text` column with a `CHECK` constraint, instead of an enum type, because those can be changed transactionally and values can also be removed.',
+    productionImplications:
+      'The failure is safe but surprising, and it appears only when a migration both adds and uses a value. Code that inserts the new value must also wait until the migration has committed everywhere, and old application versions must tolerate reading it during a rolling deployment (for example, an unknown enum constant in a Java `Enum.valueOf` mapping throws). Enum values cannot be removed with `ALTER TYPE`; removing one means creating a new type and converting the column, which rewrites the table. Choose enums only for value sets that rarely change.',
+    misconceptions: [
+      {
+        claim: 'Within one transaction, everything done earlier is usable by later statements.',
+        correction:
+          'New enum values are an exception: they become usable only after the transaction that added them commits.',
+      },
+      {
+        claim: 'ALTER TYPE ... ADD VALUE can never run in a transaction.',
+        correction:
+          'That was true up to PostgreSQL 11. From 12 it can, as long as the new value is not used before commit.',
+      },
+    ],
+    modelAnswer:
+      'The alter type succeeds, because since PostgreSQL twelve adding an enum value is allowed inside a transaction. But the update then fails with unsafe use of new value, because a new enum value cannot be used until the transaction that added it has committed. Since Flyway runs the migration in one transaction and PostgreSQL DDL is transactional, everything rolls back, including the new value, and the migration is marked failed. The fix is two migrations: one adds the value and commits, the next one uses it. Flyway runs each migration in its own transaction by default, so that works. I would also make sure older application versions can read the new value during the rollout.',
+    followUps: [
+      {
+        prompt: 'During the rolling deployment, the new version writes `REFUNDED` while old instances still run. What can break, and how do you avoid it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Old instances may map the column to a Java enum or a Python Enum and fail on an unknown value',
+          'Release code that tolerates the new value (unknown-value handling) before any code writes it',
+          'Write the new value only after all instances can read it, possibly behind a feature flag',
+          'The same applies to rollbacks: the previous version must still read rows with the new value',
+        ],
+      },
+      {
+        prompt: 'Compare a PostgreSQL enum type, a `text` column with a `CHECK` constraint, and a lookup table with a foreign key for a status column that evolves.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Enum: compact storage (4 bytes) and ordered values, but values cannot be removed or renamed easily and adding them has the commit restriction',
+          'CHECK constraint: changed by dropping and re-adding the constraint; NOT VALID plus VALIDATE avoids a long lock',
+          'Lookup table: values are data, changeable transactionally, can carry attributes such as display names; costs a foreign key check per write',
+          'Choose by how often values change and who changes them',
+        ],
+      },
+    ],
+    prerequisites: ['Enum types', 'Transactional DDL', 'Flyway transactions'],
+    versions: [
+      { tech: 'PostgreSQL', range: '12+', note: 'ADD VALUE inside a transaction block is allowed from 12; the new value is usable only after commit.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: ALTER TYPE', url: 'https://www.postgresql.org/docs/current/sql-altertype.html', kind: 'official' },
+      { title: 'Redgate Flyway documentation: Group setting', url: 'https://documentation.red-gate.com/fd/flyway-group-setting-277579001.html', kind: 'official' },
+    ],
+    hints: ['Since which version can `ADD VALUE` run inside a transaction, and with what restriction?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
   },
 ])

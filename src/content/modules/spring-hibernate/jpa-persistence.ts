@@ -512,4 +512,881 @@ export default defineQuestions('spring-hibernate', 'jpa-persistence', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'spring-jpa-005',
+    tags: ['dirty-checking', 'persistence-context', 'flush', 'managed-entity'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Changing a loaded entity without calling save',
+    prompt:
+      'Spring Boot 3, Spring Data JPA, Hibernate 6. `orders` is a `JpaRepository`. The method is called from another bean, and no transaction is active before the call. Nothing in the class or method sets `readOnly`.\n\n**Statement:** because `save()` is never called, the new status is not written to the database.',
+    exhibits: [
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Service
+          public class ShippingService {
+
+              @Transactional
+              public void markShipped(long orderId) {
+                  PurchaseOrder order = orders.findById(orderId).orElseThrow();
+                  order.setStatus(OrderStatus.SHIPPED);
+              }
+          }
+        `,
+      },
+    ],
+    answer: false,
+    explanation:
+      'Inside the transaction, `findById` returns a **managed** entity: the persistence context keeps it, together with a snapshot of the state it was loaded with.\n\nWhen the transaction commits, Hibernate flushes. During the flush it compares every managed entity with its snapshot (dirty checking). The status differs, so Hibernate issues `UPDATE purchase_order SET ... WHERE id = ?` and the commit makes it durable. No `save()` call is needed; for a managed entity `save()` would only be a no-op merge of the entity onto itself.\n\nThis is the unit-of-work pattern: you change objects, the ORM works out the SQL at flush time. It applies only while the entity is managed. The same setter call on a **detached** entity, for example one returned from a finished transaction, changes only the Java object.',
+    productionImplications:
+      'Dirty checking produces writes nobody wrote explicitly: a getter that normalises a field, a setter called during validation, or a mapping library writing back into an entity all turn into `UPDATE`s at commit. That is why read paths should run in read-only transactions or use projections, and why mapping code should never write into entities it only meant to read. Conversely, code reviewers sometimes "fix" missing `save()` calls; they are harmless but signal a misunderstanding worth discussing.',
+    misconceptions: [
+      {
+        claim: 'With Spring Data JPA, nothing is written unless `save()` is called.',
+        correction:
+          'Changes to managed entities are written at flush automatically. `save()` matters for new entities and for detached ones, which it merges.',
+      },
+      {
+        claim: 'Dirty checking happens when the setter is called.',
+        correction:
+          'Setters only change the Java object. Hibernate detects the change at flush, by comparing with the snapshot taken at load time.',
+      },
+    ],
+    modelAnswer:
+      'False. Inside the transaction the order is a managed entity, and Hibernate keeps a snapshot of its loaded state. At commit it flushes, compares each managed entity with its snapshot, finds the changed status and issues an update. Save is not needed for managed entities. The same setter on a detached entity, after the transaction has ended, would not be written.',
+    followUps: [
+      {
+        prompt: 'Add `@Transactional(readOnly = true)` to the method. What happens to the status change, and why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Spring sets the Hibernate session to manual flush mode and loads entities as read-only',
+          'No flush happens at commit, so the change is silently dropped',
+          'With PostgreSQL the connection is also read-only, but no UPDATE is even sent',
+          'There is no error, which is why such bugs survive tests that do not check committed state',
+        ],
+      },
+    ],
+    prerequisites: ['Persistence context', 'Declarative transactions'],
+    versions: [{ tech: 'Hibernate ORM', range: '5.x to 7.x' }, { tech: 'Jakarta Persistence', range: '3.x' }],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Persistence Context (modifying managed state)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#pc',
+        kind: 'official',
+      },
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Flushing',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#flushing',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-006',
+    tags: ['entity-lifecycle', 'detached', 'managed', 'transient', 'removed'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'What a setter call does in each entity state',
+    prompt:
+      'Spring Boot 3 with Hibernate 6, open-in-view disabled. In each situation on the left, code calls `customer.setEmail("new@example.com")` on the object described, and the surrounding transaction (if any) later commits normally.\n\nMatch each situation to what happens to that change. One outcome on the right matches nothing.',
+    left: [
+      { id: 'managed', text: 'The object was returned by `customers.findById(...)` earlier in the same running transaction.' },
+      { id: 'detached', text: 'The object was returned by a `@Transactional` service method and the controller calls the setter after that method has returned.' },
+      { id: 'transient', text: 'The object was created with `new Customer(...)` and has not been passed to `persist` or `save`.' },
+      { id: 'removed', text: '`entityManager.remove(customer)` was called on the object earlier in the same running transaction, and nothing has been flushed yet.' },
+    ],
+    right: [
+      { id: 'flushed', text: 'Written by an `UPDATE` at the next flush, with no further call needed.' },
+      { id: 'merge-needed', text: 'Not written unless the object is passed to `merge` (or `save`) in a persistence context.' },
+      { id: 'nothing', text: 'Nothing is written: no row exists and no persistence context knows the object.' },
+      { id: 'deleted', text: 'Irrelevant: the row is deleted at flush.' },
+      { id: 'immediate', text: 'Written immediately by an `UPDATE` executed inside the setter.' },
+    ],
+    pairs: {
+      managed: 'flushed',
+      detached: 'merge-needed',
+      transient: 'nothing',
+      removed: 'deleted',
+    },
+    explanation:
+      'Jakarta Persistence defines four states for an entity instance, and the state decides what a change to a field means:\n\n- **Managed** (persistent): the instance is in a persistence context, which holds a snapshot of its loaded state. Dirty checking at flush turns the change into an `UPDATE`.\n- **Detached**: the instance has an identity and a row, but the persistence context that loaded it is closed (here, at the end of the service transaction). Changes stay in Java memory. `merge` copies the detached state onto a managed instance, which is then flushed; Spring Data\'s `save` calls `merge` for entities that are not new.\n- **New** (transient): no identity in any persistence context and no row. `persist` makes it managed and schedules an `INSERT`.\n- **Removed**: scheduled for deletion. At flush Hibernate executes the `DELETE`; a field change is pointless.\n\nNo state makes a setter write immediately. Entities are plain objects; SQL is produced only at flush.',
+    productionImplications:
+      'Most "my change was not saved" bugs are detached-entity bugs: an entity kept in a session, a cache or a controller after its transaction ended. A common fix is to load the entity inside the transaction that changes it, by id, and apply the change there, rather than merging a large detached graph, which copies every field including ones the client never meant to change. Keep transactional boundaries in the service layer and pass ids and commands across them, not entities.',
+    misconceptions: [
+      {
+        claim: 'An entity object stays connected to the database for as long as the application holds a reference to it.',
+        correction:
+          'It is managed only while its persistence context is open. After that it is detached, and changes to it are ignored until it is merged.',
+      },
+      {
+        claim: '`merge` attaches the passed object to the persistence context.',
+        correction:
+          '`merge` copies its state onto a managed instance and returns that instance. The object passed in stays detached; further changes must go to the returned one.',
+      },
+    ],
+    modelAnswer:
+      'It depends on the entity state. A managed entity, loaded in the running transaction, is dirty-checked at flush, so the change becomes an update automatically. A detached entity, returned from a finished transaction, is just a Java object; the change is written only if it is merged into a persistence context, which Spring Data save does for existing entities. A new object that was never persisted has no row, so nothing happens. And a removed entity is deleted at flush, so the change does not matter. No state writes inside the setter itself.',
+    followUps: [
+      {
+        prompt: 'A controller receives a full `Customer` JSON payload, maps it to a new `Customer` object with the existing id, and calls `save`. What SQL runs, and what can go wrong?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The entity is not new (it has an id), so `save` calls `merge`, which selects the current row and copies all fields over it',
+          'Fields absent from the payload become null and overwrite stored values',
+          'Without a version field, concurrent edits are lost silently',
+          'Prefer loading the entity by id in the service and applying only the intended changes',
+        ],
+      },
+    ],
+    prerequisites: ['Persistence context', 'Transaction boundaries'],
+    versions: [{ tech: 'Jakarta Persistence', range: '3.x' }, { tech: 'Hibernate ORM', range: '6.x and 7.x' }],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Persistence Context (entity states, detaching and merging)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#pc',
+        kind: 'official',
+      },
+      {
+        title: 'Jakarta Persistence 3.1 specification (entity instance life cycle)',
+        url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1.html',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-007',
+    tags: ['spring-data-jpa', 'is-new', 'merge', 'assigned-id', 'persistable'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'A select before every insert',
+    prompt:
+      'A service creates shipments with `shipments.save(new Shipment("carrier-a"))`, where `shipments` is a Spring Data `JpaRepository<Shipment, UUID>`. The SQL log shows a `SELECT` before every `INSERT`, doubling the round trips of a bulk import.\n\nWhat causes the `SELECT`?',
+    exhibits: [
+      {
+        id: 'entity',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          @Entity
+          public class Shipment {
+              @Id
+              private UUID id = UUID.randomUUID();
+
+              private String carrier;
+
+              protected Shipment() { }
+
+              public Shipment(String carrier) { this.carrier = carrier; }
+          }
+        `,
+      },
+      {
+        id: 'sql',
+        kind: 'code',
+        language: 'sql',
+        title: 'SQL log for one save',
+        code: code`
+          select s1_0.id, s1_0.carrier from shipment s1_0 where s1_0.id = ?;
+          insert into shipment (carrier, id) values (?, ?);
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'merge',
+        text: 'The preset id makes Spring Data call `merge` instead of `persist`, and `merge` looks the row up first.',
+        rationale:
+          'Correct. Without a version attribute, Spring Data decides "new" by a null id. A non-null id leads to `entityManager.merge`, which must look for the row; finding none, it inserts.',
+      },
+      {
+        id: 'unique-check',
+        text: 'Hibernate checks the primary key for uniqueness before inserting, because a random UUID could collide.',
+        rationale:
+          'Hibernate never pre-checks keys; uniqueness is enforced by the database\'s primary key constraint on insert. With a sequence-generated id the select would not appear.',
+      },
+      {
+        id: 'dirty-snapshot',
+        text: 'Dirty checking needs a database snapshot of every entity, so Hibernate loads one before the insert.',
+        rationale:
+          'Snapshots of managed entities are taken from the state Hibernate loaded or persisted itself. A `persist` of a new entity needs no read.',
+      },
+      {
+        id: 'l2-miss',
+        text: 'The select is a second-level cache miss: Hibernate looks the entity up in the cache and then in the database.',
+        rationale:
+          'The lookup is caused by `merge` needing the current state. A second-level cache could at most serve that lookup from memory; it is not the reason it happens, and nothing here enables caching.',
+      },
+    ],
+    answer: 'merge',
+    explanation:
+      '`SimpleJpaRepository.save` has two paths:\n\n- if the entity is **new**, `entityManager.persist(entity)`: schedule an insert, no read;\n- otherwise `entityManager.merge(entity)`: load the current state by id (from the persistence context, or with a `SELECT`), copy the given state onto it, and insert only if nothing was found.\n\nHow does Spring Data decide "new"? By default, if the entity has a version attribute of a wrapper type, a `null` version means new. Otherwise a `null` id means new. Assigning `UUID.randomUUID()` in the field initialiser means the id is never null, so every save takes the merge path and pays a lookup.\n\nFixes:\n\n- implement `Persistable<UUID>` and return `isNew()` from a transient flag that is set to false in `@PostPersist` and `@PostLoad`;\n- add a `@Version Long version` field, whose `null` value marks new entities (and gives optimistic locking as a bonus);\n- or let Hibernate generate the UUID with `@GeneratedValue` (or `@UuidGenerator`), so the id is null until persist.\n\nNote also that `merge` returns a **different** instance; the object passed to `save` stays unmanaged, so callers must use the return value.',
+    productionImplications:
+      'The extra select doubles latency for inserts and defeats JDBC batching for bulk loads, because each merge interleaves a read. It also changes semantics: if a row with that id unexpectedly exists, `save` silently overwrites it instead of failing with a duplicate key. Teams adopting client-generated ids (UUIDv7, ULIDs) should decide on the `isNew` strategy up front and test with SQL statement counts.',
+    misconceptions: [
+      {
+        claim: '`save` always performs an insert for an object created with `new`.',
+        correction:
+          'Spring Data decides by the entity\'s id or version, not by how the object was created. A preset id makes it look like an existing entity, and `save` merges.',
+      },
+      {
+        claim: 'The object passed to `save` becomes managed.',
+        correction:
+          'Only on the `persist` path. On the `merge` path, the returned instance is managed and the argument stays detached.',
+      },
+    ],
+    modelAnswer:
+      'Spring Data save persists only entities it considers new, and without a version field it considers an entity new when its id is null. Here the UUID is assigned in the field initialiser, so the id is never null and every save goes through merge. Merge has to look for an existing row first, which is the select, and then inserts because it finds nothing. I would implement Persistable with an isNew flag cleared after persist and load, or add a nullable version field, or let Hibernate generate the UUID so the id is null until persist.',
+    followUps: [
+      {
+        prompt: 'With the merge path still in place, a buggy client sends a shipment whose random id collides with an existing row. What happens, and how would the `Persistable` fix change it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Merge finds the existing row and overwrites it with the new state: silent data corruption',
+          'With `Persistable.isNew()` true, `persist` is used and the database rejects the duplicate primary key',
+          'Failing loudly on unexpected identity collisions is the safer behaviour for create operations',
+          'Create and update should be distinct operations in the API and service layer',
+        ],
+      },
+    ],
+    prerequisites: ['Persistence context', 'Spring Data repositories'],
+    versions: [
+      { tech: 'Spring Data JPA', range: '3.x', note: 'Default isNew detection: version attribute of wrapper type if present, otherwise null id.' },
+    ],
+    references: [
+      {
+        title: 'Spring Data JPA reference: Persisting Entities (saving entities, entity state detection)',
+        url: 'https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Data Commons Javadoc: Persistable',
+        url: 'https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Persistable.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['How does `SimpleJpaRepository.save` decide between `persist` and `merge`?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-008',
+    tags: ['equals-hashcode', 'entity-identity', 'hash-set', 'generated-id'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Entities in a HashSet before and after they get an id',
+    prompt:
+      'The program reproduces, without a database, what happens to an entity whose `equals` and `hashCode` use a generated id: the id is `null` while the entity is new and gets a value when the entity is persisted.\n\nWhat does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.HashSet;
+          import java.util.Objects;
+          import java.util.Set;
+
+          public class EntitySetDemo {
+              static class OrderLine {
+                  Long id;                       // generated; set when the entity is persisted
+                  final String sku;
+
+                  OrderLine(String sku) { this.sku = sku; }
+
+                  @Override
+                  public boolean equals(Object o) {
+                      if (this == o) return true;
+                      if (!(o instanceof OrderLine other)) return false;
+                      return Objects.equals(id, other.id);
+                  }
+
+                  @Override
+                  public int hashCode() { return Objects.hashCode(id); }
+              }
+
+              public static void main(String[] args) {
+                  Set<OrderLine> lines = new HashSet<>();
+                  OrderLine a = new OrderLine("A-1");
+                  OrderLine b = new OrderLine("B-2");
+                  lines.add(a);
+                  lines.add(b);
+                  System.out.println(lines.size());
+
+                  a.id = 101L;                   // what persisting does to the id field
+                  b.id = 102L;
+                  System.out.println(lines.contains(a));
+                  System.out.println(lines.remove(a));
+                  System.out.println(lines.size());
+              }
+          }
+        `,
+        expectedOutput: '1\nfalse\nfalse\n1',
+      },
+    ],
+    options: [
+      {
+        id: 'one-false-false-one',
+        text: '`1`, `false`, `false`, `1`',
+        rationale:
+          'Correct. Two new lines with null ids are equal, so the second `add` is rejected. After the id changes, the stored element sits in the bucket for hash 0 while lookups search the bucket for 101, so it can neither be found nor removed.',
+      },
+      {
+        id: 'two-true-true-one',
+        text: '`2`, `true`, `true`, `1`',
+        rationale:
+          'This is what identity-based equality (`Object.equals`) would print. Here `equals` compares ids, and two null ids compare equal through `Objects.equals`.',
+      },
+      {
+        id: 'two-false-false-two',
+        text: '`2`, `false`, `false`, `2`',
+        rationale:
+          'The lookup failures are right, but both lines are never in the set: `b` equals `a` while both ids are null, and `HashSet.add` keeps only the first.',
+      },
+      {
+        id: 'one-true-true-zero',
+        text: '`1`, `true`, `true`, `0`',
+        rationale:
+          'The size is right, but `HashSet` does not rehash elements when their hash code changes. The element was filed under the old hash code and is searched for under the new one.',
+      },
+    ],
+    answer: 'one-false-false-one',
+    explanation:
+      'Two separate defects show up.\n\n**New entities are all equal.** Before persisting, every `OrderLine` has `id == null`, and `Objects.equals(null, null)` is true. The set therefore treats `b` as a duplicate of `a` and drops it. In a JPA mapping this happens when lines are added to a `Set` collection of a new parent before persisting: all but one silently disappear.\n\n**The hash code changes while the object is in the set.** A `HashSet` files each element in a bucket chosen from its hash code at insertion time. `a` was filed under `Objects.hashCode(null) == 0`. Assigning the id changes `hashCode()` to 101, so `contains` and `remove` look in a different bucket and fail. The element is now stuck in the set. Hibernate assigns the generated id during `persist` (sequence) or right after the insert (identity), which is exactly this situation.\n\nThe Hibernate documentation discusses the options. Robust choices are:\n\n- base `equals`/`hashCode` on a **natural or business key** that is immutable and set at construction;\n- or assign the identifier **in the constructor** (for example a UUID), so it never changes;\n- or, if only the generated id is available, use `id != null && id.equals(other.id)` in `equals` and a **constant** `hashCode` per class, which is correct though it degrades hash collections to linear scans within that class.',
+    productionImplications:
+      'These bugs appear as lost child rows, duplicate inserts after re-adding an element, or orphan removal deleting the wrong rows, and they depend on whether the parent was new or loaded, so tests with pre-existing data miss them. Lombok `@Data` or `@EqualsAndHashCode` on entities produces all-field equality, which has the same mutation problem and can also trigger lazy loading or infinite recursion over bidirectional associations. Make entity equality an explicit, reviewed decision.',
+    misconceptions: [
+      {
+        claim: 'Using the database id for `equals` and `hashCode` is always correct for entities.',
+        correction:
+          'The id is null for new entities and changes on persist. Equality and hash code based on it break hash-based collections that contain new entities.',
+      },
+      {
+        claim: 'A `HashSet` notices when an element\'s hash code changes.',
+        correction:
+          'Hash collections compute the bucket once, at insertion. Mutating fields used by `hashCode` makes the element unreachable.',
+      },
+    ],
+    modelAnswer:
+      'It prints 1, false, false, 1. With the id null, the two new lines are equal, because Objects.equals of two nulls is true, so the set keeps only the first. Then persisting assigns the id, which changes the hash code from zero to 101, but the set filed the element under zero, so contains and remove look in the wrong bucket and fail. For entities I base equality on an immutable business key, or assign a UUID in the constructor, or, with only a generated id, compare ids when non-null and use a constant hash code.',
+    followUps: [
+      {
+        prompt: 'Why is a constant `hashCode` combined with a null-safe id comparison in `equals` considered correct, and what does it cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The hash code never changes, so elements stay reachable across persist',
+          'Two new entities are equal only if they are the same instance, because null ids are treated as not equal',
+          'All instances of the class share one bucket, so hash lookups degrade to linear scans within a collection',
+          'Acceptable for typical entity collections of modest size; large sets of the same entity type suffer',
+        ],
+      },
+    ],
+    prerequisites: ['equals and hashCode contract', 'HashSet internals', 'Identifier generation'],
+    versions: [{ tech: 'Java', range: '17+', note: 'The snippet uses pattern matching for instanceof.' }, { tech: 'Hibernate ORM', range: '5.x to 7.x' }],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Implementing equals() and hashCode()',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#mapping-model-pojo-equalshashcode',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 17 API: Object.hashCode (general contract)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode()',
+        kind: 'official',
+      },
+    ],
+    hints: ['What does `Objects.equals(null, null)` return?', 'When does a `HashSet` compute the bucket for an element?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-009',
+    tags: ['second-level-cache', 'first-level-cache', 'query-cache', 'collection-cache'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What the Hibernate second-level cache does and does not cover',
+    prompt:
+      'A team enables Hibernate\'s second-level cache with a JCache provider in a Spring Boot 3 application (Hibernate 6), setting `hibernate.cache.use_second_level_cache=true` and a region factory. They do not change `jakarta.persistence.sharedCache.mode` and do not enable the query cache.\n\nWhich statements are correct? Select all that apply.',
+    options: [
+      {
+        id: 'scopes',
+        text: 'The first-level cache belongs to one `EntityManager` (persistence context); the second-level cache is shared by all sessions of the `EntityManagerFactory`.',
+        rationale:
+          'Correct. The persistence context is per unit of work. The second-level cache lives at the session factory level and is shared across sessions, threads and requests of that application instance.',
+      },
+      {
+        id: 'selective',
+        text: 'With the default shared cache mode, no entity is cached until it is marked cacheable, for example with `@Cacheable`.',
+        rationale:
+          'Correct. The default is `ENABLE_SELECTIVE`: entities are not cached unless explicitly marked. Turning on the provider alone caches nothing.',
+      },
+      {
+        id: 'collections',
+        text: 'Marking `Customer` cacheable also caches its `@OneToMany` collection of addresses.',
+        rationale:
+          'Collections are cached separately and only if the collection property itself carries `@Cache`. Even then, a collection of entities is stored as the ids of its elements.',
+      },
+      {
+        id: 'queries',
+        text: 'Results of JPQL queries over cacheable entities are served from the cache as well.',
+        rationale:
+          'The query cache is disabled by default and, once enabled, applies only to queries explicitly marked cacheable. Entity caching serves lookups by id, such as `find`, and association loads.',
+      },
+      {
+        id: 'find-no-sql',
+        text: 'In a new transaction, `find` of a cached entity that is not yet in the persistence context can return it without executing SQL.',
+        rationale:
+          'Correct. `find` checks the persistence context first, then the second-level cache, and goes to the database only on a miss.',
+      },
+      {
+        id: 'external',
+        text: 'If another application updates a cached row directly in the database, Hibernate detects the change and refreshes the cached entry.',
+        rationale:
+          'Hibernate knows only about changes made through Hibernate in that application. External updates leave stale entries until they expire or are evicted.',
+      },
+    ],
+    answer: ['scopes', 'selective', 'find-no-sql'],
+    explanation:
+      'Hibernate has two cache levels with very different scopes.\n\n- The **persistence context** (first-level cache) guarantees that within one `EntityManager` each row is represented by one instance. It is always on and lives as long as the unit of work.\n- The **second-level cache** is optional, shared by every session of the `EntityManagerFactory`, and stores entity state in a disassembled form, not the entity objects.\n\nWhat gets cached is opt-in at several levels:\n\n- **Entities**: with the default `ENABLE_SELECTIVE` mode, only entities marked `@Cacheable` (or Hibernate\'s `@Cache`).\n- **Collections**: only collections annotated with `@Cache`; a collection of entities is cached as element ids, so the elements should be cacheable too or each will be loaded separately.\n- **Query results**: only with the query cache enabled and the individual query marked cacheable.\n\nLookups by id go persistence context first, then second-level cache, then database.\n\nThe cache is kept consistent for writes made **through Hibernate** in that application instance. It knows nothing about writes by other applications, scripts or native updates performed elsewhere. With several instances, a local, per-instance cache provider leaves each instance with its own copy, so either use a clustered or invalidating provider or accept staleness bounded by expiry.',
+    productionImplications:
+      'The second-level cache fits read-mostly reference data (countries, product categories, configuration) far better than frequently updated business entities. Before enabling it, check who else writes to the tables, how many application instances run, and what staleness is acceptable. Monitor hit ratios with Hibernate statistics; a low hit ratio means you pay for cache maintenance without benefit. Cached collections need explicit eviction or invalidation when children are changed in ways Hibernate cannot see.',
+    misconceptions: [
+      {
+        claim: 'Enabling the second-level cache makes all entity reads faster.',
+        correction:
+          'By default nothing is cached until entities are marked cacheable, and the cache serves lookups by id, not arbitrary queries.',
+      },
+      {
+        claim: 'The second-level cache stays consistent with the database automatically.',
+        correction:
+          'It is updated or invalidated for changes made through Hibernate in the same application. Other writers produce stale data until expiry or explicit eviction.',
+      },
+    ],
+    modelAnswer:
+      'The first-level cache is the persistence context, one per EntityManager, and the second-level cache is shared by all sessions of the factory. Turning on the provider caches nothing by itself: with the default selective mode, only entities marked cacheable are cached. Collections need their own cache annotation and are stored as element ids, and query results need the query cache plus a per-query hint. A find in a new transaction can be served from the cache without SQL. And the cache only knows about writes made through Hibernate in this application, so other writers leave it stale, which is the main reason I keep it for read-mostly reference data.',
+    followUps: [
+      {
+        prompt: 'The service runs as six instances behind a load balancer, each with a local in-memory second-level cache. What can users observe after an update, and what are your options?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The instance that performed the update refreshes or invalidates its own entry; the other five keep the old state',
+          'Users see old or new data depending on which instance serves them, until entries expire',
+          'Options: a clustered or invalidation-capable provider, short expiry for entities that change, or caching only immutable or rarely changed data',
+          'Read-write strategies with soft locks protect only within the same cache, not across independent local caches',
+        ],
+      },
+    ],
+    prerequisites: ['Persistence context', 'Caching consistency trade-offs'],
+    versions: [
+      { tech: 'Hibernate ORM', range: '6.x and 7.x', note: 'Default shared cache mode is ENABLE_SELECTIVE; the query cache is disabled by default.' },
+    ],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Caching (second-level cache mappings, collection cache, query cache)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#caching',
+        kind: 'official',
+      },
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Collection cache',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#caching-collection',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 140,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-010',
+    tags: ['flush-order', 'action-queue', 'unique-constraint', 'remove-and-insert'],
+    difficulty: 'advanced',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'Replacing a default address fails with a duplicate key',
+    prompt:
+      'A customer may have exactly one default address, enforced by a unique index. The method below replaces the current default address with a new one. It fails at commit with the error shown, although the old address is removed before the new one is persisted (Hibernate 6, PostgreSQL).\n\nWhat explains the failure?',
+    exhibits: [
+      {
+        id: 'ddl',
+        kind: 'code',
+        language: 'sql',
+        title: 'Index',
+        code: code`
+          create unique index one_default_address
+              on address (customer_id) where is_default;
+        `,
+      },
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        title: 'Service method',
+        code: code`
+          @Transactional
+          public void replaceDefaultAddress(long customerId, AddressForm form) {
+              Address current = addresses.findDefaultByCustomerId(customerId);   // managed entity
+              entityManager.remove(current);
+              entityManager.persist(Address.newDefault(customerId, form));
+          }
+        `,
+      },
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'SQL log and error',
+        code: code`
+          select a1_0.id, a1_0.customer_id, a1_0.is_default, ... from address a1_0 where a1_0.customer_id=? and a1_0.is_default
+          select nextval('address_seq')
+          insert into address (customer_id, is_default, ..., id) values (?, ?, ..., ?)
+          ERROR: duplicate key value violates unique constraint "one_default_address"
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'insert-first',
+        text: 'Hibernate executes queued inserts before queued deletes at flush, regardless of call order.',
+        rationale:
+          'Correct. The action queue runs inserts before updates and deletes. The `INSERT` of the new default reaches the database while the old default row still exists, and the unique index rejects it. The log shows the insert and no delete.',
+      },
+      {
+        id: 'commit-check',
+        text: 'PostgreSQL checks unique indexes only at commit, when both the old and the new row are briefly present.',
+        rationale:
+          'A non-deferrable unique index is checked when each row is inserted, not at commit. The error comes from the `INSERT` statement itself, and no `DELETE` was ever sent.',
+      },
+      {
+        id: 'not-managed',
+        text: '`remove` is ignored because an entity returned by a query is not managed, so the old row is never deleted.',
+        rationale:
+          'Entities returned by queries inside a transaction are managed. `remove` on them schedules a delete; it simply has not run yet when the insert fails.',
+      },
+      {
+        id: 'cascade',
+        text: '`persist` cascades to the removed entity through the customer association and re-schedules it as managed.',
+        rationale:
+          'Nothing in the method touches an association, and a persist cascade to a removed entity would not produce a duplicate default; the conflicting row is the old one that has not been deleted yet.',
+      },
+    ],
+    answer: 'insert-first',
+    explanation:
+      'Calling `remove` and `persist` does not execute SQL; it queues actions. At flush, Hibernate\'s `ActionQueue` executes them **grouped by type in a fixed order**, documented in the user guide:\n\n1. orphan removals\n2. entity inserts\n3. entity updates\n4. collection operations (removals, updates, recreations)\n5. entity deletes\n\nThe order exists so that, for example, rows referenced by foreign keys exist before rows pointing at them are inserted, and so that statements of one type can be batched together. Its side effect is that "delete A, insert B with the same unique key" becomes "insert B, delete A", which a unique constraint rejects.\n\nFixes, in order of preference:\n\n- **Update instead of delete plus insert**: modify the existing default address, or flip the old row\'s `is_default` to false and insert the new one; if you flip, the update still runs after the insert, so you need one of the next options as well.\n- **Flush explicitly** after the remove (`entityManager.flush()`), which forces the `DELETE` before the `INSERT` is queued.\n- Make the constraint **deferrable** (`DEFERRABLE INITIALLY DEFERRED`, which PostgreSQL supports for unique constraints but not for partial unique indexes), so it is checked at commit.',
+    productionImplications:
+      'The same mechanism breaks "replace all children" code: clearing a collection and adding new children with the same natural keys inserts the new rows before deleting the old ones. Expect it wherever a unique business key is re-used within one transaction. An explicit `flush()` is a legitimate tool here, but comment why it is there, because it looks redundant to the next reader. Tests against an in-memory database without the same unique index will not catch this.',
+    misconceptions: [
+      {
+        claim: 'Hibernate executes SQL statements in the order the entity operations were called.',
+        correction:
+          'Operations are queued and executed at flush grouped by type: inserts, then updates, then collection changes, then deletes.',
+      },
+      {
+        claim: 'A `remove` immediately deletes the row.',
+        correction:
+          '`remove` marks the entity as removed. The `DELETE` is issued at flush, which with the default flush mode usually means at commit or before an overlapping query.',
+      },
+    ],
+    modelAnswer:
+      'Remove and persist only queue actions, and at flush Hibernate runs them grouped by type in a fixed order: inserts before updates and deletes. So the new default address is inserted while the old default row is still there, and the unique index rejects it; the log shows the insert and no delete at all. I would update the existing address instead of deleting and inserting, or, if I need the delete, call flush right after the remove so the delete is sent first, with a comment saying why.',
+    followUps: [
+      {
+        prompt: 'An order\'s lines are replaced with `order.getLines().clear()` followed by adding new lines that reuse the same `(order_id, line_no)` unique key, with `orphanRemoval = true`. Does the same problem occur?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Orphan removal actions are executed first in the documented order, so the old lines are deleted before the new ones are inserted',
+          'Whether this works in practice depends on how Hibernate classifies the removal; test it against the real constraint',
+          'If the children are instead removed with `remove` calls, the deletes run after the inserts and the constraint fails',
+          'Updating existing lines in place avoids depending on flush order at all',
+        ],
+      },
+    ],
+    prerequisites: ['Persistence context and flushing', 'Unique constraints'],
+    versions: [{ tech: 'Hibernate ORM', range: '5.x to 7.x', note: 'ActionQueue execution order as documented in the user guide.' }, { tech: 'PostgreSQL', range: '16 to 18' }],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Flush operation order',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#flushing-order',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 17 documentation: CREATE TABLE (DEFERRABLE constraints)',
+        url: 'https://www.postgresql.org/docs/17/sql-createtable.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Is there a `DELETE` anywhere in the log?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-011',
+    tags: ['optimistic-locking', 'version', 'retry', 'transaction-boundary'],
+    difficulty: 'advanced',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Retrying a wallet debit after a concurrent update',
+    prompt:
+      'Concurrent debits of the same wallet must never lose an update. A conflict should be retried up to three times, each time against fresh data. `WalletTx` is a separate Spring bean whose `debit` method is `@Transactional`; it loads the wallet by id and subtracts the amount (Spring Boot 3, Spring Data JPA, Hibernate 6).\n\nComplete the code.',
+    template: {
+      language: 'java',
+      code: code`
+        @Entity
+        public class Wallet {
+            @Id
+            private Long id;
+
+            {{version}}
+            private Long version;
+
+            private BigDecimal balance;
+        }
+
+        @Service
+        public class WalletCommands {
+            private final WalletTx tx;
+
+            public WalletCommands(WalletTx tx) { this.tx = tx; }
+
+            {{boundary}}
+            public void debitWithRetry(long walletId, BigDecimal amount) {
+                for (int attempt = 1; ; attempt++) {
+                    try {
+                        tx.debit(walletId, amount);
+                        return;
+                    } catch ({{exception}} e) {
+                        if (attempt == 3) throw e;
+                    }
+                }
+            }
+        }
+      `,
+    },
+    blanks: [
+      {
+        id: 'version',
+        options: [
+          {
+            id: 'version-annotation',
+            text: '`@Version`',
+            rationale:
+              'Correct. Hibernate adds `AND version = ?` to each update and increments the value. If another transaction changed the row first, the update affects zero rows and Hibernate raises an optimistic lock failure.',
+          },
+          {
+            id: 'generated',
+            text: '`@GeneratedValue`',
+            rationale: 'That annotation is for identifiers. On a plain field it does nothing useful, and no conflict would ever be detected.',
+          },
+          {
+            id: 'column',
+            text: '`@Column(name = "version", nullable = false)`',
+            rationale: 'A column named "version" is just data. Without `@Version` Hibernate neither checks nor increments it.',
+          },
+        ],
+        answer: 'version-annotation',
+      },
+      {
+        id: 'boundary',
+        options: [
+          {
+            id: 'none',
+            text: '`// no transaction here`',
+            rationale:
+              'Correct. Each call to `tx.debit` crosses the `WalletTx` proxy and runs in its own transaction, which commits (and fails) before the call returns. The retry then starts a new transaction that reloads the wallet.',
+          },
+          {
+            id: 'required',
+            text: '`@Transactional`',
+            rationale:
+              'Then `debit` joins this outer transaction. The conflict is detected only when the outer transaction flushes at commit, after the loop has returned, so nothing is retried; and a failed attempt would leave the shared transaction marked rollback-only anyway.',
+          },
+          {
+            id: 'requires-new',
+            text: '`@Transactional(propagation = Propagation.REQUIRES_NEW)`',
+            rationale:
+              'This still makes `debitWithRetry` itself one transaction that `debit` joins, so the effect is the same as plain `@Transactional`: detection after the loop, no retry.',
+          },
+        ],
+        answer: 'none',
+      },
+      {
+        id: 'exception',
+        options: [
+          {
+            id: 'olfe',
+            text: '`OptimisticLockingFailureException`',
+            rationale:
+              'Correct. Spring\'s JPA transaction manager translates the persistence provider\'s optimistic lock failure into this `DataAccessException` subtype (concretely a subclass such as `ObjectOptimisticLockingFailureException`).',
+          },
+          {
+            id: 'jpa-ole',
+            text: '`jakarta.persistence.OptimisticLockException`',
+            rationale:
+              'This is what Hibernate raises internally, but the commit happens inside Spring\'s transaction infrastructure, which translates it. The caller of the proxy sees Spring\'s exception, so this catch block would never run.',
+          },
+          {
+            id: 'integrity',
+            text: '`DataIntegrityViolationException`',
+            rationale: 'That signals a constraint violation such as a duplicate key or a null in a non-null column, not a concurrent modification.',
+          },
+        ],
+        answer: 'olfe',
+      },
+    ],
+    explanation:
+      'Optimistic locking detects a conflict; it does not resolve it. Resolving means **repeating the whole unit of work** with fresh data, and that dictates where the pieces go.\n\n- **`@Version`** makes every update conditional: `UPDATE wallet SET balance = ?, version = ? WHERE id = ? AND version = ?`. If a concurrent transaction committed first, zero rows match and Hibernate throws.\n- **The retry loop must be outside the transaction.** The conflict surfaces at flush, normally at commit, which happens when `tx.debit` returns through its proxy. If `debitWithRetry` had its own transaction, `debit` would join it, and the flush and the exception would happen after the loop, where nothing catches them. Each attempt must also start with a new persistence context, otherwise it would reuse the stale `Wallet` instance.\n- **Catch Spring\'s exception.** Spring translates persistence exceptions at the transaction-manager boundary into its `DataAccessException` hierarchy. Optimistic lock failures arrive as `OptimisticLockingFailureException` subclasses.\n\nKeep the number of attempts small and consider a short randomized backoff, so that contending callers do not collide again immediately.',
+    productionImplications:
+      'Retrying is safe only if the unit of work has no side effects outside the database, or they are idempotent. Count optimistic lock failures and retries as metrics; a high rate on the same rows means optimistic locking is the wrong tool for that hot spot, and a pessimistic lock or a single conditional `UPDATE` would waste less work. Declarative alternatives (for example a retry annotation) must be ordered so that the retry advice wraps the transactional advice, which is the same rule as here.',
+    misconceptions: [
+      {
+        claim: 'A retry loop inside the transactional method can recover from an optimistic lock failure.',
+        correction:
+          'The failure usually surfaces at commit, after the method body has finished, and the failed transaction cannot be reused. The retry must start a new transaction from outside.',
+      },
+      {
+        claim: 'Callers of Spring-managed repositories and services receive JPA exceptions unchanged.',
+        correction:
+          'Spring translates them into its `DataAccessException` hierarchy, so code should catch Spring\'s types such as `OptimisticLockingFailureException`.',
+      },
+    ],
+    modelAnswer:
+      'The version field needs the Version annotation, so every update checks and bumps it. The coordinator must not be transactional: each call to debit has to cross the WalletTx proxy and commit on its own, because the conflict is detected at flush, which is at commit. If the coordinator had a transaction, debit would join it and the exception would surface after the loop. And I catch Spring\'s OptimisticLockingFailureException, because the transaction manager translates Hibernate\'s exception. Each retry then runs a new transaction that reloads the wallet.',
+    followUps: [
+      {
+        prompt: 'Under heavy contention on a few popular wallets, most attempts fail even with three retries. What do you change?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Optimistic locking wastes work when conflicts are the common case',
+          'A pessimistic lock (`SELECT ... FOR UPDATE`) serializes debits on the same wallet without retries, with a lock timeout',
+          'A single conditional `UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?` avoids the read-modify-write entirely',
+          'Or redesign the hot spot: append-only ledger entries with periodic balance aggregation',
+        ],
+        modelAnswer:
+          'At that point conflicts are the normal case, and optimistic locking turns them into wasted work and latency. For a balance I would first try a single conditional update that subtracts only if the balance suffices and check the row count, which removes the race. If the logic is too complex for that, a pessimistic lock serializes debits on the same wallet, with a lock timeout. For really hot accounts I would reconsider the model: append debit entries to a ledger and derive the balance, so writers stop competing for one row.',
+      },
+    ],
+    prerequisites: ['Optimistic locking', 'Declarative transactions', 'Spring exception translation'],
+    versions: [{ tech: 'Spring Framework', range: '6.x and 7.x' }, { tech: 'Hibernate ORM', range: '6.x and 7.x' }],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Locking (optimistic locking with @Version)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#locking',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework Javadoc: OptimisticLockingFailureException',
+        url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/dao/OptimisticLockingFailureException.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework reference: Consistent Exception Hierarchy (DAO support)',
+        url: 'https://docs.spring.io/spring-framework/reference/data-access/dao.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-jpa-012',
+    tags: ['batch-processing', 'persistence-context', 'memory', 'stateless-session', 'chunking'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A nightly JPA job that slows down as it runs',
+    prompt:
+      'A nightly job recalculates fees for 2 million `Account` rows. It is one `@Transactional` method: a repository query streams all accounts, the code computes a fee for each, sets it on the entity, and calls `feeLog.save(...)` to write one log row per account. On production data the first 100,000 accounts take four minutes, the next 100,000 take eleven, and the job is killed with `OutOfMemoryError` after about 600,000. Stack (Spring Boot 3, Hibernate 6, PostgreSQL).\n\nExplain what is going on and how you would redesign the job.',
+    rubric: [
+      { id: 'pc-growth', text: 'Identifies that every loaded and saved entity stays in the persistence context until the transaction ends, so memory grows linearly with rows processed', weight: 3, level: 'must' },
+      { id: 'dirty-check-cost', text: 'Explains the slowdown: each flush (including automatic flushes before queries) dirty-checks every managed entity, so work per flush grows with the context and total work becomes roughly quadratic', weight: 3, level: 'must' },
+      { id: 'chunking', text: 'Proposes processing in chunks with a transaction per chunk (or flush and clear every N rows), and JDBC batching with sequence ids', weight: 3, level: 'must' },
+      { id: 'restartability', text: 'Addresses failure and restart: one 2-million-row transaction loses everything on failure; chunks need a checkpoint or idempotent processing so a rerun can continue', weight: 2, level: 'senior' },
+      { id: 'reading', text: 'Reads efficiently: keyset pagination by id per chunk, or a server-side cursor with a fetch size (which the PostgreSQL driver honours only with autocommit off)', weight: 2, level: 'senior' },
+      { id: 'alternatives', text: 'Considers bypassing the persistence context: StatelessSession, JDBC batch updates, or a set-based SQL `UPDATE` when the fee is computable in SQL', weight: 2, level: 'senior' },
+      { id: 'operational', text: 'Considers the database side: long transactions hold back vacuum and locks; chunk size, concurrency with daytime traffic, and progress metrics', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes only increasing the heap',
+      'Suggests one transaction per row without discussing commit overhead',
+      'Is unaware that managed entities accumulate in the persistence context',
+      'Ignores what happens when the job fails half-way',
+    ],
+    explanation:
+      '**Memory.** A persistence context keeps every entity it has loaded or persisted, plus a snapshot of the loaded state for dirty checking, until it is cleared or closed. With one transaction for the whole job, 2 million accounts and 2 million log entries accumulate. Streaming the query result does not help, because each streamed entity is still added to the context.\n\n**Slowdown.** A flush walks all managed entities to find changes. Hibernate flushes not only at commit but also automatically before queries that touch tables with pending changes, and with JDBC batching the action queue keeps growing too. Each flush costs time proportional to the context size, so total work grows roughly with the square of the rows processed, which matches 4 then 11 minutes per 100,000. Garbage collection pressure from the growing heap adds to it.\n\n**Redesign.**\n\n- **Chunk the work**: for example 1,000 accounts per transaction, read with keyset pagination (`where id > :lastId order by id limit 1000`), driven by a non-transactional loop calling a transactional chunk method. The persistence context starts empty for each chunk.\n- Alternatively, within a transaction, `flush()` and `clear()` every N entities, with `hibernate.jdbc.batch_size` set to N and sequence-generated ids so inserts can be batched.\n- **Restartability**: record the last processed id, or make processing idempotent (for example a "fee calculated for period" marker), so a failure costs one chunk and the rerun continues.\n- **Lighter tools**: a `StatelessSession` has no persistence context and no dirty checking; JDBC batch updates or `COPY` are faster still; and if the fee can be expressed in SQL, a set-based `UPDATE` per range of ids does the job in a fraction of the time.\n- **If streaming one result set**: a server-side cursor in PostgreSQL requires autocommit off and a fetch size; otherwise the driver loads the whole result into memory.\n\n**Database side.** A multi-hour transaction holds row locks on everything it has updated and prevents vacuum from removing dead tuples across the database. Chunks keep both short-lived.',
+    productionImplications:
+      'Jobs that work in test and fail in production because of data volume are a classic; test batch jobs at production scale or extrapolate from timing at two sizes, since quadratic behaviour shows clearly. Expose progress (rows processed, current chunk, rate) as metrics, so a slowdown is visible long before the job is killed. Schedule chunk size and parallelism with daytime traffic in mind, because a fast job can still saturate the database or the connection pool.',
+    misconceptions: [
+      {
+        claim: 'Streaming query results keeps memory constant in a JPA batch job.',
+        correction:
+          'Each streamed entity is still added to the persistence context. Memory stays bounded only if the context is cleared regularly or not used at all.',
+      },
+      {
+        claim: 'One big transaction is the safest way to run a batch job.',
+        correction:
+          'It maximises lost work on failure, holds locks and blocks vacuum for hours, and makes the ORM slower as it goes. Chunked transactions with restart logic are safer.',
+      },
+    ],
+    modelAnswer:
+      'Everything the job loads or saves stays in one persistence context for the whole transaction, together with a snapshot for dirty checking, so memory grows with every account until it runs out. It also slows down because each flush, including the automatic ones before queries, dirty-checks every managed entity, so the cost per flush grows with the context and total work grows roughly quadratically, which fits four minutes then eleven.\n\nI would split it into chunks, say a thousand accounts per transaction, read with keyset pagination by id and driven by a loop outside any transaction, so each chunk starts with an empty context. With sequence ids and a JDBC batch size the log inserts go out in batches. I would make it restartable by recording the last processed id or by making the fee calculation idempotent per period.\n\nIf the fee can be computed in SQL, a set-based update per id range is far faster than any entity-based approach, and a stateless session or plain JDBC batching sit in between. Finally, short transactions also matter for the database: a multi-hour transaction holds locks and stops vacuum from cleaning up.',
+    followUps: [
+      {
+        prompt: 'You switch to chunks of 1,000 with keyset pagination. The job now fails at chunk 1,212 because one account has corrupt data. What should happen, and how do you design for it?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Committed chunks stay committed; the failing chunk rolls back',
+          'Decide between stopping, skipping the bad record, or isolating it by retrying the chunk record by record',
+          'Record skipped ids with the reason for later reprocessing and alert on the skip count',
+          'The rerun must continue from the checkpoint without double-processing, which needs idempotency or a persisted cursor',
+        ],
+        modelAnswer:
+          'The 1,211 committed chunks stay committed and only the failing chunk rolls back, which is the point of chunking. Then it is a policy decision: for fees I would not want one bad account to block two million, so I would retry the failed chunk one record at a time to isolate the bad account, skip it, store its id with the error, and alert if the skip count exceeds a threshold. The checkpoint, the last committed id, lets a rerun continue, and because fee calculation is marked per account and period, a record processed twice is detected rather than charged twice.',
+      },
+      {
+        prompt: 'Product now wants the job to run every hour instead of nightly, while the online service is busy. What changes in your design?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Process only changed accounts (incremental, driven by a change marker or an outbox or CDC stream) instead of a full scan',
+          'Throttle the job: limited concurrency, its own small connection pool, pauses between chunks',
+          'Lock behaviour matters: short transactions, consistent ordering, `SKIP LOCKED` if online writes contend',
+          'Overlapping runs must be prevented with a distributed lock or a scheduler guarantee',
+        ],
+        modelAnswer:
+          'A full scan every hour is wasteful, so I would make it incremental: only accounts whose inputs changed since the last run, found through a change timestamp, an outbox or a change-data-capture stream. Because it now competes with online traffic, I would give it its own small connection pool, cap concurrency and keep chunks short so locks are held briefly, using skip locked if online requests update the same rows. And I need a guarantee that two runs never overlap, either from the scheduler or with a database-backed lock, plus metrics on lag so we see if a run takes longer than the interval.',
+      },
+    ],
+    prerequisites: ['Persistence context and flushing', 'JDBC batching', 'Transaction boundaries'],
+    versions: [
+      { tech: 'Hibernate ORM', range: '6.x and 7.x' },
+      { tech: 'PostgreSQL', range: '16 to 18', note: 'The JDBC driver uses a server-side cursor with a fetch size only when autocommit is off.' },
+    ],
+    references: [
+      {
+        title: 'Hibernate ORM 6.6 User Guide: Batching (session batching, StatelessSession)',
+        url: 'https://docs.hibernate.org/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#batch',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL JDBC driver documentation: Getting results based on a cursor',
+        url: 'https://jdbc.postgresql.org/documentation/query/',
+        kind: 'official',
+      },
+      {
+        title: 'High-Performance Java Persistence (Vlad Mihalcea)',
+        kind: 'book',
+        locator: 'Chapters on batching and on the persistence context (flushing and dirty checking)',
+      },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

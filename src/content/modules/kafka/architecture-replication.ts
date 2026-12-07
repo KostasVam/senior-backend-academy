@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('kafka', 'architecture-replication', [
   {
@@ -283,5 +283,385 @@ export default defineQuestions('kafka', 'architecture-replication', [
     ],
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'kafka-replication-004',
+    tags: ['replication-factor', 'follower-fetching', 'read-scaling', 'kip-392'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Replication factor and consumer read throughput',
+    prompt:
+      'Topic `page-views` has 12 partitions and replication factor 3. Brokers and consumers run with the default configuration. A colleague proposes raising the replication factor to 5 and argues:\n\n*"Kafka spreads the consumer fetches for a partition across all of its replicas, so more replicas give each partition more read throughput."*\n\nTrue or false: the quoted statement describes how Kafka serves consumers in this configuration.',
+    answer: false,
+    explanation:
+      'False. Every partition has exactly one leader, and with the default configuration **all produce and fetch requests for that partition go to the leader**. Followers fetch from the leader to keep a copy of its log, so that one of them can take over if the leader fails. They exist for durability and availability, not to share read load.\n\nSince Kafka 2.4 (KIP-392) a consumer *can* fetch from a follower, but only when the brokers set `replica.selector.class` (for example to `org.apache.kafka.common.replica.RackAwareReplicaSelector`) and the consumer sets `client.rack`. Even then the selector picks **one** preferred read replica for the consumer, normally the one in its own rack or zone. The purpose is to avoid cross-zone traffic, not to spread a partition across all replicas. The default `replica.selector.class` is unset, which means the leader serves every read.\n\nRaising the replication factor to 5 therefore adds two more full copies of the data, two more follower fetch streams per partition and more disk, while each partition is still read from one broker. Read parallelism in Kafka comes from **partitions**: a consumer group can use at most one active consumer per partition, and independent consumer groups each read the full log.',
+    productionImplications:
+      'Choose the replication factor for the failures you must survive (3 with `min.insync.replicas=2` is the usual shape), not for read capacity. If a single partition cannot be read fast enough, the bottleneck is almost always consumer-side processing, which more partitions or parallel processing within a partition addresses. Follower fetching is worth enabling when consumers sit in several availability zones and cross-zone transfer is billed, but a follower only serves records up to the high watermark it has learned, so end-to-end latency rises slightly. Every extra replica also raises inter-broker replication traffic, which counts against the same network links that serve consumers.',
+    misconceptions: [
+      {
+        claim: 'Followers serve consumer reads, like read replicas of a database.',
+        correction:
+          'By default only the leader serves fetches. Follower fetching exists since Kafka 2.4 but must be enabled with a replica selector on the brokers and `client.rack` on the consumer, and it picks one nearby replica rather than balancing across all.',
+      },
+      {
+        claim: 'A higher replication factor makes a topic faster.',
+        correction:
+          'It makes the topic more durable and more expensive. Write latency with `acks=all` can even grow, because more in-sync replicas must confirm each record.',
+      },
+    ],
+    modelAnswer:
+      'That is false. Each partition has one leader, and by default producers and consumers both talk only to the leader; the followers just copy its log so one can take over. Kafka 2.4 added fetching from a follower, but you have to turn it on with a replica selector on the brokers and a rack id on the consumer, and it then picks the nearest replica to save cross-zone traffic, not all replicas. So going from three to five replicas buys durability I probably do not need and costs disk and replication bandwidth. If reads are too slow I would look at partitions and consumer processing.',
+    followUps: [
+      {
+        prompt: 'The consumers run in three availability zones and cross-zone traffic is expensive. What would you configure, and what does it cost?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Set broker.rack on every broker to its zone and replica.selector.class to RackAwareReplicaSelector',
+          'Set client.rack on each consumer to the zone it runs in',
+          'Rack-aware replica placement must have put a replica in each zone for every partition to benefit',
+          'Followers serve only up to the high watermark they know, which adds a little end-to-end latency',
+        ],
+      },
+    ],
+    prerequisites: ['Partitions, leaders and followers', 'Consumer groups'],
+    versions: [
+      { tech: 'Apache Kafka', range: '2.4+', note: 'Consumers can fetch from the closest replica when a replica selector is configured (KIP-392).' },
+    ],
+    references: [
+      { title: 'KIP-392: Allow consumers to fetch from closest replica', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-392%3A+Allow+consumers+to+fetch+from+closest+replica', kind: 'spec' },
+      { title: 'Apache Kafka 4.0 documentation: Broker configs (replica.selector.class, broker.rack)', url: 'https://kafka.apache.org/40/configuration/broker-configs/', kind: 'official' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-replication-005',
+    tags: ['replication-traffic', 'capacity-planning', 'network', 'replication-factor'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Outbound broker traffic for one replicated topic',
+    prompt:
+      'A cluster carries a single topic with **replication factor 3**. Producers write **60 MB/s** into it in total, spread evenly over partitions whose leaders are balanced across the brokers. **Three consumer groups** each read the whole topic, all from the partition leaders (no follower fetching). Nothing else runs on the cluster.\n\nEstimate the total **outbound** network traffic of all brokers combined, in MB/s. Ignore protocol overhead. Batches are stored and sent in the compressed form the producers created, so a byte counts the same wherever it goes.',
+    unit: 'MB/s',
+    expected: 300,
+    fullWithinPct: 5,
+    partialWithinFactor: 1.5,
+    explanation:
+      'Count every stream of bytes that leaves a broker:\n\n1. **Replication.** Each byte a leader appends is fetched by the two followers. Leaders therefore send 2 × 60 = **120 MB/s** to other brokers.\n2. **Consumers.** Each of the three groups reads all 60 MB/s from the leaders: 3 × 60 = **180 MB/s**.\n3. Total outbound: 120 + 180 = **300 MB/s**.\n\nFor comparison, inbound traffic is 60 MB/s from producers plus 120 MB/s arriving at followers, so 180 MB/s. The two common mistakes are counting replication as three copies sent (giving 360 MB/s), when the leader already holds the first copy, and forgetting replication altogether (giving 180 MB/s). Producer bytes are inbound and do not appear in the outbound total.',
+    productionImplications:
+      'Network, not disk, is often the first limit of a Kafka cluster, and outbound traffic grows with both the replication factor and the number of consumer groups. Every new consumer group that reads a topic in full adds the whole produce rate again. Across three availability zones with one replica per zone, both follower streams cross zones, and on average two thirds of consumer reads do too unless follower fetching is enabled; that cross-zone volume is often the biggest line in a managed-cloud bill. Reassignments and broker recovery add replication traffic on top, which is why replication throttles exist.',
+    misconceptions: [
+      {
+        claim: 'Replication factor 3 means the leader sends three copies of every byte.',
+        correction: 'The leader holds one copy and sends one to each follower, so RF 3 means two outbound replication streams.',
+      },
+      {
+        claim: 'Adding consumer groups is free because Kafka does not delete records when they are read.',
+        correction: 'Storage does not grow, but every group that reads everything adds the full produce rate to broker outbound traffic.',
+      },
+    ],
+    modelAnswer:
+      'Two things leave the brokers: replication and consumer fetches. With replication factor three each leader byte goes to two followers, so 120 megabytes a second. Three groups reading everything is another 180. That is 300 megabytes a second outbound, against 180 inbound. When I size a cluster I always do it this way, because the consumer fan-out and the replication factor multiply the produce rate, and in a multi-zone setup most of that crosses zones.',
+    followUps: [
+      {
+        prompt: 'The three replicas of every partition are in three different availability zones, and the consumers of each group are spread evenly over the zones. How much of the 300 MB/s crosses zones, and how would you reduce it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Both follower streams cross zones: 120 MB/s',
+          'A consumer reads from a leader in another zone two thirds of the time: about 120 of the 180 MB/s',
+          'About 240 MB/s cross-zone in total',
+          'Follower fetching with client.rack removes most consumer cross-zone reads; replication traffic remains',
+        ],
+      },
+    ],
+    prerequisites: ['Replication factor', 'Consumer groups reading independently'],
+    versions: [],
+    references: [
+      { title: 'Apache Kafka documentation: Design, Replication', url: 'https://kafka.apache.org/documentation/#replication', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 2, Installing Kafka: Configuring Kafka Clusters (how many brokers)' },
+    ],
+    hints: ['Does the leader send its own copy anywhere?', 'Each consumer group reads independently of the others.'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-replication-006',
+    tags: ['log-end-offset', 'high-watermark', 'isr', 'leader-epoch', 'preferred-leader'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Vocabulary of partition replication',
+    prompt: 'Match each term from Kafka replication to its definition. Two definitions describe other concepts and match no term.',
+    left: [
+      { id: 'leo', text: 'Log end offset' },
+      { id: 'hw', text: 'High watermark' },
+      { id: 'isr', text: 'In-sync replica set' },
+      { id: 'epoch', text: 'Leader epoch' },
+      { id: 'preferred', text: 'Preferred leader' },
+    ],
+    right: [
+      { id: 'r-leo', text: 'The offset that the next record appended to a particular replica will receive' },
+      { id: 'r-hw', text: 'The offset below which every in-sync replica has the data; consumers with the default isolation level read only below it' },
+      { id: 'r-isr', text: 'The replicas that have caught up with the leader recently enough to take over without losing committed records' },
+      { id: 'r-epoch', text: 'A number that increases each time a new leader is chosen for the partition and is stamped on every record batch' },
+      { id: 'r-preferred', text: 'The first replica in the partition assignment, to which leadership is moved back when leaders are rebalanced' },
+      { id: 'r-lso', text: 'The offset below which no transaction is still open; consumers using `read_committed` do not read past it' },
+      { id: 'r-coordinator', text: 'The broker that manages the membership of a consumer group and stores its committed offsets' },
+    ],
+    pairs: { leo: 'r-leo', hw: 'r-hw', isr: 'r-isr', epoch: 'r-epoch', preferred: 'r-preferred' },
+    explanation:
+      'These terms fit together in one picture of a partition:\n\n- Each replica has its own **log end offset** (LEO), the offset its next record will get.\n- The **ISR** is the set of replicas, leader included, that have caught up to the leader log end within `replica.lag.time.max.ms`. Only ISR members are eligible to become leader in a clean election.\n- The **high watermark** is the smallest LEO in the ISR. Records below it are committed, and consumers with `read_uncommitted` (the default) see only those.\n- The **leader epoch** increases with every leader change. Replicas use it to find where their logs diverge after a failover, and consumers send it with fetches to detect truncation.\n- The **preferred leader** is the first replica in the assignment. Brokers are assigned so that preferred leaders are balanced; after restarts the controller (or an operator) moves leadership back to them.\n\nThe two unused definitions are the **last stable offset**, which matters only for transactional reads, and the **group coordinator**, which belongs to consumer groups rather than to replication.',
+    productionImplications:
+      'Most replication alerts are phrased in these terms: under-replicated partitions (ISR smaller than the replica list), under-min-ISR partitions (writes with `acks=all` rejected), and leader imbalance (leaders not on their preferred replicas). Consumer-visible delay is the gap between the leader LEO and the high watermark, plus, for transactional consumers, the gap to the last stable offset. Knowing which offset a metric or tool reports avoids misreading lag during incidents.',
+    misconceptions: [
+      {
+        claim: 'The high watermark is the last offset the leader has written.',
+        correction: 'That is the leader log end offset minus one. The high watermark trails it until every in-sync replica has the records.',
+      },
+      {
+        claim: 'The preferred leader is whichever replica is currently the most up to date.',
+        correction: 'It is fixed by position in the replica assignment and is used to keep leadership balanced across brokers, not chosen by freshness.',
+      },
+    ],
+    modelAnswer:
+      'Each replica has a log end offset, the next offset it will write. The in-sync replicas are the ones that have recently caught up with the leader, and the high watermark is the minimum log end offset across them, which is as far as normal consumers can read. The leader epoch is bumped on every leader change and is how replicas reconcile diverged logs. The preferred leader is the first replica in the assignment, and leadership is moved back to it to keep load balanced.',
+    followUps: [
+      {
+        prompt: 'A partition has three replicas in its assignment but only two in its ISR. Which alert fires, can producers with `acks=all` still write if `min.insync.replicas=2`, and what happens to the high watermark?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The partition is under-replicated',
+          'Writes continue: ISR size 2 meets min.insync.replicas=2',
+          'The high watermark is the minimum LEO of the two remaining ISR members',
+          'One more ISR loss makes acks=all writes fail with NotEnoughReplicas',
+        ],
+      },
+    ],
+    prerequisites: ['Partitions, leaders and followers'],
+    versions: [
+      { tech: 'Apache Kafka', range: '0.11+', note: 'Leader epochs are stored with record batches (KIP-101).' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Design, Replication', url: 'https://kafka.apache.org/documentation/#replication', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 6, Kafka Internals: Replication' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-replication-007',
+    tags: ['preferred-leader-election', 'leader-imbalance', 'rolling-restart', 'operations'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'One broker leads nothing after a rolling restart',
+    prompt:
+      'A three-broker KRaft cluster hosts 120 partitions, each with replication factor 3, so every broker holds a replica of every partition. Last night the brokers were restarted one at a time, in the order 1, 2, 3, for an operating system patch. This morning broker 1 runs at 80% CPU and network while broker 3 is nearly idle, and produce latency has risen.\n\nGiven the configuration and the partition summary, what is the most appropriate action?',
+    exhibits: [
+      {
+        id: 'broker-config',
+        kind: 'code',
+        language: 'properties',
+        title: 'Broker configuration (excerpt, identical on all brokers)',
+        code: code`
+          process.roles=broker
+          auto.leader.rebalance.enable=false
+          unclean.leader.election.enable=false
+          default.replication.factor=3
+          min.insync.replicas=2
+        `,
+      },
+      {
+        id: 'leader-summary',
+        kind: 'table',
+        title: 'Partition summary per broker',
+        columns: ['Broker', 'Replicas hosted', 'Preferred leader for', 'Currently leading', 'Under-replicated partitions'],
+        rows: [
+          [1, 120, 40, 68, 0],
+          [2, 120, 40, 52, 0],
+          [3, 120, 40, 0, 0],
+        ],
+        caption: 'The preferred leader of a partition is the first broker in its replica assignment.',
+      },
+    ],
+    options: [
+      {
+        id: 'preferred-election',
+        text: 'Run a preferred leader election for all partitions, for example `kafka-leader-election.sh --election-type PREFERRED --all-topic-partitions`.',
+        rationale:
+          'Correct. Every replica is in sync, so leadership can move back to the preferred replicas at once. No data is copied: only the leader role changes, and clients follow it after a metadata refresh. Broker 3 then leads its 40 partitions again.',
+      },
+      {
+        id: 'reassign',
+        text: 'Generate a partition reassignment plan with `kafka-reassign-partitions.sh` that moves replicas onto broker 3, and run it with a replication throttle.',
+        rationale:
+          'Broker 3 already holds a replica of every partition, so there is nothing to move. A reassignment copies data between brokers, which takes hours and adds load, to solve a problem that is only about which replica is leader.',
+      },
+      {
+        id: 'restart-3',
+        text: 'Restart broker 3 again, so that it re-registers with the controller and takes back its partitions.',
+        rationale:
+          'A restart does not give leadership back. While broker 3 is down its remaining leaderships (here none) move away, and when it returns it rejoins as a follower. Leadership only returns through a preferred leader election.',
+      },
+      {
+        id: 'add-partitions',
+        text: 'Add 60 partitions to the busiest topics, so that the controller can place the new leaders on broker 3.',
+        rationale:
+          'New partitions would get balanced leaders, but the existing 120 stay where they are, and adding partitions changes the key-to-partition mapping for keyed topics. It treats the symptom while breaking ordering.',
+      },
+      {
+        id: 'unclean',
+        text: 'Temporarily enable unclean leader election, so that the controller is free to pick broker 3 as leader.',
+        rationale:
+          'Unclean election only matters when no in-sync replica is available. Here all replicas are in sync, so it would change nothing, and leaving it on risks losing acknowledged writes in a later failure.',
+      },
+    ],
+    answer: 'preferred-election',
+    explanation:
+      'When a broker shuts down, the controller moves the leadership of each partition it led to another in-sync replica. When the broker comes back it rejoins every ISR as a **follower**. Nothing in the restart itself moves leadership back.\n\nWith a rolling restart in the order 1, 2, 3 the last broker restarted ends up leading nothing, because its leaderships went to brokers 1 and 2 and stayed there. The table shows exactly that: broker 3 is the preferred leader for 40 partitions and currently leads none, while brokers 1 and 2 carry all 120 between them. Since leaders handle all produce and consume traffic, broker 1 is overloaded.\n\nKafka can repair this automatically: with `auto.leader.rebalance.enable=true` (the default), the controller checks every `leader.imbalance.check.interval.seconds` (300 by default) and moves leadership back to preferred replicas that are in sync. This cluster has the feature turned off, so an operator has to trigger a **preferred leader election**. It is cheap because it only changes metadata: every replica already has the data, and no bytes are copied.',
+    productionImplications:
+      'Some teams disable automatic leader rebalancing to avoid leadership moves at unpredictable moments; if you do, preferred leader election must be part of the restart runbook, run after the last broker has rejoined the ISR. Each leadership move makes clients refresh metadata and retry briefly, which is safe with idempotent producers. Alert on the leader count per broker or on the count of partitions not led by their preferred replica, and make sure the replica assignments themselves are balanced, because a preferred leader election can only restore the balance that the assignment defines.',
+    misconceptions: [
+      {
+        claim: 'A broker takes back its partitions as soon as it rejoins the cluster.',
+        correction: 'It returns as a follower. Leadership returns only through a preferred leader election, triggered by the controller or by an operator.',
+      },
+      {
+        claim: 'Fixing leader imbalance requires moving data between brokers.',
+        correction: 'Leader imbalance with healthy replicas is fixed by changing leadership only. Data movement is needed only when the replica assignment itself is unbalanced.',
+      },
+    ],
+    modelAnswer:
+      'All partitions are fully replicated, so this is not a data placement problem, it is a leadership problem. A rolling restart moves leadership away from each broker as it goes down, and the broker comes back as a follower; broker 3 went last, so it leads nothing. Automatic leader rebalancing is switched off here, so nothing has moved leadership back. I would run a preferred leader election for all partitions. It only changes which replica leads, so it is quick and copies no data, and broker 3 goes back to leading its forty partitions. Then I would either re-enable auto rebalancing or put the election into the restart runbook.',
+    followUps: [
+      {
+        prompt: 'After the election broker 3 leads its 40 partitions, but broker 1 is still the busiest. What could explain that, and what would you look at?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Balanced leader counts do not mean balanced load: some partitions or topics carry far more traffic',
+          'Compare bytes in and out per partition leader, not partition counts',
+          'Skewed keys can make a few partitions hot',
+          'The fix is a reassignment that changes preferred leaders or replica placement based on traffic, or fixing the key skew',
+        ],
+      },
+    ],
+    prerequisites: ['Partition leadership', 'In-sync replicas'],
+    versions: [
+      { tech: 'Apache Kafka', range: '2.4+', note: 'kafka-leader-election.sh replaces the older preferred replica election tool.' },
+      { tech: 'Apache Kafka', range: '4.0+', note: 'KRaft only; the active controller performs leader elections, including automatic preferred leader balancing.' },
+    ],
+    references: [
+      { title: 'Apache Kafka 4.0 documentation: Broker configs (auto.leader.rebalance.enable, leader.imbalance.check.interval.seconds)', url: 'https://kafka.apache.org/40/configuration/broker-configs/', kind: 'official' },
+      { title: 'Apache Kafka documentation: Operations, Balancing leadership', url: 'https://kafka.apache.org/documentation/#basic_ops_leader_balancing', kind: 'official' },
+    ],
+    hints: ['Compare "preferred leader for" with "currently leading".', 'Does any replica need data that it does not have?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-replication-008',
+    tags: ['rack-awareness', 'availability-zones', 'replica-placement', 'min-insync-replicas'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Losing an availability zone without rack-aware placement',
+    prompt:
+      'A KRaft cluster has six brokers, two in each of three availability zones. Topics use replication factor 3 and `min.insync.replicas=2`, and producers use `acks=all`. The brokers were deployed **without** `broker.rack`, so replica placement did not take zones into account. Unclean leader election is disabled.\n\nZone A, holding brokers 1 and 2, fails completely and stays down for hours. Once the controller has fenced brokers 1 and 2, which statements are true? Select all that apply.',
+    options: [
+      {
+        id: 'two-in-zone-unwritable',
+        text: 'Partitions that had two of their three replicas on brokers 1 and 2 reject `acks=all` produce requests with a not-enough-replicas error.',
+        rationale:
+          'True. Without zone information, nothing stopped the assignment from putting two replicas in zone A. Those partitions keep one in-sync replica, which is below `min.insync.replicas=2`, so `acks=all` writes are refused.',
+      },
+      {
+        id: 'two-in-zone-readable',
+        text: 'Those same partitions still serve consumers, because their surviving replica was in sync and can lead.',
+        rationale:
+          'True. The surviving replica was in the ISR, so the controller can elect it in a clean election. It serves fetches of the records that were already committed. Only writes with `acks=all` are refused.',
+      },
+      {
+        id: 'one-in-zone-writable',
+        text: 'Partitions with only one replica in zone A keep accepting `acks=all` writes after their ISR has shrunk to the two surviving replicas.',
+        rationale:
+          'True. Two in-sync replicas satisfy `min.insync.replicas=2`. Leadership moves if the leader was in zone A, and producers retry onto the new leader.',
+      },
+      {
+        id: 'auto-rereplicate',
+        text: 'The controller creates new replicas on brokers in zones B and C to bring every partition back to three copies.',
+        rationale:
+          'False. Kafka does not re-replicate automatically when a broker is lost. Replicas stay assigned to brokers 1 and 2 until those brokers return or an operator runs a partition reassignment.',
+      },
+      {
+        id: 'set-rack-fixes',
+        text: 'Setting `broker.rack` on the surviving brokers and restarting them moves existing replicas so that every partition spans three zones.',
+        rationale:
+          'False. `broker.rack` is used when replicas are assigned: at topic creation, when partitions are added, or by reassignment tools. Existing assignments are not changed by restarting brokers with a rack set.',
+      },
+      {
+        id: 'acks-one-rejected',
+        text: 'Producers that use `acks=1` are also rejected on the partitions that are left with a single in-sync replica.',
+        rationale:
+          'False. `min.insync.replicas` is enforced only for `acks=all`. An `acks=1` producer is accepted by the surviving leader, with a single copy of each record.',
+      },
+    ],
+    answer: ['two-in-zone-unwritable', 'two-in-zone-readable', 'one-in-zone-writable'],
+    explanation:
+      'With `broker.rack` set, Kafka spreads each partition\'s replicas over as many racks as possible (KIP-36), so with three zones and replication factor 3 every partition has exactly one replica per zone. Losing a zone then costs every partition one replica, the ISR shrinks to two, and `min.insync.replicas=2` is still met everywhere.\n\nWithout `broker.rack`, Kafka treats all six brokers as interchangeable. Assignment only guarantees that the three replicas are on three *different brokers*, so some partitions end up with both zone-A brokers in their replica list. After the zone fails:\n\n- Partitions with **one** replica in zone A keep two in-sync replicas and stay fully writable.\n- Partitions with **two** replicas in zone A keep one in-sync replica. It can lead, because it was in sync, so reads of committed data continue. Writes with `acks=all` are refused because the ISR is below `min.insync.replicas`, which is the configuration doing its job: refusing writes it cannot protect.\n\nKafka does not heal itself by creating replacement replicas. The replica list of a partition only changes through a reassignment, and `broker.rack` influences placement only when replicas are assigned.',
+    productionImplications:
+      'Set `broker.rack` before creating topics on any multi-zone cluster. On a cluster that already runs without it, setting the rack is not enough: generate a rack-aware reassignment and execute it with replication throttles. During a zone outage, the decision is between waiting for the zone and reassigning replicas to the surviving brokers, which copies a lot of data at a time when capacity is already reduced. Monitor under-min-ISR partitions, not only under-replicated ones, because they are the partitions that have stopped accepting durable writes.',
+    misconceptions: [
+      {
+        claim: 'Placing replicas on different brokers is enough to survive a zone failure.',
+        correction: 'Only if the brokers are known to be in different zones. Without `broker.rack`, two replicas of a partition can share a zone.',
+      },
+      {
+        claim: 'Kafka restores the replication factor automatically after a broker is lost.',
+        correction: 'It does not. The replicas stay assigned to the dead broker until it returns or an operator reassigns them.',
+      },
+      {
+        claim: 'A partition below `min.insync.replicas` is completely unavailable.',
+        correction: 'It still serves reads and still accepts `acks=0` and `acks=1` writes. Only `acks=all` writes are rejected.',
+      },
+    ],
+    modelAnswer:
+      'Without broker.rack, Kafka only guarantees three different brokers, not three different zones, so some partitions have two replicas in the zone that died. Those keep one in-sync replica: it can lead, so consumers keep reading, but acks-all writes are refused because the ISR is below two. Partitions with one replica in that zone carry on normally with two replicas. Kafka will not create new replicas by itself, and setting the rack now and restarting does not move anything either; I would need a rack-aware reassignment. On a multi-zone cluster I set broker.rack before the first topic is created.',
+    followUps: [
+      {
+        prompt: 'During the outage, product owners ask you to make the unwritable partitions writable again. What are your options, and what does each cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Reassign the affected partitions onto surviving brokers in zones B and C; they catch up from the surviving replica, after which writes resume',
+          'The reassignment copies the full partition data while capacity is reduced; use throttles and prioritise critical topics',
+          'Lowering min.insync.replicas to 1 for a topic restores writes immediately but accepts single-copy durability',
+          'Producers switching to acks=1 has the same durability cost and is harder to undo safely',
+        ],
+      },
+      {
+        prompt: 'With rack-aware placement the zone loss leaves every partition with two in-sync replicas. What is the next failure that stops `acks=all` writes, and how do Eligible Leader Replicas (KIP-966) in Kafka 4.x change what happens then?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Any further broker failure or slow follower drops some partitions to one ISR member, below min.insync.replicas, so acks=all writes stop there',
+          'With ELR enabled, the high watermark does not advance while the ISR is below min.insync.replicas',
+          'Replicas removed from the ISR in that state can be kept as eligible leader replicas, so a clean election remains possible if the last ISR member fails',
+          'ELR is a preview in 4.0 and enabled by default for new clusters from 4.1; check the cluster feature level',
+        ],
+      },
+    ],
+    prerequisites: ['min.insync.replicas and acks', 'Leader election from the ISR'],
+    versions: [
+      { tech: 'Apache Kafka', range: '0.10+', note: 'Rack-aware replica assignment with broker.rack (KIP-36).' },
+      { tech: 'Apache Kafka', range: '4.0+', note: 'KRaft only; the controller fences brokers that stop heartbeating and removes them from ISRs.' },
+    ],
+    references: [
+      { title: 'KIP-36: Rack aware replica assignment', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-36+Rack+aware+replica+assignment', kind: 'spec' },
+      { title: 'Apache Kafka 4.0 documentation: Broker configs (broker.rack)', url: 'https://kafka.apache.org/40/configuration/broker-configs/', kind: 'official' },
+      { title: 'Apache Kafka documentation: Topic configs, min.insync.replicas', url: 'https://kafka.apache.org/documentation/#topicconfigs_min.insync.replicas', kind: 'official' },
+    ],
+    hints: ['What does Kafka know about zones when `broker.rack` is not set?', '`min.insync.replicas` applies to one particular `acks` setting.'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

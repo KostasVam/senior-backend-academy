@@ -308,4 +308,523 @@ export default defineQuestions('databases', 'sql-modeling', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'databases-sql-004',
+    tags: ['outer-join', 'left-join', 'null-semantics', 'aggregation', 'sql'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Counting paid orders per customer with an outer join',
+    prompt:
+      'The script runs two queries that differ only in where the condition on `status` is placed. It uses SQLite through Python\'s `sqlite3` module, but both queries are standard SQL and return the same rows on PostgreSQL and Oracle.\n\nWhat does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'paid_orders.py',
+        code: code`
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          db.executescript("""
+              CREATE TABLE customer (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+              CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, status TEXT NOT NULL);
+              INSERT INTO customer VALUES (1, 'ana'), (2, 'ben'), (3, 'chloe');
+              INSERT INTO orders VALUES (10, 1, 'PAID'), (11, 1, 'CANCELLED'), (12, 2, 'CANCELLED');
+          """)
+
+          in_where = """
+              SELECT c.name, COUNT(o.id)
+              FROM customer c
+              LEFT JOIN orders o ON o.customer_id = c.id
+              WHERE o.status = 'PAID'
+              GROUP BY c.name
+              ORDER BY c.name
+          """
+          in_on = """
+              SELECT c.name, COUNT(o.id)
+              FROM customer c
+              LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID'
+              GROUP BY c.name
+              ORDER BY c.name
+          """
+          print(db.execute(in_where).fetchall())
+          print(db.execute(in_on).fetchall())
+        `,
+        expectedOutput: "[('ana', 1)]\n[('ana', 1), ('ben', 0), ('chloe', 0)]\n",
+      },
+    ],
+    options: [
+      {
+        id: 'where-filters',
+        text: "`[('ana', 1)]` then `[('ana', 1), ('ben', 0), ('chloe', 0)]`",
+        rationale:
+          'Correct. In the first query the `WHERE` clause runs after the join and rejects the NULL-extended rows of ben and chloe, and also ana\'s cancelled order. In the second the condition is part of the join, so every customer is kept and only paid orders are matched.',
+      },
+      {
+        id: 'same',
+        text: "`[('ana', 1), ('ben', 0), ('chloe', 0)]` twice",
+        rationale:
+          'A `LEFT JOIN` keeps unmatched customers only until a later `WHERE` clause filters them out. `o.status = \'PAID\'` is NULL for the NULL-extended rows, so the first query drops them.',
+      },
+      {
+        id: 'swapped',
+        text: "`[('ana', 1), ('ben', 0), ('chloe', 0)]` then `[('ana', 1)]`",
+        rationale:
+          'This swaps the two behaviours. A condition in the `ON` clause decides which orders match; it never removes rows from the preserved (left) side of the join.',
+      },
+      {
+        id: 'count-star',
+        text: "`[('ana', 1)]` then `[('ana', 1), ('ben', 1), ('chloe', 1)]`",
+        rationale:
+          'That would be `COUNT(*)`, which counts the NULL-extended row of each customer without a match. `COUNT(o.id)` counts only non-NULL values, so customers without a paid order get 0.',
+      },
+      {
+        id: 'all-orders',
+        text: "`[('ana', 1)]` then `[('ana', 2), ('ben', 1), ('chloe', 0)]`",
+        rationale:
+          'The `ON` clause includes `o.status = \'PAID\'`, so cancelled orders do not match and are not counted.',
+      },
+    ],
+    answer: 'where-filters',
+    explanation:
+      'The logical order of evaluation explains both results: `FROM` and the joins are evaluated first, then `WHERE`, then `GROUP BY`.\n\n**First query.** The `LEFT JOIN` produces ana with order 10 (PAID), ana with order 11 (CANCELLED), ben with order 12 (CANCELLED), and chloe with NULLs in every `orders` column. Then `WHERE o.status = \'PAID\'` keeps only rows where the condition is true. For chloe it is NULL (unknown), for the cancelled orders it is false. One row remains: `(ana, 1)`. The outer join has effectively become an inner join.\n\n**Second query.** The condition is part of the join. An order matches a customer only if it belongs to them **and** is paid. Customers without such an order still appear once, with NULLs, because that is what a left join guarantees. `COUNT(o.id)` ignores NULLs, so ben and chloe get 0.\n\nThe rule: for an outer join, conditions on the **optional** side belong in `ON` if they define what counts as a match; in `WHERE` they filter the joined result and discard the unmatched rows. Conditions on the preserved side behave the same in either place for an inner join, but not for an outer one.',
+    productionImplications:
+      'This is one of the most common defects in reports: "customers with their paid order count" silently loses everyone with zero, and nobody notices until a total does not reconcile. Code review should flag any `WHERE` condition on a column of the optional side of a `LEFT JOIN` other than `IS NULL` checks (which deliberately implement an anti-join). Query builders and ORMs produce the same bug when a filter is added to a joined association, so check the generated SQL.',
+    misconceptions: [
+      {
+        claim: 'A LEFT JOIN always returns every row of the left table.',
+        correction:
+          'The join does, but a later `WHERE` condition on the right table removes the NULL-extended rows, turning it into an inner join in effect.',
+      },
+      {
+        claim: 'COUNT(o.id) and COUNT(*) give the same result after a join.',
+        correction:
+          '`COUNT(*)` counts rows, including the NULL-extended row of an unmatched customer. `COUNT(o.id)` counts non-NULL values, so it returns 0 for that customer.',
+      },
+    ],
+    modelAnswer:
+      'The first query prints only ana with one, and the second prints ana one, ben zero and chloe zero. In the first, the where clause is applied after the left join, and o.status equals paid is unknown for the null-extended rows and false for cancelled orders, so ben and chloe disappear and the outer join behaves like an inner join. In the second, the status condition is part of the join, so it only decides which orders match, every customer is preserved, and count of o.id counts zero for those without a paid order.',
+    followUps: [
+      {
+        prompt: 'How would you list the customers who have **no** paid order, and why is `WHERE o.status <> \'PAID\'` the wrong way?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'LEFT JOIN ... ON o.customer_id = c.id AND o.status = \'PAID\' WHERE o.id IS NULL, or NOT EXISTS with the same condition',
+          'o.status <> \'PAID\' returns customers who have some non-paid order, including ana, and drops customers with no orders',
+          'NOT EXISTS is the clearest anti-join and is NULL-safe',
+        ],
+      },
+      {
+        prompt: 'Does the placement of a condition on the **left** table (`c.name = \'ben\'`) matter in the same way?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'In WHERE it filters customers as expected',
+          'In the ON clause of a LEFT JOIN it does not remove customers; it only prevents matches for customers other than ben, so all customers still appear',
+          'For inner joins ON and WHERE conditions are interchangeable',
+        ],
+      },
+    ],
+    prerequisites: ['Outer joins', 'NULL and three-valued logic', 'Aggregate functions'],
+    versions: [
+      { tech: 'PostgreSQL', range: 'all supported versions', note: 'Standard SQL semantics; the same on Oracle Database and SQLite.' },
+      { tech: 'Python', range: '3.11+', note: 'The snippet uses the standard sqlite3 module.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: Table Expressions, Joined Tables', url: 'https://www.postgresql.org/docs/current/queries-table-expressions.html', kind: 'official' },
+      { title: 'Oracle Database 19c SQL Language Reference: SELECT (outer joins)', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html', kind: 'official' },
+    ],
+    hints: ['Which runs first: the join or the `WHERE` clause?', 'What is `NULL = \'PAID\'`?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-sql-005',
+    tags: ['window-functions', 'gaps-and-islands', 'row-number', 'dense-rank', 'sql'],
+    difficulty: 'advanced',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Login streaks computed with a row number',
+    prompt:
+      'The script computes login streaks (runs of consecutive days) for user 7 with the "gaps and islands" technique. `day_no` counts days since the account was created, and the user logged in twice on day 3. The query is standard SQL and gives the same result on PostgreSQL and Oracle; the script uses SQLite through Python\'s `sqlite3` module.\n\nWhat does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'streaks.py',
+        code: code`
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          db.execute("CREATE TABLE login (user_id INTEGER NOT NULL, day_no INTEGER NOT NULL)")
+          db.executemany(
+              "INSERT INTO login VALUES (7, ?)",
+              [(1,), (2,), (3,), (3,), (4,), (6,), (7,)],
+          )
+
+          streaks = """
+              SELECT MIN(day_no), MAX(day_no), COUNT(*)
+              FROM (
+                  SELECT day_no,
+                         day_no - ROW_NUMBER() OVER (ORDER BY day_no) AS grp
+                  FROM login
+                  WHERE user_id = 7
+              ) t
+              GROUP BY grp
+              ORDER BY MIN(day_no)
+          """
+          for row in db.execute(streaks):
+              print(row)
+        `,
+        expectedOutput: '(1, 7, 5)\n(3, 4, 2)\n',
+      },
+    ],
+    options: [
+      {
+        id: 'broken',
+        text: '`(1, 7, 5)` then `(3, 4, 2)`',
+        rationale:
+          'Correct. The duplicate day 3 consumes a row number, so every later row gets a group value one lower. Days 3 and 4 form group -1, while days 6 and 7 fall back to group 0 and are merged with days 1 to 3.',
+      },
+      {
+        id: 'intended',
+        text: '`(1, 4, 5)` then `(6, 7, 2)`',
+        rationale:
+          'These are the intended streaks, but `ROW_NUMBER` gives the two day-3 rows different numbers, which shifts the group value. `DENSE_RANK` would produce this result.',
+      },
+      {
+        id: 'distinct-days',
+        text: '`(1, 4, 4)` then `(6, 7, 2)`',
+        rationale:
+          'The query neither removes duplicate days nor counts distinct days; `COUNT(*)` counts rows. And the duplicate breaks the grouping before any counting happens.',
+      },
+      {
+        id: 'three-groups',
+        text: '`(1, 3, 3)`, then `(3, 4, 2)`, then `(6, 7, 2)`',
+        rationale:
+          'Days 6 and 7 get group value 0, the same as days 1 to 3, because the gap at day 5 and the duplicate at day 3 cancel out. They are aggregated into the first group.',
+      },
+      {
+        id: 'nondeterministic',
+        text: 'The output changes between runs, because the two day-3 rows have no tiebreaker in the window ordering.',
+        rationale:
+          'The order of the two day-3 rows is indeed arbitrary, but they are identical: whichever gets number 3 or 4, the group values are 0 and -1. The aggregated result is deterministic.',
+      },
+    ],
+    answer: 'broken',
+    explanation:
+      'The technique relies on a simple fact: within a run of consecutive values, the value and a row number grow at the same rate, so `value - row_number` is constant inside a run and changes after every gap.\n\nComputed row by row:\n\n```\nday_no  row_number  grp\n1       1            0\n2       2            0\n3       3            0\n3       4           -1\n4       5           -1\n6       6            0\n7       7            0\n```\n\nThe duplicate day 3 takes a row number without advancing `day_no`, which lowers the group value by one for every later row. The gap after day 4 raises it by one again. Days 6 and 7 therefore return to group 0 and are merged with days 1 to 3: `MIN = 1, MAX = 7, COUNT = 5`. Days 3 and 4 form group -1.\n\nTwo correct versions:\n\n- `day_no - DENSE_RANK() OVER (ORDER BY day_no)`: equal values share a rank, so duplicates do not shift the group. The result is `(1, 4, 5)` and `(6, 7, 2)`, with the count still including the duplicate row; use `COUNT(DISTINCT day_no)` to count days.\n- Deduplicate first (`SELECT DISTINCT day_no ...`) and then apply `ROW_NUMBER`.\n\nWith dates instead of integers, the same idea is `login_date - ROW_NUMBER() ...` with the date arithmetic of the database (`date - integer` in both PostgreSQL and Oracle).',
+    productionImplications:
+      'Gaps-and-islands queries are used for streaks, session detection, uptime windows and contiguous ID ranges. They pass tests built from clean data and break on the duplicates real data contains (double events, retries, two logins per day). The failure is not an error but plausible-looking wrong numbers, and here a streak that spans a gap. Make the uniqueness assumption explicit: deduplicate, use `DENSE_RANK`, or enforce uniqueness with a constraint on `(user_id, day_no)` if one row per day is the model.',
+    misconceptions: [
+      {
+        claim: 'ROW_NUMBER, RANK and DENSE_RANK are interchangeable when the data has no meaningful ties.',
+        correction:
+          'Duplicates in the ordering column are ties whether or not they are meaningful. Any arithmetic on the row number, such as gaps and islands, depends on how ties are numbered.',
+      },
+      {
+        claim: 'A window function without a tiebreaker makes the whole query nondeterministic.',
+        correction:
+          'Only results that depend on which of the tied rows gets which number are nondeterministic. Here the tied rows are identical, so the aggregate is stable.',
+      },
+    ],
+    modelAnswer:
+      'It prints one to seven with five rows, then three to four with two rows. The group key is day minus row number, which is constant inside a run of consecutive days. But the duplicate login on day three consumes a row number, so from there the key drops by one: days three and four get minus one. Then the gap at day five raises it back to zero, so days six and seven land in the same group as days one to three. The fix is dense rank instead of row number, or deduplicating the days first, which gives one to four and six to seven.',
+    followUps: [
+      {
+        prompt: 'Rewrite the query to report each streak with its number of distinct days, and say what you would change if a streak may tolerate a one-day gap.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Use day_no - DENSE_RANK() OVER (ORDER BY day_no), and COUNT(DISTINCT day_no) per group',
+          'For a tolerated gap, compare each day with the previous one using LAG and start a new streak when the difference exceeds 2',
+          'A running SUM of the "new streak" flags gives the group id',
+          'Partition by user_id when computing for all users at once',
+        ],
+      },
+      {
+        prompt: 'The same query must run over 2 billion login rows for all users. What does the plan need, and how would you make it efficient on PostgreSQL?',
+        difficulty: 'expert',
+        keyPoints: [
+          'PARTITION BY user_id ORDER BY day_no needs rows sorted by (user_id, day_no): an index on those columns or a large sort spilling to disk',
+          'Deduplicate early, ideally with a unique constraint on (user_id, day_no) so the data is already one row per day',
+          'Consider incremental maintenance: store current streak per user and update it on each login instead of recomputing',
+          'Parallel query and work_mem affect the sort; monitor temp file usage',
+        ],
+      },
+    ],
+    prerequisites: ['Window functions', 'ROW_NUMBER, RANK and DENSE_RANK', 'GROUP BY'],
+    versions: [
+      { tech: 'PostgreSQL', range: '8.4+', note: 'Standard window functions; the same result on Oracle Database and SQLite 3.25+.' },
+      { tech: 'Python', range: '3.11+', note: 'The bundled SQLite supports window functions.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: Window Functions', url: 'https://www.postgresql.org/docs/current/functions-window.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Tutorial, Window Functions', url: 'https://www.postgresql.org/docs/current/tutorial-window.html', kind: 'official' },
+    ],
+    hints: ['Write down `day_no`, the row number and their difference for each of the seven rows.'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-sql-006',
+    tags: ['empty-string', 'null-semantics', 'oracle', 'postgresql', 'portability'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'Empty middle names on two databases',
+    prompt:
+      'The same application writes to Oracle Database 19c and to PostgreSQL 16. The nullable column `customer.middle_name` (`VARCHAR2(50)` on Oracle, `varchar(50)` on PostgreSQL) receives three rows: one with `\'Maria\'`, one inserted with the empty string `\'\'`, and one inserted with `NULL`.\n\nWhat do the two queries return on each database?',
+    exhibits: [
+      {
+        id: 'queries',
+        kind: 'code',
+        language: 'sql',
+        title: 'Queries',
+        code: code`
+          SELECT COUNT(*) FROM customer WHERE middle_name = '';      -- query 1
+          SELECT COUNT(*) FROM customer WHERE middle_name IS NULL;   -- query 2
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'oracle-null',
+        text: 'Oracle: 0 and 2. PostgreSQL: 1 and 1.',
+        rationale:
+          'Correct. Oracle stores the empty string as NULL, so two rows are NULL, and `middle_name = \'\'` compares with NULL and is never true. PostgreSQL keeps `\'\'` as a distinct, non-NULL value.',
+      },
+      {
+        id: 'same',
+        text: 'Oracle: 1 and 1. PostgreSQL: 1 and 1.',
+        rationale:
+          'That is the standard SQL behaviour, which PostgreSQL follows. Oracle treats a character value of length zero as NULL, so it cannot store an empty string at all.',
+      },
+      {
+        id: 'both-null',
+        text: 'Oracle: 0 and 2. PostgreSQL: 0 and 2.',
+        rationale:
+          'PostgreSQL does not convert empty strings. `\'\' IS NULL` is false there, and `\'\' = \'\'` is true.',
+      },
+      {
+        id: 'oracle-matches-both',
+        text: 'Oracle: 2 and 2. PostgreSQL: 1 and 1.',
+        rationale:
+          'In Oracle the literal `\'\'` in the query is NULL as well, so query 1 compares with NULL, which yields unknown for every row. It matches nothing, not every NULL row.',
+      },
+      {
+        id: 'oracle-error',
+        text: 'Oracle rejects the insert of `\'\'` with ORA-01400; the other counts are 0 and 1. PostgreSQL: 1 and 1.',
+        rationale:
+          'ORA-01400 ("cannot insert NULL") would occur only if the column were `NOT NULL`. The column is nullable, so the insert succeeds and stores NULL.',
+      },
+    ],
+    answer: 'oracle-null',
+    explanation:
+      'Oracle documents that it **treats a character value with a length of zero as NULL**, and recommends not relying on this, because it may change. The empty string literal in an `INSERT` stores NULL, and the literal `\'\'` in a query is NULL too.\n\nOn Oracle:\n\n- Query 1 is effectively `middle_name = NULL`, which is unknown for every row: **0**.\n- Query 2 finds the row inserted with `NULL` and the row inserted with `\'\'`: **2**.\n\nOn PostgreSQL, following the SQL standard, `\'\'` is a string of length zero, distinct from NULL:\n\n- Query 1 finds the row with `\'\'`: **1**.\n- Query 2 finds only the row inserted with `NULL`: **1**.\n\nConsequences reach further than counts:\n\n- A `NOT NULL` column accepts `\'\'` on PostgreSQL and rejects it on Oracle.\n- A unique constraint allows only one `\'\'` on PostgreSQL, while on Oracle the values are NULL, so a single-column unique constraint does not restrict them.\n- Concatenation differs: on Oracle `\'a\' || NULL` is `\'a\'`, on PostgreSQL it is NULL; use `concat()` or `COALESCE` for portable code.',
+    productionImplications:
+      'Applications that run on both databases, or that migrate from Oracle to PostgreSQL, need one explicit rule for "no value": usually store NULL and normalise empty input to NULL at the boundary (or the other way round, enforced by a `CHECK (middle_name <> \'\')` on PostgreSQL). Otherwise reports, uniqueness checks and filters disagree between environments. During a migration, look for code that relies on Oracle\'s behaviour, such as `WHERE col IS NULL` meant to also catch empty input, or concatenations with nullable columns.',
+    misconceptions: [
+      {
+        claim: 'NULL and the empty string are the same thing in SQL.',
+        correction:
+          'In standard SQL and PostgreSQL they are different values. Oracle is the exception, and it documents that this behaviour may change.',
+      },
+      {
+        claim: 'WHERE col = \'\' finds rows with empty values on every database.',
+        correction:
+          'On Oracle the literal is NULL, so the predicate never matches. Use `IS NULL` there, and decide on one representation of "empty" for portable code.',
+      },
+    ],
+    modelAnswer:
+      'On Oracle it is zero and two, on PostgreSQL one and one. Oracle treats a zero-length character string as null, so the row inserted with an empty string is stored as null, and the literal empty string in query one is also null, so that comparison never matches. PostgreSQL follows the standard: the empty string is a real value, distinct from null. In a migration or a dual-database application I would normalise empty input to null at the boundary, and check not null and unique constraints and string concatenation, which also behave differently.',
+    followUps: [
+      {
+        prompt: 'A column `email VARCHAR2(200) NOT NULL` on Oracle is migrated to PostgreSQL as `varchar(200) NOT NULL`. Which inputs behave differently afterwards, and how do you keep the old behaviour?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'On Oracle an empty string violates NOT NULL (ORA-01400); on PostgreSQL it is accepted',
+          'Add CHECK (email <> \'\') on PostgreSQL, or normalise empty input to NULL in the application',
+          'Also review unique constraints, since several empty strings would now collide',
+        ],
+      },
+      {
+        prompt: 'How do NULLs in a single-column unique constraint behave on Oracle and PostgreSQL, and what option does PostgreSQL 15 add?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Both allow many NULLs: PostgreSQL treats NULLs as distinct; Oracle does not index all-NULL keys',
+          'PostgreSQL 15 adds UNIQUE NULLS NOT DISTINCT, which allows only one NULL',
+          'On Oracle, empty strings become NULLs and therefore never collide in a single-column unique constraint',
+        ],
+      },
+    ],
+    prerequisites: ['NULL and three-valued logic', 'String data types'],
+    versions: [
+      { tech: 'Oracle Database', range: '19c and later', note: 'Zero-length character values are treated as NULL; Oracle states this may change.' },
+      { tech: 'PostgreSQL', range: 'all supported versions' },
+    ],
+    references: [
+      { title: 'Oracle Database 19c SQL Language Reference: Nulls', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Nulls.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Comparison Functions and Operators', url: 'https://www.postgresql.org/docs/current/functions-comparison.html', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-sql-007',
+    tags: ['query-evaluation-order', 'window-functions', 'group-by', 'sql', 'oracle', 'postgresql'],
+    difficulty: 'foundational',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The logical order of the clauses of a SELECT',
+    prompt:
+      'A query uses every clause below. The optimizer may execute it in any physical order, but the result must be as if the clauses were applied in the logical order defined by SQL, which PostgreSQL and Oracle both follow.\n\nPut the clauses in that logical order.',
+    items: [
+      { id: 'from', text: '`FROM` and the joins build the input rows' },
+      { id: 'where', text: '`WHERE` filters individual rows' },
+      { id: 'group', text: '`GROUP BY` forms groups and computes aggregates' },
+      { id: 'having', text: '`HAVING` filters groups' },
+      { id: 'window', text: 'Window functions in the select list are computed' },
+      { id: 'distinct', text: '`DISTINCT` removes duplicate result rows' },
+      { id: 'order', text: '`ORDER BY` sorts the result' },
+      { id: 'limit', text: '`LIMIT` / `FETCH FIRST n ROWS ONLY` keeps the first rows' },
+    ],
+    order: ['from', 'where', 'group', 'having', 'window', 'distinct', 'order', 'limit'],
+    explanation:
+      'The logical order answers many "why does this not work" questions:\n\n1. **`FROM` and joins** produce the rows everything else works on.\n2. **`WHERE`** runs on single rows, before grouping. That is why it cannot contain aggregates (use `HAVING`) and cannot reference a select-list alias (the select list has not been computed yet).\n3. **`GROUP BY`** collapses rows into groups and computes aggregates.\n4. **`HAVING`** filters groups and may use aggregates.\n5. **Window functions** are computed over the rows that remain after grouping and `HAVING`. So a window function can take an aggregate as its argument (`SUM(SUM(amount)) OVER ()`), but a window function cannot be used in `WHERE`, `GROUP BY` or `HAVING`; filtering on `ROW_NUMBER()` needs a subquery or CTE.\n6. **`DISTINCT`** applies to the computed select list, including window function results. `SELECT DISTINCT x, ROW_NUMBER() OVER ()` removes nothing, because every row number differs.\n7. **`ORDER BY`** sorts and can reference select-list aliases.\n8. **`LIMIT` / `FETCH FIRST`** comes last, so it returns the first rows of the sorted result.\n\nOracle\'s older `ROWNUM` breaks this intuition: it is assigned as rows pass the `WHERE` clause, **before** `ORDER BY`, so `WHERE ROWNUM <= 10 ORDER BY created_at DESC` returns ten arbitrary rows, sorted. `FETCH FIRST 10 ROWS ONLY` (Oracle 12c and later) or a subquery with `ORDER BY` gives the intended top ten.',
+    productionImplications:
+      'Knowing the logical order prevents a family of bugs: filtering on window functions in the wrong place, `DISTINCT` that seems to have no effect, pagination that returns arbitrary rows, and Oracle `ROWNUM` queries that sort only a random sample. When rewriting a query for performance, keep the logical semantics: pushing a filter below a window function or a `LIMIT` changes the result unless the filter is on the partition key.',
+    misconceptions: [
+      {
+        claim: 'SQL clauses run in the order they are written, starting with SELECT.',
+        correction:
+          'The select list is evaluated after `FROM`, `WHERE`, `GROUP BY` and `HAVING`. Its aliases are therefore not visible in `WHERE`, but they are visible in `ORDER BY`.',
+      },
+      {
+        claim: 'In Oracle, WHERE ROWNUM <= 10 ORDER BY x returns the top ten rows by x.',
+        correction:
+          '`ROWNUM` is assigned before the sort. Use `FETCH FIRST 10 ROWS ONLY` or apply `ROWNUM` to an ordered subquery.',
+      },
+    ],
+    modelAnswer:
+      'From and the joins come first, then where on individual rows, then group by with the aggregates, then having on the groups. After that the window functions are computed on the grouped rows, then distinct is applied to the select list, then order by, and finally limit or fetch first. That order explains why I cannot filter on a window function or an alias in where, why I need a subquery to keep row number one, and why Oracle rownum combined with order by in the same query does not give a top-N.',
+    followUps: [
+      {
+        prompt: 'Why does `SELECT customer_id, ROW_NUMBER() OVER (...) AS rn FROM orders WHERE rn = 1` fail, and what are two correct ways to keep the first row per customer?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'WHERE is evaluated before the select list and the window functions, so rn does not exist there',
+          'Wrap the query in a subquery or CTE and filter rn = 1 outside',
+          'PostgreSQL: SELECT DISTINCT ON (customer_id) ... ORDER BY customer_id, created_at DESC',
+          'Some databases offer QUALIFY, but neither PostgreSQL nor Oracle 19c does',
+        ],
+      },
+      {
+        prompt: 'An optimizer moves a filter on `region` below a window function `ROW_NUMBER() OVER (PARTITION BY region ORDER BY total DESC)`. When is that legal, and when would it change the result?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Legal when the filter is on the partition key: it removes whole partitions and leaves row numbers inside the others unchanged',
+          'A filter on a non-partition column changes which rows are numbered, so the numbers change',
+          'PostgreSQL pushes down quals on partition keys of a window subquery for this reason',
+        ],
+      },
+    ],
+    prerequisites: ['SELECT statement structure', 'Aggregates and window functions'],
+    versions: [
+      { tech: 'PostgreSQL', range: 'all supported versions' },
+      { tech: 'Oracle Database', range: '12c and later', note: 'FETCH FIRST n ROWS ONLY is available from 12c; ROWNUM is assigned before ORDER BY.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: SELECT, Description', url: 'https://www.postgresql.org/docs/current/sql-select.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Tutorial, Window Functions', url: 'https://www.postgresql.org/docs/current/tutorial-window.html', kind: 'official' },
+      { title: 'Oracle Database 19c SQL Language Reference: SELECT', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/SELECT.html', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-sql-008',
+    tags: ['data-modeling', 'eav', 'jsonb', 'json', 'denormalization', 'oracle', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Storing category-specific product attributes',
+    prompt:
+      'An online shop sells 20 million products in about 300 categories. Each category has its own attributes: screen size and panel type for televisions, fabric and fit for shirts, voltage for power tools. Product managers add or change attributes every week without a developer. Shoppers filter by two or three attributes within a category, and some attributes need validation (allowed values, units, ranges).\n\nThe catalogue runs on PostgreSQL 16; a sister team will build the same on Oracle Database 19c. Compare the main ways to model the attributes, recommend one, and explain how you would index, validate and evolve it.',
+    rubric: [
+      { id: 'options', text: 'Describes at least three models with their trade-offs: entity-attribute-value rows, a JSON document column, a wide sparse table, and a table per category', weight: 3, level: 'must' },
+      { id: 'eav-cost', text: 'Explains the costs of EAV: no native types or constraints per attribute, one join or pivot per filtered attribute, and poor planner estimates', weight: 2, level: 'must' },
+      { id: 'per-category-cost', text: 'Explains that a table or columns per category means DDL and migrations for every weekly change, which conflicts with the no-developer requirement', weight: 2, level: 'must' },
+      { id: 'hybrid', text: 'Recommends a hybrid: common, always-present attributes (sku, category, price, status) as typed columns, and category-specific attributes in a JSON column, with an attribute-definition table as metadata', weight: 3, level: 'must' },
+      { id: 'pg-indexing', text: 'PostgreSQL indexing: jsonb with a GIN index for containment filters, plus expression B-tree indexes (often partial per category) for range filters and hot attributes', weight: 2, level: 'senior' },
+      { id: 'oracle', text: 'Oracle 19c: JSON stored in a VARCHAR2, CLOB or BLOB column with an IS JSON check constraint, JSON_VALUE function-based indexes and a JSON search index; native JSON type only from 21c', weight: 2, level: 'senior' },
+      { id: 'validation', text: 'Validates values against the attribute definitions in the application or write path, with database CHECK constraints for invariants that must never break', weight: 2, level: 'senior' },
+      { id: 'statistics', text: 'Notes weak planner statistics for values inside JSON, and that expression indexes give the planner statistics for the indexed expression', weight: 1, level: 'senior' },
+      { id: 'evolution', text: 'Plans attribute evolution: renames and type changes as expand-and-contract with batched backfills, and the write amplification of rewriting whole documents', weight: 2, level: 'staff' },
+      { id: 'search', text: 'Considers moving faceted search to a search engine fed from the database by change data capture, keeping the relational store as the source of truth', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Chooses EAV by default without discussing query cost and the loss of types and constraints',
+      'Proposes weekly ALTER TABLE per category without addressing migrations and locking',
+      'Claims JSON columns cannot be indexed',
+      'Ignores validation of attribute values',
+    ],
+    explanation:
+      '**The options.**\n\n- **Entity-attribute-value** (`product_attribute(product_id, attribute_id, value)`): fully flexible and easy to add attributes to, but every value is text or a set of typed value columns, constraints per attribute are impossible, a filter on three attributes is three joins or a pivot, and the planner estimates such joins badly. Reconstructing a product means aggregating many rows.\n- **Table per category, or columns per category in a wide table**: proper types, constraints and statistics, but every attribute change is a schema migration, which contradicts the requirement that product managers change attributes weekly. A single wide table with hundreds of mostly NULL columns also becomes hard to manage.\n- **JSON document column** (`attributes jsonb`): flexible like EAV, one row per product, readable, and indexable. Types and constraints are not enforced by the database unless you add checks.\n\n**A sound recommendation** is a hybrid. Columns for what every product has and what queries join or sort on (`sku`, `category_id`, `price`, `status`, `brand_id`), and a `jsonb` column for category-specific attributes. An `attribute_definition` table (category, key, type, unit, allowed values, filterable) drives validation in the write path and the filter UI.\n\n**Indexing on PostgreSQL.** A GIN index on `attributes` (`jsonb_path_ops` is smaller) serves containment filters such as `attributes @> \'{"panel": "OLED"}\'`. GIN does not serve ranges, so for "screen size between 50 and 65" add an expression index, often partial per category: `CREATE INDEX ON product (((attributes->>\'screen_in\')::numeric)) WHERE category_id = 17`. Queries must use the same expression. Expression indexes also give the planner statistics for the expression after `ANALYZE`.\n\n**On Oracle 19c**, JSON is stored in `VARCHAR2`, `CLOB` or `BLOB` with an `IS JSON` check constraint; queries use `JSON_VALUE`, `JSON_EXISTS` and dot notation; indexing uses function-based indexes on `JSON_VALUE(... RETURNING NUMBER)` and a JSON search index for ad hoc filters. A native `JSON` data type exists from Oracle 21c.\n\n**Evolution.** Renaming a key or changing a type is an expand-and-contract change: read both forms, backfill in batches, then remove the old key. Every update rewrites the whole document (and its TOAST data), so backfills create WAL and bloat proportional to document size.\n\n**Search at scale.** If faceted search with counts across many attributes becomes central, a search engine fed by change data capture often serves it better, with the database as the source of truth.',
+    productionImplications:
+      'The model decides where validation lives and how expensive change is. With JSON, the database no longer guards attribute types, so the write path must validate against the definitions, and data quality needs monitoring (counts of values that fail current rules). Index only filterable attributes, measure GIN index size and write overhead, and watch for queries that wrap JSON extraction in casts the indexes do not match. Large documents and frequent partial updates cause write amplification, so keep volatile data such as stock levels out of the document.',
+    misconceptions: [
+      {
+        claim: 'EAV is the normalized and therefore correct relational model for flexible attributes.',
+        correction:
+          'EAV stores metadata as data. It gives up types, constraints and good statistics, and it makes common queries expensive. It is a trade-off, not a normal form.',
+      },
+      {
+        claim: 'A GIN index on a jsonb column makes every attribute filter fast.',
+        correction:
+          'GIN serves containment and key-existence operators. Range comparisons on values inside the document need expression indexes on the extracted, cast value.',
+      },
+    ],
+    modelAnswer:
+      'I see four options. EAV is maximally flexible, but every value loses its type and constraints, and filtering on three attributes means three joins with bad estimates. A table or columns per category gives types and constraints, but product managers change attributes weekly, so that is a migration every week. A JSON document per product is flexible and indexable but moves validation out of the schema.\n\nI would do a hybrid. The attributes every product has, like sku, category, price, status and brand, are typed columns. Category-specific attributes go into a jsonb column, and an attribute definition table describes each attribute: type, unit, allowed values and whether it is filterable. The write path validates against it.\n\nFor indexing on PostgreSQL, a GIN index with jsonb path ops serves equality-style filters through containment, and for ranges like screen size I add expression indexes on the cast value, partial per category, which also gives the planner statistics. On Oracle 19c the same design uses a CLOB or VARCHAR2 with an is json check constraint, JSON_VALUE function-based indexes and a JSON search index; the native JSON type only arrives in 21c.\n\nFor evolution, renames are expand and contract with batched backfills, keeping in mind each update rewrites the whole document. And if faceted search grows, I would feed a search engine through change data capture and keep the database as the source of truth.',
+    followUps: [
+      {
+        prompt: 'Shoppers filter televisions by `screen_in BETWEEN 50 AND 65` and `brand = \'X\'`, stored in `attributes jsonb`. Write the index or indexes you would create on PostgreSQL and the query shape that uses them.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A GIN index does not serve the range; create a B-tree expression index on ((attributes->>\'screen_in\')::numeric), partial on the television category',
+          'Brand belongs in a regular column if it is common to all products; otherwise containment with GIN or another expression index',
+          'The query must repeat the exact expression and the partial predicate (category_id = ...)',
+          'ANALYZE gathers statistics for the indexed expression, improving estimates',
+        ],
+        modelAnswer:
+          'The GIN index helps only with containment, so it does not serve between. I would create a B-tree expression index on the screen size extracted as text and cast to numeric, and make it partial with where category id equals the television category, so it only contains televisions. Brand is common to all products, so I would keep it as a typed column with its own index, or include it in a composite expression index if the combination is very common. The query has to use exactly the same expression, attributes arrow-arrow screen in cast to numeric between fifty and sixty-five, and the same category condition, otherwise the planner cannot match the index. After analyze, the expression index also gives the planner statistics for that expression, so the estimates improve.',
+      },
+      {
+        prompt: 'The key `colour` must become `color` in 20 million documents without downtime. How do you roll this out, and what does it cost the database?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Expand: readers accept both keys, writers write the new key',
+          'Backfill in small batches by primary key with jsonb_set or key removal and addition, only where the old key exists, throttled on replication lag',
+          'Each update writes a new version of the whole row including the document, so WAL volume and bloat scale with document size; autovacuum must keep up',
+          'Rebuild or add expression and GIN index coverage for the new key before switching filters; contract: remove the old key from readers and indexes',
+        ],
+        modelAnswer:
+          'I treat it as expand and contract. First, readers accept both keys and writers write only color. Then a backfill job updates documents in small batches by primary key, only those that still have colour, moving the value with jsonb set and removing the old key, throttled on replication lag. In PostgreSQL every one of those updates writes a complete new row version, including the possibly toasted document, so the WAL volume and the dead tuples scale with document size, not with the size of the change; I watch autovacuum and replica lag. Before switching filters I make sure the indexes cover the new key, for example a new expression index built concurrently. Once no document has colour, readers and old indexes drop it. If attribute renames happen often, I would key the documents by stable attribute ids from the definition table rather than display names.',
+      },
+    ],
+    prerequisites: ['Normalization', 'JSON in relational databases', 'Expression indexes'],
+    versions: [
+      { tech: 'PostgreSQL', range: '12 to 18' },
+      { tech: 'Oracle Database', range: '19c and later', note: 'JSON stored in VARCHAR2, CLOB or BLOB with IS JSON in 19c; native JSON data type from 21c.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: JSON Types, jsonb Indexing', url: 'https://www.postgresql.org/docs/current/datatype-json.html', kind: 'official' },
+      { title: 'Oracle Database 19c JSON Developer\'s Guide: JSON in Oracle Database', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/adjsn/json-in-oracle-database.html', kind: 'official' },
+      { title: 'SQL Antipatterns (Karwin)', kind: 'book', locator: 'Part I, Logical Database Design Antipatterns: Entity-Attribute-Value' },
+    ],
+    estimatedSeconds: 900,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

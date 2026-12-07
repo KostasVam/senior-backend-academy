@@ -327,4 +327,530 @@ export default defineQuestions('sre', 'reliability-targets', [
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'sre-targets-004',
+    tags: ['slo', 'sla', 'sli', 'error-budget'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Why the internal objective differs from the contract',
+    prompt:
+      'An API platform signs contracts that promise **99.9%** monthly availability, with service credits when it falls below. Its SRE team sets the internal SLO at **99.95%**, measured with the same SLI over the same calendar month.\n\nWhat is the main reason for setting the SLO tighter than the SLA?',
+    options: [
+      {
+        id: 'buffer',
+        text: 'The team acts on the SLO, so a tighter target starts budget-driven measures, such as slowing releases, before customers are owed credits.',
+        rationale:
+          'Correct. The SLO is the internal trigger for decisions. Placing it inside the SLA leaves a margin in which the team notices and reacts to lost reliability while the contract is still met.',
+      },
+      {
+        id: 'measured',
+        text: 'The SLO records the availability the service actually achieves, while the SLA is a lower figure chosen for legal safety.',
+        rationale:
+          'That confuses the objective with the measurement. The achieved value is the SLI; the SLO is a target the SLI is compared against, and the service can fall short of it.',
+      },
+      {
+        id: 'windows',
+        text: 'Internal SLOs use shorter windows than contracts, and a shorter window needs a higher percentage to express the same reliability.',
+        rationale:
+          'The prompt states the same window. And shorter windows do not need higher percentages to be equivalent; they make the measured value more volatile, which is a different issue.',
+      },
+      {
+        id: 'hundred',
+        text: 'SLOs should be as close to 100% as possible to drive quality, and the SLA is derived by subtracting a fixed commercial margin.',
+        rationale:
+          'An SLO near 100% leaves no error budget for change and is usually above what users can perceive. Targets are chosen from user needs and achievable performance, not maximised.',
+      },
+    ],
+    answer: 'buffer',
+    explanation:
+      'The three terms are layered:\n\n- **SLI**: the measurement, for example the share of valid requests that succeeded.\n- **SLO**: the target for that measurement over a window, here 99.95% per month. It drives internal decisions through the error budget.\n- **SLA**: a contract that attaches consequences, such as credits, to a threshold, here 99.9%.\n\nIf the SLO equalled the SLA, the team would learn that reliability needs attention at the same moment the company starts paying for it. With the SLO at 99.95% the error budget is 21.6 minutes of full outage per 30 days, against 43.2 minutes for the SLA. When the budget is spent, the error budget policy (for example freezing risky releases and prioritising reliability work) kicks in while another 21.6 minutes of margin remain before the contract is breached.\n\nThe margin also absorbs measurement differences: customers may measure from their side and see failures the provider\'s SLI does not capture.',
+    productionImplications:
+      'Keep the SLA, the SLO and the alerting thresholds visibly linked: alerts fire on SLO burn, the SLO sits inside the SLA, and the SLA is negotiated with knowledge of what the service has actually achieved. Publishing an SLA at the level of the internal SLO removes the margin and turns every budget overrun into a commercial event. Also make sure the SLA\'s measurement definition (what counts as a failed request, exclusions, measurement point) matches an SLI you can compute, or the two numbers cannot be compared at all.',
+    misconceptions: [
+      {
+        claim: 'SLO and SLA are the same number under two names, one for engineers and one for customers.',
+        correction:
+          'The SLA is a contract with consequences; the SLO is an internal target that is normally stricter, so that the team reacts before the contract is at risk.',
+      },
+      {
+        claim: 'A higher SLO is always better.',
+        correction:
+          'Each extra nine shrinks the error budget and raises the cost of every change. The right SLO is the lowest level at which users remain satisfied.',
+      },
+    ],
+    modelAnswer:
+      'The SLI is what we measure, the SLO is the target we manage the service by, and the SLA is the contract with penalties. I set the SLO inside the SLA so that our own trigger fires first: when we burn through the 99.95 budget we slow releases and fix reliability, and we still have about twenty minutes a month of margin before customers are owed credits. If the two were equal, we would find out that we need to act at the moment we start paying.',
+    followUps: [
+      {
+        prompt: 'A customer measures availability from their own client and reports 99.8% for a month in which your SLI showed 99.96%. How can both be true, and what do you do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The measurement points differ: the client sees DNS, network, TLS and load-balancer failures the server never logs',
+          'Requests that never reach the service are invisible to a server-side SLI',
+          'Compare definitions: what counts as failure, timeouts, retries, exclusions in the SLA',
+          'Consider measuring closer to the user, at the load balancer or with synthetic clients, and align the SLA definition',
+        ],
+      },
+      {
+        prompt: 'Product wants to raise the SLA to 99.95% to win a large deal. What do you need to know before agreeing?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'What the service has actually achieved over the last months, per SLI',
+          'Whether the SLO can move inside a new SLA, for example to 99.98%, and what that costs in engineering and release speed',
+          'Serial dependencies that cap achievable availability',
+          'Exposure: credits per breach compared with the value of the deal',
+        ],
+      },
+    ],
+    prerequisites: ['SLI, SLO and SLA vocabulary'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 4: Service Level Objectives',
+        url: 'https://sre.google/sre-book/service-level-objectives/',
+        kind: 'book',
+      },
+      {
+        title: 'The Site Reliability Workbook, chapter 2: Implementing SLOs',
+        url: 'https://sre.google/workbook/implementing-slos/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-targets-005',
+    tags: ['capacity-planning', 'zone-failure', 'headroom', 'estimation'],
+    difficulty: 'advanced',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Pod count for next year\'s peak with a zone held in reserve',
+    prompt:
+      '`search-api` is forecast to reach a peak of **6,000 requests per second** next year. A load test shows that one pod sustains **250 requests per second** while still meeting the latency SLO.\n\nPods are spread across **three zones** with the same number in each. The service must carry the full peak **with one zone lost**, and no surviving pod may run above **80%** of its tested throughput.\n\nWhat is the minimum total number of pods?',
+    unit: 'pods',
+    expected: 45,
+    fullWithinPct: 2,
+    partialWithinFactor: 1.5,
+    explanation:
+      'Work from the failure case, because that is when capacity matters.\n\n1. **Usable throughput per pod:** 80% of 250 = 200 requests per second. The 20% headroom absorbs short bursts, uneven balancing and garbage-collection pauses without breaking the latency SLO.\n2. **Pods needed after losing a zone:** 6,000 / 200 = 30 pods must survive.\n3. **Those 30 pods live in the two remaining zones:** 15 per zone.\n4. **All three zones are provisioned alike:** 3 × 15 = **45 pods**.\n\nEquivalently, with N zones and one in reserve, provision N / (N − 1) times the surviving requirement: 30 × 3/2 = 45.\n\nCommon wrong answers show which step was skipped: 24 (no headroom and no zone loss), 30 (headroom but no zone loss), 36 (zone loss but no headroom). Note how much the zone reserve costs with three zones: half again as much capacity as the steady state needs. With four zones it would be a third more, which is one reason large services spread over more zones.',
+    productionImplications:
+      'Capacity plans should be stated as "survives the loss of X at peak while staying within the SLO", not as a utilisation target in normal operation. Two things make the arithmetic optimistic. First, the load-test number per pod is only valid for the request mix that was tested; a change in mix or a slower dependency lowers it. Second, the other tiers (database, caches, connection limits, quotas) must also carry the failover load. Autoscaling does not remove the need for a reserve: after a zone loss the scaler needs minutes to add pods, image pulls and warm-up take time, and the surviving zones may be short of nodes exactly when every service scales at once.',
+    misconceptions: [
+      {
+        claim: 'If the fleet runs at 66% utilisation across three zones, it can survive losing a zone.',
+        correction:
+          'It survives only at 100% utilisation of the remaining pods, which usually breaks the latency SLO. The headroom target has to hold after the failure.',
+      },
+      {
+        claim: 'Autoscaling makes zone reserve capacity unnecessary.',
+        correction:
+          'Scaling takes minutes and depends on spare node capacity in the surviving zones, which every other service also wants at that moment.',
+      },
+    ],
+    modelAnswer:
+      'I size for the failure case. A pod is good for 250 requests per second, and I only want to use eighty percent of that, so 200. To carry 6,000 after losing a zone I need 30 surviving pods, which sit in the two remaining zones, 15 each. Every zone gets the same, so 45 in total. That is fifty percent more than the steady state needs, which is the price of zone reserve with three zones. I would also check that the database and other dependencies can take the same failover load, and repeat the load test when the request mix changes.',
+    followUps: [
+      {
+        prompt: 'The pricing dependency slows down and mean request latency rises from 120 ms to 900 ms at the same arrival rate. Each pod has 200 request threads. Using Little\'s law, what happens to the 45 pods?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Little\'s law: requests in flight = arrival rate × latency',
+          'Before: 6,000 × 0.12 = 720 in flight, 16 per pod; after: 6,000 × 0.9 = 5,400, 120 per pod',
+          '120 of 200 threads per pod still fits with all zones up; after a zone loss 5,400 / 30 = 180 per pod is close to exhaustion',
+          'Once threads run out, requests queue, latency grows further and the dependency slowdown becomes an outage; timeouts and bulkheads cap the damage',
+        ],
+      },
+      {
+        prompt: 'How would you check that the load-test figure of 250 requests per second per pod is still valid six months later?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Rerun the load test regularly with a production-like request mix and data volume',
+          'Track observed throughput per pod against latency in production to see where the curve bends',
+          'Watch for changes that shift cost per request: new features, payload sizes, dependency latency',
+          'Controlled experiments such as shifting traffic to fewer pods during a quiet period confirm the limit safely',
+        ],
+      },
+    ],
+    prerequisites: ['Availability zones', 'Load testing basics'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures',
+        url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+        kind: 'book',
+      },
+      {
+        title: 'AWS Well-Architected Framework, Reliability Pillar: Availability',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html',
+        kind: 'official',
+      },
+    ],
+    hints: [
+      'Start with how many pods must still be running after one zone is gone.',
+      'Those pods are spread over two zones, and the third zone has the same size.',
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-targets-006',
+    tags: ['slo', 'sli', 'error-budget-policy', 'alerting'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Introducing an SLO for a service that has none',
+    prompt:
+      '`booking-api` has dashboards and a few threshold alerts but no SLO. You are asked to introduce one. Put the steps in the order in which each one has what it needs from the previous ones.',
+    items: [
+      {
+        id: 'journeys',
+        text: 'Identify the users and the journeys that matter to them, such as "a customer completes a booking".',
+      },
+      {
+        id: 'sli',
+        text: 'Specify the SLI as a ratio of good events to valid events, and decide where it is measured: load balancer, server or client.',
+      },
+      {
+        id: 'baseline',
+        text: 'Collect the SLI for several weeks to learn what the service actually achieves today.',
+      },
+      {
+        id: 'agree',
+        text: 'Agree the target, the window and an error budget policy with the product owners.',
+      },
+      {
+        id: 'alerts',
+        text: 'Implement burn-rate alerts and a budget dashboard based on the agreed target.',
+      },
+      {
+        id: 'review',
+        text: 'After the first windows, compare the SLO with user complaints and business needs, and adjust the target or the SLI.',
+      },
+    ],
+    order: ['journeys', 'sli', 'baseline', 'agree', 'alerts', 'review'],
+    explanation:
+      'Each step consumes the output of the previous one.\n\n1. **Journeys.** An SLO is a statement about user happiness, so it starts with which users and which interactions. Without this, teams measure what is easy (CPU, pod health) instead of what matters.\n2. **SLI specification.** "Booking succeeds" has to become a computable ratio: which requests are valid, what counts as good (status, latency threshold, correct result) and where it is measured. The measurement point decides what failures are visible.\n3. **Baseline.** You cannot pick a sensible target without knowing the current level. A target far above it is breached on day one; one far below it is meaningless.\n4. **Agreement.** The target and window are a product decision informed by the baseline, and the error budget policy (what happens when the budget is spent) is what gives the SLO consequences. It must be agreed before it is needed.\n5. **Alerts and dashboards.** Burn-rate thresholds are derived from the target and window, so they cannot be built before the agreement.\n6. **Review.** The first version is a hypothesis. If users complain while the SLO is green, the SLI misses something; if the budget is never touched, the target may be too loose.',
+    productionImplications:
+      'Skipping the baseline is the most common way SLO programmes fail: a target chosen in a meeting is breached immediately, the error budget policy is suspended "just this once" and the SLO loses its authority. The other common failure is an SLO without a policy, which produces a dashboard nobody acts on. Treat the first quarter as calibration, document the SLI precisely enough that two engineers would compute the same number, and schedule the review instead of waiting for a dispute.',
+    misconceptions: [
+      {
+        claim: 'The SLO target should be set to the reliability the business would like, then engineering works towards it.',
+        correction:
+          'Targets are set from user needs informed by measured performance. An aspirational target that the service does not meet consumes the whole budget and makes the policy unenforceable.',
+      },
+      {
+        claim: 'Once the SLO alerts are in place, the SLO work is done.',
+        correction:
+          'The SLI and target need review against real user experience, and the error budget policy has to be exercised for the SLO to change decisions.',
+      },
+    ],
+    modelAnswer:
+      'I start from the users and the journeys that matter, because an SLO is a statement about them. Then I turn a journey into an SLI, good events over valid events, and decide where to measure it. I collect that for a few weeks so I know where we really are. With that baseline I agree the target, the window and the error budget policy with product. Only then do I build burn-rate alerts and the budget dashboard, since their thresholds come from the target. And after the first windows I review it against complaints and business needs and adjust.',
+    followUps: [
+      {
+        prompt: 'The baseline shows 99.7% over the last month, and product asks for 99.9%. What do you propose?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A 99.9% SLO today would be breached immediately and the policy would freeze releases indefinitely',
+          'Start near the achieved level, for example 99.7% or 99.75%, with a plan and dates to raise it',
+          'Analyse the failures behind the gap: one dependency or one endpoint often accounts for most of it',
+          'Make the reliability work to close the gap an explicit, funded part of the roadmap',
+        ],
+      },
+      {
+        prompt: 'What belongs in an error budget policy, and who must sign it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'What happens at budget levels: for example release freeze except fixes when exhausted, postmortem for any incident above a share of the budget',
+          'Exceptions and escalation path when the team disagrees',
+          'Signed by the product owner and the engineering lead, so it holds when deadlines press',
+          'How dependencies outside the team\'s control are treated',
+        ],
+      },
+    ],
+    prerequisites: ['SLI, SLO and error budget'],
+    versions: [],
+    references: [
+      {
+        title: 'The Site Reliability Workbook, chapter 2: Implementing SLOs',
+        url: 'https://sre.google/workbook/implementing-slos/',
+        kind: 'book',
+      },
+      {
+        title: 'The Site Reliability Workbook, Appendix B: Example Error Budget Policy',
+        url: 'https://sre.google/workbook/error-budget-policy/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-targets-007',
+    tags: ['chaos-engineering', 'blast-radius', 'steady-state', 'experiments'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Designing a first chaos experiment in production',
+    prompt:
+      'A team plans its first chaos experiment in production: inject 300 ms of extra latency into calls from `order-service` to `inventory-service`, to verify that the timeouts and the fallback work. The service is within its SLO and has most of its error budget left.\n\nWhich elements belong in a sound design? Select all that apply.',
+    options: [
+      {
+        id: 'hypothesis',
+        text: 'A steady-state hypothesis in terms of user-facing SLIs, for example that the order success ratio and p99 latency stay within the SLO during the injection.',
+        rationale:
+          'Correct. The experiment tests whether the system\'s observable behaviour stays normal under the fault. Stating it in SLIs makes the outcome measurable and ties it to what users experience.',
+      },
+      {
+        id: 'blast-radius',
+        text: 'A small initial blast radius, such as 1% of requests or a single instance, widened only after a clean run.',
+        rationale:
+          'Correct. Limiting the affected share keeps the cost of a wrong assumption small, and widening in steps turns one risky test into a series of cheap ones.',
+      },
+      {
+        id: 'abort',
+        text: 'Abort conditions that stop the injection automatically when the SLIs cross a threshold, plus a manual stop that works instantly.',
+        rationale:
+          'Correct. The purpose is to learn, not to cause an incident. An automatic and a manual stop bound the impact if the hypothesis is wrong.',
+      },
+      {
+        id: 'exhausted-budget',
+        text: 'Scheduling it for a period when the error budget is already exhausted, so that any further failure costs nothing extra.',
+        rationale:
+          'An exhausted budget means users have already had more failure than agreed. Experiments spend budget deliberately and belong in periods when there is budget to spend.',
+      },
+      {
+        id: 'success-no-findings',
+        text: 'Counting the experiment as successful only if no weakness is found, and as failed otherwise.',
+        rationale:
+          'Finding a weakness under controlled conditions is the most valuable outcome. An experiment fails when it produces no reliable conclusion or harms users beyond its bounds.',
+      },
+      {
+        id: 'infra-metrics',
+        text: 'Measuring the hypothesis with CPU and memory of the two services, because user-facing SLIs are too noisy for experiments.',
+        rationale:
+          'Resource metrics can stay flat while users fail, or move while users are fine. The hypothesis must be about behaviour users see; small blast radii are compared against a control group to deal with noise.',
+      },
+      {
+        id: 'staging-enough',
+        text: 'Skipping the production run if the same experiment passed in staging, since the code is identical.',
+        rationale:
+          'Staging differs in traffic shape, data, configuration and dependencies. Rehearsing there first is sensible, but it does not show how production behaves, which is why the experiment targets production with a small blast radius.',
+      },
+    ],
+    answer: ['hypothesis', 'blast-radius', 'abort'],
+    explanation:
+      'Chaos engineering is an experiment, not a stunt. The Principles of Chaos Engineering describe its structure:\n\n1. **Define steady state** as measurable output that indicates normal behaviour, such as throughput, error ratio and latency percentiles. Use what users experience, not internal resource metrics.\n2. **Hypothesise** that steady state continues in both a control group and an experimental group.\n3. **Introduce real-world events**: latency, failed instances, lost dependencies.\n4. **Try to disprove the hypothesis** by comparing the groups.\n\nAround that sit the safety practices: **minimise the blast radius** and widen gradually, and **automate the stop** when steady state is violated. Running in production matters because only production has the real traffic, data and configuration, but it is acceptable only with those bounds.\n\nTwo framing errors are common. A weakness found in a bounded experiment is a success, because it was found cheaply. And the error budget is what pays for experiments: with no budget left, the right action is to stop adding risk, not to add more.',
+    productionImplications:
+      'Before the first experiment, the prerequisites must exist: SLIs that can be read per experiment group, a way to inject faults for a selected share of traffic (service mesh fault injection, a library, or a managed fault-injection service), and an on-call team that knows the experiment is running. Write the expected result down in advance, including which alerts should and should not fire. Findings become backlog items like postmortem actions. Over time, recurring experiments act as regression tests for resilience features such as timeouts, retries with backoff, fallbacks and circuit breakers.',
+    misconceptions: [
+      {
+        claim: 'Chaos engineering means randomly breaking production to see what happens.',
+        correction:
+          'It is a controlled experiment with a hypothesis, a bounded blast radius, a control group and abort conditions.',
+      },
+      {
+        claim: 'If staging survives the fault, production will too.',
+        correction:
+          'Traffic shape, data volume, configuration and dependencies differ. Staging rehearses the experiment; it does not answer the question about production.',
+      },
+    ],
+    modelAnswer:
+      'I would write a steady-state hypothesis in user terms: order success ratio and p99 stay within the SLO while latency is injected. I would start at one percent of requests or one instance and widen only after a clean run, with automatic abort conditions on the SLIs and a manual stop that works immediately. The on-call engineers would know it is running. I would only do it while we have error budget, since that is what pays for it. And if it finds that the fallback does not work, the experiment succeeded: we learned that cheaply instead of during an incident.',
+    followUps: [
+      {
+        prompt: 'The experiment shows that `order-service` threads pile up and its p99 doubles at 1% injection. What do you conclude and change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The timeout to inventory-service is longer than the added latency or missing, so each slow call holds a thread',
+          'Abort and widen nothing; the hypothesis is disproved',
+          'Set a timeout derived from the dependency\'s latency SLO, use a bulkhead or separate pool, and test the fallback path',
+          'Rerun the same experiment as a regression test after the fix',
+        ],
+      },
+      {
+        prompt: 'How do you make chaos experiments a routine part of operations instead of a one-off event?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Automate recurring experiments in the delivery pipeline or on a schedule, with the same abort conditions',
+          'Tie each experiment to a resilience requirement: timeouts, failover, degradation mode',
+          'Combine with game days that exercise people and runbooks, not only software',
+          'Track findings to closure like postmortem actions and report them',
+        ],
+      },
+    ],
+    prerequisites: ['SLIs', 'Timeouts and fallbacks', 'Error budget'],
+    versions: [],
+    references: [
+      {
+        title: 'Principles of Chaos Engineering',
+        url: 'https://principlesofchaos.org/',
+        kind: 'article',
+      },
+      {
+        title: 'AWS Well-Architected Framework, Reliability Pillar: REL12-BP04 Test resiliency using chaos engineering',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_failure_injection_resiliency.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-targets-008',
+    tags: ['slo', 'sli', 'data-pipelines', 'kafka', 'freshness', 'completeness'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Service level objectives for an event-driven settlement pipeline',
+    prompt:
+      'A payments company runs a settlement pipeline. `payment-service` publishes `PaymentCaptured` events to a Kafka topic with 24 partitions. `settlement-consumer` aggregates them into settlement batches in PostgreSQL, and an exporter writes the batches to a bank file at 18:00 every day.\n\nThe only monitoring today is total consumer lag in messages and pod health checks. Last quarter two incidents went unnoticed for hours:\n\n- a deserialization error handler logged and skipped 0.3% of the events for two days;\n- one partition stalled for five hours while the consumer pods stayed healthy and total lag looked small.\n\nDefine SLIs and SLOs for this pipeline. Explain where and how you would measure them and how alerting would work.',
+    rubric: [
+      {
+        id: 'freshness',
+        text: 'Defines a freshness SLI in time, not messages: for example the age of the oldest unprocessed event, or the share of events settled within N minutes of capture, evaluated per partition',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'completeness',
+        text: 'Defines a completeness SLI: the share of captured payments that reach a settlement batch, with skipped or dead-lettered events counted as bad events',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'correctness',
+        text: 'Adds correctness: amounts and counts in the batches reconcile with an independent source of truth such as the payment database',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'explain-incidents',
+        text: 'Shows why the current signals missed both incidents: message lag summed over partitions hides one stalled partition, and pod health says nothing about data',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'deadline',
+        text: 'Ties an objective to the business deadline, for example that events captured before a cut-off are in that day\'s file, and alerts early enough to recover before 18:00',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'measure-boundaries',
+        text: 'Measures at the boundaries of the pipeline: reconciliation between source and output, canary events injected at the start and detected at the end, timestamps carried with events',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'alerting',
+        text: 'Designs alerting on these SLIs: burn-rate or threshold on freshness per partition, any skipped payment event as an urgent signal, and absence-of-data alerts when no events arrive during expected hours',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'money-budget',
+        text: 'Argues that for money, losing events is not an acceptable error budget: completeness must end at 100% through reconciliation and repair, and the SLO applies to detection and repair time',
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'ownership',
+        text: 'Covers ownership and process: who is paged, runbooks for replay and repair, a policy against silent skips, and how the SLOs are agreed with finance',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Treats consumer lag in messages as a sufficient freshness signal',
+      'Accepts a small share of lost payment events as within an error budget, with no reconciliation',
+      'Relies on pod health or CPU as evidence that the pipeline is working',
+      'Proposes only more logging, without SLIs that measure the data',
+    ],
+    explanation:
+      'For a request-driven service, an SLI is mostly about each request. For a pipeline, users care about three properties of the **data**: is it recent, is it all there, and is it right.\n\n**Freshness.** Measure in time, from the event\'s capture timestamp to the moment it is part of a settlement batch, or as the age of the oldest unprocessed event. Lag in messages is a poor proxy: its meaning changes with throughput, and summed over 24 partitions a stalled partition with a few thousand messages disappears into the total. Evaluate per partition and take the maximum. An SLO might read: 99% of events are in a batch within 10 minutes of capture, and no event waits longer than 60 minutes.\n\n**Completeness.** The share of captured payments that reach a batch. This needs a comparison against an independent source: count and sum of captured payments per hour in the payment database against what was settled. Skipped and dead-lettered events are bad events by definition; the error handler that logged and skipped is exactly what this SLI exists to catch.\n\n**Correctness.** Totals per merchant and currency reconcile with the source. Some teams fold this into completeness; either way it has to be checked, because a pipeline can be complete and fast and still wrong.\n\n**Deadline.** The bank file at 18:00 gives a natural objective: events captured before a cut-off, say 17:30, are in that day\'s file. Alerting must leave time to repair before the deadline.\n\n**Alerting.** Page on freshness per partition well before the deadline is at risk, on any skipped or dead-lettered payment event, and on absent input when events are expected (a silent producer looks like perfect freshness). Run reconciliation continuously, for example hourly, and page on a mismatch.\n\n**Money is different.** For payments, "99.9% of events complete" cannot mean that 0.1% may be lost. The end state must be 100% through reconciliation and repair; the SLO then applies to how quickly a gap is detected and repaired, for example within two hours and always before the file is cut.',
+    productionImplications:
+      'Pipelines fail silently far more often than services, because nothing returns an error to a user. The measurements that would have caught these incidents are cheap: carry the capture timestamp in every event, export per-partition lag in time, count skips and dead letters as a first-class metric, and run a scheduled reconciliation against the source of truth. Canary events injected at the start and detected at the end give an end-to-end freshness signal even when real traffic is quiet. Make "log and skip" a design decision that needs review, with a dead-letter topic, an alert and a replay runbook, never a default.',
+    misconceptions: [
+      {
+        claim: 'Consumer lag in messages measures how far behind a pipeline is.',
+        correction:
+          'Its meaning depends on throughput, and summed over partitions it hides a single stalled partition. Lag in time per partition, or event age, measures freshness.',
+      },
+      {
+        claim: 'A pipeline whose pods are healthy and whose consumer keeps committing offsets is working.',
+        correction:
+          'Offsets advance when records are skipped as well. Only completeness and correctness measured against the source show that the data arrived.',
+      },
+      {
+        claim: 'Error budgets apply to financial data the same way they apply to request latency.',
+        correction:
+          'A failed request can be retried by the user; a lost payment event is lost money or a wrong settlement. Completeness has to end at 100%, and the budget applies to detection and repair time.',
+      },
+    ],
+    modelAnswer:
+      'For a pipeline I care about three properties of the data: fresh, complete and correct. Freshness I measure in time, the age of the oldest unsettled event or the share of events settled within, say, ten minutes of capture, per partition and taking the maximum. That would have caught the stalled partition, which disappeared in total message lag. Completeness is the share of captured payments that reach a batch, checked by reconciling counts and sums against the payment database every hour, with skipped and dead-lettered events counted as bad. That catches the silent skip. Correctness is the same reconciliation at the level of amounts per merchant and currency.\n\nThe 18:00 file gives me a deadline objective: everything captured before a cut-off is in that day\'s file, so alerts must fire early enough to repair before then. I would page on freshness per partition, on any skipped payment event, on reconciliation mismatches, and on absent input during business hours, because a silent producer looks perfectly fresh.\n\nThe important nuance is money: I would not accept losing 0.1% of payments as budget. Completeness must end at 100% through repair, and the SLO is about how quickly we detect and fix a gap. Finally I would remove the log-and-skip handler in favour of a dead-letter topic with an alert and a replay runbook, and agree the objectives with finance, who own the consequences.',
+    followUps: [
+      {
+        prompt: 'Between 22:00 and 06:00 almost no payments are captured. How do you keep the freshness signal meaningful?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Age of the oldest unprocessed event is zero when nothing arrives, so it cannot tell a quiet pipeline from a dead producer',
+          'Inject canary events at a fixed rate at the source and measure their end-to-end latency',
+          'Alert on absence of input separately, with expectations that depend on time of day',
+          'Distinguish no input from stalled processing by comparing the topic end offsets with committed offsets per partition',
+        ],
+        modelAnswer:
+          'At night the oldest-unprocessed-event age is mostly zero, which looks perfect whether the pipeline works or not. I would inject canary events at the source every minute, tagged so they never reach the bank file, and measure how long each takes to appear at the end. That gives a freshness signal independent of real traffic. Separately I alert on absence of real input, with thresholds that depend on the time of day, and I compare end offsets with committed offsets per partition so I can tell "nothing arrived" from "something arrived and is stuck".',
+      },
+      {
+        prompt: 'Finance asks whether the pipeline can promise exactly-once settlement. What do you answer, and what do you build?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Kafka transactions give exactly-once only within Kafka; the write to PostgreSQL is a separate system',
+          'Effectively-once comes from idempotent processing: a unique payment id with a unique constraint, or offsets stored in the same database transaction as the batch rows',
+          'Reconciliation remains the control that proves it, since bugs and manual replays can still duplicate or drop',
+          'State the promise as no payment settled twice and none missing, verified daily, rather than as a delivery guarantee',
+        ],
+        modelAnswer:
+          'I would answer that we can promise each payment is settled exactly once, but not because of a delivery guarantee. Kafka\'s exactly-once covers reads and writes within Kafka; our output is PostgreSQL. So I make processing idempotent: the payment id is unique in the settlement table, or I store the consumer offsets in the same database transaction as the batch rows, so a redelivery cannot create a second entry. Then reconciliation is the control that proves the promise every day, because replays and bugs can still break it. The commitment to finance is "no payment missing, none counted twice, checked before every file", which is what they actually need.',
+      },
+      {
+        prompt: 'The completeness check finds 140 payments missing from yesterday\'s file, which has already gone to the bank. What do you do?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Treat it as an incident with finance involved, not only an engineering fix',
+          'Identify the missing payments exactly from the reconciliation and confirm they are not in any batch',
+          'Repair through an agreed correction path, such as a supplementary file or inclusion in today\'s batch, without duplicating anything already sent',
+          'Find why they were missed, fix the cause, and check whether earlier days were affected',
+          'Review why detection came after the cut-off and move the check before the file is produced',
+        ],
+        modelAnswer:
+          'This is an incident with finance in the room, because the file has left. First I get the exact list from the reconciliation and confirm none of the 140 is in any batch, including today\'s, so the repair cannot double-settle. Then finance decides the correction path, usually a supplementary file or inclusion in today\'s batch with a clear reference. In parallel I find the cause, fix it and check earlier days for the same gap. The postmortem question is why we found it after the cut-off: the reconciliation has to run before the file is produced and block or flag it when counts do not match.',
+      },
+    ],
+    prerequisites: ['SLI, SLO and error budget', 'Kafka consumer groups and partitions', 'Reconciliation'],
+    versions: [],
+    references: [
+      {
+        title: 'The Site Reliability Workbook, chapter 13: Data Processing Pipelines',
+        url: 'https://sre.google/workbook/data-processing/',
+        kind: 'book',
+      },
+      {
+        title: 'The Site Reliability Workbook, chapter 2: Implementing SLOs',
+        url: 'https://sre.google/workbook/implementing-slos/',
+        kind: 'book',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 26: Data Integrity: What You Read Is What You Wrote',
+        url: 'https://sre.google/sre-book/data-integrity/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

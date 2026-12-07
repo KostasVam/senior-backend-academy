@@ -297,4 +297,385 @@ export default defineQuestions('networking-api', 'api-styles-evolution', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'networking-api-004',
+    tags: ['grpc', 'streaming', 'webhooks', 'api-styles', 'communication-patterns'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Choosing an interaction pattern for five integration needs',
+    prompt:
+      'A logistics platform uses gRPC internally and HTTP for external partners. Match each need with the interaction pattern that fits it best. Two patterns are not used.',
+    left: [
+      { id: 'lookup', text: 'Fetch one shipment\'s current status by id; the caller waits for the answer.' },
+      { id: 'live-feed', text: 'A dispatcher\'s console subscribes once and then receives vehicle position updates for its region until it closes the subscription.' },
+      { id: 'upload', text: 'A handheld scanner sends thousands of scan events collected offline in one call and receives a single summary when it has finished.' },
+      { id: 'conversation', text: 'A driver app and the routing service exchange messages in both directions at any time during a shift: new stops, acknowledgements, location reports.' },
+      { id: 'partner-notify', text: 'Tell an external retailer\'s backend when a parcel is delivered, without the retailer polling or holding a connection open to the platform.' },
+    ],
+    right: [
+      { id: 'unary', text: 'gRPC unary RPC' },
+      { id: 'server-streaming', text: 'gRPC server-streaming RPC' },
+      { id: 'client-streaming', text: 'gRPC client-streaming RPC' },
+      { id: 'bidi', text: 'gRPC bidirectional-streaming RPC' },
+      { id: 'webhook', text: 'Webhook: an HTTP request from the platform to an endpoint the partner registered' },
+      { id: 'polling', text: 'Client polling a REST endpoint every 30 seconds' },
+      { id: 'batch-file', text: 'A nightly file export to object storage' },
+    ],
+    pairs: {
+      lookup: 'unary',
+      'live-feed': 'server-streaming',
+      upload: 'client-streaming',
+      conversation: 'bidi',
+      'partner-notify': 'webhook',
+    },
+    explanation:
+      'gRPC defines four kinds of RPC, distinguished by which side sends a stream of messages:\n\n- **Unary**: one request, one response. The default for lookups and commands.\n- **Server streaming**: one request, then a stream of responses until the server finishes or the client cancels. Fits subscriptions and live feeds.\n- **Client streaming**: a stream of requests, then one response. Fits uploads and batched ingestion where only a final summary matters.\n- **Bidirectional streaming**: both sides send independent streams over the same call, in any order. Fits conversational protocols such as a driver app and a routing service.\n\nFor an external partner who should not poll or keep a connection open, the platform calls the partner instead: a **webhook**. It inverts the direction of the request and makes the platform responsible for delivery, retries and signing.\n\nPolling every 30 seconds wastes requests and adds up to 30 seconds of delay, which the partner requirement explicitly rules out; a nightly file is far too slow for delivery notifications.',
+    productionImplications:
+      'Streaming RPCs hold long-lived HTTP/2 streams, which affects load balancing, deployments (servers must drain streams gracefully) and timeouts: deadlines for streams should reflect their expected lifetime, and clients need reconnection with resumption for feeds. Bidirectional streams require flow control and backpressure on both sides. Webhooks move the reliability burden to the sender: queues, retries with backoff, idempotency for receivers, signatures, and monitoring of failing endpoints.',
+    misconceptions: [
+      {
+        claim: 'gRPC is just request-response like REST, only faster.',
+        correction:
+          'Unary calls are, but gRPC also has server, client and bidirectional streaming over HTTP/2, which REST over HTTP/1.1 does not offer directly.',
+      },
+      {
+        claim: 'Polling is the only way to tell an external system about events without a persistent connection.',
+        correction: 'A webhook lets the event source call the consumer, removing polling delay and wasted requests at the cost of delivery responsibilities.',
+      },
+    ],
+    modelAnswer:
+      'The status lookup is a plain unary call. The dispatcher feed is server streaming: one subscription request, then updates until it cancels. The scanner upload is client streaming: many messages in, one summary out. The driver conversation is bidirectional streaming because both sides send whenever they want. And the external retailer gets a webhook, so we call them when a parcel is delivered and they neither poll nor hold a connection.',
+    followUps: [
+      {
+        prompt: 'The dispatcher console\'s stream breaks during a deployment. How do you avoid losing position updates?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Give each update a sequence number or timestamp, and let the client resume from the last one it processed',
+          'Keep a short buffer or log on the server side to replay from',
+          'Clients reconnect with backoff and jitter; servers drain streams gracefully before shutting down',
+          'For position data, sending the latest state on reconnect may be enough instead of a full replay',
+        ],
+      },
+    ],
+    prerequisites: ['Request-response versus streaming', 'HTTP/2 basics'],
+    versions: [],
+    references: [
+      { title: 'gRPC documentation: Core concepts, architecture and lifecycle', url: 'https://grpc.io/docs/what-is-grpc/core-concepts/', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-api-005',
+    tags: ['server-sent-events', 'streaming', 'reconnection', 'browsers'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'A price stream with Server-Sent Events that survives reconnects',
+    prompt:
+      'A web shop streams price changes to browsers with Server-Sent Events (`EventSource`). After a dropped connection, the browser should reconnect after 5 seconds and the server should resume from the last event the browser received. Complete the wire exchange below according to the HTML standard.',
+    template: {
+      language: 'plaintext',
+      code: `GET /prices/stream HTTP/1.1
+Accept: text/event-stream
+
+HTTP/1.1 200 OK
+Content-Type: {{ctype}}
+Cache-Control: no-cache
+
+{{retry}}: 5000
+
+{{id}}: 1042
+event: price
+data: {"sku":"A-17","price":"19.90"}
+
+# ... the connection drops; the browser reconnects and sends:
+
+GET /prices/stream HTTP/1.1
+Accept: text/event-stream
+{{resume}}: 1042`,
+    },
+    blanks: [
+      {
+        id: 'ctype',
+        options: [
+          { id: 'event-stream', text: '`text/event-stream`', rationale: 'Correct. This is the media type of an SSE stream; `EventSource` rejects responses with another type.' },
+          { id: 'ndjson', text: '`application/x-ndjson`', rationale: 'Wrong. Newline-delimited JSON is a different streaming format that `EventSource` does not understand.' },
+          { id: 'json', text: '`application/json`', rationale: 'Wrong. A JSON document is not an event stream, and `EventSource` fails the connection.' },
+          { id: 'mixed-replace', text: '`multipart/x-mixed-replace`', rationale: 'Wrong. That is an older server-push technique for replacing content such as images, not SSE.' },
+        ],
+        answer: 'event-stream',
+      },
+      {
+        id: 'retry',
+        options: [
+          { id: 'retry', text: '`retry`', rationale: 'Correct. A `retry` field with only digits sets the reconnection time in milliseconds.' },
+          { id: 'reconnect', text: '`reconnect`', rationale: 'Wrong. Unknown field names are ignored, so the browser would keep its default reconnection time.' },
+          { id: 'timeout', text: '`timeout`', rationale: 'Wrong. Not a field of the format; it would be ignored.' },
+        ],
+        answer: 'retry',
+      },
+      {
+        id: 'id',
+        options: [
+          { id: 'id', text: '`id`', rationale: 'Correct. The `id` field sets the last event ID, which the browser remembers and sends back when it reconnects.' },
+          { id: 'event', text: '`event`', rationale: 'Wrong. `event` sets the event type (here `price`), which selects the listener; it has no role in resumption.' },
+          { id: 'seq', text: '`seq`', rationale: 'Wrong. Not a field of the format; it would be ignored and the browser would have no ID to send back.' },
+        ],
+        answer: 'id',
+      },
+      {
+        id: 'resume',
+        options: [
+          { id: 'last-event-id', text: '`Last-Event-ID`', rationale: 'Correct. On reconnection the browser sends the last event ID it saw in this request header, so the server can replay from there.' },
+          { id: 'if-none-match', text: '`If-None-Match`', rationale: 'Wrong. That is a cache validation header carrying entity tags, unrelated to event streams.' },
+          { id: 'range', text: '`Range`', rationale: 'Wrong. Range requests address byte ranges of a representation, not positions in an event stream.' },
+          { id: 'ws-key', text: '`Sec-WebSocket-Key`', rationale: 'Wrong. That belongs to the WebSocket opening handshake.' },
+        ],
+        answer: 'last-event-id',
+      },
+    ],
+    explanation:
+      'Server-Sent Events is a simple, one-directional streaming format over an ordinary HTTP response with the media type `text/event-stream`. The body is a sequence of events, each made of `field: value` lines and ended by a **blank line**:\n\n- `data`: the payload; several `data` lines are joined with newlines.\n- `event`: the event type, which selects the listener in the browser (`addEventListener("price", ...)`).\n- `id`: sets the *last event ID*.\n- `retry`: the reconnection delay in milliseconds.\n\nThe browser\'s `EventSource` reconnects automatically when the connection drops, waits the reconnection time, and sends the remembered ID in the `Last-Event-ID` request header. The server uses it to replay events after that ID, which is what makes the stream resumable. Fields with unknown names are ignored, which is why the misspelled alternatives silently do nothing instead of failing.',
+    productionImplications:
+      'Resumption works only if the server can find events after a given ID, so IDs should be positions in a log or a sequence, kept for at least the expected reconnection window. Proxies and load balancers must not buffer the response (disable buffering for this path) and their idle timeouts must be longer than the interval between events, or the server should send periodic comment lines (`: keep-alive`) as heartbeats. Over HTTP/1.1, browsers limit concurrent connections per host, which makes many open SSE tabs a problem; HTTP/2 multiplexes them. For two-way communication, use WebSockets instead.',
+    misconceptions: [
+      {
+        claim: 'Server-Sent Events need a special protocol and server, like WebSockets.',
+        correction: 'SSE is a plain HTTP response with a streaming body in a simple text format, so it works through ordinary HTTP infrastructure that does not buffer.',
+      },
+      {
+        claim: 'After a reconnect, SSE automatically delivers the events that were missed.',
+        correction: 'The browser only sends Last-Event-ID. Replaying missed events is the server\'s job and requires it to retain them.',
+      },
+    ],
+    modelAnswer:
+      'The response has to be text/event-stream, otherwise EventSource refuses it. A retry field sets the reconnection delay in milliseconds, so retry 5000. Each event carries an id field, which the browser remembers, and when it reconnects it sends that value in the Last-Event-ID header, so the server can replay from event 1042 onwards. The resumption only works if the server keeps recent events addressable by ID, and proxies must not buffer the stream.',
+    followUps: [
+      {
+        prompt: 'The stream goes through a load balancer with a 60-second idle timeout, and prices sometimes do not change for minutes. What happens and what do you do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The balancer closes the idle connection, the browser reconnects after the retry delay, and events in between depend on replay',
+          'Send a comment line such as ": keep-alive" every 15 to 30 seconds as a heartbeat',
+          'Or raise the idle timeout for this route, and make sure proxies do not buffer',
+        ],
+      },
+      {
+        prompt: 'When would you choose WebSockets over SSE for this shop?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'When the browser must also send frequent messages on the same channel, such as bids or chat',
+          'When binary messages are needed',
+          'SSE has automatic reconnection and resumption built in and works over plain HTTP; WebSockets need their own reconnection, heartbeat and resume logic',
+          'Both need sticky or long-lived connection handling at load balancers and graceful draining on deploys',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP response streaming', 'Browser APIs'],
+    versions: [{ tech: 'HTML Standard', range: 'WHATWG living standard', note: 'Server-sent events and EventSource are defined in section 9.2.' }],
+    references: [
+      { title: 'HTML Standard: Server-sent events', url: 'https://html.spec.whatwg.org/multipage/server-sent-events.html', kind: 'spec', locator: 'Section 9.2' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-api-006',
+    tags: ['graphql', 'n-plus-one', 'dataloader', 'batching', 'performance'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Five hundred SQL queries behind one GraphQL request',
+    prompt:
+      'A GraphQL API resolves each field with its own resolver: `orders` runs one SQL query, `customer` loads the customer of one order by id, `items` loads the items of one order, and `product` loads the product of one item by id. For the query below, the database log shows **501 queries** for a single request (each order has 8 items).\n\nClients compose different queries over the same schema. Which change fixes the problem for **any** query shape?',
+    exhibits: [
+      {
+        id: 'query',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Client query',
+        code: `query RecentOrders {
+  orders(first: 50) {
+    id
+    customer { name }
+    items {
+      quantity
+      product { name }
+    }
+  }
+}`,
+      },
+      {
+        id: 'db-log',
+        kind: 'table',
+        title: 'Database queries for one request, grouped',
+        columns: ['Statement pattern', 'Count'],
+        rows: [
+          ['SELECT ... FROM orders ORDER BY created_at DESC LIMIT 50', 1],
+          ['SELECT ... FROM customers WHERE id = $1', 50],
+          ['SELECT ... FROM order_items WHERE order_id = $1', 50],
+          ['SELECT ... FROM products WHERE id = $1', 400],
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'dataloader',
+        text: 'Give each resolver a per-request batch loader that collects the ids requested at one level of execution, loads them in one `WHERE id IN (...)` query and caches them for the rest of the request.',
+        rationale:
+          'Correct. This is the DataLoader pattern. Resolvers still ask for one object each, but the loader defers and batches those calls, so the request needs about four queries regardless of how the client nests fields. The per-request cache also removes duplicate loads of the same customer or product.',
+      },
+      {
+        id: 'join',
+        text: 'Rewrite the `orders` resolver to fetch orders, customers, items and products in one SQL query with joins, and have the nested resolvers read from that result.',
+        rationale:
+          'Wrong for this requirement. It fixes this query, but the resolver now fetches everything whether the client asks for it or not, and other query shapes, such as items without products, or customers reached from another root field, keep their N+1 behaviour.',
+      },
+      {
+        id: 'redis',
+        text: 'Cache customers and products in a shared Redis cache with a 10-minute expiry, so that repeated lookups do not hit the database.',
+        rationale:
+          'Wrong. Cache hits still cost one network round trip each, so the request still makes hundreds of sequential calls, cache misses keep the N+1 pattern, and the data may now be up to 10 minutes stale.',
+      },
+      {
+        id: 'depth',
+        text: 'Limit query depth to 3 and the page size to 20, so that a single request cannot trigger so many queries.',
+        rationale:
+          'Wrong. Depth and size limits protect against abusive queries, and they are worth having, but they only shrink N; each loaded object still costs its own query.',
+      },
+    ],
+    answer: 'dataloader',
+    explanation:
+      'GraphQL executes a query field by field, and each resolver knows only its own parent object. Written naively, that is the classic **N+1 problem**: 1 query for the orders, then one per order for its customer (50) and its items (50), then one per item for its product (400), 501 in total.\n\nThe fix that preserves GraphQL\'s flexibility is **batching at the data-access layer**. A batch loader exposes `load(id)` to resolvers but does not query immediately. It collects all ids requested while the current level of the query executes, then issues one query such as `SELECT ... FROM products WHERE id IN (...)` and distributes the results. With one loader per entity type and per request, this query needs 4 database queries: orders, customers, items by order ids, products. The per-request cache also ensures each customer or product is loaded once even if it appears many times.\n\nLoaders must be created per request, both so that caching does not leak data between users and so that the cache does not serve stale data across requests.',
+    productionImplications:
+      'Measure queries per GraphQL operation and alert on outliers: N+1 regressions arrive silently whenever someone adds a field resolver. Batch loaders change query shapes to `IN` lists, so index the lookup columns and cap batch sizes. In Java, GraphQL frameworks such as Spring for GraphQL provide batch loading through `@BatchMapping` and the java-dataloader library; in Python, Strawberry and Graphene support DataLoader-style loaders. Combine batching with query complexity limits, which defend against expensive queries that batching alone cannot make cheap.',
+    misconceptions: [
+      {
+        claim: 'GraphQL avoids over-fetching, so it is automatically efficient on the server.',
+        correction:
+          'It avoids over-fetching on the wire. On the server, naive resolvers produce N+1 query patterns unless data loading is batched.',
+      },
+      {
+        claim: 'A shared cache solves N+1.',
+        correction:
+          'It reduces database load for hits, but each lookup is still a separate round trip, and misses keep the pattern. Batching reduces the number of round trips itself.',
+      },
+    ],
+    modelAnswer:
+      'This is the N+1 pattern: one query for the orders, then one per order for customers and items, and one per item for products, five hundred and one in total. Because clients compose arbitrary queries, I would not hand-write joins per query. I would give each entity a per-request batch loader in the DataLoader style: resolvers ask for one id, the loader collects all ids requested at that level and loads them with one IN query, and caches them for the request. That makes this request four queries and keeps working for any shape. I would add query complexity limits separately, as protection, not as the fix.',
+    followUps: [
+      {
+        prompt: 'Why must batch loaders be created per request rather than shared across the application?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The loader caches results; a shared cache would serve data across users, bypassing authorization checks made per request',
+          'It would also serve stale data indefinitely, because the cache has no expiry or invalidation',
+          'Batching windows are tied to the execution of one request',
+        ],
+      },
+      {
+        prompt: 'Even with batching, a client can request 1,000 orders with 50 items each and every product. How do you protect the API?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Cost analysis before execution: assign costs to fields and lists, reject queries above a budget',
+          'Enforce maximum page sizes and depth',
+          'Rate limit by computed cost rather than by request count',
+          'For public APIs, consider persisted queries so only known operations run',
+        ],
+      },
+    ],
+    prerequisites: ['GraphQL resolvers', 'SQL IN queries'],
+    versions: [],
+    references: [
+      { title: 'GraphQL documentation: Performance (the N+1 problem and DataLoader)', url: 'https://graphql.org/learn/performance/', kind: 'official' },
+      { title: 'GraphQL DataLoader reference implementation', url: 'https://github.com/graphql/dataloader', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-api-007',
+    tags: ['webhooks', 'delivery-guarantees', 'hmac', 'ssrf', 'retries', 'api-design'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Designing outbound webhooks for a payments platform',
+    prompt:
+      'Your payments platform must notify merchants\' backends about events such as `payment.succeeded`, `payment.refunded` and `dispute.opened`. Merchants register an HTTPS URL. Volumes reach 3,000 events per second at peak, and some merchant endpoints are slow, flaky or down for hours.\n\nDesign the webhook system: the delivery guarantees you offer, the payload and security model, retries and failure handling, how merchants consume events correctly, and how you operate it.',
+    rubric: [
+      { id: 'at-least-once', text: 'States the guarantee honestly: at-least-once delivery, no ordering guarantee, so merchants must deduplicate by event id and tolerate reordering', weight: 3, level: 'must' },
+      { id: 'decouple', text: 'Decouples delivery from the business transaction: events are recorded with the state change (for example via an outbox) and delivered asynchronously by workers', weight: 3, level: 'must' },
+      { id: 'retries', text: 'Retries failed deliveries with exponential backoff and jitter over a long window (hours to days), treats only 2xx as success, and applies a short timeout per attempt', weight: 2, level: 'must' },
+      { id: 'signing', text: 'Signs each delivery with HMAC over the timestamp and raw body using a per-merchant secret, includes the timestamp to limit replays, and supports secret rotation', weight: 3, level: 'must' },
+      { id: 'isolation', text: 'Isolates merchants from each other: per-merchant queues or concurrency limits so one slow endpoint cannot delay others, and disables or pauses endpoints that fail persistently, with notification', weight: 2, level: 'senior' },
+      { id: 'ssrf', text: 'Prevents server-side request forgery: validates registered URLs, resolves and blocks private and metadata addresses at connection time, and sends from egress-controlled infrastructure', weight: 2, level: 'senior' },
+      { id: 'payload', text: 'Chooses a payload model, such as thin events that merchants follow up with an API call versus full snapshots, and versions the event schema', weight: 2, level: 'senior' },
+      { id: 'recovery', text: 'Gives merchants recovery tools: an events API to list and replay past events, manual redelivery, and delivery logs', weight: 2, level: 'senior' },
+      { id: 'operate', text: 'Operates it with metrics per merchant (success rate, latency, backlog age), capacity for backlog drain after outages, and clear documentation of semantics', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Promises exactly-once or in-order delivery',
+      'Sends the webhook synchronously inside the payment transaction',
+      'Retries forever at a fixed interval, or never retries',
+      'Authenticates deliveries only by a secret in the URL, or not at all',
+      'Lets any registered URL be called without SSRF protection',
+      'Uses one shared queue where a slow merchant blocks the others',
+    ],
+    explanation:
+      '**Guarantee.** Over an unreliable network, a sender cannot know whether a timed-out delivery was processed, so the only honest offer is **at-least-once**: every event is delivered until acknowledged with a 2xx, and duplicates are possible. Ordering across retries cannot be guaranteed either. Each event therefore carries a unique `id`, a `type`, a creation timestamp and the object version, and the documentation tells merchants to deduplicate by id and to use the version or timestamp, not arrival order.\n\n**Producing events.** Events are written in the same database transaction as the state change (a transactional outbox), then published to a queue. Delivery never runs inside the payment transaction, so a slow merchant cannot slow payments.\n\n**Delivery.** Workers POST the event with a short timeout (for example 10 seconds), treat 2xx as success and anything else, including timeouts and redirects, as failure. Failures are retried with exponential backoff and jitter over a long window, commonly up to about three days. Per-merchant queues or concurrency limits keep one slow endpoint from delaying everyone; endpoints that keep failing are paused after a threshold, and the merchant is notified.\n\n**Security.** Each delivery is signed with HMAC-SHA256 using a per-merchant secret over the event id, timestamp and raw body, sent in headers. Merchants verify with a constant-time comparison and reject old timestamps to limit replay. Secrets can be rotated with an overlap during which both are valid. Because the platform makes requests to URLs chosen by others, it must block **SSRF**: allow only HTTPS, resolve the host at connection time and refuse private, loopback, link-local and metadata addresses, and send from isolated egress.\n\n**Payload.** Thin events (type and id, merchant fetches the current object through the API) avoid stale data and leaking data to a wrong URL; full snapshots save a round trip. Version the event schema like any API.\n\n**Recovery and operations.** An events API to list and replay events lets merchants recover from their own outages and serves as reconciliation. Track per merchant: success rate, latency, backlog size and age of the oldest undelivered event; size workers so a backlog after a large merchant outage drains without starving others.',
+    productionImplications:
+      'Webhooks fail in ways that look like the platform\'s fault: a merchant\'s outage creates a backlog of millions of events, a merchant who processes duplicates double-ships orders, a merchant whose endpoint answers 200 before processing loses events when it crashes. Clear documentation of semantics, sample verification code, a test mode and delivery logs reduce support load more than any infrastructure. Treat the webhook URL as an untrusted input for security reviews, and keep delivery workers away from internal networks.',
+    misconceptions: [
+      {
+        claim: 'A webhook system can deliver each event exactly once if it retries carefully.',
+        correction:
+          'The sender cannot distinguish a lost request from a lost response, so retries can duplicate. Exactly-once effects require deduplication by the receiver using the event id.',
+      },
+      {
+        claim: 'HTTPS makes webhook signatures unnecessary.',
+        correction:
+          'TLS authenticates the merchant\'s server to the platform, not the platform to the merchant. Without a signature anyone who learns the URL can post fake events.',
+      },
+    ],
+    modelAnswer:
+      'I would promise at-least-once delivery without ordering, and say so clearly: every event has a unique id, a type, a timestamp and the object version, and merchants deduplicate by id and order by version.\n\nEvents are written in the same transaction as the payment change, through an outbox, and delivered asynchronously, so merchants can never slow payments. Delivery workers post with a short timeout, count only 2xx as success, and retry with exponential backoff and jitter for up to about three days. Each merchant gets its own queue or concurrency limit, so one slow endpoint does not delay the others, and endpoints that fail for long are paused and the merchant is told.\n\nEvery request is signed with HMAC-SHA256 over the timestamp and raw body using a per-merchant secret, with rotation support, and merchants reject stale timestamps. Because we call URLs that others choose, I would block SSRF: HTTPS only, resolve at connect time, refuse private and metadata addresses, and send from isolated egress.\n\nI lean towards thin events that tell the merchant what changed and let them fetch the current state, which avoids stale snapshots. And I would give merchants an events API and redelivery tools, because merchants have outages too, and monitor success rate and backlog age per merchant.',
+    followUps: [
+      {
+        prompt: 'A large merchant\'s endpoint is down for six hours. When it returns, two million events are queued for it. What happens, and how should delivery resume?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A burst of two million requests can knock the recovering endpoint over again',
+          'Resume at a ramped, per-merchant rate limit, possibly adapting to the endpoint\'s latency and errors',
+          'Other merchants must not be affected: per-merchant queues and capacity reserved for current traffic',
+          'Expired events past the retry window are available through the events API for reconciliation',
+          'Consider collapsing superseded events for the same object if semantics allow',
+        ],
+        modelAnswer:
+          'If we simply drain the backlog as fast as we can, we will take the merchant down again, so recovery has to be paced. Their queue resumes at a ramped rate, and I would adapt it to their response times and errors. Because each merchant has its own queue and limits, other merchants keep getting current events at normal latency. Events that passed the retry window are not lost: they are in the events API, and the merchant can reconcile from there. If the merchant uses thin events, older updates for the same payment add little, and they could fetch the current state instead of processing every intermediate event.',
+      },
+      {
+        prompt: 'A merchant reports that a payment.refunded event arrived before the payment.succeeded event for the same payment. Whose bug is it, and how should both sides handle it?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Not a bug in at-least-once delivery without ordering: retries and parallel workers reorder events',
+          'The platform includes an object version or sequence, and the event creation time',
+          'The merchant applies an event only if it is newer than what it has, or fetches the current object state from the API',
+          'The platform may offer per-object ordering by routing an object\'s events through one partition, at the cost of head-of-line blocking',
+        ],
+        modelAnswer:
+          'It is expected behaviour, not a bug, as long as we documented that ordering is not guaranteed: the first delivery of the succeeded event probably failed and was retried after the refund went through. Each event carries the payment\'s version, so the merchant should apply an event only if its version is newer than what they hold, or, simplest, treat the event as a signal and fetch the current payment from our API. We could offer per-payment ordering by routing a payment\'s events through one partition, but then one failing delivery blocks the following events for that payment, so I would only do it if merchants really need it.',
+      },
+    ],
+    prerequisites: ['At-least-once delivery', 'Transactional outbox', 'HMAC message authentication'],
+    versions: [],
+    references: [
+      { title: 'RFC 2104: HMAC, Keyed-Hashing for Message Authentication', url: 'https://www.rfc-editor.org/rfc/rfc2104', kind: 'spec' },
+      { title: 'OWASP Cheat Sheet Series: Server-Side Request Forgery Prevention', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html', kind: 'official' },
+      { title: 'Standard Webhooks specification', url: 'https://www.standardwebhooks.com/', kind: 'article' },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

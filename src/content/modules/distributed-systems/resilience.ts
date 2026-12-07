@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('distributed-systems', 'resilience', [
   {
@@ -299,7 +299,7 @@ export default defineQuestions('distributed-systems', 'resilience', [
     interaction: 'open',
     title: 'Fail open or fail closed: four checks in a payment gateway',
     prompt:
-      'You own the API gateway of Kestrel Pay. Four checks run on every payment request, and each depends on a separate service:\n\n1. access-token validation through the identity provider\'s introspection endpoint,\n2. per-merchant rate limiting, backed by Redis,\n3. a fraud score from a machine-learning service,\n4. an idempotency-key lookup in a key-value store.\n\nFor each check, decide what the gateway should do when the dependency is unavailable or too slow: **fail open** (let the request continue without the check) or **fail closed** (reject it). Justify each decision and say what you would build around it.',
+      'You own the API gateway of a payments company. Four checks run on every payment request, and each depends on a separate service:\n\n1. access-token validation through the identity provider\'s introspection endpoint,\n2. per-merchant rate limiting, backed by Redis,\n3. a fraud score from a machine-learning service,\n4. an idempotency-key lookup in a key-value store.\n\nFor each check, decide what the gateway should do when the dependency is unavailable or too slow: **fail open** (let the request continue without the check) or **fail closed** (reject it). Justify each decision and say what you would build around it.',
     rubric: [
       { id: 'criterion', text: 'States a decision rule: compare the cost of wrongly allowing with the cost of wrongly rejecting, considering what the check protects and whether the harm is reversible', weight: 3, level: 'must' },
       { id: 'auth', text: 'Fails closed on authentication, and reduces how often that happens (local verification of signed tokens, short-lived caching of validated tokens)', weight: 3, level: 'must' },
@@ -393,5 +393,439 @@ export default defineQuestions('distributed-systems', 'resilience', [
     ],
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'distsys-resilience-005',
+    tags: ['retries', 'exponential-backoff', 'jitter', 'retryable-errors'],
+    difficulty: 'foundational',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Completing a retry helper with backoff',
+    prompt:
+      'Complete this helper so that it retries only transient failures, spreads the retries of many clients over time with delays that grow exponentially up to a cap, and reports the failure to the caller when the last attempt fails. The wrapped operations are idempotent.',
+    template: {
+      language: 'python',
+      code: code`
+        import random
+        import time
+
+        TRANSIENT = (ConnectionError, TimeoutError)
+
+
+        def call_with_retry(op, max_attempts=5, base=0.1, cap=5.0):
+            for attempt in range(max_attempts):
+                try:
+                    return op()
+                except {{catch}}:
+                    if attempt == max_attempts - 1:
+                        {{last}}
+                    time.sleep({{delay}})
+      `,
+    },
+    blanks: [
+      {
+        id: 'catch',
+        options: [
+          {
+            id: 'transient',
+            text: '`TRANSIENT`',
+            rationale: 'Correct. Only failures that may succeed on a second try are retried; everything else propagates at once.',
+          },
+          {
+            id: 'exception',
+            text: '`Exception`',
+            rationale:
+              'This also retries validation errors, authorisation failures and programming errors, which fail identically every time and only add load and latency.',
+          },
+          {
+            id: 'base-exception',
+            text: '`BaseException`',
+            rationale:
+              'This additionally swallows `KeyboardInterrupt` and `SystemExit`, so the process cannot be stopped cleanly while it is retrying.',
+          },
+        ],
+        answer: 'transient',
+      },
+      {
+        id: 'last',
+        options: [
+          {
+            id: 'raise',
+            text: '`raise`',
+            rationale: 'Correct. A bare `raise` re-raises the current exception with its traceback, so the caller learns that the operation failed and why.',
+          },
+          {
+            id: 'return-none',
+            text: '`return None`',
+            rationale: 'The caller cannot tell a failure from an operation that legitimately returns nothing, and the cause is lost.',
+          },
+          {
+            id: 'continue',
+            text: '`continue`',
+            rationale: 'On the last attempt the loop then ends and the function falls through, returning `None`: the same silent failure.',
+          },
+        ],
+        answer: 'raise',
+      },
+      {
+        id: 'delay',
+        options: [
+          {
+            id: 'full-jitter',
+            text: '`random.uniform(0, min(cap, base * 2 ** attempt))`',
+            rationale:
+              'Correct. This is "full jitter": the upper bound grows exponentially and is capped, and the actual wait is random within it, so clients that failed together retry at different moments.',
+          },
+          {
+            id: 'no-jitter',
+            text: '`min(cap, base * 2 ** attempt)`',
+            rationale: 'Exponential and capped, but deterministic. Clients that failed at the same moment retry at the same moments, in synchronized waves.',
+          },
+          {
+            id: 'tiny-jitter',
+            text: '`base * 2 ** attempt + random.uniform(0, 0.01)`',
+            rationale:
+              'Ten milliseconds of randomness barely separates the clients, and without a cap the delay keeps doubling, which matters once `max_attempts` is raised.',
+          },
+          {
+            id: 'flat-random',
+            text: '`random.uniform(0, cap)`',
+            rationale:
+              'Random, but not growing: the first retry may wait up to 5 seconds after a brief blip, and later retries back off no further while an outage persists.',
+          },
+        ],
+        answer: 'full-jitter',
+      },
+    ],
+    explanation:
+      'A retry helper makes three decisions.\n\n**What to retry.** Retry failures that are likely to be transient: connection failures, timeouts, and in HTTP terms usually 502, 503 and 504, or 429 with `Retry-After`. Errors that will recur (a 400, a 403, a `ValueError` in your own code) should surface immediately. `ConnectionError` and `TimeoutError` are built-in exception classes in Python 3; `socket.timeout` is an alias of `TimeoutError` since Python 3.10.\n\n**How long to wait.** Exponential growth lets a short blip recover quickly while a longer outage gets progressively less traffic. The cap stops waits from growing absurdly. **Jitter** is what breaks correlation: without it, all clients that failed at the same moment retry at the same moments. With full jitter the wait is uniform between zero and the exponential bound. The attempts of many clients then spread across the window, which is what lets a recovering service come back.\n\n**What to do at the end.** Re-raise. Swallowing the error turns an outage into wrong results that nobody notices.\n\nOne precondition is stated in the prompt and must never be forgotten: retries are safe only for idempotent operations, or operations made idempotent with a key.',
+    productionImplications:
+      'Most production retry helpers come from a library (Tenacity in Python, Resilience4j or Spring Retry in Java); configure them with the same three decisions in mind. Bound the total time spent retrying by the caller\'s deadline, not only by an attempt count, and do not retry at several layers of the same call path, since attempts multiply. Count retries as a metric: a rising retry rate is often the first sign that a dependency is degrading.',
+    misconceptions: [
+      {
+        claim: 'Exponential backoff alone prevents synchronized retry waves.',
+        correction: 'Deterministic backoff keeps clients in step. Randomising the wait is what spreads them out.',
+      },
+      {
+        claim: 'Retrying every exception is the safest choice.',
+        correction: 'Permanent errors fail the same way on every attempt. Retrying them only delays the error and adds load.',
+      },
+    ],
+    modelAnswer:
+      'I catch only the transient errors, connection failures and timeouts, because retrying a validation error just repeats it. On the last attempt I re-raise so the caller sees the real failure. And the delay is full jitter: a random wait between zero and an exponentially growing bound, capped at five seconds. The exponential part reduces pressure while an outage lasts, the cap keeps waits reasonable, and the randomness keeps clients that failed together from retrying together. All of this assumes the operation is idempotent.',
+    followUps: [
+      {
+        prompt: 'The server answers `429 Too Many Requests` with `Retry-After: 30`. How should the helper treat it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Treat it as retryable, but wait at least the time the server asks for',
+          'If that wait exceeds the caller\'s remaining deadline, fail immediately instead of sleeping',
+          'Add jitter on top so that all throttled clients do not return at the same second',
+          'Count it separately from errors, since it signals overload rather than failure',
+        ],
+      },
+      {
+        prompt: 'Why is a per-client retry budget a useful addition to `max_attempts`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'max_attempts bounds retries per call; a budget bounds retries as a share of all calls, for example 10%',
+          'During a broad outage every call would otherwise retry up to max_attempts, multiplying load on the failing service',
+          'With a budget most calls fail fast once the budget is spent, so extra load stays bounded',
+          'Isolated transient failures still get retried while the budget is not exhausted',
+        ],
+      },
+    ],
+    prerequisites: ['Exceptions in Python', 'Idempotency'],
+    versions: [{ tech: 'Python', range: '3.10+', note: '`socket.timeout` is an alias of the built-in `TimeoutError`.' }],
+    references: [
+      { title: 'AWS Architecture Blog: Exponential Backoff And Jitter', url: 'https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/', kind: 'article' },
+      { title: 'AWS Builders\' Library: Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/', kind: 'article' },
+      { title: 'Python documentation: Built-in Exceptions', url: 'https://docs.python.org/3/library/exceptions.html', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-resilience-006',
+    tags: ['circuit-breaker', 'half-open', 'state-machine', 'failing-fast'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A circuit breaker that stops shedding load after its first cooldown',
+    prompt:
+      'This breaker opens after 5 consecutive failures, stays open for `openMillis` (30 seconds), then lets a single probe through. During a 20-minute outage of a dependency that fails fast with "connection refused", the breaker opens correctly. But from about 30 seconds into the outage onwards, the state gauge switches between `OPEN` and `HALF_OPEN` on almost every request, and the dependency receives a continuous stream of calls instead of one probe every 30 seconds.\n\nSelect the **one line** that causes this.',
+    snippet: {
+      language: 'java',
+      code: code`
+        public final class CircuitBreaker {
+            enum State { CLOSED, OPEN, HALF_OPEN }
+
+            private final int failureThreshold;
+            private final long openMillis;
+            private final LongSupplier clock;
+
+            private State state = State.CLOSED;
+            private int consecutiveFailures = 0;
+            private long openedAt = 0;
+            private boolean probeInFlight = false;
+
+            public CircuitBreaker(int failureThreshold, long openMillis, LongSupplier clock) {
+                this.failureThreshold = failureThreshold;
+                this.openMillis = openMillis;
+                this.clock = clock;
+            }
+
+            public synchronized boolean allowRequest() {
+                if (state == State.OPEN && clock.getAsLong() - openedAt >= openMillis) {
+                    state = State.HALF_OPEN;
+                }
+                if (state == State.HALF_OPEN) {
+                    if (probeInFlight) return false;
+                    probeInFlight = true;
+                    return true;
+                }
+                return state == State.CLOSED;
+            }
+
+            public synchronized void onSuccess() {
+                probeInFlight = false;
+                consecutiveFailures = 0;
+                if (state == State.HALF_OPEN) state = State.CLOSED;
+            }
+
+            public synchronized void onFailure() {
+                probeInFlight = false;
+                if (state == State.HALF_OPEN) {
+                    state = State.OPEN;
+                    return;
+                }
+                if (state == State.CLOSED && ++consecutiveFailures >= failureThreshold) {
+                    open();
+                }
+            }
+
+            private void open() {
+                state = State.OPEN;
+                openedAt = clock.getAsLong();
+            }
+        }
+      `,
+    },
+    answer: [40],
+    lineNotes: {
+      '20': 'The cooldown check is right: it compares the time since the breaker opened with the open period. It misbehaves only because `openedAt` is stale.',
+      '24': 'Correct. Only one probe at a time is admitted in half-open; concurrent requests are rejected while it is in flight.',
+      '28': 'Correct: in the open state requests are rejected, and in the closed state they are admitted.',
+      '34': 'Closing on a successful probe is right. A production breaker would also ignore late results from calls admitted before the last transition, but that does not cause this symptom.',
+      '43': 'Counting only in the closed state is right; it stops late failures from calls admitted earlier from affecting an open breaker.',
+    },
+    explanation:
+      'Follow the state machine through the outage.\n\n1. Five failures in the closed state call `open()`, which sets `OPEN` **and** records `openedAt`.\n2. Thirty seconds later `allowRequest()` sees that the open period has passed, switches to `HALF_OPEN` and admits one probe.\n3. The probe fails. Line 40 sets the state back to `OPEN` directly, **without recording a new `openedAt`**. The timestamp still refers to the original trip, 30 seconds ago.\n4. The next request finds `now - openedAt >= openMillis` already true, switches to `HALF_OPEN` at once and becomes another probe. It fails fast, line 40 reopens with the old timestamp again, and so on.\n\nSo after the first cooldown every request becomes a probe, one at a time, and the breaker stops doing its job: the failing dependency receives about as many calls as there are requests, callers pay for failed calls instead of being rejected instantly, and the gauge flips state on every call. A simulation with 100 requests per second over two minutes gives 9,001 calls to the dependency instead of 8 (5 to trip, then a probe every 30 seconds).\n\nThe fix is to reopen through the same path as the first trip: replace line 40 with `open();`, which restarts the open period. Many breakers also lengthen the open period after each failed probe (exponential backoff for probes).',
+    productionImplications:
+      'Breaker bugs hide because a breaker spends almost all its time closed, and its transitions are rarely tested with a clock under control. Inject the clock, as this class does, and test the full cycle: trip, cooldown, failed probe, second cooldown, successful probe. In production, export transitions as events and the time spent in each state; a breaker that changes state many times per second is broken or badly tuned. Prefer a well-tested library (Resilience4j in Java) over a hand-written one, and read how its half-open state counts permitted calls.',
+    misconceptions: [
+      {
+        claim: 'Any breaker that has an open state protects the dependency during an outage.',
+        correction: 'Only if the open period really elapses between probes. A breaker that reopens without restarting its timer admits a probe on nearly every request.',
+      },
+      {
+        claim: 'Allowing one probe at a time is enough to protect a failing dependency.',
+        correction: 'If probes follow each other with no pause, as here, a single probe slot still forwards a steady stream of calls.',
+      },
+    ],
+    modelAnswer:
+      'Line 40. When a half-open probe fails, the breaker goes back to open but does not record a new opened-at time, so the open period is measured from the original trip. The very next request sees that thirty seconds have long passed, switches to half-open and becomes another probe, which fails, and so on. Every request becomes a probe and the dependency gets a continuous stream. Reopening through open(), which resets the timestamp, fixes it, and I would add a test that drives the clock through a failed probe and a second cooldown.',
+    followUps: [
+      {
+        prompt: 'How would you decide the open period, and why do some breakers increase it after each failed probe?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Base it on how long the dependency typically takes to recover from the failures you see, such as a failover time',
+          'Too short wastes probes and adds load during long outages; too long delays recovery after short ones',
+          'Increasing the period after each failed probe (with a cap) adapts to long outages automatically',
+          'Jitter on the period keeps many instances from probing at the same instant',
+        ],
+      },
+      {
+        prompt: 'Two hundred instances of the caller each have their own breaker. What does the dependency experience when they all reach half-open, and how do you soften it?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Each instance sends its own probe, so the dependency receives about 200 calls at once when the breakers tripped together',
+          'If the probes succeed, 200 breakers close almost together and full traffic returns instantly to a just-recovered service',
+          'Add jitter to the open period and ramp traffic gradually after closing (a limited number of calls in half-open, slow start)',
+          'A shared view of dependency health, or load shedding on the dependency itself, protects against the synchronized return',
+        ],
+      },
+    ],
+    prerequisites: ['Circuit breaker pattern', 'State machines'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html', kind: 'article' },
+      { title: 'Resilience4j documentation: CircuitBreaker', url: 'https://resilience4j.readme.io/docs/circuitbreaker', kind: 'official' },
+      { title: 'Release It!, second edition (Nygard)', kind: 'book', locator: 'Chapter 5, Stability Patterns: Circuit Breaker' },
+    ],
+    hints: ['What is the value of `openedAt` after a failed probe?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-resilience-007',
+    tags: ['littles-law', 'thread-pools', 'timeouts', 'retries', 'cascading-failure'],
+    difficulty: 'advanced',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Threads tied up by a dependency that stops answering',
+    prompt:
+      'A checkout service receives a steady **600 requests per second**. Each request makes one synchronous call to a tax service, which normally answers in 40 ms. The service uses one thread per request.\n\nThe tax service stops responding. Every call now waits for the **2-second** client timeout. After a timeout the client retries once, immediately, with the same timeout, and then fails the request. There is no circuit breaker and no bulkhead.\n\nAt steady state, how many request threads are blocked waiting on the tax service?',
+    unit: 'threads',
+    expected: 2400,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'Use **Little\'s law**: the average number of items in a system equals the arrival rate times the average time each item spends in it, `L = λ × W`.\n\n- Arrival rate λ: 600 requests per second.\n- Time each request spends blocked on the tax service: two attempts of 2 seconds each, so W = 4 seconds.\n- L = 600 × 4 = **2,400 threads**.\n\nCompare with normal operation: 600 × 0.04 s = **24 threads**. The same traffic needs a hundred times more threads once the dependency stops answering, because the time per request went from 40 ms to 4 s. The single retry doubled it.\n\nNo realistic thread pool has 2,400 threads to spare. A pool of, say, 200 threads fills in about a third of a second (200 / 600 per second), after which every request to the checkout service waits or is rejected, including requests that never touch the tax service. That is how a slow dependency becomes an outage of its caller.\n\nThe tax service, meanwhile, sees 1,200 call attempts per second (each request makes two), twice its normal load, just when it is failing.',
+    productionImplications:
+      'Little\'s law is the quickest way to size pools and to see what a timeout costs: concurrency equals throughput times latency, so when latency jumps to the timeout, required concurrency jumps with it. Defences follow directly: shorter timeouts on calls that can be degraded, a bulkhead (a separate small pool or concurrency limit per dependency) so one dependency can only take its share of threads, a circuit breaker so known-dead calls fail in microseconds, and no retries on a call path that is already saturated. Monitor in-flight requests per dependency; it rises before latency percentiles do.',
+    misconceptions: [
+      {
+        claim: 'Thread-pool size depends on request rate, so the same traffic needs the same pool.',
+        correction: 'It depends on rate times latency. The same 600 requests per second need 24 threads at 40 ms and 2,400 when each waits 4 seconds.',
+      },
+      {
+        claim: 'A single immediate retry is a cheap safety net.',
+        correction: 'When the dependency is down, it doubles the time each request holds a thread and doubles the calls sent to the failing service.',
+      },
+    ],
+    modelAnswer:
+      'About 2,400. By Little\'s law, concurrency is arrival rate times time in system. Each request now spends two timeouts of two seconds, four seconds, so 600 times 4 is 2,400 blocked threads, against 24 normally. No pool has that, so a 200-thread pool is exhausted in a third of a second and the whole checkout service stops, not only the tax path. The fixes come straight from the formula: cut W with a shorter timeout and a circuit breaker, cap the concurrency the dependency can take with a bulkhead, and drop the retry on this path.',
+    followUps: [
+      {
+        prompt: 'You add a bulkhead limiting tax calls to 40 concurrent. What happens to checkout requests during the same outage?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'At most 40 threads wait on the tax service; the rest of the pool keeps serving other work',
+          'With 40 slots and 4 seconds each, only 10 requests per second get a slot; the other 590 are rejected by the bulkhead immediately',
+          'Those rejections should map to a defined fallback (estimated tax, deferred calculation) or a fast error',
+          'Normal traffic needs only about 24 concurrent slots, so 40 leaves headroom for latency spikes',
+        ],
+      },
+      {
+        prompt: 'How do you choose the timeout for the tax call in the first place?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Start from the dependency\'s measured latency distribution, for example a little above its p99.9',
+          'Fit it within the caller\'s own deadline, including any retries',
+          'Consider what a timeout costs in threads (Little\'s law) against what a false timeout costs in failed requests',
+          'Revisit it when the dependency\'s latency profile changes, and alert on timeout rates',
+        ],
+      },
+    ],
+    prerequisites: ['Thread pools', 'Timeouts and retries'],
+    versions: [],
+    references: [
+      { title: 'A Proof for the Queuing Formula: L = λW (Little)', kind: 'paper', locator: 'Operations Research 9(3), 1961' },
+      { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+      { title: 'Release It!, second edition (Nygard)', kind: 'book', locator: 'Chapter 5, Stability Patterns: Timeouts; Bulkheads' },
+    ],
+    hints: ['How long does one request hold its thread now?', 'Little\'s law: concurrency equals arrival rate times time in system.'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'distsys-resilience-008',
+    tags: ['backpressure', 'load-shedding', 'bounded-queues', 'admission-control', 'overload'],
+    difficulty: 'expert',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Designing backpressure for an ingestion pipeline that falls over under load',
+    prompt:
+      'An ingestion service for device telemetry accepts batches over HTTP, puts them on an in-memory queue, and a pool of workers writes them to a PostgreSQL database. When the database slows down (for example during a vacuum of a large table), the queue grows, memory climbs, the service is killed for running out of memory, and every batch in the queue is lost. Devices then retry all at once when the service comes back.\n\nDesign the flow control for this pipeline end to end. Explain where pressure should be pushed back, what clients see, what is dropped or delayed and in which order, and how you know it is working.',
+    rubric: [
+      { id: 'bounded', text: 'Bounds every queue and buffer, and explains that an unbounded queue turns overload into memory exhaustion and unbounded latency', weight: 3, level: 'must' },
+      { id: 'pushback', text: 'Propagates pressure to the edge: when the queue is full, the service rejects new batches quickly with 429 or 503 and `Retry-After`, instead of accepting them', weight: 3, level: 'must' },
+      { id: 'client-behaviour', text: 'Specifies device behaviour: buffer locally, retry with exponential backoff and jitter, honour `Retry-After`, keep batches idempotent with an id', weight: 3, level: 'must' },
+      { id: 'durability', text: 'Does not acknowledge data before it is durable: either write before acknowledging, or put a durable log (such as Kafka) between ingestion and the database', weight: 2, level: 'must' },
+      { id: 'adaptive', text: 'Matches intake to real capacity: worker concurrency limited by database capacity, adaptive concurrency limits based on observed latency rather than fixed numbers', weight: 2, level: 'senior' },
+      { id: 'priorities', text: 'Defines what is shed first: by criticality (alarms over routine metrics), by age (stale telemetry is worth less), and protects health checks', weight: 2, level: 'senior' },
+      { id: 'observability', text: 'Monitors the right signals: queue age rather than only depth, rejection rate, end-to-end delay, database latency, and alerts on sustained shedding', weight: 2, level: 'senior' },
+      { id: 'metastability', text: 'Addresses recovery: the retry surge after an outage, ramping intake back gradually, and avoiding a backlog that cannot be cleared', weight: 2, level: 'staff' },
+      { id: 'degrade', text: 'Offers degradation choices with trade-offs: downsampling or aggregating at the edge, LIFO processing of fresh data under backlog, separate paths for bulk backfill', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Makes the in-memory queue larger or unbounded',
+      'Acknowledges batches before they are durable and calls the data safe',
+      'Adds autoscaling of the ingestion service as the whole answer, while the database is the bottleneck',
+      'Has devices retry immediately or on a fixed interval',
+      'Sheds load without telling clients, so they cannot react',
+    ],
+    explanation:
+      '**The failure.** The pipeline accepts work faster than its slowest stage can finish it and stores the difference in an unbounded in-memory queue. Overload therefore becomes memory growth, then a crash that loses everything acknowledged but not yet written, then a synchronized retry storm. Each step makes the next one worse.\n\n**Principle: the slowest stage sets the pace, and the system must say so.**\n\n1. **Bound every buffer.** The queue has a fixed capacity sized for short hiccups (seconds, not minutes). When it is full, the service rejects instead of accepting.\n2. **Push back at the edge.** Rejection is fast and explicit: `503` or `429` with `Retry-After`. A request rejected in a millisecond costs almost nothing; one accepted and dropped later costs data.\n3. **Make clients cooperate.** Devices buffer locally within their own limits, retry with exponential backoff and jitter, honour `Retry-After`, and send batch ids so that a retried batch is deduplicated. This turns the device fleet into the large, distributed buffer that the service cannot be.\n4. **Do not acknowledge what is not durable.** Either acknowledge only after the database write, or put a durable log between ingestion and the database and acknowledge after the log write. The log absorbs database slowdowns for hours, but it must have its own capacity limit and lag monitoring, or it simply moves the unbounded queue to disk.\n5. **Pace the workers to the database.** Limit concurrent writes to what the database sustains; adaptive limits (increase while latency is healthy, cut when it rises) track capacity as it changes during a vacuum. More workers against a slow database only add contention.\n6. **Decide what to shed.** Classify traffic: alarms and state changes outrank routine samples; health checks are never shed. Under backlog, fresh telemetry is usually worth more than old, so processing newest first, or dropping data older than its usefulness, prevents a backlog that can never be cleared.\n7. **Recover deliberately.** After an outage, ramp admission up gradually and rely on client jitter, or the retry surge recreates the overload. This is the metastable pattern: the trigger (vacuum) is gone, but the retry load sustains the failure.\n\n**Observe.** Queue age (how old the oldest item is) says more than depth. Track rejection rate by class, end-to-end delay from device timestamp to database, database write latency, and alert on sustained shedding.',
+    productionImplications:
+      'Backpressure is a contract across teams: device firmware, the ingestion service and the database owners must agree on status codes, retry behaviour and priorities, and firmware is hard to change later, so get the client behaviour right first. Load-test the overload path explicitly by slowing the database, and verify that memory stays flat, rejections rise, no acknowledged data is lost, and the system returns to normal without intervention when the slowdown ends. Capacity planning should include the recovery surge, not just steady-state traffic.',
+    misconceptions: [
+      {
+        claim: 'A bigger queue makes the system more resilient to load spikes.',
+        correction:
+          'A queue absorbs spikes shorter than its drain time. Under sustained overload it only adds latency and memory, and a large in-memory queue is a large amount of data lost on a crash.',
+      },
+      {
+        claim: 'Rejecting requests is a failure; accepting everything is better service.',
+        correction: 'A fast, explicit rejection lets the client keep the data and retry later. Accepting work that cannot be completed leads to timeouts, data loss and crashes.',
+      },
+      {
+        claim: 'Autoscaling the service solves overload.',
+        correction: 'Scaling the stage that is not the bottleneck increases pressure on the one that is. Here more ingestion instances would push the slow database harder.',
+      },
+    ],
+    modelAnswer:
+      'The root problem is that the pipeline accepts more than its slowest stage, the database, can absorb, and stores the difference in an unbounded in-memory queue, so overload becomes a crash with data loss and then a retry storm.\n\nI would make every buffer bounded, sized for seconds of hiccup. When it is full the service rejects new batches immediately with a 503 or 429 and Retry-After, so the device keeps the data. The devices buffer locally, retry with exponential backoff and jitter, honour Retry-After and send a batch id so a retry is deduplicated. That makes the fleet the big buffer instead of my heap.\n\nI only acknowledge data that is durable. If I need to ride out database slowdowns of minutes or hours, I put a durable log such as Kafka in front of the database and acknowledge after that write, with its own retention and lag alerts.\n\nThe workers are paced to the database with a concurrency limit, ideally adaptive based on write latency, because more workers against a slow database just add contention.\n\nUnder overload I shed in a defined order: routine samples before alarms, old data before fresh, and never the health checks. Under a long backlog I would process newest first, since stale telemetry is worth little.\n\nFor recovery I ramp admission back up gradually, because the retry surge can keep the system down after the vacuum ends. And I watch queue age rather than depth, rejection rate per class, end-to-end delay and database latency, and I test all this by deliberately slowing the database in a load test.',
+    followUps: [
+      {
+        prompt: 'You put Kafka between ingestion and the database. During a six-hour database incident the consumer lag reaches 50 million batches. What do you do when the database is back?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Estimate drain time from spare capacity: consumption rate minus incoming rate; if it is small, the backlog takes many hours',
+          'Raise write throughput temporarily: more partitions consumed in parallel, larger batched inserts, deferred index maintenance where safe',
+          'Prioritise fresh data: a separate consumer for new data while a lower-priority one backfills old data',
+          'Decide with the data owners whether old routine telemetry can be aggregated or dropped',
+          'Protect the database during catch-up with the same adaptive limits, or the backlog causes a second incident',
+        ],
+        modelAnswer:
+          'First I work out whether the backlog can be cleared at all: the drain rate is what the consumers can write minus what keeps arriving, and if the database only has twenty percent headroom, fifty million batches take a long time. Then I split fresh from old. A consumer group handles new data from the current offset so dashboards and alarms are live again quickly, and a separate, throttled backfill consumer works through the backlog at lower priority. I would speed the backfill with larger batched inserts and parallelism across partitions, staying within an adaptive limit on database latency so the catch-up does not cause the next incident. And I would ask the data owners whether six hours of routine samples need to be stored in full, or whether aggregating them would serve the purpose.',
+      },
+      {
+        prompt: 'A firmware bug makes 10% of devices ignore `Retry-After` and retry every 100 ms. How does your design cope?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Rejections are cheap, but at this rate they can still consume the edge capacity meant for well-behaved devices',
+          'Rate-limit per device identity at the edge, before parsing or authentication work where possible',
+          'Escalate for misbehaving devices: longer Retry-After, temporary blocking, or a lower-priority pool',
+          'Detect it with per-device and per-firmware-version metrics, and fix the firmware through a staged rollout',
+        ],
+        modelAnswer:
+          'A cheap rejection is still not free, and a hundred-millisecond retry loop from a tenth of the fleet can eat the edge capacity that well-behaved devices need. So rate limiting has to be per device identity, as early in the request path as possible, ideally at the load balancer or gateway before the body is parsed. Devices that exceed it get progressively longer Retry-After values and eventually a temporary block, and I would serve them from a separate low-priority pool so they cannot crowd out others. I would spot this through metrics by device and firmware version, since the misbehaving version will stand out, and fix it with a staged firmware rollout. Meanwhile their data is delayed rather than lost, as long as their local buffers hold.',
+      },
+    ],
+    prerequisites: ['Queues and thread pools', 'Retries with backoff', 'Load shedding'],
+    versions: [],
+    references: [
+      {
+        title: 'AWS Builders\' Library: Avoiding insurmountable queue backlogs',
+        url: 'https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/',
+        kind: 'article',
+      },
+      {
+        title: 'AWS Builders\' Library: Using load shedding to avoid overload',
+        url: 'https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/',
+        kind: 'article',
+      },
+      { title: 'Site Reliability Engineering, chapter 21: Handling Overload', url: 'https://sre.google/sre-book/handling-overload/', kind: 'book' },
+      {
+        title: 'Metastable Failures in Distributed Systems (Bronson, Aghayev, Charapko, Zhu)',
+        kind: 'paper',
+        locator: 'Proceedings of HotOS 2021',
+      },
+    ],
+    estimatedSeconds: 900,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

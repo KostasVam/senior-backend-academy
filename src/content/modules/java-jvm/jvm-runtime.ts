@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('java-jvm', 'jvm-runtime', [
   {
@@ -317,5 +317,729 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     ],
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'java-runtime-004',
+    tags: ['class-initialization', 'constant-variables', 'constructors', 'virtual-dispatch'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'When classes are initialised and what a superclass constructor sees',
+    prompt: 'The program runs without any system properties set. What does it print? The seven values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class InitOrder {
+
+              static class Config {
+                  static final String NAME = "pricing";
+                  static final String REGION = System.getProperty("region", "eu");
+
+                  static {
+                      System.out.println("Config init");
+                  }
+              }
+
+              static class Base {
+                  static {
+                      System.out.println("Base static");
+                  }
+
+                  Base() {
+                      System.out.println("Base() limit=" + limit());
+                  }
+
+                  int limit() {
+                      return -1;
+                  }
+              }
+
+              static class Child extends Base {
+                  static {
+                      System.out.println("Child static");
+                  }
+
+                  private int max = 10;
+
+                  Child() {
+                      System.out.println("Child() limit=" + limit());
+                  }
+
+                  @Override
+                  int limit() {
+                      return max;
+                  }
+              }
+
+              public static void main(String[] args) {
+                  System.out.println(Config.NAME);
+                  System.out.println(Config.REGION);
+                  new Child();
+              }
+          }
+        `,
+        expectedOutput: 'pricing\nConfig init\neu\nBase static\nChild static\nBase() limit=0\nChild() limit=10\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`pricing`, `Config init`, `eu`, `Base static`, `Child static`, `Base() limit=0`, `Child() limit=10`',
+        rationale:
+          'Correct. Reading a compile-time constant does not initialise `Config`; reading `REGION` does. Superclasses are initialised first, and the overridden `limit()` runs during the `Base` constructor, before `max` has been assigned.',
+      },
+      {
+        id: 'b',
+        text: '`Config init`, `pricing`, `eu`, `Base static`, `Child static`, `Base() limit=0`, `Child() limit=10`',
+        rationale:
+          '`NAME` is a `static final` field of type `String` initialised with a constant expression. The compiler copies the value into `main`, so reading it never touches `Config`.',
+      },
+      {
+        id: 'c',
+        text: '`pricing`, `Config init`, `eu`, `Base static`, `Child static`, `Base() limit=10`, `Child() limit=10`',
+        rationale:
+          'Field initialisers of `Child` run after the `Base` constructor returns. While `Base()` runs, `max` still has its default value 0.',
+      },
+      {
+        id: 'd',
+        text: '`pricing`, `Config init`, `eu`, `Base static`, `Child static`, `Base() limit=-1`, `Child() limit=10`',
+        rationale:
+          'Unlike C++, Java dispatches virtual calls on the run-time class even inside a constructor, so `Base()` calls the `Child` override.',
+      },
+      {
+        id: 'e',
+        text: '`pricing`, `Config init`, `eu`, `Child static`, `Base static`, `Base() limit=0`, `Child() limit=10`',
+        rationale: 'Initialising a class first initialises its superclass, so the static block of `Base` runs before that of `Child`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Three rules produce this output.\n\n**When a class is initialised (JLS 12.4.1).** A class is initialised on first active use: creating an instance, calling a static method, or reading or writing a static field, **unless the field is a constant variable**. `NAME` is `static final`, of type `String` and initialised with a constant expression, so the compiler inlines `"pricing"` into `main`, and `Config` is not touched. `REGION` is computed at run time, so reading it triggers initialisation: the static initialisers run in textual order and print `Config init` before the value is returned.\n\n**Superclass first (JLS 12.4.2).** Before `Child` is initialised, `Base` is initialised. Static blocks print `Base static`, then `Child static`.\n\n**Instance creation order (JLS 12.5).** `new Child()` allocates the object with all fields at default values, then calls `Child()`, whose first action is the implicit `super()`. Only after `Base()` returns do `Child`\'s field initialisers run (`max = 10`) and then the rest of the `Child()` body. `Base()` calls `limit()`, which is dispatched to the `Child` override and reads `max` while it is still 0.\n\nA detail worth knowing: if `max` were declared `private final int max = 10`, it would be a constant variable, the read would be inlined, and `Base()` would print 10.',
+    productionImplications:
+      'Calling overridable methods from constructors exposes half-initialised objects: fields read as 0 or `null`, validation runs on defaults, and in frameworks a subclass proxy can see uninitialised state. Keep constructors to assignments, or make the called methods `private` or `final`. Constant inlining has a deployment consequence too: changing the value of a public `static final` constant in a library does not change callers until they are recompiled. Lazy class initialisation is also what makes the holder idiom (`private static class Holder { static final X INSTANCE = ... }`) a thread-safe lazy singleton.',
+    misconceptions: [
+      {
+        claim: 'Any access to a static field initialises its class.',
+        correction:
+          'Reading a constant variable (a `static final` primitive or `String` with a constant initialiser) does not, because the compiler inlines the value at the use site.',
+      },
+      {
+        claim: 'Inside a constructor, calls to overridable methods go to the class being constructed.',
+        correction: 'Java always dispatches on the run-time class, so the subclass override runs before the subclass constructor has initialised its fields.',
+      },
+    ],
+    modelAnswer:
+      'It prints pricing first without initialising Config, because NAME is a compile-time constant and the compiler inlines it. Reading REGION is a real static field access, so Config is initialised then, and Config init is printed before eu. new Child initialises Base before Child, so the two static blocks come in that order. Then the Base constructor runs before Child has assigned its field, and the virtual call goes to the Child override, which still sees max as zero. After super returns, max becomes ten and the Child constructor prints ten. The practical lesson is not to call overridable methods from a constructor.',
+    followUps: [
+      {
+        prompt: 'Why is the holder idiom a thread-safe lazy singleton without any `volatile` or locking in your code?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The nested `Holder` class is initialised only when `getInstance()` first reads `Holder.INSTANCE`',
+          'Class initialisation is performed under an initialisation lock by the JVM (JLS 12.4.2), so only one thread runs the static initialiser',
+          'Other threads wait and then see the fully initialised state, with a happens-before edge',
+          'Caveat: if the initialiser throws, the class is unusable for the rest of the JVM\'s life',
+        ],
+      },
+      {
+        prompt: 'Two classes each read a static field of the other in their static initialisers, and two threads trigger them at the same time. What can happen?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Each thread holds the initialisation of one class and waits for the other: a class initialisation deadlock',
+          'The threads show as RUNNABLE or waiting in `<clinit>` frames, and the JVM\'s deadlock detection does not report it as a monitor deadlock',
+          'In a single thread the same cycle does not deadlock, but one class observes the other\'s fields at default values',
+          'Avoid cycles between static initialisers; keep them small and free of cross-class dependencies',
+        ],
+      },
+    ],
+    prerequisites: ['Static and instance initialisers', 'Constructor chaining', 'Virtual method dispatch'],
+    versions: [{ tech: 'Java', range: '1.0+' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 12.4.1: When Initialization Occurs',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4.1',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 12.5: Creation of New Class Instances',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.5',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 4.12.4: final Variables (constant variables)',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.4',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Is `Config.NAME` a constant variable?', 'When do the field initialisers of `Child` run relative to the `Base` constructor?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-005',
+    tags: ['class-initialization', 'noclassdeffounderror', 'exceptionininitializererror', 'startup-failures'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A class that cannot be initialised on every request',
+    prompt:
+      'Since a deployment at 08:00, every invoice request on a JDK 21 service fails. The log shows the excerpt below about 18,000 times; the first occurrence on a request thread is at 08:00:09. The jar containing `com.example.billing.TaxTables` is present in the container image, and the previous release, which used the same jar, was healthy.\n\nWhich reading of the log and which action are correct?',
+    exhibits: [
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Application log (excerpt)',
+        code: code`
+          2026-11-30T09:14:31.877Z ERROR [http-nio-8080-exec-7] c.e.b.InvoiceController - Request failed
+          java.lang.NoClassDefFoundError: Could not initialize class com.example.billing.TaxTables
+              at com.example.billing.InvoiceService.totalFor(InvoiceService.java:57)
+              at com.example.billing.InvoiceController.create(InvoiceController.java:31)
+              ...
+          Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.NumberFormatException: For input string: "19%" [in thread "main"]
+              at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+              at java.base/java.lang.Integer.parseInt(Integer.java:662)
+              at java.base/java.lang.Integer.parseInt(Integer.java:778)
+              at com.example.billing.TaxTables.<clinit>(TaxTables.java:14)
+              at com.example.billing.StartupWarmup.run(StartupWarmup.java:22)
+              ...
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'static-init',
+        text: 'Its static initialiser failed once, on `main` at start-up, and the class is now unusable in this JVM. Fix the parsed value and restart.',
+        rationale:
+          'Correct. "Could not initialize class" means the class was found and loaded, but an earlier initialisation attempt failed. The JVM marks it erroneous and never retries; the cause line shows the original failure in thread `main`.',
+      },
+      {
+        id: 'classpath',
+        text: 'The class is missing from the run-time classpath or comes from a different jar version. Compare the image\'s classpath with the build.',
+        rationale:
+          'A class that cannot be found produces `NoClassDefFoundError: com/example/billing/TaxTables` caused by `ClassNotFoundException`. Here the JVM found the class and ran its static initialiser.',
+      },
+      {
+        id: 'retry',
+        text: 'The JVM retries initialisation on every use, and it keeps failing because a dependency is still unavailable. Retry the first call with backoff.',
+        rationale:
+          'Initialisation is attempted once. After it fails the class stays in the erroneous state, and every later use throws `NoClassDefFoundError` immediately without running the initialiser again.',
+      },
+      {
+        id: 'unloaded',
+        text: 'The GC unloaded `TaxTables` under metaspace pressure, and reloading it fails. Raise `-XX:MaxMetaspaceSize`.',
+        rationale:
+          'Classes of the application class loader are never unloaded while the loader is alive, and a metaspace shortage is reported as `OutOfMemoryError: Metaspace`.',
+      },
+      {
+        id: 'loader',
+        text: 'Request threads have a different context class loader from `main`, which cannot see the class. Set the context class loader on the request pool.',
+        rationale:
+          'Static references such as `TaxTables.rate()` in `InvoiceService` are resolved by the defining loader of `InvoiceService`, not the thread\'s context class loader, and that loader clearly found the class.',
+      },
+    ],
+    answer: 'static-init',
+    explanation:
+      'Class initialisation runs at most once per class and class loader (JLS 12.4.2). If the static initialiser completes abruptly:\n\n1. The thread that triggered it gets an `ExceptionInInitializerError` wrapping the original exception (for a checked exception or `RuntimeException`; an `Error` propagates as itself).\n2. The class is marked **erroneous**.\n3. Every later attempt to use it, on any thread, fails immediately with `NoClassDefFoundError: Could not initialize class ...`. The initialiser is not run again.\n\nHere `TaxTables` parses a tax rate during static initialisation and receives `"19%"`, presumably from configuration changed in the deployment. The first use happened in a start-up warm-up on `main`. Since JDK 18 (and in recent JDK 17 updates) the JVM records that first failure and attaches it as the cause of later `NoClassDefFoundError`s, which is the `Caused by: ... [in thread "main"]` line. On older JDKs the `NoClassDefFoundError` has no cause and the original `ExceptionInInitializerError` has to be found in the earliest log lines after start-up.\n\nThe only way out is a new JVM with a working initialiser: correct the configuration and restart. The durable fix is to keep fallible work, such as parsing configuration or calling remote services, out of static initialisers.',
+    productionImplications:
+      'A failing static initialiser converts one bad value into a permanently broken process that still passes liveness checks, and its real cause is logged once, often during start-up, while the misleading `NoClassDefFoundError` floods the logs. Load and validate configuration explicitly at start-up and fail the start-up (and the readiness probe) when it is invalid, so a rolling deployment stops at the first instance. When triaging, read "Could not initialize class" as "look for the first failure", and "NoClassDefFoundError: a/b/C" with `ClassNotFoundException` as a packaging problem.',
+    misconceptions: [
+      {
+        claim: '`NoClassDefFoundError` always means the class is missing from the classpath.',
+        correction:
+          'With the message "Could not initialize class", the class was found; its static initialisation failed earlier. Only the variant caused by `ClassNotFoundException` means it could not be found.',
+      },
+      {
+        claim: 'If static initialisation fails, the JVM will try again the next time the class is used.',
+        correction: 'The class stays in the erroneous state for the lifetime of its class loader. Only a new JVM (or a new class loader) gets another attempt.',
+      },
+    ],
+    modelAnswer:
+      'The class was found and loaded; what failed is its static initialiser. The caused-by line shows it: on the main thread during start-up, TaxTables tried to parse "19%" as an integer and threw. When a static initialiser fails, the JVM marks the class as erroneous and never runs it again, so every later use on any thread throws NoClassDefFoundError with "Could not initialize class". So this is not a classpath problem, and retrying will not help. I would fix the value, probably configuration changed in the deployment, and restart. Longer term I would move configuration parsing out of static initialisers into explicit start-up validation that fails readiness, so the rollout stops at the first bad instance.',
+    followUps: [
+      {
+        prompt: 'On an older JDK the `NoClassDefFoundError` has no cause and the start-up logs have rotated away. How do you find the original failure?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Restart one instance with log retention or console capture and look for the first `ExceptionInInitializerError`',
+          'Reproduce locally with the same configuration and environment variables',
+          'Read the class\'s static initialisers and static field initialisers for fallible calls',
+          'A debugger or `-Xlog:class+init` (where available) can show initialisation failures',
+        ],
+      },
+      {
+        prompt: 'Why is a remote call in a static initialiser worse than a remote call in a Spring `@PostConstruct` method?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A failing static initialiser makes the class unusable until the JVM restarts; a bean failure fails the context start-up visibly',
+          'Static initialisation runs on whichever thread first touches the class, possibly a request thread, holding the init lock while others block',
+          'Static state cannot be replaced in tests or reconfigured',
+          'Explicit lifecycle methods can be retried, timed out and reported through health checks',
+        ],
+      },
+    ],
+    prerequisites: ['Class loading and initialisation', 'Static initialisers', 'Reading stack traces'],
+    versions: [
+      { tech: 'Java', range: '18+', note: 'The original initialisation failure is attached as the cause of later NoClassDefFoundErrors since JDK 18 (also present in recent JDK 17 updates).' },
+    ],
+    references: [
+      {
+        title: 'Java Language Specification, section 12.4.2: Detailed Initialization Procedure',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4.2',
+        kind: 'spec',
+      },
+      {
+        title: 'ExceptionInInitializerError (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ExceptionInInitializerError.html',
+        kind: 'official',
+      },
+      {
+        title: 'NoClassDefFoundError (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NoClassDefFoundError.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Does "Could not initialize class" say the class was not found?', 'In which thread did the original exception happen, and when?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-006',
+    tags: ['jvm-memory-areas', 'stack', 'heap', 'metaspace', 'code-cache'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Where the JVM keeps each kind of data',
+    prompt: 'Match each piece of data in a running HotSpot JVM (Java 17 or later) to the memory area where it lives.',
+    left: [
+      { id: 'locals', text: 'The `int` and reference local variables of a method that is currently executing' },
+      { id: 'object', text: 'An `ArrayList` created with `new` and stored in a field of a singleton service' },
+      { id: 'class-meta', text: 'The bytecode, method metadata and runtime constant pool of a loaded class' },
+      { id: 'jit-code', text: 'Machine code produced by the C2 compiler for a hot method' },
+      { id: 'direct', text: 'The contents of a buffer obtained from `ByteBuffer.allocateDirect(1 << 20)`' },
+    ],
+    right: [
+      { id: 'stack', text: 'The frame of the executing thread on its Java stack' },
+      { id: 'heap', text: 'The Java heap' },
+      { id: 'metaspace', text: 'Metaspace (native memory)' },
+      { id: 'code-cache', text: 'The code cache' },
+      { id: 'native-direct', text: 'Native memory outside the heap, limited by `-XX:MaxDirectMemorySize`' },
+      { id: 'permgen', text: 'The permanent generation of the heap' },
+      { id: 'class-space-heap', text: 'A compressed class space inside the Java heap' },
+    ],
+    pairs: { locals: 'stack', object: 'heap', 'class-meta': 'metaspace', 'jit-code': 'code-cache', direct: 'native-direct' },
+    explanation:
+      'A JVM process has several distinct memory areas, and each is sized and fails differently:\n\n- **Java stacks**: one per thread. Each method invocation pushes a frame with its local variables, operand stack and return information. Local primitives and references live there; the objects they refer to do not. Exhaustion: `StackOverflowError`.\n- **Java heap**: every object and array created with `new` that escapes the method, here an `ArrayList` reachable from a long-lived service. Managed by the garbage collector, bounded by `-Xmx`.\n- **Metaspace**: class metadata (bytecode, method structures, constant pools), allocated in native memory per class loader since Java 8. The compressed class space, when enabled, is part of metaspace, not of the heap.\n- **Code cache**: machine code generated by the JIT compilers, bounded by `-XX:ReservedCodeCacheSize`.\n- **Direct buffers**: memory allocated outside the heap for NIO, so the operating system can do I/O without copying. Only a small `DirectByteBuffer` object lives on the heap; the memory itself is native and is limited by `-XX:MaxDirectMemorySize`.\n\nThe permanent generation, which held class metadata inside the heap, was removed in Java 8 (JEP 122).',
+    productionImplications:
+      'Knowing the areas tells you which limit an error points at: `OutOfMemoryError: Java heap space`, `Metaspace`, `Direct buffer memory` and `unable to create native thread` each have different causes and fixes, and a container OOM kill without any of them points at the total of all areas exceeding the limit. Size the container for heap plus metaspace, code cache, thread stacks, GC structures and direct memory, and use Native Memory Tracking (`-XX:NativeMemoryTracking=summary`) to see the breakdown. Netty and other NIO-heavy libraries make direct memory a common surprise.',
+    misconceptions: [
+      {
+        claim: 'Objects created inside a method are allocated on that thread\'s stack.',
+        correction:
+          'Objects live on the heap; the stack holds only the reference. HotSpot can eliminate allocations of non-escaping objects through scalar replacement, but it does not move whole objects to the stack.',
+      },
+      {
+        claim: 'Class metadata is part of the heap, so `-Xmx` limits it.',
+        correction: 'Since Java 8 it lives in metaspace, in native memory, which is unbounded by default unless `-XX:MaxMetaspaceSize` is set.',
+      },
+    ],
+    modelAnswer:
+      'Local variables, including references, live in the frame on the thread\'s stack. The ArrayList and everything else created with new and kept beyond the method live on the heap. Class metadata, the bytecode and constant pool, lives in metaspace, which is native memory since Java 8 when PermGen was removed. JIT-compiled code goes into the code cache. And a direct ByteBuffer only has a small object on the heap; the buffer memory itself is native, bounded by MaxDirectMemorySize. That map matters because each area has its own limit and its own OutOfMemoryError message.',
+    followUps: [
+      {
+        prompt: 'Where do static fields and interned strings live in a current HotSpot JVM?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Static field values are stored with the `java.lang.Class` mirror object, which is on the heap',
+          'Interned strings and string literals are ordinary heap objects referenced from the string table',
+          'Both moved out of the permanent generation before it was removed',
+          'So they are bounded by `-Xmx` and collected like other objects when unreachable',
+        ],
+      },
+      {
+        prompt: 'A service using an NIO-based HTTP client fails with `OutOfMemoryError: Cannot reserve ... bytes of direct buffer memory` while the heap is half empty. Explain and fix.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Direct buffers are freed only when their small heap objects are collected, or explicitly by pooling libraries',
+          'With a large, quiet heap, collections are rare, so native memory piles up until the direct limit is hit',
+          'The JDK triggers a `System.gc()` before failing, which does not help with `-XX:+DisableExplicitGC`',
+          'Fix leaks of pooled buffers, size `MaxDirectMemorySize` deliberately, and do not disable explicit GC in NIO-heavy services',
+        ],
+      },
+    ],
+    prerequisites: ['Threads', 'Garbage collection basics'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Metaspace replaced the permanent generation in Java 8 (JEP 122).' }],
+    references: [
+      {
+        title: 'Java Virtual Machine Specification, section 2.5: Run-Time Data Areas',
+        url: 'https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5',
+        kind: 'spec',
+      },
+      { title: 'JEP 122: Remove the Permanent Generation', url: 'https://openjdk.org/jeps/122', kind: 'spec' },
+      {
+        title: 'ByteBuffer: Direct versus non-direct buffers (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-007',
+    tags: ['jit', 'implicit-exceptions', 'stack-traces', 'helpful-npe', 'diagnostics'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Null pointer exceptions that lose their stack traces',
+    prompt:
+      'A JDK 21 service logs every failed refund with `log.error("Refund failed for order {}", orderId, e)`. After a restart the errors carry a detailed message and a full stack trace. A few hours later the same failures are logged with nothing but the exception class name. No configuration or code changed in between, and the logging setup prints full stack traces for all other exceptions.\n\nWhat explains the change?',
+    exhibits: [
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Application log, same day',
+        code: code`
+          09:02:11.405 ERROR [exec-3] c.e.r.RefundHandler - Refund failed for order 81723
+          java.lang.NullPointerException: Cannot invoke "String.length()" because "reference" is null
+              at com.example.refunds.ReferenceValidator.check(ReferenceValidator.java:28)
+              at com.example.refunds.RefundHandler.handle(RefundHandler.java:64)
+              ...
+
+          14:47:52.118 ERROR [exec-11] c.e.r.RefundHandler - Refund failed for order 90341
+          java.lang.NullPointerException
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'fast-throw',
+        text: 'The JIT recompiled the hot throwing method to reuse a preallocated `NullPointerException`, which has no stack trace and no message.',
+        rationale:
+          'Correct. HotSpot\'s `-XX:+OmitStackTraceInFastThrow` is on by default. Hot sites that repeatedly throw implicit exceptions switch to a shared preallocated instance, which has an empty stack trace and a `null` message.',
+      },
+      {
+        id: 'logger',
+        text: 'The logging framework stops printing stack traces for an exception it has already logged many times, to protect the disk.',
+        rationale:
+          'The message is missing too, and the logger only prints what `getMessage()` returns. The change happens inside the exception object, not in the appender.',
+      },
+      {
+        id: 'helpful-off',
+        text: 'Helpful NullPointerException messages are switched off automatically once the JIT is active, and the stack trace is dropped with them.',
+        rationale:
+          'Helpful messages are computed on demand by `getMessage()` and stay enabled. They are missing here because this exception object was never thrown with a stack trace or bytecode location to analyse.',
+      },
+      {
+        id: 'depth',
+        text: 'The call stack grew deeper than `-XX:MaxJavaStackTraceDepth`, so the JVM discarded the trace.',
+        rationale:
+          'That option truncates a trace to a maximum number of frames (1024 by default); it does not remove the trace entirely or the message.',
+      },
+      {
+        id: 'explicit',
+        text: 'These later errors are a different bug: a library throws `new NullPointerException()` explicitly, and explicitly created exceptions have no stack trace.',
+        rationale:
+          'A `Throwable` fills in its stack trace when it is constructed, whoever creates it. An explicit `throw new NullPointerException()` still has a full trace.',
+      },
+    ],
+    answer: 'fast-throw',
+    explanation:
+      'HotSpot treats exceptions that the JVM itself raises from bytecode, such as `NullPointerException`, `ArithmeticException`, `ArrayIndexOutOfBoundsException`, `ArrayStoreException` and `ClassCastException`, as **implicit exceptions**. Creating each one with a stack trace is expensive. When C2 sees that a particular site in a compiled method throws the same implicit exception repeatedly, it can recompile the method to throw a **preallocated exception object** instead. That object has no stack trace, and because it was not created at a specific bytecode, it has no helpful NPE message either: `getMessage()` returns `null`.\n\nThis is controlled by `-XX:+OmitStackTraceInFastThrow`, which is on by default. Reproducing it is easy: a loop that calls `s.length()` on `null` and catches the exception gets traces at first and, after a few thousand iterations on JDK 21, an exception whose `getStackTrace()` is empty. With `-XX:-OmitStackTraceInFastThrow` it never happens.\n\nThe early log entries therefore show the real location (`ReferenceValidator.check`, line 28), and the later ones are the same failure after the method became hot.',
+    productionImplications:
+      'Stack-less exceptions appear exactly when a failure is frequent, which is when you most need to know where it comes from. When you see them, search the logs for the first occurrences after the last restart, which still carry the trace. Many teams run with `-XX:-OmitStackTraceInFastThrow` in production; the cost is building stack traces for every implicit exception, which matters only if a hot path throws them in large numbers, and that is a bug worth fixing anyway. Error dashboards that group by message also split one problem into "with message" and "without message" groups.',
+    misconceptions: [
+      {
+        claim: 'Every exception in Java has a stack trace unless the code disables it.',
+        correction:
+          'The JIT can replace implicit exceptions at hot throw sites with preallocated instances that have no trace and no message, by default.',
+      },
+      {
+        claim: 'Once the stack traces disappear, the location of the bug is lost.',
+        correction:
+          'The first occurrences after each restart still have full traces, and disabling the optimisation with `-XX:-OmitStackTraceInFastThrow` restores them permanently.',
+      },
+    ],
+    modelAnswer:
+      'This is the JIT\'s fast-throw optimisation. Once a compiled method throws the same implicit exception, like a null dereference, many times from one site, C2 recompiles it to throw a preallocated NullPointerException. That object has no stack trace and no helpful message, so the log only shows the class name. It is on by default through OmitStackTraceInFastThrow. To find the location I look at the first occurrences after the last restart, which still have the full trace, here ReferenceValidator line twenty-eight. In production I usually run with minus OmitStackTraceInFastThrow, because the cost only matters if a hot path throws constantly, and that is a bug in itself.',
+    followUps: [
+      {
+        prompt: 'What does it cost to create an exception, and how do some libraries make exceptions cheap on purpose?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The main cost is `fillInStackTrace`, which walks the stack; deeper stacks cost more',
+          'The constructor `Throwable(message, cause, enableSuppression, writableStackTrace)` with `writableStackTrace=false` skips it',
+          'Some libraries also reuse a preallocated exception for control flow',
+          'Cheap exceptions trade diagnosability for speed; use them only for expected, high-frequency signals',
+        ],
+      },
+      {
+        prompt: 'How do helpful NullPointerException messages find the variable name, and when do they show `<local4>` instead?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The JVM analyses the bytecode at the failing instruction lazily, when `getMessage()` is first called',
+          'Names of locals and parameters come from the `LocalVariableTable`, present only when compiled with `-g` (build tools do this by default)',
+          'Without it, the message uses slot numbers such as `<local4>` or `<parameter1>`',
+          'Enabled by default since JDK 15; controlled by `-XX:+ShowCodeDetailsInExceptionMessages`',
+        ],
+      },
+    ],
+    prerequisites: ['JIT compilation', 'Exceptions and stack traces'],
+    versions: [
+      { tech: 'Java', range: '17 to 25', note: '`OmitStackTraceInFastThrow` is on by default. Helpful NullPointerException messages (JEP 358) are on by default since JDK 15.' },
+    ],
+    references: [
+      { title: 'JEP 358: Helpful NullPointerExceptions', url: 'https://openjdk.org/jeps/358', kind: 'spec' },
+      {
+        title: 'Throwable (Java SE 21 API): constructor with writableStackTrace',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html',
+        kind: 'official',
+      },
+      { title: 'The java command (Java SE 21): ShowCodeDetailsInExceptionMessages', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html', kind: 'official' },
+    ],
+    hints: ['The message disappeared along with the trace. What object could have neither?', 'What does the JIT do with code paths that throw very often?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-008',
+    tags: ['jit', 'escape-analysis', 'scalar-replacement', 'allocation'],
+    difficulty: 'advanced',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'What escape analysis does with non-escaping objects',
+    prompt:
+      'When escape analysis in HotSpot\'s C2 compiler proves that an object does not escape a compiled method, the JVM allocates that object as a whole on the thread\'s stack instead of on the heap.',
+    answer: false,
+    explanation:
+      'HotSpot does not perform stack allocation. Its HotSpot performance guide states this explicitly: the server compiler "does not replace a heap allocation with a stack allocation for objects that do not globally escape".\n\nWhat C2 does instead, after inlining, is:\n\n- **Scalar replacement**: an object that does not escape at all (`NoEscape`) is broken into its fields, which become ordinary local values in registers or stack slots. The allocation disappears entirely; there is no object anywhere.\n- **Lock elision**: synchronisation on objects that do not escape the thread is removed.\n\nThe difference matters. Scalar replacement only works when the compiler can see every use of the object, which in practice depends on **inlining**: if the object is passed to a method that is not inlined, it escapes as an argument and is allocated on the heap normally. It also fails for objects that flow into merges the compiler cannot split, or arrays indexed with unknown values. Objects that are only partly non-escaping are allocated on the heap like any other.',
+    productionImplications:
+      'Escape analysis is why small temporary objects (iterators, lambdas, `Optional`, tuples) are often free in hot code, and why micro-benchmarks of allocation can be misleading. But it is fragile: a method growing beyond inlining limits, a megamorphic call, or a debugging agent can make allocations reappear. Measure allocation with JFR or an allocation profiler rather than assuming it is optimised away, and remember that allocation in a TLAB is cheap anyway; the cost of garbage is in collection pressure, not in the `new` itself.',
+    misconceptions: [
+      {
+        claim: 'The JVM puts short-lived objects on the stack.',
+        correction:
+          'HotSpot allocates objects on the heap, usually in a thread-local allocation buffer. Escape analysis can remove the allocation entirely by scalar replacement, which is different from moving the object to the stack.',
+      },
+      {
+        claim: 'Escape analysis works on any object that does not leave the method in the source code.',
+        correction: 'It works on compiled code after inlining. An object passed to a method that is not inlined counts as escaping.',
+      },
+    ],
+    modelAnswer:
+      'False. HotSpot does not stack-allocate objects; the HotSpot documentation says so directly. What C2 does with an object that provably does not escape is scalar replacement: it removes the allocation and keeps the fields as plain local values in registers or stack slots, and it can remove locks on objects that do not escape the thread. The key dependency is inlining, because the compiler has to see every use of the object, so an object passed into a method that is not inlined is allocated on the heap as usual.',
+    followUps: [
+      {
+        prompt: 'A benchmark shows zero allocation for a method that creates a temporary record in a loop. In production JFR shows millions of those records allocated. What could explain the difference?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'In production the surrounding method may not be inlined (too large, megamorphic call site, different profile)',
+          'Without inlining the record escapes as an argument and scalar replacement is impossible',
+          'Code may still run in C1 or the interpreter for less hot paths',
+          'Verify with JFR allocation events or `-XX:+PrintEscapeAnalysis` style diagnostics on a debug build, not by assumption',
+        ],
+      },
+      {
+        prompt: 'Why is a heap allocation in HotSpot cheap, and where does the real cost of short-lived objects show up?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each thread allocates by bumping a pointer in its own thread-local allocation buffer (TLAB), without locking',
+          'Short-lived objects die in the young generation, and copying collectors spend time only on survivors',
+          'The cost appears as more frequent young collections and higher memory bandwidth',
+          'Large objects bypass TLABs and, in G1, may be humongous and allocated in the old generation',
+        ],
+      },
+    ],
+    prerequisites: ['JIT compilation and inlining', 'Heap allocation'],
+    versions: [{ tech: 'Java', range: '6u23+', note: 'Escape analysis is enabled by default in C2 since Java 6u23.' }],
+    references: [
+      {
+        title: 'Java HotSpot Virtual Machine Performance Enhancements (Java SE 21): Escape Analysis',
+        url: 'https://docs.oracle.com/en/java/javase/21/vm/java-hotspot-virtual-machine-performance-enhancements.html',
+        kind: 'official',
+      },
+      { title: 'Optimizing Java (Evans, Gough, Newland)', kind: 'book', locator: 'Chapter 10: Understanding JIT Compilation' },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-009',
+    tags: ['jit', 'inlining', 'megamorphic-call-sites', 'type-profile', 'performance'],
+    difficulty: 'expert',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A benchmark that slows down when a third fee type is added',
+    prompt:
+      'A JMH benchmark on JDK 21 measures a loop that calls `fee.apply(amount)` on each element of a list of `Fee` objects, where `Fee` is an interface with tiny implementations. The list always has the same size and its order is shuffled randomly. Only the mix of implementation classes changes between runs.\n\nWhich explanation fits the results?',
+    exhibits: [
+      {
+        id: 'results',
+        kind: 'table',
+        title: 'Average time per call (warm, C2-compiled)',
+        columns: ['Run', 'Classes at the call site', 'Share of calls', 'ns per call'],
+        rows: [
+          ['1', '`FlatFee`', '100%', 1.1],
+          ['2', '`FlatFee`, `PercentFee`', '50% / 50%', 1.4],
+          ['3', '`FlatFee`, `PercentFee`, `TieredFee`', '34% / 33% / 33%', 4.8],
+          ['4', '`FlatFee`, `PercentFee`, `TieredFee`', '95% / 3% / 2%', 1.6],
+        ],
+        caption: 'Fictional measurements for illustration; the shape is typical of HotSpot.',
+      },
+    ],
+    options: [
+      {
+        id: 'profile-inlining',
+        text: 'C2 inlines sites that see one or two classes; with three evenly mixed it emits a real interface call, while in run 4 the dominant class is still inlined.',
+        rationale:
+          'Correct. Inlining is driven by the receiver type profile. Monomorphic and bimorphic sites are inlined with guards. Beyond that, C2 inlines only a receiver that dominates the profile (90% by default) and dispatches the rest virtually.',
+      },
+      {
+        id: 'itable',
+        text: 'Interface dispatch searches an itable whose cost grows with the number of loaded implementations, so each new class slows every call.',
+        rationale:
+          'Run 4 has the same three classes loaded as run 3 and is three times faster. The cost depends on what the call site sees, not on how many implementations exist.',
+      },
+      {
+        id: 'deopt-loop',
+        text: 'Adding the third class invalidated earlier optimisations, and the method keeps deoptimising and recompiling for the whole run.',
+        rationale:
+          'A deoptimisation is followed by recompilation with the updated profile, after which the code is stable. A permanent deoptimisation loop would show in JFR and would not depend on the class shares.',
+      },
+      {
+        id: 'c1-only',
+        text: 'C2 refuses to compile methods with call sites that see more than two receiver classes, so in run 3 the loop runs in C1 code.',
+        rationale:
+          'C2 compiles the method in every run; at a megamorphic site it emits a virtual or interface call instead of inlining. Run 4 shows that three classes alone do not prevent optimisation.',
+      },
+      {
+        id: 'branch-prediction',
+        text: 'The CPU cannot predict the indirect branch for a randomly ordered list; in run 4 the order is mostly predictable, so the compiled code is the same in all runs.',
+        rationale:
+          'Run 2 is just as random at 50% / 50% and stays fast. The jump happens exactly when a third class appears in significant share, which is what changes the compiled code.',
+      },
+    ],
+    answer: 'profile-inlining',
+    explanation:
+      'C2 decides how to compile `fee.apply(amount)` from the **receiver type profile** that the interpreter and C1 collected at that call site:\n\n- **Monomorphic** (one class seen): the method is inlined behind a cheap class check. If another class appears later, the check fails and the code is deoptimised and recompiled.\n- **Bimorphic** (two classes): both implementations are inlined behind two checks.\n- **Megamorphic** (more classes): C2 emits a real virtual or interface call. Only if one receiver accounts for a large share of the profile (`TypeProfileMajorReceiverPercent`, 90 by default) does it inline that one behind a check and use the virtual call for the rest.\n\nThe real price of a megamorphic call is not the dispatch instruction but **lost inlining**: the tiny method bodies can no longer be merged into the loop, so constant folding, register allocation across the call and loop optimisations stop at the call boundary. That is why run 3 is several times slower while run 4, with the same three classes but one dominant, is almost as fast as run 2.\n\nClass hierarchy analysis adds another case: if only one implementation of an interface method is loaded at all, C2 can inline without consulting the profile, and deoptimise if another class is loaded later.',
+    productionImplications:
+      'Megamorphic call sites matter in the hot inner loops of parsers, serialisers, rule engines and stream pipelines, where a shared `Function` or visitor call sees many lambda classes. Symptoms are a hot method that does not speed up after warm-up and profiles dominated by `itable stub` or `vtable stub` frames. Remedies, in order: measure with JMH and a profiler that shows inlining decisions, restructure so each call site sees few types (split loops by type, or specialise code paths), and only then consider manual dispatch such as a `switch` over a sealed type. Benchmarks that use a single implementation can overstate real-world performance for exactly this reason.',
+    misconceptions: [
+      {
+        claim: 'Interface calls are inherently slow in Java.',
+        correction: 'Monomorphic and bimorphic interface calls are inlined and cost almost nothing. Only megamorphic sites pay for real dispatch and, more importantly, lose inlining.',
+      },
+      {
+        claim: 'The JIT optimises a method based on the classes that exist in the application.',
+        correction:
+          'It mostly optimises per call site from the observed receiver types. The same interface can be fast at one site and megamorphic at another.',
+      },
+    ],
+    modelAnswer:
+      'This is the type profile driving inlining. C2 looks at which receiver classes a call site has seen. With one class it inlines behind a type check, with two it inlines both behind two checks, and that is runs one and two. With three classes in roughly equal shares the site is megamorphic, so C2 emits a real interface call, and what really costs is not the dispatch but that the small fee methods can no longer be inlined into the loop, so all the optimisations across that boundary are lost. Run four has the same three classes, but one of them makes up ninety-five percent, above the ninety percent threshold, so C2 still inlines that one and only the rare calls go through the slow path.',
+    followUps: [
+      {
+        prompt: 'How would you confirm this explanation rather than infer it from timings?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Print inlining decisions with `-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining`, which reports the call site as megamorphic or inlined',
+          'Use a profiler that shows itable or vtable stubs and compiled versus inlined frames (for example async-profiler or JMH\'s perfasm)',
+          'Vary only the class mix, as here, and keep data sizes and order constant',
+          'Check JFR compilation and deoptimisation events for stability',
+        ],
+      },
+      {
+        prompt: 'A hot `stream().map(...).filter(...)` pipeline is used with many different lambdas across the code base. Why can that be slower than the same pipeline in a micro-benchmark?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The call sites inside the shared stream implementation see every lambda class used anywhere: they become megamorphic',
+          'In a micro-benchmark only one lambda reaches them, so everything inlines into one tight loop',
+          'Inlining of the outer call into the caller can recover specialisation, but only within inlining limits',
+          'For critical loops a plain loop or a specialised method gives predictable code',
+        ],
+      },
+    ],
+    prerequisites: ['JIT compilation', 'Virtual dispatch', 'Inlining'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Behaviour of HotSpot C2; `TypeProfileMajorReceiverPercent` defaults to 90 on JDK 17 and 21.' }],
+    references: [
+      { title: 'The Black Magic of (Java) Method Dispatch (Shipilev)', url: 'https://shipilev.net/blog/2015/black-magic-method-dispatch/', kind: 'article' },
+      { title: 'Java Performance, 2nd edition (Oaks)', kind: 'book', locator: 'Chapter 4: Working with the JIT Compiler' },
+      { title: 'Optimizing Java (Evans, Gough, Newland)', kind: 'book', locator: 'Chapter 10: Understanding JIT Compilation' },
+    ],
+    hints: ['Runs 3 and 4 load the same classes. What differs between them?', 'What can the JIT do with a call when it knows the receiver class?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'java-runtime-010',
+    tags: ['object-layout', 'memory-footprint', 'boxing', 'compressed-oops'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    unit: 'MB (10^6 bytes)',
+    title: 'Heap footprint of a list of a million boxed longs',
+    prompt:
+      'A service keeps `List<Long> ids = new ArrayList<>(1_000_000)` filled with one million distinct values, all larger than 127. Estimate the heap retained by the list, its backing array and the `Long` objects together, in MB (10^6 bytes).\n\nAssume a 64-bit HotSpot JVM on JDK 21 with default settings and a heap below 32 GB: compressed object references (4 bytes each), a 12-byte object header, a 16-byte array header, objects aligned to 8 bytes, and no other object referencing the `Long` values.',
+    expected: 28,
+    fullWithinPct: 10,
+    partialWithinFactor: 2,
+    explanation:
+      'Add up three parts.\n\n**The `Long` objects.** Each has a 12-byte header and an 8-byte `long` field: 20 bytes, rounded up to the 8-byte alignment: **24 bytes**. Values above 127 are not cached, so there are one million of them: 24,000,000 bytes.\n\n**The backing `Object[]`.** The list was created with capacity 1,000,000, so the array has exactly that many slots. A 16-byte header plus 1,000,000 references of 4 bytes: 4,000,016 bytes.\n\n**The `ArrayList` object.** A header plus `size`, `modCount` and the array reference: 24 bytes, negligible.\n\nTotal: 24,000,000 + 4,000,016 + 24 = 28,000,040 bytes, about **28 MB**. A `long[1_000_000]` holds the same data in 8,000,016 bytes, about 8 MB, so boxing costs a factor of 3.5 here. Measuring heap usage before and after filling such a list on JDK 21 gives 28.0 MB.\n\nTwo common mistakes: counting a `Long` as 8 or 16 bytes (ignoring the header or the padding), and forgetting the references in the array.',
+    productionImplications:
+      'Boxed collections are a frequent cause of large live sets in caches, in-memory indexes and batch jobs: every element costs a header, padding and a reference, and the objects are scattered across the heap, which also hurts cache locality and GC marking time. For large numeric data use primitive arrays, `LongStream`, or a primitive collection library, and measure with a heap histogram (`jcmd <pid> GC.class_histogram`) rather than guessing. Layout depends on settings: compact object headers (JDK 25, opt-in) shrink a `Long` to 16 bytes, and heaps of 32 GB or more lose compressed references, doubling the reference size.',
+    misconceptions: [
+      {
+        claim: 'A `Long` takes 8 bytes, like the primitive it wraps.',
+        correction: 'The object needs a header too. With a 12-byte header and 8-byte alignment, a `Long` occupies 24 bytes, three times the primitive.',
+      },
+      {
+        claim: 'Setting `-Xmx` to 40 GB instead of 30 GB gives the application 10 GB more usable memory.',
+        correction: 'Above about 32 GB compressed references are disabled, every reference doubles to 8 bytes, and much of the extra heap is consumed by the larger pointers.',
+      },
+    ],
+    modelAnswer:
+      'About twenty-eight megabytes. Each Long is a twelve-byte header plus an eight-byte field, which is twenty bytes padded to twenty-four, and there are a million of them because values above 127 are not cached: twenty-four megabytes. The backing array adds four bytes per reference with compressed oops, so four more megabytes, and the ArrayList object itself is negligible. A long array would be eight megabytes, so boxing costs three and a half times the memory here, before counting the cost of scattering a million small objects across the heap.',
+    followUps: [
+      {
+        prompt: 'The list had been created with the default capacity and filled by `add` instead. How does the estimate change?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The backing array grows by about 50% each time it is full, so the final capacity is above the size',
+          'For one million elements the last growth gives a capacity of 1,215,487 slots, about 4.9 MB instead of 4 MB',
+          'Temporary copies during growth create garbage and possibly humongous allocations in G1',
+          '`trimToSize()` or presizing avoids the slack',
+        ],
+      },
+      {
+        prompt: 'Which JVM options change object layout, and how would you verify the layout of a class rather than calculate it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Compressed references (`UseCompressedOops`), compressed class pointers, `ObjectAlignmentInBytes`, and compact object headers (`UseCompactObjectHeaders`, JDK 25)',
+          'Field order and packing are chosen by the JVM, not by declaration order',
+          'The JOL (Java Object Layout) tool prints the real layout and footprint of a class or object graph',
+          'Heap histograms give per-class instance sizes from a running process',
+        ],
+      },
+    ],
+    prerequisites: ['Object headers', 'Compressed references', 'Autoboxing'],
+    versions: [
+      { tech: 'Java', range: '17 to 25', note: 'Sizes assume the default layout. Compact object headers (JEP 519, a product option in JDK 25, off by default) reduce the header to 8 bytes.' },
+    ],
+    references: [
+      {
+        title: 'Java HotSpot Virtual Machine Performance Enhancements (Java SE 21): Compressed Ordinary Object Pointer',
+        url: 'https://docs.oracle.com/en/java/javase/21/vm/java-hotspot-virtual-machine-performance-enhancements.html',
+        kind: 'official',
+      },
+      { title: 'JEP 519: Compact Object Headers', url: 'https://openjdk.org/jeps/519', kind: 'spec' },
+      { title: 'Java Object Layout (JOL)', url: 'https://github.com/openjdk/jol', kind: 'official' },
+    ],
+    hints: ['A `Long` object is a header plus one `long` field, rounded up to a multiple of 8.', 'Do not forget one reference per element in the backing array.'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
   },
 ])

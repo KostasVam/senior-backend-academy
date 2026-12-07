@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('financial', 'ledger-integrity', [
   {
@@ -340,5 +340,264 @@ export default defineQuestions('financial', 'ledger-integrity', [
     ],
     estimatedSeconds: 540,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'financial-ledger-005',
+    tags: ['double-entry', 'debits-credits', 'journal-entries', 'customer-funds'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Journal entries for a wallet top-up, fee, refund and withdrawal',
+    prompt:
+      'A fictional e-money platform keeps a double-entry ledger. Customer wallet balances are its **liabilities** (it owes that money to customers), its bank account is an **asset**, and fees are **revenue**. Use the standard convention: a debit increases an asset and decreases a liability or revenue; a credit does the opposite.\n\nMatch each business event with the entry the platform posts. Two entries on the right are not used.',
+    left: [
+      { id: 'topup', text: 'A customer tops up their wallet with 100.00 by bank transfer; the money arrives in the platform\'s bank account.' },
+      { id: 'fee', text: 'The platform charges the customer a monthly fee of 2.00 from the wallet.' },
+      { id: 'fee-refund', text: 'After a complaint, the platform refunds that 2.00 fee to the wallet.' },
+      { id: 'withdraw', text: 'The customer withdraws 50.00 from the wallet; the platform\'s bank pays it out to the customer\'s own bank account.' },
+    ],
+    right: [
+      { id: 'dr-bank-100', text: 'Debit Bank 100.00, credit Customer wallet 100.00' },
+      { id: 'dr-wallet-100', text: 'Debit Customer wallet 100.00, credit Bank 100.00' },
+      { id: 'dr-wallet-2', text: 'Debit Customer wallet 2.00, credit Fee revenue 2.00' },
+      { id: 'dr-revenue-2', text: 'Debit Fee revenue 2.00, credit Customer wallet 2.00' },
+      { id: 'dr-wallet-50', text: 'Debit Customer wallet 50.00, credit Bank 50.00' },
+      { id: 'dr-bank-50', text: 'Debit Bank 50.00, credit Customer wallet 50.00' },
+    ],
+    pairs: {
+      topup: 'dr-bank-100',
+      fee: 'dr-wallet-2',
+      'fee-refund': 'dr-revenue-2',
+      withdraw: 'dr-wallet-50',
+    },
+    explanation:
+      'Every entry moves the same amount between two accounts: one is debited, the other credited, and the transaction sums to zero. The direction follows from what happens to each account.\n\n- **Top-up.** The platform\'s cash goes up (asset increases: **debit Bank**) and it now owes the customer more (liability increases: **credit Customer wallet**).\n- **Fee.** The platform owes the customer less (liability decreases: **debit Customer wallet**) and has earned income (revenue increases: **credit Fee revenue**). No cash moves; the fee is taken from money the platform already holds.\n- **Fee refund.** The exact mirror of the fee: **debit Fee revenue**, **credit Customer wallet**. In practice it is often posted as a linked reversal of the original fee entry, which makes the audit trail explicit.\n- **Withdrawal.** The platform owes the customer less (**debit Customer wallet**) and its cash goes down (asset decreases: **credit Bank**).\n\nThe unused entries are the top-up and the withdrawal with their directions swapped. A useful check: after the top-up and before anything else, the bank account and the wallet both show 100.00 on their natural side, assets equal liabilities, and the books balance.',
+    productionImplications:
+      'Engineers who build ledgers often model "balance goes up" and "balance goes down" instead of debits and credits, and the sign conventions then differ between services, reports and the finance team\'s general ledger. That produces reports where liabilities appear negative in one place and positive in another, and reconciliations that need sign flips nobody documented. Agree on one convention (for example signed amounts with debits positive) and the normal balance side of each account type, store the account type with the account, and generate the finance view from the same entries. Customer funds held as liabilities are also what safeguarding rules usually require the platform to back with segregated assets, so the wallet liability total is a figure that is reconciled against the bank daily.',
+    misconceptions: [
+      {
+        claim: 'A credit always means money coming in.',
+        correction: 'It depends on the account type: a credit increases liabilities and revenue but decreases assets. Paying out cash credits the bank account.',
+      },
+      {
+        claim: 'A customer\'s wallet balance is the platform\'s asset.',
+        correction: 'From the platform\'s books it is a liability: money it owes to the customer. The matching asset is the cash in its bank account.',
+      },
+    ],
+    modelAnswer:
+      'The top-up debits the bank, because the platform\'s cash goes up, and credits the customer wallet, because the platform now owes the customer more. The fee debits the wallet and credits fee revenue; no cash moves. The refund of the fee is the mirror image, debit fee revenue and credit the wallet, ideally as a reversal linked to the original fee. And the withdrawal debits the wallet and credits the bank, because both the liability and the cash go down. The two reversed entries on the right are the top-up and the withdrawal with the sides swapped.',
+    followUps: [
+      {
+        prompt: 'The bank transfer for a top-up is announced by the payment provider but arrives at the bank two days later. How do you record that period?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Use an intermediate clearing or receivable account: debit Funds in transit, credit Customer wallet (or a pending wallet balance) when the payment is confirmed',
+          'When the bank statement shows the money: debit Bank, credit Funds in transit',
+          'The clearing account should net to zero over time; ageing items are investigated',
+          'Whether the customer may spend unsettled funds is a product and risk decision',
+        ],
+      },
+      {
+        prompt: 'Why do many ledgers store a single signed amount per entry instead of separate debit and credit columns, and what must the team agree on?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A signed amount makes the invariant a simple SUM(amount) = 0 per transaction and currency',
+          'The team must fix the sign convention (for example debit positive) and document it',
+          'Balances of liability and revenue accounts are then negative in raw form and are flipped for display by account type',
+          'Reports for finance are generated from the same entries with the conventional presentation',
+        ],
+      },
+    ],
+    prerequisites: ['Assets, liabilities and revenue'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Accounting Entry', url: 'https://martinfowler.com/eaaDev/AccountingEntry.html', kind: 'article' },
+      { title: 'Martin Fowler: Accounting Transaction', url: 'https://martinfowler.com/eaaDev/AccountingTransaction.html', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'financial-ledger-006',
+    tags: ['sql', 'double-entry', 'invariants', 'multi-currency', 'integrity-check'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'A query that finds unbalanced ledger transactions',
+    prompt:
+      'Entries are stored with signed amounts (debits positive, credits negative) in the table shown. A transaction may have legs in more than one currency: a currency conversion has a balanced EUR pair and a balanced USD pair.\n\nWhich query reports **every** transaction that violates the double-entry invariant, and **only** those?',
+    exhibits: [
+      {
+        id: 'schema',
+        kind: 'code',
+        language: 'sql',
+        code: code`
+          CREATE TABLE ledger_entry (
+              entry_id       BIGINT  PRIMARY KEY,
+              transaction_id BIGINT  NOT NULL,
+              account_id     BIGINT  NOT NULL,
+              currency       CHAR(3) NOT NULL,
+              amount_minor   BIGINT  NOT NULL   -- signed: debit > 0, credit < 0
+          );
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'per-transaction',
+        text: '`SELECT transaction_id, SUM(amount_minor) AS imbalance FROM ledger_entry GROUP BY transaction_id HAVING SUM(amount_minor) <> 0`',
+        rationale:
+          'This adds minor units of different currencies together. A conversion whose EUR legs are off by +500 and whose USD legs are off by −500 sums to zero and is not reported. The invariant holds per currency, not across currencies.',
+      },
+      {
+        id: 'per-transaction-currency',
+        text: '`SELECT transaction_id, currency, SUM(amount_minor) AS imbalance FROM ledger_entry GROUP BY transaction_id, currency HAVING SUM(amount_minor) <> 0`',
+        rationale:
+          'Correct. Each (transaction, currency) group must sum to zero. Any group that does not is a violation, and a balanced group can never be reported.',
+      },
+      {
+        id: 'per-account',
+        text: '`SELECT account_id, currency, SUM(amount_minor) AS nonzero_account_balance FROM ledger_entry GROUP BY account_id, currency HAVING SUM(amount_minor) <> 0`',
+        rationale:
+          'This lists account balances. Accounts normally have non-zero balances; the double-entry invariant is about transactions, not about accounts.',
+      },
+      {
+        id: 'single-leg',
+        text: '`SELECT transaction_id, currency, COUNT(*) AS legs FROM ledger_entry GROUP BY transaction_id, currency HAVING COUNT(*) < 2`',
+        rationale:
+          'A single leg cannot balance, so these rows are violations, but a transaction with three legs that do not sum to zero is missed.',
+      },
+      {
+        id: 'global',
+        text: '`SELECT currency, SUM(amount_minor) AS imbalance FROM ledger_entry GROUP BY currency HAVING SUM(amount_minor) <> 0`',
+        rationale:
+          'The global sum per currency is a useful smoke test, but it does not identify transactions, and two unbalanced transactions that offset each other leave it at zero.',
+      },
+    ],
+    answer: 'per-transaction-currency',
+    explanation:
+      'The double-entry invariant: **within every transaction, the entries of each currency sum to zero.** Money moves between accounts; it is never created or destroyed inside a transaction. With signed amounts this is a `GROUP BY transaction_id, currency` with `HAVING SUM(amount_minor) <> 0`.\n\nWhy the alternatives fail:\n\n- **Grouping by transaction only** mixes currencies. Adding 100 EUR cents to −100 USD cents is meaningless, and it hides cross-currency offsets.\n- **Grouping by account** computes balances, which are legitimately non-zero.\n- **Counting legs** finds one specific kind of violation (a missing leg) and misses wrong amounts.\n- **Grouping by currency only** is the global check. It is cheap, and a non-zero result proves that something is wrong, but a zero result proves nothing: offsetting errors cancel.\n\nOn a large table, run the check incrementally (for transactions created since the last run, using an index on `(transaction_id, currency)` or a creation timestamp), and keep the global per-currency sum as a fast alarm in addition.',
+    productionImplications:
+      'This query belongs in a scheduled integrity job that pages someone when it returns rows, in addition to whatever validation the posting code performs. Write-path validation can be bypassed by a migration script, a manual fix or a new code path, and the scheduled check is what detects it. Ideally the invariant is also enforced in the database itself, for example by a deferred constraint trigger or by a single posting procedure, so that the query never finds anything. Note that the query only checks the arithmetic; it does not prove the entries are on the right accounts, which is what reconciliation against external statements is for.',
+    misconceptions: [
+      {
+        claim: 'If all entries of all transactions sum to zero, the ledger is balanced.',
+        correction: 'A global zero can hide offsetting errors. The invariant must hold for each transaction and each currency individually.',
+      },
+      {
+        claim: 'A multi-currency transaction balances when its total amount is zero.',
+        correction: 'Amounts in different currencies cannot be added. Each currency\'s legs must balance on their own; the conversion between them is recorded through FX accounts.',
+      },
+    ],
+    modelAnswer:
+      'The second query: group by transaction and currency and report every group whose sum is not zero. The invariant is that each transaction balances in each currency separately. Grouping by transaction alone adds euros to dollars and can miss errors that offset across currencies. Grouping by account gives balances, which are supposed to be non-zero. Counting legs only catches missing legs. And the global sum per currency is a good alarm but cannot tell me which transaction is wrong, and offsetting errors cancel in it. I would run the per-transaction check incrementally on a schedule and alert on any row.',
+    followUps: [
+      {
+        prompt: 'The table has two billion rows. How do you run this check every few minutes without scanning everything?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Check only transactions written since the last run, tracked by a monotonic id or creation timestamp with an index',
+          'Entries of one transaction must be written atomically, so a transaction is complete once its commit is visible',
+          'Keep a cheap global per-currency running sum as a second, constant-time alarm',
+          'Run a full check periodically (for example nightly on a replica) to catch changes to old rows that should never happen',
+        ],
+      },
+      {
+        prompt: 'The query finds one unbalanced transaction from yesterday. What do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Treat it as an incident: the invariant should be impossible to violate, so a defect or a bypass of the write path exists',
+          'Find how it was written: application path, migration, manual fix; check for others with the same cause',
+          'Correct it with a new, linked adjusting entry approved by finance; never edit or delete the existing entries',
+          'Add enforcement where it was missing, such as a database constraint or removal of direct write access',
+        ],
+      },
+    ],
+    prerequisites: ['GROUP BY and HAVING', 'Double-entry invariant'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL documentation: The GROUP BY and HAVING Clauses', url: 'https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP', kind: 'official' },
+      { title: 'Martin Fowler: Accounting Transaction', url: 'https://martinfowler.com/eaaDev/AccountingTransaction.html', kind: 'article' },
+    ],
+    hints: ['Can you add euro cents to dollar cents?', 'Which unbalanced transaction would each query fail to report?'],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'financial-ledger-007',
+    tags: ['multi-currency', 'fx-conversion', 'double-entry', 'fx-position', 'revaluation'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Recording a currency conversion in a double-entry ledger',
+    prompt:
+      'Your ledger supports single-currency transfers. A fictional payments company now lets customers hold EUR and USD wallets and convert between them at a quoted rate that includes a spread over the market mid rate.\n\nDesign how a conversion is recorded: the accounts and entries, where the rate and the spread go, how rounding is handled, how the company\'s open currency position is tracked and revalued, and which invariants and reconciliations prove that the books are right. Use a customer converting 1,000.00 EUR to USD at a customer rate of 1.0800 USD per EUR, with a mid rate of 1.0850, as your example.',
+    rubric: [
+      { id: 'per-currency', text: 'Keeps each currency balanced on its own: the EUR legs sum to zero and the USD legs sum to zero; never nets EUR against USD in one balance', weight: 3, level: 'must' },
+      { id: 'fx-accounts', text: 'Introduces FX position (clearing) accounts per currency that take the other side of the customer legs, and posts both currency pairs in one atomic transaction', weight: 3, level: 'must' },
+      { id: 'worked-entries', text: 'Gives correct example entries: customer EUR wallet debited 1,000.00, customer USD wallet credited 1,080.00, with balancing FX legs', weight: 2, level: 'must' },
+      { id: 'rate-storage', text: 'Stores the quote: customer rate, mid rate, source and timestamp, quote id, both amounts; rounds the converted amount once to the target currency\'s minor unit with a stated rule, and never recomputes it later', weight: 2, level: 'must' },
+      { id: 'spread', text: 'Recognises the spread explicitly as FX revenue (for example 5.00 USD at mid), rather than leaving it hidden in the position accounts', weight: 2, level: 'senior' },
+      { id: 'idempotency', text: 'Uses the quote id or a conversion id as the idempotency key and enforces quote expiry, so retries and stale quotes cannot double-convert or convert at an old rate', weight: 2, level: 'senior' },
+      { id: 'position-revaluation', text: 'Explains that FX position balances are the company\'s open exposure, revalued periodically at a closing rate into the reporting currency with unrealised gain or loss, and realised when hedged or settled with a liquidity provider', weight: 2, level: 'staff' },
+      { id: 'reconciliation', text: 'Names the checks: per-currency zero sums, wallet liabilities per currency against bank balances, FX positions against treasury records, and rate sanity against the market feed', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Records the conversion as one entry that debits EUR and credits USD as if they were the same unit',
+      'Applies the live market rate at posting time instead of the rate the customer accepted',
+      'Stores the rate as a double, or recomputes one side of the conversion from the other later',
+      'Hides the spread inside the position accounts with no revenue line',
+    ],
+    explanation:
+      'The rubric lists signals of a strong answer; account names and the exact treatment of the spread vary between firms and accounting policies, which finance decides.\n\n**Worked example.** At the customer rate, 1,000.00 EUR × 1.0800 = **1,080.00 USD** to the customer. At mid, 1,000.00 EUR is worth 1,085.00 USD, so the spread is **5.00 USD**. One atomic transaction, balanced per currency:\n\nEUR legs\n- Debit Customer EUR wallet 1,000.00 (liability decreases)\n- Credit FX position EUR 1,000.00\n\nUSD legs\n- Debit FX position USD 1,085.00\n- Credit Customer USD wallet 1,080.00 (liability increases)\n- Credit FX spread revenue 5.00\n\nEUR: +1,000.00 − 1,000.00 = 0. USD: +1,085.00 − 1,080.00 − 5.00 = 0. The two position legs are equal in value at the mid rate, and the margin appears as revenue rather than as an unexplained residue.\n\n**What the position accounts mean.** No cash moved: the company still holds the same EUR and USD in its banks, but it now owes customers 1,000.00 EUR less and 1,080.00 USD more. The FX position accounts record that open exposure per currency. Treasury closes it by buying USD for EUR with a liquidity provider, at which point the realised gain or loss against the booked mid rate is posted. Until then, positions are revalued at period end at a closing rate into the reporting currency, with the difference booked as unrealised FX gain or loss.\n\n**Quote and rounding.** The customer accepted a quote: store its id, customer rate, mid rate, rate source and time, expiry, and both amounts. Compute the target amount at full precision, round **once** to the target currency\'s minor unit with a stated rule, and store the result. Later processes, such as refunds and statements, read the stored amounts; they never recompute one from the other. If an amount must be derived from another rounded amount (for example the spread when the mid value is rounded), any residual goes to an explicit rounding account.\n\n**Safety.** The quote id is the idempotency key, so a retry cannot convert twice; an expired quote is rejected rather than re-priced silently. Both currency pairs are posted in one database transaction.\n\n**Proof.** Per-transaction, per-currency zero sums; customer wallet liabilities per currency against the bank balances held for customers; FX positions against treasury\'s trades with liquidity providers; and rates checked against the market feed with alerts on outliers.',
+    productionImplications:
+      'Multi-currency ledgers fail in quiet ways: a conversion booked with a live rate instead of the quoted one creates small, unexplained FX differences on every trade; positions that are never revalued make the balance sheet wrong in the reporting currency; and a spread left inside the position accounts makes revenue invisible until treasury closes the position. Agree the account structure and the revaluation policy with finance before building, publish FX positions to treasury in near real time because they are market risk, and set limits that block conversions when an open position exceeds the agreed threshold.',
+    misconceptions: [
+      {
+        claim: 'A currency conversion is one transfer from a EUR account to a USD account.',
+        correction: 'Amounts in different currencies cannot balance against each other. Each currency needs its own balanced legs, connected through FX position accounts.',
+      },
+      {
+        claim: 'If customers are always converted at the current market rate, the company has no FX risk.',
+        correction: 'Every conversion leaves the company with an open position in both currencies until it is hedged or offset; rate moves in the meantime create gains or losses.',
+      },
+    ],
+    modelAnswer:
+      'I would keep each currency balanced on its own and connect them through FX position accounts. For the example: in EUR, debit the customer\'s EUR wallet 1,000 and credit the EUR position account 1,000. In USD, credit the customer\'s USD wallet 1,080, credit FX spread revenue 5, and debit the USD position 1,085, which is the mid-rate value of the euros. Each currency sums to zero, both pairs go in one database transaction, and the spread is visible as revenue.\n\nThe quote is a stored decision: quote id, customer rate, mid rate, source, time, expiry and both amounts, with the target amount rounded once to cents and never recomputed. The quote id is the idempotency key, and expired quotes are rejected.\n\nThe position accounts are the company\'s open exposure: it owes customers fewer euros and more dollars while its bank balances are unchanged. Treasury closes that by trading with a liquidity provider, which realises a gain or loss; until then, positions are revalued at a closing rate with unrealised gains and losses, under a policy finance defines.\n\nTo prove it, I check per-currency zero sums per transaction, reconcile wallet liabilities per currency against the bank accounts, reconcile positions against treasury\'s trades, and sanity-check rates against the market feed.',
+    followUps: [
+      {
+        prompt: 'The customer asks to reverse the conversion an hour later, and the mid rate has moved to 1.0900. How do you record it, and who bears the difference?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A reversal of the original transaction restores the customer exactly but ignores the market move; that is a product decision and a cost to the company',
+          'Usually it is a new conversion at a new quote, USD to EUR, with its own spread and entries',
+          'Either way the original entries are not edited; a reversal is a new linked transaction',
+          'The FX position changes accordingly, and any loss from honouring an old rate is booked explicitly',
+        ],
+        modelAnswer:
+          'There are two possible policies, and the product has to choose. If we treat it as a cancellation, I post a reversal of the original transaction: the customer gets the 1,000 euros back exactly, and the company absorbs the market move on its position, which I would book explicitly as an FX loss rather than let it hide. More commonly it is simply a new conversion, dollars to euros, at a fresh quote with its own spread, so the customer bears the market move and pays the spread twice. In both cases I never edit the original entries; the second transaction is new and linked to the first, and the position accounts and revenue reflect it.',
+      },
+      {
+        prompt: 'Conversions happen in 30 currency pairs, and finance reports in EUR. How do you design the revaluation run so that it is reproducible and auditable?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Snapshot the closing rates from a defined source at a defined cut-off time and store them with an id',
+          'Compute revaluation per position account from its balance at cut-off and the stored rates, as a pure, re-runnable calculation',
+          'Post revaluation entries to unrealised gain or loss accounts, linked to the run id; reverse or replace them in the next period according to the accounting policy',
+          'Make the run idempotent per period and reconcile its totals with the general ledger',
+        ],
+        modelAnswer:
+          'I would make it a pure calculation over stored inputs. At the cut-off time I snapshot the closing rates from the agreed source and store them under a run id, together with the balance of each position account as of the cut-off. The run converts each balance into EUR at those rates, compares with the previously booked EUR value, and posts the difference to unrealised gain or loss, linked to the run id. Whether those entries are reversed at the start of the next period or adjusted cumulatively is an accounting policy that finance sets. The run is idempotent per period, so a rerun after a failure does not double-post, and anyone can reproduce it later from the stored rates and balances. Finally I reconcile its totals with the general ledger.',
+      },
+    ],
+    prerequisites: ['Double-entry postings', 'Currency minor units', 'Idempotency keys'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Accounting Patterns', url: 'https://martinfowler.com/eaaDev/AccountingNarrative.html', kind: 'article' },
+      { title: 'Martin Fowler: Accounting Transaction (multi-legged transactions)', url: 'https://martinfowler.com/eaaDev/AccountingTransaction.html', kind: 'article' },
+      { title: 'java.util.Currency: getDefaultFractionDigits (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Currency.html', kind: 'official' },
+    ],
+    estimatedSeconds: 780,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

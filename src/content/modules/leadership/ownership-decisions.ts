@@ -231,4 +231,294 @@ export default defineQuestions('leadership', 'ownership-decisions', [
     estimatedSeconds: 420,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'leadership-ownership-004',
+    tags: ['technical-debt', 'prioritization', 'payback', 'measuring-impact'],
+    difficulty: 'foundational',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Payback period of fixing a flaky build pipeline',
+    prompt:
+      'You want to make the case for fixing a flaky CI pipeline. Over the last month, the 12 engineers on your team each lost on average **40 minutes per week** to re-running failed builds and investigating failures that turned out to be noise. The fix, including rollout, is estimated at **120 engineer-hours**. You expect it to remove **75%** of the lost time.\n\nCounting only engineering time, after how many weeks does the fix pay back its cost?',
+    unit: 'weeks',
+    expected: 20,
+    fullWithinPct: 5,
+    partialWithinFactor: 1.5,
+    explanation:
+      '**Worked calculation**\n\n1. Time lost today: 12 engineers × 40 minutes = 480 minutes = **8 hours per week**.\n2. Time recovered by the fix: 75% × 8 = **6 hours per week**.\n3. Payback: 120 hours ÷ 6 hours per week = **20 weeks**.\n\nThe common mistake is to divide by the full 8 hours (15 weeks), forgetting that the fix removes only part of the waste.\n\n**Why a senior engineer does this arithmetic**\n\nA payback period turns "the build is annoying" into a statement a product manager can weigh against features: about five months, after which the team gains six hours a week indefinitely. It also makes the assumptions explicit, so they can be challenged and checked.\n\n**What the number leaves out**, which should be said alongside it:\n\n- context switching: a failed build interrupts flow, and the cost of resuming is not in the 40 minutes;\n- risk: engineers who learn to re-run red builds will eventually re-run a real failure into production;\n- the measurement itself: 40 minutes is a one-month average and may be biased.\n\nPresent the core figure conservatively and list these as upside, rather than inflating the headline.',
+    productionImplications:
+      'Toil arguments win priority when they are quantified, measured before and after, and stated with their assumptions. Collect the baseline from data where possible (re-run counts and durations from the CI system) rather than a survey alone, and re-measure after the fix to report the real payback. A flaky pipeline also has a safety cost that engineering hours do not capture: it trains people to ignore red builds, which is how a genuine failure gets merged. Track flaky-test rate as an ongoing metric, so the problem does not quietly return.',
+    misconceptions: [
+      {
+        claim: 'Technical work cannot be justified in business terms, so it has to be done quietly or negotiated as a favour.',
+        correction:
+          'Much of it can be expressed as time, risk or incidents avoided. A conservative calculation with stated assumptions is usually more persuasive than an appeal to quality.',
+      },
+      {
+        claim: 'The payback calculation should use the total time lost.',
+        correction: 'It should use the time the fix actually recovers. Assuming the fix removes all of the waste overstates the benefit.',
+      },
+    ],
+    modelAnswer:
+      'Twelve engineers losing forty minutes a week is eight hours a week. If the fix removes seventy-five percent of that, we get back six hours a week, so a hundred and twenty hours pays back in twenty weeks, roughly five months. I would present that figure as the conservative case and say what it leaves out: the cost of interruptions beyond the forty minutes, and the risk that people learn to re-run red builds until a real failure gets through. I would also take the baseline from CI data rather than only a survey, and measure again after the fix to report what we actually got.',
+    followUps: [
+      {
+        prompt: 'Your product manager replies: "Twenty weeks is too long; we have a launch in eight." How do you respond?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Acknowledge the launch and look for a smaller first step, such as quarantining the worst flaky tests, that recovers most of the time quickly',
+          'Point out that the waste also slows the launch work itself',
+          'Offer timing options: start after launch, or allocate a small fixed share of capacity',
+          'Mention the risk dimension: a re-run culture before a launch increases the chance of shipping a real failure',
+        ],
+      },
+    ],
+    prerequisites: ['Basic arithmetic with rates', 'Engineering toil'],
+    versions: [],
+    references: [
+      { title: 'Site Reliability Engineering (Google): Eliminating Toil', url: 'https://sre.google/sre-book/eliminating-toil/', kind: 'book' },
+      { title: 'Martin Fowler: Technical Debt Quadrant', url: 'https://martinfowler.com/bliki/TechnicalDebtQuadrant.html', kind: 'article' },
+    ],
+    hints: ['Convert the weekly loss to hours first, then apply the share of it that the fix removes.'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'leadership-ownership-005',
+    tags: ['decision-making', 'mistakes', 'accountability', 'learning'],
+    difficulty: 'intermediate',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'A technical decision of yours that turned out to be wrong',
+    prompt:
+      'Tell me about a significant technical decision you made, or strongly influenced, that turned out to be wrong. How did you realise it, what did you do about it, and what do you do differently now?',
+    rubric: [
+      { id: 'real-mistake', text: 'Chooses a genuine decision with real consequences, not a disguised strength such as "I worked too hard"', weight: 3, level: 'must' },
+      { id: 'ownership', text: 'Takes clear personal ownership of their part, without blaming others or circumstances', weight: 3, level: 'must' },
+      { id: 'reasoning-then', text: 'Explains the reasoning at the time fairly, including what they knew and what they missed', weight: 2, level: 'must' },
+      { id: 'detection', text: 'Describes how the problem became visible, and whether it could have been detected earlier', weight: 2, level: 'senior' },
+      { id: 'response', text: 'Acted on it: communicated early, limited the damage, and reversed or adapted the decision instead of defending it', weight: 3, level: 'must' },
+      { id: 'sunk-cost', text: 'Shows awareness of sunk cost and of the cost of changing course versus continuing', weight: 2, level: 'senior' },
+      { id: 'process-change', text: 'Changed how they make decisions afterwards in a concrete way, such as a spike, a pre-mortem, a written decision record or a reversibility check', weight: 2, level: 'senior' },
+      { id: 'team-effect', text: 'Considers the effect on the team and how admitting the mistake shaped trust', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Cannot name a real mistake, or names one with no consequences',
+      'Blames the team, the product manager or the vendor for a decision that was theirs',
+      'Kept defending the decision long after the evidence was clear',
+      'The lesson is vague, such as "I learned to be more careful"',
+    ],
+    explanation:
+      'The rubric describes signals, not a single correct answer.\n\nInterviewers ask this to see three things: whether you can recognise your own errors, whether you act on them quickly, and whether you learn something transferable. Seniority increases the reach of your decisions, so it also increases the cost of not admitting a wrong one.\n\nA strong story has this shape:\n\n1. **The decision and the reasoning at the time**, told fairly: it should sound like a reasonable call given what you knew, otherwise it is a story about carelessness.\n2. **The signal**: how it became clear it was wrong. Interviewers like candidates who noticed early, through metrics or a review, rather than through an outage.\n3. **The response**: you said so, early and plainly, you weighed changing course against continuing (without being anchored by what had already been spent), and you limited the damage.\n4. **The change in how you decide**: something concrete you now do, such as building a small spike before committing to an unfamiliar technology, running a pre-mortem, writing a decision record with the conditions that would make you revisit it, or asking whether a decision is cheap to reverse.\n\nPick a mistake big enough to matter but not one that suggests a lack of basic judgement or integrity.',
+    productionImplications:
+      'Teams copy how their senior engineers handle being wrong. If a lead defends a failing choice, others hide problems in their own work, and bad decisions persist longer. Writing decisions down with their assumptions and with explicit "revisit if" conditions makes reversal a planned event rather than a loss of face, and turns hindsight into evidence for the next decision.',
+    misconceptions: [
+      {
+        claim: 'Admitting a significant mistake in an interview is risky and should be avoided.',
+        correction:
+          'Everyone experienced has made wrong calls. A candidate who cannot name one appears either inexperienced or lacking self-awareness.',
+      },
+      {
+        claim: 'Having spent months on an approach is a reason to continue with it.',
+        correction: 'Past cost is spent either way. The decision should compare the future costs and benefits of continuing with those of changing course.',
+      },
+    ],
+    modelAnswer:
+      '**Situation.** At a mid-sized insurer (fictional) I was the lead on a new claims service, and I chose a document database for it, because the claim forms varied a lot by product and a flexible schema looked like a good fit.\n\n**Task.** The decision was mine; the team had leaned the same way but I made the call.\n\n**Action.** Within four months the reporting requirements arrived: finance needed joins across claims, policies and payments, and consistent totals. We started building aggregation pipelines and nightly exports, and our first month-end report disagreed with the ledger by a few hundred records. I recognised that the problem was not the implementation but my choice: I had optimised for the shape of the input and not for how the data would be queried, and I had not asked finance what they needed. I told my manager and the product owner that week, in writing, with two options: keep the document store and build a reporting pipeline, or move the core claim data to PostgreSQL with a JSON column for the variable form fields. I estimated both; the migration was six weeks but removed the reconciliation problem, and the pipeline was cheaper now and more expensive forever. We chose the migration, and I led it with a dual-write period and a daily comparison.\n\n**Result.** We switched over in seven weeks, and month-end reports have matched the ledger since. What I do differently: for any storage decision I now write down the top read and reporting patterns from every consumer before choosing, and for unfamiliar technology I run a short spike against the hardest query, not the easiest write.',
+    followUps: [
+      {
+        prompt: 'How did you decide between continuing with the original approach and changing course?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Compared future costs of both paths, not the effort already spent',
+          'Quantified the ongoing cost of continuing, such as reconciliation work and defects',
+          'Considered reversibility and risk of the migration itself',
+          'Involved the people who owned the decision and the budget',
+        ],
+        modelAnswer:
+          'I tried to ignore what we had already built and compare only what lay ahead. Continuing meant a reporting pipeline now plus permanent reconciliation work, which finance estimated at two days a month, and a standing risk of wrong figures. Changing meant six weeks of migration with its own risk, which we could reduce with dual writes and a comparison job. Put side by side, the migration paid for itself within a year and removed a correctness risk, so it was not close. The product owner and my manager made the call with me, because it cost them six weeks of features.',
+      },
+      {
+        prompt: 'Tell me about a decision where you deliberately chose a solution you knew might be wrong. How did you make that safe?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Identified that the decision was reversible, or made it reversible through an abstraction, a flag or a limited scope',
+          'Stated the assumptions and the signals that would show it was wrong',
+          'Set a review point or a trigger in advance',
+          'Explained the trade-off of deciding quickly versus waiting for more information',
+        ],
+        modelAnswer:
+          'On a later project we had to pick a message broker before we knew our real throughput. Instead of a month of evaluation, I picked the one the platform team already operated and wrote down why, with one explicit assumption: under five thousand messages a second for the first year. I kept the broker behind a small interface in our services and added a throughput dashboard with an alert at sixty percent of that number. The decision record said we would revisit it if the alert fired or if we needed ordered replay. It has not fired yet. The point was to make a fast decision safe rather than a slow decision perfect.',
+      },
+    ],
+    prerequisites: ['The STAR method'],
+    versions: [],
+    references: [
+      { title: 'Michael Nygard: Documenting Architecture Decisions', url: 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions', kind: 'article' },
+      { title: 'Site Reliability Engineering (Google): Postmortem Culture: Learning from Failure', url: 'https://sre.google/sre-book/postmortem-culture/', kind: 'book' },
+    ],
+    estimatedSeconds: 360,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'leadership-ownership-006',
+    tags: ['prioritization', 'trade-offs', 'risk-assessment', 'stakeholders'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Three urgent requests and capacity for one',
+    prompt:
+      'You are the tech lead of a team of five engineers owning a payments service. In the same week, three requests arrive:\n\n1. The security team reports a medium-severity finding: an internal endpoint exposes customer data to any authenticated employee. They ask for a fix within 30 days.\n2. Product needs a new payout option for a partner launch in six weeks, estimated at four engineer-weeks.\n3. On-call engineers report that manual retries of stuck payouts take about six hours a week, and one retry last month paid a customer twice.\n\nThe team realistically has capacity for one of these in the next two weeks. How do you prioritise, and how do you communicate the decision?',
+    rubric: [
+      { id: 'clarify', text: 'Clarifies before deciding: real deadlines and their reasons, size of each item, whether partial or interim measures exist', weight: 2, level: 'must' },
+      { id: 'risk-impact', text: 'Assesses each item by impact and risk, recognising that the double payout is a correctness and money-loss risk, not only toil', weight: 3, level: 'must' },
+      { id: 'not-either-or', text: 'Looks for options beyond picking one: interim mitigations (restricting endpoint access, a guard against duplicate retries), sequencing, splitting', weight: 3, level: 'must' },
+      { id: 'explicit-decision', text: 'Reaches an explicit, reasoned order and states what will not be done and when it will be', weight: 2, level: 'must' },
+      { id: 'decision-rights', text: 'Involves the right owners: product for the launch, security for the risk acceptance, their manager for capacity, and does not silently trade off risk on others\' behalf', weight: 2, level: 'senior' },
+      { id: 'communication', text: 'Communicates the decision in writing with the reasoning, the trade-offs and the dates, to all three parties', weight: 2, level: 'senior' },
+      { id: 'capacity', text: 'Questions the capacity constraint itself: help from another team, deferring lower-value work already in progress', weight: 1, level: 'senior' },
+      { id: 'systemic', text: 'Addresses why three urgent items collided: planning buffer for operational work, a standing intake process', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Prioritises the feature because product is the loudest stakeholder, without weighing the risks',
+      'Dismisses the security finding because it is only medium severity',
+      'Treats the double payout as an on-call annoyance',
+      'Decides alone and informs the other parties when they ask',
+      'Promises all three on the original dates',
+    ],
+    explanation:
+      'The rubric describes signals, not a single correct answer. One defensible outcome is described below.\n\n**Clarify first.** Why six weeks for the launch: a contract date or a target? Can the security exposure be reduced without the full fix? How often do stuck payouts happen, and what made the double payment possible?\n\n**Assess by impact and risk, not by who asked.**\n\n- The double payout is the most dangerous item: money leaves the company incorrectly, and the mechanism that allowed it still exists. A small guard (an idempotency check on the retry tool, or disabling manual retry of payouts already sent to the bank) may remove most of the risk in a day or two.\n- The security finding has a deadline and real exposure, but often an interim control: restrict the endpoint to the roles that need it, or add access logging, while the proper fix is scheduled within the 30 days.\n- The launch has the largest effort and a date, but six weeks with four weeks of work leaves some room if it starts in week two or three.\n\n**A plausible plan.** Days 1 to 3: the duplicate-retry guard and the interim access restriction. Then the payout option, with the full security fix scheduled to land within the 30 days, perhaps with help from one engineer of a neighbouring team. The rest of the toil reduction goes into the next planning cycle with its cost written down.\n\n**Communicate.** A short written note to product, security and the manager: what will be done, in which order, why, what is deferred and until when, and what each party needs to accept. Risk acceptance belongs to the risk owner, not to the tech lead alone.',
+    productionImplications:
+      'Collisions like this recur when plans assume all capacity goes to features. Teams that reserve a share of capacity for operational and security work, and track toil explicitly, have room to absorb such weeks. Every manual operational procedure that moves money should have an idempotency guard; the double payout is a signal of a missing control, and its fix should be treated as an incident action item with an owner and a date.',
+    misconceptions: [
+      {
+        claim: 'Prioritisation means choosing one item and saying no to the others.',
+        correction:
+          'Interim mitigations, splitting and sequencing often allow the most important risk on each item to be addressed quickly, with the remaining work scheduled openly.',
+      },
+      {
+        claim: 'A medium-severity security finding can wait until there is spare capacity.',
+        correction:
+          'It has an agreed remediation deadline, and accepting the risk beyond it is a decision for the risk owner, not something that happens by default.',
+      },
+    ],
+    modelAnswer:
+      'I would not start by picking one. First I would clarify: is the launch date contractual, can the endpoint exposure be reduced with a configuration change, and what exactly allowed the double payout?\n\nThen I would rank by risk. The double payout worries me most, because money can leave incorrectly again tomorrow, and the guard is probably small: make the retry tool refuse payouts the bank has already acknowledged. For the security finding there is likely an interim control, restricting the endpoint to the two roles that need it, which takes the exposure down within days while the proper fix is planned inside the thirty days. So my plan would be: the first three days on the retry guard and the access restriction, then the payout option, which still fits in the six weeks, with the full security fix slotted to land before its deadline, and I would ask my manager whether a neighbouring team can lend one engineer for it.\n\nI would write this up in one note to product, security and my manager, with the order, the reasons, what is deferred and to when, and an explicit question to security whether they accept the interim control. And afterwards I would raise why we had no slack: we should reserve some capacity for operational and security work each cycle.',
+    followUps: [
+      {
+        prompt: 'The product manager escalates to your director, saying engineering is delaying a partner launch for "internal clean-up". What do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Stays calm and treats it as a legitimate escalation rather than a betrayal',
+          'Brings the written plan showing the launch is still on schedule and why the first days go to risk reduction',
+          'Frames the double payout and the data exposure in business terms: money lost, regulatory exposure',
+          'Accepts the director\'s decision if they reorder, provided the risk acceptance is explicit and recorded',
+        ],
+        modelAnswer:
+          'I would welcome the director looking at it, because that is the right forum if we disagree. I would bring the note I had already sent: the launch still lands on the date, three days go first to stopping a duplicate payout and closing a customer data exposure. I would describe those in business terms, money paid out twice and customer data visible to every employee, rather than as clean-up. If the director still wants the launch work first, that is their call, and I would ask for the risk acceptance on the payout and the security finding to be recorded with them as the owner, and add whatever monitoring I can to catch a repeat.',
+      },
+      {
+        prompt: 'This kind of collision happens every quarter. What would you change in how the team plans?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Reserve explicit capacity for operational, security and reliability work, sized from historical data',
+          'Maintain a visible list of operational risks and toil with estimated cost, reviewed in planning',
+          'Agree with stakeholders in advance how urgent unplanned work is handled and who decides',
+          'Measure interrupts and toil over time to support the reserve and show its effect',
+        ],
+        modelAnswer:
+          'I would stop planning as if all capacity were for features. Looking back over a few quarters usually shows how much went to unplanned operational and security work, often a fifth or more, so I would reserve that share explicitly and agree it with product. Alongside it I would keep a visible risk and toil register with rough costs, reviewed in each planning session, so items like the retry tool get fixed before they hurt someone. And I would agree a simple rule in advance for urgent requests: who decides, and what gets displaced. Then I would track interrupts per week to show whether the reserve is the right size.',
+      },
+    ],
+    prerequisites: ['Risk assessment', 'Idempotency', 'Stakeholder communication'],
+    versions: [],
+    references: [
+      { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 4, Finite Time' },
+      { title: 'Site Reliability Engineering (Google): Eliminating Toil', url: 'https://sre.google/sre-book/eliminating-toil/', kind: 'book' },
+    ],
+    estimatedSeconds: 540,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'leadership-ownership-007',
+    tags: ['architecture-decisions', 'one-way-door', 'conflict-resolution', 'decision-records'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Deciding between two senior engineers on a hard-to-reverse change',
+    prompt:
+      'You are the technical lead for a fictional bank\'s ledger service. Two respected senior engineers disagree strongly. One proposes moving the ledger to an event-sourced design with a new event store, arguing it will give a complete audit history and make new projections cheap. The other wants to keep the relational ledger and add an append-only audit table, arguing that the team has no event-sourcing experience and the migration risk is high. Both have written long documents; the discussion has become personal, and the team is waiting for a decision.\n\nHow do you reach and communicate a decision? If you have faced a comparable situation, describe it.',
+    rubric: [
+      { id: 'reversibility', text: 'Recognises that this is a costly, hard-to-reverse decision and adapts the process: more evidence, wider review, explicit decision owner', weight: 3, level: 'must' },
+      { id: 'requirements', text: 'Grounds the decision in requirements and constraints (audit and regulatory needs, query patterns, team skills, migration risk) rather than in the merits of either technology in general', weight: 3, level: 'must' },
+      { id: 'fair-process', text: 'Runs a fair process: both options assessed against the same criteria, each engineer able to state the other\'s case, decision criteria agreed before the decision', weight: 3, level: 'must' },
+      { id: 'de-personalise', text: 'Addresses the personal conflict directly and privately, separating the people from the positions', weight: 2, level: 'senior' },
+      { id: 'reduce-uncertainty', text: 'Reduces uncertainty cheaply before committing: a time-boxed spike, a prototype on real data, a smaller first step', weight: 2, level: 'senior' },
+      { id: 'decision-record', text: 'Records the decision, alternatives, reasons and the conditions under which it would be revisited', weight: 2, level: 'senior' },
+      { id: 'after-decision', text: 'Handles the aftermath: the engineer whose option was not chosen is respected and has a meaningful role, and the team commits', weight: 2, level: 'staff' },
+      { id: 'middle-paths', text: 'Considers intermediate designs, such as an append-only ledger with outbox events, that capture most benefits at lower risk', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Picks the option they personally prefer and announces it',
+      'Lets the disagreement run indefinitely to avoid upsetting either engineer',
+      'Decides by vote of the team for a decision with regulatory and financial risk',
+      'Treats event sourcing or relational design as inherently better regardless of context',
+      'Ignores the personal conflict, or discusses it in front of the team',
+    ],
+    explanation:
+      'The rubric describes signals, not a single correct answer.\n\nThis question tests decision leadership under conflict on a decision that is expensive to undo. The quality of the process matters as much as the outcome, because the team must live with it and the losing side must still commit.\n\n**Separate the people from the problem.** Talk to each engineer privately first. Acknowledge their expertise, name the tone problem, and agree on how the decision will be made.\n\n**Agree criteria before options.** What does the ledger actually need? For example: regulatory audit trail and retention, the ability to reconstruct balances at any past date, read patterns and latency, operational maturity, migration risk, team skills, cost. Weigh them with the stakeholders who own them (risk, compliance, operations).\n\n**Compare options against those criteria, including middle paths.** An append-only, double-entry ledger in PostgreSQL already never updates postings and can reconstruct any historical balance; adding a transactional outbox gives downstream projections an event stream. That may deliver most of the audit and projection benefits without replacing the store. Full event sourcing brings strengths (temporal queries, rebuilding projections) and costs (event schema evolution, eventual consistency of read models, snapshotting, new operational tooling).\n\n**Buy information cheaply.** A two-week spike that replays a month of real postings through each design, measuring the hardest query and the migration path, often settles more than another round of documents.\n\n**Decide and record.** The tech lead (or the named owner) decides, with the reasoning in an architecture decision record, including what was rejected and why, and the signals that would trigger a revisit.\n\n**After the decision.** Ask the engineer whose option lost to own the part where their concern matters most, such as the audit requirements or the risk mitigation plan.',
+    productionImplications:
+      'A ledger is a system of record; a botched migration produces wrong balances that may take months to discover and must be remediated with customers and regulators. Hard-to-reverse decisions therefore deserve a staged path: prototype, shadow run against the existing ledger with daily reconciliation, gradual cut-over with a rollback plan. Decisions made by attrition, where the most persistent voice wins, tend to be revisited repeatedly; a recorded decision with explicit revisit criteria ends the debate without suppressing future evidence.',
+    misconceptions: [
+      {
+        claim: 'A good technical leader resolves such disputes by knowing which technology is better.',
+        correction:
+          'Which design is better depends on requirements and constraints. The leader\'s job is to make those explicit and run a process both sides can trust.',
+      },
+      {
+        claim: 'Only event sourcing provides a complete audit history of a ledger.',
+        correction:
+          'An append-only ledger, where postings are never updated or deleted and corrections are new postings, also provides a complete history. Event sourcing adds other properties, at a cost.',
+      },
+    ],
+    modelAnswer:
+      '**Situation.** At a fictional digital bank I led the ledger team when two senior engineers clashed over exactly this: event sourcing versus an append-only relational ledger. Their review comments had become sharp, and the team was stalled.\n\n**Task.** The decision was mine as tech lead, and it was hard to reverse, so I needed a process both would accept.\n\n**Action.** I met each of them privately first. I told each that I valued their view, that the tone was hurting the team, and how I intended to decide. Then I ran a session with both and our compliance partner to agree criteria before discussing options: reconstruct any balance at any past date, seven-year retention, the three heaviest queries, migration risk, and what the team could operate at three in the morning. I asked each engineer to write the strongest case for the other\'s option, which cooled things noticeably. Compliance confirmed that an immutable posting history met their requirement, which removed the main argument that only event sourcing would do. We then ran a two-week spike replaying one month of production postings through both designs. Event sourcing handled projections elegantly but our historical balance query needed snapshots we had not designed, and the migration plan was four months with a long dual-run. I chose the append-only relational ledger with a transactional outbox for downstream projections, and wrote a decision record with the reasons and two revisit triggers: a requirement for many new read models, or the outbox becoming a bottleneck. I asked the engineer who had proposed event sourcing to design the outbox and event schema, because his thinking about events was the strongest on the team.\n\n**Result.** We shipped the immutable ledger in six weeks, with no balance discrepancies at the first audit. The two engineers worked well together on it, and a year later the event stream from the outbox supported three new projections, which was most of what event sourcing had promised.',
+    followUps: [
+      {
+        prompt: 'The engineer whose proposal was not chosen remains disengaged and keeps raising the topic in design reviews. What do you do?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Talks to them privately and early, with specific observations of the behaviour',
+          'Acknowledges the disappointment and checks whether new evidence has emerged, which would be legitimate to raise through the revisit criteria',
+          'Is clear that reopening a recorded decision without new evidence costs the team, and asks for commitment',
+          'Gives them meaningful ownership where their expertise matters',
+          'Escalates to their manager only if the behaviour continues after a clear conversation',
+        ],
+        modelAnswer:
+          'I would talk to him privately soon, before it hardens. I would say what I have noticed, the topic coming back in three reviews, and ask how he feels about the decision. Usually there is disappointment, and sometimes there is a new argument. If there is new evidence, the decision record has revisit criteria, and I would genuinely look at it against them. If there is not, I would be direct: the decision is made, reopening it in every review costs the team, and I need him to commit. I would also make sure he has ownership of something that matters, in our case the event schema, because disengagement often comes from feeling sidelined. If nothing changed after that, I would involve his manager, and tell him first.',
+      },
+      {
+        prompt: 'Your director says: "Just let the team vote." Why might you push back, and when would a vote be appropriate?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A vote counts preferences, not evidence; it ignores weighting by expertise and by who carries the risk',
+          'Regulatory and financial risks have owners outside the team, whose input a vote does not capture',
+          'A vote creates winners and losers without a recorded rationale, and is easily reopened',
+          'Votes suit decisions with comparable options, low stakes and team-local impact, such as tooling or conventions',
+        ],
+        modelAnswer:
+          'For this decision I would push back politely. A vote counts preferences, but the choice depends on evidence and on risks that partly belong to people outside the team, compliance and finance, who would not be voting. It also produces a result without reasons, which is easy to reopen and hard to learn from later. I would propose instead that I decide against criteria we agreed together, and record why. Votes are fine when the options are comparable, the stakes are low and the impact stays within the team, such as choosing a test library or a code style rule.',
+      },
+    ],
+    prerequisites: ['Architecture decision records', 'Event sourcing basics', 'Double-entry ledgers'],
+    versions: [],
+    references: [
+      { title: 'Michael Nygard: Documenting Architecture Decisions', url: 'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions', kind: 'article' },
+      { title: 'Martin Fowler: Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html', kind: 'article' },
+      { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 3, Creating the Big Picture' },
+      { title: 'Getting to Yes (Roger Fisher and William Ury)', kind: 'book', locator: 'Chapter 2, Separate the People from the Problem' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

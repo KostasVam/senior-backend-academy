@@ -297,4 +297,599 @@ export default defineQuestions('algorithms', 'core-structures', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'algorithms-structures-004',
+    tags: ['heap', 'priority-queue', 'iteration-order'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Printing and draining a PriorityQueue',
+    prompt: 'A retry scheduler keeps pending delays in a `PriorityQueue`. What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.PriorityQueue;
+
+          public class Main {
+              public static void main(String[] args) {
+                  PriorityQueue<Integer> delays = new PriorityQueue<>();
+                  for (int seconds : new int[] {5, 1, 4, 2, 3}) {
+                      delays.add(seconds);
+                  }
+                  System.out.println(delays);
+                  System.out.println(delays.peek());
+
+                  StringBuilder drained = new StringBuilder();
+                  while (!delays.isEmpty()) {
+                      drained.append(delays.poll()).append(' ');
+                  }
+                  System.out.println(drained.toString().trim());
+              }
+          }
+        `,
+        expectedOutput: '[1, 2, 4, 5, 3]\n1\n1 2 3 4 5\n',
+      },
+    ],
+    options: [
+      {
+        id: 'heap-array',
+        text: '`[1, 2, 4, 5, 3]`, then `1`, then `1 2 3 4 5`',
+        rationale:
+          'Correct. `toString` walks the backing array, which is in heap order, not sorted order. `peek` and `poll` always return the current minimum, so draining yields sorted order.',
+      },
+      {
+        id: 'sorted',
+        text: '`[1, 2, 3, 4, 5]`, then `1`, then `1 2 3 4 5`',
+        rationale:
+          'The queue does not keep its elements sorted. A binary heap only guarantees that each parent is no larger than its children, which is much cheaper to maintain than full order.',
+      },
+      {
+        id: 'fifo',
+        text: '`[5, 1, 4, 2, 3]`, then `5`, then `5 1 4 2 3`, in arrival order',
+        rationale: 'This is the behaviour of a FIFO queue. A `PriorityQueue` orders by the elements\' natural ordering (or a comparator), not by arrival.',
+      },
+      {
+        id: 'array-poll',
+        text: '`[1, 2, 4, 5, 3]`, then `1`, then `1 2 4 5 3`',
+        rationale:
+          'The first line is right, but `poll` does not follow the array. Each `poll` removes the root, moves the last element to the root and sifts it down, so the next minimum is always at the root.',
+      },
+    ],
+    answer: 'heap-array',
+    explanation:
+      '`PriorityQueue` is a binary min-heap stored in an array: the children of index i are at 2i + 1 and 2i + 2, and each parent is no larger than its children.\n\nTracing the inserts (each new element is placed at the end and sifted up while it is smaller than its parent):\n\n- 5 gives `[5]`; 1 swaps with 5, giving `[1, 5]`; 4 stays, giving `[1, 5, 4]`.\n- 2 lands at index 3 under 5 and swaps with it, giving `[1, 2, 4, 5]`.\n- 3 lands at index 4 under 2 and stays: `[1, 2, 4, 5, 3]`.\n\n`toString` and the iterator walk this array in index order, and the documentation says explicitly that the iterator does not traverse the elements in any particular order. `peek` returns the root, the minimum. Each `poll` removes the root and restores the heap property in O(log n), so successive polls produce `1 2 3 4 5`.\n\nThe heap keeps just enough order to make "give me the smallest" cheap: O(log n) insert and remove, O(1) peek.',
+    productionImplications:
+      'Code that iterates a priority queue, streams it, or logs it and expects sorted order is wrong in a way that small tests often do not reveal, because tiny heaps are frequently sorted by accident. To process elements in priority order, poll them; to get a sorted snapshot without consuming the queue, copy it and sort the copy. The same applies to Python\'s `heapq`, where the list is in heap order and only `heappop` yields sorted order, and to `PriorityBlockingQueue` and `DelayQueue`, which are heaps as well.',
+    misconceptions: [
+      {
+        claim: 'A priority queue keeps its elements sorted.',
+        correction:
+          'It keeps them in heap order, which only places the minimum at the root. Full order would make inserts O(n) in an array or need a balanced tree.',
+      },
+      {
+        claim: 'Iterating a `PriorityQueue` with a for-each loop visits elements in priority order.',
+        correction: 'The iterator walks the backing array. Only repeated `poll` (or `remove`) returns elements in priority order.',
+      },
+    ],
+    modelAnswer:
+      'It prints one, two, four, five, three in brackets, then one, then one to five in order. The priority queue is a binary heap in an array, and toString just walks the array, which is in heap order: every parent is smaller than its children, but siblings and subtrees are not sorted. Peek gives the root, which is the minimum, and each poll removes the root and re-heapifies in log n, so draining gives sorted order. If I need sorted output I poll, or copy and sort.',
+    followUps: [
+      {
+        prompt: 'A scheduler needs to cancel arbitrary pending tasks. What does `PriorityQueue.remove(Object)` cost, and how would you make cancellation cheaper?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          '`remove(Object)` finds the element by linear search, O(n), then restores the heap in O(log n)',
+          'Lazy deletion: mark the task cancelled and discard it when it reaches the root',
+          'Or keep an index from task to heap position (an indexed heap) for O(log n) removal',
+          'Lazy deletion needs a bound on how many cancelled entries may accumulate',
+        ],
+      },
+      {
+        prompt: 'Several threads add and poll tasks. Which structure do you use, and what does it cost under contention?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '`PriorityBlockingQueue`, or `DelayQueue` when elements become available at a time',
+          'Both use a single lock around the heap, so every operation is serialised',
+          'For very high rates, shard the queue or use a structure with less contention, accepting approximate global order',
+          '`ConcurrentSkipListMap` or `ConcurrentSkipListSet` give a concurrent sorted structure with O(log n) operations',
+        ],
+      },
+    ],
+    prerequisites: ['Binary heaps', 'Java collections'],
+    versions: [],
+    references: [
+      { title: 'PriorityQueue (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html', kind: 'official' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 6, Heapsort: heaps and priority queues' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-005',
+    tags: ['union-find', 'connected-components', 'graphs', 'identity-resolution'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Grouping customer records that share contact details',
+    prompt:
+      'An online shop has 2 million customer records. Each record has one to three email addresses and one to three phone numbers. Two records belong to the same person if they share any email address or phone number, and the relation is transitive: if A shares an email with B, and B shares a phone with C, then A, B and C are one person.\n\nSelect **all** approaches that produce the correct groups in near-linear time in the number of records and contact values, regardless of how the links are arranged.',
+    options: [
+      {
+        id: 'union-find',
+        text: 'Map each contact value to the first record that had it, and union every later record with that value into the same disjoint set (path compression, union by size). Group records by root.',
+        rationale:
+          'Correct. Each contact value causes at most one union per occurrence, and union-find with both optimisations costs nearly constant amortized time per operation (inverse Ackermann). Transitivity follows from merging sets.',
+      },
+      {
+        id: 'bfs',
+        text: 'Build a graph with one node per record and one node per contact value, connect each record to its values, and run breadth-first search from every unvisited record node; each search finds one group.',
+        rationale:
+          'Correct. Records and values form a bipartite graph whose connected components are exactly the groups. The graph has O(records + values) edges, and BFS over all components is linear in its size.',
+      },
+      {
+        id: 'pairwise',
+        text: 'Compare every pair of records, link those that share a value, and then collect the linked groups.',
+        rationale:
+          'The groups are correct, but there are about 2 × 10^12 pairs. This is quadratic and infeasible at this size.',
+      },
+      {
+        id: 'direct',
+        text: 'Build a hash map from each contact value to the records that have it, and assign each record the union of the records listed under its own values.',
+        rationale:
+          'Linear, but wrong: it finds only direct neighbours. In the example, A is grouped with B but not with C, because A and C share nothing directly.',
+      },
+      {
+        id: 'sort-email',
+        text: 'Sort the records by their first email address and merge adjacent records with equal addresses.',
+        rationale:
+          'Fast, but it ignores phone numbers and secondary addresses entirely, so most links are never seen.',
+      },
+      {
+        id: 'propagation',
+        text: 'Give each record a label equal to its id, then repeatedly set every record\'s label to the smallest label among records sharing any value with it, until no label changes.',
+        rationale:
+          'The result is correct, but each round costs a full pass and the number of rounds grows with the longest chain of links. A chain of n records needs about n rounds, so the worst case is quadratic.',
+      },
+    ],
+    answer: ['union-find', 'bfs'],
+    explanation:
+      'The records and their contact values form a graph, and a "person" is a **connected component**. Any correct algorithm must follow links transitively; any fast one must avoid comparing records with each other.\n\n**Union-find (disjoint sets).** Each record starts in its own set. Walk the records; for each contact value, look it up in a hash map. If the value was seen before, union the current record with the record stored there; otherwise store it. With **path compression** and **union by size or rank**, a sequence of m operations costs O(m α(n)), where α is the inverse Ackermann function and is at most 4 for any practical n. Finally, group records by `find(record)`.\n\n**Graph traversal.** Make the bipartite record–value graph explicit and run BFS or DFS from each unvisited record. Every record and value is visited once: linear time, at the cost of materialising the graph.\n\n**Why the others fail.** Pairwise comparison is quadratic. Looking only at the records listed under a record\'s own values stops after one hop. Sorting by one field ignores the others. Label propagation is correct but needs as many rounds as the longest chain, which is quadratic on adversarial or simply unlucky data.\n\nUnion-find also handles **incremental** input well: when a new record arrives, look up its values and union; there is no need to recompute everything.',
+    productionImplications:
+      'Identity resolution, account-linking for fraud detection, deduplicating suppliers, and grouping alerts by shared attributes are all connected-component problems. Two practical hazards dominate. First, normalise the values (lowercase emails, canonical phone formats) or links are missed. Second, a single shared value such as a placeholder phone number, a shop\'s own support email, or a test address links hundreds of thousands of unrelated records into one giant component. Exclude values that occur in more than a threshold number of records, and monitor the size of the largest component. At larger scale the same algorithms exist in distributed form, for example connected components in graph-processing frameworks.',
+    misconceptions: [
+      {
+        claim: 'Grouping by a hash map of shared values is enough to find everyone who belongs together.',
+        correction: 'A map gives direct neighbours only. Transitive grouping needs union-find or a graph traversal.',
+      },
+      {
+        claim: 'Union-find operations are O(log n).',
+        correction:
+          'With both path compression and union by rank or size the amortized cost is O(α(n)), effectively constant. Without either optimisation trees can degenerate and operations become O(n).',
+      },
+    ],
+    modelAnswer:
+      'This is connected components, where records are linked through shared contact values. Two approaches are right and near-linear: union-find, where I map each value to the first record that had it and union later records with it, with path compression and union by size; or an explicit bipartite graph of records and values with a BFS per component. Comparing all pairs is quadratic at two million records, mapping values to records only finds direct neighbours, sorting by one email ignores most links, and label propagation is correct but needs as many rounds as the longest chain. In practice the harder part is the data: I would normalise values and exclude ones shared by huge numbers of records, because one placeholder phone number can merge half the customer base.',
+    followUps: [
+      {
+        prompt: 'New records arrive continuously. How do you keep the groups up to date, and what happens when a record is deleted or corrected?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Insertions are cheap with union-find: look up the new record\'s values and union',
+          'Union-find cannot split sets, so deletions and corrections may require recomputing the affected component',
+          'Recompute only the component containing the changed record, by traversing its record–value graph',
+          'Keep group ids stable for downstream systems, for example by choosing the oldest record as the representative',
+        ],
+      },
+      {
+        prompt: 'The groups must be computed over 2 billion records in a distributed batch job. How does the approach change?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A single in-memory union-find no longer fits; use a distributed connected-components algorithm',
+          'Iterative label propagation in rounds is common there, with techniques that reduce the number of rounds',
+          'Partition by contact value to emit record pairs, then iterate until labels converge',
+          'Exclude very frequent values first, since they create skewed partitions and giant components',
+        ],
+      },
+    ],
+    prerequisites: ['Graphs and connected components', 'Hash maps'],
+    versions: [],
+    references: [
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 21 (3rd edition) or 19 (4th edition), Data Structures for Disjoint Sets' },
+      { title: 'Algorithms, 4th edition (Sedgewick, Wayne)', kind: 'book', locator: 'Section 1.5, Case Study: Union-Find' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-006',
+    tags: ['binary-search', 'logarithms', 'sorted-array', 'index-lookup'],
+    difficulty: 'foundational',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Probes needed to search a billion sorted keys',
+    prompt:
+      'An in-memory index holds 1,000,000,000 distinct 64-bit keys in one sorted array. A lookup uses a standard binary search for an exact key: it reads the middle element of the remaining range, compares, and continues in one half.\n\nIn the worst case, how many array elements does one lookup read?',
+    unit: 'elements read',
+    expected: 30,
+    fullWithinPct: 3,
+    partialWithinFactor: 1.2,
+    explanation:
+      'Each probe discards at least half of the remaining range. After k probes at most about n / 2^k candidates remain, so the search ends once 2^k exceeds n. The worst case is ⌊log2 n⌋ + 1 probes.\n\n2^29 = 536,870,912 is less than 10^9, and 2^30 = 1,073,741,824 is greater, so ⌊log2 10^9⌋ = 29 and the worst case is **30 probes**.\n\nA useful habit: 2^10 ≈ 10^3, so 10^9 ≈ 2^30. Every factor of a thousand adds about ten probes, and doubling the array adds one.\n\nThe probe count is tiny; what each probe costs is the real question. In a large array almost every probe lands on a different cache line, so a lookup costs dozens of cache misses at memory latency, far more than the comparisons. A hash table answers an exact-key lookup with an expected one or two memory accesses, and a B-tree with a fanout in the hundreds needs only about four levels for a billion keys, which is why databases use B-trees rather than binary trees on disk.',
+    productionImplications:
+      'Binary search over a sorted, immutable array is an excellent structure for read-mostly data: compact, cache-friendly near the end of the search, lock-free to read and trivial to rebuild and swap. It also answers range and nearest-key queries, which a hash table cannot. For very hot lookups, cache-conscious layouts (the Eytzinger or B-tree-like layouts) reduce misses further. When the same data must also support frequent inserts, a balanced tree or a B-tree pays its overhead back.',
+    misconceptions: [
+      {
+        claim: 'Binary search on a billion elements takes about a billion divided by two steps.',
+        correction: 'It halves the range every step, so it needs about log2 of a billion, which is 30.',
+      },
+      {
+        claim: 'O(log n) lookups are always effectively free.',
+        correction:
+          'The count is small but each step may be a cache miss or, on disk, an I/O. That is why high-fanout structures such as B-trees are used when probes are expensive.',
+      },
+    ],
+    modelAnswer:
+      'Thirty. Each probe halves the range, and two to the thirty is just over a billion while two to the twenty-nine is about half a billion, so the worst case is twenty-nine plus one. The rule of thumb is that two to the ten is about a thousand, so a billion is about two to the thirty. The more interesting point is the cost per probe: each is probably a cache miss, so a hash table is faster for exact lookups, and a B-tree with high fanout needs only about four levels, which is what matters when a probe is a disk read.',
+    followUps: [
+      {
+        prompt: 'The index becomes 1,000 times larger and is stored on disk with 4 KiB pages. How many page reads does a lookup need with plain binary search, and with a B-tree?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'About 40 probes for 10^12 keys; most land on different pages, so roughly 30 or more page reads',
+          'A 4 KiB page holds a few hundred keys and child pointers, so a B-tree has a fanout of a few hundred',
+          'With fanout around 250, 10^12 keys need about five levels',
+          'Upper levels are almost always cached, so a lookup typically costs one or two real reads',
+        ],
+      },
+      {
+        prompt: 'The keys are also updated a few times per second. What structure would you use, and how do you publish updates to readers?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'At a few updates per second, rebuilding or patching a copy and swapping a reference atomically keeps readers lock-free',
+          'A full copy of a billion keys per update is too expensive; batch updates or use a two-level structure (a large immutable base plus a small sorted delta)',
+          'Readers check the delta and the base; periodic merges fold the delta in, like an LSM tree',
+          'A concurrent skip list or a B-tree is the alternative when updates are frequent and individual',
+        ],
+      },
+    ],
+    prerequisites: ['Binary search', 'Logarithms'],
+    versions: [],
+    references: [
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 2, Getting Started (binary search exercise) and Chapter 18, B-Trees' },
+      { title: 'Arrays.binarySearch (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html', kind: 'official' },
+    ],
+    hints: ['After k probes, how large can the remaining range be?', 'What is 2^30, roughly?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-007',
+    tags: ['sorting', 'stable-sort', 'multi-key-sort'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Two consecutive sorts of a list of orders',
+    prompt: 'An admin page sorts orders with the code below. What does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          from collections import namedtuple
+
+          Order = namedtuple("Order", "id status created")
+          orders = [
+              Order(1, "PAID", 3),
+              Order(2, "NEW", 1),
+              Order(3, "PAID", 1),
+              Order(4, "NEW", 2),
+              Order(5, "PAID", 2),
+          ]
+
+          by_created = sorted(orders, key=lambda o: o.created)
+          result = sorted(by_created, key=lambda o: o.status)
+          print([o.id for o in result])
+        `,
+        expectedOutput: '[2, 4, 3, 5, 1]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'status-then-created',
+        text: '`[2, 4, 3, 5, 1]`',
+        rationale:
+          'Correct. The second sort groups by status, and because Python\'s sort is stable, orders with the same status keep the order of the first sort, by `created`.',
+      },
+      {
+        id: 'created-only',
+        text: '`[2, 3, 4, 5, 1]`',
+        rationale: 'This is the result of the first sort alone, by `created`. The second sort reorders by status.',
+      },
+      {
+        id: 'status-input-order',
+        text: '`[2, 4, 1, 3, 5]`',
+        rationale:
+          'This groups by status but keeps equal statuses in their original input order. It would be the result of sorting `orders` by status directly, ignoring the first sort.',
+      },
+      {
+        id: 'unspecified',
+        text: 'It varies between runs, because the order of elements with equal keys is unspecified.',
+        rationale:
+          'Python guarantees that `sorted` and `list.sort` are stable: elements with equal keys keep their relative order. The output is deterministic.',
+      },
+    ],
+    answer: 'status-then-created',
+    explanation:
+      'Python\'s sort (Timsort) is **stable**: when two elements compare equal under the key, they stay in the order they had before the sort.\n\nFirst sort, by `created`: created 1 gives ids 2 and 3 (input order), created 2 gives 4 and 5, created 3 gives 1. So `[2, 3, 4, 5, 1]`.\n\nSecond sort, by `status`: `"NEW"` sorts before `"PAID"`. The NEW orders, 2 and 4, keep their relative order from the first result, as do the PAID orders, 3, 5 and 1. Result: **`[2, 4, 3, 5, 1]`**, ordered by status and, within a status, by creation.\n\nThis is the classic technique for multi-key sorting: **sort by the least significant key first and the most significant key last**. The same result comes from one sort with a composite key, `key=lambda o: (o.status, o.created)`. The multi-pass form is useful when keys need different directions, for example status ascending and creation descending, which one tuple key cannot express for non-numeric fields.\n\nIn Java, `List.sort`, `Collections.sort` and `Arrays.sort` for objects are documented as stable, and `Stream.sorted` is stable for ordered streams. `Arrays.sort` for primitive arrays is not guaranteed stable, which cannot be observed for primitives anyway.',
+    productionImplications:
+      'Stability matters wherever users see an order: tables sorted by one column and then another, reports, and especially paginated APIs. If a sort is not total (several rows share the sort key) and the underlying order is not stable or deterministic, the same row can appear on two pages or on none. In SQL there is no stability at all: rows with equal `ORDER BY` values may come back in any order, so add a unique tie-breaker such as `id`. In application code, prefer a single composite comparator when it can express the order, because it states the intent in one place.',
+    misconceptions: [
+      {
+        claim: 'Sorting by A and then by B gives an order by A, then B.',
+        correction:
+          'With a stable sort, the last sort becomes the primary key. Sorting by A then B gives an order by B, then A.',
+      },
+      {
+        claim: 'SQL `ORDER BY` keeps rows with equal keys in insertion order.',
+        correction: 'SQL defines no order among rows with equal sort keys. Add a unique column to make the order total.',
+      },
+    ],
+    modelAnswer:
+      'It prints two, four, three, five, one. Python\'s sort is stable, so the second sort by status keeps orders with equal status in the order of the first sort, by creation. The NEW orders come first, two then four, and the PAID orders follow as three, five, one. The general rule is that with stable sorts you sort by the least significant key first, and the last sort is the primary key; or you use one sort with a tuple key.',
+    followUps: [
+      {
+        prompt: 'You need status ascending and, within a status, newest first. Show two ways to do it in Python and one in Java.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Python, one sort: `key=lambda o: (o.status, -o.created)` works because `created` is numeric',
+          'Python, two stable sorts: by `created` with `reverse=True`, then by `status`',
+          '`reverse=True` preserves stability: equal elements keep their original order',
+          'Java: `Comparator.comparing(Order::status).thenComparing(Order::created, Comparator.reverseOrder())`',
+        ],
+      },
+      {
+        prompt: 'An API pages through orders sorted by status with `LIMIT` and `OFFSET`. Users report the same order appearing on two pages. Why, and how do you fix it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Many rows share a status, so the order within a status is undefined and may differ between queries',
+          'Each page query can return a different arrangement of equal rows, so rows repeat or go missing',
+          'Make the order total by adding a unique tie-breaker: `ORDER BY status, id`',
+          'Prefer keyset pagination on the full sort key for stability under concurrent writes',
+        ],
+      },
+    ],
+    prerequisites: ['Sorting', 'Comparators and sort keys'],
+    versions: [],
+    references: [
+      { title: 'Python Sorting Techniques: sort stability and complex sorts', url: 'https://docs.python.org/3/howto/sorting.html', kind: 'official' },
+      { title: 'List.sort (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-008',
+    tags: ['bfs', 'shortest-path', 'graphs', 'deque'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A fewest-hops search that overestimates some distances',
+    prompt:
+      'This function should return the fewest calls needed to get from one service to another in an unweighted call graph. On some graphs it returns a number larger than the true minimum, although it always terminates and never misses a reachable target.\n\nSelect the **one line** that causes the wrong distances.',
+    snippet: {
+      language: 'python',
+      code: code`
+        from collections import deque
+
+        def hops(graph, start, target):
+            """Fewest calls from start to target, or -1 if unreachable."""
+            frontier = deque([(start, 0)])
+            visited = {start}
+            while frontier:
+                node, dist = frontier.pop()
+                if node == target:
+                    return dist
+                for nxt in graph.get(node, ()):
+                    if nxt not in visited:
+                        visited.add(nxt)
+                        frontier.append((nxt, dist + 1))
+            return -1
+      `,
+    },
+    answer: [8],
+    lineNotes: {
+      '5': 'A `deque` is the right container for breadth-first search; the problem is which end is taken.',
+      '6': 'Marking the start as visited before the loop is correct.',
+      '9': 'Checking the target when it is taken from the frontier is correct for BFS, because nodes leave a FIFO frontier in order of distance.',
+      '13': 'Marking a node when it is added, not when it is taken out, is the standard BFS choice and keeps each node in the frontier at most once. It is only safe because a FIFO frontier gives every node its smallest distance first.',
+    },
+    explanation:
+      'Line 8 must be `frontier.popleft()`.\n\n`deque.pop()` removes from the **right**, the end that `append` adds to, so the frontier behaves as a stack and the search is depth-first. Breadth-first search relies on a FIFO frontier: nodes leave in the order they were discovered, which is the order of their distance from the start. That is what makes the first distance recorded for a node the smallest one.\n\nCombined with line 13, the stack is fatal. A node is marked visited when it is **first discovered**, with whatever distance the depth-first path assigned to it, and it can never be rediscovered by a shorter path.\n\nExample: `{"A": ["B", "C"], "B": ["D"], "C": ["E"], "E": ["D"]}` from A to D. The true answer is 2 (A → B → D). The stack takes C first, then E, which discovers D at distance 3 and marks it visited. When B is finally processed, D is already visited, and the function returns **3**.\n\nWith `popleft()`, B and C (distance 1) are processed before E (distance 2), D is discovered from B at distance 2, and the result is correct. BFS costs O(V + E).',
+    productionImplications:
+      'Shortest-hop computations appear in dependency analysis (how far is a service from a failing one), social and permission graphs, routing between regions, and "degrees of separation" features. The bug class is easy to introduce because a `deque` or `ArrayDeque` supports both ends; in Java, `ArrayDeque.push` and `pop` work at the head while `offer` adds at the tail, so mixing `offer` with `poll` is a queue but `push` with `pop` is a stack. Test graph code against a brute-force reference on small random graphs, including graphs where a short path is discovered late.',
+    misconceptions: [
+      {
+        claim: 'Using a `deque` makes a traversal breadth-first.',
+        correction:
+          'A deque supports both ends. It is breadth-first only if elements are added at one end and removed at the other.',
+      },
+      {
+        claim: 'Depth-first search finds shortest paths if you record the depth at which each node is first seen.',
+        correction:
+          'DFS may reach a node first along a long path. Only BFS (unweighted) or Dijkstra (non-negative weights) guarantees that the first distance assigned is the minimum.',
+      },
+    ],
+    modelAnswer:
+      'The pop on line eight. On a deque, pop takes from the right, the same end append adds to, so the frontier is a stack and the search is depth-first. Because nodes are marked visited when they are discovered, a node that is first reached along a long path keeps that distance and can never be reached again by the short path. It should be popleft, which gives a FIFO queue, so nodes come out in order of distance and the first distance recorded is the minimum.',
+    followUps: [
+      {
+        prompt: 'Calls now have latencies, and you want the fastest route rather than the fewest hops. What changes?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Use Dijkstra\'s algorithm with a priority queue keyed by accumulated latency',
+          'A node\'s distance is final only when it is removed from the priority queue, not when it is discovered',
+          'Skip stale queue entries whose distance is larger than the best known',
+          'Requires non-negative weights; cost O((V + E) log V) with a binary heap',
+        ],
+      },
+      {
+        prompt: 'The graph has 50 million nodes and you need distances between two specific nodes many times per second. How do you speed up the search?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Bidirectional BFS: search from both ends and stop when the frontiers meet; explores far fewer nodes in graphs that branch heavily',
+          'Precompute or cache answers for frequent pairs when the graph changes rarely',
+          'Bound the depth if only near neighbours matter',
+          'Store adjacency compactly (arrays of ints rather than objects) to make traversal cache-friendly',
+        ],
+      },
+    ],
+    prerequisites: ['Breadth-first search', 'Queues and stacks'],
+    versions: [],
+    references: [
+      { title: 'Python standard library: collections.deque', url: 'https://docs.python.org/3/library/collections.html#collections.deque', kind: 'official' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Elementary Graph Algorithms: breadth-first search and shortest paths' },
+    ],
+    hints: ['Which end of the deque does `append` add to, and which end does `pop` remove from?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-009',
+    tags: ['heap', 'heapify', 'priority-queue', 'complexity'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Cost of turning a list into a heap',
+    prompt:
+      'A job scheduler loads 10 million pending jobs at start-up and needs them in a binary min-heap ordered by due time.\n\n**Statement:** turning the unsorted list into a heap in place, as Python\'s `heapq.heapify` does, takes O(n) time, whereas inserting the same n jobs one at a time with `heappush` takes O(n log n) time in the worst case.',
+    answer: true,
+    explanation:
+      'The statement is **true**.\n\n**One at a time.** Each `heappush` appends the element and sifts it up toward the root, up to log2 n levels. In the worst case (for example, jobs arriving in decreasing order of due time) every insert travels to the root, for O(n log n) in total.\n\n**Bottom-up heapify.** Heapify treats the array as a complete binary tree and sifts elements **down**, starting from the last parent and moving toward the root. The cost of a sift-down is the height of the node, not the depth of the tree. Half of the nodes are leaves and need no work, a quarter have height 1, an eighth height 2, and so on:\n\nn/4 × 1 + n/8 × 2 + n/16 × 3 + … < n\n\nThe sum converges, so the total is **O(n)**, at most about 2n comparisons. The Python documentation describes `heapify` as transforming the list into a heap in place, in linear time.\n\nThe difference is not just a constant: for 10 million jobs, log2 n is about 23. In OpenJDK, the `PriorityQueue` constructor that takes a collection likewise builds the heap from the whole collection at once rather than inserting element by element.',
+    productionImplications:
+      'When a heap is rebuilt from a snapshot (scheduler start-up, re-prioritising a backlog, building a top-K structure from a loaded batch), build it in one step instead of in a loop of inserts. Note that heapify gives a heap, not a sorted list: extracting all n elements still costs O(n log n). If only the k smallest are needed, `heapq.nsmallest` or a bounded heap is cheaper than heapifying and popping everything.',
+    misconceptions: [
+      {
+        claim: 'Building a heap from n elements must cost O(n log n), because each element may move log n levels.',
+        correction:
+          'Bottom-up heapify moves each element down by at most its height, and most nodes are near the bottom. The sum of heights is O(n).',
+      },
+      {
+        claim: 'After heapify the list is sorted.',
+        correction: 'Only the heap property holds: the minimum is at index 0, and each parent is no larger than its children.',
+      },
+    ],
+    modelAnswer:
+      'True. Pushing elements one by one sifts each up as far as log n levels, so that is n log n in the worst case. Heapify works bottom-up: it sifts each parent down, and the cost is the node\'s height, not the tree\'s depth. Half the nodes are leaves with no work, a quarter move at most one level, and so on, and that series sums to less than n. So building the heap is linear. Draining it in sorted order is still n log n, so it only helps when you need the heap, not a full sort.',
+    followUps: [
+      {
+        prompt: 'Why does sifting up from the leaves (inserting one by one) not have the same linear bound?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Sift-up cost is a node\'s depth, and most nodes are deep: half are leaves at depth about log n',
+          'The sum of depths over a complete tree is Θ(n log n)',
+          'Sift-down cost is a node\'s height, and most nodes have small height',
+        ],
+      },
+      {
+        prompt: 'You only need the 1,000 jobs due soonest out of the 10 million. Compare heapify-and-pop, a bounded heap and quickselect.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Heapify plus 1,000 pops: O(n + k log n), simple, but needs all n in memory as a list',
+          'Bounded max-heap of size k over a stream: O(n log k), O(k) memory, works without loading everything',
+          'Quickselect: O(n) average to partition the k smallest, unsorted; then sort k if needed',
+          'For a one-off with data already in memory, heapify or `heapq.nsmallest` is usually good enough',
+        ],
+      },
+    ],
+    prerequisites: ['Binary heaps', 'Geometric series'],
+    versions: [],
+    references: [
+      { title: 'Python standard library: heapq', url: 'https://docs.python.org/3/library/heapq.html', kind: 'official' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 6, Heapsort: building a heap' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-structures-010',
+    tags: ['timers', 'heap', 'timing-wheel', 'scheduling', 'data-structure-choice'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Data structures for a store of delayed jobs',
+    prompt:
+      'You are designing the core of a delayed-job service. At any moment it holds up to 50 million pending jobs: retries with backoff, reminder emails, payment holds that expire. Each job fires at a time between 1 second and 30 days in the future. At peak, 20,000 jobs are scheduled and 20,000 fire per second, and about 30% of jobs are cancelled before they fire. Firing up to one second late is acceptable.\n\nWhich data structures would you use to find due jobs and to cancel jobs, what do the operations cost, and how does the design survive a restart?',
+    rubric: [
+      { id: 'heap', text: 'Evaluates a binary heap ordered by fire time: O(log n) insert and pop-min, O(1) peek, with cancellation as the weak point', weight: 3, level: 'must' },
+      { id: 'cancel', text: 'Solves cancellation explicitly: lazy deletion with a cancelled set or flag, or an index from job id to position, and notes the memory cost of lazily deleted entries at a 30% cancellation rate', weight: 3, level: 'must' },
+      { id: 'lookup', text: 'Keeps a hash map from job id to job for cancellation and status queries', weight: 2, level: 'must' },
+      { id: 'wheel', text: 'Proposes a timing wheel (hashed or hierarchical) that exploits the one-second tolerance: O(1) schedule and cancel, buckets per tick', weight: 2, level: 'senior' },
+      { id: 'sizing', text: 'Estimates memory: 50 million jobs at roughly 100 bytes or more each is several gigabytes, which argues for keeping payloads elsewhere and only ids and times in the index', weight: 2, level: 'senior' },
+      { id: 'durability', text: 'Makes the schedule durable: jobs persisted in a database or log, the in-memory index rebuilt on start-up, at-least-once firing with idempotent handlers', weight: 3, level: 'senior' },
+      { id: 'partition', text: 'Partitions by job id across nodes, each owning a shard of the index, with a plan for rebalancing', weight: 2, level: 'staff' },
+      { id: 'alternatives', text: 'Compares managed alternatives such as a database table indexed by fire time and polled with SKIP LOCKED, or a sorted set in Redis, with their costs', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Scans all pending jobs every second to find due ones',
+      'Uses one in-memory `ScheduledExecutorService` with a task per job and no persistence',
+      'Removes cancelled jobs from a binary heap by linear search without discussing the cost',
+      'Assumes jobs fire exactly once without idempotent handlers',
+    ],
+    explanation:
+      '**What the structure must do.** Insert (20,000/s), find and remove everything due (20,000/s), cancel by id (about 6,000/s), all over 50 million entries, with one-second precision.\n\n**Binary heap plus hash map.** A min-heap ordered by fire time gives O(log n) insert and pop-min; with 50 million entries that is about 26 levels per operation, comfortably fast. A hash map from job id to job serves cancellation and status lookups. Cancellation is the weak point: removing an arbitrary element from a heap needs its position. Either keep an index from job to heap position (an indexed heap, O(log n) removal), or use **lazy deletion**: mark the job cancelled in the map and discard it when it reaches the top. Lazy deletion is simple but keeps dead entries for up to 30 days, here up to 30% of the heap, so purge or rebuild periodically. Java\'s `ScheduledThreadPoolExecutor` illustrates the trade-off: cancelled tasks stay in its heap-based queue unless `setRemoveOnCancelPolicy(true)` is set.\n\n**Timing wheel.** Because one second of lateness is allowed, the exact order within a second does not matter. A **hashed timing wheel** is an array of buckets, one per tick; a job goes into the bucket for its fire time modulo the wheel size, and the ticker fires the current bucket. Schedule and cancel are O(1) (cancel with a doubly linked bucket list and a handle in the map). A **hierarchical** wheel (seconds, minutes, hours, days) covers 30 days with a few hundred buckets, cascading jobs to finer wheels as their time approaches. Kafka\'s request purgatory and Netty\'s `HashedWheelTimer` use this family of structures.\n\n**Memory.** 50 million jobs at even 100 bytes of object overhead and fields is 5 GB. Keep payloads in durable storage and only (fire time, job id) in the index, ideally in primitive arrays rather than one object per entry, and shard across nodes.\n\n**Durability and restarts.** The in-memory index is a cache of durable state. Persist each job (database table or compacted log) before acknowledging the schedule request; on start-up, rebuild the index from storage, loading only the near future eagerly if needed. Mark a job as fired after its handler succeeds; a crash in between fires it again, so handlers must be idempotent.\n\n**Simpler alternatives.** A database table with an index on `fire_at`, polled with `SELECT … WHERE fire_at <= now() ORDER BY fire_at LIMIT 500 FOR UPDATE SKIP LOCKED` by several workers, handles thousands of jobs per second with no custom structure at all. A Redis sorted set scored by fire time gives O(log n) `ZADD` and `ZREM` and a range query for due jobs. Both are reasonable starting points; the custom in-memory index earns its complexity only at the upper end of this load.',
+    productionImplications:
+      'Delayed-job systems fail in recognisable ways: a backlog after downtime that fires all at once and overloads downstream services (rate-limit the catch-up), jobs that fire twice after a failover (idempotency keys), memory growth from cancelled jobs that are never purged, and clock problems when the fire time comes from another machine. Monitor the lag between scheduled and actual firing time, the number of pending and overdue jobs, and the cancellation backlog.',
+    misconceptions: [
+      {
+        claim: 'Cancelling a task in a heap-based scheduler frees its slot immediately.',
+        correction:
+          'Many implementations only mark it cancelled; it stays in the heap until it reaches the top or until removal is explicitly requested, which can accumulate memory under heavy cancellation.',
+      },
+      {
+        claim: 'A timer per job in an in-process scheduler is a delayed-job system.',
+        correction: 'It loses every pending job on restart and cannot be shared across nodes. Durable storage must be the source of truth.',
+      },
+    ],
+    modelAnswer:
+      'I would first separate the source of truth from the index. Every job is written to durable storage before I acknowledge it, and the in-memory structure only holds fire time and job id, so I can rebuild it on restart. Fifty million full job objects in memory would be many gigabytes, so payloads stay in storage.\n\nFor the index, the textbook answer is a min-heap on fire time plus a hash map from job id to job, which gives log n insert and pop, about twenty-six levels here. Cancellation is the problem with a heap: thirty percent of jobs are cancelled, so I would either keep an index of heap positions or do lazy deletion, flagging the job in the map and dropping it when it surfaces, with periodic purging so dead entries do not pile up for thirty days.\n\nSince one second of lateness is fine, I would actually prefer a hierarchical timing wheel: buckets per second, minute, hour and day, constant-time schedule and cancel, and jobs cascade into finer wheels as they approach. I would shard by job id across nodes, fire at least once, and require idempotent handlers. And before building any of this I would check whether a table indexed by fire time and polled with SKIP LOCKED, or a Redis sorted set, is good enough, because at twenty thousand per second it might be.',
+    followUps: [
+      {
+        prompt: 'The service was down for 20 minutes. When it comes back, 24 million jobs are overdue. What happens, and what should happen?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A naive design fires everything at once and overloads downstream services and itself',
+          'Drain the backlog at a controlled rate, oldest first, while still firing new due jobs',
+          'Some jobs lose their meaning when late (expired holds, stale reminders); define a per-type policy for late firing',
+          'Expose overdue count and firing lag so operators can see the catch-up',
+        ],
+        modelAnswer:
+          'If the design just pops everything due, it fires twenty-four million jobs as fast as it can and takes down the email provider, the payment service and probably itself. I would drain the backlog at a controlled rate, oldest first, while reserving capacity for jobs that become due now, so the backlog does not delay fresh work indefinitely. I would also ask per job type whether firing late still makes sense: an expired payment hold must still be released, but a reminder that is twenty minutes late might be fine, while one that is a day late should probably be dropped. Overdue count and firing lag are the metrics that show whether the catch-up is working.',
+      },
+      {
+        prompt: 'How does a hierarchical timing wheel handle a job due in 17 days, and what is the cost of cascading?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The job is placed in the coarsest wheel whose span covers it, for example a bucket of the day wheel',
+          'When that bucket\'s time arrives, its jobs are redistributed into the hour wheel, then the minute and second wheels',
+          'Each job is moved at most once per level, so the amortized cost per job is O(number of levels)',
+          'Cascading happens in bursts, which can cause latency spikes; spreading the redistribution or using a delay queue for wheel buckets (as Kafka does) smooths it',
+        ],
+        modelAnswer:
+          'With wheels for seconds, minutes, hours and days, a job seventeen days out goes into the bucket of the day wheel that covers its day. When the ticker reaches that day, all jobs in the bucket are redistributed into the hour wheel by their hour, later into the minute wheel and finally into the second wheel, where they fire. Each job moves at most once per level, so the amortized cost is constant for a fixed number of levels. The catch is that a full day bucket is redistributed at once, which is a burst of work; you can spread it out, and Kafka avoids ticking through empty buckets by putting the buckets themselves into a delay queue ordered by expiry.',
+      },
+    ],
+    prerequisites: ['Binary heaps', 'Hash maps', 'Durable storage and idempotency'],
+    versions: [],
+    references: [
+      { title: 'George Varghese, Tony Lauck: Hashed and Hierarchical Timing Wheels', kind: 'paper', locator: 'Proceedings of the 11th ACM Symposium on Operating Systems Principles (SOSP), 1987' },
+      { title: 'ScheduledThreadPoolExecutor (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ScheduledThreadPoolExecutor.html', kind: 'official' },
+      { title: 'Redis command reference: ZADD', url: 'https://redis.io/docs/latest/commands/zadd/', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

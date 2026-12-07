@@ -446,4 +446,494 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'java-gc-005',
+    tags: ['reference-types', 'soft-references', 'weak-references', 'cleaner', 'reachability'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Choosing a reference type for each retention need',
+    prompt: 'Match each requirement to the kind of reference, or JDK mechanism, designed for it.',
+    left: [
+      {
+        id: 'strong',
+        text: 'A service holds its configuration object in a field; the object must stay alive for as long as the service does.',
+      },
+      {
+        id: 'soft',
+        text: 'Decoded images may be kept as long as memory allows, but the collector should be free to clear them before the JVM would run out of heap.',
+      },
+      {
+        id: 'weak',
+        text: 'Metadata is attached to objects owned by other code; an entry must disappear as soon as nothing else strongly references its key object.',
+      },
+      {
+        id: 'phantom',
+        text: 'A wrapper owns a native handle; after the wrapper becomes unreachable, the handle must be released, without the cleanup code being able to reach the wrapper again.',
+      },
+    ],
+    right: [
+      { id: 'strong-ref', text: 'An ordinary (strong) reference' },
+      { id: 'soft-ref', text: '`SoftReference`' },
+      { id: 'weak-ref', text: '`WeakReference`, as used by `WeakHashMap` keys' },
+      { id: 'cleaner', text: '`java.lang.ref.Cleaner` (built on phantom references)' },
+      { id: 'finalize', text: 'Overriding `Object.finalize()`' },
+      { id: 'threadlocal', text: 'A `ThreadLocal` holding the value' },
+    ],
+    pairs: { strong: 'strong-ref', soft: 'soft-ref', weak: 'weak-ref', phantom: 'cleaner' },
+    explanation:
+      'The garbage collector distinguishes levels of reachability, and each `java.lang.ref` class exposes one of them:\n\n- **Strong**: an ordinary reference. As long as an object is strongly reachable from a GC root, it is never collected.\n- **Soft**: the collector may clear softly reachable objects when it decides memory is needed, and all of them are guaranteed to be cleared before an `OutOfMemoryError` is thrown. That is the "keep while memory allows" semantics. HotSpot clears them based on how recently they were used and how much heap is free.\n- **Weak**: cleared at the next collection that finds the object only weakly reachable. `WeakHashMap` uses weak keys, so an entry vanishes once the key object is no longer referenced elsewhere.\n- **Phantom**: `get()` always returns `null`, so the referent can never be resurrected; the reference is only enqueued after the object is unreachable. `Cleaner` wraps this pattern: you register an object and a cleanup action that must not reference the object itself.\n\n`finalize()` gives the cleanup code `this`, which allows resurrection, runs on a single unpredictable thread, and is deprecated for removal (JEP 421). A `ThreadLocal` is about per-thread values, not reachability.',
+    productionImplications:
+      'Soft-reference caches look attractive and behave badly: the heap fills until the collector is under pressure, then large numbers of entries are cleared at once, causing GC spikes and cache stampedes, and sizing depends on the collector and `-XX:SoftRefLRUPolicyMSPerMB`. A bounded cache with explicit size and expiry (for example Caffeine) is more predictable. `WeakHashMap` is only correct when keys use identity-like equality and when values do not reference their keys, otherwise entries never disappear. Native resources should be released explicitly with `close()` and try-with-resources; a `Cleaner` is the safety net, not the primary mechanism.',
+    misconceptions: [
+      {
+        claim: 'A `WeakHashMap` is a good general-purpose cache.',
+        correction:
+          'Entries disappear when the key is no longer strongly referenced elsewhere, often at the next collection, regardless of memory pressure. That fits metadata attached to objects, not caching.',
+      },
+      {
+        claim: 'Soft references are cleared only when the heap is completely full.',
+        correction:
+          'They may be cleared at any collection where the JVM\'s policy decides so, and they must be cleared before an OutOfMemoryError. HotSpot clears entries not used recently, scaled by free heap.',
+      },
+    ],
+    modelAnswer:
+      'The configuration is a plain strong reference; nothing special. The image cache that should give way under memory pressure is the textbook soft reference, since soft references are cleared before the JVM throws OutOfMemoryError, though in practice I would rather use a bounded cache. Metadata keyed by someone else\'s objects is weak references, which is what WeakHashMap does with its keys. And releasing a native handle after the wrapper dies is Cleaner, which is built on phantom references, so the cleanup cannot resurrect the wrapper. finalize could do it too, but it can resurrect, runs late on one thread, and is deprecated for removal.',
+    followUps: [
+      {
+        prompt: 'A `WeakHashMap<Order, Metadata>` never shrinks although orders are long gone. What are the likely causes?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The value strongly references its key (directly or through a chain), so the key stays reachable from the map itself',
+          'Keys are interned or cached elsewhere, such as strings or boxed numbers from a cache',
+          'Something else, for example a listener or a log buffer, still references the orders',
+          'Stale entries are expunged only when the map is accessed',
+        ],
+      },
+      {
+        prompt: 'Why must the cleanup action registered with a `Cleaner` not be a lambda or inner class that captures the object being cleaned?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The Cleaner holds the action strongly until it runs',
+          'If the action references the object, the object stays reachable and is never cleaned: a leak',
+          'Non-static inner classes and lambdas using instance fields capture `this` implicitly',
+          'Use a static nested class holding only the native handle or state needed for cleanup',
+        ],
+      },
+    ],
+    prerequisites: ['GC roots and reachability', 'Native resources'],
+    versions: [{ tech: 'Java', range: '9+', note: '`Cleaner` was added in Java 9; finalization is deprecated for removal since Java 18 (JEP 421).' }],
+    references: [
+      {
+        title: 'java.lang.ref package summary: reachability (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ref/package-summary.html',
+        kind: 'official',
+      },
+      {
+        title: 'Cleaner (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ref/Cleaner.html',
+        kind: 'official',
+      },
+      {
+        title: 'SoftReference (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ref/SoftReference.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'java-gc-006',
+    tags: ['g1', 'concurrent-marking', 'mixed-collections', 'gc-cycle'],
+    difficulty: 'advanced',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The phases of a G1 collection cycle',
+    prompt:
+      'Put the steps of one G1 garbage collection cycle in order, starting while old-generation occupancy is still below the initiating threshold and ending when the cycle is about to restart. Assume marking finds enough reclaimable space for a space-reclamation phase to follow.',
+    items: [
+      { id: 'young', text: 'Normal young collections evacuate eden and survivor regions and promote long-lived objects into old regions.' },
+      { id: 'start', text: 'A Concurrent Start young collection is scheduled instead of a normal one, and it also starts marking.' },
+      { id: 'mark', text: 'Concurrent marking determines which objects in old regions are live, while the application keeps running.' },
+      { id: 'remark', text: 'Remark pause: marking is finalised, references are processed, classes are unloaded and completely empty regions are reclaimed.' },
+      { id: 'cleanup', text: 'Cleanup pause: G1 decides whether a space-reclamation phase will follow.' },
+      { id: 'prepare', text: 'A single Prepare Mixed young collection ends the young-only phase.' },
+      { id: 'mixed', text: 'Mixed collections evacuate young regions together with selected old regions until further old regions are not worth the effort.' },
+    ],
+    order: ['young', 'start', 'mark', 'remark', 'cleanup', 'prepare', 'mixed'],
+    explanation:
+      'G1 alternates between two phases (JDK 21 GC Tuning Guide):\n\n1. **Young-only phase.** Normal young collections promote objects into old regions. When old-generation occupancy reaches the **Initiating Heap Occupancy** threshold (adaptive by default, starting from `-XX:InitiatingHeapOccupancyPercent`, 45%), G1 schedules a **Concurrent Start** young collection, which performs a normal young collection and also starts marking.\n2. **Concurrent marking** runs alongside the application; normal young collections can still happen during it. It ends with two stop-the-world pauses: **Remark**, which finalises marking, processes references, unloads classes and immediately frees regions with no live objects, and **Cleanup**, which decides whether reclaiming old regions is worthwhile. If it is, a **Prepare Mixed** young collection closes the young-only phase.\n3. **Space-reclamation phase.** **Mixed collections** evacuate young regions plus sets of old regions, chosen by how much garbage they hold, until the remaining candidates would not free enough space for the effort. Then the cycle restarts with the young-only phase.\n\nIf the application runs out of memory before marking completes, G1 falls back to a full, stop-the-world compaction.',
+    productionImplications:
+      'Reading G1 logs means recognising these phases: `Pause Young (Concurrent Start)`, `Concurrent Mark Cycle`, `Pause Remark`, `Pause Cleanup`, `Pause Young (Prepare Mixed)` and `Pause Young (Mixed)`. Trouble shows up as deviations: marking cycles back to back (often humongous allocations), mixed collections that never get the old generation down (live set too large for the heap), or `Pause Full` when allocation outruns marking. The usual levers are heap size and headroom, letting adaptive IHOP work, and reducing promotion and humongous allocation, before touching low-level G1 flags.',
+    misconceptions: [
+      {
+        claim: 'G1 reclaims old-generation garbage during concurrent marking.',
+        correction:
+          'Marking only finds live objects. Apart from completely empty regions freed at Remark, old garbage is reclaimed later, by evacuating old regions in mixed collections.',
+      },
+      {
+        claim: 'A mixed collection is a full collection of the old generation.',
+        correction: 'It is a young collection that also evacuates a selected set of old regions, chosen to fit the pause-time goal.',
+      },
+    ],
+    modelAnswer:
+      'G1 starts in the young-only phase with normal young collections that promote survivors into old regions. When old occupancy crosses the initiating threshold, the next young collection is a concurrent start, which also kicks off concurrent marking of the old generation while the application runs. Marking ends with the remark pause, which finalises it, processes references, unloads classes and frees completely empty regions, and then the cleanup pause, which decides whether reclaiming old regions is worth it. If so, one prepare mixed young collection ends the young-only phase, and mixed collections then evacuate young plus the most profitable old regions until it is no longer worth it, after which the cycle starts again.',
+    followUps: [
+      {
+        prompt: 'The log shows mixed collections, yet old-generation occupancy after them barely drops and a full GC follows. What does that tell you?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Old regions are mostly live, so evacuating them frees little: the live set is close to the heap size',
+          'Or garbage is spread thinly, below the threshold for a region to be a candidate',
+          'Check heap occupancy after the full GC to measure the real live set',
+          'Remedies: more heap, a smaller live set (leaks, oversized caches), not more aggressive tuning flags',
+        ],
+      },
+      {
+        prompt: 'What does G1 do when it cannot find free regions to copy objects into during an evacuation pause, and how does it appear in the log?',
+        difficulty: 'expert',
+        keyPoints: [
+          'An evacuation failure: objects that cannot be copied stay in place and their regions are kept',
+          'The pause takes longer and the log reports the evacuation failure, or "to-space exhausted" in older JDKs',
+          'If it keeps happening, G1 may fall back to a full GC',
+          'Causes: too little headroom, bursts of promotion, humongous allocations; fixes: more heap, a lower occupancy threshold, a reserve via `G1ReservePercent`',
+        ],
+      },
+    ],
+    prerequisites: ['Generational garbage collection', 'G1 regions'],
+    versions: [{ tech: 'Java', range: '17 to 25', note: 'Phase names as in the JDK 17 and 21 GC Tuning Guides and unified GC logs.' }],
+    references: [
+      {
+        title: 'HotSpot Virtual Machine Garbage Collection Tuning Guide (Java SE 21): Garbage-First (G1) Garbage Collector',
+        url: 'https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'java-gc-007',
+    tags: ['finalization', 'heap-histogram', 'thread-dump', 'memory-leak', 'native-resources'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Heap growth in an image service with native handles',
+    prompt:
+      'An image service on JDK 17 runs with `-Xmx4g`. Over a few hours the heap occupancy after full collections climbs from 600 MB to 3.6 GB, full collections reclaim less and less, and the process ends with `OutOfMemoryError: Java heap space`. `NativeImage` wraps a native handle and a thumbnail `byte[]`, and overrides `finalize()` to release the handle through a shared `NativeImageRegistry`. Application code drops each `NativeImage` after the request.\n\nThe class histogram and part of a thread dump were taken shortly before the failure. Three dumps a minute apart look the same. What is going on?',
+    exhibits: [
+      {
+        id: 'histogram',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'jcmd <pid> GC.class_histogram (top entries)',
+        code: code`
+           num     #instances         #bytes  class name (module)
+          -------------------------------------------------------
+             1:       1912880     3020907040  [B (java.base@17.0.15)
+             2:       1850212       74008480  java.lang.ref.Finalizer (java.base@17.0.15)
+             3:       1850190       44404560  com.example.imaging.NativeImage
+             4:         31250        1000000  java.lang.String (java.base@17.0.15)
+        `,
+      },
+      {
+        id: 'threads',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'jcmd <pid> Thread.print (excerpt)',
+        code: code`
+          "Finalizer" #3 daemon prio=8 os_prio=0 cpu=1834.12ms elapsed=15120.33s tid=0x00007f2b4c0b8800 nid=0x1a07 waiting for monitor entry  [0x00007f2b2a9fe000]
+             java.lang.Thread.State: BLOCKED (on object monitor)
+                  at com.example.imaging.NativeImageRegistry.release(NativeImageRegistry.java:58)
+                  - waiting to lock <0x0000000081360990> (a com.example.imaging.NativeImageRegistry)
+                  at com.example.imaging.NativeImage.finalize(NativeImage.java:91)
+                  at java.lang.System$2.invokeFinalize(java.base@17.0.15/System.java:2314)
+                  at java.lang.ref.Finalizer.runFinalizer(java.base@17.0.15/Finalizer.java:88)
+                  at java.lang.ref.Finalizer$FinalizerThread.run(java.base@17.0.15/Finalizer.java:173)
+
+          "registry-snapshot" #41 daemon prio=5 os_prio=0 cpu=96211.40ms elapsed=15118.02s tid=0x00007f2b4d3a1000 nid=0x1a3c runnable  [0x00007f2b1b7fd000]
+             java.lang.Thread.State: RUNNABLE
+                  at java.io.FileOutputStream.writeBytes(java.base@17.0.15/Native Method)
+                  ...
+                  at com.example.imaging.NativeImageRegistry.snapshot(NativeImageRegistry.java:112)
+                  - locked <0x0000000081360990> (a com.example.imaging.NativeImageRegistry)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'finalizer-backlog',
+        text: 'Unreachable images wait for the single `Finalizer` thread, which is blocked on the registry lock, so they and their thumbnails cannot be freed.',
+        rationale:
+          'Correct. Each finalizable object has a `java.lang.ref.Finalizer` that keeps it reachable until `finalize()` has run. The counts of `Finalizer` and `NativeImage` match, and the only finalizer thread is stuck behind the snapshot thread\'s lock.',
+      },
+      {
+        id: 'registry-leak',
+        text: 'The registry keeps a strong reference to every `NativeImage` it has handed out, so images are never unreachable. Remove them from the registry when a request ends.',
+        rationale:
+          'The registry deals in handles; nothing in the evidence shows it holding images. The 1.85 million `Finalizer` objects, one per image, are what keeps them reachable, and they exist only for objects already found unreachable or pending finalization.',
+      },
+      {
+        id: 'collector',
+        text: 'The collector cannot keep up with the allocation rate. Switch to ZGC or raise the heap, so collections free the thumbnails in time.',
+        rationale:
+          'Full collections already run and find the images still reachable through the finalization machinery. A different collector or more heap only postpones the failure.',
+      },
+      {
+        id: 'resurrection',
+        text: '`finalize()` resurrects each image by storing `this` in the registry, so it is never collected again.',
+        rationale:
+          'The finalizer thread has not even entered `release` for most images; it is waiting for the lock. Resurrection would also leave no `Finalizer` object behind, because finalization runs at most once.',
+      },
+      {
+        id: 'soft',
+        text: 'The thumbnails are softly reachable and the JVM keeps them until the last moment before an `OutOfMemoryError`; the error means they were still in use.',
+        rationale:
+          'Nothing here uses soft references, and soft references are guaranteed to be cleared before an `OutOfMemoryError` is thrown, so they cannot explain one.',
+      },
+    ],
+    answer: 'finalizer-backlog',
+    explanation:
+      'A class that overrides `finalize()` changes the life cycle of every instance:\n\n1. When the object is created, the JVM registers it with a `java.lang.ref.Finalizer` object, a kind of reference that keeps it reachable.\n2. When the collector finds the object otherwise unreachable, it does not free it. It enqueues the `Finalizer`.\n3. A single daemon thread, `Finalizer`, takes entries from the queue and calls `finalize()` one at a time.\n4. Only at a later collection, after `finalize()` has run, can the object and everything it references be freed.\n\nSo the memory of a finalizable object depends on the finalizer thread keeping up. Here it cannot: `finalize()` calls `NativeImageRegistry.release`, which is `synchronized`, and the `registry-snapshot` thread holds the same monitor while writing a snapshot to disk. The finalizer thread waits, nothing is finalized, and each queued image retains its thumbnail. The histogram shows 1.85 million `Finalizer` objects matching 1.85 million images, and about 3 GB of byte arrays held by them.\n\nThe fix is not to rely on finalization: give `NativeImage` a `close()` method, use try-with-resources, and register a `Cleaner` only as a safety net whose action does not take contended locks. Finalization is deprecated for removal (JEP 421); running with `--finalization=disabled` (JDK 18 and later) shows whether an application still depends on it.',
+    productionImplications:
+      'Finalizers turn a lock or a slow `finalize()` anywhere in the process into heap exhaustion, and the symptom looks like an ordinary leak. In heap histograms, a large count of `java.lang.ref.Finalizer` is the tell; in thread dumps, a `Finalizer` thread that is blocked or busy in application code. The same applies to libraries: check dependencies for `finalize()` overrides before upgrading to a JDK that disables finalization. Release native resources deterministically and treat `Cleaner` as a backstop with lock-free, fast actions.',
+    misconceptions: [
+      {
+        claim: 'An object becomes collectable as soon as it is unreachable, finalizer or not.',
+        correction:
+          'A finalizable object is kept alive until its `finalize()` has run on the finalizer thread, which takes at least one more collection and can be delayed indefinitely.',
+      },
+      {
+        claim: '`finalize()` is a reliable place to release native resources.',
+        correction:
+          'There is no guarantee when, on which thread, or whether it runs at all. Release resources explicitly with `close()`, and use `Cleaner` only as a safety net.',
+      },
+    ],
+    modelAnswer:
+      'This is a finalization backlog. Every NativeImage has a Finalizer reference that keeps it alive until its finalize method has run on the single finalizer thread, and there are as many Finalizer objects as images in the histogram, holding about three gigabytes of thumbnails. The thread dump shows why the queue does not drain: the finalizer thread is blocked on the registry monitor in release, and the snapshot thread holds that monitor while writing to disk. So unreachable images pile up until the heap is gone. More heap or another collector would only delay it. I would add a close method and use try-with-resources, keep a Cleaner only as a safety net with a fast, lock-free action, and get rid of the finalize override, which is deprecated for removal anyway.',
+    followUps: [
+      {
+        prompt: 'How would you check whether an application or one of its libraries still depends on finalization before moving to a future JDK?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Run tests and a load test with `--finalization=disabled` (JDK 18 and later) and watch for resource leaks',
+          'JFR records `jdk.FinalizerStatistics` events listing classes with finalizers (JDK 18 and later)',
+          'Search dependencies for `finalize()` overrides; javac reports deprecation warnings for them',
+          'Watch native resource counts such as file descriptors during the test',
+        ],
+      },
+      {
+        prompt: 'Rewrite the resource management of `NativeImage` without finalization. What must the `Cleaner` action look like, and what remains the primary mechanism?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Implement `AutoCloseable`; `close()` releases the handle once (idempotent) and callers use try-with-resources',
+          'Register a static nested state object holding only the handle with a shared `Cleaner`; `close()` calls `cleanable.clean()`',
+          'The action must not reference the `NativeImage`, or it is never cleaned',
+          'The action must be fast and must not take contended locks, because it runs on the Cleaner\'s thread',
+        ],
+      },
+    ],
+    prerequisites: ['Reachability', 'Heap histograms', 'Reading thread dumps'],
+    versions: [
+      { tech: 'Java', range: '17 to 25', note: 'Finalization is deprecated since Java 9 and deprecated for removal since Java 18 (JEP 421), which also added `--finalization=disabled`.' },
+    ],
+    references: [
+      { title: 'JEP 421: Deprecate Finalization for Removal', url: 'https://openjdk.org/jeps/421', kind: 'spec' },
+      {
+        title: 'Cleaner (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ref/Cleaner.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 Troubleshooting Guide: Troubleshoot Memory Leaks',
+        url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Compare the instance counts of rows 2 and 3 of the histogram.', 'What is the `Finalizer` thread waiting for, and who holds it?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'java-gc-008',
+    tags: ['latency', 'gc-pauses', 'safepoints', 'diagnostics', 'jfr'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Periodic latency spikes blamed on the garbage collector',
+    prompt:
+      'A Java 21 order-matching service has a p99 of 4 ms most of the time, but every few minutes p99.9 jumps to 300 to 600 ms for a few seconds. It runs in Kubernetes with G1, an 8 GB heap, a CPU request of 2 and a CPU limit of 2. The team is about to switch to ZGC because "it must be GC pauses".\n\nHow would you establish what causes the spikes before changing anything, and what would you do depending on what you find?',
+    rubric: [
+      { id: 'correlate', text: 'Correlates spike timestamps with GC log pause times (`-Xlog:gc*`) before concluding anything', weight: 3, level: 'must' },
+      { id: 'pause-anatomy', text: 'Distinguishes GC pause time from time to safepoint and other safepoint operations, using safepoint logging or JFR', weight: 3, level: 'must' },
+      { id: 'throttling', text: 'Checks CPU throttling under the container limit (cgroup throttled periods), especially with GC and JIT threads competing', weight: 3, level: 'must' },
+      { id: 'other-causes', text: 'Lists non-GC causes to rule out: downstream calls, lock contention, connection pool waits, log flushing, page faults, noisy neighbours', weight: 2, level: 'must' },
+      { id: 'gc-fixes', text: 'If GC is the cause, reasons about which part (young evacuation, mixed, full, humongous) and matches the fix: heap headroom, allocation reduction, pause goal, or ZGC with its CPU and memory cost', weight: 2, level: 'senior' },
+      { id: 'jfr', text: 'Uses JFR continuously in production to capture a spike with GC, safepoint, lock, I/O and CPU events on one timeline', weight: 2, level: 'senior' },
+      { id: 'os-level', text: 'Considers OS-level stalls: transparent huge pages, swapping, page faults on first touch (`-XX:+AlwaysPreTouch`), and GC log writes blocking on disk', weight: 2, level: 'staff' },
+      { id: 'verify', text: 'Defines success with the right metric (p99.9 over hours, per instance) and changes one variable at a time', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Switches collector or tunes GC flags without looking at GC logs',
+      'Treats average or p50 latency as evidence',
+      'Ignores the container CPU limit',
+      'Calls `System.gc()` on a schedule to "control" pauses',
+    ],
+    explanation:
+      'Periodic tail-latency spikes have many possible causes, and GC is only one of them. The approach is to put spikes and candidate causes on one timeline.\n\n**Is it GC at all?** Enable unified GC logging with timestamps (`-Xlog:gc*:file=...:uptime,time`) and compare pause times with spike times. With G1 and 8 GB, young pauses are usually tens of milliseconds; 300 to 600 ms would suggest a full GC, evacuation failures, or humongous-object trouble. If the spikes do not line up with pauses, GC is not the cause.\n\n**Safepoints.** Application threads also stop for other safepoint operations (deoptimisation, biased-lock revocation in older JDKs, thread dumps, some JVMTI operations), and a pause includes **time to safepoint**: the time for all threads to reach one. A thread in a long counted loop can delay everyone. `-Xlog:safepoint` and JFR safepoint events separate reaching the safepoint from the operation.\n\n**CPU throttling.** With a CPU limit of 2, the container gets 2 CPUs worth of time per CFS period (100 ms by default). Parallel GC threads, JIT compiler threads and request threads can exhaust that quota early in a period, after which the whole process is throttled until the next period. Throttled periods are visible in the cgroup statistics (`nr_throttled`, `throttled_time`) and in container metrics. This produces spikes even with short GC pauses, and ZGC, which uses more concurrent CPU, can make it worse.\n\n**Other causes.** Downstream calls, connection pool waits, lock contention, synchronous log appenders, page faults on heap pages touched for the first time, transparent huge page compaction, and noisy neighbours.\n\n**Then act.** If GC pauses are the cause, fix the specific mechanism: more headroom against evacuation failures and full GCs, less allocation or fewer humongous objects, or ZGC, accepting more CPU and memory. If throttling is the cause, raise or remove the CPU limit, or reduce GC and compiler thread counts. Verify on p99.9 per instance over hours, changing one thing at a time.',
+    productionImplications:
+      'Switching collectors on a hunch is a common and expensive mistake: it changes CPU usage, memory needs and failure modes, and if the cause was throttling or a downstream dependency the spikes stay. Keep GC logs and a continuous low-overhead JFR recording in production so that the next spike can be explained from data already captured. Alert on container CPU throttling for latency-sensitive JVMs, and size CPU limits to cover GC and JIT bursts, not just steady-state request handling.',
+    misconceptions: [
+      {
+        claim: 'Latency spikes in a Java service are almost always GC pauses.',
+        correction:
+          'They are one possible cause. Time to safepoint, CPU throttling, lock contention and downstream calls produce similar spikes; GC logs and JFR show which one it is.',
+      },
+      {
+        claim: 'ZGC removes latency spikes because its pauses are below a millisecond.',
+        correction:
+          'It removes long GC pauses, but it needs spare CPU and heap headroom. Under a tight CPU limit its concurrent work can increase throttling, and allocation stalls appear when it cannot keep up.',
+      },
+    ],
+    modelAnswer:
+      'Before touching the collector I want to know whether the spikes coincide with GC pauses at all. I would turn on unified GC logging with wall-clock timestamps and put pause times next to the spike times. With G1 on eight gigabytes, young pauses should be tens of milliseconds; several hundred would mean a full GC, evacuation failure or humongous allocations, and each of those has its own fix.\n\nIn parallel I would check two things people miss. First, safepoints: a pause includes the time for all threads to reach the safepoint, and other operations also stop the world, so I look at safepoint logging and JFR. Second, CPU throttling: with a limit of two CPUs, GC threads, JIT threads and request threads can burn the quota early in a scheduling period and the whole process is frozen until the next one. The cgroup throttling counters show that directly.\n\nI would also rule out the non-JVM causes: downstream latency, pool waits, lock contention, synchronous logging, first-touch page faults.\n\nThen I act on what I find. GC pauses: more headroom, less allocation, or ZGC with the CPU and memory cost accepted. Throttling: raise or remove the limit, or reduce GC and compiler threads. And I verify on p99.9 per instance over several hours, one change at a time, with a continuous JFR recording so the next spike is already captured.',
+    followUps: [
+      {
+        prompt: 'The GC log shows young pauses of 15 ms, but JFR shows a safepoint operation that took 420 ms in total, of which 405 ms was spent reaching the safepoint. What do you look for?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'One or more threads did not reach a safepoint poll quickly: long-running loops without polls, large array copies, or native transitions',
+          'HotSpot polls in counted loops via loop strip mining in current JDKs, but some code paths still delay polls',
+          'Safepoint logging names the operation; diagnostic options can report which threads were slow to arrive',
+          'Throttling or descheduling can also delay arrival: a thread that is not running cannot reach the poll',
+        ],
+        modelAnswer:
+          'Almost all the time went into reaching the safepoint, so the question is which thread was late. Classic causes are a long loop without safepoint polls, a huge array copy, or a thread that simply was not running because the container was throttled or the node was overloaded. I would use safepoint logging to see the operation and, with the diagnostic option for safepoint timeouts, which threads were slow to arrive, and check throttling counters for the same moment. If it is code, I would break up the long operation; if it is throttling, the fix is CPU capacity, not code.',
+      },
+      {
+        prompt: 'The cause turns out to be CPU throttling. Removing the limit is not allowed by the platform team. What are your options and their trade-offs?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Raise the limit relative to the request, or align it with real peak usage including GC and JIT bursts',
+          'Reduce `ParallelGCThreads`, `ConcGCThreads` and compiler threads so the JVM does not size itself for more parallelism than the quota allows',
+          'Reduce allocation so GC needs less CPU; warm up before taking traffic so JIT bursts happen outside serving',
+          'Check that the JVM sees the right CPU count (`-XX:ActiveProcessorCount`) and measure throttled periods after each change',
+        ],
+        modelAnswer:
+          'Then I make the JVM fit the quota. I check what CPU count the JVM derived, and set the GC and compiler thread counts explicitly so a burst of parallel GC work cannot consume the whole period at once; that makes pauses a bit longer but removes the freezes. I reduce allocation so the collector has less work, and I move JIT warm-up before the instance takes traffic. I would still make the case with throttling data that the limit should match real peak usage including GC, because every workaround trades latency somewhere else.',
+      },
+    ],
+    prerequisites: ['G1 pauses', 'Safepoints', 'Container CPU limits'],
+    versions: [{ tech: 'Java', range: '17 to 25', note: 'Unified logging tags `gc` and `safepoint` and JFR safepoint events are available in all these versions.' }],
+    references: [
+      {
+        title: 'HotSpot Virtual Machine Garbage Collection Tuning Guide (Java SE 21): Garbage-First Garbage Collector Tuning',
+        url: 'https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-garbage-collector-tuning.html',
+        kind: 'official',
+      },
+      { title: 'The java command (Java SE 21): Enable Logging with the JVM Unified Logging Framework', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html', kind: 'official' },
+      { title: 'Kubernetes: Resource Management for Pods and Containers', url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/', kind: 'official' },
+    ],
+    estimatedSeconds: 540,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'java-gc-009',
+    tags: ['memory-leak', 'lambda-capture', 'scheduled-executor', 'heap-dump'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A report exporter whose live set grows with every export',
+    prompt:
+      '`ExportService` is a singleton, and the `ScheduledExecutorService` is shared by the whole application. After each export, the heap occupancy after collection grows by roughly the size of the exported PDF and never comes down; a heap dump shows thousands of large `byte[]` objects that contain PDF documents. `ObjectStore.put` uploads the bytes and keeps no reference to them.\n\nSelect the **one line** that causes the leak.',
+    snippet: {
+      language: 'java',
+      code: code`
+        public class ExportService {
+            private final ScheduledExecutorService scheduler;
+            private final Metrics metrics;
+            private final ObjectStore store;
+
+            public ExportService(ScheduledExecutorService scheduler, Metrics metrics, ObjectStore store) {
+                this.scheduler = scheduler;
+                this.metrics = metrics;
+                this.store = store;
+            }
+
+            public void export(Report report) {
+                byte[] pdf = Renderer.toPdf(report);
+                store.put(report.id() + ".pdf", pdf);
+                scheduler.scheduleAtFixedRate(() -> metrics.record("export.size.bytes", pdf.length), 0, 1, TimeUnit.MINUTES);
+            }
+        }
+      `,
+    },
+    answer: [15],
+    lineNotes: {
+      '2': 'Sharing one scheduler across the application is normal. It becomes a GC root path only because tasks are added to it and never removed.',
+      '13': 'Allocating a large array per export is expected. It would become garbage when `export` returns if nothing long-lived referenced it.',
+      '14': 'The prompt states that the store keeps no reference after uploading, so this call does not retain the array.',
+    },
+    explanation:
+      'Line 15 schedules a **new periodic task on every export** and never cancels it. A periodic task stays in the executor\'s queue forever, and the executor is reachable from a live thread, so everything the task references stays reachable too.\n\nThe lambda uses `pdf.length`, but a lambda captures **variables**, not the expressions computed from them: it captures the local variable `pdf`, which refers to the whole array. Every export therefore pins its complete PDF through the chain `scheduler thread → work queue → ScheduledFutureTask → lambda → byte[]`. It also adds one more task that runs every minute, so the scheduler does ever more pointless work.\n\nThe fix is to record the metric once, directly, for example `metrics.record("export.size.bytes", pdf.length)` inside `export`, or to register a single gauge at construction time that reads a field updated by each export. If something must run later, capture only what it needs (`int size = pdf.length;`) and keep the returned `ScheduledFuture` so it can be cancelled.',
+    productionImplications:
+      'Lambdas and anonymous classes handed to long-lived infrastructure, such as schedulers, event buses, caches, and `CompletableFuture` chains that never complete, are a frequent source of leaks, because the captured state is invisible at the call site. In a heap dump, the path to GC roots of a leaked object ends in something like `ScheduledThreadPoolExecutor` or a listener list, with a synthetic lambda class in between. Watch the queue size of shared executors as a metric, and review every `schedule*` and `register*` call for a matching cancel or unregister.',
+    misconceptions: [
+      {
+        claim: 'A lambda that uses `array.length` captures only the integer.',
+        correction: 'It captures the variable `array`, and through it the whole array. Copy the value into its own local variable first if only the value is needed.',
+      },
+      {
+        claim: 'Objects referenced only from a local variable become garbage when the method returns.',
+        correction: 'Only if nothing that outlives the method references them. A captured local lives on in the lambda for as long as the lambda is reachable.',
+      },
+    ],
+    modelAnswer:
+      'Line fifteen. Every export schedules a new periodic task that is never cancelled, so it lives in the shared scheduler\'s queue forever, and the scheduler is reachable from its worker thread. The lambda only uses pdf dot length, but it captures the variable pdf, so it keeps the whole array alive. That is one PDF retained per export, exactly the growth we see. I would record the metric directly in export, or register one gauge at start-up that reads the last size, and in general keep the ScheduledFuture of any periodic task so it can be cancelled.',
+    followUps: [
+      {
+        prompt: 'In the heap dump, how would you confirm this chain from one of the leaked arrays?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Select a large `byte[]` and compute its path to GC roots excluding weak and soft references',
+          'Expect: thread of the scheduler, its work queue, a `ScheduledFutureTask`, a synthetic lambda class, the captured array',
+          'The dominator tree shows the executor queue retaining most of the heap',
+          'The number of queued tasks equals the number of exports since start-up',
+        ],
+      },
+      {
+        prompt: 'A `CompletableFuture` chain registers callbacks on a future that never completes because a downstream call has no timeout. Why is that also a leak, and how do you prevent it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each dependent stage and its captured state is referenced from the incomplete future',
+          'If the future is referenced from something long-lived, such as a map of pending requests, nothing is ever released',
+          'Use `orTimeout` or `completeOnTimeout` and timeouts on the underlying client',
+          'Remove pending entries on completion in all paths, including exceptional ones',
+        ],
+      },
+    ],
+    prerequisites: ['Lambda capture', 'GC roots and reachability', 'ScheduledExecutorService'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title: 'Java Language Specification, section 15.27.2: Lambda Body (captured variables)',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27.2',
+        kind: 'spec',
+      },
+      {
+        title: 'ScheduledExecutorService.scheduleAtFixedRate (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html#scheduleAtFixedRate(java.lang.Runnable,long,long,java.util.concurrent.TimeUnit)',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 Troubleshooting Guide: Troubleshoot Memory Leaks',
+        url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['What happens to a periodic task after it has run once?', 'What exactly does the lambda capture?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

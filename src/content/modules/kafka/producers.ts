@@ -342,4 +342,504 @@ export default defineQuestions('kafka', 'producers', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
   },
+  {
+    id: 'kafka-producers-004',
+    tags: ['custom-partitioner', 'partition-key', 'adding-partitions', 'hashing'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'A custom partitioner before and after a partition increase',
+    prompt:
+      'A team replaced the default partitioner with their own, which routes a record by its string key. The program below applies the same rule to three customer keys, first for the current 8 partitions and then for the 12 partitions the topic is about to be given.\n\nWhat does it print? The three output lines are shown in order, separated by ` | `.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class KeyRouting {
+              // The team's custom partitioner, reduced to its routing rule.
+              static int partitionFor(String key, int numPartitions) {
+                  return Math.abs(key.hashCode()) % numPartitions;
+              }
+
+              public static void main(String[] args) {
+                  String[] keys = {"cust-31877402215", "cust-52090017346", "cust-40782334636"};
+                  for (String key : keys) {
+                      System.out.println(key + ": " + partitionFor(key, 8) + " -> " + partitionFor(key, 12));
+                  }
+              }
+          }
+        `,
+        expectedOutput: 'cust-31877402215: 0 -> 8\ncust-52090017346: 1 -> 5\ncust-40782334636: 0 -> -8\n',
+      },
+    ],
+    options: [
+      {
+        id: 'negative',
+        text: '`cust-31877402215: 0 -> 8` | `cust-52090017346: 1 -> 5` | `cust-40782334636: 0 -> -8`',
+        rationale:
+          'Correct. The third key has the hash code `Integer.MIN_VALUE`, and `Math.abs` of that value is `Integer.MIN_VALUE` itself. It is divisible by 8, so the bug stays hidden with 8 partitions, but the remainder modulo 12 is -8.',
+      },
+      {
+        id: 'abs-positive',
+        text: '`cust-31877402215: 0 -> 8` | `cust-52090017346: 1 -> 5` | `cust-40782334636: 0 -> 8`',
+        rationale:
+          'This assumes `Math.abs` always returns a non-negative number. In two\'s complement the positive value 2,147,483,648 does not fit in an `int`, so `Math.abs(Integer.MIN_VALUE)` stays negative.',
+      },
+      {
+        id: 'stable',
+        text: '`cust-31877402215: 0 -> 0` | `cust-52090017346: 1 -> 1` | `cust-40782334636: 0 -> 0`',
+        rationale:
+          'This assumes that existing keys keep their partition when partitions are added. A modulo rule depends on the partition count, so most keys move: 0 becomes 8 and 1 becomes 5 here.',
+      },
+      {
+        id: 'throws',
+        text: 'The first two lines as in the other options, then an `ArithmeticException` from `Math.abs` for the third key',
+        rationale:
+          '`Math.abs(int)` never throws; it silently overflows. Only `Math.absExact`, added in Java 15, throws `ArithmeticException` for `Integer.MIN_VALUE`.',
+      },
+    ],
+    answer: 'negative',
+    explanation:
+      'The three hash codes are 366,002,912, -395,060,369 and -2,147,483,648 (`Integer.MIN_VALUE`).\n\n- 366,002,912 is divisible by 8 and leaves 8 modulo 12: **0 -> 8**.\n- `Math.abs` gives 395,060,369, which leaves 1 modulo 8 and 5 modulo 12: **1 -> 5**.\n- `Math.abs(Integer.MIN_VALUE)` returns `Integer.MIN_VALUE`, as its Javadoc documents, because +2,147,483,648 is not representable. Java\'s `%` takes the sign of the dividend. 2^31 is divisible by 8, giving 0, and 2,147,483,648 = 12 × 178,956,970 + 8, giving **-8** modulo 12.\n\nTwo problems surface together. First, with 8 partitions the overflow was invisible, and after the increase this customer\'s records get a negative partition. The current Java producer rejects a negative partition from a custom partitioner with an `IllegalArgumentException` thrown from `send()`, so every event for that customer fails. Second, even the healthy keys move: adding partitions changes the result of any `hash % n` rule, so for a while a key has older records in one partition and newer ones in another.\n\nKafka\'s built-in partitioner avoids the first problem by hashing the serialized key with murmur2 and clearing the sign bit (`Utils.toPositive`) before taking the modulo. No modulo rule avoids the second.',
+    productionImplications:
+      'Write custom partitioners with `Math.floorMod(hash, n)` or by masking the sign bit, and test them with extreme hash values, not a handful of sample keys. Better still, keep the default partitioner unless there is a real reason not to: a custom partitioner must also be used, identically, by every other producer of the topic, including other languages, or the same key lands in different partitions. Treat adding partitions to a keyed topic as a migration: per-key ordering breaks at the moment of the change, and consumers that keep per-key state may see a key on two partitions. Common alternatives are over-provisioning partitions at creation or moving to a new topic with a controlled cutover.',
+    misconceptions: [
+      {
+        claim: '`Math.abs` always returns a non-negative value.',
+        correction: 'For `Integer.MIN_VALUE` (and `Long.MIN_VALUE`) it returns the argument unchanged, which is negative.',
+      },
+      {
+        claim: 'Adding partitions to a topic leaves existing keys where they are.',
+        correction: 'With hash-modulo partitioning most keys map to a different partition once the count changes. Only new records are affected; old records stay where they were written.',
+      },
+      {
+        claim: 'If a partitioner passes tests for many keys, it works for all keys.',
+        correction: 'Overflow bugs hit a tiny fraction of keys and can depend on the partition count, as here, where 8 partitions hide the bug and 12 expose it.',
+      },
+    ],
+    modelAnswer:
+      'The first two keys simply move: zero becomes eight and one becomes five, because a modulo rule depends on the partition count. The third key has the hash code Integer.MIN_VALUE, and Math.abs of that is still negative, so with twelve partitions it computes minus eight. With eight it happened to give zero, which is why nobody noticed. In production the producer would reject that partition and every event for that customer would fail. I would use floorMod or mask the sign bit, or better, keep the default murmur2 partitioner, and I would treat adding partitions to a keyed topic as a migration because per-key ordering breaks at that moment.',
+    followUps: [
+      {
+        prompt: 'The topic must grow from 8 to 12 partitions and consumers rely on per-key ordering. How would you make the change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Records already written stay in their old partition; new records for a moved key go to another partition',
+          'Option: pause producers, let consumers drain all partitions to zero lag, add partitions, resume',
+          'Option: create a new topic with the target partition count and cut over, draining the old topic first',
+          'Consumers that keep per-key state must cope with a key arriving on a different partition',
+        ],
+      },
+    ],
+    prerequisites: ['Key-based partitioning', 'Java integer overflow'],
+    versions: [
+      { tech: 'Java', range: '15+', note: 'Math.absExact throws ArithmeticException on overflow; Math.abs never throws.' },
+      { tech: 'Apache Kafka clients', range: '3.2+', note: 'KafkaProducer rejects a negative partition returned by a custom partitioner with IllegalArgumentException (KAFKA-7572); older clients sent the request and the broker rejected it.' },
+    ],
+    references: [
+      { title: 'Java SE 17 API: Math.abs(int)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html#abs(int)', kind: 'official' },
+      { title: 'Apache Kafka documentation: Producer configs (partitioner.class)', url: 'https://kafka.apache.org/documentation/#producerconfigs', kind: 'official' },
+    ],
+    hints: ['Look at the hash code of the third key.', 'What is the largest value an `int` can hold?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-producers-005',
+    tags: ['ordering', 'partition-key', 'partitions'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which ordering a keyed topic provides',
+    prompt:
+      'An order service publishes `OrderCreated`, `OrderPaid` and `OrderShipped` events to a topic with 12 partitions, using the order id as the key and the default partitioner. One producer instance is responsible for each order, and it uses the default client configuration (idempotence enabled). A consumer group reads the topic.\n\nWhich statements are true? Select all that apply.',
+    options: [
+      {
+        id: 'per-key',
+        text: 'The events of one order reach the consumer group in the order the producer sent them.',
+        rationale:
+          'True. Records with the same key go to the same partition, a partition is an append-only log read in offset order, and the idempotent producer keeps its retries in order.',
+      },
+      {
+        id: 'same-partition',
+        text: 'Records of different orders that share a partition are also delivered in offset order.',
+        rationale:
+          'True. Ordering is a property of the partition, not of the key. Every record in a partition is read in the order it was appended, whatever its key.',
+      },
+      {
+        id: 'global',
+        text: 'A consumer that is assigned all 12 partitions sees all events of the topic in the order they were produced.',
+        rationale:
+          'False. There is no order across partitions. The consumer interleaves partitions according to fetch timing, so an event produced later on one partition can arrive before an earlier one on another.',
+      },
+      {
+        id: 'add-partitions',
+        text: 'If partitions are added to the topic later, each order\'s future events stay on the partition its earlier events used.',
+        rationale:
+          'False. The default partitioner computes the hash of the key modulo the partition count, so a different count sends many keys to different partitions.',
+      },
+      {
+        id: 'timestamp',
+        text: 'If two producer instances publish events for the same order, the broker orders them by the timestamp each producer put on the record.',
+        rationale:
+          'False. The broker appends records in the order the requests arrive at the leader. Record timestamps do not reorder anything, so two writers for one key can interleave in any order.',
+      },
+    ],
+    answer: ['per-key', 'same-partition'],
+    explanation:
+      'Kafka guarantees order **within a partition** and nowhere else. Two things turn that into per-entity ordering:\n\n1. **A stable key.** The default partitioner hashes the key (murmur2) modulo the number of partitions, so all events of one order land in the same partition as long as the partition count does not change.\n2. **A single, well-behaved writer.** The leader appends requests in the order they arrive. One producer with idempotence enabled keeps its own retries in sequence; two independent writers for the same key have no defined order relative to each other.\n\nThe consumer side preserves this because each partition is consumed by exactly one member of the group, in offset order. Across partitions there is no order at all, even for a single consumer that owns them all.',
+    productionImplications:
+      'Choose the key as the entity whose events must stay in order, typically an aggregate id, and make sure only one writer produces events for it at a time. When an order of events across entities matters, Kafka partitioning cannot give it cheaply; the usual answers are a single partition, which caps throughput, or carrying a version or sequence number in the event so consumers can detect and handle gaps. Plan the partition count up front for keyed topics, because increasing it later breaks per-key ordering at the moment of change.',
+    misconceptions: [
+      {
+        claim: 'Kafka keeps a topic in order.',
+        correction: 'Only each partition is ordered. A topic with several partitions has no total order.',
+      },
+      {
+        claim: 'Record timestamps let the broker order events from different producers.',
+        correction: 'The append order at the partition leader decides. Timestamps are metadata that the broker does not sort by.',
+      },
+    ],
+    modelAnswer:
+      'Kafka only orders within a partition. With the order id as key, all events of one order go to the same partition, and with a single idempotent producer per order they stay in send order, so per order I get the sequence I need. Anything sharing a partition is ordered too, but there is no order between partitions, even for one consumer reading all of them. Two things break it: two producers writing the same key, because then append order is just arrival order, and adding partitions, because the hash modulo changes.',
+    followUps: [
+      {
+        prompt: 'A consumer hands records to a thread pool for parallel processing. How do you keep per-order ordering?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Process each partition on one thread, or route records to workers by key hash so one key always goes to the same worker',
+          'Commit an offset only when every record below it is finished',
+          'Unbounded parallelism per record breaks per-key ordering',
+        ],
+      },
+    ],
+    prerequisites: ['Partitions and keys'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '3.0+', note: 'enable.idempotence=true is the producer default.' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Introduction, Main concepts and terminology', url: 'https://kafka.apache.org/documentation/#intro_concepts_and_terms', kind: 'official' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 3, Kafka Producers: Partitions' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-producers-006',
+    tags: ['producer-config', 'idempotent-producer', 'delivery-timeout', 'acks'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Completing a producer configuration for a payments topic',
+    prompt:
+      'A payment service publishes to a topic with replication factor 3 and `min.insync.replicas=2`. The requirements: an acknowledged record survives the loss of one broker, internal retries never create duplicates or reorder records of a key, and throughput is as high as those guarantees allow. The producer must start without a configuration error.\n\nComplete the three blanks.',
+    template: {
+      language: 'properties',
+      code: code`
+        bootstrap.servers=kafka-1.example:9092,kafka-2.example:9092,kafka-3.example:9092
+        enable.idempotence=true
+        acks={{acks}}
+        max.in.flight.requests.per.connection={{in-flight}}
+        linger.ms=10
+        request.timeout.ms=30000
+        delivery.timeout.ms={{delivery-timeout}}
+      `,
+    },
+    blanks: [
+      {
+        id: 'acks',
+        options: [
+          { id: 'all', text: '`all`', rationale: 'Correct. The leader waits for every in-sync replica, and together with `min.insync.replicas=2` an acknowledged record exists on at least two brokers. Idempotence also requires it.' },
+          { id: 'one', text: '`1`', rationale: 'Only the leader has the record when it is acknowledged, so a leader failure can lose it. With `enable.idempotence=true` set explicitly, this conflict makes the producer constructor throw a `ConfigException`.' },
+          { id: 'zero', text: '`0`', rationale: 'The producer does not wait for any response, so it cannot know about failures and cannot retry meaningfully. It also conflicts with explicit idempotence.' },
+        ],
+        answer: 'all',
+      },
+      {
+        id: 'in-flight',
+        options: [
+          { id: 'five', text: '`5`', rationale: 'Correct. Five is the largest value the idempotent producer supports, and the broker uses sequence numbers to keep order across all of them.' },
+          { id: 'one', text: '`1`', rationale: 'This also keeps order, but it allows only one request per broker connection at a time, which lowers throughput. With idempotence it is not needed for ordering.' },
+          { id: 'ten', text: '`10`', rationale: 'The broker tracks the last five batches per producer and partition, so idempotence supports at most five. With `enable.idempotence=true` set explicitly, a larger value is a `ConfigException`.' },
+        ],
+        answer: 'five',
+      },
+      {
+        id: 'delivery-timeout',
+        options: [
+          { id: 'two-minutes', text: '`120000`', rationale: 'Correct. The default of two minutes is at least `linger.ms + request.timeout.ms` (30,010 ms) and leaves room for several retries across a leader change.' },
+          { id: 'twenty-seconds', text: '`20000`', rationale: 'This is shorter than `linger.ms + request.timeout.ms`. Because it is set explicitly, the producer constructor rejects it with a `ConfigException`.' },
+          { id: 'thirty-seconds', text: '`30000`', rationale: 'Also below 30,010 ms, so it is rejected at startup. Even a value just above the minimum would leave no time for a retry after the first request times out.' },
+        ],
+        answer: 'two-minutes',
+      },
+    ],
+    explanation:
+      '**acks.** Surviving the loss of a broker requires that a record is on more than one broker before it is acknowledged, which only `acks=all` (together with `min.insync.replicas=2`) provides. The idempotent producer requires `acks=all` too.\n\n**max.in.flight.requests.per.connection.** Idempotence numbers the batches of each partition, and the leader keeps the state of the last five batches per producer. Up to five requests in flight, a batch that arrives out of sequence after a retry is rejected and resent in order, so ordering holds without dropping to one. Above five the guarantee cannot be kept.\n\n**delivery.timeout.ms.** This is the upper bound on the time from `send()` to the callback reporting success or failure, covering time in the accumulator, all retries and in-flight time. The producer checks that it is at least `linger.ms + request.timeout.ms`; a smaller value that the user set explicitly is a configuration error, while a smaller default would be raised silently with a warning.\n\nSince Kafka 3.0, `acks=all`, idempotence and five in-flight requests are already the defaults. Writing them out documents intent, and an explicit `enable.idempotence=true` changes how conflicts are handled: a conflicting setting fails at startup instead of silently disabling idempotence.',
+    productionImplications:
+      'Make durability-critical settings explicit so that a later tuning change, such as someone setting `acks=1` for latency, fails loudly instead of quietly turning idempotence off. Size `delivery.timeout.ms` for the longest disruption you want to ride out invisibly, typically a leader election plus metadata refresh, and decide what the application does when it does expire: the outcome is unknown, so a resend needs an event id that consumers can deduplicate on. Watch `record-retry-rate` and `record-error-rate` to see whether the timeout is being reached.',
+    misconceptions: [
+      {
+        claim: 'Ordering with retries requires `max.in.flight.requests.per.connection=1`.',
+        correction: 'Only without idempotence. The idempotent producer keeps order with up to five requests in flight.',
+      },
+      {
+        claim: '`delivery.timeout.ms` can be set as short as the latency target of the calling request.',
+        correction: 'It must be at least `linger.ms + request.timeout.ms`, and a useful value leaves room for retries. Bound the caller\'s wait separately, for example with a timeout on the returned future.',
+      },
+    ],
+    modelAnswer:
+      'Acks all, so a record is on every in-sync replica, which with min ISR two means at least two brokers, before it is acknowledged; idempotence requires it anyway. Max in flight five, because the idempotent producer keeps ordering with up to five and one would just cost throughput. And delivery timeout two minutes: it has to be at least linger plus request timeout, so twenty or thirty seconds would fail at startup, and I want room for retries during a leader election. I set idempotence explicitly so that a conflicting change later fails at startup instead of silently switching it off.',
+    followUps: [
+      {
+        prompt: 'An HTTP handler must answer within 2 seconds, but the producer may take up to 2 minutes to give up. How do you reconcile the two?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Do not lower delivery.timeout.ms below what retries need; wait on the future with a 2-second timeout instead',
+          'A timed-out wait means "unknown", not "failed": the record may still be delivered',
+          'Respond with an accepted or pending status, or use a transactional outbox so the HTTP request only writes to the database',
+          'max.block.ms also bounds how long send() itself can block on metadata or a full buffer',
+        ],
+      },
+    ],
+    prerequisites: ['Producer acknowledgments', 'Idempotent producer'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '2.1+', note: 'delivery.timeout.ms bounds the whole send (KIP-91).' },
+      { tech: 'Apache Kafka clients', range: '3.0+', note: 'acks=all and enable.idempotence=true are the defaults.' },
+      { tech: 'Apache Kafka clients', range: '3.2+', note: 'An explicit enable.idempotence=true with a conflicting setting raises ConfigException; otherwise idempotence is disabled silently.' },
+    ],
+    references: [
+      { title: 'KIP-91: Provide Intuitive User Timeouts in The Producer', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-91+Provide+Intuitive+User+Timeouts+in+The+Producer', kind: 'spec' },
+      { title: 'Apache Kafka documentation: Producer configs', url: 'https://kafka.apache.org/documentation/#producerconfigs', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-producers-007',
+    tags: ['buffer-memory', 'max-block-ms', 'backpressure', 'producer-metrics', 'thread-dump'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Request threads parked inside the producer',
+    prompt:
+      'A checkout service publishes an event from its HTTP request threads with `producer.send(record, callback)`; it never calls `get()` on the returned future. Since 14:05 the service has had almost no free request threads and many requests fail after about 60 seconds with `org.apache.kafka.common.errors.TimeoutException`. At 14:03 one broker started showing very slow disk writes.\n\nBased on the evidence, which explanation fits?',
+    exhibits: [
+      {
+        id: 'config',
+        kind: 'code',
+        language: 'properties',
+        title: 'Producer configuration (excerpt)',
+        code: code`
+          acks=all
+          linger.ms=5
+          batch.size=65536
+          buffer.memory=33554432
+          max.block.ms=60000
+          delivery.timeout.ms=120000
+        `,
+      },
+      {
+        id: 'metrics',
+        kind: 'table',
+        title: 'Producer metrics, one instance',
+        columns: ['Metric', '13:55', '14:10'],
+        rows: [
+          ['record-send-rate', '2,400 /s', '310 /s'],
+          ['request-latency-avg', '14 ms', '1,850 ms'],
+          ['record-queue-time-avg', '6 ms', '4,200 ms'],
+          ['buffer-available-bytes', '31.2 MB', '0.1 MB'],
+          ['bufferpool-wait-ratio', '0.00', '0.91'],
+          ['metadata-age', '42 s', '38 s'],
+        ],
+      },
+      {
+        id: 'thread-dump',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Thread dump excerpt (37 request threads show this stack)',
+        code: code`
+          "http-nio-8080-exec-17" #81 daemon prio=5 TIMED_WAITING (parking)
+              at jdk.internal.misc.Unsafe.park(Native Method)
+              at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java)
+              at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java)
+              at org.apache.kafka.clients.producer.internals.BufferPool.allocate(BufferPool.java)
+              at org.apache.kafka.clients.producer.internals.RecordAccumulator.append(RecordAccumulator.java)
+              at org.apache.kafka.clients.producer.KafkaProducer.doSend(KafkaProducer.java)
+              at org.apache.kafka.clients.producer.KafkaProducer.send(KafkaProducer.java)
+              at com.example.checkout.OrderEventPublisher.publish(OrderEventPublisher.java:42)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'buffer-full',
+        text: 'Batches drain far more slowly than records arrive, so the 32 MB record buffer is full and `send()` blocks waiting for free memory, failing after `max.block.ms`.',
+        rationale:
+          'Correct. `buffer-available-bytes` is near zero, threads spend 91% of the time waiting on the buffer pool, and the stacks are parked in `BufferPool.allocate`. Slow produce requests to one broker keep batches in memory longer until the buffer is exhausted.',
+      },
+      {
+        id: 'metadata',
+        text: 'The producer has lost the metadata for the topic, so `send()` blocks waiting for a metadata update and fails after `max.block.ms`.',
+        rationale:
+          'A metadata wait would show threads in the producer\'s metadata wait, not in `BufferPool.allocate`, and `metadata-age` shows that metadata is being refreshed normally. `max.block.ms` does bound both waits, which makes this tempting.',
+      },
+      {
+        id: 'sync-acks',
+        text: 'With `acks=all`, `send()` does not return until the in-sync replicas have confirmed the record, so a slow follower holds each request thread for the length of the request.',
+        rationale:
+          '`send()` is asynchronous: it appends to an in-memory batch and returns a future. Waiting for the acknowledgement happens only in `get()` or in the callback, and this service calls neither on the request thread.',
+      },
+      {
+        id: 'linger',
+        text: '`linger.ms=5` forces each record to wait in its batch, and under load these waits accumulate on the calling threads until they time out.',
+        rationale:
+          'Linger delays when a batch is sent, on the background sender thread. It never makes the calling thread wait, and 5 ms cannot explain a 4-second queue time or 60-second blocking.',
+      },
+      {
+        id: 'in-flight',
+        text: 'Each connection has reached `max.in.flight.requests.per.connection`, and `send()` blocks until one of those requests completes.',
+        rationale:
+          'The in-flight limit holds ready batches in the accumulator; it does not block `send()` directly. It contributes to the buffer filling up, but the calling thread waits only when no buffer memory is left.',
+      },
+    ],
+    answer: 'buffer-full',
+    explanation:
+      '`send()` serializes the record, picks a partition and appends it to a per-partition batch in the **record accumulator**, a memory pool of `buffer.memory` bytes (32 MB here). A background sender thread drains ready batches to the partition leaders. `send()` blocks only in two places, both bounded by `max.block.ms`: while waiting for metadata of the topic, and while waiting for **free buffer memory**.\n\nThe evidence points at the second:\n\n- `request-latency-avg` went from 14 ms to 1,850 ms after one broker\'s disk slowed down. With `acks=all`, every partition that has a replica on that broker is now slow to acknowledge.\n- Batches therefore stay in memory longer (`record-queue-time-avg` 4.2 s) and the pool runs out (`buffer-available-bytes` 0.1 MB, `bufferpool-wait-ratio` 0.91).\n- The calling threads are parked in `BufferPool.allocate`. After 60 seconds without memory, `send()` throws a `TimeoutException`, which is what the requests report.\n\nThe effect is that a slow broker becomes thread starvation in an unrelated HTTP service. Notably, it is not only traffic for the slow partitions that blocks: the buffer is shared, so every `send()` waits.',
+    productionImplications:
+      'A full producer buffer is backpressure, and the default reaction, blocking the caller for up to a minute, is rarely what an HTTP service wants. Decide on the behaviour explicitly: a short `max.block.ms` with a fast failure or a fallback (such as writing to an outbox table), a bulkhead so that publishing cannot consume all request threads, or decoupling publishing from the request path entirely. Alert on `bufferpool-wait-ratio` and `buffer-available-bytes`, which move before callers start timing out. Raising `buffer.memory` only buys time when the drain rate stays below the arrival rate. On the broker side, the slow disk should show up in produce request latency and in followers falling out of the ISR.',
+    misconceptions: [
+      {
+        claim: '`KafkaProducer.send()` waits for the broker to acknowledge the record.',
+        correction: 'It returns a future after appending to an in-memory batch. It blocks only for metadata or for buffer memory, each bounded by `max.block.ms`.',
+      },
+      {
+        claim: 'A slow broker only affects the partitions it leads or replicates.',
+        correction: 'All partitions share one producer buffer. Once slow batches fill it, sends to healthy partitions block as well.',
+      },
+    ],
+    modelAnswer:
+      'The threads are parked in BufferPool.allocate, buffer-available-bytes is almost zero and the wait ratio is ninety percent, so send is blocking on producer memory. Send is normally asynchronous, it just appends to a batch, but when the thirty-two megabyte accumulator is full it waits for memory for up to max.block.ms, sixty seconds here, and then throws a timeout. The buffer filled because the slow broker pushed request latency to nearly two seconds with acks all, so batches drained more slowly than records arrived. Metadata is fine, so it is not a metadata wait. I would make the failure fast with a short max.block.ms and a fallback such as an outbox, isolate publishing from the request threads, and alert on the buffer metrics.',
+    followUps: [
+      {
+        prompt: 'Would increasing `buffer.memory` to 256 MB fix this incident?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It delays the blocking but does not fix it while the drain rate is below the arrival rate',
+          'Records then wait longer in memory, so more of them hit delivery.timeout.ms and fail anyway',
+          'More memory at risk if the process dies: unsent records are lost',
+          'The real fixes are on the slow broker and in how the application handles backpressure',
+        ],
+      },
+      {
+        prompt: 'The team wants publishing to never block or fail an HTTP request, while still not losing events. What design would you propose?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Transactional outbox: write the event to the database in the business transaction, relay it to Kafka asynchronously',
+          'The relay absorbs broker slowness and retries without holding request threads',
+          'Events need an id for consumer-side deduplication because the relay is at-least-once',
+          'Monitor relay lag as the new backpressure signal',
+        ],
+      },
+    ],
+    prerequisites: ['Producer batching', 'Reading a Java thread dump'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '2.1+', note: 'max.block.ms bounds both metadata waits and buffer allocation in send(); delivery.timeout.ms bounds the rest of the send.' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Producer configs (buffer.memory, max.block.ms)', url: 'https://kafka.apache.org/documentation/#producerconfigs', kind: 'official' },
+      { title: 'KafkaProducer (Kafka 4.0 API)', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html', kind: 'official' },
+      { title: 'Apache Kafka documentation: Monitoring (producer metrics)', url: 'https://kafka.apache.org/documentation/#monitoring', kind: 'official' },
+    ],
+    hints: ['Which producer class is at the top of the Kafka part of the stack?', 'Compare `buffer-available-bytes` with `buffer.memory`.'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'kafka-producers-008',
+    tags: ['producer-internals', 'record-accumulator', 'sender-thread', 'callbacks', 'interview'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'From send() to the callback',
+    prompt:
+      'An interviewer asks: *"Walk me through what happens between a call to `KafkaProducer.send(record, callback)` and the moment the callback runs. Where can the calling thread block, where can the send fail, and what decides when the callback fires?"*\n\nAssume a Java client on Kafka 4.x with `acks=all` and idempotence enabled.',
+    rubric: [
+      { id: 'client-steps', text: 'Describes the steps on the calling thread: serialization of key and value, choice of partition (explicit, key hash or sticky for null keys), append to a per-partition batch in the record accumulator, return of a future', weight: 3, level: 'must' },
+      { id: 'sender', text: 'Explains that a background sender thread drains batches that are full or have waited `linger.ms`, grouping them into one produce request per broker', weight: 3, level: 'must' },
+      { id: 'broker-acks', text: 'Explains the broker side with `acks=all`: the leader appends, followers fetch, and the response is sent when the high watermark passes the batch; `min.insync.replicas` can reject the write', weight: 2, level: 'must' },
+      { id: 'blocking', text: 'Names the only places `send()` blocks: waiting for topic metadata and waiting for buffer memory, both bounded by `max.block.ms`', weight: 2, level: 'senior' },
+      { id: 'failures', text: 'Distinguishes failure types: synchronous exceptions from `send()` (serialization, oversized record, timeout waiting for metadata or memory), retriable errors retried within `delivery.timeout.ms`, and non-retriable errors passed to the callback', weight: 2, level: 'senior' },
+      { id: 'callback-thread', text: 'States that callbacks run on the sender I/O thread, in order per partition, and must not block or do heavy work', weight: 2, level: 'senior' },
+      { id: 'idempotence', text: 'Explains how producer id and sequence numbers make retries safe and ordered with up to five requests in flight', weight: 1, level: 'senior' },
+      { id: 'tuning', text: 'Connects the path to tuning and monitoring: linger and batch size, compression per batch, buffer metrics, request latency, and the meaning of an expired delivery timeout as an unknown outcome', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Says send() waits for the broker acknowledgement before returning',
+      'Believes each send() produces its own network request',
+      'Does blocking work, such as a database call or future.get(), inside the callback',
+      'Treats a delivery timeout as proof that the record was not written',
+      'Thinks min.insync.replicas makes the leader wait for that many replicas rather than for the whole ISR',
+    ],
+    explanation:
+      '**On the calling thread.** `send()` first makes sure it has metadata for the topic, waiting up to `max.block.ms` if not. It serializes key and value, chooses a partition (the one given in the record, the murmur2 hash of the key modulo the partition count, or, for null keys, a sticky partition that changes when a batch is full), checks the record size against `max.request.size`, and appends it to the open batch for that partition in the record accumulator. If the `buffer.memory` pool has no room, it waits, again bounded by `max.block.ms`. It returns a future. Serialization errors, oversized records and these timeouts are thrown from `send()` itself.\n\n**On the sender thread.** A single background thread looks for batches that are ready, meaning full at `batch.size` or older than `linger.ms`, groups the ready batches by leader broker into one produce request each, and respects `max.in.flight.requests.per.connection`. Compression is applied to whole batches. With idempotence each batch carries the producer id, epoch and a per-partition sequence number.\n\n**On the broker.** The partition leader validates the batch (including the sequence number), appends it, and with `acks=all` parks the request until every in-sync replica has fetched the batch and the high watermark has passed it. If the ISR is smaller than `min.insync.replicas`, the write is rejected with a not-enough-replicas error.\n\n**Completion.** When the response arrives, the sender thread completes the future and runs the callbacks of that batch, in order. Retriable errors (leader change, timeout, not enough replicas) cause the batch to be retried until `delivery.timeout.ms` expires, measured from `send()`. Non-retriable errors and expiry complete the callback with the exception. Because callbacks run on the one I/O thread, a slow callback stalls all sends of that producer.',
+    productionImplications:
+      'Most production problems map onto one step of this path. Many tiny requests means batching is not happening (linger and batch size). Request threads stuck in `send()` means the buffer or metadata wait. Latency that comes and goes with ISR changes means slow followers with `acks=all`. Producer throughput collapsing with callbacks doing database work means the I/O thread is blocked. And an expired `delivery.timeout.ms` means the outcome is unknown, so resends need an event id that downstream systems can deduplicate. Monitoring the matching producer metrics (records per request, queue time, buffer availability, request latency, retry and error rates) lets you place a problem on the path quickly.',
+    misconceptions: [
+      {
+        claim: 'The callback runs on the thread that called `send()`.',
+        correction: 'It runs on the producer\'s sender I/O thread, so it must be quick and must not block.',
+      },
+      {
+        claim: 'Every `send()` call becomes one network request.',
+        correction: 'Records are batched per partition, and batches for the same broker are combined into one request.',
+      },
+      {
+        claim: 'A `TimeoutException` in the callback means the record was not written.',
+        correction: 'It means the producer stopped waiting. The broker may have appended the record; the outcome is unknown.',
+      },
+    ],
+    modelAnswer:
+      'On my thread, send makes sure it has metadata for the topic, serializes key and value, picks the partition, from the key hash or a sticky partition for null keys, and appends the record to that partition\'s batch in the accumulator. Then it returns a future. It can only block in two places: waiting for metadata and waiting for buffer memory, both capped by max.block.ms. Serialization errors and oversized records are thrown right there.\n\nA background sender thread takes batches that are full or have lingered long enough, combines them into one request per broker, compresses them and tags them with the producer id and sequence numbers. With acks all, the leader appends and answers once all in-sync replicas have the batch, or rejects it if the ISR is below the minimum.\n\nWhen the response comes back, the sender thread runs the callbacks for that batch in order. Retriable errors are retried until the delivery timeout, counted from the send call; anything else goes to the callback. Because callbacks run on that single I/O thread, I keep them tiny, and I treat a timeout as an unknown outcome, not as a failure.',
+    followUps: [
+      {
+        prompt: 'A developer puts a database update in the callback to mark the event as published. What goes wrong, and what would you do instead?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The callback blocks the single sender thread, so all sends of that producer slow down and the buffer fills',
+          'A crash between broker append and database update republishes the event later, so duplicates remain possible',
+          'Hand the completion to another executor, or batch the status updates',
+          'Better: a transactional outbox where the relay, not the request path, tracks publication',
+        ],
+        modelAnswer:
+          'The callback runs on the producer\'s only I/O thread, so every millisecond of database work there delays every other batch of that producer, the buffer fills, and eventually callers block in send. It also does not make publishing exactly-once: if the process dies after the broker appended the record but before the update commits, the event is published again on restart. I would hand completions to a separate executor if I need them, but for "mark as published" I would rather use a transactional outbox, where the relay process owns the publication status and consumers deduplicate by event id.',
+      },
+      {
+        prompt: 'With `max.in.flight.requests.per.connection=5`, a batch for partition 0 fails with a retriable error while two later batches for the same partition are already in flight. Describe what the broker and the producer do, step by step, and why ordering is preserved.',
+        difficulty: 'expert',
+        keyPoints: [
+          'The later batches carry higher sequence numbers than the leader expects next, so the leader rejects them as out of sequence',
+          'The producer requeues the failed batch and the rejected batches in sequence order and resends them',
+          'If a later batch had actually been appended, its retry is recognised as a duplicate and acknowledged without appending',
+          'Callbacks still fire in send order per partition',
+        ],
+        modelAnswer:
+          'Each batch for partition 0 carries a sequence number, and the leader only appends a batch whose first sequence follows the last one it wrote for this producer. When the first batch fails, the two later ones arrive with sequence numbers that skip ahead, so the leader rejects them with an out-of-order sequence error rather than appending them. The producer puts all three back in the accumulator in sequence order and resends from the failed one. If one of them had in fact been appended before, say its response was lost, the leader sees a sequence it already has and acknowledges it without writing it again. So the log ends up with each batch once, in send order, and the callbacks complete in that order too.',
+      },
+    ],
+    prerequisites: ['Producer configuration basics', 'Partition leaders and the ISR'],
+    versions: [
+      { tech: 'Apache Kafka clients', range: '2.4+', note: 'Sticky partitioning for records without a key (KIP-480).' },
+      { tech: 'Apache Kafka clients', range: '3.0+', note: 'acks=all and idempotence are the defaults.' },
+    ],
+    references: [
+      { title: 'KafkaProducer (Kafka 4.0 API)', url: 'https://kafka.apache.org/40/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html', kind: 'official' },
+      { title: 'KIP-480: Sticky Partitioner', url: 'https://cwiki.apache.org/confluence/display/KAFKA/KIP-480%3A+Sticky+Partitioner', kind: 'spec' },
+      { title: 'Kafka: The Definitive Guide, 2nd edition (Shapira, Palino, Sivaram, Petty)', kind: 'book', locator: 'Chapter 3, Kafka Producers: Producer Overview' },
+    ],
+    estimatedSeconds: 420,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

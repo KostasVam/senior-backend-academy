@@ -332,4 +332,420 @@ export default defineQuestions('system-design', 'data-api-modeling', [
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'sysdesign-modeling-004',
+    tags: ['data-modelling', 'key-design', 'access-patterns', 'hot-keys', 'search'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Fitting a key or structure to five access patterns',
+    prompt:
+      'Each access pattern on the left belongs to a different part of a social marketplace. Match each one with the data layout that serves it best at large scale. Two layouts are not used.',
+    left: [
+      { id: 'timeseries', text: 'Sensors in a warehouse send a reading every second; the main query is "readings of one sensor in the last 24 hours".' },
+      { id: 'graph', text: 'Both "who follows account X" and "which accounts does X follow" must be answered quickly, for accounts with millions of followers.' },
+      { id: 'counter', text: 'A viral listing receives about 5,000 likes per second, and its like count is displayed with a few seconds of delay at most.' },
+      { id: 'leaderboard', text: 'Show the top 100 sellers by score, while scores change thousands of times per second.' },
+      { id: 'fulltext', text: 'Buyers search listing titles and descriptions by words, with typo tolerance and relevance ranking.' },
+    ],
+    right: [
+      { id: 'composite-range', text: 'A composite key of (sensor id, timestamp), so one sensor\'s recent readings are a single range scan' },
+      { id: 'two-orientations', text: 'Store every follow edge twice, keyed by (follower, followee) and by (followee, follower)' },
+      { id: 'sharded-counter', text: 'Split the count into N sub-counters updated at random and sum them when reading' },
+      { id: 'sorted-structure', text: 'Keep scores in a structure ordered by score, such as a sorted set or an index on the score' },
+      { id: 'inverted-index', text: 'An inverted index in a search engine, fed from the primary store by change events' },
+      { id: 'single-row', text: 'One row per listing, updated with `UPDATE ... SET likes = likes + 1` for every like' },
+      { id: 'embedded-array', text: 'Embed the full list of followers as an array inside each account document' },
+    ],
+    pairs: {
+      timeseries: 'composite-range',
+      graph: 'two-orientations',
+      counter: 'sharded-counter',
+      leaderboard: 'sorted-structure',
+      fulltext: 'inverted-index',
+    },
+    explanation:
+      'Data modelling at scale starts from the queries, not from the entities.\n\n- **Time series per sensor**: a key that starts with the sensor id and continues with the timestamp puts one sensor\'s readings next to each other in time order, so "last 24 hours" is one contiguous range read. A key that starts with the timestamp would scatter one sensor across the whole range and concentrate all current writes in one place.\n- **Follow graph in both directions**: an edge table with one index answers one direction cheaply. Writing each edge in both orientations (or keeping a second index) makes both lookups a key-prefix scan, at the cost of two writes per follow.\n- **Hot counter**: a single row updated 5,000 times per second serialises every update on one row lock or one partition. Splitting it into N sub-counters spreads the writes; reads sum N values, which is cheap, and the requirement allows a little delay.\n- **Leaderboard**: top-N by a constantly changing score needs a structure kept in score order, so the top 100 is a short read instead of a sort of all sellers.\n- **Full-text search**: tokenising, typo tolerance and relevance ranking are what an inverted index in a search engine is built for. It is a secondary, eventually consistent copy fed from the system of record.\n\nThe unused layouts are the tempting naive versions: the single counter row is the hot spot the sub-counters remove, and an embedded follower array grows without bound and must be rewritten on every follow.',
+    productionImplications:
+      'Each layout moves cost somewhere: double-written edges need both writes to succeed (or a repair job), sharded counters make reads slightly more expensive and the value approximate during updates, and a search index is always behind the primary store and must be rebuildable from it. When access patterns change, the layout has to change too, which is why it pays to list the main queries with their rates before choosing keys, and to monitor per-key load to discover the hot counter before users do.',
+    misconceptions: [
+      {
+        claim: 'A normalised schema with the right indexes serves every access pattern at any scale.',
+        correction:
+          'Indexes help reads, but they do not remove hot-row contention, unbounded documents or full-text ranking. At scale the layout is chosen per access pattern, often with deliberate duplication.',
+      },
+      {
+        claim: 'Storing the same relationship twice is always a modelling mistake.',
+        correction:
+          'Duplication is a deliberate trade: two writes to make two reads cheap. It is a mistake only when nothing keeps the copies consistent.',
+      },
+    ],
+    modelAnswer:
+      'I design keys from the queries. Sensor readings get a key of sensor id then timestamp, so one sensor\'s last day is a range scan. The follow graph is stored in both orientations so that followers and following are both prefix lookups. The viral like counter is split into sub-counters that I sum on read, because a single row would serialise five thousand updates a second. The leaderboard lives in something ordered by score, like a sorted set. And text search goes to a search engine with an inverted index, fed by change events from the main database.',
+    followUps: [
+      {
+        prompt: 'How many sub-counters would you use for the viral listing, and what does the choice trade?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Enough that each sub-counter stays well under the safe update rate of one row or partition, for example 5,000 / 500 per second ≈ 10, rounded up with headroom',
+          'More sub-counters mean cheaper writes but more values to sum per read',
+          'Create sub-counters only for hot items, or grow them dynamically, so that ordinary listings keep one row',
+        ],
+      },
+      {
+        prompt: 'Writing a follow edge twice can leave the two copies inconsistent. How do you keep them in step?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Write both in one transaction when they live in the same database',
+          'Across partitions or stores, write one copy as the source of truth and derive the other asynchronously from change events',
+          'Make the derived write idempotent and run a periodic repair job that compares the two',
+        ],
+      },
+    ],
+    prerequisites: ['Composite keys and range scans', 'Hot keys'],
+    versions: [],
+    references: [
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 3, Storage and Retrieval, and Chapter 6, Partitioning',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-modeling-005',
+    tags: ['identifiers', 'uuid', 'uuidv7', 'primary-keys', 'offline-first', 'b-tree'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Identifiers for records created offline on mobile devices',
+    prompt:
+      'A field-service app lets technicians create work orders on their phones while offline; the phones sync later. Requirements:\n\n- The id must be **final from the moment of creation**, because photos and checklists created offline reference it.\n- Ids must be unique across all devices without coordination.\n- On the server, work orders go into a PostgreSQL table with a B-tree primary key. The table receives about **3,000 inserts per second** and is far larger than memory.\n\nWhich identifier scheme fits these requirements best?',
+    options: [
+      {
+        id: 'uuidv7',
+        text: 'A UUID version 7, generated on the device: a millisecond Unix timestamp in the high bits followed by random bits.',
+        rationale:
+          'Correct. It is generated without coordination, the 74 random bits make collisions negligible, and because the high bits are time, new keys land near the right-hand end of the B-tree, so inserts touch a small, cached set of pages.',
+      },
+      {
+        id: 'uuidv4',
+        text: 'A UUID version 4, generated on the device: 122 random bits, so every id is independent of every other.',
+        rationale:
+          'Wrong for this workload. It meets the uniqueness and offline requirements, but random keys are inserted all over the index. On a table larger than memory each insert tends to need a different leaf page, causing many random reads, page splits and a larger write-ahead log.',
+      },
+      {
+        id: 'server-sequence',
+        text: 'A `bigint` identity column assigned by the server at sync time; the device uses a temporary local id until then.',
+        rationale:
+          'Wrong. A sequence gives the best index locality, but the id is not known until the device syncs, which breaks the requirement that offline photos and checklists reference the final id. Remapping temporary ids is possible but error-prone.',
+      },
+      {
+        id: 'timestamp',
+        text: 'The creation time in milliseconds as a `bigint`, generated on the device and stored as the primary key.',
+        rationale:
+          'Wrong. Two devices creating a work order in the same millisecond collide, and at 3,000 inserts per second that happens constantly. Device clocks can also be wrong or move backwards.',
+      },
+      {
+        id: 'content-hash',
+        text: 'A SHA-256 hash of the work order\'s initial contents, so that the same work order always gets the same id.',
+        rationale:
+          'Wrong. Two different work orders with identical initial contents (same template, customer and time) get the same id, and the hash is random with respect to time, so it has the same index locality problem as UUID version 4.',
+      },
+    ],
+    answer: 'uuidv7',
+    explanation:
+      'Three requirements pull in different directions: **coordination-free generation** (rules out a server sequence), **uniqueness** (rules out timestamps and content hashes) and **index locality** (penalises fully random keys).\n\nIn a B-tree, where a new key goes decides how expensive the insert is. Sequential keys always go to the right-most leaf, which stays in memory. Random keys go to a random leaf; once the index is larger than memory, many inserts need a page read first, pages split at random positions and stay half full, and with full-page writes after each checkpoint the write-ahead log grows too.\n\n**UUID version 7** (RFC 9562, 2024) puts a 48-bit Unix timestamp in milliseconds at the front and fills most of the rest with random bits. Ids created around the same time sort together, so inserts cluster at the recent end of the index, while the random part still makes collisions between devices negligible. The ordering is only approximate across devices with skewed clocks, which costs a little locality but no correctness.',
+    productionImplications:
+      'Switching from random UUIDs to time-ordered ones is one of the cheaper fixes for write amplification on large insert-heavy tables. Two cautions: the id now reveals its creation time, which may matter if ids are exposed to other customers, and a device with a badly wrong clock produces ids far from the others, which is harmless for uniqueness but should not be used as the order of business events. Store UUIDs in the native `uuid` type (16 bytes), not as text (36 characters or more).',
+    misconceptions: [
+      {
+        claim: 'All UUIDs are random, so they all fragment B-tree indexes.',
+        correction: 'Only version 4 is fully random. Version 7 is time-ordered by design so that it indexes almost as well as a sequence.',
+      },
+      {
+        claim: 'A millisecond timestamp is unique enough to be an identifier.',
+        correction: 'At thousands of creations per second across many devices, many ids share a millisecond. Uniqueness needs random or coordinated bits as well.',
+      },
+    ],
+    modelAnswer:
+      'The ids have to be created offline and be final, so a server sequence is out. A timestamp or a content hash is not unique enough. Between the two UUID versions I would choose version 7: it is generated on the device without coordination like version 4, but its first bits are a millisecond timestamp, so new rows go to the recent end of the primary key index instead of to random pages. On a table bigger than memory with thousands of inserts a second that is the difference between inserts that hit cached pages and inserts that read and split random pages.',
+    followUps: [
+      {
+        prompt: 'The existing table already has a UUID version 4 primary key and a billion rows. What would you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'New rows can use version 7 immediately; both are valid UUIDs in the same column, and locality improves for new inserts',
+          'Rewriting existing keys is rarely worth it because every foreign key and external reference would change',
+          'Alternatively add a separate time-ordered column for clustering or range queries, or partition by time',
+          'Measure first: buffer cache hit ratio, write-ahead log volume and index bloat',
+        ],
+      },
+      {
+        prompt: 'Work order ids appear in URLs that customers can see. What changes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Version 7 reveals the creation time, and sequential ids reveal volume and are guessable',
+          'Ids must never be the access control: check authorization on every request',
+          'If creation time is sensitive, expose a separate random public id and keep the ordered id internal',
+        ],
+      },
+    ],
+    prerequisites: ['B-tree indexes', 'UUID formats'],
+    versions: [
+      { tech: 'UUID', range: 'RFC 9562 (2024)', note: 'Defines version 7; it obsoletes RFC 4122.' },
+      { tech: 'PostgreSQL', range: '18+', note: 'Built-in uuidv7() function; earlier versions need an extension or application-side generation.' },
+      { tech: 'Python', range: '3.14+', note: 'uuid.uuid7() was added to the standard library.' },
+    ],
+    references: [
+      { title: 'RFC 9562: Universally Unique IDentifiers (UUIDs)', url: 'https://www.rfc-editor.org/rfc/rfc9562', kind: 'spec', locator: 'Section 5.7, UUID Version 7' },
+      { title: 'PostgreSQL 18 documentation: UUID Functions', url: 'https://www.postgresql.org/docs/18/functions-uuid.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-modeling-006',
+    tags: ['data-modelling', 'constraints', 'double-booking', 'unique-index', 'money'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A seat reservation schema reviewed against its invariants',
+    prompt:
+      'A ticketing service for concerts stores reservations in PostgreSQL with the schema below. The requirements are:\n\n1. A seat can be held or sold to **at most one** customer per event, even when many requests for the same seat arrive at once.\n2. A cancelled reservation frees the seat for others.\n3. Prices are summed for settlement with the promoter and must be **exact**.\n\nSelect every line that prevents the schema from enforcing these requirements.',
+    snippet: {
+      language: 'sql',
+      code: `CREATE TABLE seat_reservation (
+    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id     BIGINT NOT NULL REFERENCES event (id),
+    seat_label   TEXT   NOT NULL,
+    customer_id  BIGINT NOT NULL,
+    price        REAL   NOT NULL,
+    status       TEXT   NOT NULL CHECK (status IN ('HELD', 'CONFIRMED', 'CANCELLED')),
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_label);`,
+    },
+    answer: [6, 11],
+    lineNotes: {
+      '2': 'A surrogate identity key is fine. Uniqueness of the seat is a separate business rule and needs its own constraint.',
+      '7': 'A text column with a CHECK constraint is a valid way to restrict states. It does not cause any of the problems listed.',
+      '8': 'timestamptz with a default is correct for creation time.',
+    },
+    explanation:
+      '**Line 11** creates an ordinary index. It makes lookups by event and seat fast, but it allows any number of rows for the same seat. Requirement 1 is an invariant across rows, and under concurrency only the database can enforce it: two requests that both check "is the seat free?" and then insert will both succeed unless a unique constraint makes the second insert fail. Because requirement 2 says cancelled rows must not block the seat, the right fix is a **partial unique index**:\n\n```sql\nCREATE UNIQUE INDEX seat_reservation_active\n    ON seat_reservation (event_id, seat_label)\n    WHERE status <> \'CANCELLED\';\n```\n\nA second request for the same seat now gets a unique violation, which the service turns into "seat no longer available".\n\n**Line 6** stores the price as `REAL`, a 4-byte binary floating-point number with about 6 significant decimal digits. Values such as 49.99 cannot be represented exactly, and sums of thousands of them drift. Money belongs in `NUMERIC(12, 2)` (or an integer number of minor units) together with a currency column if more than one currency exists.',
+    productionImplications:
+      'Invariants enforced only in application code break under concurrency, retries and the second service that someone writes later; a unique constraint keeps holding no matter which code path writes. For high-demand on-sales, the unique index also turns a race into a cheap, immediate failure instead of an oversold seat discovered at the venue. Keep holds short-lived with an expiry and a job that cancels expired holds, otherwise abandoned holds block seats indefinitely. Floating-point money shows up as settlement differences of a few cents that take days of reconciliation to explain.',
+    misconceptions: [
+      {
+        claim: 'An index on the columns is enough, because the service checks availability before inserting.',
+        correction:
+          'Check-then-insert is a race: two transactions can both see the seat as free. Only a unique constraint (or serialisable isolation with retries) makes the second insert fail.',
+      },
+      {
+        claim: 'Floating point is fine for prices as long as values are rounded when displayed.',
+        correction:
+          'The stored values are already inexact, and errors accumulate in sums and comparisons. Use a decimal type or integer minor units.',
+      },
+    ],
+    modelAnswer:
+      'Two lines are wrong. The index on line 11 is not unique, so nothing stops two concurrent requests from both reserving the same seat; I would make it a partial unique index on event and seat where the status is not cancelled, so cancelled reservations free the seat. And line 6 stores money as REAL, a binary float, which cannot represent most prices exactly; I would use NUMERIC with two decimals or integer cents. The rest is fine: an identity surrogate key, a checked status column and a timestamp.',
+    followUps: [
+      {
+        prompt: 'During an on-sale, 20,000 users try to hold seats in the same block within one second. What happens with the partial unique index, and is it enough?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each seat is won by exactly one insert; the losers get a unique violation quickly',
+          'The database still handles every attempt, so admission control or a queue in front protects it',
+          'Many concurrent inserts on the same keys wait on each other until the first commits, so keep the hold transaction short',
+          'Offer the user alternatives instead of retrying the same seat',
+        ],
+      },
+      {
+        prompt: 'How do expired holds get released, and what can go wrong?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Store an expiry time with the hold; a job sets expired holds to CANCELLED',
+          'Confirmation must check that the hold is still active in the same transaction, otherwise a payment completes for a seat already released',
+          'Treat a payment that completes after expiry as a case to resolve: confirm if the seat is still free, otherwise refund',
+        ],
+      },
+    ],
+    prerequisites: ['Unique constraints', 'Decimal versus floating-point types'],
+    versions: [{ tech: 'PostgreSQL', range: '16 to 18', note: 'Partial unique indexes and NUMERIC behave the same across these versions.' }],
+    references: [
+      { title: 'PostgreSQL documentation: Partial Indexes', url: 'https://www.postgresql.org/docs/current/indexes-partial.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Numeric Types', url: 'https://www.postgresql.org/docs/current/datatype-numeric.html', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-modeling-007',
+    tags: ['news-feed', 'fan-out', 'read-heavy', 'hot-keys', 'timeline'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Building home timelines when a few accounts have millions of followers',
+    prompt:
+      'A social app shows each user a home timeline: recent posts from the accounts they follow, newest first. Figures:\n\n- About **5,000 new posts per second** and **300,000 timeline reads per second** at peak.\n- The median account has 200 followers, but a few hundred accounts have between 1 and 30 million.\n- A user follows 300 accounts on average.\n- A new post should appear in followers\' timelines within a few seconds.\n\nWhich approach to building timelines fits best?',
+    options: [
+      {
+        id: 'push-all',
+        text: 'Fan-out on write for every account: when someone posts, append the post id to a cached timeline list of each of their followers.',
+        rationale:
+          'Wrong. It makes reads cheap, but one post by a 30-million-follower account means 30 million list writes. Those posts arrive late for most followers and starve the fan-out workers of capacity for everyone else.',
+      },
+      {
+        id: 'pull-all',
+        text: 'Fan-out on read for every account: when a timeline is requested, fetch recent posts of all followed accounts and merge them.',
+        rationale:
+          'Wrong. It makes posting cheap, but each of the 300,000 reads per second touches about 300 accounts, roughly 90 million lookups per second, mostly to produce the same result again and again.',
+      },
+      {
+        id: 'hybrid',
+        text: 'Push posts into followers\' cached timelines for ordinary accounts, but merge in posts from very large accounts when the timeline is read.',
+        rationale:
+          'Correct. Ordinary posts are pushed, which costs about 200 writes each and keeps reads cheap. Posts from the few huge accounts are pulled at read time, which adds a handful of lookups per read, and those lookups are themselves highly cacheable because millions of readers ask for the same posts.',
+      },
+      {
+        id: 'global-index',
+        text: 'Keep one table of all posts indexed by (author, time); answer each read with a query joining the user\'s follow list, and cache the result for 60 seconds.',
+        rationale:
+          'Wrong. This is fan-out on read with a short cache. Every cache miss is the expensive 300-account query, and a 60-second cache fails the requirement that new posts show up within seconds.',
+      },
+    ],
+    answer: 'hybrid',
+    explanation:
+      'The choice is where to pay for the many-to-many relationship between authors and readers.\n\n- **Fan-out on write (push)**: the cost of a post is proportional to the author\'s follower count; reads are a single list lookup. Good while follower counts are small.\n- **Fan-out on read (pull)**: the cost of a read is proportional to the number of accounts the reader follows; posting is one write. Good when reads are rare compared with writes, which is the opposite of this workload.\n\nWith a 60:1 read-to-write ratio, push is the right default: 5,000 posts per second × about 200 followers is about a million list appends per second, spread over many keys. Push breaks down only for the long tail of huge accounts, where one post creates millions of writes. Treating those accounts differently, pulling their recent posts at read time and merging them into the pushed timeline, removes the worst case of each approach. The threshold is a tunable, for example accounts with more than about a million followers.\n\nThis is a common pattern in read-heavy systems: precompute for the common case, compute on demand for the skewed cases that make precomputation explode.',
+    productionImplications:
+      'The hybrid needs two code paths and a merge step, so test that ordering and deduplication are correct when an account crosses the threshold. Timeline caches hold only post ids and are trimmed to a few hundred entries; inactive users can be dropped from push entirely and rebuilt on their next visit, which saves a large share of writes. Watch fan-out queue lag as the key freshness metric, and give celebrity reads their own cache so that a viral post does not create a hot key in the timeline store.',
+    misconceptions: [
+      {
+        claim: 'Precomputing timelines is always better for read-heavy systems.',
+        correction:
+          'Precomputation cost scales with follower count, which is extremely skewed. For the largest accounts it costs more than computing on read, so the right answer is per account, not global.',
+      },
+      {
+        claim: 'Fan-out on read is too expensive to use anywhere at this scale.',
+        correction:
+          'It is too expensive as the only mechanism. For a few hundred very popular accounts, reading their recent posts is cheap and cache-friendly because so many users read the same data.',
+      },
+    ],
+    modelAnswer:
+      'The workload is read-heavy, about sixty reads per post, so by default I would precompute: fan out each post into followers\' cached timelines. That costs a couple of hundred writes per post and makes a read one lookup. The problem is the skew: one post from an account with thirty million followers is thirty million writes. So I would use a hybrid: accounts above a follower threshold are not fanned out; their recent posts are fetched and merged when a timeline is read, which is cheap because those posts are hot in cache. That keeps freshness within seconds and avoids both the write explosion and the cost of pulling three hundred accounts per read.',
+    followUps: [
+      {
+        prompt: 'Roughly how many timeline writes per second does push create, and how would you reduce it without changing the user experience?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'About 5,000 × 200 = 1 million list appends per second at the median, more with the mean follower count',
+          'Skip inactive followers and rebuild their timeline when they return',
+          'Store only post ids and cap each list at a few hundred entries',
+          'Batch appends per timeline shard in the fan-out workers',
+        ],
+      },
+      {
+        prompt: 'An account crosses the celebrity threshold. What breaks if you are not careful, and how do you handle the transition?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Posts already pushed remain in followers\' timelines; new posts are pulled, so the merge must deduplicate by post id',
+          'Use hysteresis (different thresholds up and down) so accounts near the limit do not flip back and forth',
+          'Decide per post at publish time and record the decision, so readers know where to look',
+          'Deleting or editing a post must work on both paths',
+        ],
+      },
+    ],
+    prerequisites: ['Read-heavy versus write-heavy workloads', 'Caching', 'Skewed distributions'],
+    versions: [],
+    references: [
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 1, Describing Load (the home timeline example)',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sysdesign-modeling-008',
+    tags: ['read-your-writes', 'replication-lag', 'read-replicas', 'consistency', 'api-design'],
+    difficulty: 'expert',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Seeing your own order straight after creating it',
+    prompt:
+      'An orders API writes to a PostgreSQL primary and serves `GET` requests from asynchronous streaming replicas. Replication lag is usually under 100 ms, but during nightly batch jobs it reaches **30 seconds**. Mobile users sometimes create an order, get `201 Created`, and then see `404` on `GET /orders/{id}` or an order list without the new order.\n\nRequirements: a user must always see their own writes; data written by others may be up to a minute stale; ordinary writes must **not** wait for the replicas.\n\nWhich approach meets all three requirements?',
+    options: [
+      {
+        id: 'lsn-token',
+        text: 'After a write, return the primary\'s WAL position to the client as a token; serve that client\'s reads from a replica only once it has replayed that position, otherwise from the primary.',
+        rationale:
+          'Correct. The token states exactly how far a replica must be to include the user\'s writes. A replica compares it with `pg_last_wal_replay_lsn()`; when it is behind, the read goes to the primary or waits briefly. It works for any lag, covers lists as well as single orders, and costs nothing on the write path.',
+      },
+      {
+        id: 'sticky-window',
+        text: 'For 5 seconds after a user writes anything, route all of that user\'s reads to the primary; after that, use the replicas again.',
+        rationale:
+          'Wrong. It is a common approximation, but it guarantees read-your-writes only while lag stays below the window. With lag of up to 30 seconds during batch jobs, a read 6 seconds after the write can still miss it.',
+      },
+      {
+        id: 'remote-apply',
+        text: 'Make every replica a synchronous standby and set `synchronous_commit = remote_apply`, so a commit returns only once all replicas have applied it.',
+        rationale:
+          'Wrong. It does guarantee that replicas show committed data, but it makes every write wait for every replica, which the requirements exclude, and a slow or failed replica then stalls all writes.',
+      },
+      {
+        id: 'client-retry',
+        text: 'Have the mobile app retry a `GET` that returns 404 with exponential backoff for up to a minute, and refresh lists after each write.',
+        rationale:
+          'Wrong. It hides some symptoms but guarantees nothing: a list can be stale without any error to trigger a retry, a 404 may be genuine, and the user still sees missing data while the client retries.',
+      },
+    ],
+    answer: 'lsn-token',
+    explanation:
+      '**Read-your-writes** is a session guarantee: a client must observe its own earlier writes, while other clients may see older data. It does not require the whole system to be strongly consistent, only that each read is served by a copy that is at least as new as that client\'s last write.\n\nThe precise way to say "at least as new" in PostgreSQL is a WAL position (LSN). After the write commits, the service reads the primary\'s current WAL position, which is at or beyond the commit, and returns it to the client, for example in a response header or in the session. On later reads, the routing layer checks whether a replica\'s `pg_last_wal_replay_lsn()` has reached the token. If yes, the replica is fresh enough for this user; if not, the read goes to the primary, or waits a short time for the replica to catch up.\n\nWhy the alternatives fall short:\n\n- A **fixed time window** works only while lag is shorter than the window. It is a probability, not a guarantee, and here lag is known to reach 30 seconds.\n- **Synchronous replication with `remote_apply`** gives the guarantee to everyone by slowing every write, the opposite of the requirement.\n- **Client retries** treat a correctness property as an error to recover from, and cannot detect a stale list at all.',
+    productionImplications:
+      'The token is per session, so a user who writes on the phone and reads on a laptop is not covered; storing the last write position per user on the server, for example in a fast shared store, extends the guarantee across devices. Track how often reads fall back to the primary: during batch jobs it can move a large share of read traffic to the primary, which must be sized for it, or the batch jobs need throttling. The same approach works with other databases that expose a replication position, and some managed databases and proxies provide it as a built-in feature.',
+    misconceptions: [
+      {
+        claim: 'Reading your own writes requires synchronous replication.',
+        correction:
+          'Synchronous replication gives it to everyone at the cost of write latency. Read-your-writes only needs each read routed to a copy that has caught up with that client\'s last write, which a replication position can express.',
+      },
+      {
+        claim: 'Routing to the primary for a few seconds after a write is equivalent.',
+        correction: 'It is only correct when lag is shorter than the window. Lag is unbounded in principle and large in practice during bulk work.',
+      },
+    ],
+    modelAnswer:
+      'The requirement is read-your-writes, a per-session guarantee, so I do not need to make every write synchronous. After a write I would return the primary\'s WAL position as a token, in a header or in the session. When that user reads, the router compares the token with the replica\'s replayed position; if the replica has caught up, it serves the read, otherwise the read goes to the primary or waits briefly. That holds for any amount of lag, it covers lists as well as single orders, and the write path is unchanged. A fixed five-second stickiness is a decent approximation, but with thirty seconds of lag at night it would still show missing orders.',
+    followUps: [
+      {
+        prompt: 'The same user creates an order on the phone and opens the web app on a laptop a second later. How do you extend the guarantee?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A token held by one client does not reach another device',
+          'Store the last write position per user on the server, for example in Redis with a short expiry, and look it up on each read',
+          'Or route a user\'s reads to the primary while their recorded position is ahead of the replicas',
+          'Measure the extra lookup latency and the share of reads that fall back to the primary',
+        ],
+        modelAnswer:
+          'The token lives in one client, so the laptop does not have it. I would store the last write position per user on the server side, in a small shared store with an expiry of a few minutes, written after every commit. The read path then looks it up by user id and applies the same check. If that lookup fails, the safe fallback is the primary. I would watch the fallback rate, because during batch windows it decides how much read load the primary has to carry.',
+      },
+    ],
+    prerequisites: ['Asynchronous replication', 'Session consistency guarantees', 'PostgreSQL WAL'],
+    versions: [{ tech: 'PostgreSQL', range: '16 to 18', note: 'pg_current_wal_lsn() on the primary and pg_last_wal_replay_lsn() on standbys; remote_apply is a synchronous_commit level.' }],
+    references: [
+      { title: 'PostgreSQL documentation: System Administration Functions (WAL and recovery information)', url: 'https://www.postgresql.org/docs/current/functions-admin.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: synchronous_commit', url: 'https://www.postgresql.org/docs/current/runtime-config-wal.html', kind: 'official' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 5, Problems with Replication Lag: Reading Your Own Writes' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

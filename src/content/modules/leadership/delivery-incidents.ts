@@ -241,4 +241,215 @@ export default defineQuestions('leadership', 'delivery-incidents', [
     estimatedSeconds: 420,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'leadership-delivery-004',
+    tags: ['leading-migrations', 'dual-write', 'backfill', 'reconciliation', 'zero-downtime'],
+    difficulty: 'foundational',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Moving customer records to a new store without downtime',
+    prompt:
+      'You lead the migration of customer records from an old database to a new service-owned store. The application must stay available throughout, no record may be lost, and each step must be reversible until the old store is gone.\n\nPut the migration steps in order.',
+    items: [
+      { id: 'dual-write', text: 'Change the application to write every change to both stores, with the old store remaining the source of truth.' },
+      { id: 'backfill', text: 'Copy existing records from the old store into the new one, skipping any record that dual writes have already brought up to date.' },
+      { id: 'reconcile', text: 'Compare the two stores record by record and fix the causes of discrepancies until the comparison stays clean for an agreed period.' },
+      { id: 'switch-reads', text: 'Serve reads from the new store, behind a flag that can switch reads back to the old one.' },
+      { id: 'stop-old-writes', text: 'Make the new store the source of truth and stop writing to the old one.' },
+      { id: 'decommission', text: 'Archive the old store\'s data and decommission it.' },
+    ],
+    order: ['dual-write', 'backfill', 'reconcile', 'switch-reads', 'stop-old-writes', 'decommission'],
+    explanation:
+      'Each step makes the next one safe, and each is reversible until the last.\n\n1. **Dual write first.** From this point every new change reaches both stores. If the backfill ran first, changes made while it was running would be missing from the new store. The old store stays authoritative, so turning dual writes off is a safe rollback.\n2. **Backfill.** Copies everything that existed before dual writes started. It must not overwrite a record that dual writes have already updated, typically by comparing a version or update timestamp, and it should be idempotent so it can be rerun.\n3. **Reconcile.** Proves the two stores agree before anyone depends on the new one. Discrepancies point at bugs in the dual-write path or the mapping; fix the cause, not just the record.\n4. **Switch reads behind a flag.** Users now see data from the new store, while writes still go to both, so switching back loses nothing.\n5. **Stop writing to the old store.** The point of no easy return: from here the old store goes stale. Do it only after reads have been stable for the agreed period.\n6. **Decommission.** Archive according to retention requirements, then remove.\n\nThe leadership part is as important as the order: agree the success criteria and rollback triggers for each step with the owning teams in advance, and announce each transition.',
+    productionImplications:
+      'Dual writes have a classic failure mode: the write to one store succeeds and the other fails, so the stores diverge. Either write to the new store asynchronously from a change stream or outbox of the old one, or log and repair failed secondary writes, and rely on reconciliation to prove it works. Make the reconciliation a dashboard rather than a one-off script, so drift after the switch is also visible. Keep each step separately deployable and keep the rollback for each step rehearsed; most migration incidents happen when two steps are combined to save time.',
+    misconceptions: [
+      {
+        claim: 'Backfill the historical data first, then turn on dual writes.',
+        correction:
+          'Changes made during the backfill would then be missing. Turn on dual writes first, or capture changes from the start of the backfill and replay them.',
+      },
+      {
+        claim: 'Once the stores reconcile, reads and writes can be switched together.',
+        correction:
+          'Switching reads while writes still go to both keeps a cheap rollback. Switching both at once removes it at the moment of highest risk.',
+      },
+    ],
+    modelAnswer:
+      'Dual writes first, with the old store still authoritative, so nothing written during the migration is lost. Then the backfill, skipping records the dual writes already updated. Then reconciliation until the stores stay in agreement for an agreed period. Then I switch reads behind a flag, which I can flip back because writes still go to both. Only when reads have been stable do I make the new store authoritative and stop writing to the old one, and the decommission comes last after archiving. As the lead I would also agree rollback triggers and success criteria for each step with the teams up front.',
+    followUps: [
+      {
+        prompt: 'During reconciliation, about 0.1% of records differ, always in the same field. What do you do before moving on?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Do not proceed; a consistent pattern points to a bug in the dual-write path or the mapping',
+          'Find and fix the cause, then repair the affected records with an idempotent job',
+          'Restart the clean-period clock after the fix',
+          'Communicate the delay with the reason, rather than switching on schedule',
+        ],
+      },
+    ],
+    prerequisites: ['Expand-and-contract changes', 'Idempotent jobs'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Strangler Fig Application', url: 'https://martinfowler.com/bliki/StranglerFigApplication.html', kind: 'article' },
+      { title: 'Martin Fowler and Pramod Sadalage: Evolutionary Database Design', url: 'https://martinfowler.com/articles/evodb.html', kind: 'article' },
+      { title: 'Microservices.io: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'leadership-delivery-005',
+    tags: ['legacy-systems', 'risk-management', 'characterization-tests', 'incremental-change'],
+    difficulty: 'intermediate',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Changing a legacy system that nobody understands',
+    prompt:
+      'Tell me about a time you had to make an important change to a legacy system that had few tests, little documentation and nobody left who fully understood it. How did you approach it, how did you manage the risk, and what was the result?',
+    rubric: [
+      { id: 'understand-first', text: 'Invested in understanding before changing: reading code, production logs and data, finding former owners or users', weight: 3, level: 'must' },
+      { id: 'safety-net', text: 'Built a safety net around the area being changed: characterization tests, golden-file comparisons, or shadow runs against production traffic', weight: 3, level: 'must' },
+      { id: 'small-steps', text: 'Changed in small, reversible steps with a rollback plan, rather than a large rewrite', weight: 2, level: 'must' },
+      { id: 'risk-communication', text: 'Communicated the risk and the plan to stakeholders, including what could go wrong and how it would be detected', weight: 2, level: 'senior' },
+      { id: 'observability', text: 'Added monitoring or logging to see the effect of the change in production', weight: 2, level: 'senior' },
+      { id: 'respect', text: 'Treated the legacy code and its authors with respect, recognising that it encodes real business rules', weight: 1, level: 'senior' },
+      { id: 'leave-better', text: 'Left the system more understandable for the next person: tests, documentation, a map of the area', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes a full rewrite as the first step',
+      'Changed the code directly in production without a safety net',
+      'Dismisses the legacy code as garbage written by incompetent people',
+      'Has no way of knowing whether the change broke something',
+    ],
+    explanation:
+      'The rubric describes signals, not a single correct answer.\n\nLegacy systems usually encode business rules that are documented nowhere else, often including rules nobody remembers asking for. The risk is not that the change is hard to write, but that it silently breaks one of those rules.\n\nA strong approach:\n\n1. **Understand the area.** Read the code paths you will touch, look at production data and logs to see which branches actually run, and find people who know the system: former developers, operators, long-standing users.\n2. **Build a safety net around the change, not the whole system.** Characterization tests that record current behaviour, or a golden-file comparison over a sample of real inputs, or a shadow run that executes old and new code side by side and compares outputs.\n3. **Change in small, reversible steps.** Separate refactoring from behaviour change, use feature flags, deploy in stages.\n4. **Make the risk visible.** Tell stakeholders what could break, how you will detect it and how fast you can roll back.\n5. **Leave it better.** The tests and notes you created are the first documentation the system has had in years.',
+    productionImplications:
+      'Changes to legacy systems fail most often through unknown dependencies: a batch job that reads a column you renamed, a downstream report that relies on a sort order, a customer integration on an old format. Look at access logs and database statistics to find readers before changing a contract, and keep the old behaviour behind a flag until production traffic has confirmed the new one. A shadow comparison on real traffic finds more than any test suite written from documentation that does not exist.',
+    misconceptions: [
+      {
+        claim: 'The safest way to deal with a legacy system is to rewrite it.',
+        correction:
+          'A rewrite has to rediscover every undocumented rule, usually through production incidents. Incremental change with a safety net is far less risky in most cases.',
+      },
+      {
+        claim: 'Characterization tests must cover the whole system before any change is made.',
+        correction: 'They need to cover the behaviour around the change. Building coverage where you work keeps the effort proportional.',
+      },
+    ],
+    modelAnswer:
+      '**Situation.** At a fictional utility company, I had to change how a fifteen-year-old billing module calculated late-payment charges, because a regulation capped them. The module was a single 4,000-line class with no tests, and its author had left years before.\n\n**Task.** I was the senior engineer responsible for the change, with a regulatory deadline eight weeks away.\n\n**Action.** I spent the first week understanding it. I traced the calculation with a debugger on real inputs, and found a retired operations analyst who explained two odd branches: legacy tariffs for customers on old contracts. Then I built a safety net: I extracted three months of production billing inputs, ran them through the existing code, and saved the outputs as golden files, which gave me roughly 200,000 test cases for the exact area I was changing. I refactored first, with no behaviour change, until the outputs matched exactly. Then I added the cap as a separate, flagged rule. Before switching it on, I ran old and new side by side for one billing cycle and compared every bill; only capped charges differed, and by the expected amounts. I sent the comparison to the finance lead and the compliance officer before release.\n\n**Result.** We switched it on two weeks before the deadline, with no billing complaints related to the change. The golden-file harness stayed in the build, and the next two changes to the module took days instead of weeks. I also wrote a short page explaining the legacy tariffs, which had been tribal knowledge.',
+    followUps: [
+      {
+        prompt: 'Your characterization tests reveal that the legacy system has been calculating something incorrectly for years. What do you do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Keeps the current behaviour in the refactoring and treats the fix as a separate decision',
+          'Assesses impact: how many customers, how much money, since when',
+          'Informs the business owner and, where relevant, compliance, who decide on correction and communication',
+          'Fixes it in a separate, visible change, with a plan for affected customers',
+        ],
+        modelAnswer:
+          'I would not quietly fix it inside the refactoring, because that mixes two changes and hides a business decision. I would first size the impact: how many customers, how much money, since when, using the same production data. Then I would take it to the business owner, and to compliance if customers were overcharged, because correcting past bills and telling customers is their decision. The fix itself goes in as a separate, flagged change with its own tests, and ideally with a remediation job for past bills if that is what the business decides.',
+      },
+      {
+        prompt: 'Management asks whether the legacy module should be rewritten. How do you answer?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Frames the answer around business needs: rate of change, risk, cost of operating the current system',
+          'Compares a rewrite with incremental replacement (strangler fig) and with continued investment in the existing code',
+          'Names the hidden cost of rewrites: rediscovering undocumented rules, running two systems',
+          'Recommends a staged approach with measurable checkpoints',
+        ],
+        modelAnswer:
+          'I would answer with what the business needs from the module. If it changes twice a year, the harness we built makes it cheap enough to keep. If it must change monthly or blocks a new product, replacement is worth considering, but not as a big-bang rewrite. A rewrite has to rediscover every undocumented rule, like those legacy tariffs, usually through incidents. I would propose strangling it: route one tariff family at a time to new code, compare outputs with the old module using the same golden-file approach, and stop at any point if the value is not there. That gives management checkpoints and a way out.',
+      },
+    ],
+    prerequisites: ['The STAR method', 'Characterization tests'],
+    versions: [],
+    references: [
+      { title: 'Working Effectively with Legacy Code (Michael Feathers)', kind: 'book', locator: 'Chapter 13, I Need to Make a Change, but I Don\'t Know What Tests to Write' },
+      { title: 'Martin Fowler: Strangler Fig Application', url: 'https://martinfowler.com/bliki/StranglerFigApplication.html', kind: 'article' },
+    ],
+    estimatedSeconds: 360,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'leadership-delivery-006',
+    tags: ['delivery-pressure', 'project-recovery', 'scope-management', 'communication'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Recovering a project that is slipping halfway through',
+    prompt:
+      'Tell me about a time a project you led was clearly going to miss its date, and you found out halfway through rather than at the end. How did you assess the situation, what options did you consider, how did you communicate it, and what happened?',
+    rubric: [
+      { id: 'honest-assessment', text: 'Re-estimated the remaining work honestly, based on actual progress rather than the original plan', weight: 3, level: 'must' },
+      { id: 'early-communication', text: 'Told stakeholders as soon as the slip was clear, with facts and options, instead of hoping to catch up', weight: 3, level: 'must' },
+      { id: 'options', text: 'Considered several levers: reducing or splitting scope, moving the date, changing approach, adding people, and their real costs', weight: 3, level: 'must' },
+      { id: 'brooks', text: 'Recognised that adding people late often slows a project down, and used it only where work could be separated cleanly', weight: 2, level: 'senior' },
+      { id: 'root-cause', text: 'Understood why the plan was wrong (unknowns, dependencies, interruptions) and addressed the cause, not only the date', weight: 2, level: 'senior' },
+      { id: 'team-health', text: 'Protected the team from unsustainable overtime as the main recovery strategy', weight: 2, level: 'senior' },
+      { id: 'lessons', text: 'Changed how future projects are planned or tracked so slips become visible earlier', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Kept the slip hidden, hoping the team would catch up',
+      'Relied on sustained overtime as the plan',
+      'Added several new engineers late without considering onboarding cost',
+      'Blames the team or the stakeholders for the slip',
+      'Quietly cut testing or quality to hit the date',
+    ],
+    explanation:
+      'The rubric describes signals, not a single correct answer.\n\nEvery experienced lead has run a late project. The question tests whether you see the problem early, tell people the truth, and choose levers that actually work.\n\n**Assess.** Re-estimate the remaining work from observed velocity and what you now know, not from the original plan. Identify why the plan was wrong: an underestimated unknown, a late dependency, unplanned interruptions.\n\n**Options and their real costs.**\n\n- **Scope:** usually the most effective lever. Which parts are needed by the date and which can follow? Splitting the release often preserves the business goal.\n- **Date:** sometimes the honest answer; the cost depends on why the date exists.\n- **Approach:** a simpler technical solution, buying a component, dropping a nice-to-have integration.\n- **People:** Brooks\'s law observes that adding people to a late software project makes it later, because of onboarding and coordination. It can help for well-separated work given to people who already know the codebase.\n- **Overtime:** a short burst can be acceptable; as a plan it reduces quality and morale and often makes things later.\n- **Quality:** cutting testing is a hidden decision to take risk on behalf of others, and must not be made silently.\n\n**Communicate early,** in writing, with the new forecast, the cause, the options and a recommendation. Stakeholders can adapt to bad news at the halfway point; they cannot adapt to bad news on the day.',
+    productionImplications:
+      'Projects slip gradually and are reported late because each week the gap seems recoverable. Tracking forecast completion dates over time, rather than percent complete, makes a slip visible early: if the forecast moves by a week every week, the plan is wrong. Cutting testing or rollout safeguards to recover a date shifts risk into production, where it shows up as incidents attributed to "bad luck". Any such trade-off should be explicit and accepted by the person who owns the risk.',
+    misconceptions: [
+      {
+        claim: 'Adding engineers is the natural way to recover a late project.',
+        correction:
+          'New people need onboarding and increase coordination, which can delay the project further. It helps only when work can be split cleanly and given to people already familiar with the code.',
+      },
+      {
+        claim: 'It is better to report a slip once you are sure, to avoid alarming stakeholders.',
+        correction: 'Stakeholders have the most options when they hear early. A forecast with a range is better than certainty delivered too late to act on.',
+      },
+    ],
+    modelAnswer:
+      '**Situation.** At a fictional travel company I led a team of six building a new refunds flow, due in twelve weeks for a contractual date with a partner. At week six we had finished about a third of the work, not half.\n\n**Task.** As lead, the forecast and the communication were mine.\n\n**Action.** I re-estimated with the team from our actual pace, and the honest forecast was week sixteen. The cause was clear: the integration with the partner\'s refund API was much harder than planned because their sandbox did not match production. Before telling anyone, I prepared options. Option one: keep the full scope and deliver at week sixteen. Option two: hit week twelve with refunds for single-booking trips, about 85 percent of volume, and multi-leg trips at week fifteen. Option three: add two engineers from another team, which I advised against because they would need weeks to learn the domain. I also proposed asking the partner for a production-like test environment, which was the real root cause. I sent this to the product director the same week and recommended option two. She agreed, and negotiated with the partner, who accepted the split since it covered most of their customers. The partner also gave us a test environment, which cut integration time.\n\n**Result.** We shipped single-booking refunds in week twelve and multi-leg refunds in week fourteen, a week earlier than forecast, without weekend work. Since then I track a forecast completion date every week rather than percent complete, and I flag any project whose forecast moves two weeks in a row.',
+    followUps: [
+      {
+        prompt: 'Your director insists on the full scope by the original date and suggests the team works weekends. What do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Explains the expected effect of sustained overtime on quality and pace with concrete reasoning',
+          'Restates the options and asks which constraint is really fixed, and why',
+          'Can accept a short, voluntary, bounded effort with recovery time, but not as the plan',
+          'Makes explicit any quality or risk trade-off that the plan implies and who accepts it',
+        ],
+        modelAnswer:
+          'I would take it seriously, because it probably reflects a real commitment. I would ask what exactly is fixed: the date, the scope, or a specific customer outcome, since that usually opens options. Then I would be honest about weekends: for a short, bounded push, with people opting in and getting time back, it can work. As the plan for six weeks it would mean tired people making mistakes in a refunds system, and I would expect more defects and a slower second half. If the director still requires the full scope on the date, I would ask which risks we are accepting, for example less testing on multi-leg refunds, and make sure that decision is written down with its owner, rather than letting the team absorb it silently.',
+      },
+      {
+        prompt: 'Looking back, what in the original plan should have warned you, and what do you change in how you plan now?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Identifies the specific unknown that was treated as known, such as an external integration',
+          'Retires the biggest uncertainty first: a spike against the real integration in week one',
+          'Plans with ranges and explicit assumptions, revisited at fixed points',
+          'Tracks forecast dates over time to detect slippage trends early',
+        ],
+        modelAnswer:
+          'The warning sign was that the riskiest part, an external integration we had never used, was scheduled in the middle of the plan and estimated like internal work. I treated an unknown as known. Now I do two things differently. I schedule the biggest uncertainty first, so in week one we build a thin end-to-end call against the real partner environment, even if it is ugly. And I estimate with ranges and write the assumptions down, for example that the sandbox matches production, then check them at fixed points. Combined with a weekly forecast date, that turns a surprise at week six into a conversation at week two.',
+      },
+    ],
+    prerequisites: ['The STAR method', 'Estimation with ranges'],
+    versions: [],
+    references: [
+      { title: 'The Mythical Man-Month (Frederick P. Brooks)', kind: 'book', locator: 'Chapter 2, The Mythical Man-Month' },
+      { title: 'The Staff Engineer\'s Path (Tanya Reilly)', kind: 'book', locator: 'Chapter 6, Why Have We Stopped?' },
+    ],
+    estimatedSeconds: 420,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

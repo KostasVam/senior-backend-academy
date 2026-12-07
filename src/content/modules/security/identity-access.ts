@@ -322,4 +322,392 @@ export default defineQuestions('security', 'identity-access', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'security-identity-004',
+    tags: ['authentication', 'authorization', 'http-status-codes', 'bearer-tokens'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Status code for a valid token without permission',
+    prompt:
+      'A REST API is protected with OAuth 2.0 bearer tokens. It receives a request carrying a valid, unexpired access token for user `u-1001`. The token is accepted, but the API\'s authorization policy does not allow this user to read the requested report.\n\nStatement: **The correct response is `401 Unauthorized`, because the user is not authorized to read the report.**',
+    answer: false,
+    explanation:
+      'The statement is false. Despite its name, `401 Unauthorized` is about **authentication**. RFC 9110 defines it as "the request has not been applied because it lacks valid authentication credentials for the target resource", and a 401 response must carry a `WWW-Authenticate` header telling the client how to authenticate.\n\nHere authentication succeeded: the server knows the caller is `u-1001`. What failed is **authorization**, and for that RFC 9110 defines `403 Forbidden`: the server understood the request but refuses to fulfil it, and if credentials were supplied, it considers them insufficient. RFC 6750 makes the same split for bearer tokens: an expired, revoked or malformed token is `invalid_token` with 401, while a valid token that lacks the necessary scope is `insufficient_scope` with 403.\n\nThe distinction matters to clients. A 401 tells them to obtain or refresh a token and retry. A 403 tells them that retrying with the same identity will not help. A server that does not want to reveal that a resource exists may instead answer `404 Not Found`, which RFC 9110 explicitly allows.',
+    productionImplications:
+      'Mixing the two codes causes concrete bugs. A client library that refreshes tokens on 401 will loop through refreshes when the server answers 401 for a permission problem, and monitoring cannot tell expired sessions from access-control denials. Keep authentication failures and authorization denials as separate outcomes in code, logs and metrics: a rise in 401s points at token issuance or clock problems, a rise in 403s at policy changes or someone probing for data they may not see. For resources owned by other tenants or users, decide deliberately between 403 and 404, and use the same answer for "does not exist" and "exists but not yours" so that ids cannot be enumerated.',
+    misconceptions: [
+      {
+        claim: '401 is for "not authorized" and 403 is for "forbidden", which are two words for the same thing.',
+        correction:
+          '401 means the request lacks valid authentication. 403 means the server knows who is asking, or does not need to know, and refuses anyway.',
+      },
+      {
+        claim: 'A 403 response must be accompanied by a `WWW-Authenticate` challenge.',
+        correction:
+          'The challenge belongs to 401, where the client is expected to authenticate. RFC 6750 only adds an `insufficient_scope` error to a challenge when the problem is token scope.',
+      },
+    ],
+    modelAnswer:
+      'It should be 403, not 401. The naming is historical: 401 really means "unauthenticated". The token was valid, so the server knows the caller is u-1001; the policy then said no, which is an authorization failure, and that is 403 Forbidden. 401 is for a missing, expired or invalid token, comes with a WWW-Authenticate challenge, and tells the client to get a new token and retry. Getting this right matters because clients refresh tokens on 401, so answering 401 for a permission problem sends them into a refresh loop. If revealing that the report exists is itself a leak, 404 is an acceptable alternative.',
+    followUps: [
+      {
+        prompt: 'For a multi-tenant API, should a request for another tenant\'s invoice return 403 or 404?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A 403 confirms that the id exists, which lets an attacker enumerate valid ids',
+          'RFC 9110 allows 404 for a resource the server does not want to reveal',
+          'Whichever is chosen, "does not exist" and "not yours" must be indistinguishable, including in timing and error body',
+          'Log the denial internally with the real reason so that probing is visible',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP status codes', 'Bearer tokens'],
+    versions: [],
+    references: [
+      { title: 'RFC 9110: HTTP Semantics, section 15.5.2 (401 Unauthorized)', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.2', kind: 'spec' },
+      { title: 'RFC 9110: HTTP Semantics, section 15.5.4 (403 Forbidden)', url: 'https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4', kind: 'spec' },
+      { title: 'RFC 6750: OAuth 2.0 Bearer Token Usage, section 3.1 (error codes)', url: 'https://www.rfc-editor.org/rfc/rfc6750.html#section-3.1', kind: 'spec' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'security-identity-005',
+    tags: ['broken-object-level-authorization', 'idor', 'spring-security', 'multi-tenancy'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'An invoice endpoint reviewed after a data exposure report',
+    prompt:
+      'A customer reports that, by editing the id in a URL, they could open another customer\'s invoice. Invoice ids are random UUIDs. Access tokens are validated by Spring Security as a resource server, and the token subject is the customer id.\n\nSelect the **one line** where the missing check belongs, that is, the line whose change fixes the defect.',
+    snippet: {
+      language: 'java',
+      code: code`
+        @RestController
+        @RequestMapping("/api/invoices")
+        public class InvoiceController {
+
+            private final InvoiceRepository invoices;
+
+            public InvoiceController(InvoiceRepository invoices) {
+                this.invoices = invoices;
+            }
+
+            @GetMapping("/{invoiceId}")
+            @PreAuthorize("hasRole('CUSTOMER')")
+            public InvoiceDto get(@PathVariable UUID invoiceId,
+                                  @AuthenticationPrincipal Jwt jwt) {
+                String customerId = jwt.getSubject();
+                Invoice invoice = invoices.findById(invoiceId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                return InvoiceDto.from(invoice);
+            }
+        }
+      `,
+    },
+    answer: [16],
+    lineNotes: {
+      '12': 'This is a function-level check: it decides whether the caller may use the endpoint at all. Every customer has the role, so it cannot decide whether this customer may see this particular invoice.',
+      '13': 'Random UUIDs make guessing harder, but ids leak through e-mails, browser history, logs, referrer headers and support tickets. Unguessable ids are not an authorization control.',
+      '15': 'The customer id comes from the validated token, which is the right source. The problem is that it is never used.',
+      '17': 'Answering 404 is good practice here, because it does not reveal whether an invoice with that id exists. It only needs the lookup on line 16 to be scoped to the customer.',
+    },
+    explanation:
+      'This is **broken object level authorization** (BOLA), also called an insecure direct object reference. The request is authenticated, and the role check confirms that the caller is a customer. But the lookup on line 16 fetches the invoice by id alone, so any customer who knows or obtains an id can read that invoice. `customerId` is computed on line 15 and then ignored.\n\nThe fix is to make ownership part of the query: `invoices.findByIdAndCustomerId(invoiceId, customerId)`, returning 404 when nothing matches. Scoping the query is better than loading the invoice and comparing afterwards, because it cannot be forgotten in a later branch and it gives the same answer for "does not exist" and "belongs to someone else".\n\nRole checks (`@PreAuthorize("hasRole(...)")`, URL rules) answer "may this kind of user call this operation?". Object-level checks answer "may this user act on this record?". The second question has to be asked for every record that a request names, and it depends on data, so a framework cannot add it automatically.',
+    productionImplications:
+      'BOLA has been first in the OWASP API Security Top 10 since its first edition because every endpoint that takes an id needs the check and one omission is enough. Make the safe path the default: repository methods that always take the owner or tenant, a request-scoped tenant context applied by a query filter, or PostgreSQL row-level security as a second layer. Write negative tests that call each endpoint with a valid token for user B and an id owned by user A and expect 404. Alert on users who receive many 404s for ids that exist, which is what enumeration looks like.',
+    misconceptions: [
+      {
+        claim: 'Random UUIDs as ids prevent users from accessing each other\'s data.',
+        correction:
+          'They prevent guessing, not access. Ids are shared, logged and leaked; authorization must hold even when an attacker knows the id.',
+      },
+      {
+        claim: 'A role check on the endpoint is the authorization check.',
+        correction:
+          'It is the function-level check. Object-level authorization asks whether this caller may access this specific record and has to be done with the record\'s data.',
+      },
+    ],
+    modelAnswer:
+      'The bug is the lookup by id alone. The endpoint checks that the caller has the customer role, which every customer has, and then fetches whatever invoice id was in the URL. The customer id from the token is read and never used. I would scope the query, findByIdAndCustomerId, and keep returning 404 when nothing matches, so another customer\'s invoice looks exactly like a missing one. UUIDs do not save us: ids leak through e-mails and logs, so they are not access control. To prevent the next one, I would make repository methods take the owner by default, consider row-level security, and add a cross-user test for every endpoint that takes an id.',
+    followUps: [
+      {
+        prompt: 'How would you make object-level authorization hard to forget across 200 endpoints?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Data access APIs that require the tenant or owner, so an unscoped query does not compile or does not exist',
+          'A tenant context set once per request and applied by a query filter, such as a Hibernate filter',
+          'Row-level security in the database as defence in depth',
+          'Automated tests or a scanner that call every id-taking endpoint as a different user',
+        ],
+      },
+      {
+        prompt: 'A support agent must be able to read any customer\'s invoice. How do you add that without weakening the customer path?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A separate operation or policy for the support role, not a bypass flag on the customer query',
+          'Bound the access: scoped to open tickets, time-limited, or requiring a reason',
+          'Audit every support read with the agent\'s identity and the reason',
+          'Keep the customer endpoint\'s query scoped exactly as before',
+        ],
+      },
+    ],
+    prerequisites: ['Spring Security resource server', 'Authentication versus authorization'],
+    versions: [{ tech: 'Spring Security', range: '6.x and 7.x', note: 'Method security with `@PreAuthorize` requires `@EnableMethodSecurity`.' }],
+    references: [
+      { title: 'OWASP API Security Top 10 2023, API1: Broken Object Level Authorization', url: 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/', kind: 'official' },
+      { title: 'OWASP Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html', kind: 'official' },
+    ],
+    hints: ['Which value identifies the caller, and where is it used?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-identity-006',
+    tags: ['rbac', 'abac', 'rebac', 'oauth2-scopes', 'authorization-models'],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'matching',
+    title: 'Fitting authorization models to four requirements',
+    prompt:
+      'Match each access requirement with the authorization model that expresses it **most naturally**. Each model is used at most once, and two models are not used.',
+    left: [
+      {
+        id: 'job-function',
+        text: 'Support agents may view any customer\'s orders; only supervisors may issue refunds. Permissions follow job function and change rarely.',
+      },
+      {
+        id: 'loan-limits',
+        text: 'A loan officer may approve an application only if it is in her region, the amount is below her personal approval limit, and the request is made during business hours.',
+      },
+      {
+        id: 'folder-sharing',
+        text: 'In a document editor, a user may edit a document if edit access was granted on it, or on any folder that contains it, either to the user directly or to a group the user belongs to.',
+      },
+      {
+        id: 'third-party-app',
+        text: 'A reporting application built by another company, acting for a user who consented, may read that user\'s transactions but not create payments.',
+      },
+    ],
+    right: [
+      { id: 'rbac', text: 'Role-based access control: users are assigned roles, each role grants a fixed set of permissions' },
+      { id: 'abac', text: 'Attribute-based access control: a policy evaluated over attributes of the user, the resource and the request context' },
+      { id: 'rebac', text: 'Relationship-based access control: permissions derived from a graph of relations between users, groups and objects' },
+      { id: 'scopes', text: 'OAuth 2.0 scopes granted at consent, checked in addition to the user\'s own permissions' },
+      { id: 'api-key', text: 'A static API key per partner, checked at the gateway' },
+      { id: 'segmentation', text: 'Network segmentation that limits which hosts can reach the service' },
+    ],
+    pairs: {
+      'job-function': 'rbac',
+      'loan-limits': 'abac',
+      'folder-sharing': 'rebac',
+      'third-party-app': 'scopes',
+    },
+    explanation:
+      'Each model is good at a different shape of rule.\n\n- **RBAC** fits permissions that follow job function: a small, stable set of roles, each a bundle of permissions. It becomes unwieldy when rules depend on data, because every combination turns into another role ("role explosion").\n- **ABAC** fits rules that compare attributes: the officer\'s region with the application\'s region, her limit with the amount, the current time with business hours. Expressed as roles, this would need a role per region and limit band, and the time condition could not be expressed at all.\n- **ReBAC** fits rules that follow relationships, especially transitive ones: user is member of group, group has editor on folder, folder contains document. Google\'s Zanzibar paper popularised this model, and open-source systems such as OpenFGA and SpiceDB implement it. Answering "can this user edit this document?" means traversing that graph.\n- **Scopes** express **delegation**: what the user has allowed a client application to do on their behalf. The effective permission is the intersection of the scope and the user\'s own permissions, so a `transactions:read` scope never lets the app read more than the user could.\n\nA per-partner API key identifies the partner, not the consenting user, and network segmentation decides reachability, not permissions on data; neither expresses any of the four rules.',
+    productionImplications:
+      'Real systems combine models: roles for coarse function, attributes or relationships for data-dependent rules, scopes for third-party clients. Decide where policy lives. Rules scattered through service code are hard to audit; a policy engine (for example OPA with Rego, or Cedar) or a relationship service centralises them but becomes a dependency on the request path, with latency, caching and availability to manage. Whatever the model, record which rule allowed or denied a request, because auditors and incident responders will ask.',
+    misconceptions: [
+      {
+        claim: 'ABAC replaces RBAC.',
+        correction:
+          'A role is just one attribute of the user. Most systems keep roles for coarse permissions and add attribute or relationship rules where data matters.',
+      },
+      {
+        claim: 'An OAuth scope grants the client application the permissions it names.',
+        correction:
+          'A scope limits what the client may do on the user\'s behalf. It is checked together with the user\'s own permissions and never extends them.',
+      },
+    ],
+    modelAnswer:
+      'Job-function permissions that rarely change are classic RBAC. The loan rule compares the officer\'s region and limit with the application and checks the time of day, which is attribute-based; with roles I would need a role per region and limit, and still could not express the time. Folder inheritance through groups is a relationship graph, so ReBAC, the Zanzibar-style model. And the third-party reporting app is delegation: OAuth scopes granted at consent, intersected with what the user may do anyway. The API key and network segmentation do not express any of these rules.',
+    followUps: [
+      {
+        prompt: 'With ReBAC, how do you answer "list all documents this user can edit" efficiently, and what consistency problem arises?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Checking one object is a graph traversal; listing requires reverse expansion or a precomputed index',
+          'Deep group nesting and large folders make naive traversal slow, so systems cache or denormalise',
+          'After access is revoked, a stale cache or replica can still allow it: the "new enemy" problem from the Zanzibar paper',
+          'Zanzibar addresses it with consistency tokens (zookies) that require evaluation at least as fresh as a given write',
+        ],
+      },
+    ],
+    prerequisites: ['Authentication versus authorization', 'OAuth 2.0 basics'],
+    versions: [],
+    references: [
+      { title: 'NIST SP 800-162: Guide to Attribute Based Access Control (ABAC) Definition and Considerations', url: 'https://csrc.nist.gov/pubs/sp/800/162/upd2/final', kind: 'official' },
+      { title: 'Zanzibar: Google\'s Consistent, Global Authorization System (USENIX ATC 2019)', url: 'https://www.usenix.org/conference/atc19/presentation/pang', kind: 'paper' },
+      { title: 'RFC 6749: The OAuth 2.0 Authorization Framework, section 3.3 (access token scope)', url: 'https://www.rfc-editor.org/rfc/rfc6749#section-3.3', kind: 'spec' },
+    ],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-identity-007',
+    tags: ['mtls', 'service-mesh', 'zero-trust', 'service-to-service-auth', 'confused-deputy'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Dropping user token checks behind a mutual TLS mesh',
+    prompt:
+      'A platform team has enabled a service mesh with strict mutual TLS between all workloads in a Kubernetes cluster. Each workload\'s certificate carries an identity derived from its service account.\n\nThe `ledger` service exposes `POST /accounts/{id}/withdrawals`. Its only intended caller is `payments-api`, which authenticates end users with OAuth access tokens and forwards the token. A developer proposes that `ledger` stop validating the user\'s token: "mTLS already authenticates every caller, and only workloads in the mesh can reach us."\n\nWhich assessment is correct?',
+    options: [
+      {
+        id: 'workload-not-user',
+        text: 'Unsafe. mTLS proves which workload is calling, not which user the request is for or whether that user may use the account. `ledger` still needs a user-level decision from a verifiable token, plus a policy on which workloads may call it.',
+        rationale:
+          'Correct. Mutual TLS answers "which service is on the other end?". It says nothing about the end user, so without the token check `ledger` would honour any account id sent by any workload that can reach it.',
+      },
+      {
+        id: 'redundant',
+        text: 'Sound. Under strict mTLS every request comes from a trusted internal service, so validating the user again in `ledger` would only duplicate work that `payments-api` has already done.',
+        rationale:
+          'This is perimeter thinking moved inside the cluster. Any workload in the mesh can call `ledger` unless an authorization policy says otherwise, and a bug or compromise in `payments-api` would let it withdraw from any account.',
+      },
+      {
+        id: 'encryption-only',
+        text: 'Unsafe, because mTLS only encrypts the traffic: it does not authenticate the client, so `ledger` cannot know which workload sent the request.',
+        rationale:
+          'Wrong about mTLS. In mutual TLS the client presents a certificate that the server verifies, so the calling workload is authenticated. The flaw in the proposal lies elsewhere.',
+      },
+      {
+        id: 'header-user',
+        text: 'Sound, provided `payments-api` sends the user id in a request header, which `ledger` can trust because the connection is mutually authenticated.',
+        rationale:
+          'mTLS authenticates the sender of the header, not the truth of its value. Any workload able to reach `ledger` can set any user id, and nothing proves that the user approved the withdrawal.',
+      },
+      {
+        id: 'short-certs',
+        text: 'Unsafe only because a mesh certificate could be stolen; with certificates rotated every hour, dropping the user check becomes acceptable.',
+        rationale:
+          'Short-lived certificates reduce the value of a stolen key, but the problem remains with legitimate certificates: workload identity does not carry user identity or user permissions.',
+      },
+    ],
+    answer: 'workload-not-user',
+    explanation:
+      'Zero trust means that each request is authenticated and authorized on its own merits, not by where it comes from. Two separate questions have to be answered at `ledger`:\n\n1. **Which workload is calling, and may it call this endpoint?** mTLS answers the first part: the client certificate identifies `payments-api`. The second part needs an authorization policy in the mesh or the service that allows only `payments-api` to call withdrawals. Without it, every workload in the cluster, including a compromised logging sidecar or a batch job, can call the endpoint.\n2. **For which user is this request, and may that user withdraw from this account?** Only a credential issued to the user can answer that: the forwarded access token validated by `ledger` (issuer, audience, expiry, signature), or a token obtained by token exchange (RFC 8693) that keeps the user as subject and names `payments-api` as the actor.\n\nIf `ledger` trusts whatever `payments-api` sends, it becomes a **confused deputy**: it acts with its own authority on instructions from a caller who may have been tricked or compromised. Checking the user at the service that owns the data limits the damage of any single compromised service.',
+    productionImplications:
+      'Turning on strict mTLS is valuable: it encrypts traffic and gives every workload a verifiable identity. Follow it with authorization policies that list allowed callers per service, and keep user-level authorization in the services that own the data. Forwarding the user\'s access token everywhere has its own risk, because a token accepted by many services can be replayed against all of them; prefer audience-restricted tokens or token exchange per hop. Monitor denied calls between services, which reveal both misconfiguration and lateral movement.',
+    misconceptions: [
+      {
+        claim: 'Traffic inside the cluster or mesh can be trusted.',
+        correction:
+          'Network position is not identity or permission. Zero trust assumes that any internal component may be compromised and checks each request.',
+      },
+      {
+        claim: 'Mutual TLS is only about encryption.',
+        correction:
+          'It also authenticates both ends with certificates. What it cannot do is say which end user a request is for.',
+      },
+    ],
+    modelAnswer:
+      'I would push back. mTLS gives us workload identity: ledger can know the caller is payments-api. It tells us nothing about the user, so if ledger stops checking the token, it will withdraw from whatever account id arrives, from any workload that can reach it. That makes ledger a confused deputy, and one bug or compromise in payments-api becomes access to every account. So I want both layers: a mesh authorization policy that only lets payments-api call withdrawals, and user-level authorization in ledger from the forwarded token, ideally an audience-restricted one from token exchange. A plain user-id header does not help, because mTLS authenticates who sent it, not whether it is true.',
+    followUps: [
+      {
+        prompt: 'Forwarding the same user access token through five services worries the security team. What are the risks, and what is the alternative?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A token valid for all five services lets any one of them, or anyone who steals it there, replay it against the others',
+          'A broad audience defeats the audience check that limits where a token is accepted',
+          'OAuth 2.0 Token Exchange (RFC 8693): each hop obtains a token for the next audience, with the user as subject and the calling service as actor',
+          'Narrow scopes per downstream token, and short lifetimes',
+        ],
+      },
+      {
+        prompt: 'How does a workload obtain its mesh identity, and what stops one workload from impersonating another?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The mesh control plane issues short-lived certificates after attesting the workload, for example via its service account token',
+          'The identity is encoded in the certificate, for example a SPIFFE ID derived from namespace and service account',
+          'Impersonation requires the private key or the ability to run as that service account, so namespace and RBAC controls on service accounts are part of the trust model',
+          'Anyone who can create pods with a given service account effectively holds its identity',
+        ],
+      },
+    ],
+    prerequisites: ['TLS client certificates', 'OAuth 2.0 access tokens', 'Kubernetes service accounts'],
+    versions: [],
+    references: [
+      { title: 'NIST SP 800-207: Zero Trust Architecture', url: 'https://csrc.nist.gov/pubs/sp/800/207/final', kind: 'official' },
+      { title: 'RFC 8693: OAuth 2.0 Token Exchange', url: 'https://www.rfc-editor.org/rfc/rfc8693', kind: 'spec' },
+      { title: 'SPIFFE concepts', url: 'https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'security-identity-008',
+    tags: ['sessions', 'session-fixation', 'cookies', 'login'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A session cookie that survives login unchanged',
+    prompt:
+      'A server-rendered web shop issues a `SESSIONID` cookie on the first visit, before login, so that anonymous users can keep a basket. At login, the application verifies the password and stores the user id in the **existing** server-side session. The cookie is `Secure`, `HttpOnly` and `SameSite=Lax`, and the identifier is 128 random bits.\n\nWhich weakness does this login flow have, and what fixes it?',
+    options: [
+      {
+        id: 'fixation',
+        text: 'Session fixation. Issue a new session identifier at login and at every privilege change, copying the basket into the new session.',
+        rationale:
+          'Correct. An identifier that existed before authentication, and that someone else may know or have planted, becomes an authenticated session. A fresh identifier at login makes any earlier one worthless.',
+      },
+      {
+        id: 'login-csrf',
+        text: 'Cross-site request forgery on the login form. An anti-CSRF token on the login form fixes the flow.',
+        rationale:
+          'Login CSRF is a real but different issue: the attacker logs the victim into the attacker\'s account. A form token does nothing about an identifier that stays valid across authentication.',
+      },
+      {
+        id: 'encrypt-cookie',
+        text: 'Cookie theft by script. The session identifier must be encrypted before it is stored in the cookie.',
+        rationale:
+          '`HttpOnly` already keeps the cookie away from scripts, and encrypting a random identifier adds nothing: the encrypted value is simply the new bearer secret.',
+      },
+      {
+        id: 'nothing',
+        text: 'None. A `Secure`, `HttpOnly` cookie with 128 random bits cannot be learned or set by anyone else.',
+        rationale:
+          'These attributes stop the cookie from being read by script or sent over plain HTTP. They do not stop an attacker from obtaining an anonymous session first and getting it into the victim\'s browser, for example through a sibling subdomain or a shared computer.',
+      },
+    ],
+    answer: 'fixation',
+    explanation:
+      'In **session fixation** the attacker does not steal a session; they supply one. They obtain a valid anonymous session identifier from the site, get the victim\'s browser to use it (by setting a cookie from a sibling subdomain they control, through a shared or kiosk computer, or, in older applications, through a session id in the URL), and wait. When the victim logs in, the application attaches the user to that same session, and the attacker\'s copy of the identifier is now authenticated.\n\nThe fix is simple and standard: **change the session identifier whenever the privilege level changes**, above all at login, and also at logout, step-up authentication or role changes. Data worth keeping, such as the basket, is copied into the new session. Servlet 3.1 added `HttpServletRequest.changeSessionId()` for this purpose, and Spring Security uses it by default (`sessionFixation().changeSessionId()`).\n\nThe cookie attributes are good practice but address other threats: `Secure` against network eavesdropping, `HttpOnly` against script access, `SameSite` against cross-site requests.',
+    productionImplications:
+      'Check that the identifier really changes: log in with the browser developer tools open and compare cookie values before and after. Custom authentication code that bypasses the framework\'s login handling often loses the protection. Use the `__Host-` cookie name prefix, which requires `Secure`, `Path=/` and no `Domain` attribute, so a sibling subdomain cannot set or overwrite the cookie. Invalidate the server-side session on logout instead of only deleting the cookie in the browser.',
+    misconceptions: [
+      {
+        claim: 'A long random session identifier cannot be abused unless it is stolen.',
+        correction: 'Fixation works without theft: the attacker chooses the identifier and waits for the victim to authenticate it.',
+      },
+      {
+        claim: 'Session fixation only affects applications that put session ids in URLs.',
+        correction:
+          'Cookies can be planted too, for example from a compromised or user-controlled subdomain of the same site. Regenerating the identifier at login closes all variants.',
+      },
+    ],
+    modelAnswer:
+      'The flaw is session fixation. The same identifier is used before and after login, so if an attacker can get a known anonymous session into the victim\'s browser, for example from a sibling subdomain or a shared machine, that session becomes authenticated when the victim logs in. The cookie flags do not help with that. The fix is to issue a new session identifier at login and on any privilege change, carrying the basket over; in a servlet stack that is changeSessionId, which Spring Security does by default. I would also use the __Host- cookie prefix so subdomains cannot set the cookie.',
+    followUps: [
+      {
+        prompt: 'What else should happen to sessions when a user changes their password?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Rotate the current session identifier',
+          'Invalidate the user\'s other sessions, or offer to, since the password change may be a response to compromise',
+          'Revoke refresh tokens and remembered-device tokens tied to the old credentials',
+          'Notify the user through a known channel',
+        ],
+      },
+    ],
+    prerequisites: ['Cookies and sessions'],
+    versions: [{ tech: 'Jakarta Servlet', range: '3.1+', note: '`HttpServletRequest.changeSessionId()` was introduced in Servlet 3.1.' }],
+    references: [
+      { title: 'OWASP Session Management Cheat Sheet (renew the session ID after any privilege level change)', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html', kind: 'official' },
+      { title: 'Spring Security reference: Authentication Persistence and Session Management', url: 'https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html', kind: 'official' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

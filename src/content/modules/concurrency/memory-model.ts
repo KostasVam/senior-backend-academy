@@ -441,4 +441,474 @@ export default defineQuestions('concurrency', 'memory-model', [
     estimatedSeconds: 100,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'concurrency-jmm-005',
+    tags: ['synchronized', 'happens-before', 'visibility', 'monitors'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Visibility through two different monitors',
+    prompt:
+      'Thread A assigns `price = 42` (a plain, non-volatile field) inside `synchronized (lockA) { ... }` and leaves the block. Some time later thread B enters `synchronized (lockB) { ... }`, where `lockB` is a **different** object, and reads `price`.\n\nTrue or false: the Java Memory Model guarantees that B reads 42.',
+    answer: false,
+    explanation:
+      'False. `synchronized` gives visibility only **between threads that use the same monitor**. The rule in JLS 17.4.4 is that an unlock of monitor *m* synchronizes-with every subsequent lock of *m*. That edge, combined with program order, is what makes everything A wrote before releasing the lock visible to the next thread that acquires it.\n\nAn unlock of `lockA` and a lock of `lockB` are actions on different monitors, so no synchronizes-with edge connects them, and no happens-before path runs from A\'s write to B\'s read. The two accesses form a **data race**, and B may read the old value. "Some time later" in wall-clock time does not create an edge.\n\nThe practical rule: a piece of shared state is guarded by **one** lock, and every read and every write of it goes through that same lock. When two code paths "both synchronize" but on different objects, they are not coordinated at all.',
+    productionImplications:
+      'This bug usually appears when code synchronizes on `this` in one place and on a private lock object, a class literal or a collection in another, or when a refactoring introduces a second lock for "the same" data. Each path looks synchronized in review. Document the guarding lock next to each field (`@GuardedBy("lock")` from JCIP-style annotations, checked by Error Prone), and treat a field accessed under two different locks as a defect even when it seems to work in tests.',
+    misconceptions: [
+      {
+        claim: 'Entering any synchronized block flushes all writes from all threads, so every lock acquisition gives full visibility.',
+        correction:
+          'The JMM is not defined in terms of flushing caches. It defines happens-before edges, and a monitor creates an edge only from its own unlock to a later lock of the same monitor.',
+      },
+      {
+        claim: 'If the read happens later in real time than the write, it sees the write.',
+        correction:
+          'Without a happens-before edge, timing gives no guarantee. The compiler may keep the value in a register or hoist the read, and the hardware may delay or reorder memory operations.',
+      },
+    ],
+    modelAnswer:
+      'False. Synchronized only creates a happens-before edge between an unlock and a later lock of the same monitor. Thread A released lockA and thread B acquired lockB, so nothing connects A\'s write to B\'s read, and that is a data race: B may see a stale value however much later it runs. The rule I apply is that each piece of shared state has exactly one guarding lock, and every read and write goes through it. Two different locks around the same field give no coordination at all.',
+    followUps: [
+      {
+        prompt: 'B is changed to read `price` without any lock, but after reading a volatile field that A wrote after leaving the synchronized block. Is 42 now guaranteed?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Yes, if B reads the value that A wrote to the volatile field',
+          'Program order in A places the write of price before the volatile write; the volatile write synchronizes-with the read that sees it',
+          'Transitivity carries the earlier plain write to B',
+          'If B reads an older value of the volatile field, there is no guarantee',
+        ],
+      },
+      {
+        prompt: 'A class protects its `balance` field with `synchronized` methods, but `toString()` reads `balance` without synchronization "because it is only for logging". What can go wrong?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The read races with writers, so the log can show stale values',
+          'If the class has several related fields, toString can print a combination that never existed',
+          'For a long or double field, a non-volatile read may in principle be torn (JLS 17.7)',
+          'Usually acceptable for diagnostics only if stated explicitly; otherwise synchronize the read as well',
+        ],
+      },
+    ],
+    prerequisites: ['Intrinsic locks', 'Happens-before'],
+    versions: [{ tech: 'Java', range: '5+', note: 'Monitor semantics of the JSR-133 memory model.' }],
+    references: [
+      { title: 'Java Language Specification, section 17.4.4: Synchronization Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.4', kind: 'spec' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 3.1.3, Locking and visibility' },
+    ],
+    hints: ['Which pairs of actions does a monitor connect with a happens-before edge?'],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-jmm-006',
+    tags: ['happens-before', 'safe-publication', 'java-util-concurrent', 'final-fields'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Which rule makes each cross-thread read safe',
+    prompt:
+      'In each situation, one thread writes ordinary (non-volatile) data and another thread later reads it correctly. Match each situation to the rule that **guarantees** the reader sees the data. Two rules are not used.',
+    left: [
+      { id: 'submit', text: 'The main thread fills a plain `ArrayList`, then passes it to a task with `executor.submit(task)`. The task reads the list.' },
+      { id: 'latch', text: 'A worker writes `result`, then calls `done.countDown()`. The main thread returns from `done.await()` and reads `result`.' },
+      { id: 'flag', text: 'A thread fills a buffer, then sets `volatile boolean ready = true`. Another thread reads `ready` as `true` and then reads the buffer.' },
+      { id: 'final', text: 'A constructor assigns a `final int[] limits` field and fills the array; the reference to the finished object is then stored in a plain field and read by another thread without any synchronization.' },
+      { id: 'chm', text: 'Thread A creates an object and stores it with `map.put(key, obj)` in a `ConcurrentHashMap`. Thread B obtains it with `map.get(key)` and reads its fields.' },
+    ],
+    right: [
+      { id: 'r-executor', text: 'Actions before handing a task to an `Executor` happen-before the task starts.' },
+      { id: 'r-sync', text: 'Releasing a synchronizer happens-before a successful acquire or return from waiting on it in another thread.' },
+      { id: 'r-volatile', text: 'A write to a volatile variable happens-before every later read that sees the written value.' },
+      { id: 'r-final', text: 'Final-field semantics: a thread that obtains a reference to a properly constructed object sees its final fields, and what they reference, as of the end of the constructor.' },
+      { id: 'r-collection', text: 'Placing an object into a concurrent collection happens-before accessing or removing it in another thread.' },
+      { id: 'r-start', text: 'A call to `Thread.start()` happens-before every action of the started thread.' },
+      { id: 'r-monitor', text: 'Unlocking a monitor happens-before every later lock of the same monitor.' },
+    ],
+    pairs: { submit: 'r-executor', latch: 'r-sync', flag: 'r-volatile', final: 'r-final', chm: 'r-collection' },
+    explanation:
+      'All five situations are correct code, and each relies on a different guarantee:\n\n- **Executor submission.** The `java.util.concurrent` package documentation promises that actions prior to submitting a `Runnable` or `Callable` to an `Executor` happen-before its execution begins. The executor may reuse an existing pool thread, so `Thread.start()` is not the rule that applies.\n- **Latch.** `countDown()` is a release; returning from `await()` is the matching acquire. Actions before `countDown()` happen-before actions after a successful `await()` in another thread. The same holds for `Semaphore.release()`/`acquire()` and for `Lock.unlock()`/`lock()`.\n- **Volatile flag.** The volatile write synchronizes-with any read that observes it. The buffer writes come before the volatile write in program order, so by transitivity they are visible after the read.\n- **Final field.** This is the only case with a data race on the reference itself. Final-field semantics (JLS 17.5) still guarantee that the reader sees `limits` and the array contents as they were when the constructor finished, provided `this` did not escape during construction. This is not a happens-before rule; it is a separate guarantee for final fields.\n- **Concurrent collection.** Inserting into a `ConcurrentHashMap`, `BlockingQueue` or other concurrent collection happens-before the access or removal in another thread, so B sees the object fully initialised.\n\nThe monitor rule and the `start()` rule are real but describe none of these handoffs.',
+    productionImplications:
+      'Most production code is thread-safe through these library guarantees rather than through `volatile` or `synchronized` written by hand: a request object built on one thread and processed on another is safe because it went through an executor or a queue. That is also why bypassing the library breaks things: a "done" flag polled in a loop instead of a latch, or a reference stashed in a plain static field instead of a concurrent map, silently removes the edge. When reviewing a handoff, name the rule that makes it safe; if you cannot, it probably is not.',
+    misconceptions: [
+      {
+        claim: 'A task submitted to an executor is safe only because the executor starts a new thread for it.',
+        correction:
+          'Pool threads are reused and already running. The guarantee comes from the executor\'s documented memory-consistency property, which uses the internal queue as the handoff.',
+      },
+      {
+        claim: 'Final fields are safe because they are published with a happens-before edge.',
+        correction:
+          'Final-field semantics work even when the reference is published through a data race. They are a separate guarantee, and they cover only final fields and what is reachable through them.',
+      },
+    ],
+    modelAnswer:
+      'Each one rests on a different guarantee. Submitting to an executor gives a happens-before edge to the start of the task, even on a reused pool thread. A latch countdown happens-before the return from await, like any synchronizer release and acquire. The volatile flag works by the volatile rule plus program order and transitivity. The final field is the odd one out: the reference is shared through a data race, and it is final-field semantics, not happens-before, that guarantee the reader sees the array as the constructor left it. And putting an object into a concurrent map happens-before getting it out in another thread. In reviews I ask which of these rules a handoff relies on.',
+    followUps: [
+      {
+        prompt: 'In the final-field case, the constructor fills the array, and a later method call on the same object changes `limits[0]`. Does the reader see that change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'No guarantee: the final-field guarantee freezes what is reachable as of the end of the constructor',
+          'Later writes to the referenced array need their own synchronization or a safe republication',
+          'Effectively immutable objects are safe through final fields; mutable state behind them is not',
+        ],
+      },
+      {
+        prompt: 'A worker sets a plain `boolean done = true` after writing `result`, and the main thread loops `while (!done) {}` and then reads `result`. What can happen?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Without volatile there is no edge: the JIT may hoist the read of done out of the loop and spin forever',
+          'Even if the loop exits, result may be read stale',
+          'Declare done volatile, or replace the flag with a latch or a Future',
+          'Busy-waiting also wastes a CPU; a blocking synchronizer is usually better',
+        ],
+      },
+    ],
+    prerequisites: ['Happens-before', 'Executors', 'final fields'],
+    versions: [{ tech: 'Java', range: '5+', note: 'Memory-consistency properties of java.util.concurrent and JSR-133 final-field semantics.' }],
+    references: [
+      {
+        title: 'java.util.concurrent package summary: Memory Consistency Properties (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html',
+        kind: 'official',
+      },
+      { title: 'Java Language Specification, section 17.5: final Field Semantics', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.5', kind: 'spec' },
+      { title: 'Java Language Specification, section 17.4.5: Happens-before Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-jmm-007',
+    tags: ['check-then-act', 'race-condition', 'concurrent-hash-map', 'compute-if-absent'],
+    difficulty: 'foundational',
+    format: 'concurrency-issue',
+    interaction: 'single',
+    title: 'Opening a session through a concurrent map',
+    prompt:
+      'Each `Session` opens a socket to a push gateway in its constructor. Two requests for the same user call `open` at the same moment.\n\nWhich statement describes what can happen and how to fix it?',
+    exhibits: [
+      {
+        id: 'registry',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class SessionRegistry {
+              private final Map<String, Session> sessions = new ConcurrentHashMap<>();
+
+              public Session open(String userId) {
+                  if (!sessions.containsKey(userId)) {
+                      sessions.put(userId, new Session(userId));
+                  }
+                  return sessions.get(userId);
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'two-sessions',
+        text: 'Both threads can find no entry and each create a `Session`; one replaces the other in the map, so a socket is orphaned and the callers may hold different sessions. Use `sessions.computeIfAbsent(userId, Session::new)`.',
+        rationale:
+          'Correct. Each map call is atomic, but the gap between `containsKey` and `put` is not. `computeIfAbsent` performs the check and the insertion as one atomic operation and runs the factory at most once per key.',
+      },
+      {
+        id: 'safe',
+        text: 'Nothing goes wrong: `ConcurrentHashMap` is thread-safe, so a method that only calls its methods is thread-safe too.',
+        rationale:
+          'Thread-safe building blocks do not compose automatically. Two individually atomic calls with a decision in between form a check-then-act race.',
+      },
+      {
+        id: 'cme',
+        text: 'The second `put` for the same key throws `ConcurrentModificationException`, so one of the two requests fails. Catch the exception and retry the lookup.',
+        rationale:
+          '`ConcurrentHashMap` never throws `ConcurrentModificationException`. Concurrent puts for the same key are allowed; the later one simply replaces the value.',
+      },
+      {
+        id: 'duplicate-keys',
+        text: 'The map can end up holding two entries for the same user. Add a `synchronized` block around `put` only.',
+        rationale:
+          'The map\'s own invariant, one value per key, always holds. Synchronizing only the `put` still leaves the check outside the lock, so both threads can still decide to create a session.',
+      },
+      {
+        id: 'volatile',
+        text: 'The second thread may not see the first thread\'s entry because the field is not volatile. Declare `sessions` as `volatile`.',
+        rationale:
+          'The field is final and never reassigned, and the map itself guarantees visibility of completed puts. The problem is the interleaving of two correct operations, not visibility.',
+      },
+    ],
+    answer: 'two-sessions',
+    explanation:
+      'This is a **check-then-act** race condition. The method makes a decision ("no session yet") based on one observation and acts on it later, and another thread can change the state in between:\n\n1. Thread 1: `containsKey` returns `false`.\n2. Thread 2: `containsKey` returns `false`.\n3. Both construct a `Session`, opening two sockets.\n4. Both `put`; the second replaces the first.\n5. Depending on timing, thread 1\'s `get` returns either session.\n\nNo data race is involved: `ConcurrentHashMap` makes every individual call atomic and visible. What is missing is **atomicity of the compound action**. The fix is to let the map do the whole thing in one operation:\n\n```java\nreturn sessions.computeIfAbsent(userId, Session::new);\n```\n\n`computeIfAbsent` on `ConcurrentHashMap` is atomic and applies the mapping function at most once per key. `putIfAbsent` is also atomic but needs the value constructed beforehand, which would still open an extra socket in the losing thread.',
+    productionImplications:
+      'Check-then-act on concurrent collections is one of the most common races in service code: lazy caches, connection registries, "create the account if missing". It survives tests because the window is tiny. The `ConcurrentHashMap` documentation asks that the function given to `computeIfAbsent` be short and simple, because other updates to the same part of the map may block while it runs, and it must not modify the map itself. If construction is slow (here, a network connection), store a cheap holder, such as a `CompletableFuture<Session>` or a lazily initialised wrapper, and do the slow work outside the map operation.',
+    misconceptions: [
+      {
+        claim: 'Using only thread-safe classes makes the code thread-safe.',
+        correction: 'Each call is atomic on its own. Any sequence of calls that depends on an earlier result needs its own atomicity, through an atomic compound method or a lock.',
+      },
+      {
+        claim: 'A race condition always involves a visibility problem.',
+        correction:
+          'Here every thread sees fresh data. The failure comes from the interleaving of two correct operations, which `volatile` cannot fix.',
+      },
+    ],
+    modelAnswer:
+      'It is a check-then-act race. Each map call is atomic, but between containsKey and put another thread can make the same decision, so both create a session, one overwrites the other, a socket leaks, and the two callers may hold different sessions. There is no visibility problem here, so volatile would not help. I would replace the three calls with computeIfAbsent, which checks and inserts atomically and runs the factory at most once per key. Because the factory opens a socket, I would keep that slow work out of the mapping function, for example by storing a future or a lazy holder.',
+    followUps: [
+      {
+        prompt: 'Why is `putIfAbsent(userId, new Session(userId))` a weaker fix than `computeIfAbsent` here?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The argument is evaluated before the call, so every caller constructs a Session',
+          'The map stays consistent, but the losing thread\'s Session still opened a socket and must be closed',
+          'computeIfAbsent constructs the value only when the key is absent, at most once',
+        ],
+      },
+      {
+        prompt: 'The `Session` constructor takes two seconds to connect. What happens to other threads if it runs inside `computeIfAbsent`, and how would you restructure it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The mapping function runs while part of the map is locked, so updates to other keys in the same bin can block',
+          'Concurrent callers for the same key wait for the whole two seconds',
+          'Store a CompletableFuture<Session> via computeIfAbsent and complete it outside, so the map operation is instant',
+          'Remove failed futures so a connection error is not cached forever',
+        ],
+      },
+    ],
+    prerequisites: ['Race conditions', 'ConcurrentHashMap basics'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Atomic computeIfAbsent on ConcurrentHashMap since Java 8.' }],
+    references: [
+      {
+        title: 'ConcurrentHashMap (Java SE 21 API): computeIfAbsent',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html',
+        kind: 'official',
+      },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 2.2.1, Race conditions (check-then-act)' },
+    ],
+    hints: ['Is each map call atomic? Is the whole method?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-jmm-008',
+    tags: ['volatile', 'visibility', 'volatile-arrays', 'reordering'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What a volatile field does and does not cover',
+    prompt:
+      'A service publishes configuration through `private volatile Config config;`. `Config` has ordinary, non-final fields. Another class keeps `private volatile int[] buckets;` and a `private volatile long lastUpdated;`.\n\nWhich statements are guaranteed by the Java Memory Model? Select all that apply.',
+    options: [
+      {
+        id: 'publish',
+        text: 'A thread that reads `config` and sees a newly assigned `Config` also sees the field values the writer set on that object before assigning it.',
+        rationale:
+          'Correct. The writes to the fields come before the volatile write in program order, and the volatile write happens-before the read that sees it. Transitivity makes the field values visible.',
+      },
+      {
+        id: 'mutate-later',
+        text: 'If the writer later changes a field of the already published `Config` without assigning `config` again, a reader that already holds the reference has no guarantee of seeing the change.',
+        rationale:
+          'Correct. Only the write to the volatile field itself creates an edge. A plain write to a field of the referenced object, after publication, races with readers. Treat published objects as immutable and publish a new one instead.',
+      },
+      {
+        id: 'long-atomic',
+        text: 'Every read of `lastUpdated` returns a value that some thread actually wrote, never a mixture of two writes.',
+        rationale:
+          'Correct. JLS 17.7 permits splitting non-volatile `long` and `double` writes into two 32-bit halves, but writes and reads of volatile `long` and `double` values are always atomic.',
+      },
+      {
+        id: 'array-elements',
+        text: '`buckets[i] = v` is a volatile write, so another thread that reads `buckets[i]` sees the new value.',
+        rationale:
+          'Only reads and writes of the `buckets` reference are volatile. Element accesses are ordinary array accesses. Use `AtomicIntegerArray` or `VarHandle` access modes for per-element volatile semantics.',
+      },
+      {
+        id: 'order-for-all',
+        text: 'Two plain writes that precede a volatile write become visible to every other thread in program order, including threads that never read the volatile field.',
+        rationale:
+          'The ordering guarantee is only for threads that synchronize through the volatile variable, by reading the value that was written. A thread that never reads it has no happens-before edge and may observe the two plain writes in either order.',
+      },
+      {
+        id: 'compound',
+        text: 'Because `config` is volatile, `if (config.quota() > 0) config = config.withQuota(config.quota() - 1);` is atomic.',
+        rationale:
+          'Each read and the final write are individually volatile, but another thread can assign `config` between them, and one of the two updates is lost. A compound update needs `AtomicReference.updateAndGet` or a lock.',
+      },
+    ],
+    answer: ['publish', 'mutate-later', 'long-atomic'],
+    explanation:
+      '`volatile` attaches guarantees to accesses of **one variable**:\n\n- A write to it happens-before every later read that sees that write. Together with program order and transitivity, this makes everything the writer did **before** the volatile write visible to the reader **after** the read. That is why publishing a fully built object through a volatile reference works.\n- Reads and writes of the variable are atomic, including `long` and `double` (JLS 17.7).\n\nWhat it does not cover:\n\n- **Later mutations** of the referenced object. The edge is created by the volatile write; field writes made after it are plain writes again.\n- **Array elements.** A `volatile int[]` makes the reference volatile, not the elements. `AtomicIntegerArray`, `AtomicLongArray`, `AtomicReferenceArray` or `VarHandle` element access provide per-element semantics.\n- **Threads that do not read the variable.** The memory model only orders actions for threads connected by happens-before. There is no global "fence" visible to everyone.\n- **Compound actions.** Read, decide and write are separate actions that other threads can interleave.\n\nThe pattern that uses `volatile` best is therefore an immutable object replaced as a whole: build a new `Config`, assign it once, never modify it.',
+    productionImplications:
+      'Configuration reloading, feature flags and routing tables are usually implemented exactly this way, and the common bugs are the uncovered cases: a reload that mutates the live map in place instead of swapping a new one, or a "volatile array" of counters that silently loses updates. If an object published through a volatile field has setters, it is a smell. For read-modify-write on a reference, use `AtomicReference` with `updateAndGet`, keeping the update function free of side effects because it may be retried.',
+    misconceptions: [
+      {
+        claim: 'Declaring an array field volatile makes its elements volatile.',
+        correction: 'Only the reference is volatile. Element accesses are plain unless performed through an atomic array class or `VarHandle`.',
+      },
+      {
+        claim: 'A volatile write acts as a global barrier, after which all threads see all earlier writes.',
+        correction:
+          'The guarantee is relational: it applies to a thread that reads the value written. Other threads gain nothing from it.',
+      },
+    ],
+    modelAnswer:
+      'Three are guaranteed. Publishing a new Config through the volatile field makes the values set before the assignment visible to a reader that sees the new reference. But if someone mutates the published object afterwards, readers have no guarantee of seeing it, because only the volatile write creates the edge. And volatile long reads and writes are atomic. The others are wrong: a volatile array makes only the reference volatile, ordering is promised only to threads that actually read the volatile field, and a read-decide-write on a volatile is not atomic. So I use volatile to swap immutable snapshots, and atomic classes for anything compound or per-element.',
+    followUps: [
+      {
+        prompt: 'How would you make increments of individual elements of a shared counter array both visible and atomic?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'AtomicIntegerArray or AtomicLongArray with incrementAndGet(i)',
+          'Or a VarHandle obtained with MethodHandles.arrayElementVarHandle and getAndAdd',
+          'A LongAdder per slot if contention on each slot is high and reads are rare',
+          'A volatile array reference alone provides neither visibility nor atomicity for elements',
+        ],
+      },
+      {
+        prompt: 'Explain the difference between the plain, opaque, acquire/release and volatile access modes of `VarHandle`, and when acquire/release is enough.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Plain: no ordering guarantees beyond the single thread; opaque: coherent per variable, no ordering of other accesses',
+          'Release write and acquire read form a one-way handoff: writes before the release are visible after the acquire that sees it',
+          'Volatile additionally gives a single total order over all volatile accesses (sequential consistency for them)',
+          'Acquire/release suffices for single-producer publication patterns; Dekker-style mutual exclusion needs full volatile',
+        ],
+      },
+    ],
+    prerequisites: ['volatile semantics', 'Happens-before', 'Safe publication'],
+    versions: [
+      { tech: 'Java', range: '5+', note: 'volatile semantics of the JSR-133 memory model.' },
+      { tech: 'Java', range: '9+', note: 'VarHandle access modes, mentioned in the follow-ups.' },
+    ],
+    references: [
+      { title: 'Java Language Specification, section 17.4.5: Happens-before Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5', kind: 'spec' },
+      { title: 'Java Language Specification, section 17.7: Non-Atomic Treatment of double and long', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.7', kind: 'spec' },
+      {
+        title: 'AtomicIntegerArray (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicIntegerArray.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which accesses are actually accesses of the volatile variable itself?', 'Who is the ordering guarantee given to?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-jmm-009',
+    tags: ['thread-lifecycle', 'thread-start', 'thread-states', 'threads'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Calling run, start and start again on one thread object',
+    prompt: 'What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class RunOrStart {
+              public static void main(String[] args) throws InterruptedException {
+                  Thread worker = new Thread(
+                          () -> System.out.println("task on " + Thread.currentThread().getName()),
+                          "worker-1");
+
+                  worker.run();
+                  System.out.println("after run: " + worker.getState());
+
+                  worker.start();
+                  worker.join();
+                  System.out.println("after join: " + worker.getState());
+
+                  try {
+                      worker.start();
+                  } catch (IllegalThreadStateException e) {
+                      System.out.println("second start: " + e.getClass().getSimpleName());
+                  }
+              }
+          }
+        `,
+        expectedOutput: 'task on main\nafter run: NEW\ntask on worker-1\nafter join: TERMINATED\nsecond start: IllegalThreadStateException\n',
+      },
+    ],
+    options: [
+      {
+        id: 'run-is-a-call',
+        text: '`task on main`, `after run: NEW`, `task on worker-1`, `after join: TERMINATED`, `second start: IllegalThreadStateException`',
+        rationale:
+          'Correct. `run()` is an ordinary method call on the current thread and does not change the thread\'s state. `start()` creates the new thread. A terminated thread cannot be started again.',
+      },
+      {
+        id: 'run-starts',
+        text: '`task on worker-1`, `after run: TERMINATED`, then `second start: IllegalThreadStateException` twice',
+        rationale:
+          '`run()` does not create a thread. It executes the `Runnable` synchronously in the caller, here `main`, and leaves the `Thread` object in state `NEW`.',
+      },
+      {
+        id: 'restart',
+        text: '`task on main`, `after run: NEW`, `task on worker-1`, `after join: TERMINATED`, `task on worker-1`',
+        rationale:
+          'A thread object can be started at most once. Calling `start()` on a thread that has already been started, including a terminated one, throws `IllegalThreadStateException`.',
+      },
+      {
+        id: 'run-blocks-start',
+        text: '`task on main`, `after run: TERMINATED`, then `IllegalThreadStateException` from the first `start()` call',
+        rationale:
+          'Calling `run()` does not change the thread state, so the first `start()` succeeds. The state is `NEW` until `start()` is called.',
+      },
+    ],
+    answer: 'run-is-a-call',
+    explanation:
+      'A `Thread` object and the operating-system thread it represents are different things:\n\n- `run()` is just a method. Calling it directly executes the `Runnable` **in the calling thread**, so `Thread.currentThread().getName()` is `main`. The `Thread` object is untouched and stays in state `NEW`.\n- `start()` asks the JVM to create a new thread of execution, which then calls `run()`. Only then does the task print `worker-1`. After `join()` returns, the thread has finished and its state is `TERMINATED`.\n- A thread can be started **once**. The documentation of `start()` says it is never legal to start a thread more than once, and a second call throws `IllegalThreadStateException`, whether the thread is still running or has terminated.\n\nThe thread states are `NEW`, `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING` and `TERMINATED`; `getState()` is meant for monitoring, not for synchronization.',
+    productionImplications:
+      'Calling `run()` instead of `start()` is a real and quiet bug: the code works, but everything runs sequentially on the caller, so a "parallel" job is as slow as a loop and the request thread does the background work. The re-start rule matters when code keeps a `Thread` field and tries to restart a worker after a crash. In service code, avoid raw `Thread` management: submit tasks to an `ExecutorService`, which handles thread creation, reuse and replacement of threads that die.',
+    misconceptions: [
+      {
+        claim: 'Calling `run()` on a `Thread` runs the task on that thread.',
+        correction: '`run()` executes in whichever thread calls it. Only `start()` creates a new thread of execution.',
+      },
+      {
+        claim: 'A finished thread can be started again to rerun its task.',
+        correction: 'A `Thread` object can be started only once. Create a new `Thread`, or submit the task again to an executor.',
+      },
+    ],
+    modelAnswer:
+      'It prints task on main, after run NEW, task on worker-1, after join TERMINATED, and then the IllegalThreadStateException line. Calling run directly is just a method call, so the task executes on the main thread and the thread object is still new. Start is what creates the thread, and after join it is terminated. A thread object can only be started once, so the second start throws. In practice I almost never manage threads by hand; I submit tasks to an executor, which also replaces threads that die.',
+    followUps: [
+      {
+        prompt: 'What is the practical difference between a process and a thread for a Java service, in terms of memory and failure isolation?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Threads of one JVM share the heap, so they can share objects directly and need synchronization',
+          'Processes have separate address spaces and communicate through IPC or the network',
+          'A thread that throws an uncaught exception dies alone, but an OutOfMemoryError or a crash affects the whole JVM',
+          'Each platform thread has its own stack, reserved outside the heap',
+        ],
+      },
+      {
+        prompt: 'A worker thread dies with an uncaught exception. What happens by default, and how would you make sure it is noticed?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The thread terminates; the default handler prints the stack trace to standard error',
+          'Set an UncaughtExceptionHandler on the thread or as the default handler, and log through the logging system',
+          'In a ThreadPoolExecutor, execute() lets the exception reach the handler and the pool replaces the thread; submit() captures it in the Future instead',
+          'Unobserved futures hide failures, so check them or attach a completion handler',
+        ],
+      },
+    ],
+    prerequisites: ['Thread lifecycle'],
+    versions: [{ tech: 'Java', range: '5+', note: 'Thread.getState and the Thread.State enum since Java 5.' }],
+    references: [
+      { title: 'Thread (Java SE 21 API): start, run and getState', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html', kind: 'official' },
+      { title: 'Thread.State (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.State.html', kind: 'official' },
+    ],
+    hints: ['Which thread executes the body of `run()` when you call it yourself?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
 ])

@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('networking-api', 'http-semantics', [
   {
@@ -286,5 +286,481 @@ export default defineQuestions('networking-api', 'http-semantics', [
     ],
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-06' },
+  },
+  {
+    id: 'networking-http-004',
+    tags: ['http-caching', 'cache-control', 'cdn', 'rest'],
+    difficulty: 'foundational',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Cache-Control headers for four kinds of response',
+    prompt:
+      'An online shop serves the four responses below through a CDN to browsers. Choose the `Cache-Control` value that matches the requirement written above each response, following RFC 9111.',
+    template: {
+      language: 'plaintext',
+      code: `# 1. A JavaScript bundle whose file name contains a hash of its content.
+#    The file at this URL never changes; any cache may keep it for a year.
+GET /static/app.3f9a1c.js
+HTTP/1.1 200 OK
+Cache-Control: {{bundle}}
+
+# 2. The signed-in customer's own profile. The browser may reuse it for
+#    60 seconds; the CDN and any other shared cache must not store it.
+GET /api/customers/me
+HTTP/1.1 200 OK
+Cache-Control: {{profile}}
+
+# 3. Current prices. Caches may store the response, but must check with
+#    the origin (here using the ETag) every time before reusing it.
+GET /api/prices/current
+HTTP/1.1 200 OK
+ETag: "p-8812"
+Cache-Control: {{prices}}
+
+# 4. A one-time payment link with a secret token. No cache, including
+#    the browser's, may store this response at all.
+GET /api/payment-links/9f2c
+HTTP/1.1 200 OK
+Cache-Control: {{secret}}`,
+    },
+    blanks: [
+      {
+        id: 'bundle',
+        options: [
+          { id: 'immutable', text: '`public, max-age=31536000, immutable`', rationale: 'Correct. A year of freshness for every cache, and `immutable` (RFC 8246) tells browsers not to revalidate it even on reload. Safe because a new version gets a new URL.' },
+          { id: 'no-cache', text: '`no-cache`', rationale: 'Wrong. Caches could store it but would have to revalidate on every use, costing a round trip for a file that never changes.' },
+          { id: 'max-age-0', text: '`max-age=0`', rationale: 'Wrong. The response would be stale immediately, so every reuse would need revalidation.' },
+          { id: 'private', text: '`private, max-age=31536000`', rationale: 'Wrong. `private` keeps the CDN from storing it, which removes most of the benefit for a static file shared by all users.' },
+        ],
+        answer: 'immutable',
+      },
+      {
+        id: 'profile',
+        options: [
+          { id: 'private-60', text: '`private, max-age=60`', rationale: 'Correct. `private` forbids shared caches such as the CDN from storing the response; the browser, a private cache, may reuse it for 60 seconds.' },
+          { id: 'public-60', text: '`public, max-age=60`', rationale: 'Wrong. A shared cache could store one customer\'s profile and serve it to another customer requesting the same URL.' },
+          { id: 's-maxage', text: '`s-maxage=60`', rationale: 'Wrong. `s-maxage` sets freshness for shared caches, so it invites the CDN to store the personal response, the opposite of the requirement.' },
+          { id: 'no-store', text: '`no-store`', rationale: 'Wrong. It satisfies the CDN requirement but also stops the browser from reusing the response for 60 seconds.' },
+        ],
+        answer: 'private-60',
+      },
+      {
+        id: 'prices',
+        options: [
+          { id: 'no-cache', text: '`no-cache`', rationale: 'Correct. Despite the name, `no-cache` allows storing the response but forbids using it without successful validation with the origin, here a conditional request with `If-None-Match`, which may return 304.' },
+          { id: 'no-store', text: '`no-store`', rationale: 'Wrong. Nothing would be stored, so there would be nothing to revalidate; every request would download the full response.' },
+          { id: 'must-revalidate', text: '`must-revalidate`', rationale: 'Wrong. It requires validation only once the response is stale. Without an explicit lifetime a cache may assign a heuristic freshness period and reuse the response unchecked until then.' },
+          { id: 'max-age-60', text: '`max-age=60`', rationale: 'Wrong. Caches could reuse the response for 60 seconds without asking the origin.' },
+        ],
+        answer: 'no-cache',
+      },
+      {
+        id: 'secret',
+        options: [
+          { id: 'no-store', text: '`no-store`', rationale: 'Correct. `no-store` tells every cache, private or shared, not to store any part of the request or response.' },
+          { id: 'no-cache', text: '`no-cache`', rationale: 'Wrong. The response may still be stored, for example on the user\'s disk, as long as it is revalidated before reuse.' },
+          { id: 'private', text: '`private`', rationale: 'Wrong. Shared caches would not store it, but the browser cache still could.' },
+          { id: 'max-age-0', text: '`max-age=0`', rationale: 'Wrong. It makes the response stale at once but does not forbid storing it.' },
+        ],
+        answer: 'no-store',
+      },
+    ],
+    explanation:
+      'Cache-Control directives answer two separate questions: **who may store** a response, and **for how long it may be reused without asking the origin**.\n\n- `public` / `private`: `private` limits storage to private caches, in practice the browser. Shared caches (CDNs, proxies) must not store it. Personal data is `private` (or `no-store`).\n- `max-age=N`: freshness lifetime in seconds for all caches; `s-maxage=N` overrides it for shared caches only.\n- `no-cache`: may be stored, but **must be validated** with the origin before every reuse. With an `ETag` that is a conditional request answered by `304 Not Modified` when nothing changed, which saves the body but not the round trip.\n- `no-store`: must not be stored anywhere. Use it for secrets and one-time data.\n- `immutable` (RFC 8246): the response will not change during its freshness lifetime, so even a user reload need not revalidate. It pairs with content-hashed URLs, where a new version means a new URL.\n\nThe most common mistake is reading `no-cache` as "do not cache"; that is `no-store`.',
+    productionImplications:
+      'Wrong cache headers on personal endpoints are a classic data leak: a CDN that stores `/api/customers/me` serves one customer\'s data to others. Default API responses to `private` or `no-store` unless they are explicitly public, and make CDN rules respect origin headers. For static assets, content-hashed file names with a one-year `immutable` lifetime remove revalidation traffic entirely, while the HTML that references them stays `no-cache` so new deployments are picked up. Also set `Vary` correctly when a response depends on request headers such as `Accept-Encoding` or `Accept-Language`.',
+    misconceptions: [
+      {
+        claim: '`Cache-Control: no-cache` means the response is not cached.',
+        correction: 'It may be stored, but must be revalidated before each use. `no-store` is the directive that prevents storage.',
+      },
+      {
+        claim: '`private` means the response is encrypted or hidden from intermediaries.',
+        correction: 'It only tells shared caches not to store it. Confidentiality in transit comes from TLS.',
+      },
+    ],
+    modelAnswer:
+      'The hashed bundle gets public, max-age of a year and immutable, because a new version will have a new URL. The customer profile is private with max-age sixty, so the browser can reuse it but the CDN must not store it. Prices get no-cache, which, despite the name, means store but revalidate every time, here with the ETag. And the payment link gets no-store, so nothing keeps a copy at all. The trap is no-cache versus no-store.',
+    followUps: [
+      {
+        prompt: 'The HTML page that references the hashed bundle: which Cache-Control would you use, and why does it matter for deployments?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          '`no-cache` (or a very short max-age) so every load revalidates the HTML',
+          'The HTML points at the new hashed asset URLs after a deployment, so clients pick up new versions immediately',
+          'With a long max-age on the HTML, users keep running the old version and old asset URLs must be kept available',
+        ],
+      },
+      {
+        prompt: 'A response varies by Accept-Language, and the CDN serves German pages to English users. What is missing and what does fixing it cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '`Vary: Accept-Language` tells caches to key the stored response by that request header',
+          'Raw Accept-Language values are very diverse, which fragments the cache and lowers the hit ratio',
+          'Normalise the header at the CDN to a small set of supported languages, or put the language in the URL',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP request and response headers', 'Browser and CDN caches'],
+    versions: [{ tech: 'HTTP', range: 'RFC 9111 (2022), RFC 8246 (immutable)' }],
+    references: [
+      { title: 'RFC 9111: HTTP Caching, Cache-Control', url: 'https://www.rfc-editor.org/rfc/rfc9111', kind: 'spec', locator: 'Section 5.2' },
+      { title: 'RFC 8246: HTTP Immutable Responses', url: 'https://www.rfc-editor.org/rfc/rfc8246', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-http-005',
+    tags: ['conditional-requests', 'etag', 'optimistic-concurrency', 'http-caching'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Conditional requests and entity tags',
+    prompt:
+      'A document API supports conditional requests with `ETag`, `If-Match`, `If-None-Match` and `If-Unmodified-Since`. Which statements are **correct** according to RFC 9110? Select all that apply.',
+    options: [
+      {
+        id: 'strong-if-match',
+        text: '`If-Match` uses strong comparison, so a weak entity tag such as `W/"v7"` never satisfies it, even when the tag values are identical.',
+        rationale:
+          'Correct. The origin server must use the strong comparison function for `If-Match`, and two entity tags are strongly equal only if neither is weak. Weak tags are meant for cache validation, not for protecting writes.',
+      },
+      {
+        id: 'create-only',
+        text: 'A `PUT` with `If-None-Match: *` succeeds only if the target resource has no current representation, which gives create-only semantics.',
+        rationale:
+          'Correct. `*` matches any current representation, so the condition is false when the resource exists and the server responds 412. This prevents two clients from both creating the same resource and the second overwriting the first.',
+      },
+      {
+        id: '304-body',
+        text: 'A `304 Not Modified` response carries the full representation, so that caches can replace their stored copy.',
+        rationale:
+          'Wrong. A 304 response cannot contain content. It tells the cache that its stored representation is still valid and may update stored header fields.',
+      },
+      {
+        id: 'hash-only',
+        text: 'An entity tag must be a hash of the response body; a version number or revision counter is not a valid entity tag.',
+        rationale:
+          'Wrong. An entity tag is an opaque string chosen by the server. A version number or revision id is a common and valid choice, as long as it changes whenever the representation changes.',
+      },
+      {
+        id: 'date-resolution',
+        text: 'Because HTTP dates have a resolution of one second, `If-Unmodified-Since` cannot detect a second change made within the same second; an entity tag does not have this limitation.',
+        rationale:
+          'Correct. Two updates within one second share the same `Last-Modified` value, so a client holding the first version would wrongly pass the precondition. This is one reason to prefer strong entity tags for concurrency control.',
+      },
+      {
+        id: 'stale-409',
+        text: 'When a `PUT` carries an `If-Match` value that no longer matches, the server should apply the update anyway and return `409 Conflict` to warn the client.',
+        rationale:
+          'Wrong. A failed precondition means the method must not be applied, and the response is `412 Precondition Failed`. Applying it would defeat the purpose of the condition.',
+      },
+    ],
+    answer: ['strong-if-match', 'create-only', 'date-resolution'],
+    explanation:
+      'Conditional requests serve two purposes with the same headers.\n\n**Cache validation** (`If-None-Match`, `If-Modified-Since` on `GET`): "send the body only if it changed". A match yields `304 Not Modified` with no content, and the cache reuses what it has. Weak comparison is enough here, so weak tags (`W/"..."`), which mean "semantically equivalent", work.\n\n**Concurrency control** (`If-Match`, `If-Unmodified-Since`, and `If-None-Match: *` on writes): "apply this change only if the resource is still in the state I think it is". `If-Match` uses **strong** comparison, so only strong tags, which change with every byte of the representation, can protect writes. A failed condition means the method is not performed, and the server answers `412 Precondition Failed`. `If-None-Match: *` turns a `PUT` into create-if-absent.\n\nEntity tags are **opaque**: the server can use a content hash, a version column or a revision id. Dates are a weaker validator because of their one-second resolution and because clocks and copies can disagree.',
+    productionImplications:
+      'Strong entity tags derived from a version column give optimistic locking over HTTP almost for free: clients send `If-Match`, the server compares it with the current version in the same transaction as the update, and lost updates disappear. Watch out for intermediaries and frameworks that turn strong tags weak, for example when compressing responses, which silently breaks `If-Match`. Requiring a precondition on updates (428 Precondition Required, RFC 6585) forces clients to use it.',
+    misconceptions: [
+      {
+        claim: 'ETags are only for caching.',
+        correction: 'The same mechanism provides optimistic concurrency control for writes through If-Match and If-None-Match.',
+      },
+      {
+        claim: 'A weak ETag is good enough for If-Match.',
+        correction: 'If-Match requires strong comparison, so weak tags never match. Use strong tags for resources that clients update.',
+      },
+    ],
+    modelAnswer:
+      'If-Match uses strong comparison, so weak tags never satisfy it, which is why write protection needs strong tags. If-None-Match star on a PUT makes it create-only, a 412 if the resource already exists. And dates have one-second resolution, so If-Unmodified-Since can miss two changes in the same second, which tags do not. The others are wrong: a 304 has no body, a tag can be any opaque value such as a version number, and a failed If-Match means the update is not applied and the answer is 412.',
+    followUps: [
+      {
+        prompt: 'How would you implement If-Match on PUT /documents/{id} so that two concurrent updates cannot both succeed?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Derive the ETag from a version column that increments on every update',
+          'Perform the check and the update atomically: UPDATE ... SET ..., version = version + 1 WHERE id = ? AND version = ?',
+          'Zero rows updated means the precondition failed: respond 412, or 404 if the document does not exist',
+          'Return the new ETag in the response',
+        ],
+      },
+      {
+        prompt: 'Your gateway compresses responses on the fly. What can go wrong with entity tags?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Compressed and uncompressed representations differ byte for byte, so the same strong tag must not label both',
+          'Some servers and proxies weaken the tag or append a suffix when compressing, which breaks If-Match for clients',
+          'Make sure tags remain strong and consistent for the representation clients update, or compute them after compression',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP caching basics', 'Optimistic locking'],
+    versions: [{ tech: 'HTTP', range: 'RFC 9110 (2022)' }],
+    references: [
+      { title: 'RFC 9110: HTTP Semantics, Validator Fields and Preconditions', url: 'https://www.rfc-editor.org/rfc/rfc9110', kind: 'spec', locator: 'Sections 8.8 and 13.1' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-http-006',
+    tags: ['uri', 'relative-references', 'http-clients', 'python'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Joining a base URL and a path in an API client',
+    prompt:
+      'An API client builds request URLs from a configured base URL with Python\'s `urllib.parse.urljoin`, which resolves references as described in RFC 3986. What does the program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'urls.py',
+        code: code`
+          from urllib.parse import urljoin
+
+          BASE = "https://api.example.com/v2"
+
+          print(urljoin(BASE, "orders"))
+          print(urljoin(BASE + "/", "orders"))
+          print(urljoin(BASE + "/", "/orders"))
+          print(urljoin(BASE + "/", "orders/../refunds"))
+        `,
+        expectedOutput:
+          'https://api.example.com/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/orders\nhttps://api.example.com/v2/refunds\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '```\nhttps://api.example.com/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/orders\nhttps://api.example.com/v2/refunds\n```',
+        rationale:
+          'Correct. Without a trailing slash, `v2` is the last segment of the base path and is replaced. With the slash, a relative path is appended. A path starting with `/` replaces the whole path, and `..` removes the preceding segment.',
+      },
+      {
+        id: 'always-append',
+        text: '```\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/refunds\n```',
+        rationale:
+          'Wrong. This is how string concatenation with a separator would behave. Reference resolution treats the last segment of a base without a trailing slash as a "file" to replace, and an absolute path as a replacement for the whole path.',
+      },
+      {
+        id: 'absolute-kept',
+        text: '```\nhttps://api.example.com/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/orders/../refunds\n```',
+        rationale:
+          'Wrong on two lines. A reference beginning with `/` is an absolute path that discards the base path, and dot segments are removed during resolution.',
+      },
+      {
+        id: 'v2-kept',
+        text: '```\nhttps://api.example.com/v2/orders\nhttps://api.example.com/v2/orders\nhttps://api.example.com/orders\nhttps://api.example.com/refunds\n```',
+        rationale:
+          'Wrong. The first line misses that `v2` without a trailing slash is replaced, and the last line removes one segment too many: `orders/..` cancels only `orders`.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'RFC 3986 resolves a relative reference against a base URI in a way that mirrors directories and files:\n\n1. `urljoin("https://api.example.com/v2", "orders")`: the base path `/v2` has no trailing slash, so `v2` is treated like a file name in the directory `/`, and the reference replaces it: `/orders`.\n2. With the base `/v2/`, the directory is `/v2/`, and `orders` is appended: `/v2/orders`.\n3. `"/orders"` starts with a slash: it is an **absolute path** reference and replaces the entire base path, giving `/orders`.\n4. `"orders/../refunds"` is merged to `/v2/orders/../refunds`, and the dot segments are removed: `..` cancels `orders`, leaving `/v2/refunds`.\n\nThe same rules apply in Java\'s `URI.resolve`, in browsers and in most HTTP client libraries that accept a base URL.',
+    productionImplications:
+      'This produces a classic production bug: a base URL configured as `https://api.example.com/v2` in one environment and `https://api.example.com/v2/` in another, or paths written with a leading slash, silently drop the version or context path, so requests reach `/orders` instead of `/v2/orders` and fail with 404, or worse, reach an old API that still answers. Normalise configured base URLs to end with a slash, write relative paths without a leading slash, and test URL construction explicitly. Never build paths from user input without encoding, since `..` and `/` change the target.',
+    misconceptions: [
+      {
+        claim: 'Joining a base URL and a path is the same as concatenating them with a slash.',
+        correction:
+          'Reference resolution replaces the last segment of a base without a trailing slash and discards the base path for references that start with a slash.',
+      },
+      {
+        claim: 'A leading slash on the relative path is harmless.',
+        correction: 'It makes the reference an absolute path, which drops any path prefix of the base URL, such as an API version or context path.',
+      },
+    ],
+    modelAnswer:
+      'It prints slash orders, slash v2 slash orders, slash orders, and slash v2 slash refunds. Reference resolution follows RFC 3986: without a trailing slash, v2 is treated like a file name and replaced; with the slash it is a directory and the path is appended; a leading slash makes the reference absolute and drops the base path; and dot-dot cancels the preceding segment. In practice I normalise base URLs to end with a slash and write relative paths without a leading slash, because this mismatch silently drops the API version.',
+    followUps: [
+      {
+        prompt: 'A client builds the path as base + "documents/" + name, where name comes from a user. What can go wrong, and how do you build it safely?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A name containing ../ or / changes the target path after resolution (path traversal on the API)',
+          'Characters such as ?, # and % change the query, fragment or encoding',
+          'Percent-encode each path segment, including /, with a function meant for segments',
+          'Use a URI builder or template that encodes segments, and validate names on the server too',
+        ],
+      },
+    ],
+    prerequisites: ['URL structure', 'Relative paths'],
+    versions: [{ tech: 'Python', range: '3.5+', note: 'urljoin follows RFC 3986 resolution, including removal of dot segments.' }],
+    references: [
+      { title: 'RFC 3986: Uniform Resource Identifier (URI), Reference Resolution', url: 'https://www.rfc-editor.org/rfc/rfc3986', kind: 'spec', locator: 'Section 5.2' },
+      { title: 'Python documentation: urllib.parse.urljoin', url: 'https://docs.python.org/3/library/urllib.parse.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-http-007',
+    tags: ['cors', 'preflight', 'browsers', 'authentication', 'api-gateway'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A browser PUT that never reaches the API',
+    prompt:
+      'A single-page app served from `https://shop.example` calls an API at `https://api.shop.example`. It sends `PUT /carts/77/items` with `fetch`, a `Content-Type: application/json` header and an `Authorization: Bearer ...` header. In the browser the call fails with a CORS error, while the same request sent with `curl` succeeds. The API applies an authentication filter to every path, and a CORS filter after it.\n\nThe API access log shows the lines below and nothing else for these attempts. Which explanation and fix are right?',
+    exhibits: [
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'api.shop.example access log',
+        code: `10:14:03.118 OPTIONS /carts/77/items 401 2ms origin=https://shop.example acr-method=PUT acr-headers=authorization,content-type
+10:14:09.402 OPTIONS /carts/77/items 401 1ms origin=https://shop.example acr-method=PUT acr-headers=authorization,content-type`,
+      },
+    ],
+    options: [
+      {
+        id: 'preflight-auth',
+        text: 'The browser sends a CORS preflight, which never carries the `Authorization` header; the authentication filter rejects it with 401, and a failed preflight blocks the `PUT`. Answer preflights in the CORS filter before authentication.',
+        rationale:
+          'Correct. The method and headers make this a request that needs a preflight. The preflight lists `authorization` in `Access-Control-Request-Headers` but does not send its value, and the Fetch standard requires an ok (2xx) status plus the right `Access-Control-Allow-*` headers before the actual request is sent.',
+      },
+      {
+        id: 'wildcard',
+        text: 'The API must answer with `Access-Control-Allow-Origin: *`; listing a specific origin is not allowed when an `Authorization` header is sent.',
+        rationale:
+          'Wrong. A specific origin is always allowed, and is required when credentials such as cookies are included. The log shows the problem earlier: the preflight already fails with 401.',
+      },
+      {
+        id: 'strip-auth',
+        text: 'Browsers strip the `Authorization` header from cross-origin `PUT` requests, so the API sees an unauthenticated `PUT` and rejects it. Switch to cookie-based sessions.',
+        rationale:
+          'Wrong. The log contains no `PUT` at all, only `OPTIONS`. Browsers do send `Authorization` on the actual cross-origin request once the preflight allows that header.',
+      },
+      {
+        id: 'method',
+        text: 'CORS only allows `GET`, `HEAD` and `POST` across origins. Change the endpoint to `POST` so that the browser accepts it.',
+        rationale:
+          'Wrong. Those three methods can be sent without a preflight, if headers allow; any other method is allowed after a successful preflight that lists it in `Access-Control-Allow-Methods`. With `application/json` and `Authorization`, even a `POST` would need a preflight.',
+      },
+    ],
+    answer: 'preflight-auth',
+    explanation:
+      'CORS is enforced by browsers, which is why `curl` is unaffected. A cross-origin request that uses a method other than `GET`, `HEAD` or `POST`, or headers outside the CORS-safelisted set (`Authorization`, or `Content-Type: application/json`), triggers a **preflight**: an `OPTIONS` request that asks permission, with `Access-Control-Request-Method: PUT` and `Access-Control-Request-Headers: authorization, content-type`.\n\nTwo details of the Fetch standard explain the log:\n\n- A CORS-preflight request **never includes credentials**, and the `Authorization` header is only named, not sent. A filter that demands authentication on every request rejects it.\n- The preflight succeeds only if the CORS check passes **and the status is an ok status** (200 to 299). A 401 is a network error from the browser\'s point of view, so the actual `PUT` is never sent, and the page sees an opaque CORS error.\n\nThe fix is ordering: let the CORS handling answer preflight requests (typically 204 with `Access-Control-Allow-Origin: https://shop.example`, `Access-Control-Allow-Methods: PUT`, `Access-Control-Allow-Headers: authorization, content-type` and a `Access-Control-Max-Age`) before authentication runs, and keep authentication for the actual request.',
+    productionImplications:
+      'Preflights add a round trip to many browser API calls; `Access-Control-Max-Age` lets browsers cache the permission. Gateways, auth middleware and web application firewalls that treat `OPTIONS` like any other request are a frequent cause of "works in Postman, fails in the browser" incidents. CORS is not an authorization mechanism: it only controls which origins\' scripts may read responses in browsers, so the API still has to authenticate and authorize every actual request. Allow-lists of origins should be exact, not reflected from the request.',
+    misconceptions: [
+      {
+        claim: 'CORS protects the API from unauthorized clients.',
+        correction:
+          'It is enforced only by browsers, to protect users from other sites\' scripts. Any non-browser client ignores it, so authentication and authorization remain necessary.',
+      },
+      {
+        claim: 'The preflight request carries the same headers, including Authorization, as the real request.',
+        correction:
+          'It names the requested headers in Access-Control-Request-Headers but does not include credentials, so it must be answered without authentication.',
+      },
+    ],
+    modelAnswer:
+      'The log only has OPTIONS requests, so the browser never got past the preflight. A PUT with JSON and an Authorization header needs a preflight, and the preflight never carries credentials; it only lists the headers it wants to send. Our authentication filter runs first and answers 401, and the Fetch standard requires a 2xx for a successful preflight, so the browser stops there. curl does not do CORS, which is why it works. The fix is to let the CORS filter answer preflights before authentication, with the exact allowed origin, method and headers and a max-age, and keep authentication on the real request.',
+    followUps: [
+      {
+        prompt: 'The SPA switches from bearer tokens to an HttpOnly session cookie. What has to change in the CORS configuration and in the API\'s defences?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'fetch must use credentials: "include", and the API must return Access-Control-Allow-Credentials: true',
+          'Access-Control-Allow-Origin must then be the exact origin, not *',
+          'Cookies are sent automatically, so cross-site request forgery becomes relevant: SameSite cookies, and CSRF tokens or origin checks for state-changing requests',
+          'Keep the origin allow-list exact; reflecting any Origin with credentials allowed lets any site read users\' data',
+        ],
+      },
+    ],
+    prerequisites: ['Same-origin policy', 'HTTP methods and headers'],
+    versions: [{ tech: 'Fetch Standard', range: 'WHATWG living standard', note: 'Defines the CORS protocol and preflight; browsers implement it.' }],
+    references: [
+      { title: 'WHATWG Fetch Standard: CORS-preflight fetch', url: 'https://fetch.spec.whatwg.org/', kind: 'spec', locator: 'Sections 3.3 and 4.8' },
+      { title: 'MDN Web Docs: Cross-Origin Resource Sharing (CORS)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'networking-http-008',
+    tags: ['status-codes', 'problem-details', 'api-evolution', 'observability', 'rest'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Moving an API that answers every error with 200 OK to proper status codes',
+    prompt:
+      'A payments company exposes an account API to about sixty partners. Every response, including failures, is `200 OK` with a body like `{"success": false, "errorCode": "INSUFFICIENT_FUNDS", "message": "..."}`. The SRE team cannot see error rates at the gateway, a partner\'s caching proxy once served a stored error response, and new partners keep asking why their HTTP library reports success for failed calls.\n\nYou are asked to fix this. Explain why it matters, what the target contract looks like, and how you migrate without breaking the existing partners.',
+    rubric: [
+      { id: 'why', text: 'Explains why status codes matter beyond style: clients, libraries, retries, caches, gateways and monitoring all act on the status code, not on the body', weight: 2, level: 'must' },
+      { id: 'mapping', text: 'Defines a deliberate mapping, for example 400 or 422 for invalid input, 401 and 403 for authentication and authorization, 404, 409 for state conflicts, 429 with Retry-After, and 5xx only for server-side failures', weight: 3, level: 'must' },
+      { id: 'problem-details', text: 'Uses a standard, machine-readable error body such as RFC 9457 problem details, keeping a stable error code that clients branch on', weight: 2, level: 'must' },
+      { id: 'breaking', text: 'Recognises that changing status codes is a breaking change for clients that only inspect the body, and plans an opt-in or versioned rollout', weight: 3, level: 'must' },
+      { id: 'telemetry', text: 'Measures which partners use which behaviour, communicates a timeline with deprecation signals, and supports partners through the migration', weight: 2, level: 'senior' },
+      { id: 'business-errors', text: 'Discusses the hard cases, such as whether a declined payment or insufficient funds is a 4xx error or a successful response describing a business outcome, and decides consistently', weight: 2, level: 'senior' },
+      { id: 'enforce', text: 'Enforces the contract centrally: shared error handling, OpenAPI documentation of error responses, linting and contract tests', weight: 1, level: 'senior' },
+      { id: 'slo', text: 'Connects the change to observability: SLIs on 5xx at the gateway, separate tracking of 4xx by type, alerts that now mean something', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Switches every endpoint to new status codes in one release without telling partners',
+      'Maps validation errors to 500',
+      'Removes the error code from the body, leaving clients to parse messages',
+      'Returns stack traces or internal details in error responses',
+      'Treats the issue as cosmetic and leaves it as it is',
+    ],
+    explanation:
+      '**Why it matters.** HTTP intermediaries and clients act on the status line. Monitoring counts 5xx as failures; client libraries throw on 4xx and 5xx; retry policies retry 5xx and 429 but not 4xx; caches may store a 200 response and serve it again, even when its body describes an error. With everything as 200, failures are invisible to all of them, and every partner must write custom parsing.\n\n**Target contract.** Use status codes for the class of outcome and a structured body for the detail:\n\n- `400` malformed request, `422` well-formed but semantically invalid, `401` and `403` for authentication and authorization, `404` unknown resource, `409` conflict with resource state, `429` rate limited with `Retry-After`, `503` temporarily unavailable, `500` unexpected server failure.\n- Body as RFC 9457 problem details (`application/problem+json`) with `type`, `title`, `status`, `detail`, plus an extension member such as `code: "INSUFFICIENT_FUNDS"` that clients can branch on safely.\n- Decide the hard cases explicitly. Insufficient funds is commonly a 4xx (422 or 409) because the requested operation was not carried out; a payment that was processed and declined by an issuer may be better modelled as a `201` for a payment resource whose state is `DECLINED`. Either choice is defensible if it is documented and consistent.\n\n**Migration.** Existing partners may check only `success` in the body and treat non-2xx as a transport failure, triggering retries or alarms, so this is a breaking change. Options: a new API version or media type that partners opt into; or a request header to opt in, followed by changing the default at a date announced well in advance. Keep the old body fields alongside the problem details during the transition. Measure per partner which mode they use, send `Deprecation` and `Sunset` headers on the old behaviour, and contact the partners who have not moved.',
+    productionImplications:
+      'After the migration, gateway dashboards can show a real error rate and the team can define an availability SLI on 5xx. Expect a visible jump in 4xx rates, which were always there; tag 4xx by error code so that a partner\'s bug and a real problem in your validation are distinguishable. A central error-handling component (for example an exception handler in the web framework) that produces problem details keeps new endpoints consistent, and contract tests stop regressions to 200-with-error.',
+    misconceptions: [
+      {
+        claim: 'Status codes are a stylistic choice, as long as the body is clear.',
+        correction:
+          'Retries, caching, client exception handling, gateways and monitoring rely on the status code. Hiding errors in a 200 body disables all of them.',
+      },
+      {
+        claim: 'Changing status codes is backwards compatible because the body still contains the error code.',
+        correction:
+          'Clients that treat any non-2xx response as a transport failure will now behave differently, for example retrying or discarding the body. It needs an opt-in or versioned rollout.',
+      },
+    ],
+    modelAnswer:
+      'It matters because everything between us and the partner acts on the status code: gateways count 5xx, libraries throw on errors, retry logic retries 5xx and 429, caches may store 200s. With everything as 200, none of that works and every partner hand-parses our body.\n\nThe target is a clear mapping: 400 or 422 for bad input, 401 and 403, 404, 409 for state conflicts, 429 with Retry-After, and 5xx only when we fail. The body becomes RFC 9457 problem details with a stable machine-readable code, so INSUFFICIENT_FUNDS stays a code clients can branch on. I would settle the business cases explicitly, for example insufficient funds as a 422.\n\nBut for existing partners this is a breaking change, since some treat any non-2xx as a network failure. So I would ship it as an opt-in, through a new version or a header, keep the old fields in the body during the transition, measure which partners use which mode, announce a date with Deprecation and Sunset headers, and work through the stragglers. Then I enforce it centrally with shared error handling and contract tests, and the SRE team finally gets an error rate that means something.',
+    followUps: [
+      {
+        prompt: 'A partner\'s client retries every non-2xx response three times. What happens when you switch them to 4xx responses, and what do you do about it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Validation and business errors get retried pointlessly, tripling error traffic from that partner',
+          'If an operation is not idempotent, retries after ambiguous failures can duplicate effects; idempotency keys protect against that',
+          'Document which codes are retryable (429, 503, some 5xx) and send Retry-After',
+          'Work with the partner before switching them; use the opt-in so they move when their client is fixed',
+        ],
+        modelAnswer:
+          'Their 4xx responses would be retried three times, so validation errors become four requests each, and anything non-idempotent becomes a risk if a 5xx was ambiguous. Our side is protected by idempotency keys on the writes, but the real fix is communication: our documentation lists exactly which codes are retryable, 429 and 503 with Retry-After and some 5xx, and that 4xx are final. Because the change is opt-in, that partner stays on the old behaviour until their client is fixed, and our per-partner telemetry tells us when they switch.',
+      },
+      {
+        prompt: 'Should a card payment declined by the issuer be an HTTP error at all?',
+        difficulty: 'expert',
+        keyPoints: [
+          'If the API creates a payment resource that records the attempt, the request succeeded: 201 with a resource whose status is DECLINED',
+          'If the operation was not performed because the request cannot be honoured, a 4xx such as 422 or 402 communicates that',
+          'The choice depends on whether the decline is an outcome to persist and query later or a rejection of the request',
+          'Consistency across endpoints and clear documentation matter more than the specific choice',
+        ],
+        modelAnswer:
+          'It depends on what the request means. If POST payments creates a payment attempt that we store, and the issuer declines it, the request itself succeeded: I would return 201 with a payment whose status is declined and a decline reason, and the partner can fetch it later. If instead the API is a command that was simply not carried out, a 4xx such as 422 is fair. For a payments API I prefer the first, because declines are normal business outcomes that need an audit trail, and treating them as errors inflates error metrics with things that are not failures of our system.',
+      },
+    ],
+    prerequisites: ['HTTP status code classes', 'API versioning'],
+    versions: [{ tech: 'HTTP', range: 'RFC 9110 (2022), RFC 9457 (2023)', note: 'RFC 9457 obsoletes RFC 7807 for problem details.' }],
+    references: [
+      { title: 'RFC 9110: HTTP Semantics, Status Codes', url: 'https://www.rfc-editor.org/rfc/rfc9110', kind: 'spec', locator: 'Section 15' },
+      { title: 'RFC 9457: Problem Details for HTTP APIs', url: 'https://www.rfc-editor.org/rfc/rfc9457', kind: 'spec' },
+      { title: 'RFC 8594: The Sunset HTTP Header Field', url: 'https://www.rfc-editor.org/rfc/rfc8594', kind: 'spec' },
+      { title: 'RFC 9745: The Deprecation HTTP Response Header Field', url: 'https://www.rfc-editor.org/rfc/rfc9745', kind: 'spec' },
+    ],
+    estimatedSeconds: 540,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

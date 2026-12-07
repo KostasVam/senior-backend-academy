@@ -354,4 +354,548 @@ export default defineQuestions('concurrency', 'coordination-virtual-threads', [
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'concurrency-coordination-004',
+    tags: ['count-down-latch', 'semaphore', 'synchronizers', 'permits'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'A latch and a semaphore pushed past their initial counts',
+    prompt: 'A single thread counts a latch down more often than its initial count, and releases a semaphore more often than it acquired it. What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.concurrent.CountDownLatch;
+          import java.util.concurrent.Semaphore;
+          import java.util.concurrent.TimeUnit;
+
+          public class PastTheCount {
+              public static void main(String[] args) throws InterruptedException {
+                  CountDownLatch latch = new CountDownLatch(2);
+                  latch.countDown();
+                  latch.countDown();
+                  latch.countDown();
+                  System.out.println("latch count: " + latch.getCount());
+                  System.out.println("latch await: " + latch.await(1, TimeUnit.SECONDS));
+
+                  Semaphore permits = new Semaphore(2);
+                  permits.acquire();
+                  permits.release();
+                  permits.release();
+                  permits.release();
+                  System.out.println("permits: " + permits.availablePermits());
+                  System.out.println("tryAcquire(4): " + permits.tryAcquire(4));
+                  System.out.println("permits: " + permits.availablePermits());
+              }
+          }
+        `,
+        expectedOutput: 'latch count: 0\nlatch await: true\npermits: 4\ntryAcquire(4): true\npermits: 0\n',
+      },
+    ],
+    options: [
+      {
+        id: 'floor-and-no-ceiling',
+        text: '`latch count: 0`, `latch await: true`, `permits: 4`, `tryAcquire(4): true`, `permits: 0`',
+        rationale:
+          'Correct. A latch stops at zero, and `await` returns at once when the count is already zero. A semaphore has no upper bound and no notion of ownership: each `release()` adds a permit, so the count grows to 4.',
+      },
+      {
+        id: 'negative-latch',
+        text: '`latch count: -1`, `latch await: true`, `permits: 4`, `tryAcquire(4): true`, `permits: 0`',
+        rationale:
+          'The documentation of `countDown` says that if the count is already zero, nothing happens. The count never goes negative.',
+      },
+      {
+        id: 'await-times-out',
+        text: '`latch count: 0`, `latch await: false`, `permits: 4`, `tryAcquire(4): true`, `permits: 0`',
+        rationale:
+          '`await` does not wait for the next transition to zero. If the current count is zero it returns immediately, and the timed version returns `true`. A latch, once open, stays open.',
+      },
+      {
+        id: 'capped-permits',
+        text: '`latch count: 0`, `latch await: true`, `permits: 2`, `tryAcquire(4): false`, `permits: 2`',
+        rationale:
+          'The initial value is not a maximum. `Semaphore` does not remember how many permits it started with, so releases beyond that number raise the count.',
+      },
+      {
+        id: 'release-throws',
+        text: '`latch count: 0` and `latch await: true`, then the third `release()` throws because the thread no longer holds a permit',
+        rationale:
+          'Unlike a lock, a semaphore does not track which thread holds permits. Any thread may call `release()` at any time; the documentation leaves correct usage to the application.',
+      },
+    ],
+    answer: 'floor-and-no-ceiling',
+    explanation:
+      'Both classes are counters with blocking behaviour, but with different rules at the edges.\n\n**`CountDownLatch`** is a one-shot gate:\n\n- `countDown()` decrements the count; at zero it does nothing more. The count cannot go negative and cannot be reset.\n- `await()` blocks until the count reaches zero, and returns immediately if it already is zero. The timed form returns `true` in that case.\n- For a reusable barrier, use `CyclicBarrier` or `Phaser`.\n\n**`Semaphore`** is a permit counter without ownership:\n\n- `acquire()` takes a permit, blocking if none is available. `release()` adds a permit.\n- The documentation states that a thread releasing a permit need not have acquired it. Nothing caps the count at its initial value. Here 2 − 1 + 3 = 4 permits are available, so `tryAcquire(4)` succeeds and leaves 0.\n\nThe absence of ownership is deliberate, since it allows one thread to acquire and another to release, but it means an extra `release()` silently raises the concurrency limit.',
+    productionImplications:
+      'Permit inflation is a real failure mode: a semaphore that limits calls to a dependency drifts upward each time a code path releases without having acquired, typically in a `finally` block that also runs when the acquire failed or timed out. Over days the limit becomes meaningless and the dependency is overloaded. Export `availablePermits()` as a metric and alert if it ever exceeds the configured maximum. For latches, remember they are single use: a latch kept in a field and "reused" for a second phase lets every later `await` pass immediately.',
+    misconceptions: [
+      {
+        claim: 'A semaphore initialised with N permits can never hand out more than N.',
+        correction: 'N is only the starting value. Every `release()` adds a permit, whether or not the releasing thread acquired one.',
+      },
+      {
+        claim: 'Calling `countDown()` too often makes later `await()` calls wait again.',
+        correction: 'Once the count is zero the latch is permanently open. Extra countdowns are ignored and every `await()` returns immediately.',
+      },
+    ],
+    modelAnswer:
+      'It prints latch count zero, await true, permits four, tryAcquire true and permits zero. A latch bottoms out at zero, extra countdowns do nothing, and await returns immediately once it is open; it can never be reset. A semaphore has no ceiling and no owner, so every release adds a permit, even ones that were never acquired, and two minus one plus three gives four. That is why I always pair a release with a successful acquire, and why I watch available permits as a metric on any semaphore that protects a dependency.',
+    followUps: [
+      {
+        prompt: 'Five worker threads must all finish phase 1 before any starts phase 2, and the same happens for ten phases. Why is a `CountDownLatch` awkward here, and what fits better?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A latch cannot be reset, so one latch per phase would be needed',
+          'CyclicBarrier with five parties trips each time all five arrive and resets automatically',
+          'An optional barrier action can run between phases',
+          'Phaser handles a changing number of parties',
+        ],
+      },
+      {
+        prompt: 'How would you guarantee that a semaphore protecting a partner API can never exceed its configured limit, even with buggy callers?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Encapsulate acquire and release in one method that takes the work as a lambda, so callers cannot release on their own',
+          'Release only if the acquire succeeded, typically by acquiring before the try block',
+          'Monitor availablePermits against the configured maximum',
+          'A bulkhead from a resilience library provides the same encapsulation with metrics',
+        ],
+      },
+    ],
+    prerequisites: ['Synchronizers'],
+    versions: [{ tech: 'Java', range: '5+' }],
+    references: [
+      { title: 'CountDownLatch (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html', kind: 'official' },
+      { title: 'Semaphore (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html', kind: 'official' },
+    ],
+    hints: ['Can a latch\'s count go below zero?', 'Does a semaphore remember its initial number of permits?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-coordination-005',
+    tags: ['semaphore', 'concurrency-limits', 'try-finally', 'bulkhead'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A partner concurrency limit that drifts upward',
+    prompt:
+      'This gate should keep at most 50 calls to the partner in flight. After an afternoon with many `PartnerBusyException` responses, monitoring shows 70 to 80 concurrent partner calls, and `availablePermits()` reports more than 50.\n\nSelect the **one line** whose execution makes the limit drift upward.',
+    snippet: {
+      language: 'java',
+      code: code`
+        public class PartnerGate {
+            private final Semaphore permits = new Semaphore(50);
+            private final PartnerClient client;
+
+            public PartnerGate(PartnerClient client) {
+                this.client = client;
+            }
+
+            public Quote quote(QuoteRequest request) throws InterruptedException {
+                try {
+                    if (!permits.tryAcquire(200, TimeUnit.MILLISECONDS)) {
+                        throw new PartnerBusyException();
+                    }
+                    return client.fetch(request);
+                } finally {
+                    permits.release();
+                }
+            }
+        }
+      `,
+    },
+    answer: [16],
+    lineNotes: {
+      '2': 'Fifty permits is the intended limit. The declaration is fine; the count changes later.',
+      '10': 'The `try` starts too early, which is the structural cause, but nothing is executed on this line. The permit is added by the `release()` that the `finally` runs.',
+      '11': 'A timed `tryAcquire` is the right call for a request path: overload becomes a fast failure. When it returns `false`, no permit was taken.',
+      '12': 'Throwing a dedicated overload exception is correct. The trouble is that the `finally` block still runs afterwards.',
+    },
+    explanation:
+      'The `finally` block releases a permit **every time** the method exits, including the exits where no permit was acquired:\n\n- `tryAcquire` times out and returns `false`, and the method throws `PartnerBusyException`;\n- `tryAcquire` is interrupted and throws `InterruptedException`.\n\nIn both cases line 16 adds a permit that was never taken. Because a `Semaphore` has no ownership and no upper bound, the count simply grows. Each overload episode raises the limit further, which is exactly when the limit matters most.\n\nThe fix is to release only after a successful acquire:\n\n```java\nif (!permits.tryAcquire(200, TimeUnit.MILLISECONDS)) {\n    throw new PartnerBusyException();\n}\ntry {\n    return client.fetch(request);\n} finally {\n    permits.release();\n}\n```\n\nThe same rule applies to locks: `lock()` or a successful `tryLock()` comes **before** the `try`, and the `finally` releases only what was acquired. A lock at least fails loudly (`IllegalMonitorStateException`) when released by a non-owner; a semaphore does not.',
+    productionImplications:
+      'This bug is self-reinforcing: overload causes failed acquires, failed acquires inflate the limit, the inflated limit sends more traffic to the struggling partner. It is invisible in tests that never hit the timeout. Expose `availablePermits()` and the number of in-flight calls as metrics; a permit count above the configured maximum is proof of the bug. Prefer a bulkhead from a resilience library or a small helper that takes the call as a lambda, so that acquire and release live in one place and callers cannot get the pairing wrong.',
+    misconceptions: [
+      {
+        claim: 'Releasing in `finally` is always the safe pattern.',
+        correction: 'It is safe only when the `try` starts after a successful acquire. A `finally` that covers the acquire also runs when the acquire failed.',
+      },
+      {
+        claim: 'An extra `release()` on a semaphore throws, like unlocking a lock you do not hold.',
+        correction: 'Semaphores have no owner. An extra release silently adds a permit and permanently raises the limit.',
+      },
+    ],
+    modelAnswer:
+      'The release in the finally block. The try starts before the acquire, so when tryAcquire times out or is interrupted, the method exits through finally and releases a permit it never took. Semaphores have no ownership or ceiling, so each failed acquire raises the limit by one, and an afternoon of overload pushes it well past fifty. I would acquire before the try, throw immediately if that fails, and only then enter a try-finally around the call. And I would export available permits as a metric, because a value above the configured limit proves exactly this bug.',
+    followUps: [
+      {
+        prompt: 'Write a small reusable helper that makes this mistake impossible for callers.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A method such as <T> T withPermit(Duration timeout, Callable<T> work) that owns acquire, try, finally and release',
+          'Throws an overload exception when no permit is available within the timeout',
+          'Callers never see the semaphore',
+          'Can record wait time, rejections and in-flight count as metrics',
+        ],
+      },
+      {
+        prompt: 'The gate is used from virtual threads on JDK 21. Is a `Semaphore` still the right tool, and does waiting in `tryAcquire` pin the carrier?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Yes: with one virtual thread per request, a semaphore is the recommended way to limit concurrency to a resource',
+          'Semaphore is built on java.util.concurrent locks (AbstractQueuedSynchronizer), so waiting unmounts the virtual thread instead of pinning it',
+          'Waiting virtual threads are cheap, so the timeout is what bounds latency',
+          'Pinning would occur only if the wait happened inside a synchronized block on JDK 21 to 23',
+        ],
+      },
+    ],
+    prerequisites: ['Semaphores', 'try/finally'],
+    versions: [],
+    references: [
+      { title: 'Semaphore (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html', kind: 'official' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 5.5.3, Semaphores' },
+    ],
+    hints: ['Which exits from the method run the `finally` block?', 'Does a semaphore know whether the releasing thread holds a permit?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-coordination-006',
+    tags: ['virtual-threads', 'scheduler', 'cpu-bound', 'time-sharing'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'A long CPU-bound loop on a virtual thread',
+    prompt:
+      'True or false: on JDK 21, the virtual-thread scheduler periodically preempts a virtual thread that runs a long CPU-bound loop without ever blocking, so that other virtual threads waiting for a carrier thread get a turn.',
+    answer: false,
+    explanation:
+      'False. JEP 444 states that the scheduler does not currently implement **time sharing**, meaning the forceful preemption of a thread after it has used a quantum of CPU time.\n\nA virtual thread gives up its carrier only when it **blocks** in an operation the JDK can unmount from (socket I/O, `java.util.concurrent` locks and queues, `Thread.sleep` and similar), or when it finishes. A virtual thread that computes for ten seconds without blocking keeps its carrier for ten seconds.\n\nThe operating system still time-slices the **carrier** platform threads among all OS threads, so the process as a whole is not frozen. But within the virtual-thread scheduler, if as many virtual threads as there are carriers (by default one per core) are busy computing, every other virtual thread waits for one of them to finish or block, however short its own work is.\n\nThis is why the JDK documentation describes virtual threads as suited to tasks that spend most of their time blocked, and not to long-running CPU-intensive work.',
+    productionImplications:
+      'A few CPU-heavy requests (large JSON or PDF rendering, cryptography, compression, big in-memory sorts) on virtual threads can add latency to every other request in the process, because they occupy all carriers. Move such work to a bounded platform-thread pool sized to the cores, and keep virtual threads for the blocking, I/O-bound part of the request. When latency spikes coincide with CPU-heavy requests, a thread dump that shows carriers busy in computation, rather than in blocking calls, points to this cause.',
+    misconceptions: [
+      {
+        claim: 'Virtual threads are scheduled like platform threads, with the same preemption.',
+        correction:
+          'Platform threads are preempted by the operating system. Virtual threads are scheduled by the JDK, which switches them only at blocking points; it does not preempt a running virtual thread.',
+      },
+      {
+        claim: 'Because virtual threads are cheap, CPU-bound work runs faster on them.',
+        correction: 'CPU-bound work is limited by cores. Virtual threads add no compute capacity and, without time sharing, can make other work wait longer.',
+      },
+    ],
+    modelAnswer:
+      'False. The virtual-thread scheduler does not do time sharing. A virtual thread only gives up its carrier when it blocks on something the JDK can unmount from, or when it completes. So a long computation keeps its carrier, and if as many virtual threads as there are cores are all computing, everything else waits behind them. The OS still time-slices the carrier threads, but that does not help the queued virtual threads. That is why I keep CPU-heavy work on a bounded platform pool and use virtual threads for the parts of a request that wait on I/O.',
+    followUps: [
+      {
+        prompt: 'A service on virtual threads renders large reports with about 2 seconds of CPU each. How would you structure request handling?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Keep the I/O parts of the request on virtual threads',
+          'Submit rendering to a fixed platform-thread pool sized to roughly the number of cores, with a bounded queue',
+          'The virtual thread waits on the result future cheaply while rendering runs elsewhere',
+          'Reject or queue rendering explicitly when the pool is saturated, instead of letting it occupy carriers',
+        ],
+      },
+      {
+        prompt: 'Could you increase `jdk.virtualThreadScheduler.parallelism` instead? What would that cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'More carriers let more virtual threads run at once, but there are still only as many cores',
+          'CPU-bound virtual threads would then compete for cores through OS time-slicing, like a large platform pool',
+          'It hides the problem and changes the behaviour of the whole scheduler for every workload in the JVM',
+          'Isolating CPU work in its own bounded pool is more predictable',
+        ],
+      },
+    ],
+    prerequisites: ['Virtual threads and carrier threads', 'CPU-bound versus I/O-bound work'],
+    versions: [{ tech: 'Java', range: '21', note: 'JEP 444, which made virtual threads final in JDK 21, states that the scheduler does not implement time sharing.' }],
+    references: [
+      { title: 'JEP 444: Virtual Threads (section "Scheduling virtual threads")', url: 'https://openjdk.org/jeps/444', kind: 'spec' },
+      { title: 'Java SE 21 Core Libraries guide: Virtual Threads', url: 'https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html', kind: 'official' },
+    ],
+    hints: ['At which points does a virtual thread leave its carrier?'],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-coordination-007',
+    tags: ['synchronizers', 'cyclic-barrier', 'count-down-latch', 'synchronous-queue'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Choosing a coordination tool for five situations',
+    prompt: 'Match each coordination problem to the JDK construct that fits it best. Two constructs are not used.',
+    left: [
+      { id: 'startup', text: 'At startup, three loader threads are already running. Each signals once when its cache is warm and then carries on with other work. The main thread must block until all three have signalled.' },
+      { id: 'phases', text: 'Eight worker threads each compute one slice of a simulation step. None may start step *k + 1* until all eight have finished step *k*. This repeats for 10,000 steps.' },
+      { id: 'limit', text: 'At most 20 calls to a licence-limited service may be in progress at any time, across all request threads.' },
+      { id: 'handoff', text: 'A producer hands each item directly to a consumer and must block until a consumer has taken it. No item may ever be buffered.' },
+      { id: 'combine', text: 'A response is built from the results of five asynchronous calls once all of them have completed, without blocking any thread while waiting.' },
+    ],
+    right: [
+      { id: 'latch', text: '`CountDownLatch`' },
+      { id: 'barrier', text: '`CyclicBarrier`' },
+      { id: 'semaphore', text: '`Semaphore`' },
+      { id: 'sync-queue', text: '`SynchronousQueue`' },
+      { id: 'all-of', text: '`CompletableFuture.allOf`' },
+      { id: 'exchanger', text: '`Exchanger`' },
+      { id: 'rw-lock', text: '`ReentrantReadWriteLock`' },
+    ],
+    pairs: { startup: 'latch', phases: 'barrier', limit: 'semaphore', handoff: 'sync-queue', combine: 'all-of' },
+    explanation:
+      '- **`CountDownLatch`** for startup: a one-shot gate. Each loader calls `countDown()` and continues without waiting; the main thread blocks in `await()` until the count reaches zero. A barrier would force the loaders to wait for each other, which the requirement rules out.\n- **`CyclicBarrier`** for the simulation: a fixed number of parties wait for each other at a barrier point, and the barrier resets automatically after each trip, which suits 10,000 repeated phases. A latch cannot be reset.\n- **`Semaphore`** for the licence limit: 20 permits, acquired before each call and released afterwards in a `finally` block.\n- **`SynchronousQueue`** for the direct handoff: it has no capacity, so each `put` waits for a matching `take`. It is the queue `Executors.newCachedThreadPool` uses to hand tasks directly to threads.\n- **`CompletableFuture.allOf`** to combine five asynchronous results: it returns a future that completes when all inputs have completed, and further stages are attached without blocking any thread.\n\n`Exchanger` swaps objects between exactly two threads at a meeting point, for example a filling buffer and a draining buffer, and `ReentrantReadWriteLock` protects shared data with shared reads and exclusive writes. Neither matches a problem here.',
+    productionImplications:
+      'Choosing the construct that matches the shape of the problem removes most hand-written coordination code, and with it a class of bugs: lost notifications, missing `finally` blocks, incorrect counters. Every blocking construct also needs a timeout story in server code: `await(timeout)`, `tryAcquire(timeout)`, `offer(timeout)`. A barrier also has a failure mode a latch lacks: if one party throws or times out, the barrier is broken and every other waiting party gets `BrokenBarrierException`, which must be handled.',
+    misconceptions: [
+      {
+        claim: 'A `CountDownLatch` and a `CyclicBarrier` are interchangeable.',
+        correction: 'A latch lets signalling threads continue and cannot be reused. A barrier makes the parties wait for each other and resets after each trip.',
+      },
+      {
+        claim: 'A `SynchronousQueue` is a queue with capacity one.',
+        correction: 'It has capacity zero. An element is never stored; a `put` completes only when another thread takes the element.',
+      },
+    ],
+    modelAnswer:
+      'Startup is a countdown latch: the loaders count down and keep going, and main waits for zero. The simulation phases are a cyclic barrier, because the eight workers must wait for each other and the barrier resets after every step. The licence limit is a semaphore with twenty permits. The direct handoff with no buffering is a synchronous queue, which has zero capacity, so put waits for a take. And combining five async results without blocking is CompletableFuture allOf. Exchanger and the read-write lock are the leftovers: one swaps objects between exactly two threads, the other separates readers and writers of shared data.',
+    followUps: [
+      {
+        prompt: 'In the simulation, one worker throws an exception during step 512. What happens to the other seven, and how should the code respond?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If the failing worker never reaches await, the others wait until a timeout or interruption breaks the barrier',
+          'When the barrier is broken, waiting parties receive BrokenBarrierException',
+          'Use await with a timeout, catch the exception, and stop or reset the computation consistently',
+          'Reset is only safe when all parties agree on the restart point',
+        ],
+      },
+      {
+        prompt: 'When would you use a `Phaser` instead of a `CyclicBarrier`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'When the number of parties changes over time: parties can register and deregister between phases',
+          'When some threads only need to signal arrival without waiting (arrive versus arriveAndAwaitAdvance)',
+          'Phasers can be tiered to reduce contention with many parties',
+          'For a fixed set of parties, CyclicBarrier is simpler',
+        ],
+      },
+    ],
+    prerequisites: ['Synchronizers', 'Blocking queues', 'CompletableFuture basics'],
+    versions: [{ tech: 'Java', range: '8+', note: 'CompletableFuture requires Java 8; the other constructs exist since Java 5.' }],
+    references: [
+      { title: 'CyclicBarrier (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html', kind: 'official' },
+      { title: 'SynchronousQueue (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/SynchronousQueue.html', kind: 'official' },
+      { title: 'CountDownLatch (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html', kind: 'official' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 5.5, Synchronizers' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-coordination-008',
+    tags: ['virtual-threads', 'daemon-threads', 'thread-priority', 'thread-local'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Side effects of moving a batch tool onto virtual threads',
+    prompt:
+      'A command-line batch tool used to run its tasks on a fixed pool of platform threads created by `Executors.newFixedThreadPool`. On JDK 21 it is changed to start one virtual thread per task with `Thread.ofVirtual().start(task)`, and nothing else is changed.\n\nWhich consequences should the team expect? Select all that apply.',
+    options: [
+      {
+        id: 'daemon',
+        text: 'If `main` returns after starting the tasks without waiting for them, the JVM can exit while tasks are still running.',
+        rationale:
+          'Correct. Virtual threads are always daemon threads, so they do not keep the JVM alive. The old pool\'s worker threads were non-daemon and did. The tool must now join the threads or use an executor and wait for it.',
+      },
+      {
+        id: 'priority',
+        text: 'Calls to `setPriority(Thread.MAX_PRIORITY)` that were used to favour urgent tasks no longer have any effect.',
+        rationale:
+          'Correct. The priority of a virtual thread is always `NORM_PRIORITY`, and `setPriority` ignores the argument. Urgency has to be expressed differently, for example with separate limits or queues.',
+      },
+      {
+        id: 'thread-local',
+        text: 'A value one task leaves in a `ThreadLocal` is never visible to a later task, even if the task forgets to call `remove()`.',
+        rationale:
+          'Correct. Every task runs on a new virtual thread that is never reused, so thread-local values cannot leak from one task to the next. (They still cost memory for as long as each thread lives.)',
+      },
+      {
+        id: 'take-pins',
+        text: 'A task blocked in `BlockingQueue.take()` keeps its carrier thread occupied, so only as many tasks as there are cores can wait at the same time.',
+        rationale:
+          '`BlockingQueue` implementations are built on `java.util.concurrent` locks and conditions. A virtual thread blocked in `take()` unmounts and frees its carrier, which is the main point of virtual threads.',
+      },
+      {
+        id: 'set-daemon',
+        text: 'A task can make the JVM wait for it by calling `Thread.currentThread().setDaemon(false)` at its start.',
+        rationale:
+          'The daemon status of a virtual thread cannot be changed to `false`; `setDaemon(false)` throws `IllegalArgumentException`.',
+      },
+      {
+        id: 'no-limits',
+        text: 'Tasks that each use a database connection no longer need any limit on how many run at once, because virtual threads are cheap.',
+        rationale:
+          'Thread cost was never the constraint the old pool size protected. The fixed pool also limited concurrent database use; without it, thousands of tasks compete for the connection pool and time out. Use a semaphore or keep a bounded number of tasks in flight.',
+      },
+    ],
+    answer: ['daemon', 'priority', 'thread-local'],
+    explanation:
+      'Moving from a pool of platform threads to a thread per task changes several properties that code may have relied on implicitly:\n\n- **Daemon status.** `Executors.newFixedThreadPool` uses a thread factory that creates non-daemon threads, so the JVM waited for the pool. Virtual threads are always daemon threads; `isDaemon()` returns `true` and `setDaemon(false)` throws `IllegalArgumentException`. A `main` method that used to "just end" now needs to wait, for example with `try (var executor = Executors.newVirtualThreadPerTaskExecutor()) { ... }`, whose `close()` waits for submitted tasks.\n- **Priority.** Virtual threads have a fixed priority of `NORM_PRIORITY`; `setPriority` is ignored.\n- **Thread-locals.** They are fully supported, but because virtual threads are not pooled, each task starts with fresh values. That removes the leak from one task to the next that pooled threads suffer from, and it also defeats thread-locals used as per-thread caches.\n- **Blocking.** Blocking in `java.util.concurrent` constructs, sockets and sleep unmounts the virtual thread; that is unchanged good news.\n- **Limits.** The pool size was also a concurrency limit for every resource the tasks use. Removing it requires an explicit limit for scarce resources.',
+    productionImplications:
+      'The daemon change causes the most surprising incident: a batch tool that exits with status 0 after doing part of its work, with no error. Code reviews of a migration should search for `setPriority`, `setDaemon`, thread-local caches and any assumption that the pool size bounds resource use. Use `Executors.newVirtualThreadPerTaskExecutor()` in a try-with-resources block rather than starting raw threads, so that waiting for completion and propagating failures stay structured.',
+    misconceptions: [
+      {
+        claim: 'A virtual thread is a platform thread with a smaller stack, so all thread properties carry over.',
+        correction: 'Virtual threads differ in observable ways: always daemon, fixed priority, never pooled, scheduled by the JDK rather than the operating system.',
+      },
+      {
+        claim: 'Blocking a virtual thread on a queue blocks the underlying OS thread.',
+        correction: 'Blocking in `java.util.concurrent` and most JDK I/O unmounts the virtual thread and frees the carrier. The exceptions are pinning cases and some file I/O, for which the scheduler compensates.',
+      },
+    ],
+    modelAnswer:
+      'Three of these will bite. Virtual threads are always daemon threads, so if main returns without waiting, the JVM can exit mid-batch, whereas the old pool threads were non-daemon and kept it alive. Thread priorities are ignored on virtual threads, so any priority-based scheduling is gone. And since every task gets a brand-new thread, leftover thread-local values cannot leak into the next task. The others are wrong: blocking on a queue unmounts the virtual thread, setDaemon false throws, and the old pool size was silently limiting database concurrency, so I would add a semaphore. I would also wrap the work in a virtual-thread-per-task executor in try-with-resources, so main waits for completion.',
+    followUps: [
+      {
+        prompt: 'How do you wait for all tasks and propagate the first failure, using only APIs that are final in JDK 21?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Submit tasks to Executors.newVirtualThreadPerTaskExecutor() inside try-with-resources; close() waits for all tasks',
+          'Keep the returned futures and call get() on each to surface exceptions',
+          'For fail-fast behaviour, cancel the remaining futures when one fails, or use invokeAll and inspect results',
+          'Structured concurrency (StructuredTaskScope) targets this but was still a preview API in JDK 21',
+        ],
+      },
+      {
+        prompt: 'Some of the tasks are urgent. Without thread priorities, how can the tool make sure urgent tasks are not delayed by thousands of ordinary ones?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Priorities only affect CPU scheduling anyway; for I/O-bound tasks the contention is on downstream resources',
+          'Give urgent tasks their own permit pool (separate semaphore) so they never queue behind ordinary tasks for connections',
+          'Or schedule work from a PriorityBlockingQueue consumed by a bounded number of workers',
+          'Bound the number of ordinary tasks in flight so urgent ones always find capacity',
+        ],
+      },
+    ],
+    prerequisites: ['Virtual threads and carrier threads', 'Daemon threads', 'ThreadLocal'],
+    versions: [
+      { tech: 'Java', range: '21+', note: 'Virtual threads are final from JDK 21 (JEP 444). Daemon status and fixed priority are specified in the Thread API.' },
+    ],
+    references: [
+      { title: 'Thread (Java SE 21 API): virtual threads, setDaemon and setPriority', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html', kind: 'official' },
+      { title: 'Java SE 21 Core Libraries guide: Virtual Threads', url: 'https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html', kind: 'official' },
+      { title: 'JEP 444: Virtual Threads', url: 'https://openjdk.org/jeps/444', kind: 'spec' },
+    ],
+    hints: ['What kept the JVM alive while the old pool was working?', 'Are virtual threads ever reused for another task?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'concurrency-coordination-009',
+    tags: ['thread-dumps', 'diagnostics', 'jfr', 'contention', 'concurrent-code-analysis'],
+    difficulty: 'expert',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Diagnosing a service that stops responding with idle CPUs',
+    prompt:
+      'You are on call for a Spring Boot service on Java 21 that uses a servlet container with 200 platform threads, a HikariCP pool of 30 connections and two application executors. Several times a week the service stops responding for a few minutes: health checks time out, CPU usage drops to almost nothing, and then it recovers by itself or is restarted by Kubernetes.\n\nHow do you find out whether this is a concurrency problem, and which one? Describe what evidence you capture, how you read it, which hypotheses each pattern supports or rules out, and what you would change so that the next occurrence is diagnosable within minutes.',
+    rubric: [
+      { id: 'capture-first', text: 'Captures evidence before restarting: several thread dumps a few seconds apart (jcmd Thread.print or jstack), plus pool and GC metrics for the window', weight: 3, level: 'must' },
+      { id: 'read-states', text: 'Reads thread states correctly: BLOCKED on a monitor, WAITING or TIMED_WAITING parked on a lock, condition or future, and RUNNABLE inside a socket read', weight: 3, level: 'must' },
+      { id: 'owner', text: 'Follows contention to its source: finds the thread holding the lock or resource that the others wait for, and what that thread is itself doing', weight: 3, level: 'must' },
+      { id: 'hypotheses', text: 'Distinguishes the main hypotheses: lock deadlock, a slow lock holder, connection-pool exhaustion, thread-starvation deadlock in an executor, a downstream call without timeout, and a long GC or safepoint pause', weight: 2, level: 'senior' },
+      { id: 'compare-dumps', text: 'Compares successive dumps: threads stuck on the same frame indicate a hang, changing frames indicate slow progress', weight: 2, level: 'senior' },
+      { id: 'jfr', text: 'Uses JFR to measure waiting over time: monitor-enter, thread-park and socket-read events, with durations and stacks', weight: 2, level: 'senior' },
+      { id: 'prepare', text: 'Prepares for next time: automatic thread dump on failed health check before restart, continuous JFR, pool metrics (active, pending, wait time), timeouts everywhere', weight: 2, level: 'staff' },
+      { id: 'liveness', text: 'Notes that an aggressive liveness probe destroys the evidence and can turn a recoverable stall into restarts, and adjusts probe design', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Restarts first and looks for the cause afterwards',
+      'Takes a single thread dump and draws conclusions from it',
+      'Assumes the JVM deadlock detector would report every kind of hang',
+      'Proposes increasing thread or connection pool sizes before identifying the bottleneck',
+      'Ignores the low CPU and suspects a CPU-bound hot loop',
+    ],
+    explanation:
+      '**Low CPU plus no responses means threads are waiting.** The question is on what. A thread dump answers it, but only if captured during the stall, which is why automation matters.\n\n**Capture.** Take three to five dumps a few seconds apart with `jcmd <pid> Thread.print` (or `jstack -l`, which adds owned `java.util.concurrent` locks). At the same time record HikariCP metrics (active, idle, pending threads, acquisition time), executor queue depth and active count, and the GC log.\n\n**Read.**\n\n- Many threads `BLOCKED (on object monitor)` waiting for the same monitor: find the thread that owns it ("locked <0x…>") and look at what *it* is doing. Often it holds a lock while making a remote call.\n- A "Found one Java-level deadlock" section: a lock-ordering deadlock. That would not recover by itself, so it does not fit episodes that end on their own.\n- Request threads `TIMED_WAITING` in the connection pool\'s borrow method: pool exhaustion. Then look at what the 30 connection holders are doing, typically a slow query, a lock in the database, or a transaction held open across an HTTP call.\n- Threads `WAITING` in `FutureTask.get` or `CompletableFuture.join` while the executor\'s own threads also wait: a thread-starvation deadlock, which the deadlock detector does not report.\n- Threads `RUNNABLE` in `SocketInputStream.read` or similar: a downstream call without a read timeout; `RUNNABLE` here does not mean using CPU.\n- All threads at a safepoint with a long GC pause in the log: not a concurrency problem at all.\n\n**Compare dumps.** Identical stacks across dumps mean a real hang; changing frames mean slow progress under contention.\n\n**Measure over time.** A JFR recording shows `jdk.JavaMonitorEnter`, `jdk.ThreadPark` and `jdk.SocketRead` events with durations and stack traces, which turns "who waits on what" into a ranked list.\n\n**Prepare for next time.** Dump threads automatically when the health check fails, before Kubernetes restarts the pod; run continuous JFR with a ring buffer; export pool metrics; set timeouts on every pool acquisition and remote call, so a stall turns into errors that point at the cause.',
+    productionImplications:
+      'The most common outcome of such an investigation is mundane: a remote call or slow query without a timeout, made while holding a lock or a connection, so that one slow dependency drains a shared pool and every other request queues behind it. Liveness probes that restart the pod after a few seconds of unresponsiveness destroy the evidence and can amplify the problem by dropping in-flight work; keep liveness checks cheap and lenient, and use readiness to shed traffic. Virtual threads change the tooling slightly: `jcmd <pid> Thread.dump_to_file -format=json` is needed to see them, because `Thread.print` lists platform threads only.',
+    misconceptions: [
+      {
+        claim: 'If the JVM had a deadlock, the thread dump would say so.',
+        correction:
+          'The detector finds cycles of threads waiting for monitors or ownable synchronizers held by each other. Pool exhaustion, starvation deadlocks and waits on remote calls are not reported.',
+      },
+      {
+        claim: 'A thread in state RUNNABLE is using CPU.',
+        correction: 'Threads blocked in native socket reads are reported as RUNNABLE. Low CPU with many RUNNABLE threads in I/O frames points to slow or hung downstream calls.',
+      },
+    ],
+    modelAnswer:
+      'Low CPU with no responses tells me threads are waiting rather than working, so the job is to find out what they wait for, and that needs evidence from inside the stall. First I would capture several thread dumps a few seconds apart with jcmd, together with connection-pool and executor metrics and the GC log, before anything restarts the pod.\n\nThen I read the dumps by pattern. Lots of threads blocked on one monitor: I find the owner and look at what it is doing, often a remote call under a lock. A reported Java-level deadlock would not recover by itself, so it is unlikely given the symptoms. Request threads waiting in the Hikari borrow method mean pool exhaustion, and then the question is what the thirty connection holders are doing. Threads waiting on futures while the executor\'s own threads wait too is starvation inside a pool, which the deadlock detector does not catch. Threads that are runnable in socket reads are calls without read timeouts. And a long GC pause in the log would rule out concurrency entirely. Comparing dumps tells me whether it is a true hang or slow progress, and a JFR recording quantifies monitor, park and socket waits.\n\nFor next time I would add an automatic thread dump when the health check fails, continuous JFR, pool wait-time metrics, timeouts on every acquisition and call, and a more lenient liveness probe so we stop destroying the evidence.',
+    followUps: [
+      {
+        prompt: 'The dumps show 180 request threads in `TIMED_WAITING` inside the connection pool, and all 30 connection holders `RUNNABLE` in a socket read from a partner HTTP API. What happened, and what do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Requests hold a database connection, and probably an open transaction, across a slow partner call',
+          'The partner slowed down, the 30 connections stayed checked out, and every other request queued for a connection',
+          'Move the remote call outside the transaction and connection scope',
+          'Set connect and read timeouts on the HTTP client, and a sensible connection-acquisition timeout on the pool',
+          'Consider a bulkhead for the partner so its slowness cannot occupy shared resources',
+        ],
+        modelAnswer:
+          'The requests are holding database connections while they wait for the partner. Most likely a transactional method makes the HTTP call in the middle, so when the partner slowed down, all thirty connections stayed checked out waiting on sockets, and the other hundred and eighty requests queued for a connection. The database itself is probably idle. I would restructure so the remote call happens outside the transaction, put connect and read timeouts on the HTTP client, keep the pool\'s acquisition timeout short so overload fails fast, and give the partner its own bulkhead. Raising the pool to a hundred connections would only move the queue.',
+      },
+      {
+        prompt: 'The service is moved to virtual threads. Which parts of your diagnostic approach change?',
+        difficulty: 'expert',
+        keyPoints: [
+          'jcmd Thread.print shows platform threads only; use jcmd <pid> Thread.dump_to_file -format=json (or plain text) to include virtual threads',
+          'There may be hundreds of thousands of threads, so dumps must be analysed with tooling, grouped by stack',
+          'Thread-pool saturation metrics lose meaning; semaphore waits, connection-pool pending counts and in-flight gauges replace them',
+          'On JDK 21 to 23, check jdk.VirtualThreadPinned events for synchronized blocks around blocking calls; JDK 24 removed that cause',
+          'A ceiling of throughput at the number of carriers with idle CPU suggests pinning',
+        ],
+        modelAnswer:
+          'Mostly the tooling. The classic thread print only shows platform threads, so I would use jcmd with Thread.dump_to_file, which writes all virtual threads, in JSON if I want to process it. There can be a huge number of them, so I group by stack rather than reading. Pool-based signals change too: there is no busy-thread count any more, so I rely on connection-pool pending counts, semaphore wait times and in-flight gauges. And on JDK 21 to 23 I add pinning to the hypotheses, checking the virtual-thread-pinned events in JFR, because a synchronized block around I/O can cap the service at the number of carriers while the CPU sits idle. On JDK 24 and later that particular cause is gone.',
+      },
+      {
+        prompt: 'How would you make the system capture the right evidence automatically, without hurting availability?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Continuous JFR with a bounded ring buffer and a dump on demand or on exit',
+          'A watchdog or the failing health check triggers a thread dump and a JFR dump before the restart',
+          'Store artefacts outside the pod (volume or upload) so they survive the restart',
+          'Separate liveness from readiness: readiness removes the instance from traffic, liveness restarts only after a longer grace period',
+          'Rate-limit dumps so a flapping instance does not spend its time dumping',
+        ],
+        modelAnswer:
+          'I would run JFR continuously with a size- or age-limited ring buffer, which costs very little. Then I attach evidence capture to the failure signal: when readiness fails for, say, thirty seconds, a small watchdog takes a thread dump and dumps the JFR buffer to a volume or uploads it, before the liveness probe is allowed to restart the pod. Liveness gets a longer grace period than readiness, so traffic is shed first and the process is only killed if it does not recover. I would rate-limit the capture so a flapping instance does not spend all its time writing dumps. The result is that the next stall comes with dumps and a recording from the exact minute it happened.',
+      },
+    ],
+    prerequisites: ['Thread states', 'Reading a thread dump', 'Connection pooling', 'Deadlock'],
+    versions: [
+      { tech: 'Java', range: '21+', note: 'jcmd Thread.dump_to_file lists virtual threads; traditional dumps from jstack and jcmd Thread.print do not (JEP 444).' },
+      { tech: 'Java', range: '24+', note: 'JEP 491 removes pinning caused by synchronized, mentioned in a follow-up.' },
+    ],
+    references: [
+      { title: 'The jcmd Command (Java SE 21 tool reference)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html', kind: 'official' },
+      { title: 'The jstack Command (Java SE 21 tool reference)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html', kind: 'official' },
+      { title: 'JEP 444: Virtual Threads (section "Observing virtual threads")', url: 'https://openjdk.org/jeps/444', kind: 'spec' },
+      {
+        title: 'ThreadMXBean (Java SE 21 API): findDeadlockedThreads',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.management/java/lang/management/ThreadMXBean.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

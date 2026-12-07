@@ -407,4 +407,469 @@ export default defineQuestions('python', 'functions-protocols', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'python-functions-004',
+    tags: ['exceptions', 'try-finally', 'control-flow', 'pep-765'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'A return statement inside a finally block',
+    prompt:
+      'Assume CPython 3.11 to 3.13. In a function, if the `finally` block of a `try` statement executes `return`, an exception raised in the `try` block is discarded, and the caller receives the returned value as if nothing had failed.',
+    answer: true,
+    explanation:
+      'The statement is **true**. When the `try` block raises, the exception is saved and the `finally` block runs. If the `finally` block finishes normally, the saved exception is re-raised. If it leaves the block with `return`, `break` or `continue`, the saved exception is **discarded**; the language reference states this explicitly.\n\n```python\ndef post_entry():\n    try:\n        raise ValueError("ledger closed")\n    finally:\n        return "ok"     # the ValueError is lost\n\npost_entry()            # returns "ok"\n```\n\nThe same applies to an exception raised inside an `except` block, and a `return` in `finally` also overrides a `return` in the `try` block.\n\n**Version note.** PEP 765 made the compiler emit a `SyntaxWarning` from Python 3.14 when `return`, `break` or `continue` leaves a `finally` block. The runtime behaviour is unchanged; the warning exists because the pattern almost always hides errors by accident.',
+    productionImplications:
+      'A `return` in `finally` turns failures into silent successes: a payment that failed to post reports "ok", a cleanup helper hides the original error, and nothing reaches logs or error tracking. Keep `finally` for releasing resources and put return values after the `try` statement. Linters flag the pattern (Ruff rule B012), and from 3.14 the compiler warns; treat that warning as an error in CI.',
+    misconceptions: [
+      {
+        claim: '`finally` only runs cleanup and can never change whether an exception propagates.',
+        correction: 'Leaving `finally` with `return`, `break` or `continue` discards the pending exception, and raising a new exception in `finally` replaces it.',
+      },
+      {
+        claim: 'Python 3.14 forbids `return` in `finally`.',
+        correction: 'It emits a `SyntaxWarning` at compile time (PEP 765). The code still runs with the old semantics.',
+      },
+    ],
+    modelAnswer:
+      'True. When the try block raises, Python stores the exception and runs finally. If finally completes normally, the exception is re-raised, but if finally returns, breaks or continues, the stored exception is thrown away and the caller just gets the value. That is why I never return from finally: it turns real failures into silent successes. Since 3.14, PEP 765 makes the compiler warn about it, and linters already flag it.',
+    followUps: [
+      {
+        prompt: 'An exception is raised inside the `finally` block while another exception is already propagating. What does the caller see?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The new exception propagates and replaces the original one',
+          'The original is not lost entirely: it is attached as `__context__` of the new exception',
+          'The traceback shows "During handling of the above exception, another exception occurred"',
+          'Cleanup code in `finally` should itself be guarded so that it does not mask the primary error',
+        ],
+      },
+      {
+        prompt: 'How does `contextlib.ExitStack` help when several cleanup steps can each fail?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It runs registered callbacks in reverse order, like nested `with` statements',
+          'Each callback still runs when an earlier one raises',
+          'Exceptions from later cleanups are chained to earlier ones through `__context__`, so none is silently dropped',
+        ],
+      },
+    ],
+    prerequisites: ['The try statement'],
+    versions: [
+      { tech: 'Python', range: '3.11 to 3.13', note: 'No warning; the exception is discarded silently.' },
+      { tech: 'Python', range: '3.14+', note: 'Same semantics, plus a compile-time SyntaxWarning (PEP 765).' },
+    ],
+    references: [
+      { title: 'The Python Language Reference: The try statement (finally clause)', url: 'https://docs.python.org/3/reference/compound_stmts.html#finally-clause', kind: 'spec' },
+      { title: 'PEP 765: Disallow return/break/continue that exit a finally block', url: 'https://peps.python.org/pep-0765/', kind: 'spec' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-functions-005',
+    tags: ['context-managers', 'exit-protocol', 'exception-suppression', 'with-statement'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Two context managers in one with statement',
+    prompt: 'What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          class Step:
+              def __init__(self, name, swallow=False):
+                  self.name = name
+                  self.swallow = swallow
+
+              def __enter__(self):
+                  print("enter", self.name)
+                  return self
+
+              def __exit__(self, exc_type, exc, tb):
+                  print("exit", self.name, exc_type.__name__ if exc_type else None)
+                  return self.swallow
+
+
+          def transfer():
+              with Step("outer"), Step("inner", swallow=True):
+                  print("body")
+                  raise ValueError("limit exceeded")
+              print("after with")
+              return "done"
+
+
+          print(transfer())
+        `,
+        expectedOutput: 'enter outer\nenter inner\nbody\nexit inner ValueError\nexit outer None\nafter with\ndone\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`enter outer`, `enter inner`, `body`, `exit inner ValueError`, `exit outer ValueError`, `after with`, `done`',
+        rationale:
+          'Once the inner `__exit__` returns a true value, the exception is gone. The outer manager exits as if the block had completed normally and receives `None`.',
+      },
+      {
+        id: 'b',
+        text: '`enter outer`, `enter inner`, `body`, `exit inner ValueError`, `exit outer None`, `after with`, `done`',
+        rationale:
+          'Correct. Managers exit in reverse order. The inner one sees the `ValueError` and suppresses it by returning `True`, so the outer one sees no exception and execution continues after the `with` statement.',
+      },
+      {
+        id: 'c',
+        text: '`enter outer`, `enter inner`, `body`, `exit inner ValueError`, `exit outer ValueError`, then a `ValueError` traceback',
+        rationale:
+          'This assumes the return value of `__exit__` is ignored. A true return value tells the interpreter to suppress the exception.',
+      },
+      {
+        id: 'd',
+        text: '`enter outer`, `enter inner`, `body`, `exit outer ValueError`, `exit inner None`, `after with`, `done`',
+        rationale:
+          'Exits do not happen in entry order. `with A(), B():` is equivalent to a `with B()` nested inside `with A()`, so the inner manager exits first.',
+      },
+      {
+        id: 'e',
+        text: '`enter outer`, `enter inner`, `body`, `exit inner ValueError`, `exit outer None`, `done`',
+        rationale:
+          'Suppression does not jump to the end of the function. Execution resumes with the first statement after the `with` statement, so `after with` is printed.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      '`with A(), B():` means the same as `with A():` containing `with B():`. So:\n\n1. `outer.__enter__` runs, then `inner.__enter__`.\n2. The body prints and raises `ValueError`.\n3. The innermost manager exits first. `inner.__exit__` receives the exception type, value and traceback.\n4. It returns `True`, which **suppresses** the exception. From the outer manager\'s point of view the inner `with` completed normally, so `outer.__exit__` receives `(None, None, None)`.\n5. Execution continues after the `with` statement: `after with`, then the function returns `"done"`.\n\nAny truthy return value suppresses; `None` (the result of a method without `return`) and `False` let the exception propagate. `contextlib.suppress(SomeError)` is a standard manager that does exactly this for listed exception types.',
+    productionImplications:
+      'Suppression in `__exit__` is powerful and dangerous. A helper that returns `True` unconditionally, often by accident (for example `return self.ok` where `ok` happens to be true), swallows every error in the block, including bugs, and the code after the `with` runs on half-finished state. Transaction managers should roll back and return a false value so the error propagates. When reviewing a custom context manager, check the return value of `__exit__` first, and prefer `contextlib.suppress` with a narrow exception type when suppression is intended.',
+    misconceptions: [
+      {
+        claim: 'The return value of `__exit__` does not matter.',
+        correction: 'A true value suppresses the exception that ended the block. Return `None` or `False` unless suppression is the explicit purpose.',
+      },
+      {
+        claim: 'Every context manager in a `with` statement sees the exception raised in the body.',
+        correction: 'Only managers that exit while the exception is still propagating see it. Once an inner manager suppresses it, outer managers see a normal exit.',
+      },
+    ],
+    modelAnswer:
+      'It prints enter outer, enter inner, body, exit inner with ValueError, exit outer with None, after with, and done. Multiple managers in one with statement behave like nesting, so they exit in reverse order. The inner exit gets the exception and returns True, which suppresses it, so the outer manager sees a clean exit and execution continues after the with block. In reviews I check every custom exit method for its return value, because an accidental truthy return silently swallows errors.',
+    followUps: [
+      {
+        prompt: 'With `@contextlib.contextmanager`, how do you suppress an exception, and how do you make sure cleanup runs without suppressing it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The exception is thrown into the generator at the `yield`',
+          'Catching it around the `yield` and not re-raising suppresses it',
+          '`try: yield` with `finally:` runs cleanup and lets the exception propagate',
+          'A generator manager without `try` around `yield` skips its cleanup when the block raises',
+        ],
+      },
+      {
+        prompt: 'What is the difference between an exception raised in `__enter__` and one raised in the body, from the point of view of the same manager\'s `__exit__`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If `__enter__` raises, the `with` statement never started, so that manager\'s `__exit__` is not called',
+          'Managers already entered to its left are exited, receiving the exception',
+          'A manager that acquires two resources in `__enter__` must clean up the first itself if acquiring the second fails',
+          '`contextlib.ExitStack` makes such partial acquisition safe',
+        ],
+      },
+    ],
+    prerequisites: ['The with statement', 'Exception propagation'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Language Reference: The with statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-with-statement', kind: 'spec' },
+      { title: 'Data model: With statement context managers', url: 'https://docs.python.org/3/reference/datamodel.html#with-statement-context-managers', kind: 'spec' },
+    ],
+    hints: ['Rewrite the `with` line as two nested `with` statements.', 'What does a true return value from `__exit__` mean to the interpreter?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-functions-006',
+    tags: ['exceptions', 'exception-chaining', 'library-design', 'error-handling'],
+    difficulty: 'intermediate',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Error handling in a shared HTTP client library',
+    prompt:
+      'Your team maintains a Python client library for a partner payments API; twelve services use it. Today it lets the HTTP library\'s exceptions leak out unchanged, some methods catch `Exception` and return `None`, and production tracebacks often end inside the library without showing the original cause.\n\nHow would you redesign the library\'s error handling? Cover the exception types callers see, how you preserve the cause, what you catch and what you let through, and how callers decide whether to retry.',
+    rubric: [
+      { id: 'hierarchy', text: 'Defines a library-specific hierarchy with one base class and a few subclasses by what the caller can do: transient or timeout, rejected by the partner, authentication, unexpected response', weight: 3, level: 'must' },
+      { id: 'chaining', text: 'Wraps low-level errors with `raise LibraryError(...) from exc` so that `__cause__` and the original traceback are kept', weight: 3, level: 'must' },
+      { id: 'no-swallow', text: 'Removes `except Exception: return None`; failures are raised, not encoded as `None`', weight: 3, level: 'must' },
+      { id: 'narrow', text: 'Catches only the specific exceptions it can translate, and never `BaseException`, `KeyboardInterrupt` or `asyncio.CancelledError`', weight: 2, level: 'senior' },
+      { id: 'structured', text: 'Gives exceptions structured attributes (HTTP status, partner error code, request id, a retryable flag) instead of making callers parse messages', weight: 2, level: 'senior' },
+      { id: 'ambiguous', text: 'Distinguishes a definite failure from an unknown outcome, such as a timeout after the request was sent, and ties retries of non-idempotent calls to an idempotency key', weight: 3, level: 'senior' },
+      { id: 'logging', text: 'Logs at one boundary instead of logging and re-raising at every layer, and keeps secrets and card data out of exception messages', weight: 2, level: 'senior' },
+      { id: 'compat', text: 'Plans the migration: keeps the old exception types catchable for a deprecation period (for example by multiple inheritance), versions the change and documents it', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Keeps returning None or a status string on failure',
+      'Catches BaseException or a bare except and continues',
+      'Retries every error automatically, including timeouts on payment creation',
+      'Uses raise ... from None by default, discarding the cause',
+    ],
+    explanation:
+      'The rubric lists signals of a strong answer, not one required design.\n\n**Types by caller decision.** Callers need to answer a few questions: can I retry, should I fix my request, are my credentials wrong, is the partner broken. A small hierarchy such as `PaymentsError` with `PaymentsTimeout`, `PaymentsUnavailable`, `PaymentRejected`, `AuthenticationFailed` and `UnexpectedResponse` answers them. Too many types are as unhelpful as one.\n\n**Chaining.** Inside the library, translate at the boundary with `raise PaymentsUnavailable(...) from exc`. The traceback then shows both exceptions ("The above exception was the direct cause of the following exception"), and the original stays available as `__cause__`. Raising inside an `except` block without `from` still records `__context__`, but `from` states the intent. `from None` suppresses the context and is right only when the cause is noise or would leak sensitive data.\n\n**Catch narrowly.** Translate the HTTP library\'s documented exceptions and nothing else. Programming errors (`TypeError`, `KeyError` in the library\'s own code) should surface as such. Never catch `BaseException`: `KeyboardInterrupt`, `SystemExit` and, since Python 3.8, `asyncio.CancelledError` derive from it, and swallowing cancellation breaks timeouts and shutdown.\n\n**Structured data and retry signals.** Attach status, partner error code, a request or correlation id, and a `retryable` attribute. A timeout after the request body was sent is an **unknown outcome**: the payment may exist. Retrying is safe only with an idempotency key that the partner deduplicates on.\n\n**Logging.** Log once, where the error is handled, with the correlation id. Exception messages end up in logs and error trackers, so they must not contain tokens or card numbers.\n\n**Migration.** New exception classes can also inherit from the old leaked types for one major version, so existing `except` clauses keep working while callers move.',
+    productionImplications:
+      'Error handling in a shared library is a public API: changing which exception a method raises can break twelve services\' retry and alerting logic at once. The most expensive defects come from two patterns. Returning `None` on failure moves the crash to an unrelated line far from the cause, often `NoneType has no attribute ...`, and loses the partner\'s error code. Retrying ambiguous failures without idempotency creates duplicate payments. Good exception design shows up in operations: dashboards can count errors by class and partner code, and on-call engineers see the original HTTP error in the chained traceback instead of a bare library frame.',
+    misconceptions: [
+      {
+        claim: 'Wrapping an exception in a library-specific type loses the original error.',
+        correction: '`raise New(...) from exc` keeps the original as `__cause__` and prints both tracebacks.',
+      },
+      {
+        claim: '`except Exception` catches everything, including cancellation and Ctrl+C.',
+        correction: '`KeyboardInterrupt`, `SystemExit` and `asyncio.CancelledError` derive from `BaseException`, not `Exception`. That is deliberate, and code should not catch them to continue.',
+      },
+    ],
+    modelAnswer:
+      'I would start from what callers need to decide: retry, fix the request, fix credentials, or alert. So the library gets one base exception and a handful of subclasses for those cases: timeout or unavailable, rejected by the partner, authentication, and unexpected response. Each carries structured fields: HTTP status, the partner\'s error code, a request id and a retryable flag, so nobody parses messages.\n\nAt the boundary I translate only the HTTP library\'s documented exceptions, using raise from, so the original exception stays as dunder cause and appears in the traceback. Everything else, including programming errors, propagates unchanged, and I never catch BaseException, because cancellation and shutdown live there.\n\nThe return-None pattern goes. A failure is an exception, otherwise the crash happens later somewhere unrelated.\n\nFor retries I separate definite failures from unknown outcomes. A timeout after the payment request was sent might have created the payment, so retrying is only safe with an idempotency key the partner deduplicates on. Finally, it is a breaking change for twelve services, so for one major version the new exceptions also inherit from the old ones, and I document the mapping.',
+    followUps: [
+      {
+        prompt: 'When is `raise ... from None` the right choice, and what does it cost?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It sets `__suppress_context__`, so the implicit context is not printed',
+          'Appropriate when the inner exception is an implementation detail that adds only noise, such as a `KeyError` in a lookup translated to a domain error',
+          'Also appropriate when the inner message could leak secrets or personal data',
+          'The cost is diagnosability: the original is still reachable as `__context__` in code, but no longer printed, so be sure nobody needs it',
+        ],
+        modelAnswer:
+          'I use from None when the inner exception is pure implementation detail, for example a KeyError from a dictionary lookup that I translate into UnknownCurrency, or when its message might contain a token or personal data. It sets the suppress-context flag so the traceback shows only my exception. The original is still attached as dunder context if someone inspects it in code, but it is not printed, so I lose that diagnostic by default. For anything involving I/O or the partner, I keep the cause with a plain raise from.',
+      },
+      {
+        prompt: 'A batch method submits 500 payments concurrently and several fail for different reasons. How should it report the failures?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Raising only the first exception hides the rest and leaves the caller unsure which payments succeeded',
+          'Return a per-item result (success or error) when partial success is normal, so callers can reconcile',
+          'Use an `ExceptionGroup` (3.11+) when the whole call should fail; callers can handle categories with `except*`',
+          'Every item outcome must be identifiable by a client reference or idempotency key so retries target only failed or unknown items',
+        ],
+        modelAnswer:
+          'Raising the first error is wrong because the caller cannot tell which of the other payments went through. If partial success is a normal outcome, I return a result per item, success with the partner id or failure with a typed error, keyed by the client reference. If the contract is that the batch either succeeds or fails, I raise an ExceptionGroup containing all item errors, and callers can handle categories with except star, for example retrying the timeouts and alerting on rejections. Either way, each outcome is tied to an idempotency key, so a retry resubmits only failed or unknown items and never duplicates a payment.',
+      },
+    ],
+    prerequisites: ['Exception hierarchies', 'raise and except', 'Idempotency'],
+    versions: [
+      { tech: 'Python', range: '3.8+', note: '`asyncio.CancelledError` derives from `BaseException`.' },
+      { tech: 'Python', range: '3.11+', note: '`ExceptionGroup` and `except*` (PEP 654).' },
+    ],
+    references: [
+      { title: 'Built-in exceptions: exception context and chaining', url: 'https://docs.python.org/3/library/exceptions.html#exception-context', kind: 'official' },
+      { title: 'The Python Language Reference: The raise statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement', kind: 'spec' },
+      { title: 'PEP 3134: Exception Chaining and Embedded Tracebacks', url: 'https://peps.python.org/pep-3134/', kind: 'spec' },
+    ],
+    estimatedSeconds: 420,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'python-functions-007',
+    tags: ['decorators', 'functools-cache', 'memory-leak', 'methods'],
+    difficulty: 'advanced',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A rate client whose workers grow until they are restarted',
+    prompt:
+      'Worker memory grows steadily until the processes are recycled, the number of open sockets keeps rising, and the rates endpoint calls the partner on almost every request although only about 200 currency pairs are quoted per day.\n\nA requirement you must keep: every request uses its own tenant-scoped HTTP session, so a `RateClient` is created per request.\n\nSelect the **one line** that causes the problem.',
+    snippet: {
+      language: 'python',
+      code: code`
+        import functools
+
+
+        class RateClient:
+            def __init__(self, base_url: str, session):
+                self.base_url = base_url
+                self.session = session
+
+            @functools.cache
+            def rate(self, pair: str, day: str) -> str:
+                resp = self.session.get(f"{self.base_url}/rates/{pair}/{day}")
+                return resp.json()["rate"]
+
+
+        def handle_request(request, tenant_session):
+            client = RateClient("https://rates.example", tenant_session(request.tenant))
+            return client.rate(request.pair, request.day)
+      `,
+    },
+    answer: [9],
+    lineNotes: {
+      '5': 'Storing the session on the instance is normal. It becomes a leak only because something keeps the instance alive.',
+      '11': 'The HTTP call is expected on a cache miss. The question is why nearly every call is a miss.',
+      '16': 'Creating a client per request is the stated requirement. Without something holding on to it, the client and its session would be freed when the request ends.',
+    },
+    explanation:
+      '`functools.cache` (an unbounded `lru_cache`) stores results in a dictionary that belongs to the **decorated function**, which here is defined once on the class and shared by all instances. Its key is made of every argument, **including `self`**.\n\nTwo consequences follow:\n\n- **Leak.** Each cache entry holds a strong reference to its `RateClient`, and through it to the tenant session with its connection pool. No client created by a request is ever freed, so memory and sockets grow for the life of the process.\n- **No hits.** `RateClient` uses the default identity-based hash, and every request creates a new instance, so the key is always new. The cache never returns a stored value, which is why the partner is called every time.\n\nFixes, keeping one client per request:\n\n- Cache on what the result really depends on: a module-level function such as `@functools.lru_cache(maxsize=1024)` on `fetch_rate(pair, day)`, or a TTL cache keyed by `(pair, day)`, with the session passed separately and not part of the key.\n- If a per-instance cache is wanted, keep a dictionary on the instance, so it dies with the instance.\n\nThe Python FAQ discusses this exact trade-off ("How do I cache method calls?"), and Ruff and flake8-bugbear flag `cache` or `lru_cache` on methods as B019.',
+    productionImplications:
+      'Unbounded caches keyed by objects are a common cause of slow memory growth that only shows after hours or days, and container restarts hide it. Here it also exhausts sockets and partner rate limits, because the cache achieves nothing. When adding a cache, decide what the key really is, bound its size, set a time to live for data that changes (exchange rates do), and export its hit ratio: a hit ratio near zero is the clearest symptom of a key that includes something unique per call. `tracemalloc` snapshots or `gc.get_referrers` on a leaked client would point straight at the cache.',
+    misconceptions: [
+      {
+        claim: '`functools.cache` on a method creates a separate cache for each instance.',
+        correction: 'There is one cache on the function object, shared by all instances, and `self` is part of every key, so the cache keeps every instance alive.',
+      },
+      {
+        claim: 'An unbounded cache is harmless when the number of distinct real-world keys is small.',
+        correction: 'The number of distinct *argument tuples* is what counts. One argument that is unique per call, such as a fresh object, makes the cache grow without limit.',
+      },
+    ],
+    modelAnswer:
+      'It is the functools.cache decorator on the method. That cache lives on the function, which is shared by all instances, and self is part of the key. So every request\'s client, with its session and connection pool, stays referenced by the cache forever, which explains the memory and socket growth. And since each request creates a new client with an identity hash, the key is always new, so the cache never hits and we call the partner every time. I would keep the per-request client and move caching to a module-level function keyed by pair and day, bounded and with a time to live because rates change.',
+    followUps: [
+      {
+        prompt: 'Why is `functools.cached_property` not affected by the same leak?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It stores the computed value in the instance\'s own `__dict__`',
+          'The cached value lives and dies with the instance; nothing global references the instance',
+          'It caches one value per instance and takes no arguments, so it does not replace an argument-keyed cache',
+        ],
+      },
+      {
+        prompt: 'The service runs eight worker processes. What does that imply for the fixed module-level cache, and when would you move to a shared cache?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Each process has its own cache, so the partner sees up to eight misses per key and the processes can briefly disagree',
+          'For about 200 keys a day, per-process caching is usually acceptable and avoids a network hop',
+          'A shared cache such as Redis gives one miss per key and consistent values but adds latency, a dependency and a failure mode',
+          'Protect against a stampede when a popular key expires: single-flight per process, or a lock or early refresh in the shared cache',
+        ],
+      },
+    ],
+    prerequisites: ['Decorators', 'Hashing and identity', 'Reference counting'],
+    versions: [{ tech: 'Python', range: '3.9+', note: '`functools.cache` was added in 3.9; `lru_cache` behaves the same way on methods.' }],
+    references: [
+      { title: 'functools.cache and functools.lru_cache', url: 'https://docs.python.org/3/library/functools.html#functools.lru_cache', kind: 'official' },
+      { title: 'Python FAQ: How do I cache method calls?', url: 'https://docs.python.org/3/faq/programming.html#how-do-i-cache-method-calls', kind: 'official' },
+    ],
+    hints: ['Where does the cache dictionary live, and what is in its key?', 'How many `RateClient` instances exist after a thousand requests?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'python-functions-008',
+    tags: ['exception-groups', 'except-star', 'pep-654', 'exceptions'],
+    difficulty: 'advanced',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Handling an exception group with except star clauses',
+    prompt: 'What does this program print on Python 3.11 or later?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def settle(batch):
+              try:
+                  raise ExceptionGroup(
+                      "settlement",
+                      [ValueError("bad amount"), KeyError("iban"), ValueError("bad date"), TypeError("bad row")],
+                  )
+              except* ValueError as eg:
+                  print("values:", len(eg.exceptions))
+              except* KeyError as eg:
+                  print("keys:", len(eg.exceptions))
+              print("settled")
+
+
+          try:
+              settle([])
+          except Exception as exc:
+              print(type(exc).__name__, [type(e).__name__ for e in exc.exceptions])
+        `,
+        expectedOutput: "values: 2\nkeys: 1\nExceptionGroup ['TypeError']\n",
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: "`values: 2`, `keys: 1`, `settled`",
+        rationale:
+          'Unmatched exceptions are not dropped. The `TypeError` matches no `except*` clause, so it is re-raised in a new group and `settled` is never reached.',
+      },
+      {
+        id: 'b',
+        text: "`values: 2`, then `ExceptionGroup ['KeyError', 'TypeError']`",
+        rationale:
+          'This applies the rule of ordinary `except`, where only the first matching clause runs. With `except*`, every clause that matches part of the group runs.',
+      },
+      {
+        id: 'c',
+        text: "`values: 1`, `values: 1`, `keys: 1`, `ExceptionGroup ['TypeError']`",
+        rationale:
+          'An `except*` clause runs at most once. It receives a group containing all matching exceptions, here both `ValueError`s.',
+      },
+      {
+        id: 'd',
+        text: "`values: 2`, `keys: 1`, `ExceptionGroup ['TypeError']`",
+        rationale:
+          'Correct. The `ValueError` clause gets a group of two, the `KeyError` clause a group of one, and the unhandled `TypeError` propagates wrapped in an `ExceptionGroup`.',
+      },
+      {
+        id: 'e',
+        text: "`values: 2`, `keys: 1`, then the last `print` fails because a bare `TypeError` has no `exceptions` attribute",
+        rationale:
+          'The leftover exception is not unwrapped, even when only one remains. What escapes the `try` is an exception group, which has an `exceptions` attribute.',
+      },
+    ],
+    answer: 'd',
+    explanation:
+      'PEP 654 added `ExceptionGroup` and `except*` in Python 3.11 for code that can fail in several independent ways at once, such as concurrent tasks or batch validation.\n\nThe rules for a `try` with `except*` clauses:\n\n- Each clause is tried **in order** against what is still unhandled. If any exceptions in the group match its type, the clause runs **once**, and the variable is bound to an exception group containing only the matching ones (`split` semantics, nested groups included).\n- Several clauses can run for one group: here both the `ValueError` clause (two exceptions) and the `KeyError` clause (one).\n- Whatever no clause handles is **re-raised as an exception group** after the clauses finish, so the code after the `try` does not run. The leftover `TypeError` reaches the caller inside an `ExceptionGroup`.\n\nThe caller\'s plain `except Exception` catches the group, because `ExceptionGroup` derives from `Exception`.',
+    productionImplications:
+      'Exception groups appear in application code mostly through `asyncio.TaskGroup` (3.11+), which raises an `ExceptionGroup` when tasks fail. A plain `except ValueError:` around a task group does **not** catch a `ValueError` raised inside a task, because what propagates is the group; handlers must use `except*` or inspect the group. Logging and error-tracking code should record every member of a group, not only its summary message. When an `except*` clause handles some errors and others propagate, the remaining group still needs a handler further up, or the request fails with all the details intact.',
+    misconceptions: [
+      {
+        claim: 'With `except*`, only the first matching clause runs, as with `except`.',
+        correction: 'Every clause that matches some of the remaining exceptions runs once, in order.',
+      },
+      {
+        claim: 'Exceptions that no `except*` clause matches are discarded.',
+        correction: 'They are re-raised together as an exception group after the clauses run.',
+      },
+    ],
+    modelAnswer:
+      'It prints values two, keys one, and then the caller prints ExceptionGroup with a list holding TypeError. Each except star clause runs once with a sub-group of the matching exceptions, so the ValueError clause sees both value errors and the KeyError clause sees one. Unlike plain except, several clauses can run. The TypeError matches nothing, so it is re-raised as a new exception group, settled is never printed, and the caller\'s except Exception catches the group. This matters with asyncio TaskGroup, where a plain except ValueError does not catch errors from the tasks.',
+    followUps: [
+      {
+        prompt: 'Code inside an `asyncio.TaskGroup` has `try: ... except TimeoutError:` around the whole group, and a task times out. Why is the handler skipped, and how do you fix it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The task group cancels the remaining tasks and raises an `ExceptionGroup` containing the `TimeoutError`',
+          'A plain `except TimeoutError` does not match an `ExceptionGroup`',
+          'Use `except* TimeoutError`, or handle the timeout inside the task itself',
+          'Decide whether one task\'s failure should cancel the others; if not, catch inside the task or use `gather(..., return_exceptions=True)`',
+        ],
+      },
+      {
+        prompt: 'Can you use `break`, `continue` or `return` inside an `except*` clause, and why was it designed that way?',
+        difficulty: 'expert',
+        keyPoints: [
+          'No: they are a `SyntaxError` inside `except*`',
+          'Several clauses may need to run for one group, and the unhandled rest must still be re-raised',
+          'Jumping out of one clause would skip the other handlers and silently drop unhandled exceptions',
+          'Record state in the clause and act on it after the `try` statement',
+        ],
+      },
+    ],
+    prerequisites: ['try and except', 'Exception hierarchy'],
+    versions: [{ tech: 'Python', range: '3.11+', note: '`ExceptionGroup`, `BaseExceptionGroup` and `except*` were added by PEP 654.' }],
+    references: [
+      { title: 'PEP 654: Exception Groups and except*', url: 'https://peps.python.org/pep-0654/', kind: 'spec' },
+      {
+        title: 'Python tutorial: Raising and handling multiple unrelated exceptions',
+        url: 'https://docs.python.org/3/tutorial/errors.html#raising-and-handling-multiple-unrelated-exceptions',
+        kind: 'official',
+      },
+    ],
+    hints: ['How many times can one `except*` clause run, and with what?', 'What happens to the part of the group that no clause matched?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
 ])

@@ -382,4 +382,235 @@ export default defineQuestions('redis-caching', 'caching-patterns', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'redis-patterns-005',
+    tags: ['hit-ratio', 'cache-aside', 'capacity-planning', 'database-load'],
+    difficulty: 'foundational',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Database load when the hit ratio slips by five points',
+    prompt:
+      'A product API serves **20,000 reads per second** through cache-aside: every cache miss causes exactly one database query, and hits cause none. For months the hit ratio has been **95%**. After a change to the cache key format it settles at **90%**; traffic is unchanged.\n\nHow many database queries per second does the product API now send?',
+    unit: 'queries per second',
+    expected: 2000,
+    fullWithinPct: 2,
+    partialWithinFactor: 2,
+    explanation:
+      'Database load is driven by the **miss** ratio, not the hit ratio.\n\n- Before: miss ratio 5%, so 20,000 × 0.05 = **1,000** queries per second.\n- After: miss ratio 10%, so 20,000 × 0.10 = **2,000** queries per second.\n\nA drop of five points in the hit ratio looks small on a dashboard, but it doubles the miss ratio and therefore doubles the load on the database. The same arithmetic explains why going from 99% to 98% also doubles database load, and why a cache that "only" loses a few points during an incident can tip a database sized for the old miss rate into overload.',
+    productionImplications:
+      'Size the database for the miss rate you can realistically see, including cold starts and after deployments that change key formats, not for the steady-state hit ratio. Alert on the miss rate or on misses per second rather than on the hit ratio, because the miss side is what the database feels. When a change touches key formats, serialisation or TTLs, compare misses per second before and after the rollout.',
+    misconceptions: [
+      {
+        claim: 'A hit ratio going from 95% to 90% increases database load by about 5%.',
+        correction: 'Load follows the miss ratio, which doubles from 5% to 10%, so database load doubles.',
+      },
+    ],
+    modelAnswer:
+      'I look at misses, because they are what reach the database. At 95% the miss ratio is 5%, so a thousand queries a second. At 90% it is 10%, so two thousand. Five points of hit ratio doubled the database load, which is why I alert on misses per second rather than the hit ratio.',
+    followUps: [
+      {
+        prompt: 'The database can safely handle 3,000 queries per second. During a deployment the cache is flushed and the hit ratio starts at 0%. What happens, and how do you avoid it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'At 0% hits all 20,000 reads reach the database, almost seven times its safe capacity',
+          'Latency rises, connection pools exhaust, and the cache refills slowly because loads time out',
+          'Avoid flushing; roll out key format changes gradually or warm the new keys before switching',
+          'Add request coalescing and load shedding so a cold cache degrades instead of collapsing',
+        ],
+      },
+    ],
+    prerequisites: ['Cache-aside', 'Hit and miss ratios'],
+    versions: [],
+    references: [
+      { title: 'AWS Builders\' Library: Caching challenges and strategies', url: 'https://aws.amazon.com/builders-library/caching-challenges-and-strategies/', kind: 'article' },
+      { title: 'Redis documentation: Key eviction (using the INFO command)', url: 'https://redis.io/docs/latest/develop/reference/eviction/', kind: 'official' },
+    ],
+    hints: ['Which requests reach the database?'],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-patterns-006',
+    tags: ['cache-aside', 'negative-caching', 'ttl-jitter', 'invalidation', 'cache-penetration'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Completing a defensive cache-aside read and write path',
+    prompt:
+      'Complete this Python (redis-py) cache-aside code for a product catalogue. Requirements:\n\n- an id that does not exist must not cost a database query more than about once a minute; products are created by an import job that never touches the cache;\n- a nightly warm-up writes every product at once, and the resulting reloads must not all happen in the same minute;\n- after `update_product` returns, the next read must not be served the old value from the cache.',
+    template: {
+      language: 'python',
+      code: code`
+        NOT_FOUND = "__not_found__"
+        BASE_TTL = 3600
+
+        def get_product(product_id):
+            key = f"product:{product_id}"
+            cached = r.get(key)
+            if cached == NOT_FOUND:
+                return None
+            if cached is not None:
+                return deserialize(cached)
+            row = db.find_product(product_id)
+            if row is None:
+                {{negative}}
+                return None
+            {{positive}}
+            return row
+
+        def update_product(product_id, fields):
+            db.update_product(product_id, fields)  # commits
+            {{invalidate}}
+      `,
+    },
+    blanks: [
+      {
+        id: 'negative',
+        options: [
+          { id: 'sentinel-short', text: '`r.set(key, NOT_FOUND, ex=60)`', rationale: 'Correct. The miss is remembered for a minute, which bounds database queries for that id, and a product imported later becomes visible within a minute.' },
+          { id: 'sentinel-forever', text: '`r.set(key, NOT_FOUND)`', rationale: 'Without a TTL the sentinel stays until evicted. Because the import job does not touch the cache, a product created later stays "not found" indefinitely.' },
+          { id: 'sentinel-hour', text: '`r.set(key, NOT_FOUND, ex=BASE_TTL)`', rationale: 'This protects the database, but a newly imported product would be reported missing for up to an hour.' },
+          { id: 'nothing', text: '`pass`', rationale: 'Nothing is cached, so every request for a missing id queries the database: cache penetration.' },
+        ],
+        answer: 'sentinel-short',
+      },
+      {
+        id: 'positive',
+        options: [
+          { id: 'jitter', text: '`r.set(key, serialize(row), ex=BASE_TTL + random.randint(0, 600))`', rationale: 'Correct. The random spread of up to ten minutes keeps entries written together from expiring together.' },
+          { id: 'fixed', text: '`r.set(key, serialize(row), ex=BASE_TTL)`', rationale: 'Entries written by the warm-up in the same minute all expire in the same minute an hour later: an avalanche.' },
+          { id: 'no-ttl', text: '`r.set(key, serialize(row))`', rationale: 'No reload storm, but entries never expire, so any missed invalidation is permanent and memory only shrinks through eviction.' },
+          { id: 'setnx', text: '`r.setnx(key, serialize(row))`', rationale: '`SETNX` sets no expiry at all, so it has the same problem as a plain `SET` without a TTL.' },
+        ],
+        answer: 'jitter',
+      },
+      {
+        id: 'invalidate',
+        options: [
+          { id: 'delete', text: '`r.delete(f"product:{product_id}")`', rationale: 'Correct. Deleting after the commit makes the next read load the committed row. Deletes from concurrent writers commute.' },
+          { id: 'set-new', text: '`r.set(f"product:{product_id}", serialize(db.find_product(product_id)), ex=BASE_TTL)`', rationale: 'Writing the value back works for one writer, but two concurrent updates can land their cache writes in the opposite order to their commits, leaving the older value cached.' },
+          { id: 'rely-ttl', text: '`pass  # the TTL will refresh it`', rationale: 'Readers would see the old value for up to an hour and ten minutes, which violates the third requirement.' },
+          { id: 'persist', text: '`r.persist(f"product:{product_id}")`', rationale: '`PERSIST` removes the TTL and keeps the old value, the opposite of what is needed.' },
+        ],
+        answer: 'delete',
+      },
+    ],
+    explanation:
+      'Each blank closes a different hole in plain cache-aside.\n\n**Negative caching.** If nothing is stored when the database has no row, every request for that id goes to the database (cache penetration). Storing a sentinel fixes that, and the TTL decides how long a later insert stays invisible. Since the import job does not invalidate, the TTL is the only thing that ends the "not found" answer, so it must be short: a minute satisfies both requirements.\n\n**Jittered TTL.** Keys written together with the same TTL expire together, and the database takes all their reloads at once (cache avalanche). Adding a random component spreads them out.\n\n**Invalidate by deleting after the commit.** Deleting forces the next reader to load the committed row. Writing the new value instead is vulnerable to two concurrent writers whose cache writes arrive in the opposite order to their commits. A narrow race remains with a reader that loaded the old row just before the commit and writes it after the delete; the TTL bounds it.',
+    productionImplications:
+      'Negative caching needs a bound on how many sentinels an attacker can create: requests for random ids fill the cache with entries that are never useful, so pair it with input validation or a Bloom filter for large id spaces. Jitter is cheap and should be the default in any client helper that sets TTLs. Track the share of reads answered by the sentinel; a sudden rise usually means a crawler, a broken client or a deleted catalogue section. And keep the delete after the commit; deleting before it lets a concurrent reader re-cache the old row immediately.',
+    misconceptions: [
+      {
+        claim: 'Caching "not found" results is dangerous, so missing ids should always go to the database.',
+        correction: 'With a short TTL, negative caching bounds database load for missing ids while keeping new records visible within the TTL.',
+      },
+      {
+        claim: 'TTL jitter only matters for very large caches.',
+        correction: 'It matters whenever many keys are written at the same time, such as after a warm-up, a deployment or a bulk import.',
+      },
+    ],
+    modelAnswer:
+      'For a missing product I cache a sentinel with a short TTL, a minute here, so a missing id costs at most one query a minute and a newly imported product shows up within a minute, since nothing else will invalidate that sentinel. For a found product I add random jitter to the hour TTL, so the entries written by the nightly warm-up do not all expire in the same minute. On update I delete the key after the commit rather than writing the new value, because deletes from concurrent writers cannot land in the wrong order.',
+    followUps: [
+      {
+        prompt: 'A bot requests millions of random product ids. What does the negative cache do to Redis memory, and what would you add?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Every random id creates a sentinel entry for a minute, so memory grows with the request rate times the TTL',
+          'Under an allkeys policy the sentinels evict useful entries and the hit ratio falls',
+          'Validate id format and range before the lookup, and rate-limit per client',
+          'A Bloom filter of existing ids rejects most impossible ids without a cache or database lookup; it must be updated on import',
+        ],
+      },
+    ],
+    prerequisites: ['Cache-aside', 'TTL and expiry'],
+    versions: [],
+    references: [
+      { title: 'AWS Builders\' Library: Caching challenges and strategies', url: 'https://aws.amazon.com/builders-library/caching-challenges-and-strategies/', kind: 'article' },
+      { title: 'Redis documentation: SET', url: 'https://redis.io/docs/latest/commands/set/', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'redis-patterns-007',
+    tags: ['invalidation', 'versioned-keys', 'bulk-invalidation', 'redis-cluster'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Invalidating 300,000 price entries at one instant',
+    prompt:
+      'A shop caches computed prices in Redis Cluster (6 masters) under keys such as `price:{store-17}:sku-88412`; about 300,000 keys exist per store. When a store\'s pricing rules change, all its cached prices must be invalidated. Requirements:\n\n- a page must never mix prices computed under the old and the new rules;\n- Redis must not be blocked, and other stores and other data must be unaffected;\n- the change should take effect within a second.\n\nWhich approach fits best?',
+    options: [
+      {
+        id: 'version-namespace',
+        text: 'Keep a per-store rules version in its own key and include it in every price key; a rules change increments it, and each page reads the version once before looking up its prices.',
+        rationale:
+          'Correct. Incrementing the version is one atomic command, after which every reader computes new key names, so the switch is instantaneous and a page that read the version once uses one rule set throughout. Old entries are never read again and disappear through their TTLs or eviction.',
+      },
+      {
+        id: 'scan-unlink',
+        text: 'Run `SCAN` with the pattern `price:{store-17}:*` on the owning master and `UNLINK` the keys it returns in batches.',
+        rationale:
+          'It does not block Redis, but the sweep takes time. During it some prices are gone and reloaded under the new rules while others are still old, so pages mix rule sets.',
+      },
+      {
+        id: 'keys-del',
+        text: 'Run `KEYS price:{store-17}:*` and delete the result in one `DEL`.',
+        rationale:
+          '`KEYS` walks the whole key space of the node in one call and blocks it, and a single `DEL` of 300,000 keys blocks again. This is the pattern the Redis documentation warns against in production.',
+      },
+      {
+        id: 'flushdb',
+        text: 'Run `FLUSHDB ASYNC` on the master that owns the store\'s hash slot.',
+        rationale:
+          'It is fast and non-blocking, but it deletes every key on that master, including other stores that share its slots and unrelated data, and causes a cold-cache spike.',
+      },
+      {
+        id: 'short-ttl',
+        text: 'Lower the TTL of all price keys to one minute permanently, so rule changes take effect within a minute.',
+        rationale:
+          'This misses the one-second target, and entries expire at different times, so pages still mix old and new prices during the minute. It also raises the steady-state miss rate for every store.',
+      },
+    ],
+    answer: 'version-namespace',
+    explanation:
+      'Deleting many keys and switching atomically are hard to combine: any deletion approach takes time proportional to the number of keys, and during that time the cache holds a mixture.\n\n**Versioned keys** change the question. Instead of removing old entries, make them unreachable:\n\n1. `price-rules-version:{store-17}` holds a number, say 41. Price keys include it: `price:{store-17}:v41:sku-88412`.\n2. A request reads the version once and uses it for every price on the page.\n3. A rules change runs `INCR price-rules-version:{store-17}`. From that moment every reader builds `v42` keys, misses, and computes prices under the new rules.\n4. The `v41` entries are never read again and are removed by their TTL or by eviction.\n\nThe switch is one atomic command, so it is instantaneous and affects only that store. Because a page reads the version once, it cannot mix rule sets.\n\nThe costs: one extra `GET` per page (which can be cached in-process for a very short time if a slightly delayed switch is acceptable), memory for orphaned entries until they expire, and a cold start for the store after each change. The last one can be softened by computing and writing popular `v42` entries **before** incrementing the version.\n\nThe hash tag `{store-17}` keeps the version key and the store\'s price keys in one slot, which is convenient but means one store\'s cache lives on one master.',
+    productionImplications:
+      'Namespace versioning is the standard answer to "invalidate a group of keys", and it needs TTLs on every entry, or an eviction policy that can remove them, otherwise orphaned versions accumulate. Watch the miss spike after each version bump and pre-warm hot entries when it matters. Keep the version key on the same failure domain as the entries: if it is lost in a failover and reset to an older number, readers could find stale entries from an earlier version, so start new versions from a value that cannot repeat, for example a timestamp or a value stored durably elsewhere.',
+    misconceptions: [
+      {
+        claim: 'Bulk invalidation requires finding and deleting every affected key.',
+        correction: 'Changing a version that is part of the key name makes all old entries unreachable at once; their memory is reclaimed later by TTL or eviction.',
+      },
+      {
+        claim: '`SCAN` with `UNLINK` is equivalent to an atomic invalidation, only slower.',
+        correction: 'It does not block Redis, but the cache is in a mixed state for the whole duration of the sweep.',
+      },
+    ],
+    modelAnswer:
+      'Any approach that deletes keys takes time proportional to the number of keys, and during that time the cache holds a mix of old and new prices. So I would not delete; I would version. Each store has a rules-version key, and price keys contain the version. A page reads the version once and looks up all prices under it. A rules change increments the version, which is a single atomic command, so from that instant everyone reads new keys and pages cannot mix rule sets. The old entries are simply never read again and expire. The costs are an extra GET per page, orphaned memory until TTLs run out, and a cold start for that store, which I can soften by pre-computing popular prices under the new version before flipping it.',
+    followUps: [
+      {
+        prompt: 'The version key is lost in a Redis failover and recreated starting from 1. What can go wrong, and how do you prevent it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Readers build keys for version 1, 2, and so on again, and may hit old entries written under those versions before the failover if they have not expired',
+          'Those entries were computed under earlier rules, so stale prices are served',
+          'Use versions that cannot repeat, such as a timestamp or a counter stored durably in the database, or include a random epoch in the key',
+          'Keep TTLs on price entries short enough that collisions with old versions are unlikely to find live data',
+        ],
+      },
+    ],
+    prerequisites: ['Cache invalidation', 'Redis Cluster hash tags', 'SCAN and KEYS'],
+    versions: [{ tech: 'Redis', range: '4.0+', note: 'UNLINK and FLUSHDB ASYNC are available from 4.0.' }],
+    references: [
+      { title: 'Redis documentation: KEYS (warning about production use)', url: 'https://redis.io/docs/latest/commands/keys/', kind: 'official' },
+      { title: 'Redis documentation: SCAN', url: 'https://redis.io/docs/latest/commands/scan/', kind: 'official' },
+      { title: 'AWS Builders\' Library: Caching challenges and strategies', url: 'https://aws.amazon.com/builders-library/caching-challenges-and-strategies/', kind: 'article' },
+    ],
+    hints: ['Can the cache be switched without removing anything from it?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

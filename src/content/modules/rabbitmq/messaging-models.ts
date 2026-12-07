@@ -285,4 +285,207 @@ export default defineQuestions('rabbitmq', 'messaging-models', [
     estimatedSeconds: 540,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'rabbitmq-models-004',
+    tags: ['messaging-patterns', 'competing-consumers', 'publish-subscribe', 'request-reply', 'single-active-consumer', 'rabbitmq-streams'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Building common messaging patterns from RabbitMQ parts',
+    prompt:
+      'Each requirement on the left describes a messaging pattern. Match it with the RabbitMQ construct that implements it most directly. Two constructs on the right are not used.',
+    left: [
+      { id: 'work', text: 'Thumbnail jobs should be spread across however many workers are running; each job must be done by one worker.' },
+      { id: 'fan', text: 'Billing, shipping and analytics each need their own copy of every `order.placed` event and consume at their own pace.' },
+      { id: 'rpc', text: 'A service sends a price-quote request and needs the answer to that particular request back, matched to the request it made.' },
+      { id: 'standby', text: 'A reconciliation job must run on exactly one of three instances at a time, and another instance must take over within seconds if it dies.' },
+      { id: 'reread', text: 'A new risk model must read the last week of payment events, and its team wants to read them again after each bug fix.' },
+    ],
+    right: [
+      { id: 'one-queue-many', text: 'One queue with several consumers attached' },
+      { id: 'queue-per-sub', text: 'One queue per subscribing service, each bound to a fanout or topic exchange' },
+      { id: 'reply-to', text: 'A `reply_to` queue (or direct reply-to) together with a `correlation_id` property' },
+      { id: 'sac', text: 'A queue with single active consumer enabled, with all three instances subscribed' },
+      { id: 'stream', text: 'A stream with retention, read from an offset or timestamp' },
+      { id: 'priority', text: 'A priority queue declared with `x-max-priority`' },
+      { id: 'dlx', text: 'A dead-letter exchange on the job queue' },
+    ],
+    pairs: {
+      work: 'one-queue-many',
+      fan: 'queue-per-sub',
+      rpc: 'reply-to',
+      standby: 'sac',
+      reread: 'stream',
+    },
+    explanation:
+      'RabbitMQ has few primitives, and most patterns are combinations of them.\n\n- **Competing consumers (work queue).** Several consumers on **one queue**. The broker hands each message to one consumer, and adding workers adds throughput.\n- **Publish-subscribe.** One queue **per subscriber**, each bound to an exchange that copies the message to every matching queue. Each subscriber consumes its own queue at its own pace, and a subscriber may itself run competing consumers on its queue.\n- **Request-reply.** The requester sets `reply_to` to a queue it listens on (its own exclusive queue, or the direct reply-to pseudo-queue) and a `correlation_id`; the responder publishes the answer to that queue with the same id, and the requester matches it.\n- **Exclusive processing with failover.** **Single active consumer** on a queue: all instances subscribe, the broker delivers only to one, and promotes another when it goes away.\n- **Re-reading history.** A queue deletes a message once it is acknowledged, so it cannot be read again. A **stream** keeps messages according to retention and lets each reader start at an offset or timestamp, as often as it likes.\n\nA priority queue changes the order in which one queue delivers, and a dead-letter exchange handles messages leaving a queue. Neither implements any of the five requirements.',
+    productionImplications:
+      'Confusing these patterns produces familiar incidents: a "broadcast" built as one shared queue, where each subscriber sees only some events; a request-reply that waits for ever because the reply queue disappeared with its connection; a scheduled job running on every instance because nobody enabled single active consumer. Write down which pattern each flow is, then check the topology against it. For request-reply over a broker, always set a timeout and treat late replies as discardable.',
+    misconceptions: [
+      {
+        claim: 'Several consumers on one queue each receive every message.',
+        correction: 'They compete: each message goes to one of them. Publish-subscribe needs a queue per subscriber.',
+      },
+      {
+        claim: 'A queue can be replayed by a new consumer if the messages are durable.',
+        correction: 'Durability protects messages until they are acknowledged; after that they are deleted. Replay needs a stream or another log.',
+      },
+    ],
+    modelAnswer:
+      'Spreading jobs over workers is competing consumers: one queue, many consumers, each message to one of them. Every service needing its own copy is publish-subscribe: a queue per service bound to a fanout or topic exchange. A reply matched to my request is request-reply: I set reply-to and a correlation id, and the responder answers to that queue. One active instance with hot standbys is single active consumer on the queue. Re-reading last week is not something a queue can do, since messages are deleted on ack, so that is a stream read from an offset or timestamp.',
+    followUps: [
+      {
+        prompt: 'Billing runs four instances and must receive every `order.placed` event exactly once across them, alongside shipping and analytics. How do you combine the patterns?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'One queue per subscribing service, so billing, shipping and analytics each get a copy',
+          'Within billing, the four instances are competing consumers on the billing queue',
+          'Each event is therefore processed by one billing instance (at least once, so handlers stay idempotent)',
+          'Scaling billing never affects the other services',
+        ],
+      },
+    ],
+    prerequisites: ['Exchanges, queues and bindings'],
+    versions: [
+      { tech: 'RabbitMQ', range: '3.8+', note: 'Single active consumer.' },
+      { tech: 'RabbitMQ', range: '3.9+', note: 'Streams.' },
+    ],
+    references: [
+      { title: 'RabbitMQ documentation: Consumers (single active consumer)', url: 'https://www.rabbitmq.com/docs/consumers', kind: 'official' },
+      { title: 'RabbitMQ documentation: Direct Reply-to', url: 'https://www.rabbitmq.com/docs/direct-reply-to', kind: 'official' },
+      { title: 'RabbitMQ documentation: Streams', url: 'https://www.rabbitmq.com/docs/streams', kind: 'official' },
+      { title: 'Enterprise Integration Patterns (Hohpe, Woolf)', kind: 'book', locator: 'Chapter 5, Message Construction: Request-Reply; Chapter 10, Messaging Endpoints: Competing Consumers' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'rabbitmq-models-005',
+    tags: ['competing-consumers', 'backlog', 'consumer-scaling', 'capacity-planning'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Draining a backlog after doubling the workers',
+    prompt:
+      'An image-processing queue has a backlog of **1,200,000** messages after a long incident. Messages keep arriving at a steady **800 per second**. Each worker processes **100 messages per second**, and that rate does not change with the number of workers. The broker and downstream systems are not the bottleneck.\n\nThe team scales from 6 to 12 workers at once. Assuming those rates hold, how many **minutes** after scaling will the queue be empty?',
+    unit: 'minutes',
+    expected: 50,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'A backlog drains at the difference between the consumption rate and the arrival rate, not at the consumption rate.\n\n- Before scaling: 6 × 100 = 600 per second consumed against 800 arriving, so the backlog was **growing** by 200 per second.\n- After scaling: 12 × 100 = 1,200 per second consumed.\n- Net drain: 1,200 − 800 = **400 per second**.\n- Time: 1,200,000 / 400 = 3,000 seconds = **50 minutes**.\n\nThe tempting answer is 1,200,000 / 1,200 = 1,000 seconds, about 17 minutes, which forgets that new messages keep arriving. That error is a factor of three here, and it grows as consumer capacity approaches the arrival rate: with 9 workers the net drain would be 100 per second and the backlog would take more than three hours.',
+    productionImplications:
+      'Plan consumer capacity with headroom over the peak arrival rate, because recovery time after an incident is backlog divided by headroom, not by capacity. Watch the age of the oldest message as well as depth, since that is what users feel. Before scaling consumers, check that the downstream (database, API) can take the extra load; otherwise the extra workers only move the bottleneck. Large backlogs also cost the broker disk and memory, so a long drain is a period of elevated risk.',
+    misconceptions: [
+      {
+        claim: 'Doubling the consumers halves the time to clear a backlog.',
+        correction: 'The drain rate is consumption minus arrival. Doubling consumption from 600 to 1,200 per second takes the drain from minus 200 to plus 400 per second.',
+      },
+    ],
+    modelAnswer:
+      'What matters is the net drain rate. Twelve workers at a hundred each consume twelve hundred a second, but eight hundred keep arriving, so the backlog shrinks by four hundred a second. One point two million divided by four hundred is three thousand seconds, which is fifty minutes. Dividing by twelve hundred would give about seventeen minutes, which is the classic mistake, and it gets much worse as capacity approaches the arrival rate.',
+    followUps: [
+      {
+        prompt: 'The product owner wants the backlog cleared in 20 minutes. How many workers does that need, and what would you check before adding them?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Required net drain: 1,200,000 / 1,200 s = 1,000 per second, so consumption must be 1,800 per second: 18 workers',
+          'Check that the downstream dependencies can handle 1,800 per second',
+          'Check the prefetch and partitioning so the extra workers actually receive messages',
+          'Plan to scale back once the backlog is gone, so normal operation does not run oversized',
+        ],
+      },
+    ],
+    prerequisites: ['Competing consumers', 'Throughput arithmetic'],
+    versions: [],
+    references: [
+      { title: 'RabbitMQ documentation: Consumers', url: 'https://www.rabbitmq.com/docs/consumers', kind: 'official' },
+      { title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures', url: 'https://sre.google/sre-book/addressing-cascading-failures/', kind: 'book' },
+    ],
+    hints: ['Messages keep arriving while the backlog drains.'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'rabbitmq-models-006',
+    tags: ['delivery-guarantees', 'exactly-once', 'idempotent-consumer', 'inbox-pattern', 'deduplication'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'A proposal to drop the deduplication table',
+    prompt:
+      'An account service consumes `payment.settled` messages from a RabbitMQ 4.x quorum queue and credits the account in PostgreSQL. It keeps a `processed_messages` table to skip messages it has already applied.\n\nIn a design review a colleague proposes removing that table: *"We use publisher confirms, quorum queues and manual acknowledgements, so RabbitMQ gives us exactly-once delivery. The table is dead weight."*\n\nHow do you respond? Explain what the setup does and does not guarantee, and what you would keep or change.',
+    rubric: [
+      { id: 'at-least-once', text: 'States that confirms, quorum queues and manual acks together give at-least-once delivery, not exactly-once', weight: 3, level: 'must' },
+      { id: 'dup-sources', text: 'Names concrete sources of duplicates: republish after a lost or late confirm, redelivery after a consumer crash or a lost ack, manual replays', weight: 3, level: 'must' },
+      { id: 'effect-once', text: 'Reframes the goal as an effect applied once (effectively-once processing), achieved by the consumer', weight: 2, level: 'must' },
+      { id: 'atomic', text: 'Insists the dedup record and the account credit are written in the same database transaction, and the ack is sent after the commit', weight: 3, level: 'senior' },
+      { id: 'stable-id', text: 'Requires a stable id assigned by the producer (payment or event id), not a broker delivery tag or a message id generated per publish attempt', weight: 2, level: 'senior' },
+      { id: 'alternatives', text: 'Considers alternatives: natural idempotency (unique constraint on payment id, conditional update), and when they replace the table', weight: 2, level: 'senior' },
+      { id: 'retention', text: 'Addresses retention of the dedup table: how long a duplicate can arrive, and pruning without opening a gap', weight: 1, level: 'staff' },
+      { id: 'kafka-eos', text: 'Can contrast with Kafka exactly-once semantics, which cover read-process-write within Kafka and not side effects in an external database', weight: 1, level: 'staff' },
+      { id: 'test', text: 'Proposes demonstrating the risk (kill the consumer after commit and before ack) rather than arguing in the abstract', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Agrees that the table can be dropped',
+      'Proposes acknowledging before processing to avoid redelivery',
+      'Deduplicates on the delivery tag or the redelivered flag',
+      'Writes the dedup record in a separate transaction from the credit',
+    ],
+    explanation:
+      'Every element of the setup protects against **loss**, and each one does it by allowing **duplication**.\n\n- **Publisher confirms**: if a confirm is lost or late, the publisher cannot tell whether the broker has the message and publishes it again.\n- **Manual acknowledgements**: the consumer commits the credit, then sends the ack. If it crashes, is redeployed or loses its connection in between, the broker redelivers the message, which was already applied.\n- **Operations**: replays from a dead-letter queue, a shovel, or a backfill all resend messages.\n\nThat is **at-least-once delivery**. No broker can make delivery exactly-once to a consumer with external side effects, because the ack and the database commit are two separate actions in two systems. What the business needs is that the **effect** happens once, and only the consumer can ensure that.\n\nThe `processed_messages` table is the standard way (the inbox or idempotent-consumer pattern), provided that:\n\n1. the id is **stable**: assigned by the producer to the event (for example the payment id), so a republished copy carries the same id; a delivery tag or a per-attempt id does not work;\n2. inserting the id and crediting the account happen in **one transaction**, with a unique constraint on the id, and the ack is sent after the commit;\n3. the table is kept long enough to cover the longest delay with which a duplicate can arrive, including replays.\n\nIf the operation is naturally idempotent, the table may be redundant: a unique constraint on `payment_id` in the ledger entries table gives the same protection. Without either, removing the table turns every redelivery into a double credit.',
+    productionImplications:
+      'Duplicates are rare in steady state and common during exactly the events that matter: deployments, broker failovers, network partitions and replays after incidents. A consumer that is not idempotent therefore fails at the worst time and in a way that looks like a financial bug. Prove the property with a test that kills the consumer between commit and ack, and monitor the rate of skipped duplicates: a sudden rise usually reveals a publisher retry storm or a replay.',
+    misconceptions: [
+      {
+        claim: 'Publisher confirms plus manual acknowledgements give exactly-once delivery.',
+        correction: 'They give at-least-once. Confirms cause republishing when the outcome is unknown, and acks cause redelivery when they are lost.',
+      },
+      {
+        claim: 'The `redelivered` flag identifies every duplicate.',
+        correction: 'It marks messages requeued by the broker. A copy republished by the producer arrives as a new message with the flag unset.',
+      },
+      {
+        claim: 'Kafka exactly-once semantics would make the table unnecessary.',
+        correction: 'Kafka transactions make read-process-write within Kafka atomic. A write to an external database still needs idempotency or a transactional offset store.',
+      },
+    ],
+    modelAnswer:
+      'I would keep the table. Confirms, quorum queues and manual acks are all about not losing messages, and each of them does it by allowing duplicates: if a confirm is lost the publisher sends the payment again, and if our consumer dies after committing the credit but before acking, the broker redelivers it. Add replays from a dead-letter queue and duplicates are guaranteed to happen, mostly during deploys and failovers. That is at-least-once delivery; exactly-once delivery with a side effect in another system is not something a broker can give us, because the ack and the commit are two actions in two systems.\n\nWhat we want is the credit applied once, and that is the consumer\'s job. The table does it if the id is the payment or event id set by the producer, not a delivery tag, and if the insert into the table and the credit commit in one transaction with a unique constraint, with the ack after the commit. If the ledger already has a unique constraint on payment id, that makes the table redundant, and I would be happy to replace one with the other. I would settle the argument with a test that kills the consumer between commit and ack.',
+    followUps: [
+      {
+        prompt: 'The table now has 400 million rows. How do you prune it without reopening the duplicate window?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Find the longest time a duplicate can arrive: publisher retry horizon, queue retention, dead-letter replay policy',
+          'Keep ids for comfortably longer than that, then delete by time in batches, or drop partitions by day',
+          'Make replays older than the window an explicit operation that checks the ledger instead',
+          'Alternatively rely on a natural key in the ledger, which needs no separate pruning',
+        ],
+        modelAnswer:
+          'First I would work out how late a duplicate can arrive: how long publishers retry, how long a message can sit in the queue or the dead-letter queue, and how far back we allow replays. Say that is seven days; I keep ids for thirty. Then I partition the table by day and drop old partitions, which is far cheaper than deleting rows. Anything older than the window, like a replay of last quarter, becomes a deliberate procedure that checks the ledger itself. And if the ledger has a unique constraint on payment id, I would question whether we need the separate table at all.',
+      },
+      {
+        prompt: 'The consumer must also call an external card-network API as part of handling the message. Does the inbox table still make processing effectively-once?',
+        difficulty: 'expert',
+        keyPoints: [
+          'No: the external call is outside the database transaction, so a crash after the call and before commit repeats the call',
+          'Recording the attempt before the call turns a duplicate call into a possibly missing one',
+          'The external API needs its own idempotency key, derived from the stable event id',
+          'Otherwise split the work: commit an intent, perform the call from an outbox-driven worker with idempotency and reconciliation',
+        ],
+        modelAnswer:
+          'Not on its own. The table works because the dedup insert and the credit are in one transaction. An external call cannot join that transaction, so if I crash after the call and before the commit, the redelivered message makes the call again. If I record the attempt first, a crash leaves me not knowing whether the call happened. The real fix is an idempotency key on the external API, derived from the event id, so repeating the call is harmless. If the API does not support that, I split the flow: commit an intent in the database, have an outbox worker perform the call with its own retries and a status check, and reconcile against the card network\'s reports.',
+      },
+    ],
+    prerequisites: ['Publisher confirms and consumer acknowledgements', 'Database transactions and unique constraints'],
+    versions: [{ tech: 'RabbitMQ', range: '3.x and 4.x', note: 'Delivery semantics with confirms and manual acknowledgements are at-least-once.' }],
+    references: [
+      { title: 'RabbitMQ documentation: Reliability Guide', url: 'https://www.rabbitmq.com/docs/reliability', kind: 'official' },
+      { title: 'RabbitMQ documentation: Consumer Acknowledgements and Publisher Confirms', url: 'https://www.rabbitmq.com/docs/confirms', kind: 'official' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 11, Fault tolerance: exactly-once semantics and idempotence; Chapter 12, Operation identifiers' },
+    ],
+    estimatedSeconds: 480,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

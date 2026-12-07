@@ -153,9 +153,9 @@ export default defineQuestions('python', 'object-model', [
           try:
               print(len({Account("X1"), Account("X1")}))
           except TypeError as exc:
-              print("TypeError:", exc)
+              print(type(exc).__name__)
         `,
-        expectedOutput: "True\n1\nTypeError: unhashable type: 'Account'\n",
+        expectedOutput: 'True\n1\nTypeError\n',
       },
     ],
     options: [
@@ -173,7 +173,7 @@ export default defineQuestions('python', 'object-model', [
       },
       {
         id: 'c',
-        text: "`True`, `1`, `TypeError: unhashable type: 'Account'`",
+        text: '`True`, `1`, `TypeError`',
         rationale:
           'Correct. Both classes get a field-based `__eq__`. The frozen class also gets a field-based `__hash__`, so the set deduplicates. The mutable class has `__hash__ = None`, so building the set raises `TypeError`.',
       },
@@ -192,7 +192,7 @@ export default defineQuestions('python', 'object-model', [
     ],
     answer: 'c',
     explanation:
-      'Two rules combine.\n\n**The data model.** Objects that compare equal must have equal hashes, and the hash must not change while the object sits in a `set` or is a `dict` key. To protect that rule, a class that overrides `__eq__` without defining `__hash__` has `__hash__` implicitly set to `None`, which makes its instances unhashable.\n\n**The `@dataclass` decision table.**\n\n- `eq=True, frozen=False` (the default): `__eq__` compares the fields as a tuple, and `__hash__` is set to `None`. Instances are mutable, so a field-based hash could change after insertion.\n- `eq=True, frozen=True`: a `__hash__` based on the fields is generated. The instance cannot be reassigned, so the hash is stable.\n- `eq=False`: the identity-based `__eq__` and `__hash__` from `object` are kept.\n- `unsafe_hash=True` forces a field-based hash on a mutable class; the name is the warning.\n\nSo `Account("X1") == Account("X1")` is `True`, the two `AccountId` objects collapse to one set member, and the `Account` set literal fails with `TypeError: unhashable type`.',
+      'Two rules combine.\n\n**The data model.** Objects that compare equal must have equal hashes, and the hash must not change while the object sits in a `set` or is a `dict` key. To protect that rule, a class that overrides `__eq__` without defining `__hash__` has `__hash__` implicitly set to `None`, which makes its instances unhashable.\n\n**The `@dataclass` decision table.**\n\n- `eq=True, frozen=False` (the default): `__eq__` compares the fields as a tuple, and `__hash__` is set to `None`. Instances are mutable, so a field-based hash could change after insertion.\n- `eq=True, frozen=True`: a `__hash__` based on the fields is generated. The instance cannot be reassigned, so the hash is stable.\n- `eq=False`: the identity-based `__eq__` and `__hash__` from `object` are kept.\n- `unsafe_hash=True` forces a field-based hash on a mutable class; the name is the warning.\n\nSo `Account("X1") == Account("X1")` is `True`, the two `AccountId` objects collapse to one set member, and the `Account` set literal raises `TypeError` because `Account` is unhashable. The program prints only the exception type, because the wording of the message differs between Python versions.',
     productionImplications:
       'Identifiers and value objects that serve as dictionary keys, cache keys or set members should be frozen dataclasses (or tuples, or `NamedTuple`). Entities with mutable state should not be hashed by value: either leave them unhashable or declare `eq=False` and key collections by their id. The failure mode of forcing a hash on a mutable object is worse than a `TypeError`: after a field changes, the object is still in the set but can no longer be found, which shows up as duplicate processing or a cache that grows without bound. Note that `frozen=True` is shallow: a frozen dataclass holding a list is still unhashable at runtime.',
     misconceptions: [
@@ -231,7 +231,10 @@ export default defineQuestions('python', 'object-model', [
       },
     ],
     prerequisites: ['How hash tables locate a key', 'Dunder methods `__eq__` and `__hash__`', 'The `@dataclass` decorator'],
-    versions: [{ tech: 'Python', range: '3.7+', note: 'Dataclasses were added in 3.7; the hashing rules have not changed since.' }],
+    versions: [
+      { tech: 'Python', range: '3.7+', note: 'Dataclasses were added in 3.7; the hashing rules have not changed since.' },
+      { tech: 'CPython', range: '3.11 to 3.14', note: 'The wording of the unhashable-type TypeError message varies by version; the exception type does not.' },
+    ],
     references: [
       {
         title: 'dataclasses: the @dataclass decorator (eq, frozen, unsafe_hash)',
@@ -424,5 +427,407 @@ export default defineQuestions('python', 'object-model', [
     ],
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'python-object-005',
+    tags: ['argument-passing', 'rebinding', 'mutation', 'references'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'A function that adjusts a balance and a history list',
+    prompt: 'What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def apply_fee(balance, history):
+              balance = balance - 5
+              history.append("fee")
+              history = ["reset"]
+              history.append("audit")
+
+
+          balance = 100
+          history = []
+          apply_fee(balance, history)
+          print(balance, history)
+        `,
+        expectedOutput: "100 ['fee']\n",
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: "`95 ['fee']`",
+        rationale:
+          '`balance = balance - 5` creates a new `int` and binds the *local* name to it. The caller\'s `balance` still refers to `100`.',
+      },
+      {
+        id: 'b',
+        text: "`100 ['fee']`",
+        rationale:
+          'Correct. Rebinding a parameter never affects the caller, while mutating the object the parameter refers to does. Only the `append("fee")` reaches the caller\'s list; after `history = ["reset"]` the local name points at a different list.',
+      },
+      {
+        id: 'c',
+        text: "`100 ['reset', 'audit']`",
+        rationale:
+          'This treats assignment to a parameter as writing through to the caller\'s variable, as with a C++ reference parameter. Python assignment only rebinds the local name.',
+      },
+      {
+        id: 'd',
+        text: "`100 []`",
+        rationale:
+          'This assumes the list is copied on the way in, so that the function works on a private copy. Python passes a reference to the same list object, and `append` mutates it.',
+      },
+      {
+        id: 'e',
+        text: "`100 ['fee', 'audit']`",
+        rationale:
+          'The second `append` is made to the new list bound by `history = ["reset"]`, not to the caller\'s list.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      'Python passes arguments by **assignment** (sometimes called call by sharing): each parameter is a new local name bound to the same object the caller passed. Two different operations then behave differently.\n\n- **Rebinding** a parameter (`balance = ...`, `history = [...]`) makes the local name refer to another object. The caller\'s name is untouched. For the `int` this is the only option anyway, because integers are immutable: `balance - 5` produces a new object.\n- **Mutating** the object (`history.append(...)`) changes the one list that both names refer to, so the caller sees it.\n\nAfter line 4 the function has lost its reference to the caller\'s list, so `"audit"` goes into a list that is discarded when the function returns.\n\nTo give a result back, return it: `return balance - 5`. Python has no output parameters.',
+    productionImplications:
+      'Mixing the two operations in one function is a frequent source of review defects: a helper that sometimes mutates its argument and sometimes reassigns it behaves differently depending on which branch ran. Shared code is easier to reason about when functions either return new values or document that they mutate an argument in place (as `list.sort` does, returning `None`). Mutating arguments is also how request-scoped data leaks into caches or module-level state, so treat arguments as read-only unless the function name says otherwise.',
+    misconceptions: [
+      {
+        claim: 'Python passes mutable objects by reference and immutable objects by value.',
+        correction:
+          'Every argument is passed the same way: the parameter is bound to the caller\'s object. Immutable objects simply offer no way to mutate them, so only rebinding is possible.',
+      },
+      {
+        claim: 'Assigning to a parameter inside a function changes the caller\'s variable.',
+        correction: 'Assignment rebinds the local name only. To affect the caller, mutate a shared object or return a value.',
+      },
+    ],
+    modelAnswer:
+      'It prints one hundred and a list containing only fee. Parameters are local names bound to the caller\'s objects. Subtracting five creates a new integer and rebinds the local balance, so the caller still has one hundred. Appending fee mutates the list both names share, so the caller sees it. Then the function rebinds history to a new list, and the audit append goes into that new list, which is thrown away. In my own code I return new values instead of mixing mutation and rebinding.',
+    followUps: [
+      {
+        prompt: 'What would change if the function used `history += ["audit"]` instead of rebinding to a new list first?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'For a list, `+=` calls `__iadd__`, which extends the list in place and then rebinds the name to the same object',
+          'The caller would therefore see the appended item',
+          'For an immutable type such as `tuple` or `str`, `+=` creates a new object and the caller is unaffected',
+        ],
+      },
+      {
+        prompt: 'How would you make it impossible for a helper to mutate a configuration mapping it receives?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Pass a `types.MappingProxyType`, a read-only view whose writes raise `TypeError`',
+          'Use frozen dataclasses or tuples for structured configuration',
+          'A type checker can enforce intent with `Mapping` or `Sequence` parameter types, which have no mutating methods',
+          'A read-only view of a dict does not freeze nested mutable values',
+        ],
+      },
+    ],
+    prerequisites: ['Names and objects', 'Mutable versus immutable types'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      {
+        title: 'Python FAQ: How do I write a function with output parameters (call by reference)?',
+        url: 'https://docs.python.org/3/faq/programming.html#how-do-i-write-a-function-with-output-parameters-call-by-reference',
+        kind: 'official',
+      },
+      {
+        title: 'The Python Language Reference: Naming and binding',
+        url: 'https://docs.python.org/3/reference/executionmodel.html#naming-and-binding',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Which lines rebind a name, and which lines change an object?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-object-006',
+    tags: ['type-hints', 'protocols', 'typed-dict', 'runtime-validation'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What type hints do at runtime',
+    prompt: 'Assume CPython 3.11 to 3.14 with no runtime type-checking library installed unless a statement names one. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'not-enforced',
+        text: 'Calling `def charge(amount: Decimal)` with a `float` runs without any error from the interpreter.',
+        rationale:
+          'Correct. CPython stores annotations but does not check them when the function is called. Only a static type checker or a library that inspects annotations can reject the call.',
+      },
+      {
+        id: 'list-append',
+        text: 'After `ids: list[int] = []`, the call `ids.append("x")` raises `TypeError`, because the variable annotation constrains the list.',
+        rationale:
+          'Incorrect. A variable annotation has no runtime effect on the object. The list accepts any object; a type checker would report the line, the interpreter does not.',
+      },
+      {
+        id: 'protocol',
+        text: 'A class satisfies a `typing.Protocol` for a type checker by having its members, without inheriting from it; a runtime `isinstance` check needs `@runtime_checkable` and tests only that the members exist.',
+        rationale:
+          'Correct. PEP 544 protocols are structural. `@runtime_checkable` enables `isinstance`, but the check looks only for the presence of the attributes, not their signatures or types.',
+      },
+      {
+        id: 'optional',
+        text: 'Annotating a parameter as `Optional[int]` lets callers leave the argument out, the same as giving it a default value.',
+        rationale:
+          'Incorrect. `Optional[int]` means `int | None`: the value may be `None`. Whether the argument may be omitted depends only on whether the parameter has a default.',
+      },
+      {
+        id: 'frameworks',
+        text: 'FastAPI and Pydantic read annotations at runtime to parse and validate data, so in those frameworks changing an annotation changes behaviour.',
+        rationale:
+          'Correct. These libraries introspect annotations and build validators from them. That is a library feature, not something the interpreter does for ordinary functions.',
+      },
+      {
+        id: 'typeddict',
+        text: 'A `TypedDict` produces instances of a generated class that support attribute access such as `order.amount` and reject unknown keys.',
+        rationale:
+          'Incorrect. At runtime a `TypedDict` value is a plain `dict`. Keys are accessed with `order["amount"]`, and unknown keys are accepted; only the type checker knows the declared shape.',
+      },
+    ],
+    answer: ['not-enforced', 'protocol', 'frameworks'],
+    explanation:
+      'Annotations are **metadata**. The interpreter evaluates and stores them (in `__annotations__`, or lazily from Python 3.14) but never uses them to accept or reject values. Three groups of tools give them meaning:\n\n- **Static type checkers** (mypy, Pyright) read them before the program runs. They would flag the `float` call, the `append("x")` and the attribute access on a `TypedDict`.\n- **Runtime libraries** that introspect them on purpose: Pydantic, FastAPI, dataclasses (for field definitions, not for validation), attrs, SQLAlchemy 2.0 `Mapped[...]` columns.\n- **`isinstance` with protocols**, only when the protocol is decorated with `@runtime_checkable`; it checks that the members exist and nothing more.\n\nTwo common misreadings: `Optional[X]` describes the *value* (`X | None`), not whether the argument is required; and `TypedDict` describes the shape of an ordinary `dict`, it is not a record class.\n\n**Version note.** Python 3.14 implements PEP 649 and PEP 749: annotations are no longer evaluated when the function or class is defined but when they are first requested, so forward references no longer need quotes. `from __future__ import annotations` keeps its older behaviour of storing annotations as strings.',
+    productionImplications:
+      'Type hints catch a large class of defects before deployment only if a type checker runs in CI with a strict enough configuration; without that they are documentation that can drift. At service boundaries, where data comes from JSON, queues or databases, the annotation is not a check: validate with Pydantic or an equivalent, because a `float` amount or a missing key will flow through annotated code unchallenged. When upgrading to 3.14, code that reads `__annotations__` directly or evaluates string annotations should move to `annotationlib` or `typing.get_type_hints`.',
+    misconceptions: [
+      {
+        claim: 'Type hints make Python check argument types at runtime.',
+        correction: 'CPython ignores them when calling functions. Only type checkers and libraries that introspect annotations act on them.',
+      },
+      {
+        claim: '`Optional[int]` means the parameter is optional.',
+        correction: 'It means the value may be `None`. A parameter is optional only when it has a default.',
+      },
+    ],
+    modelAnswer:
+      'Three are correct: the interpreter does not enforce annotations, protocols are structural with a limited runtime check, and frameworks such as FastAPI and Pydantic deliberately read annotations to validate data. Annotations are metadata. A variable annotation does nothing to the list, Optional means the value can be None rather than that the argument can be omitted, and a TypedDict is a plain dictionary at runtime. So I run a type checker in CI to get the benefit, and at boundaries I validate explicitly instead of trusting the annotation.',
+    followUps: [
+      {
+        prompt: 'Why might `isinstance(obj, SupportsClose)` return `True` for an object that would still fail when used?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A runtime-checkable protocol checks only that the attribute names exist',
+          'It does not check signatures, return types or that the attribute is callable with the expected arguments',
+          'Use it as a coarse dispatch check, not as validation',
+        ],
+      },
+      {
+        prompt: 'What changes for annotations in Python 3.14, and what can break when you upgrade?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'PEP 649 and PEP 749: annotations are evaluated lazily, when first accessed, instead of at definition time',
+          'Forward references work without string quotes',
+          'Code that reads `__annotations__` and expects strings, or relies on side effects at definition time, may behave differently',
+          'The `annotationlib` module offers formats such as values, forward references and strings for tools that introspect annotations',
+        ],
+      },
+    ],
+    prerequisites: ['Function annotations', 'Static versus dynamic typing'],
+    versions: [
+      { tech: 'Python', range: '3.8+', note: '`typing.Protocol` and `TypedDict` are in the standard library from 3.8.' },
+      { tech: 'Python', range: '3.14+', note: 'Annotations are evaluated lazily (PEP 649, PEP 749) unless `from __future__ import annotations` is used.' },
+    ],
+    references: [
+      { title: 'typing: support for type hints', url: 'https://docs.python.org/3/library/typing.html', kind: 'official' },
+      { title: 'PEP 544: Protocols: Structural subtyping (static duck typing)', url: 'https://peps.python.org/pep-0544/', kind: 'spec' },
+      { title: 'PEP 649: Deferred Evaluation Of Annotations Using Descriptors', url: 'https://peps.python.org/pep-0649/', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'python-object-007',
+    tags: ['augmented-assignment', 'tuples', 'mutability', 'iadd'],
+    difficulty: 'advanced',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Augmented assignment on a list stored inside a tuple',
+    prompt: 'What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          limits = (["card"], 500)
+
+          try:
+              limits[0] += ["transfer"]
+          except TypeError as exc:
+              print(type(exc).__name__)
+
+          print(limits)
+
+          channels = limits[0]
+          channels += ["atm"]
+          print(limits)
+        `,
+        expectedOutput: "TypeError\n(['card', 'transfer'], 500)\n(['card', 'transfer', 'atm'], 500)\n",
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: "`TypeError`, `(['card'], 500)`, `(['card', 'atm'], 500)`",
+        rationale:
+          'This assumes a statement that raises has no effect. The list was extended in place before the failing step, so `"transfer"` stays.',
+      },
+      {
+        id: 'b',
+        text: "`(['card', 'transfer'], 500)`, `(['card', 'transfer', 'atm'], 500)`",
+        rationale:
+          'This assumes that, because the list is mutable, `+=` on it never touches the tuple. The statement still ends with an item assignment to `limits[0]`, which the tuple rejects.',
+      },
+      {
+        id: 'c',
+        text: "`TypeError`, `(['card', 'transfer'], 500)`, `(['card', 'transfer', 'atm'], 500)`",
+        rationale:
+          'Correct. `list.__iadd__` extends the list in place and returns it; then the store back into the tuple raises `TypeError`. For `channels`, `+=` extends the same list and rebinds a plain name, which succeeds.',
+      },
+      {
+        id: 'd',
+        text: "`TypeError`, `(['card', 'transfer'], 500)`, `(['card', 'transfer'], 500)`",
+        rationale:
+          'This treats `channels += [...]` like `channels = channels + [...]`, which would build a new list. For a list, `+=` mutates the object in place, and that object is the one inside the tuple.',
+      },
+      {
+        id: 'e',
+        text: "`TypeError`, `(['card'], 500)`, `(['card'], 500)`",
+        rationale:
+          'Neither step leaves the list unchanged: the first extends it before failing, and the second extends it without failing.',
+      },
+    ],
+    answer: 'c',
+    explanation:
+      '`x[i] += y` is not one operation. It compiles to roughly:\n\n```python\ntmp = x[i]              # read the list out of the tuple\ntmp = tmp.__iadd__(y)   # list.__iadd__ extends in place and returns the same list\nx[i] = tmp              # store back: tuple does not support item assignment\n```\n\nThe second step has already mutated the list when the third step raises `TypeError`. So the program prints the exception type, and the tuple shows the extended list.\n\nFor `channels += ["atm"]` the same two first steps run, and the store is to a plain local name, which always works. Because `__iadd__` returned the very same list, the tuple sees the change too.\n\nFor immutable types (`int`, `str`, `tuple`) there is no `__iadd__`, so `+=` falls back to `__add__`, builds a new object and rebinds the name. That is why `+=` means "mutate" for lists and "replace" for strings.',
+    productionImplications:
+      'Tuples are often used as "immutable" records, but a tuple is only as immutable as its contents: a tuple holding a list is unhashable, and anyone holding a reference to the list can change it. The partial-update behaviour matters in error handling: code that catches an exception and assumes nothing happened can retry and apply the change twice. For records that must not change, use frozen dataclasses whose fields are themselves immutable (tuples, `frozenset`), and avoid in-place operators on shared data.',
+    misconceptions: [
+      {
+        claim: 'A statement that raises an exception has no effect.',
+        correction:
+          'A statement can consist of several steps. Steps that completed before the failing one, such as an in-place extend, are not undone.',
+      },
+      {
+        claim: '`a += b` is always the same as `a = a + b`.',
+        correction: 'If the type defines `__iadd__`, as `list` does, `+=` mutates the object in place; other names bound to it see the change.',
+      },
+    ],
+    modelAnswer:
+      'It prints TypeError, then the tuple with card and transfer, then with card, transfer and atm. Augmented assignment on an item is three steps: read the item, call iadd, and store the result back. For a list, iadd extends the list in place, so the transfer is already appended when the store into the tuple fails. The channels name gets the same list, and plus-equals extends it and rebinds a local name, which works, so the tuple shows atm too. The lesson I take is that a tuple is only shallowly immutable, and that an exception does not mean nothing happened.',
+    followUps: [
+      {
+        prompt: 'How could you confirm the three-step behaviour without reading CPython source?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Disassemble with `dis.dis` and look for the subscript load, the in-place binary operation and the subscript store',
+          'Use a list subclass whose `__iadd__` prints, and a container whose `__setitem__` prints',
+          'Observe that the mutation is printed before the failing store',
+        ],
+      },
+      {
+        prompt: 'A frozen dataclass has a field `tags: list[str]`. Is it hashable, and is it safe as a cache key?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The generated `__hash__` hashes a tuple of the fields, so hashing fails at runtime with `TypeError` because a list is unhashable',
+          '`frozen=True` blocks reassigning the field but not mutating the list',
+          'Use `tuple[str, ...]` or `frozenset[str]` for the field so the value is immutable throughout',
+        ],
+      },
+    ],
+    prerequisites: ['Mutable versus immutable types', 'Augmented assignment'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      {
+        title: 'Python FAQ: Why does a_tuple[i] += [\'item\'] raise an exception when the addition works?',
+        url: 'https://docs.python.org/3/faq/programming.html#why-does-a-tuple-i-item-raise-an-exception-when-the-addition-works',
+        kind: 'official',
+      },
+      {
+        title: 'The Python Language Reference: Augmented assignment statements',
+        url: 'https://docs.python.org/3/reference/simple_stmts.html#augmented-assignment-statements',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Write `limits[0] += ["transfer"]` out as separate read, operate and store steps.', 'Which of those steps does a tuple reject?'],
+    estimatedSeconds: 100,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'python-object-008',
+    tags: ['attribute-lookup', 'descriptors', 'getattr', 'mro'],
+    difficulty: 'advanced',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'How CPython resolves an attribute read on an instance',
+    prompt:
+      'An ordinary class (default metaclass, `__getattribute__` not overridden) defines `__getattr__`. Order the steps CPython follows to evaluate `obj.balance`, from first to last. Each later step happens only when the earlier ones did not produce a value.',
+    items: [
+      { id: 'entry', text: 'Python calls `type(obj).__getattribute__(obj, "balance")`, which here is `object.__getattribute__`.' },
+      { id: 'data-descriptor', text: 'The MRO of `type(obj)` is searched for `balance`; if the class attribute found is a data descriptor (defines `__set__` or `__delete__`, such as a `property`), its `__get__` result is returned.' },
+      { id: 'instance-dict', text: 'If `obj.__dict__` contains the key `balance`, that value is returned.' },
+      { id: 'non-data', text: 'If the class attribute found earlier is a non-data descriptor, such as a plain function, its `__get__` result (a bound method) is returned; any other class attribute is returned as is.' },
+      { id: 'raise', text: '`object.__getattribute__` raises `AttributeError`.' },
+      { id: 'fallback', text: 'Python calls `type(obj).__getattr__(obj, "balance")`.' },
+    ],
+    order: ['entry', 'data-descriptor', 'instance-dict', 'non-data', 'raise', 'fallback'],
+    explanation:
+      'All attribute reads start at `type(obj).__getattribute__`. The default implementation, `object.__getattribute__`, applies a fixed precedence:\n\n1. Look the name up on the type (walking the MRO). If the result is a **data descriptor**, it wins, even over a value in the instance dictionary. `property`, `__slots__` members and SQLAlchemy\'s instrumented attributes are data descriptors.\n2. Otherwise the **instance `__dict__`** is consulted.\n3. Otherwise a **non-data descriptor** from the type is used (functions become bound methods this way), or a plain class attribute is returned.\n4. If nothing matched, `AttributeError` is raised.\n\n`__getattr__` is not part of that search. It is a fallback that Python calls only when `__getattribute__` raises `AttributeError`, which is why it is cheap to define: normal attributes never reach it.\n\nThe precedence explains everyday behaviour. A `property` cannot be shadowed by assigning to the instance (the setter, or an `AttributeError`, intervenes). `functools.cached_property` is a non-data descriptor: on the first read it stores the value in the instance `__dict__`, and later reads find it there in step 2 without calling the descriptor again.',
+    productionImplications:
+      'Understanding the order matters when debugging frameworks built on descriptors, such as ORMs, where an attribute read may trigger a lazy database load. A `__getattr__` that raises something other than `AttributeError`, or that accesses a missing attribute on `self`, can hide real errors or recurse until `RecursionError`. And because `__getattr__` also runs when a property raises `AttributeError` internally, a bug inside a property can surface as a confusing "attribute not found" message from the fallback instead of the real traceback.',
+    misconceptions: [
+      {
+        claim: 'Instance attributes always take precedence over class attributes.',
+        correction: 'Data descriptors on the class, such as properties, take precedence over the instance dictionary. Only non-data descriptors and plain class attributes are shadowed by it.',
+      },
+      {
+        claim: '`__getattr__` is called for every attribute access.',
+        correction: 'That is `__getattribute__`. `__getattr__` is called only after normal lookup fails with `AttributeError`.',
+      },
+    ],
+    modelAnswer:
+      'Every read goes through type of obj dunder getattribute, which by default is object getattribute. It first looks the name up on the class through the MRO, and if it finds a data descriptor such as a property, that wins. Otherwise it checks the instance dictionary. Otherwise it uses a non-data descriptor from the class, which is how functions become bound methods, or returns a plain class attribute. If all of that fails it raises AttributeError, and only then does Python call dunder getattr as a fallback. This is why a property cannot be shadowed by an instance value, while cached_property can store its result in the instance dictionary and be bypassed on later reads.',
+    followUps: [
+      {
+        prompt: 'A property getter accidentally reads `self.ammount`, a misspelt attribute, and the class defines `__getattr__` that returns `None` for unknown names. What does the caller observe?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Normal lookup of `self.ammount` inside the getter fails, so Python calls `__getattr__(self, "ammount")`',
+          'The catch-all fallback returns `None`, so the getter computes with `None` or returns it, and no traceback points at the typo',
+          'Without a catch-all, the `AttributeError` from inside the getter would make Python call `__getattr__` for the property name itself, which also hides where the error came from',
+          'Catch-all `__getattr__` implementations should be narrow and raise `AttributeError` for unexpected names',
+        ],
+      },
+      {
+        prompt: 'Why does `functools.cached_property` not work on a class that defines `__slots__` without `__dict__`?',
+        difficulty: 'expert',
+        keyPoints: [
+          'cached_property stores the computed value in the instance `__dict__` under the same name',
+          'An instance of a slotted class without `__dict__` has nowhere to store it, so the first access raises `TypeError`',
+          'Alternatives: add `__dict__` to the slots, use a plain property with an explicit slot for the cache, or compute eagerly in `__init__`',
+        ],
+      },
+    ],
+    prerequisites: ['Classes and instances', 'Method resolution order', 'The descriptor protocol'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'Descriptor HowTo Guide: invocation from an instance', url: 'https://docs.python.org/3/howto/descriptor.html', kind: 'official' },
+      {
+        title: 'Data model: customizing attribute access (__getattr__, __getattribute__)',
+        url: 'https://docs.python.org/3/reference/datamodel.html#customizing-attribute-access',
+        kind: 'spec',
+      },
+    ],
+    hints: ['A `property` defined on the class cannot be hidden by an entry in the instance dictionary. What does that tell you about the first two lookups?'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
   },
 ])

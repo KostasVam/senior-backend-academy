@@ -309,4 +309,507 @@ export default defineQuestions('architecture-ddd', 'tactical-ddd', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'arch-tactical-004',
+    tags: ['value-object', 'entity', 'equality', 'python', 'dataclasses'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Equality of a money value and of two customer objects',
+    prompt: 'What does this Python 3.11 program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'equality.py',
+        code: code`
+          from dataclasses import dataclass
+          from decimal import Decimal
+
+
+          @dataclass(frozen=True)
+          class Money:
+              amount: Decimal
+              currency: str
+
+
+          class Customer:
+              def __init__(self, customer_id: str, name: str) -> None:
+                  self.customer_id = customer_id
+                  self.name = name
+
+
+          a = Money(Decimal("10.0"), "EUR")
+          b = Money(Decimal("10.00"), "EUR")
+          c = Customer("c-42", "Ada")
+          d = Customer("c-42", "Ada")
+
+          print(a == b, len({a, b}), c == d)
+        `,
+        expectedOutput: 'True 1 False\n',
+      },
+    ],
+    options: [
+      {
+        id: 'true-1-false',
+        text: '`True 1 False`',
+        rationale:
+          'Correct. The dataclass compares fields, and `Decimal("10.0") == Decimal("10.00")` is numerically true; equal decimals hash equally, so the set has one element. `Customer` has no `__eq__`, so it falls back to object identity.',
+      },
+      {
+        id: 'false-2-false',
+        text: '`False 2 False`',
+        rationale:
+          'This assumes the decimals compare by their textual form. `Decimal` equality is numeric; the different exponent affects `str()` but not `==` or `hash()`.',
+      },
+      {
+        id: 'true-2-false',
+        text: '`True 2 False`',
+        rationale:
+          'With `frozen=True` and the default `eq=True`, the dataclass generates `__hash__` from the fields, consistent with `__eq__`. Equal objects therefore collapse into one set element.',
+      },
+      {
+        id: 'true-1-true',
+        text: '`True 1 True`',
+        rationale:
+          'Only the dataclass gets a generated `__eq__`. A plain class inherits `object.__eq__`, which compares identity, and `c` and `d` are two different objects.',
+      },
+      {
+        id: 'error',
+        text: 'A `TypeError`, because a dataclass instance is unhashable',
+        rationale:
+          'That happens for a dataclass with `eq=True` and `frozen=False`, where `__hash__` is set to `None`. Freezing it makes the generated hash available.',
+      },
+    ],
+    answer: 'true-1-false',
+    explanation:
+      '`@dataclass(frozen=True)` generates `__eq__`, which compares the fields as a tuple, and, because the instance is frozen and `eq` is true, also a `__hash__` derived from the same fields. `Decimal` compares numerically, so `Decimal("10.0") == Decimal("10.00")` is `True`, and numerically equal decimals have equal hashes. `a == b` is `True` and `{a, b}` has one element.\n\n`Customer` defines no `__eq__`, so it inherits identity comparison from `object`. Two objects describing the same customer, `c-42`, compare unequal.\n\nThe DDD reading:\n\n- A **value object** is defined by its attributes, is immutable, and compares by value. A frozen dataclass is a good fit. Note the subtlety, though: `10.0` and `10.00` are equal here but print differently. If scale matters for money in your domain, normalise it in `__post_init__` (for example with `quantize` to the currency\'s minor unit) so that equal values also look equal.\n- An **entity** has an identity that persists while its attributes change. Comparing by Python object identity is wrong for entities, because the same customer is often loaded twice (two requests, two sessions). Comparing by all attributes is also wrong, because a renamed customer is still the same customer. Entities should compare by their domain identifier, here `customer_id`.',
+    productionImplications:
+      'Equality bugs in domain objects surface as duplicates in sets and dictionaries, cache misses, and failed "has this changed" checks. Entities compared by object identity behave differently depending on whether two code paths happened to load the same instance, which with ORMs depends on session scope. Value objects that are mutable or that hash inconsistently with equality corrupt sets and dictionary keys silently. Decide equality explicitly for every domain type and cover it with a test.',
+    misconceptions: [
+      {
+        claim: 'Two `Decimal` values with different numbers of decimal places are not equal.',
+        correction:
+          '`Decimal` equality and hashing are numeric. The exponent is preserved for display and arithmetic context, which is why money types often normalise scale explicitly.',
+      },
+      {
+        claim: 'Entities should compare equal when all their fields are equal.',
+        correction:
+          'Entities compare by identity, meaning their domain identifier. Field-by-field equality is the definition of a value object.',
+      },
+    ],
+    modelAnswer:
+      'It prints True 1 False. The frozen dataclass gets generated eq and hash over its fields, and Decimal compares numerically, so 10.0 and 10.00 are equal and the set has one element. Customer has no eq, so it uses object identity and the two instances differ even though they describe the same customer. That is the value object versus entity distinction: Money compares by value, but Customer should compare by its customer id, not by object identity and not by all fields. I would also normalise the money scale if 10.0 and 10.00 must look the same.',
+    followUps: [
+      {
+        prompt: 'How would you implement equality for `Customer` as an entity, and what pitfalls do ORMs add?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Compare by the domain identifier only, and hash by it as well',
+          'If the identifier is assigned by the database on insert, equality before and after persisting differs; prefer identifiers assigned at creation',
+          'ORM proxies or subclasses can make type checks in `__eq__` fail; compare against the entity type carefully',
+          'Never use mutable attributes in the hash of an object stored in sets or dict keys',
+        ],
+      },
+    ],
+    prerequisites: ['Python dataclasses', 'Entities and value objects'],
+    versions: [],
+    references: [
+      { title: 'Python documentation: dataclasses (eq, frozen and __hash__)', url: 'https://docs.python.org/3.11/library/dataclasses.html', kind: 'official' },
+      { title: 'Python documentation: decimal', url: 'https://docs.python.org/3.11/library/decimal.html', kind: 'official' },
+      { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 5, Entities and Value Objects' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'arch-tactical-005',
+    tags: ['domain-events', 'dual-write', 'transactional-outbox', 'consistency'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Publishing a domain event before the commit',
+    prompt:
+      'An application service changes an aggregate, saves it, and publishes the aggregate\'s domain event to a message broker. The team considers two orderings: commit the database transaction and then publish, or publish and then commit.\n\nStatement: **publishing the event before committing the database transaction makes the two outcomes consistent, so that either both the state change and the event happen or neither does.**',
+    answer: false,
+    explanation:
+      'The statement is false. Neither ordering makes a database commit and a broker publish atomic, because they are two separate systems with no shared transaction. Changing the order only changes which inconsistency you get:\n\n- **Commit, then publish**: if the process crashes or the broker is unreachable after the commit, the state change is stored and the event is lost.\n- **Publish, then commit**: if the commit fails (constraint violation, deadlock, optimistic-lock conflict, crash), consumers have already received an event about a change that never happened. They may ship goods, send e-mails or update their own state based on a fiction. This is usually worse, because the false event cannot be withdrawn.\n\nThe standard remedy is the **transactional outbox**: store the event in an outbox table in the same database transaction as the state change, and let a separate relay or change-data-capture process publish it after commit. The event is then published at least once if and only if the change committed, and consumers must be idempotent because of the "at least once".',
+    productionImplications:
+      'Dual writes fail rarely, which is why they survive testing and cause data drift in production: a few orders a week whose downstream state never updated, or phantom events after rollbacks. Symptoms are found by reconciliation, not by error logs. Use an outbox (or log-based change data capture) for any event that other systems act on, monitor the age of the oldest unpublished outbox row, and make consumers idempotent with a stable event id.',
+    misconceptions: [
+      {
+        claim: 'Publishing to the broker inside a `@Transactional` method makes the publish part of the database transaction.',
+        correction:
+          'The database transaction manager does not control the broker. The publish happens immediately (or on its own transaction), independently of whether the database commit later succeeds.',
+      },
+      {
+        claim: 'Retrying the publish after commit is enough to make it reliable.',
+        correction:
+          'Retries cover transient broker errors but not a crash between commit and publish, because the pending event exists only in memory.',
+      },
+    ],
+    modelAnswer:
+      'False. Swapping the order just changes the failure. If I publish first and the commit then fails, consumers act on an event for a change that never happened, which is usually worse than losing an event. The database and the broker have no shared transaction, so the fix is a transactional outbox: write the event into an outbox table in the same transaction as the change, and have a relay or change data capture publish it afterwards. That gives at-least-once publication exactly when the change committed, so consumers have to be idempotent.',
+    followUps: [
+      {
+        prompt: 'Kafka supports transactions. Does that solve this problem for a service writing to PostgreSQL and Kafka?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Kafka transactions make writes to several Kafka partitions and consumer offsets atomic, within Kafka only',
+          'They do not include an external database in the same atomic commit',
+          'A database plus Kafka still needs an outbox, change data capture, or an idempotent design that tolerates the gap',
+          'Chaining a database transaction and a Kafka transaction still leaves a window between the two commits',
+        ],
+      },
+    ],
+    prerequisites: ['Database transactions', 'Message brokers'],
+    versions: [],
+    references: [
+      { title: 'Microservices.io: Transactional outbox', url: 'https://microservices.io/patterns/data/transactional-outbox.html', kind: 'article' },
+      { title: 'Microservices.io: Domain event', url: 'https://microservices.io/patterns/data/domain-event.html', kind: 'article' },
+      { title: 'Implementing Domain-Driven Design (Vernon)', kind: 'book', locator: 'Chapter 8, Domain Events' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'arch-tactical-006',
+    tags: ['aggregate', 'aggregate-root', 'reference-by-identity', 'entity-equality', 'java'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'Completing a subscription aggregate with a seat limit',
+    prompt:
+      '`Subscription` is an aggregate root in a SaaS billing context. Its invariant is that the number of assigned seats never exceeds `maxSeats`. `Customer` is a separate aggregate. `Seat` and `SubscriptionId` are immutable.\n\nFill in each blank so that the class protects its invariant, follows the aggregate rules, and implements entity equality correctly.',
+    template: {
+      language: 'java',
+      code: code`
+        public final class Subscription {
+            private final SubscriptionId id;
+            private final {{customer-ref}} customer;
+            private final int maxSeats;
+            private final List<Seat> seats = new ArrayList<>();
+            private final List<Object> events = new ArrayList<>();
+
+            public void assignSeat(UserId user) {
+                if ({{guard}}) {
+                    throw new SeatLimitReachedException(id);
+                }
+                seats.add(new Seat(user));
+                events.add(new SeatAssigned(id, user));
+            }
+
+            public List<Seat> seats() {
+                return {{view}};
+            }
+
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof Subscription other && {{equality}};
+            }
+
+            // constructor and hashCode() (based on id) omitted
+        }
+      `,
+    },
+    blanks: [
+      {
+        id: 'customer-ref',
+        options: [
+          { id: 'customer-id', text: '`CustomerId`', rationale: 'Correct. Another aggregate is referenced by its identity, so loading or saving a subscription never loads, locks or modifies the customer.' },
+          { id: 'customer', text: '`Customer`', rationale: 'An object reference to another aggregate pulls it into this aggregate\'s object graph, invites changes to both in one transaction, and blurs the consistency boundary.' },
+          { id: 'customer-entity', text: '`CustomerEntity`', rationale: 'This couples the domain model to a persistence class and still references the other aggregate by object instead of by identity.' },
+          { id: 'optional-customer', text: '`Optional<Customer>`', rationale: 'Wrapping the reference in `Optional` changes nothing about the boundary problem, and `Optional` is not intended as a field type.' },
+        ],
+        answer: 'customer-id',
+      },
+      {
+        id: 'guard',
+        options: [
+          { id: 'ge', text: '`seats.size() >= maxSeats`', rationale: 'Correct. If the subscription is already full, adding one more would exceed the limit, so the method refuses before changing anything.' },
+          { id: 'gt', text: '`seats.size() > maxSeats`', rationale: 'This lets a full subscription accept one more seat: with `maxSeats` seats assigned, the condition is false and the count becomes `maxSeats + 1`.' },
+          { id: 'plus-one', text: '`seats.size() + 1 >= maxSeats`', rationale: 'This refuses the last allowed seat: with `maxSeats - 1` seats assigned, adding one would reach the limit exactly, which is allowed.' },
+          { id: 'empty', text: '`seats.isEmpty()`', rationale: 'This refuses the first seat and accepts all others, which is unrelated to the invariant.' },
+        ],
+        answer: 'ge',
+      },
+      {
+        id: 'view',
+        options: [
+          { id: 'copy-of', text: '`List.copyOf(seats)`', rationale: 'Correct. Callers get an unmodifiable snapshot, so the only way to add a seat is `assignSeat`, where the limit is checked.' },
+          { id: 'raw', text: '`seats`', rationale: 'Returning the internal list lets any caller add seats directly and bypass the guard.' },
+          { id: 'sublist', text: '`seats.subList(0, seats.size())`', rationale: '`subList` returns a view backed by the internal list; adding to it adds to the aggregate\'s list.' },
+          { id: 'synchronized', text: '`Collections.synchronizedList(seats)`', rationale: 'The wrapper is thread-safe but fully modifiable and backed by the internal list, so it leaks mutation just like the raw list.' },
+        ],
+        answer: 'copy-of',
+      },
+      {
+        id: 'equality',
+        options: [
+          { id: 'by-id', text: '`id.equals(other.id)`', rationale: 'Correct. An entity is the same entity as long as its identity is the same, whatever its current attributes.' },
+          { id: 'by-seats', text: '`seats.equals(other.seats)`', rationale: 'Two different subscriptions with the same seats would be equal, and one subscription would stop being equal to itself after a seat is assigned.' },
+          { id: 'same-ref', text: '`this == other`', rationale: 'Two instances loaded separately for the same subscription would be unequal, which breaks sets and comparisons across sessions.' },
+          { id: 'by-attrs', text: '`maxSeats == other.maxSeats && customer.equals(other.customer)`', rationale: 'Attribute equality is value-object semantics; two subscriptions of the same customer with the same plan are still different subscriptions.' },
+        ],
+        answer: 'by-id',
+      },
+    ],
+    explanation:
+      'Each blank tests one aggregate rule.\n\n- **Reference other aggregates by identity.** Holding a `CustomerId` instead of a `Customer` keeps the boundary explicit: a transaction on the subscription cannot change the customer by accident, the customer is not loaded with every subscription, and the two can later live in different stores or services.\n- **Check the invariant before the change.** With `n` seats assigned, adding one gives `n + 1`, which must not exceed `maxSeats`. So refuse when `n + 1 > maxSeats`, that is `n >= maxSeats`. Off-by-one guards are a common way invariants fail.\n- **Never hand out mutable internals.** `List.copyOf` returns an unmodifiable copy. The raw list, a `subList` view and a synchronized wrapper all let callers mutate the aggregate\'s state without passing through `assignSeat`.\n- **Entities compare by identity.** `id.equals(other.id)`, with `hashCode` based on `id` as well. Comparing by attributes treats the entity like a value object; comparing by reference breaks as soon as the same subscription is loaded twice.\n\nThe event recorded in `assignSeat` lets other parts of the system react, for example billing prorating the new seat, without the aggregate knowing about them.',
+    productionImplications:
+      'Aggregate rules are usually broken by code written months later by someone else: a batch job that adds seats through the collection getter, a service that loads the customer through the subscription and modifies both. Making the wrong thing impossible in the class design is cheaper than catching it in review. Off-by-one errors in limits are a typical source of revenue leakage in SaaS billing; cover the boundary values (`maxSeats - 1`, `maxSeats`) with tests. Concurrent `assignSeat` calls on the same subscription must still be serialised, typically with an optimistic version on the aggregate.',
+    misconceptions: [
+      {
+        claim: 'Returning a copy of an internal collection is enough; whether it is modifiable does not matter.',
+        correction:
+          'A modifiable copy is safe for the aggregate but misleading for callers, whose changes silently go nowhere. An unmodifiable copy fails fast and makes the intended API, `assignSeat`, obvious.',
+      },
+      {
+        claim: 'Holding an object reference to a related aggregate is fine as long as you do not modify it.',
+        correction:
+          'The reference itself makes modification easy, drags the other aggregate into loading and locking, and hides the dependency. Identity references keep the boundary visible.',
+      },
+    ],
+    modelAnswer:
+      'The customer is another aggregate, so I hold a CustomerId. The guard must refuse when the subscription is already full, so seats.size() greater than or equal to maxSeats. The getter returns List.copyOf so nobody can add a seat without going through assignSeat, where the check is. And equality is by id, because an entity stays the same entity whatever its attributes are; comparing seats or attributes is value-object thinking, and reference equality breaks when the same subscription is loaded twice.',
+    followUps: [
+      {
+        prompt: 'Two administrators assign the last free seat at the same moment, each in their own transaction. What prevents the limit from being exceeded?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Both load the subscription with the same version and both pass the in-memory guard',
+          'An optimistic version on the aggregate root makes the second commit fail, because the version changed',
+          'The seat rows are children, so the root\'s version must be incremented on every change, including when only the collection changes',
+          'The failed request is retried against the fresh state and then hits the guard',
+        ],
+      },
+    ],
+    prerequisites: ['Aggregates and invariants', 'Java collections'],
+    versions: [
+      { tech: 'Java', range: '16+', note: 'Pattern matching for instanceof (o instanceof Subscription other) is standard from Java 16; List.copyOf from Java 10.' },
+    ],
+    references: [
+      { title: 'Vaughn Vernon: Effective Aggregate Design, part II', url: 'https://www.dddcommunity.org/library/vernon_2011/', kind: 'article' },
+      { title: 'List (Java SE 21 API): copyOf and subList', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html', kind: 'official' },
+      { title: 'Domain-Driven Design (Evans)', kind: 'book', locator: 'Chapter 6, Aggregates' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'arch-tactical-007',
+    tags: ['aggregate-design', 'invariants', 'concurrency', 'optimistic-locking', 'booking'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Aggregate design for meeting-room bookings',
+    prompt:
+      'A workplace app books meeting rooms. The rule: **two confirmed bookings of the same room must never overlap in time**. Bookings never span midnight. There are about 300 rooms and each room has up to 20 bookings a day; the app keeps bookings for two years. The service uses PostgreSQL at READ COMMITTED and optimistic locking with a version column on aggregate roots.\n\nWhich aggregate design enforces the rule under concurrent requests while limiting loading and contention to what the rule needs?',
+    options: [
+      {
+        id: 'room-day',
+        text: 'A `RoomDaySchedule` aggregate per room and date that holds that day\'s bookings, checks overlaps in its `book` method, and is protected by its version.',
+        rationale:
+          'Correct. The rule only ever relates bookings of one room on one day, so that set is the consistency boundary. Two concurrent bookings for the same room and day conflict on the version; bookings for other rooms or days do not contend at all.',
+      },
+      {
+        id: 'booking-check',
+        text: 'A `Booking` aggregate per booking, with the application service querying for overlapping bookings of that room before inserting the new one.',
+        rationale:
+          'Check-then-insert races: two transactions can both see no overlap and both insert. Each insert creates a new row, so no version conflict occurs.',
+      },
+      {
+        id: 'room-all',
+        text: 'A `Room` aggregate that holds all of the room\'s bookings, past and future, and checks overlaps in its `book` method.',
+        rationale:
+          'This enforces the rule, but it loads up to two years of bookings for every change and makes bookings for different days of the same room conflict with each other.',
+      },
+      {
+        id: 'event-cancel',
+        text: 'A `Booking` aggregate per booking, plus a handler of `BookingConfirmed` events that cancels the later of two overlapping bookings.',
+        rationale:
+          'The overlapping bookings are both confirmed until the handler runs, which the rule forbids, and users are told their booking succeeded before it is taken away.',
+      },
+      {
+        id: 'for-update',
+        text: 'A `Booking` aggregate per booking, with the overlap query run as `SELECT ... FOR UPDATE` on that room\'s bookings for the day before the insert.',
+        rationale:
+          '`FOR UPDATE` locks only rows that exist. If the room has no bookings yet that day, or the overlapping booking is being inserted concurrently, there is nothing to lock and both inserts succeed.',
+      },
+    ],
+    answer: 'room-day',
+    explanation:
+      'An aggregate must contain every object that a true invariant relates, because only then can one transaction on one aggregate check and enforce it. "No overlap" relates bookings to each other, so a single `Booking` cannot enforce it alone. The question is how large the containing aggregate must be.\n\nThe rule only compares bookings of the same room, and since bookings never cross midnight, only bookings of the same room on the same day. `RoomDaySchedule(roomId, date)` is therefore exactly the scope of the invariant: about 20 bookings, loaded in one read. Its version serialises concurrent changes to that schedule. The second of two concurrent requests fails on the version check, reloads, and is either accepted (no overlap) or refused.\n\n`Room` with all bookings also enforces the rule, but loads two years of data and makes a booking for next Tuesday conflict with one for next Friday. The per-booking designs cannot enforce it at READ COMMITTED: a check-then-insert sees no conflicting row in both transactions, and `FOR UPDATE` cannot lock rows that do not exist yet. Cleaning up afterwards with an event handler gives up the rule.\n\nOutside the domain model, PostgreSQL can also enforce non-overlap declaratively with an exclusion constraint on a range column, which is a good safety net even with the aggregate in place.',
+    productionImplications:
+      'Sizing aggregates to the invariant determines both correctness and throughput. Too small and the rule races; too large and unrelated users collide, causing optimistic-lock retries that grow with load. With per-day schedules, monitor version conflicts per aggregate to find hot spots (a popular room at 9:00 on Monday). A `RoomDaySchedule` row may need to be created on first booking of the day, which itself must be race-safe, for example with a unique key on room and date and insert-on-conflict. A database exclusion constraint is cheap insurance against code paths that bypass the aggregate.',
+    misconceptions: [
+      {
+        claim: 'Optimistic locking prevents any concurrent conflict in the data it protects.',
+        correction:
+          'A version column detects concurrent updates to the same row. Two inserts of new rows never conflict on a version, so invariants across rows need a shared aggregate root, a constraint, or a lock on something both transactions touch.',
+      },
+      {
+        claim: 'If a rule involves several objects, the aggregate should include everything related to them.',
+        correction:
+          'Include exactly what the invariant relates. Here that is one room\'s bookings for one day, not the room\'s whole history.',
+      },
+    ],
+    modelAnswer:
+      'The invariant relates bookings to each other, so a single booking cannot enforce it, but it only ever relates bookings of one room on one day, because nothing crosses midnight. So I would make a RoomDaySchedule aggregate per room and date, with a book method that checks overlaps and a version for optimistic locking. Two concurrent requests for the same room and day conflict on the version, and everything else runs in parallel. A Room aggregate with all bookings would be correct but would load years of data and serialise unrelated days, and per-booking designs race at READ COMMITTED because there is no existing row to conflict on. I would add a PostgreSQL exclusion constraint as a safety net.',
+    followUps: [
+      {
+        prompt: 'The business now allows bookings that cross midnight. How does the design change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A booking can now conflict with bookings on two dates, so one per-day aggregate no longer contains the whole invariant',
+          'Options: a booking spanning two days updates both day schedules in one transaction, in a fixed order to avoid deadlocks',
+          'Or choose a different time bucket (per week) if cross-day bookings are frequent',
+          'Or rely on a database exclusion constraint on a time range as the enforcing mechanism, with the aggregate handling the rest',
+        ],
+      },
+    ],
+    prerequisites: ['Aggregates and invariants', 'Optimistic locking', 'Transaction isolation levels'],
+    versions: [{ tech: 'PostgreSQL', range: '16 to 18', note: 'Exclusion constraints on range types need the btree_gist extension when combined with equality on a scalar column such as room_id.' }],
+    references: [
+      { title: 'Vaughn Vernon: Effective Aggregate Design, part I', url: 'https://www.dddcommunity.org/library/vernon_2011/', kind: 'article' },
+      { title: 'PostgreSQL 17 documentation: Exclusion Constraints', url: 'https://www.postgresql.org/docs/17/ddl-constraints.html#DDL-CONSTRAINTS-EXCLUSION', kind: 'official' },
+      { title: 'Implementing Domain-Driven Design (Vernon)', kind: 'book', locator: 'Chapter 10, Aggregates' },
+    ],
+    hints: ['Which bookings does one booking ever have to be compared with?', 'What does a version column protect against, and what does it not see?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'arch-tactical-008',
+    tags: ['domain-events', 'spring-data', 'transactional-event-listener', 'spring-modulith', 'outbox'],
+    difficulty: 'expert',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Domain events from a Spring Data aggregate to another module',
+    prompt:
+      'In a Spring Boot modular monolith, `Order` extends Spring Data\'s `AbstractAggregateRoot<Order>`, and `order.confirm()` calls `registerEvent(new OrderConfirmed(id, customerId))`. The exhibit shows the application service and a listener in the loyalty module. `accounts` is a Spring Data JPA repository; no other transaction configuration exists.\n\nWhich statements are correct? Select all that apply.',
+    exhibits: [
+      {
+        id: 'code',
+        kind: 'code',
+        language: 'java',
+        title: 'Application service and listener',
+        code: code`
+          @Service
+          class ConfirmOrder {
+              private final OrderRepository orders;
+
+              @Transactional
+              public void confirm(OrderId id) {
+                  Order order = orders.findById(id).orElseThrow();
+                  order.confirm();
+                  // no orders.save(order): the change is flushed by dirty checking
+              }
+          }
+
+          @Component
+          class LoyaltyPoints {
+              private final LoyaltyAccountRepository accounts;
+
+              @TransactionalEventListener
+              void on(OrderConfirmed event) {
+                  LoyaltyAccount account = accounts.findByCustomerId(event.customerId());
+                  account.addPoints(10);
+                  accounts.save(account);
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'no-save',
+        text: 'As written, `OrderConfirmed` is never published, because Spring Data publishes registered domain events only when a repository method such as `save` or `delete` is called with the aggregate.',
+        rationale:
+          'Correct. Publication is tied to `save`, `saveAll`, `delete`, `deleteAll`, `deleteAllInBatch` and `deleteInBatch`. Dirty checking persists the state change but never touches the event list.',
+      },
+      {
+        id: 'after-commit',
+        text: 'Once `orders.save(order)` is added, the listener runs after the confirming transaction has committed, because `AFTER_COMMIT` is the default phase of `@TransactionalEventListener`.',
+        rationale:
+          'Correct. The listener is bound to the commit phase by default and is skipped entirely if the transaction rolls back.',
+      },
+      {
+        id: 'lost-writes',
+        text: 'Inside the listener, `accounts.save(account)` takes part in the transaction that has already committed, so the points are not committed unless the listener runs in a new transaction, for example with `REQUIRES_NEW`.',
+        rationale:
+          'Correct. In the after-commit callback the transactional resources may still be bound; data access joins the finished transaction and no further commit follows. Spring\'s documentation advises `PROPAGATION_REQUIRES_NEW` for transactional work at that point.',
+      },
+      {
+        id: 'rollback',
+        text: 'If the listener throws an exception, the order confirmation is rolled back together with the loyalty change.',
+        rationale:
+          'Incorrect. The confirmation has already committed when an `AFTER_COMMIT` listener runs. The exception propagates to the caller of `confirm`, which can make a successful confirmation look failed.',
+      },
+      {
+        id: 'crash',
+        text: 'If the process stops after the commit and before the listener has finished, the points are never added unless the event was also recorded durably, for example by Spring Modulith\'s event publication registry.',
+        rationale:
+          'Correct. The event exists only in memory. Spring Modulith\'s registry writes a publication entry in the original business transaction and marks it complete when the listener succeeds, so incomplete publications can be retried.',
+      },
+      {
+        id: 'async',
+        text: 'Adding `@Async` to the listener makes delivery durable, because the event is handed to the executor before the confirming transaction commits.',
+        rationale:
+          'Incorrect. A transactional listener is still invoked after commit, and `@Async` hands it to an in-memory executor queue. A crash loses queued tasks just the same.',
+      },
+    ],
+    answer: ['no-save', 'after-commit', 'lost-writes', 'crash'],
+    explanation:
+      'Four mechanisms interact here.\n\n**Publication is tied to repository calls.** `AbstractAggregateRoot` exposes its registered events through `@DomainEvents`. Spring Data publishes them when the aggregate is passed to `save`, `saveAll`, `delete`, `deleteAll`, `deleteAllInBatch` or `deleteInBatch`, then clears them via `@AfterDomainEventPublication`. A change persisted only by JPA dirty checking publishes nothing. Calling `orders.save(order)` on a managed entity is a no-op for persistence but necessary for the events.\n\n**Default phase.** `@TransactionalEventListener` runs in `AFTER_COMMIT` unless configured otherwise. If no transaction is active when the event is published, the listener is not invoked at all unless `fallbackExecution = true`.\n\n**Writes after commit.** Spring\'s `TransactionSynchronization.afterCommit` documentation warns that the transaction has committed but its resources may still be active, so data access there still participates in the original transaction and nothing commits it. The listener\'s repository call, which uses the default `REQUIRED` propagation, joins that finished transaction. The fix is to run the listener in its own transaction, `@Transactional(propagation = Propagation.REQUIRES_NEW)`. Spring Modulith\'s `@ApplicationModuleListener` bundles exactly that with `@Async` and `@TransactionalEventListener`.\n\n**Durability.** An application event is an in-memory method call. Between commit and the end of the listener, a crash or deployment loses it. `@Async` does not change that. Spring Modulith\'s event publication registry writes a log entry per listener in the original transaction and marks it complete on success, which is an outbox for in-process listeners. Republishing incomplete entries on restart is opt-in through `spring.modulith.events.republish-outstanding-events-on-restart`.',
+    productionImplications:
+      'Each of these failures is silent. Missing `save` calls mean events are published on some code paths (where `save` happens to be called) and not others. Listener writes joining a finished transaction disappear without an error. Exceptions in after-commit listeners report failure to a user whose action succeeded. Crashes lose events that nobody notices until a customer asks where their points are. In production, use a durable mechanism (event publication registry, outbox) for cross-module side effects, run listeners in their own transactions, make them idempotent because retries will deliver twice, and alert on incomplete publications older than a threshold.',
+    misconceptions: [
+      {
+        claim: 'Spring Data publishes an aggregate\'s domain events whenever the entity is flushed.',
+        correction:
+          'Publication happens only in the listed repository methods, which receive the aggregate instance. Flushes from dirty checking do not publish events.',
+      },
+      {
+        claim: 'An `AFTER_COMMIT` listener can simply call repositories, and its changes are committed as usual.',
+        correction:
+          'Without a new transaction, its data access joins the already committed transaction and is never committed. Use `REQUIRES_NEW` for transactional work in after-commit listeners.',
+      },
+      {
+        claim: '`@TransactionalEventListener` guarantees that the listener eventually runs.',
+        correction:
+          'It guarantees only that it runs after a successful commit in the same process. Durable delivery needs the event to be stored in the same transaction, for example by an event publication registry or an outbox.',
+      },
+    ],
+    modelAnswer:
+      'There are four traps here. First, nothing is published at all, because Spring Data only publishes events registered on an aggregate when you call save or delete with it; dirty checking does not count. Second, once save is added, the listener runs after commit, which is the default phase. Third, the listener\'s repository call joins the transaction that has already committed, so the points are never written unless the listener runs in REQUIRES_NEW. Fourth, the event is in memory, so a crash after commit loses it. An exception in the listener does not roll back the order, and @Async does not make anything durable. For cross-module side effects I would use Spring Modulith\'s application module listener with the event publication registry, or an outbox, and make the listener idempotent.',
+    followUps: [
+      {
+        prompt: 'With the event publication registry and republication on restart enabled, what must the loyalty listener do to be safe?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Be idempotent: a listener that committed but crashed before its publication was marked complete is invoked again',
+          'Use a stable key such as the order id to detect that points were already granted',
+          'Keep the listener transaction short and independent of the original one',
+          'Monitor and resubmit failed or stale publications, which are not retried automatically by default',
+        ],
+        modelAnswer:
+          'It has to be idempotent. The registry marks a publication complete after the listener succeeds, so if the process dies between the listener\'s commit and that update, the event is delivered again after restart. I would record the order id together with the points, for example a unique constraint on a points-granted table, so a second delivery is a no-op. The listener runs in its own transaction, and I would watch for publications that stay incomplete, because stale or failed publications are only marked and resubmitted if that is configured or done explicitly.',
+      },
+    ],
+    prerequisites: ['Spring transaction management', 'Domain events', 'Transactional outbox'],
+    versions: [
+      { tech: 'Spring Boot', range: '3.x and 4.x', note: 'Spring Framework 6.x and 7.x, Spring Data 3.x and 4.x.' },
+      { tech: 'Spring Modulith', range: '1.x and 2.x', note: 'Event publication registry; republication on restart is opt-in.' },
+    ],
+    references: [
+      { title: 'Spring Data Commons reference: Publishing Events from Aggregate Roots', url: 'https://docs.spring.io/spring-data/commons/reference/repositories/core-domain-events.html', kind: 'official' },
+      { title: 'Spring Framework reference: Transaction-bound Events', url: 'https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html', kind: 'official' },
+      { title: 'TransactionSynchronization.afterCommit (Spring Framework API)', url: 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/transaction/support/TransactionSynchronization.html', kind: 'official' },
+      { title: 'Spring Modulith reference: Working with Application Events', url: 'https://docs.spring.io/spring-modulith/reference/events.html', kind: 'official' },
+    ],
+    estimatedSeconds: 180,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

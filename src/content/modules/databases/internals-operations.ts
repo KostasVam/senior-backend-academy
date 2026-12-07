@@ -285,4 +285,474 @@ export default defineQuestions('databases', 'internals-operations', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'databases-ops-004',
+    tags: ['partitioning', 'unique-constraints', 'global-index', 'oracle', 'postgresql'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Primary keys on a partitioned table',
+    prompt:
+      'Statement: in PostgreSQL 16, a `PRIMARY KEY` or `UNIQUE` constraint on a table partitioned with declarative partitioning (for example `PARTITION BY RANGE (booked_on)`) must include all of the partition key columns.',
+    answer: true,
+    explanation:
+      'The statement is true. `CREATE TABLE payment (id bigint PRIMARY KEY, booked_on date, ...) PARTITION BY RANGE (booked_on)` fails with `unique constraint on partitioned table must include all partitioning columns`; `PRIMARY KEY (id, booked_on)` is accepted.\n\nThe reason is that PostgreSQL has **no global indexes**. An index on a partitioned table is a set of separate indexes, one per partition, and each can only check uniqueness inside its own partition. If the constraint contains the partition key, two rows with equal key values always land in the same partition, so local checks are enough. The partition key must also consist of plain columns, not expressions, for such a constraint.\n\nOracle differs: besides **local** indexes (one per partition, which can be unique only if the partitioning columns are part of the key), it supports **global** indexes, nonpartitioned or partitioned independently of the table. A global unique index can enforce `id` alone across all partitions, at the price of maintenance work when partitions are dropped or truncated (the global index must be updated or is marked unusable).\n\nPartitioning, in both databases, splits one table into pieces inside one database instance. Sharding spreads data over several independent databases; neither engine enforces uniqueness across shards.',
+    productionImplications:
+      'When partitioning an existing PostgreSQL table, the primary key usually has to become composite, which ripples into foreign keys that reference it (they must reference the whole key) and into ORM mappings. If `id` alone must stay globally unique, rely on how ids are generated (a sequence or UUIDs) or maintain a separate lookup table with a unique constraint. On Oracle, plan for global index maintenance (`UPDATE INDEXES` or asynchronous global index maintenance) when dropping old partitions.',
+    misconceptions: [
+      {
+        claim: 'Partitioning is transparent: any schema can be partitioned without changing its constraints.',
+        correction:
+          'In PostgreSQL unique and primary key constraints must include the partition key, and foreign keys referencing the table must then use that composite key.',
+      },
+      {
+        claim: 'A unique index on a PostgreSQL partitioned table checks all partitions.',
+        correction:
+          'It is a set of per-partition indexes. That is exactly why the partition key must be part of the unique key.',
+      },
+    ],
+    modelAnswer:
+      'True. PostgreSQL has no global indexes: an index on a partitioned table is one index per partition, and each can only enforce uniqueness within its partition. Including the partition key guarantees that duplicates would fall into the same partition, so the local checks are sufficient. In practice the primary key becomes, say, id plus booked on, and foreign keys must reference both columns. Oracle can enforce uniqueness on id alone with a global index, but then has to maintain that index when partitions are dropped.',
+    followUps: [
+      {
+        prompt: 'Your `payment` table is referenced by `refund.payment_id`. What changes when you partition `payment` by `booked_on` in PostgreSQL?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The primary key becomes (id, booked_on), so refund needs a payment_booked_on column to reference it',
+          'Foreign keys referencing partitioned tables are supported since PostgreSQL 12',
+          'Alternatives: keep a non-partitioned lookup table of payment ids, or drop the database-level foreign key and validate in the application',
+        ],
+      },
+      {
+        prompt: 'What does partition pruning need from the queries, and what happens to a query that filters only by `id` on the partitioned table?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Pruning needs a condition on the partition key, at planning time or, for parameters, at execution time',
+          'A query by id alone must probe the index of every partition, which grows with the number of partitions',
+          'Choose the partition key from the dominant access paths, or include the key (for example booked_on) in lookups',
+        ],
+      },
+    ],
+    prerequisites: ['Declarative partitioning', 'Unique constraints'],
+    versions: [
+      { tech: 'PostgreSQL', range: '11+', note: 'Primary keys and unique constraints on partitioned tables exist since 11, with this restriction.' },
+      { tech: 'Oracle Database', range: '19c and later', note: 'Global indexes can enforce uniqueness without the partitioning columns.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: Table Partitioning, Limitations', url: 'https://www.postgresql.org/docs/current/ddl-partitioning.html', kind: 'official' },
+      { title: 'Oracle Database 19c VLDB and Partitioning Guide: Index Partitioning', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/vldbg/index-partitioning.html', kind: 'official' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-ops-005',
+    tags: ['connection-pooling', 'littles-law', 'hikaricp', 'capacity-planning'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Connections held by a request that calls a remote service',
+    prompt:
+      'At peak, a payment service handles **1,200 requests per second** across all its instances. Every request runs one `@Transactional` method, which holds a pooled database connection for **40 ms** on average: about 10 ms of SQL and 30 ms waiting for an HTTP call to a fraud-scoring service made inside the transaction.\n\nOn average, how many database connections are checked out across the whole fleet at peak?',
+    unit: 'connections',
+    expected: 48,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'This is **Little\'s law**: the average number of items in a system equals the arrival rate times the average time each item spends in it, `L = λ × W`.\n\nHere the "items" are checked-out connections:\n\n```\nL = 1,200 requests/s × 0.040 s = 48 connections\n```\n\nThe split of the 40 ms matters for the fix. Only 10 ms is database work; for 30 ms the connection sits idle inside an open transaction. Moving the HTTP call out of the transaction (call first, then open a short transaction, or use an outbox) cuts the holding time to 10 ms:\n\n```\nL = 1,200 × 0.010 = 12 connections\n```\n\nThe average is a floor, not a pool size. Real traffic is bursty and latencies have long tails: if the fraud service slows to 300 ms, the same arrival rate needs 1,200 × 0.31 ≈ 372 connections, the pools are exhausted, and requests queue for a connection even though the database is idle. That is how a slow third party becomes a database outage.',
+    productionImplications:
+      'Size pools from measured holding time and arrival rate, then add headroom, and remember that the database\'s capacity is bounded by its cores and disks, not by `max_connections`. Never keep a transaction open across remote calls: it inflates connection demand, keeps row locks longer and, in PostgreSQL, holds back VACUUM while the session is idle in transaction. Monitor pool usage and wait time (HikariCP exposes active, idle and pending connection metrics), and set `idle_in_transaction_session_timeout` as a guard.',
+    misconceptions: [
+      {
+        claim: 'Connection pool size should match the number of concurrent requests the service accepts.',
+        correction:
+          'It should match the average number of connections in use (arrival rate times holding time) plus headroom. Requests that do not hold a connection do not need one.',
+      },
+      {
+        claim: 'A connection waiting on a remote call inside a transaction costs the database nothing.',
+        correction:
+          'It occupies a backend process and a pool slot, may hold row locks, and in PostgreSQL keeps a snapshot or transaction id that holds back cleanup.',
+      },
+    ],
+    modelAnswer:
+      'By Little\'s law, connections in use equals arrival rate times holding time: twelve hundred per second times forty milliseconds is forty-eight connections on average. Three quarters of that is idle time waiting for the fraud service inside the transaction. If I move the call outside the transaction, the holding time drops to ten milliseconds and the demand to twelve connections. And because holding time follows the remote service, a slowdown there to three hundred milliseconds would push demand to over three hundred and seventy connections and exhaust the pools, so that change also removes a failure mode.',
+    followUps: [
+      {
+        prompt: 'The service runs 12 instances with HikariCP `maximumPoolSize = 10`. What happens when the fraud service latency rises to 300 ms, and what would you change?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Demand becomes about 1,200 × 0.31 ≈ 372 connections, but only 120 exist',
+          'Requests wait for connectionTimeout and then fail, although the database itself is idle',
+          'Move the remote call out of the transaction; add a timeout and circuit breaker on the call',
+          'Do not respond by raising pool sizes far beyond what the database can execute',
+        ],
+      },
+      {
+        prompt: 'How do you decide how many connections the PostgreSQL server should accept in total, and where does PgBouncer fit?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Active queries beyond a small multiple of CPU cores add contention rather than throughput',
+          'Each PostgreSQL connection is a process with memory overhead; thousands of mostly idle connections waste resources and slow snapshot computation',
+          'A transaction-mode pooler multiplexes many client connections onto few server connections, at the cost of session state (prepared statements, SET, advisory locks)',
+          'Measure: active sessions over time, CPU, lock waits, pool wait times',
+        ],
+      },
+    ],
+    prerequisites: ['Connection pools', 'Little\'s law', 'Transactions'],
+    versions: [],
+    references: [
+      { title: 'HikariCP wiki: About Pool Sizing', url: 'https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing', kind: 'article' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 1, Describing Performance' },
+    ],
+    hints: ['Use Little\'s law: items in the system equal arrival rate times time in the system.'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-ops-006',
+    tags: ['pgbouncer', 'prepared-statements', 'connection-pooling', 'pgjdbc', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Intermittent errors after putting a pooler in front of PostgreSQL',
+    prompt:
+      'A Spring Boot service using pgJDBC with default driver settings used to connect directly to PostgreSQL 16. The team put PgBouncer (version 1.21 or later) in front of the database with the configuration shown, to cut the number of server connections. Since then a small share of requests fail with the error below, mostly on the busiest endpoints.\n\nWhat causes the errors, and which change fixes them while keeping transaction pooling?',
+    exhibits: [
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Application log (excerpt)',
+        code: code`
+          2026-12-04 10:15:02.118 WARN  [exec-17] o.h.e.j.s.SqlExceptionHelper : SQL Error: 0, SQLState: 26000
+          2026-12-04 10:15:02.118 ERROR [exec-17] o.h.e.j.s.SqlExceptionHelper : ERROR: prepared statement "S_7" does not exist
+        `,
+      },
+      {
+        id: 'config',
+        kind: 'code',
+        language: 'properties',
+        title: 'pgbouncer.ini (excerpt)',
+        code: code`
+          pool_mode = transaction
+          default_pool_size = 20
+          max_prepared_statements = 0
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'server-side-prepare',
+        text: 'The driver uses named server-side prepared statements, which exist only on the server connection that prepared them. Set `max_prepared_statements` above 0.',
+        rationale:
+          'Correct. Named prepared statements belong to one server session, and transaction pooling assigns a server connection per transaction. With `max_prepared_statements` above 0, PgBouncer tracks protocol-level prepared statements and prepares them on whichever server connection runs the transaction.',
+      },
+      {
+        id: 'discard-all',
+        text: 'PgBouncer runs `DISCARD ALL` on the server connection after every transaction, which drops prepared statements. Set `server_reset_query` to an empty string.',
+        rationale:
+          'In transaction pooling, `server_reset_query` is not run between transactions unless `server_reset_query_always` is enabled. The statement is missing because the transaction runs on a different server connection.',
+      },
+      {
+        id: 'hikari-cache',
+        text: 'HikariCP\'s prepared statement cache is too small and evicts statements that the driver still uses. Increase the pool\'s statement cache size.',
+        rationale:
+          'HikariCP does not cache prepared statements; it leaves that to the driver. The error comes from the server, which does not know the statement name.',
+      },
+      {
+        id: 'plan-cache',
+        text: 'PostgreSQL discards prepared statements and their cached plans under memory pressure. Set `plan_cache_mode = force_custom_plan` to keep them.',
+        rationale:
+          'PostgreSQL does not drop prepared statements on its own; they live until deallocated or the session ends. `plan_cache_mode` only chooses between generic and custom plans for statements that exist.',
+      },
+      {
+        id: 'pool-size',
+        text: 'A pool of 20 is too small, so PgBouncer keeps closing server connections that still hold prepared statements. Raise `default_pool_size` to 100.',
+        rationale:
+          'Closing connections would cause occasional errors too, but the main cause is the routing of consecutive transactions to different server connections, which happens at any pool size.',
+      },
+    ],
+    answer: 'server-side-prepare',
+    explanation:
+      'pgJDBC sends statements through the extended query protocol. By default (`prepareThreshold = 5`), once the same `PreparedStatement` has been executed five times, the driver switches to a **named server-side prepared statement** (`S_1`, `S_2`, ...) and afterwards only sends "execute S_7 with these parameters". A named prepared statement exists only in the server session where it was created.\n\nIn **transaction pooling**, PgBouncer assigns a server connection to a client for one transaction and gives it back afterwards. The next transaction of the same client may run on another server connection. If the driver then executes `S_7`, that server answers `prepared statement "S_7" does not exist` (SQLSTATE `26000`). The busiest endpoints are hit most, because their statements reach the threshold first.\n\nFixes that keep transaction pooling:\n\n- PgBouncer 1.21 and later can track protocol-level named prepared statements: with `max_prepared_statements` above 0 it renames them internally and prepares them on whichever server connection runs the transaction. SQL-level `PREPARE`/`EXECUTE` is still not supported.\n- Or set `prepareThreshold=0` in the JDBC URL so the driver never uses named server-side statements, giving up their parsing and planning savings.\n\nSession pooling would also remove the error, but it gives up the connection multiplexing that was the reason for adding PgBouncer.',
+    productionImplications:
+      'Transaction pooling breaks every feature that relies on session state: named prepared statements (unless the pooler tracks them), session-level `SET`, session advisory locks, `LISTEN`, temporary tables and `WITH HOLD` cursors. Before introducing a pooler, inventory those uses, and test under load, because errors like this one appear only after statements cross the prepare threshold and connections are shared. Watch the PgBouncer `SHOW POOLS` and `SHOW STATS` output for client wait time, which shows whether the pool is now the bottleneck.',
+    misconceptions: [
+      {
+        claim: 'A connection pooler is transparent to the application.',
+        correction:
+          'In transaction mode consecutive transactions of one client may use different server sessions, so session state is not preserved.',
+      },
+      {
+        claim: 'pgJDBC uses server-side prepared statements from the first execution.',
+        correction:
+          'By default it switches after five executions of the same PreparedStatement object (`prepareThreshold`), which is why such errors appear only for frequently run statements.',
+      },
+    ],
+    modelAnswer:
+      'The driver turns a statement into a named server-side prepared statement after five executions, here S_7, and from then on only sends execute by name. That name exists only in the server session where it was prepared. With transaction pooling, the next transaction can land on another server connection, which does not know S_7, hence SQLSTATE twenty-six thousand on the busiest endpoints. Since PgBouncer 1.21 I can set max prepared statements above zero, and PgBouncer prepares the statement on whichever server connection it uses. The alternative is prepare threshold zero in the JDBC URL, which gives up server-side preparation.',
+    followUps: [
+      {
+        prompt: 'Which other features break or change behaviour behind a transaction-mode pooler, and how would you replace each?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Session SET commands: use SET LOCAL inside the transaction or role-level settings',
+          'Session advisory locks: use transaction-level pg_advisory_xact_lock',
+          'LISTEN/NOTIFY and temporary tables: use a direct connection for those components',
+          'WITH HOLD cursors and long-lived session state: avoid or use session pooling for that client',
+        ],
+      },
+      {
+        prompt: 'After enabling prepared statement tracking, CPU on PostgreSQL drops but memory per server connection rises. Why, and how do you tune it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each server connection keeps up to max_prepared_statements statements prepared, each with its parse tree and possibly cached plans',
+          'More distinct statements times more server connections means more memory',
+          'Set the value just above the number of frequently used statements; rarely used ones are evicted from the LRU cache',
+          'Watch prepared statement counters in PgBouncer and memory on the server',
+        ],
+      },
+    ],
+    prerequisites: ['Connection pooling', 'Prepared statements', 'JDBC'],
+    versions: [
+      { tech: 'PgBouncer', range: '1.21+', note: 'Protocol-level prepared statement tracking with max_prepared_statements was added in 1.21.' },
+      { tech: 'pgJDBC', range: '42.x', note: 'prepareThreshold defaults to 5.' },
+    ],
+    references: [
+      { title: 'PgBouncer documentation: Configuration, max_prepared_statements', url: 'https://www.pgbouncer.org/config.html', kind: 'official' },
+      { title: 'PgBouncer documentation: Features (pooling modes and their limits)', url: 'https://www.pgbouncer.org/features.html', kind: 'official' },
+      { title: 'pgJDBC documentation: Connection parameters (prepareThreshold)', url: 'https://jdbc.postgresql.org/documentation/use/', kind: 'official' },
+    ],
+    hints: ['Where does a named prepared statement live?', 'In transaction pooling, which server connection does the next transaction use?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-ops-007',
+    tags: ['undo', 'snapshot-too-old', 'read-consistency', 'batch-processing', 'oracle'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A nightly export job that fails after 47 minutes',
+    prompt:
+      'Oracle Database 19c. A nightly PL/SQL job marks about 30 million `payment` rows as exported. Little else runs at night. `UNDO_RETENTION` is 900 seconds and the undo tablespace has a fixed size. The job fails after 47 minutes with the error shown, at a different row each night.\n\nWhy does the job fail, and which change fixes the cause?',
+    exhibits: [
+      {
+        id: 'job',
+        kind: 'code',
+        language: 'sql',
+        title: 'Export job',
+        code: code`
+          DECLARE
+            CURSOR c IS SELECT id FROM payment WHERE status = 'NEW';
+            n PLS_INTEGER := 0;
+          BEGIN
+            FOR r IN c LOOP
+              UPDATE payment
+                 SET status = 'EXPORTED', exported_at = SYSTIMESTAMP
+               WHERE id = r.id;
+              n := n + 1;
+              IF MOD(n, 1000) = 0 THEN
+                COMMIT;
+              END IF;
+            END LOOP;
+            COMMIT;
+          END;
+        `,
+      },
+      {
+        id: 'error',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Error',
+        code: code`
+          ORA-01555: snapshot too old: rollback segment number 14 with name "_SYSSMU14_2876116337$" too small
+          ORA-06512: at line 5
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'fetch-across-commit',
+        text: 'The open cursor needs undo for blocks the job itself changes, and each commit lets that undo be overwritten. Process key-range batches, each with a new query.',
+        rationale:
+          'Correct. The cursor\'s read-consistent view needs undo for every block changed since it opened, including changes made by the job itself. Committing frees that undo for reuse, and with a fixed-size undo tablespace it is overwritten before the cursor reaches those blocks.',
+      },
+      {
+        id: 'commit-more',
+        text: 'Each transaction of 1,000 updates holds too much undo at once. Commit every 100 rows so that undo is released sooner and fits the tablespace.',
+        rationale:
+          'Committing more often makes the problem worse: undo becomes reusable sooner, while the long-running cursor still needs it. The failing query is the cursor, not the updates.',
+      },
+      {
+        id: 'redo',
+        text: 'The online redo logs are too small for the volume of updates, so old block versions are lost. Add larger redo log groups.',
+        rationale:
+          'Undersized redo logs cause frequent log switches and checkpoint waits, not ORA-01555. Read consistency is built from undo, not from redo.',
+      },
+      {
+        id: 'temp',
+        text: 'The cursor\'s result set of 30 million ids does not fit in the temporary tablespace. Enlarge the temporary tablespace.',
+        rationale:
+          'A cursor that runs out of temporary space fails with ORA-01652 (unable to extend temp segment). This query needs no sort, and the error names an undo segment.',
+      },
+      {
+        id: 'index',
+        text: 'The cursor scans the whole table and runs too long. An index on `status` would let it finish before the undo it needs is reused.',
+        rationale:
+          'Wherever the rows are found, each block the job changed after the cursor opened still has to be reconstructed from undo when the cursor reaches it. Speed alone does not remove the self-inflicted dependency.',
+      },
+    ],
+    answer: 'fetch-across-commit',
+    explanation:
+      'Oracle queries are **read consistent**: a cursor returns data as of the moment it was opened. When it reads a block that was changed after that moment, Oracle rebuilds the old version of the block from **undo**. Undo of committed transactions is kept only as long as space and `UNDO_RETENTION` allow; undo segments are reused in a circular way.\n\nThis job is the classic "fetch across commit":\n\n1. The cursor opens at time T and starts reading `payment`.\n2. The loop updates rows in blocks that the cursor will read again later (the cursor fetches row by row, and many rows share blocks), and the updates generate undo.\n3. Every 1,000 rows the job commits, so that undo belongs to committed transactions and may be overwritten.\n4. Minutes later, the cursor reaches a block the job changed earlier. To show it as of time T it needs the undo, which has been reused: ORA-01555.\n\nThe job is both the reader and the writer that destroys the reader\'s undo, so it fails at a different row each night, depending on how undo was reused.\n\nThe structural fix is to stop holding one cursor open across commits: process in batches where each batch is a fresh, short query, for example `UPDATE payment SET ... WHERE status = \'NEW\' AND id BETWEEN :lo AND :hi` per key range, or a single set-based `UPDATE` if undo can hold it. Making undo large enough and setting `UNDO_RETENTION` above the job duration (with autoextend or `RETENTION GUARANTEE`) also avoids the error, but it costs undo space and still leaves a fragile design.',
+    productionImplications:
+      'Row-by-row loops with periodic commits are common in batch jobs ported from other databases or written for "smaller transactions". In Oracle they combine the worst of both: slow per-row processing and a long-running cursor that depends on undo the job itself releases. Prefer set-based statements per key range, keep queries shorter than the undo retention you can guarantee, and monitor `V$UNDOSTAT` (for example `MAXQUERYLEN` and the count of snapshot-too-old errors) to size undo for the longest legitimate query.',
+    misconceptions: [
+      {
+        claim: 'Committing more often prevents ORA-01555.',
+        correction:
+          'Frequent commits inside an open cursor loop make undo reusable sooner and cause ORA-01555. They protect the writer, not the long-running reader.',
+      },
+      {
+        claim: 'ORA-01555 is caused by other sessions\' activity.',
+        correction:
+          'It is caused by any change to blocks the query needs, including changes made by the same session, combined with undo that is no longer available.',
+      },
+    ],
+    modelAnswer:
+      'The cursor is read consistent as of the moment it opened. The job then updates rows in blocks the cursor will read later, and commits every thousand rows, which makes that undo reusable. With a fixed undo tablespace, the undo is overwritten before the cursor gets to those blocks, so Oracle cannot rebuild the old version and raises snapshot too old. It is fetch across commit: the job destroys the undo its own cursor needs. I would rewrite it as set-based updates per key range, each a fresh short query, or one update if undo allows. Sizing undo and retention above the job\'s runtime would also work, but it treats the symptom.',
+    followUps: [
+      {
+        prompt: 'Rewrite the job so that it is restartable after a failure and generates bounded undo per transaction.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Loop over id ranges or chunks (DBMS_PARALLEL_EXECUTE can create them), one UPDATE ... WHERE status = \'NEW\' AND id BETWEEN :lo AND :hi per chunk, commit per chunk',
+          'Each chunk is a fresh statement, so no query outlives the undo it needs',
+          'Restartable because the status predicate skips rows already exported',
+          'Bounded undo per transaction through the chunk size',
+        ],
+      },
+      {
+        prompt: 'How would the same job behave in PostgreSQL, and what operational problem would it cause there instead?',
+        difficulty: 'expert',
+        keyPoints: [
+          'PostgreSQL keeps old row versions in the table, so the cursor never loses them and no snapshot-too-old error occurs',
+          'A cursor held across commits needs a WITH HOLD cursor or must stay inside one transaction; either way a long-lived snapshot holds back the xmin horizon',
+          'Every update creates a dead tuple that VACUUM cannot remove while the snapshot exists, so the table and its indexes bloat',
+          'The same chunked, set-based rewrite is the right design on both databases',
+        ],
+      },
+    ],
+    prerequisites: ['Oracle read consistency', 'Undo segments', 'Cursors'],
+    versions: [{ tech: 'Oracle Database', range: '19c and later', note: 'Automatic undo management.' }],
+    references: [
+      { title: 'Oracle Database 19c Administrator\'s Guide: Managing Undo', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/admin/managing-undo.html', kind: 'official' },
+      { title: 'Oracle Database 19c Concepts: Data Concurrency and Consistency', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html', kind: 'official' },
+      { title: 'Expert Oracle Database Architecture (Kyte, Kuhn)', kind: 'book', locator: 'Chapter 9, Redo and Undo: ORA-01555: Snapshot Too Old Error' },
+    ],
+    hints: ['Which statement in the job is the long-running reader?', 'What does a commit do to the undo of the rows the job has just updated?'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'databases-ops-008',
+    tags: ['hot-updates', 'fillfactor', 'mvcc', 'indexes', 'page-pruning', 'postgresql'],
+    difficulty: 'expert',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which updates can avoid touching the indexes',
+    prompt:
+      'PostgreSQL 16. The update-heavy table `session_state(id, user_id, last_seen_at, flags, created_at, payload)` has these indexes: the primary key on `id`; `(user_id) INCLUDE (last_seen_at)`; a partial index on `(user_id) WHERE flags > 0`; and a BRIN index on `created_at`. No index references `payload`.\n\nWhich statements about heap-only tuple (HOT) updates on this table are correct? Select all that apply.',
+    options: [
+      {
+        id: 'include',
+        text: 'Updating only `last_seen_at` can be a HOT update, because columns listed in `INCLUDE` are not index keys.',
+        rationale:
+          'Wrong. Included columns are stored in the index entries, so a changed value needs a new index entry. Any column referenced by a non-summarizing index blocks HOT, whether as key, included column or predicate.',
+      },
+      {
+        id: 'predicate',
+        text: 'Updating only `flags` can be a HOT update, because `flags` appears only in the partial index\'s `WHERE` clause.',
+        rationale:
+          'Wrong. A change to `flags` can move the row into or out of the partial index, so columns used in index predicates count as referenced and prevent HOT.',
+      },
+      {
+        id: 'brin',
+        text: 'Updating only `created_at` can be a HOT update, because BRIN is a summarizing index.',
+        rationale:
+          'Correct. Since PostgreSQL 16, columns referenced only by summarizing indexes (BRIN in core) do not prevent HOT. The BRIN summary may still need updating.',
+      },
+      {
+        id: 'same-value',
+        text: '`UPDATE session_state SET user_id = user_id, payload = $1 WHERE id = $2` can be a HOT update.',
+        rationale:
+          'Correct. PostgreSQL compares the old and new values of indexed columns; it does not look at which columns the `SET` list mentions. An indexed column set to its current value does not block HOT.',
+      },
+      {
+        id: 'always',
+        text: 'An update that changes only `payload` is always a HOT update.',
+        rationale:
+          'Wrong. HOT also requires room for the new row version on the same heap page. If the page is full, the new version goes to another page and all indexes get new entries.',
+      },
+      {
+        id: 'pruning',
+        text: 'Dead row versions in HOT chains can be removed by ordinary queries that access the page, without waiting for VACUUM.',
+        rationale:
+          'Correct. Page pruning runs opportunistically when a page is accessed and is nearly full, and removes dead HOT versions, reclaiming space for later HOT updates.',
+      },
+    ],
+    answer: ['brin', 'same-value', 'pruning'],
+    explanation:
+      'Normally an `UPDATE` in PostgreSQL writes a new row version, possibly on another page, and inserts a new entry into **every** index of the table, even indexes whose columns did not change. A **HOT update** avoids that. It is possible when:\n\n1. the update does not modify any column referenced by the table\'s indexes, not counting summarizing indexes (BRIN), and\n2. the new version fits on the same heap page as the old one.\n\nThe new version is then chained from the old one inside the page, and existing index entries keep pointing to the head of the chain.\n\n"Referenced" includes key columns, `INCLUDE` columns, columns in index expressions and columns in partial-index predicates. So on this table updates of `last_seen_at` or `flags` are never HOT, while `payload` and `created_at` updates can be. The check compares values: setting an indexed column to the value it already has does not block HOT.\n\nDead versions in a HOT chain can be cleaned up by **page pruning**, which any backend may do when it accesses the page, so update-heavy tables with HOT do not depend on VACUUM to reuse space within a page.\n\nTo raise the HOT ratio: keep frequently updated columns out of indexes (here, reconsider including `last_seen_at`), and leave free space on each page with a lower `fillfactor` (for example 80 to 90) so the new version fits.',
+    productionImplications:
+      'Track `n_tup_hot_upd` against `n_tup_upd` in `pg_stat_user_tables` for update-heavy tables. A low HOT ratio means every update writes into every index, which multiplies WAL, I/O and index bloat. Adding a frequently updated column to an index (as a key, `INCLUDE` column or partial predicate) to speed up one query can silently turn all updates of that column into non-HOT updates. Lowering `fillfactor` costs some table size and affects only pages written afterwards, so it takes effect gradually or after a rewrite.',
+    misconceptions: [
+      {
+        claim: 'INCLUDE columns are free to add because they are not part of the index key.',
+        correction:
+          'They are stored in the index and count as referenced columns, so updating them prevents HOT and requires new index entries.',
+      },
+      {
+        claim: 'If an update does not change any indexed column, it is a HOT update.',
+        correction:
+          'It also needs free space on the same page. Without it, the update is a normal one that inserts into every index.',
+      },
+    ],
+    modelAnswer:
+      'HOT needs two things: no change to any column referenced by a non-summarizing index, and room on the same page. Referenced includes include-list columns and partial-index predicate columns, so last seen at and flags block HOT. Since version sixteen, BRIN is summarizing and does not block it, so created at updates can be HOT. The check is on values, so setting user id to itself is fine. Payload-only updates are not always HOT, because the page may be full; that is what a lower fillfactor addresses. And yes, dead HOT versions are pruned during normal page access, without vacuum.',
+    followUps: [
+      {
+        prompt: 'The HOT ratio of `session_state` is 4%. Walk through how you would raise it and how you would verify the effect.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Identify which updated columns are referenced by indexes; remove last_seen_at from the INCLUDE list if the query can live without it',
+          'Lower fillfactor so new versions fit on the same page; it applies to newly written pages, so a rewrite (pg_repack or VACUUM FULL) applies it at once',
+          'Measure n_tup_hot_upd / n_tup_upd before and after, and watch WAL volume and index growth',
+          'Weigh the read benefit of each index against the write cost it now imposes',
+        ],
+      },
+      {
+        prompt: 'Why does a non-HOT update cost more than one extra index write, even for indexes on columns that did not change?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Index entries point to physical row locations, so a version on a new location needs a new entry in every index',
+          'Each index insert generates WAL and can split pages',
+          'Old entries remain until VACUUM removes them, so all indexes bloat',
+          'Index-only scans suffer because changed pages lose their all-visible bit',
+        ],
+      },
+    ],
+    prerequisites: ['MVCC and row versions', 'B-tree and BRIN indexes', 'VACUUM'],
+    versions: [
+      { tech: 'PostgreSQL', range: '16+', note: 'Columns referenced only by summarizing (BRIN) indexes stopped blocking HOT updates in 16.' },
+    ],
+    references: [
+      { title: 'PostgreSQL documentation: Heap-Only Tuples (HOT)', url: 'https://www.postgresql.org/docs/current/storage-hot.html', kind: 'official' },
+      { title: 'PostgreSQL 16 release notes', url: 'https://www.postgresql.org/docs/16/release-16.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: CREATE TABLE, Storage Parameters (fillfactor)', url: 'https://www.postgresql.org/docs/current/sql-createtable.html', kind: 'official' },
+    ],
+    estimatedSeconds: 180,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
 ])

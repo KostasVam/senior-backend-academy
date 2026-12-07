@@ -296,4 +296,425 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
     estimatedSeconds: 75,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'spring-web-004',
+    tags: ['hikaricp', 'connection-pool', 'connection-timeout', 'pool-exhaustion'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'The request that finds every pooled connection busy',
+    prompt:
+      'A Spring Boot 3 service uses HikariCP with default settings except `maximum-pool-size=10`. All 10 connections are currently checked out by requests in long transactions. An eleventh request now enters a `@Transactional` method.\n\nWhat happens to the eleventh request?',
+    options: [
+      {
+        id: 'immediate-fail',
+        text: 'It fails at once with an exception, because the pool has no free connection to hand out.',
+        rationale:
+          'HikariCP does not fail fast by default. The caller waits for a connection to be returned, up to `connectionTimeout`.',
+      },
+      {
+        id: 'overflow',
+        text: 'HikariCP opens a temporary eleventh connection and closes it when the request finishes.',
+        rationale:
+          '`maximumPoolSize` is a hard limit on idle plus in-use connections. HikariCP has no overflow mechanism.',
+      },
+      {
+        id: 'wait-then-fail',
+        text: 'It waits up to 30 seconds for a connection to be returned, then fails with an `SQLException`.',
+        rationale:
+          'Correct. The default `connectionTimeout` is 30,000 ms. When it expires, HikariCP throws `SQLTransientConnectionException`, which Spring reports as a failure to open the transaction.',
+      },
+      {
+        id: 'wait-forever',
+        text: 'Its thread blocks until another request returns a connection to the pool, however long that takes.',
+        rationale:
+          'With the default settings the wait is bounded by `connectionTimeout`, 30 seconds. An effectively unbounded wait would have to be configured explicitly, and would be a poor idea.',
+      },
+    ],
+    answer: 'wait-then-fail',
+    explanation:
+      'The transaction manager needs a connection to begin the transaction, so the request asks the pool for one. HikariCP\'s behaviour when the pool is exhausted:\n\n- the calling thread **waits** for a connection to be returned;\n- the wait is bounded by `connectionTimeout`, **30 seconds** by default;\n- if no connection becomes available in time, it throws `SQLTransientConnectionException` ("Connection is not available, request timed out after 30000ms"). Spring wraps the failure in `CannotCreateTransactionException`.\n\nThe pool never grows beyond `maximumPoolSize`. By default `minimumIdle` equals `maximumPoolSize`, so HikariCP behaves as a fixed-size pool.\n\nThe important consequence is that the waiting request holds its own request thread for the whole wait. When connections are held for a long time, request threads pile up behind the pool, and the service stops responding although the database may be nearly idle.',
+    productionImplications:
+      'A 30-second default wait is longer than most client timeouts, so callers give up and retry while the server keeps working on abandoned requests, which amplifies the overload. Set `connectionTimeout` below the end-to-end request budget, alert on `hikaricp_connections_pending` and on acquisition time, and look at connection usage time to find what holds connections (often remote calls inside transactions). `leakDetectionThreshold` helps find code paths that never return a connection.',
+    misconceptions: [
+      {
+        claim: 'When the pool is exhausted, new requests fail immediately.',
+        correction:
+          'They wait up to `connectionTimeout`, 30 seconds by default, which ties up request threads and often looks like a hang rather than an error.',
+      },
+      {
+        claim: 'A connection pool grows under load and shrinks when idle.',
+        correction:
+          'HikariCP never exceeds `maximumPoolSize`. With the default `minimumIdle` equal to the maximum, it is effectively a fixed-size pool.',
+      },
+    ],
+    modelAnswer:
+      'It waits. HikariCP blocks the calling thread until a connection comes back, for up to connectionTimeout, which defaults to thirty seconds. If none is returned in time it throws an SQLTransientConnectionException, and Spring reports that it could not open the transaction. The pool never exceeds its maximum size. In practice I set the timeout well below the request budget and alert on pending connections, because thirty seconds of waiting usually turns slow transactions into a pile-up of request threads.',
+    followUps: [
+      {
+        prompt: 'Dashboards show pending connection requests rising while the database CPU is at 10%. What do you look at next?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Connection usage time per checkout: long hold times mean work is done while holding a connection',
+          'Remote calls, slow serialisation or open-in-view lazy loading inside the connection hold',
+          'Thread dumps showing threads waiting in the pool versus threads holding connections',
+          'Leak detection for connections that are never returned',
+        ],
+      },
+    ],
+    prerequisites: ['Connection pools', 'Declarative transactions'],
+    versions: [{ tech: 'HikariCP', range: '5.x and 6.x', note: 'Defaults: maximumPoolSize 10, connectionTimeout 30 s, minimumIdle equal to maximumPoolSize.' }],
+    references: [
+      {
+        title: 'HikariCP README: configuration (connectionTimeout, maximumPoolSize, minimumIdle)',
+        url: 'https://github.com/brettwooldridge/HikariCP',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Boot reference: SQL Databases (connection pool configuration)',
+        url: 'https://docs.spring.io/spring-boot/reference/data/sql.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 50,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-web-005',
+    tags: ['hikaricp', 'pool-sizing', 'littles-law', 'capacity'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Connections in use per instance at peak',
+    prompt:
+      'A checkout service runs as 6 identical instances behind a load balancer that spreads traffic evenly. At peak the whole service handles 1,200 requests per second. Every request runs exactly one transaction, and a connection is checked out of the pool for 35 ms on average per request.\n\nOn average, how many connections are in use at the same time in **one** instance at peak?',
+    unit: 'connections',
+    expected: 7,
+    fullWithinPct: 10,
+    partialWithinFactor: 2,
+    explanation:
+      'Little\'s law: the average number of items in a system equals the arrival rate times the average time each item spends in it, `L = λ × W`.\n\n1. Arrival rate per instance: 1,200 / 6 = **200 requests per second**.\n2. Time each request holds a connection: 35 ms = **0.035 s**.\n3. Connections in use on average: 200 × 0.035 = **7**.\n\nThis is an average. Arrivals are bursty and hold times vary, so the pool needs headroom above 7, and the right size is checked against the pending-connection and acquisition-time metrics under real load. The calculation also shows which lever matters most: halving the hold time, for example by moving a remote call out of the transaction, halves the connections needed, while adding instances multiplies the total number of database connections (here 6 × the pool size) that PostgreSQL has to serve.',
+    productionImplications:
+      'Pool size is a property of the whole fleet: 6 instances with a pool of 20 means up to 120 server connections, and autoscaling to 15 instances means 300, which may exceed `max_connections` or overwhelm the database with concurrent work. Size pools from measured hold times and the database\'s capacity, not from request thread counts. Track connection usage time as a first-class metric; it is the `W` in the formula and the number regressions change.',
+    misconceptions: [
+      {
+        claim: 'The pool should be as large as the number of request threads.',
+        correction:
+          'Connections are needed only while a request is inside a transaction. Little\'s law gives the concurrency actually required, which is usually far below the thread count.',
+      },
+      {
+        claim: 'A bigger pool always increases throughput.',
+        correction:
+          'Beyond what the database can execute in parallel, more connections add contention and context switching on the server. Throughput is limited by the database, and hold time is the lever.',
+      },
+    ],
+    modelAnswer:
+      'Little\'s law: concurrency equals arrival rate times time in the system. Each instance gets 1,200 divided by 6, so 200 requests per second, and each holds a connection for 0.035 seconds, so on average 7 connections are busy. I would size the pool with headroom above that, maybe 10 to 12, verify it with the pending and acquisition-time metrics, and remember that the database sees six times the pool size. The biggest lever is the hold time, not the pool size.',
+    followUps: [
+      {
+        prompt: 'A release adds a 120 ms call to a fraud service inside the same transaction. Recompute, and explain what you would change.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Hold time becomes 155 ms, so 200 × 0.155 = 31 connections on average per instance',
+          'With a pool of 10 to 12, requests queue in the pool and latency explodes',
+          'Moving the remote call before or after the transaction restores the 35 ms hold time',
+          'Raising the pool to over 31 per instance means over 186 connections fleet-wide, which the database may not sustain',
+        ],
+      },
+    ],
+    prerequisites: ['Little\'s law', 'Connection pools'],
+    versions: [],
+    references: [
+      {
+        title: 'HikariCP wiki: About Pool Sizing',
+        url: 'https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing',
+        kind: 'official',
+      },
+      {
+        title: 'Performance Modeling and Design of Computer Systems (Mor Harchol-Balter)',
+        kind: 'book',
+        locator: 'Chapter 6, Little\'s Law and other operational laws',
+      },
+    ],
+    hints: ['Multiply the request rate of one instance by the time each request holds a connection.'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-web-006',
+    tags: ['spring-security', 'authorize-http-requests', 'request-matchers', 'access-control'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'Ordinary users can open the admin reports',
+    prompt:
+      'A Spring Boot 3 resource server (Spring Security 6) exposes `GET /api/admin/reports`. A penetration test shows that any user with a valid token can call it, although it is meant for administrators only.\n\nSelect the line that causes ordinary users to be granted access.',
+    snippet: {
+      language: 'java',
+      code: code`
+        @Bean
+        SecurityFilterChain api(HttpSecurity http) throws Exception {
+            http
+                .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/actuator/health").permitAll()
+                    .requestMatchers("/api/**").authenticated()
+                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    .anyRequest().denyAll())
+                .oauth2ResourceServer(rs -> rs.jwt(Customizer.withDefaults()));
+            return http.build();
+        }
+      `,
+    },
+    answer: [6],
+    lineNotes: {
+      '5': 'Leaving the health endpoint open is a common, deliberate choice for load balancer probes and does not affect the admin path.',
+      '7': 'This rule is never reached for `/api/admin/reports`, because an earlier rule already matched. It also hides a second problem: with default JWT settings, authorities are `SCOPE_...`, so `hasRole("ADMIN")` would deny everyone unless roles are mapped from a claim.',
+      '8': 'Denying everything not matched above is good practice and is not the cause.',
+    },
+    explanation:
+      '`authorizeHttpRequests` rules are evaluated **in declaration order, and the first matching rule decides**. For `GET /api/admin/reports`:\n\n1. line 5: `/actuator/health` does not match;\n2. line 6: `/api/**` matches, and the rule is `authenticated()`. Any user with a valid token is allowed, and evaluation stops.\n\nThe `hasRole("ADMIN")` rule on line 7 is never consulted for that path. The fix is to order rules from most specific to least specific: put `/api/admin/**` before `/api/**`.\n\nThere is a second latent problem that appears once the order is fixed. With `jwt(Customizer.withDefaults())`, Spring Security derives authorities from the token\'s `scope` or `scp` claim with the prefix `SCOPE_`. `hasRole("ADMIN")` checks for `ROLE_ADMIN`, which such a token never has, so administrators would be denied. Either map a roles claim with a `JwtAuthenticationConverter`, or express the rule as `hasAuthority("SCOPE_reports:admin")`.',
+    productionImplications:
+      'Broken access control through rule ordering passes functional tests that only use administrator tokens. Write authorization tests per endpoint and role that assert denials as well as grants, for example with `@WebMvcTest` and `jwt()` request post-processors. Defence in depth with method security (`@PreAuthorize`) on admin services means a URL-rule mistake does not expose the data by itself. Review security configuration changes with the same care as code that handles money.',
+    misconceptions: [
+      {
+        claim: 'Spring Security applies the most specific matching rule, regardless of order.',
+        correction:
+          'Rules are checked in the order they are declared, and the first match wins. Specific rules must come before general ones.',
+      },
+      {
+        claim: '`hasRole("ADMIN")` works with any authentication mechanism as long as the user is an administrator.',
+        correction:
+          'It checks for the authority `ROLE_ADMIN`. With default JWT handling the authorities are scopes prefixed with `SCOPE_`, so roles must be mapped explicitly.',
+      },
+    ],
+    modelAnswer:
+      'Line 6. Authorization rules are evaluated in order and the first match wins, so a request to the admin reports matches the broad api rule, which only requires authentication, and the admin rule below it is never reached. I would move the admin matcher above the general one. And I would fix a second issue at the same time: with default JWT settings the authorities are SCOPE-prefixed scopes, so hasRole ADMIN would deny every token until I map a roles claim or check a scope authority instead. Then I would add tests that assert a normal user gets 403 on that path.',
+    followUps: [
+      {
+        prompt: 'How would you add method-level security as a second layer for the admin service, and what are its own pitfalls?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Enable `@EnableMethodSecurity` and annotate service methods with `@PreAuthorize`',
+          'It protects the service from every entry point, including message listeners and schedulers',
+          'It is proxy-based, so self-invocation bypasses it',
+          'Its failures produce `AccessDeniedException` inside the dispatcher, which exception handlers must map to 403 rather than 500',
+        ],
+      },
+    ],
+    prerequisites: ['Spring Security filter chain', 'JWT bearer tokens'],
+    versions: [
+      { tech: 'Spring Security', range: '6.x and 7.x', note: 'authorizeHttpRequests with requestMatchers; authorities from scope claims with the SCOPE_ prefix by default.' },
+    ],
+    references: [
+      {
+        title: 'Spring Security reference: Authorize HttpServletRequests',
+        url: 'https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Security reference: OAuth 2.0 Resource Server JWT (extracting authorities)',
+        url: 'https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which rule is the first one to match `/api/admin/reports`?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-web-007',
+    tags: ['virtual-threads', 'tomcat', 'hikaricp', 'pinning', 'concurrency-limits'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Switching an MVC service to virtual threads',
+    prompt:
+      'A Spring MVC service on Tomcat (Spring Boot 3.4, Java 21) has a HikariCP pool of 20 connections and handles bursts of up to 2,000 concurrent requests, most of which run a short database transaction. The team sets `spring.threads.virtual.enabled=true` and changes nothing else.\n\nWhich statements are correct? Select all that apply.',
+    options: [
+      {
+        id: 'thread-limit-gone',
+        text: 'Tomcat\'s request thread-pool size (`server.tomcat.threads.max`, 200 by default) no longer limits how many requests are processed concurrently.',
+        rationale:
+          'Correct. Requests run on virtual threads, and thread-pool sizing properties no longer have an effect. Concurrency is now bounded by other limits, such as Tomcat\'s connection limit and downstream resources.',
+      },
+      {
+        id: 'pool-is-limit',
+        text: 'The HikariCP pool becomes the effective concurrency limit for database work: requests beyond 20 wait in the pool for up to `connectionTimeout`.',
+        rationale:
+          'Correct. Many more requests now reach the transactional code at once, and all of them compete for 20 connections. Previously 200 platform threads acted as a coarse limiter in front of the pool.',
+      },
+      {
+        id: 'non-blocking-jdbc',
+        text: 'JDBC calls become non-blocking, so the pool can be made smaller.',
+        rationale:
+          'JDBC is still blocking; a blocked virtual thread simply releases its carrier thread. A connection is still held for the whole transaction, so the number of connections needed is unchanged.',
+      },
+      {
+        id: 'pinning-21',
+        text: 'On Java 21, a virtual thread that blocks while holding a `synchronized` monitor pins its carrier thread; Java 24 removes this limitation for `synchronized`.',
+        rationale:
+          'Correct. JEP 491, delivered in Java 24, lets virtual threads unmount while holding monitors. On Java 21 to 23, blocking inside `synchronized` (in application code or libraries) keeps the carrier occupied, and Spring Boot\'s documentation recommends Java 24 or later.',
+      },
+      {
+        id: 'threadlocal-broken',
+        text: '`@Transactional` stops working, because virtual threads do not support `ThreadLocal`.',
+        rationale:
+          'Virtual threads support thread-locals, and Spring\'s thread-bound transaction management works unchanged for a request handled on one virtual thread. Very large thread-local caches per thread become a memory concern, not a correctness one.',
+      },
+      {
+        id: 'pool-2000',
+        text: 'The recommended adjustment is to raise the pool to 2,000 connections so that every concurrent request gets one.',
+        rationale:
+          'The database cannot execute 2,000 concurrent transactions efficiently, and with several instances the total would exceed typical `max_connections`. Size the pool for the database and limit concurrency in front of it.',
+      },
+    ],
+    answer: ['thread-limit-gone', 'pool-is-limit', 'pinning-21'],
+    explanation:
+      'With virtual threads enabled, Spring Boot runs Tomcat request handling (and other executors it configures) on virtual threads. A blocked virtual thread unmounts from its carrier, so blocking is cheap and the number of threads stops being the limit. The Spring Boot documentation states that thread-pool properties no longer have an effect.\n\nThat moves the bottleneck rather than removing it:\n\n- Previously, at most 200 requests were inside the application at once, and at most those could compete for 20 connections. Now up to 2,000 can, so up to 1,980 wait in HikariCP. The pool, not the thread count, now decides throughput, and `connectionTimeout` decides how long requests wait before failing.\n- JDBC remains blocking I/O; virtual threads make the waiting cheap, not shorter. Each transaction still needs a connection for its full duration.\n- **Pinning**: on Java 21 to 23, a virtual thread that blocks inside a `synchronized` block cannot unmount, so it occupies one of the few carrier threads. JEP 491 (Java 24) fixed this for monitors. Blocking in native code still pins.\n\nThe practical design consequence: protect scarce downstream resources with explicit limits (a bulkhead or semaphore, a sensible pool `connectionTimeout`, load shedding) instead of relying on the thread pool as an accidental limiter.',
+    productionImplications:
+      'Teams often see higher latency and pool timeouts after enabling virtual threads, because the old thread pool was silently protecting the database. Before the switch, decide on explicit concurrency limits, review `connectionTimeout`, and load-test with realistic bursts. On Java 21, check for pinning with JFR (`jdk.VirtualThreadPinned` events); prefer Java 24 or later. Virtual threads are daemon threads, so applications kept alive only by scheduled tasks need `spring.main.keep-alive=true`.',
+    misconceptions: [
+      {
+        claim: 'Virtual threads make blocking calls non-blocking.',
+        correction:
+          'The call still blocks the virtual thread for the same time. What changes is that the carrier platform thread is released, so blocked threads are cheap.',
+      },
+      {
+        claim: 'With virtual threads you no longer need to think about concurrency limits.',
+        correction:
+          'Thread count stops being a limit, so limits on scarce resources such as connections and downstream capacity must be explicit.',
+      },
+    ],
+    modelAnswer:
+      'Requests now run on virtual threads, so Tomcat\'s two-hundred-thread pool no longer caps concurrency. That sounds good, but it means far more requests reach the transactional code at once and all of them queue for twenty connections, so the Hikari pool and its connection timeout become the real limit. JDBC is still blocking; virtual threads only make the waiting cheap, so I would not shrink the pool, and I would certainly not grow it to two thousand. On Java 21, blocking inside synchronized pins the carrier thread; Java 24 fixed that with JEP 491. Thread-locals and transactions keep working. I would add an explicit concurrency limit in front of the database and load-test bursts before enabling it.',
+    followUps: [
+      {
+        prompt: 'How would you implement an explicit concurrency limit in front of the database in this service, and how do you choose its value?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A semaphore or Resilience4j bulkhead around the transactional entry points, sized near the pool size',
+          'Fail fast or wait briefly when the limit is reached, returning 503 with a retry hint rather than queueing for 30 seconds',
+          'Choose the value from Little\'s law and database capacity, then validate with load tests and pending-connection metrics',
+          'Keep the HikariCP connectionTimeout shorter than the request budget as a backstop',
+        ],
+      },
+    ],
+    prerequisites: ['Virtual threads', 'Connection pools', 'Servlet thread model'],
+    versions: [
+      { tech: 'Spring Boot', range: '3.2+', note: 'spring.threads.virtual.enabled; thread-pool properties have no effect when it is on.' },
+      { tech: 'Java', range: '21 to 23', note: 'Blocking inside synchronized pins the carrier thread.' },
+      { tech: 'Java', range: '24+', note: 'JEP 491: synchronized no longer pins virtual threads.' },
+    ],
+    references: [
+      {
+        title: 'Spring Boot reference: SpringApplication (virtual threads)',
+        url: 'https://docs.spring.io/spring-boot/reference/features/spring-application.html',
+        kind: 'official',
+      },
+      {
+        title: 'JEP 491: Synchronize Virtual Threads without Pinning',
+        url: 'https://openjdk.org/jeps/491',
+        kind: 'spec',
+      },
+      {
+        title: 'JEP 444: Virtual Threads',
+        url: 'https://openjdk.org/jeps/444',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'spring-web-008',
+    tags: ['spring-security', 'jwt', 'resource-server', 'key-rotation', 'multi-tenancy'],
+    difficulty: 'expert',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Validating JWTs from two identity providers in a resource server',
+    prompt:
+      'Your Spring Boot 3 API, configured as an OAuth 2.0 resource server, currently accepts JWTs from one identity provider using `spring.security.oauth2.resourceserver.jwt.issuer-uri`. After an acquisition it must also accept tokens from a second provider for a transition period of a year. Tokens from both carry different claim layouts for roles.\n\nWalk through what Spring Security validates today, what you would change, and what can go wrong in operation.',
+    rubric: [
+      { id: 'defaults', text: 'Describes default validation: signature with keys from the issuer\'s JWK set, `iss` matching the configured issuer, `exp` and `nbf` with a 60-second clock skew', weight: 3, level: 'must' },
+      { id: 'audience', text: 'Notices that the audience is not validated by default and adds an `aud` check so tokens issued for other APIs are rejected', weight: 3, level: 'must' },
+      { id: 'multi-issuer', text: 'Proposes issuer-based selection (for example `JwtIssuerAuthenticationManagerResolver` with an explicit allow-list of issuers), not trusting the `iss` claim before validation', weight: 3, level: 'must' },
+      { id: 'authorities', text: 'Maps each provider\'s role claims to one internal set of authorities with a per-issuer converter, instead of leaking provider-specific claims into authorization rules', weight: 2, level: 'senior' },
+      { id: 'keys', text: 'Explains key handling: JWK sets are fetched lazily and cached (five minutes by default), key rotation, and the effect of an identity provider outage on validation', weight: 2, level: 'senior' },
+      { id: 'testing', text: 'Plans tests with tokens from both issuers, expired and wrong-audience tokens, and unknown issuers', weight: 1, level: 'senior' },
+      { id: 'transition', text: 'Treats the transition as a project: user identity mapping between providers, metrics per issuer, and a planned removal date for the second issuer', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Decodes tokens without verifying the signature to read the issuer and pick a key',
+      'Accepts any issuer that publishes a JWK set',
+      'Believes the resource server calls the identity provider for every request by default',
+      'Hard-codes provider-specific claim names throughout the authorization rules',
+    ],
+    explanation:
+      '**What happens today.** With `issuer-uri`, Spring Security discovers the provider\'s metadata and JWK set URL lazily, on the first request with a token, so start-up does not depend on the provider. For each token it verifies the signature with the provider\'s keys, checks that `iss` equals the configured issuer, and checks `exp` and `nbf` with a default clock skew of 60 seconds. Authorities come from the `scope` or `scp` claim, prefixed with `SCOPE_`. The **audience is not validated by default**, so a token the same provider issued for a different API is accepted unless an `aud` check is configured (in Boot, `spring.security.oauth2.resourceserver.jwt.audiences`).\n\n**Two issuers.** Spring Security supports this with `JwtIssuerAuthenticationManagerResolver`: it reads the `iss` claim only to choose an authentication manager from an **explicit allow-list**, and that manager then fully validates the token with that issuer\'s keys and rules. An unknown issuer is rejected before any key is fetched. Each issuer gets its own `JwtDecoder` with its own validators (issuer, timestamps, audience) and its own `JwtAuthenticationConverter` that maps the provider\'s role claims to a common internal set of authorities, so `@PreAuthorize` rules and URL rules stay provider-neutral.\n\n**Keys and availability.** JWK sets are cached in memory (five minutes by default) and refreshed, so normal key rotation by a provider is picked up. If a provider is unreachable, tokens signed with cached keys keep validating, but a token signed with a new key cannot be verified until the JWK set can be fetched again. Monitor validation failures per issuer and per reason.\n\n**The transition.** The same person may exist in both providers with different subject identifiers, so data keyed by `sub` needs a mapping. Emit metrics on token counts per issuer to know when the second provider can be retired, and put that removal date in the plan; temporary trust relationships tend to become permanent.',
+    productionImplications:
+      'Accepting tokens from an additional issuer widens the trust boundary of the API: every application that can obtain a token from that provider for the right audience can now call it. Keep the allow-list in configuration under change control, validate audience for every issuer, and log the issuer with each authenticated request for audits. Load-test the first requests after start-up and after cache expiry, since lazy discovery and JWK fetching add latency and depend on the provider being reachable.',
+    misconceptions: [
+      {
+        claim: 'A resource server validates a JWT by calling the identity provider for each request.',
+        correction:
+          'JWT validation is local: signature, issuer and timestamps are checked with cached public keys. Only opaque tokens require introspection calls.',
+      },
+      {
+        claim: 'If the signature and expiry are valid, the token is meant for this API.',
+        correction:
+          'Without an audience check, any token from the trusted issuer is accepted, including tokens issued for other services.',
+      },
+    ],
+    modelAnswer:
+      'Today the resource server lazily discovers the issuer\'s metadata and JWK set on the first request, then for each token verifies the signature with cached keys, checks that iss matches, and checks exp and nbf with sixty seconds of clock skew. Authorities come from the scope claim with a SCOPE prefix. One gap I would close regardless: the audience is not checked by default, so I would add an audience validator.\n\nFor two providers I would use the issuer-based authentication manager resolver with an explicit allow-list of the two issuers. It only peeks at iss to choose the manager; full validation then happens with that issuer\'s keys and validators, and unknown issuers are rejected outright. Each issuer gets its own converter that maps its role claims to our internal authorities, so the authorization rules do not care where the token came from.\n\nOperationally, keys are cached and refreshed, so rotation works, but a provider outage means new signing keys cannot be fetched. I would track requests and failures per issuer, plan how the same user maps across both providers\' subject ids, and set a date for removing the second issuer, using the metrics to confirm nobody still depends on it.',
+    followUps: [
+      {
+        prompt: 'The second provider signs tokens with a key that is not yet in your cached JWK set, right after a rotation. Walk through what happens, and what you would monitor.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Signature verification needs the public key identified by the token header; it is missing from the cached set',
+          'The decoder refreshes the JWK set from the provider; if the provider is reachable, validation succeeds after the refresh',
+          'If the provider is unreachable, those tokens fail with 401 while tokens signed with cached keys still work',
+          'Monitor 401 rates by issuer and failure reason, and JWK fetch latency and errors',
+        ],
+        modelAnswer:
+          'The token header names a key id that the cached JWK set does not contain, so the decoder cannot verify the signature with what it has and fetches the JWK set again. If the provider is reachable, the new key is there and validation succeeds, with one slower request. If the provider is down at that moment, every token signed with the new key gets a 401 while older tokens still pass, which looks like a partial, user-dependent outage. So I would monitor 401s per issuer and per failure reason, and the latency and errors of JWK fetches, and agree with the provider that new keys are published in the JWK set before they are used for signing.',
+      },
+      {
+        prompt: 'Security asks whether the API could instead require tokens to be exchanged for tokens from the original provider at the edge. Compare that with accepting both issuers in every service.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Token exchange (RFC 8693) at a gateway gives services one issuer, one audience model and one claim layout',
+          'It centralises trust decisions and claim mapping, so each service stays simple',
+          'It adds a hop, a critical dependency at the edge, and the need to carry user identity across providers',
+          'Accepting both issuers per service is quicker for one API but multiplies configuration and risk across many services',
+        ],
+        modelAnswer:
+          'Exchanging at the edge means a gateway validates the second provider\'s token and swaps it, through token exchange, for one issued by our main provider with our audience and claim layout. Every service behind it keeps trusting a single issuer, and claim mapping and trust decisions live in one place, which is a real security win if many services are affected. The costs are an extra hop and a component on the critical path, plus the identity mapping between providers has to happen there. For a single API, accepting both issuers directly is faster to ship; across dozens of services I would prefer the exchange, because otherwise every team implements and maintains the dual-issuer configuration and every one of them is a place to get it wrong.',
+      },
+    ],
+    prerequisites: ['OAuth 2.0 and JWT', 'Spring Security filter chain', 'Public key signatures'],
+    versions: [
+      { tech: 'Spring Security', range: '6.x and 7.x', note: 'Lazy issuer discovery, 60-second default clock skew, JWK set cached for five minutes by default.' },
+    ],
+    references: [
+      {
+        title: 'Spring Security reference: OAuth 2.0 Resource Server JWT',
+        url: 'https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Security reference: OAuth 2.0 Resource Server Multi-tenancy',
+        url: 'https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/multitenancy.html',
+        kind: 'official',
+      },
+      {
+        title: 'RFC 8725: JSON Web Token Best Current Practices',
+        url: 'https://www.rfc-editor.org/rfc/rfc8725',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 480,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
 ])

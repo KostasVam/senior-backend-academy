@@ -348,4 +348,268 @@ export default defineQuestions('design-patterns', 'applied-judgement', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'patterns-applied-004',
+    tags: ['identity-map', 'unit-of-work', 'persistence-context', 'jpa'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Loading the same entity twice in one persistence context',
+    prompt:
+      'A Spring Boot service uses JPA with Hibernate. Inside one `@Transactional` method, and therefore one persistence context, the order with id 42 exists in the database. The method calls `entityManager.find(Order.class, 42L)` twice and keeps both results.\n\nStatement: the second call returns the same Java instance as the first, and Hibernate does not issue a second `SELECT` for it.',
+    answer: true,
+    explanation:
+      'The statement is **true**. The persistence context is an **Identity Map**: within one context there is at most one managed instance per entity type and id. `find` first looks in the persistence context and, if the entity is already managed there, returns that instance without querying the database. So `first == second` holds, and only the first call issues a `SELECT`.\n\nThis is the mechanism that makes the context a working **Unit of Work** as well. Because each row has exactly one object, changes made through any reference are made to the same object, and dirty checking at flush time has one snapshot to compare against. Without an identity map, two copies of order 42 could be changed differently and the last write would win silently.\n\nThe guarantee is scoped to the persistence context. A different transaction, a cleared context (`entityManager.clear()`), or a detached instance from an earlier request gives a different object. Queries are different again: a JPQL query does go to the database, but when the returned row belongs to an entity that is already managed, Hibernate returns the existing instance and does not overwrite its in-memory state with the row it just read.',
+    productionImplications:
+      'The identity map explains several production behaviours. Repeated `find` calls in one transaction are cheap, so passing ids around inside a use case costs little. A long-running context, such as a batch that processes a million rows in one transaction, keeps every entity it has seen and grows until memory runs out; clear it periodically or use shorter transactions. And because a query does not refresh entities that are already managed, a value changed in the database by another process during the transaction is not seen through the managed instance unless `refresh` is called; that is repeatable reads at the application level, whatever the database isolation level.',
+    misconceptions: [
+      {
+        claim: 'Every `find` call runs a `SELECT`, so it is better to pass entities around than ids.',
+        correction:
+          'Within one persistence context `find` returns the managed instance from the context. Passing the id is cheap and avoids leaking managed entities across layers.',
+      },
+      {
+        claim: 'A JPQL query always returns fresh data from the database for every entity it selects.',
+        correction:
+          'The query runs in the database, but for rows whose entities are already managed, the existing instance is returned with its in-memory state.',
+      },
+    ],
+    modelAnswer:
+      'True. The persistence context is an identity map: one managed instance per entity and id. The second find is answered from the context, so I get the same object back and no second select. That is also what makes it work as a unit of work, since every change to order 42 lands on the same object that dirty checking compares at flush. The guarantee only holds within the context, so another transaction, a cleared context or a detached copy gives a different instance.',
+    followUps: [
+      {
+        prompt: 'Inside the same transaction, another process updates order 42 in the database, and the method then runs a JPQL query that selects it. Which value does the method see on the entity?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The query executes in the database and may return the new row values',
+          'Because order 42 is already managed, Hibernate returns the existing instance and does not overwrite its state',
+          'The method sees the value loaded earlier, unless it calls `refresh` or uses a projection',
+          'Optimistic locking with `@Version` detects the conflict at flush if the method modifies the order',
+        ],
+      },
+    ],
+    prerequisites: ['JPA persistence context', 'Entity lifecycle'],
+    versions: [
+      { tech: 'Spring Boot', range: '3.x and 4.x', note: 'Jakarta Persistence 3.1 with Hibernate 6 and 3.2 with Hibernate 7; the identity guarantee is part of the specification in all versions.' },
+    ],
+    references: [
+      { title: 'Martin Fowler: Identity Map (Patterns of Enterprise Application Architecture catalog)', url: 'https://martinfowler.com/eaaCatalog/identityMap.html', kind: 'article' },
+      { title: 'Jakarta Persistence 3.1 specification', url: 'https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1', kind: 'spec', locator: 'Section 3.2, Entity Instance\'s Life Cycle, and the EntityManager find operation' },
+      { title: 'Hibernate ORM 6.6 User Guide: Persistence Context', url: 'https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#pc', kind: 'official' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'patterns-applied-005',
+    tags: ['refactoring', 'strategy', 'characterization-tests', 'replace-conditional-with-polymorphism'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Introducing Strategy into an untested billing class',
+    prompt:
+      'A billing class has the same `switch` on the customer\'s plan in its three main methods, and a fourth plan is coming. The class has no tests. The team decides to move the plan-specific logic to Strategy, in small steps, keeping the system releasable after each step.\n\nPut the steps in the order in which they should be done.',
+    items: [
+      { id: 'pin', text: 'Write characterization tests that record what the class currently returns for each plan, including results that look wrong.' },
+      { id: 'extract', text: 'Extract the body of each branch of the first `switch` into a private method of the billing class.' },
+      { id: 'move', text: 'Introduce a `PlanPolicy` interface and move each of those extracted methods into its own implementing class.' },
+      { id: 'select', text: 'Replace the first `switch` with a lookup that selects the `PlanPolicy` implementation for the customer\'s plan.' },
+      { id: 'others', text: 'Route the other two `switch` statements through the same lookup, adding their behaviour to the `PlanPolicy` interface.' },
+      { id: 'new-plan', text: 'Add the fourth plan as a new `PlanPolicy` implementation with its own tests.' },
+    ],
+    order: ['pin', 'extract', 'move', 'select', 'others', 'new-plan'],
+    explanation:
+      'Each step depends on the one before it, and the tests run after every step.\n\n1. **Characterization tests first.** Without tests, a refactoring cannot be shown to preserve behaviour. Characterization tests record what the code does, not what it should do: a result that looks wrong is pinned too, because changing behaviour is a separate decision from restructuring.\n2. **Extract methods in place.** Turning each branch into a named method is a small, mechanical change inside one class. The `switch` now only dispatches.\n3. **Move the methods into implementations.** The extracted methods become the bodies of the strategy classes. Doing the extraction first means this step moves already-isolated code instead of untangling it while moving it.\n4. **Select by lookup.** Only once implementations exist can the first `switch` be replaced by selecting one.\n5. **Route the other switches.** The lookup from step 4 is reused, and the interface grows to cover the other operations, which is where the real duplication disappears.\n6. **Add the new plan.** Now it is one class and its tests, and no existing `switch` is edited. Adding it earlier would have meant adding a branch to three `switch` statements and then refactoring that branch as well.\n\nThis is Fowler\'s *Replace Conditional with Polymorphism*, preceded by the safety net that Feathers calls characterization tests.',
+    productionImplications:
+      'The value of this sequence is that every intermediate state can be released. If priorities change after step 4, the code is better than before and nothing is half-done. In practice, merge each step separately: reviewers can verify a mechanical extraction quickly, and a regression can be traced to a small change. Characterization tests that pin odd behaviour often reveal real bugs; record them as tickets and fix them in separate changes, so that a refactoring never also changes invoices.',
+    misconceptions: [
+      {
+        claim: 'Characterization tests should assert the correct behaviour according to the specification.',
+        correction:
+          'They assert current behaviour so that a refactoring can be checked against it. Correcting behaviour is a separate, deliberate change.',
+      },
+      {
+        claim: 'It is more efficient to add the new plan first and refactor afterwards, since the refactoring then covers all four plans.',
+        correction:
+          'Adding it first means editing every duplicated `switch`, the very cost the refactoring removes, and then restructuring that new code without having tests for it.',
+      },
+    ],
+    modelAnswer:
+      'Tests first, because the class has none: characterization tests that pin what it returns today for each plan, odd results included. Then I extract each branch of the first switch into a private method, which is a small mechanical step. Then I introduce the interface and move those methods into one class per plan, and only then replace the switch with a lookup. Next I route the other two switches through the same lookup, growing the interface. The new plan comes last, as one new class with its tests, because adding it earlier would have meant editing three switches. Each step is merged and releasable on its own.',
+    followUps: [
+      {
+        prompt: 'A characterization test reveals that one plan has been charged a rounding error for years. What do you do with that finding during the refactoring?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Keep the current behaviour pinned while refactoring, so the refactoring stays behaviour-preserving',
+          'Raise it separately with the owner of billing: it may affect customers and need correction or disclosure',
+          'Fix it in its own change, with a test that states the new expected result',
+          'Consider whether past invoices need remediation, which is a business decision',
+        ],
+      },
+    ],
+    prerequisites: ['Strategy', 'Unit testing', 'Small-step refactoring'],
+    versions: [],
+    references: [
+      { title: 'Refactoring catalog: Replace Conditional with Polymorphism', url: 'https://refactoring.com/catalog/replaceConditionalWithPolymorphism.html', kind: 'article' },
+      { title: 'Working Effectively with Legacy Code (Feathers)', kind: 'book', locator: 'Chapter 13, I Need to Make a Change, but I Don\'t Know What Tests to Write (characterization tests)' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'patterns-applied-006',
+    tags: ['pattern-identification', 'state', 'chain-of-responsibility', 'facade', 'specification', 'observer', 'decorator'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching design problems to the patterns that address them',
+    prompt:
+      'Each situation on the left comes from a code review in a lending platform. Match each one with the pattern that addresses it most directly. Two patterns on the right are not used.',
+    left: [
+      { id: 'status-switch', text: 'Every method of `Loan` starts with a `switch` on its lifecycle status, and which operations are allowed, and what they do, differs per status.' },
+      { id: 'checks', text: 'A withdrawal must pass authentication, fraud scoring and a limit check, in that order, and any of them may reject it and stop the remaining checks.' },
+      { id: 'legacy-lib', text: 'Reporting code uses five collaborating classes of an old billing library, and nearly every caller repeats the same sequence of calls on them.' },
+      { id: 'eligibility', text: 'Rules such as "active and not in arrears" are combined in many ways and are used both to check one customer and to choose customers for a campaign.' },
+      { id: 'invoice-paid', text: 'The code that marks an invoice paid keeps gaining calls to receipts, the ledger and analytics, and should not depend on that growing list of reactions.' },
+      { id: 'cross-cutting', text: 'Retries and latency metrics must be added around every implementation of a `CreditBureauClient` interface without changing the implementations.' },
+    ],
+    right: [
+      { id: 'state', text: 'State' },
+      { id: 'chain', text: 'Chain of Responsibility' },
+      { id: 'facade', text: 'Facade' },
+      { id: 'specification', text: 'Specification' },
+      { id: 'observer', text: 'Observer' },
+      { id: 'decorator', text: 'Decorator' },
+      { id: 'visitor', text: 'Visitor' },
+      { id: 'memento', text: 'Memento' },
+    ],
+    pairs: {
+      'status-switch': 'state',
+      checks: 'chain',
+      'legacy-lib': 'facade',
+      eligibility: 'specification',
+      'invoice-paid': 'observer',
+      'cross-cutting': 'decorator',
+    },
+    explanation:
+      'Each situation names the force a pattern exists to resolve.\n\n- **State.** Behaviour that depends on a lifecycle status, expressed as the same `switch` in every method, is the textbook motivation: one object per state, and the loan delegates to its current state. (For a small lifecycle an enum with a transition table can be enough; the problem is still the one State addresses.)\n- **Chain of Responsibility.** An ordered sequence of handlers, each of which may stop the request. The handlers do not know each other, and the sequence can change without changing them.\n- **Facade.** A simpler entry point for the common sequence over several classes of a subsystem. Callers that need more can still use the library directly.\n- **Specification.** Business predicates as combinable objects, used for validation of one candidate and for selection of many.\n- **Observer.** The publisher announces "invoice paid" and does not know who reacts; reactions register themselves.\n- **Decorator.** Additional responsibilities wrapped around any implementation of an interface, stackable and transparent to callers.\n\n**Visitor** adds operations over a stable hierarchy of element types without changing them, and **Memento** captures an object\'s state for later restoration; neither situation calls for them.',
+    productionImplications:
+      'Naming the problem before the pattern keeps reviews productive: "this switch repeats in every method and changes with each new status" is an argument, "use State" is an opinion. Each of these patterns also brings a typical operational risk worth raising in the same review: a chain whose handler forgets to pass the request on silently skips checks; observers run synchronously in the publisher\'s transaction unless designed otherwise; decorators change results when their order changes; and specifications executed in memory for selection read whole tables.',
+    misconceptions: [
+      {
+        claim: 'Pattern identification means recognising the class diagram.',
+        correction:
+          'Several patterns share a diagram. They are told apart by the problem they solve, which is why the situations here describe forces rather than structures.',
+      },
+      {
+        claim: 'Every one of these situations justifies introducing the pattern immediately.',
+        correction:
+          'The pattern addresses the problem; whether it is worth its cost depends on how often the code changes and how many places are affected.',
+      },
+    ],
+    modelAnswer:
+      'The status switch in every method of Loan is State. The ordered checks where any can stop the rest is Chain of Responsibility. A simpler entry point to five library classes for the common sequence is a Facade. Combinable eligibility rules used for both checking and selecting are Specifications. Marking an invoice paid without depending on the reactions is Observer. And retries and metrics around every client implementation is Decorator. Visitor and Memento do not fit any of them. In a review I would state the problem first and the pattern second, and also mention the risk each one brings, such as a chain handler that forgets to pass the request on.',
+    followUps: [
+      {
+        prompt: 'For the `Loan` status switch, when would an enum with a transition table be a better choice than the State pattern?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'When the number of states is small and behaviour differs little between them beyond which transitions are allowed',
+          'A table makes the whole lifecycle visible in one place and is easy to test exhaustively',
+          'State pays off when each state carries substantial, different behaviour',
+          'Either way, transitions must go through one method and the status must not be settable directly',
+        ],
+      },
+    ],
+    prerequisites: ['GoF behavioural and structural patterns'],
+    versions: [],
+    references: [
+      { title: 'Design Patterns (Gamma, Helm, Johnson, Vlissides)', kind: 'book', locator: 'Chapter 4, Facade and Decorator; Chapter 5, Chain of Responsibility, Observer and State' },
+      { title: 'Eric Evans and Martin Fowler: Specifications', url: 'https://martinfowler.com/apsupp/spec.pdf', kind: 'paper' },
+      { title: 'Refactoring.Guru: Design patterns catalog', url: 'https://refactoring.guru/design-patterns/catalog', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'patterns-applied-007',
+    tags: ['overengineering', 'layering', 'mapping', 'hexagonal-architecture', 'simplification'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'An internal admin service with layers for every class',
+    prompt:
+      'You join a team as its senior engineer. One of its services is an internal admin tool: about twenty screens that create, edit and list reference data such as fee schedules and branch details, used by forty staff. It has no complex business rules.\n\nThe code follows a strict layered template. Every entity has a JPA entity, a domain model, a DTO for the API and a view model, with a mapper between each pair. Every class has an interface with exactly one implementation (`FeeScheduleService` and `FeeScheduleServiceImpl`), and every operation goes through a command object and a handler. Adding one field to a screen touches eleven files. New engineers take weeks to become productive, and the original author, now on another team, says the structure "keeps the domain clean and makes it easy to swap technologies".\n\nHow do you assess this design, and what, if anything, do you change?',
+    rubric: [
+      { id: 'cost-benefit', text: 'Assesses each layer by the concrete problem it solves here and the cost it adds, rather than by whether it is a recognised pattern', weight: 3, level: 'must' },
+      { id: 'context', text: 'Uses the context: a CRUD tool with simple rules and low traffic does not need the isolation that a complex domain core does', weight: 3, level: 'must' },
+      { id: 'specific-findings', text: 'Names specific findings: single-implementation interfaces that add no seam, four models with mappers that copy the same fields, commands without queueing, undo or audit needs', weight: 2, level: 'must' },
+      { id: 'keep-what-works', text: 'Keeps what earns its place, such as API DTOs that decouple the HTTP contract from the schema, and validation at the boundary', weight: 2, level: 'senior' },
+      { id: 'swap-argument', text: 'Answers the "swap technologies" argument: abstractions that mirror the framework do not make replacement cheap, and replacement is unlikely for this tool', weight: 2, level: 'senior' },
+      { id: 'incremental', text: 'Proposes incremental simplification during normal work, not a rewrite, with tests protecting behaviour', weight: 2, level: 'senior' },
+      { id: 'people', text: 'Handles the people side: understands why the template exists, involves the team, and agrees the simpler convention together rather than imposing it', weight: 2, level: 'staff' },
+      { id: 'measure', text: 'Defines how to tell whether the change helped, such as files touched per change, lead time or onboarding time', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes rewriting the service from scratch',
+      'Calls the original author incompetent or the design worthless',
+      'Removes the API DTOs and exposes JPA entities directly in the HTTP API',
+      'Defends every layer because "that is clean architecture" without relating it to this service',
+      'Changes the conventions alone, without the team',
+    ],
+    explanation:
+      'Every one of these structures is a reasonable answer to some problem. The question is whether this service has that problem.\n\n- **Interface per class with one implementation.** An interface is useful as a seam: a port owned by the domain, multiple implementations, or a boundary between modules. A `FooService`/`FooServiceImpl` pair inside one module provides none of these. Modern mocking libraries and Spring\'s subclass proxies do not need it.\n- **Four models and their mappers.** A separate API DTO is often worth keeping: it lets the HTTP contract and the database schema evolve independently and prevents accidental exposure of fields. A separate domain model is worth it when there is behaviour and invariants to protect. For reference-data CRUD, the domain model and the view model are usually copies of the entity and the DTO, and the mappers are where field-mapping bugs hide.\n- **Command objects and handlers.** Command earns its place when requests are queued, retried, logged, undone or audited. If a handler is invoked synchronously once by one controller, it is a method call with extra steps.\n- **"Easy to swap technologies".** A layer that mirrors JPA entities one to one does not hide JPA\'s semantics, and the likelihood of replacing the persistence technology of an internal admin tool is low. The cost of the layers is paid on every change; the benefit is speculative.\n\n**What to do.** Do not rewrite. Agree with the team a lighter convention for this service, for example: entity, DTO, one mapper, a service class without an interface, handlers only where there is a real reason. Apply it to code being changed anyway, screen by screen, with tests at the API level to protect behaviour. Measure files touched per change before and after. Keep the heavier structure where it pays: in services with a real domain core.',
+    productionImplications:
+      'Excess layering has operational costs that are easy to overlook: field-mapping bugs (a new column added to the entity and the DTO but forgotten in one of three mappers, silently dropping data on save), slower incident diagnosis through deep stacks, and changes that are deferred because they touch too many files. The opposite failure is real too: removing the API DTOs and serialising entities exposes internal fields, couples clients to the schema and invites lazy-loading exceptions during serialisation. Simplify towards the structure that the service\'s complexity justifies, and write the convention down so that the next service does not copy the old template by default.',
+    misconceptions: [
+      {
+        claim: 'More layers and interfaces always make a system easier to change.',
+        correction:
+          'They make change easier along the axes they abstract and harder along all others. When the common change is "add a field", each extra layer is one more place to edit.',
+      },
+      {
+        claim: 'Clean or hexagonal architecture requires an interface for every class and a separate model per layer.',
+        correction:
+          'It requires that the domain core does not depend on infrastructure. Ports are interfaces at that boundary; most other classes need no interface, and a CRUD service may have very little core to protect.',
+      },
+    ],
+    modelAnswer:
+      'I would judge each layer by what problem it solves in this service, not by whether it is a known pattern. This is a CRUD tool for forty people with no complex rules, and the common change is adding a field, which costs eleven files. The single-implementation interfaces give no seam I need. The domain model and view model are copies of the entity and the DTO, so the extra mappers mainly add places for mapping bugs. The command handlers are called synchronously from one controller each, with no queueing, undo or audit, so they are indirect method calls. I would keep the API DTOs, though, because they decouple the HTTP contract from the schema and stop us leaking fields.\n\nOn swapping technologies: layers that mirror JPA one to one do not make replacing it cheap, and for an admin tool it is unlikely to happen. So the cost is certain and the benefit speculative.\n\nI would not rewrite. I would first ask why the template was introduced, then propose to the team a lighter convention for this service, entity, DTO, one mapper, plain service classes, and apply it to screens as we touch them, with API-level tests in place. I would track files touched per change and how fast new people ship their first change, and keep the heavier structure in services that actually have a domain worth isolating.',
+    followUps: [
+      {
+        prompt: 'The original author objects strongly and has the support of an architect who wants the template used in every service. How do you proceed?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Seek the architect\'s underlying goal (consistency, protecting domain logic) and agree with it where valid',
+          'Bring evidence from this service: change cost, defects from mappers, onboarding time',
+          'Propose fitting the template to the service\'s complexity, for example a full template for domain-heavy services and a light one for CRUD tools',
+          'Offer a time-boxed trial on one service with agreed measures, then decide in the appropriate forum',
+        ],
+        modelAnswer:
+          'I would start with the architect, because a standard applied everywhere usually exists for a reason, probably consistency and protecting business logic from framework code. I agree with both goals. Then I would bring data from this service: eleven files per field, the two mapper bugs from last quarter, how long new joiners take. My proposal would be two variants of the standard, the full template for services with a real domain core and a light one for CRUD tools, with clear criteria for which applies. And I would ask to trial the light variant on this service for a quarter with measures we agree in advance, then decide in the architecture forum. That turns a matter of taste into an experiment.',
+      },
+      {
+        prompt: 'A year later the admin tool must enforce approval rules: fee schedule changes above a threshold need a second approver, and every change must be auditable. Does that change your assessment?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Yes for the affected parts: real business rules and audit requirements justify a domain model and possibly commands',
+          'Commands now earn their place: recorded, approved by a second person, then executed, with an audit trail',
+          'Introduce structure where the new rules live, not across all twenty screens',
+          'This is the evolutionary approach working as intended: add abstraction when a concrete need appears',
+        ],
+        modelAnswer:
+          'For those screens, yes. A change request that must be recorded, approved by a second person and then applied, with an audit trail, is exactly the problem Command solves, and the approval threshold is a business rule that deserves a small domain model with tests. So I would introduce a change-request entity, commands for proposing, approving and applying, and an append-only audit record, for fee schedules only. The branch details screens stay as simple CRUD. That is the point of simplifying earlier: we add structure when a concrete requirement arrives, and we add it where the requirement is.',
+      },
+    ],
+    prerequisites: ['Layered and hexagonal architecture', 'DTOs and mapping', 'Command pattern'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Yagni', url: 'https://martinfowler.com/bliki/Yagni.html', kind: 'article' },
+      { title: 'Alistair Cockburn: Hexagonal architecture', url: 'https://alistair.cockburn.us/hexagonal-architecture/', kind: 'article' },
+      { title: 'A Philosophy of Software Design, 2nd edition (Ousterhout)', kind: 'book', locator: 'Chapter 4, Modules Should Be Deep; Chapter 7, Different Layer, Different Abstraction' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

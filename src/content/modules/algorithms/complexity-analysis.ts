@@ -346,4 +346,541 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     estimatedSeconds: 90,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-06' },
   },
+  {
+    id: 'algorithms-complexity-005',
+    tags: ['recursion', 'space-complexity', 'tail-call', 'stack-overflow'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Stack space of a recursive walk up a parent chain',
+    prompt:
+      'An account hierarchy is stored as parent references, and the method below finds the top-level account. Hierarchies are normally 3 to 5 levels deep, but a faulty data migration can create chains of several hundred thousand accounts.\n\n**Statement:** because the recursive call is the last thing the method does (a tail call), the JVM reuses the current stack frame, so the method needs O(1) stack space and works for chains of any length.',
+    exhibits: [
+      {
+        id: 'method',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          Account rootOf(Account account) {
+              Account parent = account.parent();
+              return parent == null ? account : rootOf(parent);
+          }
+        `,
+      },
+    ],
+    answer: false,
+    explanation:
+      'The statement is **false**. Neither `javac` nor the HotSpot JIT performs tail-call elimination for ordinary Java methods. Every call to `rootOf` pushes a new frame onto the thread\'s stack, and the frame is popped only when the call returns. A chain of n accounts therefore needs n frames: **O(n) stack space**, even though the method allocates no collections.\n\nThe thread stack has a fixed maximum size (set with `-Xss` or per thread at creation), which is enough for some thousands to a few tens of thousands of frames of a small method like this one. A chain of several hundred thousand accounts ends in `StackOverflowError`. Python behaves the same way: it has no tail-call elimination either, and its default recursion limit of 1,000 frames raises `RecursionError` much earlier.\n\nThe fix is to write the walk as a loop, which really does use O(1) space:\n\n```java\nAccount rootOf(Account account) {\n    while (account.parent() != null) {\n        account = account.parent();\n    }\n    return account;\n}\n```\n\nThe same faulty data can also contain a **cycle**. The recursive version then overflows the stack, and the loop spins forever, so a robust version also caps the depth or tracks visited ids.',
+    productionImplications:
+      'Recursion over data whose depth is controlled by users or by migrations (comment threads, organisation charts, category trees, linked ledger entries) is a latent outage: it works for every realistic test and fails on one pathological record, often inside a request thread where the `StackOverflowError` surfaces as an unexplained 500. Prefer iteration, or an explicit stack for tree traversals, whenever depth is not bounded by design. Validate depth and acyclicity when the data is written, and alert on it, rather than discovering it on a read path.',
+    misconceptions: [
+      {
+        claim: 'A recursive method that allocates nothing uses constant memory.',
+        correction:
+          'Each active call occupies a stack frame with its parameters, locals and return address. Recursion depth n costs O(n) stack space.',
+      },
+      {
+        claim: 'The JVM optimises tail calls, as some functional languages do.',
+        correction:
+          'Java does not eliminate tail calls; the frame of the caller stays on the stack until the callee returns. Languages on the JVM that offer it, such as Scala with `@tailrec`, do so by having the compiler rewrite self-recursion into a loop.',
+      },
+    ],
+    modelAnswer:
+      'That is false. Java does not do tail-call elimination, so every recursive call keeps its frame on the stack until it returns, and a chain of n accounts needs n frames. It is O of n in stack space even though nothing is allocated on the heap. With a few hundred thousand levels it ends in StackOverflowError, and in Python it would hit the recursion limit at about a thousand. I would rewrite it as a while loop, which is genuinely constant space, and add a depth cap or a visited set, because bad data that creates a chain that long can just as easily create a cycle.',
+    followUps: [
+      {
+        prompt: 'Would raising `-Xss` be an acceptable fix?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'It moves the limit but does not remove it: the depth is still controlled by the data',
+          'It applies to every thread, so it multiplies the reserved stack memory by the thread count',
+          'A loop removes the problem at no cost',
+        ],
+      },
+      {
+        prompt: 'Recursion is natural for walking a tree of categories, not just a chain. How do you traverse a tree of unknown depth without risking a stack overflow?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Use an explicit stack (`ArrayDeque`) for depth-first order or a queue for breadth-first order',
+          'Heap memory for the explicit stack is far larger than the thread stack and grows only as needed',
+          'Keep a visited set if the structure could contain cycles or shared nodes',
+          'Alternatively bound the depth at write time and keep recursion',
+        ],
+      },
+    ],
+    prerequisites: ['Call stack', 'Recursion'],
+    versions: [],
+    references: [
+      { title: 'The Java Virtual Machine Specification, Java SE 21: 2.5.2 Java Virtual Machine Stacks', url: 'https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html#jvms-2.5.2', kind: 'spec' },
+      { title: 'Python standard library: sys.setrecursionlimit', url: 'https://docs.python.org/3/library/sys.html#sys.setrecursionlimit', kind: 'official' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-complexity-006',
+    tags: ['hidden-quadratic', 'list-pop', 'deque', 'membership-test'],
+    difficulty: 'foundational',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'A batch job that slows down as volumes grow',
+    prompt:
+      'A Python batch job is called with about 500,000 jobs and a list of about 50,000 blocked customer ids. It took seconds a year ago and now takes far longer, although the code has not changed.\n\nSelect **every** line whose cost per execution grows with the size of a collection, making the whole function grow faster than linearly in its input sizes.',
+    snippet: {
+      language: 'python',
+      code: code`
+        def build_report(jobs, blocked_customers):
+            # jobs: list of Job objects; blocked_customers: list of customer ids
+            pending = list(jobs)
+            seen_ids = set()
+            lines = []
+            while pending:
+                job = pending.pop(0)
+                if job.id in seen_ids:
+                    continue
+                seen_ids.add(job.id)
+                if job.customer_id in blocked_customers:
+                    continue
+                lines.append(f"{job.id},{job.amount}")
+            return "\n".join(lines)
+      `,
+    },
+    answer: [7, 11],
+    lineNotes: {
+      '3': 'Copying the list is O(n), but it happens once. It does not change the growth rate of the function.',
+      '8': '`seen_ids` is a `set`, so membership is an expected O(1) hash lookup.',
+      '10': 'Adding to a set is expected O(1), amortized over occasional resizes.',
+      '13': '`list.append` is amortized O(1).',
+      '14': '`str.join` computes the total length first and copies each line once: linear in the size of the output.',
+    },
+    explanation:
+      'Two lines hide a loop inside a call.\n\n**Line 7: `pending.pop(0)`.** A Python list is a dynamic array. Removing the first element shifts every remaining element one slot to the left, which is O(k) for a list of k elements. Done once per job, the total is about n²/2 element moves: roughly 1.25 × 10^11 for 500,000 jobs. Use `collections.deque` and `popleft()`, which is O(1), or simply iterate with `for job in jobs:`, since nothing is ever added to `pending`.\n\n**Line 11: `job.customer_id in blocked_customers`.** Membership in a list is a linear scan, so each job costs up to m comparisons: up to 2.5 × 10^10 in total for 500,000 jobs and 50,000 ids. Convert once with `blocked = set(blocked_customers)` and probe the set.\n\nWith both fixes the function is O(n + m), and each job costs a constant number of hash operations.',
+    productionImplications:
+      'Both patterns pass every unit test, because test inputs are small, and both degrade gradually as data grows, so nobody sees a cliff. Profilers attribute the time to `list.pop` or to the line with `in`, which looks innocent unless you know the data structure behind it. In code review, look for `pop(0)`, `insert(0, x)`, `x in some_list` and `list.remove(x)` inside loops, and the Java equivalents `ArrayList.remove(0)` and `List.contains`. When the input is a queue that is consumed from the front, the right structure is a deque.',
+    misconceptions: [
+      {
+        claim: '`list.pop(0)` is as cheap as `list.pop()`.',
+        correction:
+          'Popping the last element is O(1). Popping the first shifts all remaining elements, which is O(n). The Python documentation calls this out as the reason `deque` exists.',
+      },
+      {
+        claim: 'The `in` operator is a fast built-in, so it is constant time.',
+        correction: 'Its cost depends on the container: expected O(1) for `set` and `dict`, O(n) for `list` and `tuple`.',
+      },
+    ],
+    modelAnswer:
+      'Two lines. pop zero on a list shifts every remaining element, so draining the list from the front is quadratic in the number of jobs. And the membership test against blocked customers is a linear scan of a list, so that is jobs times blocked customers. The set lookups, the appends and the join are all fine. I would iterate the jobs directly, or use a deque if it really is a queue, and convert the blocked ids to a set once. That makes the whole function linear.',
+    followUps: [
+      {
+        prompt: 'Roughly how much faster would you expect the fixed version to be at these sizes, and why can you not just multiply the operation counts?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Operation counts drop from about 10^11 to about 10^6, so several orders of magnitude',
+          'The shifts in `pop(0)` are a fast `memmove`, much cheaper per element than an interpreted comparison',
+          'Measure with realistic sizes instead of extrapolating from counts',
+        ],
+      },
+      {
+        prompt: 'The job list no longer fits in memory and arrives as a stream. Which parts of the function have to change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Iterate the stream instead of materialising `pending`',
+          '`seen_ids` grows with the number of distinct jobs; bound it by a time window, partition by id, or rely on an idempotent sink',
+          'The blocked-customer set is small and can stay in memory',
+          'Write output lines incrementally instead of joining one large string',
+        ],
+      },
+    ],
+    prerequisites: ['Python lists and sets', 'Big O notation'],
+    versions: [],
+    references: [
+      { title: 'Python standard library: collections.deque', url: 'https://docs.python.org/3/library/collections.html#collections.deque', kind: 'official' },
+      { title: 'Python wiki: TimeComplexity', url: 'https://wiki.python.org/moin/TimeComplexity', kind: 'official' },
+    ],
+    hints: ['What does a list have to do to its other elements when the first one is removed?'],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-complexity-007',
+    tags: ['pagination', 'offset', 'keyset-pagination', 'hidden-quadratic', 'sql'],
+    difficulty: 'intermediate',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Rows produced by an export that pages with OFFSET',
+    prompt:
+      'A nightly export reads a `payments` table of exactly 1,000,000 rows, which has a B-tree primary key on `id`. It reads 1,000 pages of 1,000 rows each with the query below, using offsets 0, 1,000, 2,000, … 999,000, and stops after the 1,000th page.\n\nAssume that for each query the database walks the index from the beginning, produces every row up to `offset + 1000`, and discards the first `offset` of them.\n\nHow many rows does the database produce in total over the 1,000 queries, counting discarded rows?',
+    exhibits: [
+      {
+        id: 'query',
+        kind: 'code',
+        language: 'sql',
+        code: code`
+          SELECT id, amount, created_at
+          FROM payments
+          ORDER BY id
+          LIMIT 1000 OFFSET :offset;
+        `,
+      },
+    ],
+    unit: 'rows',
+    expected: 500500000,
+    fullWithinPct: 2,
+    partialWithinFactor: 2.1,
+    explanation:
+      'Page k (counting from 0) uses offset 1,000k, so the query produces 1,000k + 1,000 = 1,000 × (k + 1) rows and returns only the last 1,000.\n\nTotal = 1,000 × (1 + 2 + … + 1,000) = 1,000 × 500,500 = **500,500,000 rows**.\n\nThe export needs 1,000,000 rows and makes the database produce about 500 times as many. The cost per page grows linearly with the page number, so the total is **quadratic** in the number of pages: doubling the table quadruples the work, and the last pages are the slowest.\n\n**Keyset pagination** fixes it. Remember the last `id` of the previous page and ask for the next one directly:\n\n```sql\nSELECT id, amount, created_at\nFROM payments\nWHERE id > :last_id\nORDER BY id\nLIMIT 1000;\n```\n\nEach query descends the B-tree to `last_id` in O(log n) and reads 1,000 rows, so the export produces 1,000,000 rows in total. It also behaves better under concurrent writes: with `OFFSET`, a row inserted or deleted before the current position shifts later pages, so rows are skipped or repeated.',
+    productionImplications:
+      'Offset pagination is the default in many frameworks (`Pageable` in Spring Data, `LIMIT/OFFSET` in most ORMs), so exports, backfills and API clients that walk every page are quadratic by default. The symptom is a job whose duration grows faster than the table, with query times that rise steadily through the run. Use keyset (cursor) pagination for anything that walks a whole table or serves deep pages, expose an opaque cursor in public APIs instead of a page number, and make sure the sort key is unique (add `id` as a tie-breaker) so the cursor is unambiguous.',
+    misconceptions: [
+      {
+        claim: 'With an index on the sort column, `OFFSET` jumps directly to the requested position.',
+        correction:
+          'A B-tree index can find a key quickly, not a position. The skipped rows still have to be produced and discarded, as the PostgreSQL documentation states.',
+      },
+      {
+        claim: 'Each page costs the same because each returns 1,000 rows.',
+        correction: 'The work is proportional to offset plus limit. The returned row count says nothing about how many rows were read.',
+      },
+    ],
+    modelAnswer:
+      'About half a billion: page k produces a thousand times k plus one rows, and summing that over a thousand pages gives a thousand times five hundred thousand five hundred, so 500.5 million rows to export one million. The database cannot jump to an offset, it has to walk past the skipped rows, so the cost per page grows linearly and the whole export is quadratic in the number of pages. I would switch to keyset pagination: where id is greater than the last id seen, order by id, limit a thousand. Each page is then a short index descent plus a thousand rows, a million rows in total, and pages also stop shifting when rows are inserted during the export.',
+    followUps: [
+      {
+        prompt: 'The export must be sorted by `created_at`, which is not unique. How do you build the keyset query?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Sort by (`created_at`, `id`) so the order is total',
+          'Use a row-value comparison: `WHERE (created_at, id) > (:last_created_at, :last_id)`',
+          'Back it with a composite index on (`created_at`, `id`)',
+          'Comparing on `created_at` alone skips or repeats rows that share a timestamp',
+        ],
+      },
+      {
+        prompt: 'A public API offers "jump to page 500". What are your options if you move to cursors?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Cursors support next and previous, not random access to a page number',
+          'Most users do not need deep random access; offer filters and search instead',
+          'If page numbers are required, cap the maximum offset or precompute page boundaries',
+          'Opaque cursors let the server change the underlying key later',
+        ],
+      },
+    ],
+    prerequisites: ['B-tree indexes', 'Arithmetic series'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL 17 documentation: LIMIT and OFFSET', url: 'https://www.postgresql.org/docs/17/queries-limit.html', kind: 'official' },
+      { title: 'Use The Index, Luke: Paging Through Results', url: 'https://use-the-index-luke.com/sql/partial-results/fetch-next-page', kind: 'article' },
+    ],
+    hints: ['How many rows does the query for page k produce?', 'Sum that over k = 0 to 999.'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-complexity-008',
+    tags: ['hidden-quadratic', 'slicing', 'bytes', 'memoryview', 'parsing'],
+    difficulty: 'advanced',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Bytes copied while splitting a buffer into frames',
+    prompt:
+      'A Python service splits a binary message of exactly 1,048,576 bytes (1 MiB) into fixed 64-byte frames with the function below. `buf` is a `bytes` object; slicing a `bytes` object creates a new `bytes` object containing a copy of the selected range.\n\nOver one call, approximately how many bytes in total are copied by the statement `buf = buf[64:]`?',
+    exhibits: [
+      {
+        id: 'parser',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def split_frames(buf: bytes) -> list[bytes]:
+              frames = []
+              while buf:
+                  frames.append(buf[:64])
+                  buf = buf[64:]
+              return frames
+        `,
+      },
+    ],
+    unit: 'bytes',
+    expected: 8589410304,
+    fullWithinPct: 5,
+    partialWithinFactor: 2.1,
+    explanation:
+      'Let N = 1,048,576 and F = N / 64 = 16,384 frames. After the k-th frame is taken, `buf[64:]` copies the N − 64k bytes that remain:\n\nTotal = Σ (N − 64k) for k = 1 … F = F × N − 64 × F(F + 1)/2 = 17,179,869,184 − 8,590,458,880 = **8,589,410,304 bytes**, about N²/128 or 8.6 GB.\n\nThe function copies about 8,000 times the size of its input. Each step copies what is left, so the total is an arithmetic series and the cost is **quadratic** in the message size: a 2 MiB message costs four times as much. (The `buf[:64]` slices copy only 64 bytes each, N bytes in total.)\n\nTwo linear alternatives:\n\n```python\n# index arithmetic: each byte is copied once\nframes = [buf[i:i + 64] for i in range(0, len(buf), 64)]\n\n# memoryview: slicing a view copies nothing until bytes are needed\nview = memoryview(buf)\nframes = [view[i:i + 64] for i in range(0, len(view), 64)]\n```\n\nThe general rule: consuming a sequence by repeatedly slicing off its head is quadratic whenever slicing copies. That holds for Python `bytes`, `str` and `list`, and for Java `String.substring`, which has copied since Java 7u6.',
+    productionImplications:
+      'This pattern is common in hand-written protocol parsers, socket read loops that append to and trim a buffer, and recursive-descent parsers that pass `text[1:]` to the next call. It is invisible with small messages and becomes the dominant cost, plus heavy allocation and garbage collection, as soon as someone sends a large payload, which also makes it a cheap denial-of-service vector. Keep an offset into an immutable buffer, use `memoryview`, or use a growable buffer designed for consumption from the front. Test parsers with inputs several orders of magnitude larger than typical.',
+    misconceptions: [
+      {
+        claim: 'Slicing is a cheap view onto the original data.',
+        correction:
+          'For `bytes`, `str` and `list` in Python, a slice is a new object with a copy of the elements. `memoryview` (and NumPy arrays) provide real views.',
+      },
+      {
+        claim: 'The loop runs n/64 times, so it is linear.',
+        correction: 'The iteration count is linear, but each iteration copies the remaining buffer, which is O(n). Linear iterations times linear work is quadratic.',
+      },
+    ],
+    modelAnswer:
+      'About eight and a half billion bytes. There are sixteen thousand frames, and each iteration copies whatever remains, so it is N minus 64 k summed over k, which is roughly N squared over 128: 8.6 gigabytes copied to parse one megabyte. The loop count is linear, but the work inside it is linear too, so the function is quadratic. I would index into the buffer with an offset, or slice a memoryview, so every byte is copied at most once. This is a classic way for a parser to become a denial-of-service target, so I would also test it with very large inputs.',
+    followUps: [
+      {
+        prompt: 'How would you have found this in production if you had not read the code?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Latency grows faster than payload size; plot duration against message size',
+          'A CPU profiler shows time in the slicing line and in allocation or memory copying',
+          'Allocation rate and garbage-collection activity are far higher than the payload size explains',
+          'A benchmark with doubling input sizes shows a fourfold increase in time',
+        ],
+      },
+      {
+        prompt: 'The frames arrive from a socket in chunks of arbitrary size. Design the buffering so the parser stays linear.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Append incoming chunks to a growable buffer and keep a read offset instead of trimming after every frame',
+          'Compact (discard the consumed prefix) only occasionally, for example when the offset passes half the buffer, so each byte is moved a bounded number of times',
+          'Alternatively keep a list of chunks and assemble a frame only when it spans a boundary',
+          'Bound the buffer size to protect against a peer that never completes a frame',
+        ],
+      },
+    ],
+    prerequisites: ['Arithmetic series', 'Immutable sequences'],
+    versions: [],
+    references: [
+      { title: 'Python standard library: memoryview', url: 'https://docs.python.org/3/library/stdtypes.html#memoryview', kind: 'official' },
+      { title: 'Python standard library: Common sequence operations', url: 'https://docs.python.org/3/library/stdtypes.html#common-sequence-operations', kind: 'official' },
+    ],
+    hints: ['How many bytes remain to be copied after the k-th frame has been taken?', 'Sum N − 64k for k from 1 to N/64.'],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-complexity-009',
+    tags: ['regex', 'backtracking', 'redos', 'exponential-time'],
+    difficulty: 'expert',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'A display-name validator that pins a CPU',
+    prompt:
+      'A sign-up endpoint running on Python 3.11 validates display names with the function below. Normal sign-ups take microseconds, but requests with names such as `"a" * 30 + "!"` keep a worker at 100% CPU until they time out.\n\nSelect **all** statements that are true.',
+    exhibits: [
+      {
+        id: 'validator',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          import re
+
+          DISPLAY_NAME = re.compile(r"^([a-zA-Z0-9]+\s?)*$")
+
+          def is_valid_display_name(name: str) -> bool:
+              return DISPLAY_NAME.match(name) is not None
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'splits',
+        text: 'Before failing at the final `!`, the engine tries the ways of splitting the run of letters among repetitions of the group; their number roughly doubles with each extra letter.',
+        rationale:
+          'True. `[a-zA-Z0-9]+` and the outer `*` can share a run of letters in 2^(n−1) ways, and since `\\s?` may match nothing, every division is a legal path. A backtracking engine explores them all before concluding there is no match.',
+      },
+      {
+        id: 'rewrite',
+        text: 'The rewrite `^(?:[a-zA-Z0-9]+(?:\\s[a-zA-Z0-9]+)*\\s?)?$` accepts exactly the same names and rejects such input in time roughly linear in its length.',
+        rationale:
+          'True. Every repetition of the inner group must start with a whitespace character, so a run of letters can only be matched in one way. The language is unchanged: empty, or words separated by single whitespace characters with an optional trailing one.',
+      },
+      {
+        id: 'compile',
+        text: 'The time goes into compiling the pattern; caching the compiled object across requests would remove the problem.',
+        rationale:
+          'False. The pattern is already compiled once at module level. The cost is in matching, and it depends on the input, not on compilation.',
+      },
+      {
+        id: 'truncate',
+        text: 'Rejecting names longer than 1,000 characters before matching makes the check safe.',
+        rationale:
+          'False. Thirty characters already take tens of seconds, and every extra character doubles that. A length cap helps only if it is small enough for the worst case, which for this pattern means a few dozen characters.',
+      },
+      {
+        id: 'linear-engines',
+        text: 'Linear-time engines such as RE2 cannot blow up this way on any pattern, and in exchange do not support features such as backreferences.',
+        rationale:
+          'True. RE2 simulates an automaton over the input and guarantees time linear in the input size. Backreferences cannot be expressed that way, so RE2 does not support them.',
+      },
+      {
+        id: 'dfa',
+        text: 'Python\'s `re` compiles this pattern into a deterministic automaton, so the slowdown must come from elsewhere, such as Unicode handling in `\\s`.',
+        rationale:
+          'False. CPython\'s `re` is a backtracking engine. That is what lets it support backreferences and lookaround, and what exposes it to exponential backtracking.',
+      },
+    ],
+    answer: ['splits', 'rewrite', 'linear-engines'],
+    explanation:
+      'This is **catastrophic backtracking**, the cause of regular-expression denial of service (ReDoS).\n\nThe group `([a-zA-Z0-9]+\\s?)` repeated by `*` can consume a run of n letters as one repetition, or two, or n, with the split points anywhere: 2^(n−1) ways. On a valid name the first attempt succeeds. On `"a" * 30 + "!"` every attempt reaches the `!`, fails at `$`, and the engine backtracks into the next division. Measured on Python 3.11, each additional letter roughly doubles the time; 24 letters took about a second, so 30 letters take about a minute and 40 letters would take about a day.\n\nThe fix is to make the pattern **unambiguous**: give every way of matching a string only one path. In `^(?:[a-zA-Z0-9]+(?:\\s[a-zA-Z0-9]+)*\\s?)?$` a repetition cannot start until a whitespace character has been consumed, so the letters of a word belong to exactly one quantifier. Since Python 3.11, `re` also supports possessive quantifiers and atomic groups, which forbid backtracking into what they matched: `^([a-zA-Z0-9]++\\s?)*$` fails just as fast.\n\nEngines that guarantee linear time, such as RE2 or Rust\'s `regex` crate, are immune by construction and give up backreferences and some lookaround.\n\nA note on Java: `java.util.regex` is also a backtracking engine, but on JDK 17 and 21 this particular pattern fails quickly, because the engine memoizes some failed repetitions of a group. That is an implementation optimisation, not a guarantee for every pattern, so the design rules are the same.',
+    productionImplications:
+      'Any regular expression applied to user-controlled input is part of the attack surface: validation of names, emails and URLs, log parsing, routing rules and WAF rules have all caused outages this way. Review patterns for nested or adjacent quantifiers that can match the same characters, prefer simple anchored patterns or hand-written parsers for validation, cap input length before matching, and run untrusted patterns or inputs on a linear-time engine. Because matching cannot be interrupted from inside in CPython, a slow match blocks its worker until the request times out; under a handful of malicious requests a whole pool can stall.',
+    misconceptions: [
+      {
+        claim: 'A regular expression runs in time linear in the input.',
+        correction:
+          'Only automaton-based engines guarantee that. The backtracking engines in Python, Java, JavaScript, Perl and .NET can take exponential time on ambiguous patterns.',
+      },
+      {
+        claim: 'ReDoS needs long inputs, so length limits in the kilobytes are protection enough.',
+        correction:
+          'Exponential backtracking makes a few dozen characters sufficient. The limit must be derived from the pattern, or the pattern made unambiguous.',
+      },
+    ],
+    modelAnswer:
+      'This is catastrophic backtracking. The inner plus and the outer star can split a run of letters in two to the n minus one ways, the optional whitespace makes every split legal, and when the trailing exclamation mark makes the match fail, Python\'s backtracking engine tries all of them. So the rewrite that forces a whitespace between repetitions is right, because each string then has only one parse, and it is the same language. RE2-style engines are immune because they run in linear time, at the cost of features like backreferences. Compilation has nothing to do with it, Python\'s re is not a DFA, and a thousand-character limit does nothing when thirty characters already take a minute. On 3.11 or later I could also use a possessive quantifier or an atomic group.',
+    followUps: [
+      {
+        prompt: 'How would you find other vulnerable patterns in a large codebase before an attacker does?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Static analysis for ambiguous constructs: nested quantifiers, alternations whose branches overlap, adjacent quantifiers over the same character class',
+          'Dedicated ReDoS checkers and fuzzing with generated near-miss inputs and a time budget',
+          'Inventory where patterns meet untrusted input; internal-only patterns matter less',
+          'Add a regression test with a pathological input and a timeout for each fixed pattern',
+        ],
+        modelAnswer:
+          'I would start with an inventory of patterns that are applied to untrusted input, since those are the ones that matter. Then I would look for ambiguity: a quantified group containing a quantifier, alternatives that can match the same text, or two adjacent quantifiers over overlapping character classes. There are checkers that do this statically, and fuzzing with near-miss inputs under a time budget finds the rest. For every pattern I fix, I add a test with the pathological input and a timeout, so the problem cannot come back.',
+      },
+      {
+        prompt: 'You cannot change the pattern quickly because it comes from customer-defined routing rules. How do you protect the service?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Evaluate customer-supplied patterns with a linear-time engine (RE2 bindings) and reject unsupported features at save time',
+          'Validate patterns when they are saved, including a timed test against adversarial inputs',
+          'Isolate evaluation: a separate worker pool or process with a hard timeout that can be killed',
+          'Cap input length and pattern complexity, and monitor match latency per rule',
+        ],
+        modelAnswer:
+          'Customer-defined patterns are untrusted code, so I would not run them on a backtracking engine at all. I would evaluate them with a linear-time engine such as RE2 and reject features it does not support when the rule is saved, with a clear message. Until that is in place, I would run matching in a separate process pool with a hard timeout, because in CPython I cannot interrupt a running match from another thread, and I would cap input length and record match latency per rule so a slow rule is visible and can be disabled.',
+      },
+    ],
+    prerequisites: ['Regular expressions', 'Exponential growth'],
+    versions: [
+      { tech: 'Python', range: '3.11+', note: 'Possessive quantifiers and atomic groups, mentioned as a fix, were added to the re module in 3.11.' },
+      { tech: 'Java', range: '17 and 21', note: 'Measured: this exact pattern fails quickly on JDK 17 and 21; other patterns may still backtrack badly.' },
+    ],
+    references: [
+      { title: 'Python standard library: re (regular expression syntax)', url: 'https://docs.python.org/3/library/re.html', kind: 'official' },
+      { title: 'RE2 syntax reference', url: 'https://github.com/google/re2/wiki/Syntax', kind: 'official' },
+      { title: 'OWASP: Regular expression Denial of Service (ReDoS)', url: 'https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS', kind: 'article' },
+      { title: 'Russ Cox: Regular Expression Matching Can Be Simple And Fast', url: 'https://swtch.com/~rsc/regexp/regexp1.html', kind: 'article' },
+    ],
+    estimatedSeconds: 180,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-complexity-010',
+    tags: ['code-review', 'n-plus-one', 'hidden-quadratic', 'constant-factors', 'latency'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Reviewing the cost of an order-summary endpoint',
+    prompt:
+      'In a code review you are shown the method below, which backs an endpoint listing a customer\'s orders with their discounted totals. Most customers have a few dozen orders, but business customers can have 5,000 orders with about 3 line items each, and there are 2,000 active discounts. Each repository call is one database round trip of about 1 ms.\n\nWalk through the cost of this method: which parts grow with which inputs, what dominates for the largest customers, and what you would change, in which order.',
+    exhibits: [
+      {
+        id: 'service',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public List<OrderSummary> summaries(long customerId) {
+              List<Order> orders = orderRepository.findByCustomerId(customerId);
+              List<Discount> discounts = discountRepository.findAllActive();
+              List<OrderSummary> result = new ArrayList<>();
+              for (Order order : orders) {
+                  List<LineItem> items = lineItemRepository.findByOrderId(order.id());
+                  BigDecimal total = BigDecimal.ZERO;
+                  for (LineItem item : items) {
+                      BigDecimal price = item.price();
+                      for (Discount discount : discounts) {
+                          if (discount.sku().equals(item.sku())) {
+                              price = discount.applyTo(price);
+                          }
+                      }
+                      total = total.add(price);
+                  }
+                  result.add(new OrderSummary(order.id(), total));
+                  result.sort(Comparator.comparing(OrderSummary::total).reversed());
+              }
+              return result;
+          }
+        `,
+      },
+    ],
+    rubric: [
+      { id: 'n-plus-one', text: 'Identifies one line-item query per order (N+1) and estimates it: 5,000 round trips at about 1 ms is about 5 seconds', weight: 3, level: 'must' },
+      { id: 'discount-scan', text: 'Identifies the discount scan as O(line items × discounts), about 30 million comparisons, and proposes a map from SKU to discounts built once', weight: 3, level: 'must' },
+      { id: 'sort-in-loop', text: 'Notices the sort inside the loop, which makes sorting quadratic in the number of orders, and moves it after the loop', weight: 2, level: 'must' },
+      { id: 'dominant', text: 'Ranks by measured or estimated cost rather than by Big O: the round trips dominate even though the in-memory loops have the worse growth rate', weight: 3, level: 'senior' },
+      { id: 'fix-queries', text: 'Fixes the queries concretely: one query for all line items of the customer\'s orders (IN list or join), or aggregation in SQL', weight: 2, level: 'senior' },
+      { id: 'semantics', text: 'Checks behaviour the rewrite must preserve, such as several discounts for one SKU being applied in sequence', weight: 1, level: 'senior' },
+      { id: 'unbounded', text: 'Questions the unbounded response: pagination or limits for customers with thousands of orders, and memory per request', weight: 2, level: 'staff' },
+      { id: 'verify', text: 'Proposes to verify with a test or benchmark at the large-customer size and to watch query counts per request in production', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Calls the method O(n) because it has one visible loop over orders',
+      'Proposes caching or parallel streams before removing the per-order queries',
+      'Optimises the discount loop first without estimating the cost of the database calls',
+      'Moves the sort but leaves 5,000 round trips in place and calls it fixed',
+    ],
+    explanation:
+      'Let n be the number of orders, m the line items per order and d the number of discounts.\n\n**Database round trips: O(n) queries.** One `findByOrderId` per order is the N+1 pattern. For 5,000 orders at 1 ms each that is about **5 seconds** of pure waiting, before any computation. This dominates.\n\n**Discount matching: O(n × m × d).** 15,000 line items × 2,000 discounts = 30 million `equals` calls on short strings: tens of milliseconds. Worse growth, smaller cost today. Build `Map<String, List<Discount>>` by SKU once, outside the loop, and the matching becomes O(n × m). Preserve the semantics: if several discounts share a SKU, they are applied in sequence, so the map must keep a list in the original order.\n\n**Sorting inside the loop.** `result.sort` runs after every insert. Each call is at least linear, because the sort must look at every element; TimSort is adaptive and handles a sorted list plus one element in roughly linear time, so the total is about n²/2 comparisons: about 12.5 million `BigDecimal` comparisons for 5,000 orders. Sort once after the loop: O(n log n).\n\n**Order of fixes.** Remove the N+1 first: fetch all line items for the customer\'s orders in one query (`WHERE order_id IN (...)` in batches, or a join on `customer_id`), and group them by order in memory with a hash map. Then index the discounts by SKU and move the sort out of the loop. Total: three queries and O(n × m + d + n log n) in memory, a few milliseconds of computation.\n\n**Beyond the method.** A response of 5,000 summaries is itself a design question: paginate (with keyset pagination) or compute totals in SQL with a join and `GROUP BY`. Add a test that counts queries for a customer with many orders, so the N+1 cannot return unnoticed.',
+    productionImplications:
+      'Big O tells you how cost grows; it does not tell you which term is largest at today\'s sizes. Network round trips cost about a million times more than a comparison, so an O(n) loop of queries usually beats an O(n²) loop of comparisons to the top of the profile. Tracing per request (query count and time spent in the database) makes N+1 patterns visible immediately, and a query-count assertion in integration tests prevents regressions. The in-memory hidden quadratics still matter: they are the ones that surprise you a year later when the data has grown.',
+    misconceptions: [
+      {
+        claim: 'The term with the worst Big O is always the one to fix first.',
+        correction:
+          'Constant factors differ by orders of magnitude between memory operations and I/O. Estimate or measure each term at real sizes before choosing.',
+      },
+      {
+        claim: 'Sorting an already sorted list is O(n log n), so sorting in the loop costs O(n² log n).',
+        correction:
+          'Adaptive sorts such as TimSort, used by `List.sort` for objects, detect existing runs and take about linear time on nearly sorted input. The loop is still quadratic, just not worse.',
+      },
+    ],
+    modelAnswer:
+      'I would separate I/O from computation. The method makes one line-item query per order, so for the large customers that is five thousand round trips, about five seconds, and that dominates everything else. The discount matching is orders times items times discounts, around thirty million string comparisons, which is tens of milliseconds today but grows the fastest. And sorting inside the loop makes the sorting quadratic in the number of orders, roughly twelve million comparisons, for no reason.\n\nSo my order is: first, load all line items for the customer\'s orders in one query and group them by order id in a map. Second, build a map from SKU to its discounts once, keeping the order in which discounts are applied when several share a SKU. Third, sort once after the loop. That gives three queries and near-linear work. Then I would question whether the endpoint should return five thousand rows at all, or paginate, and I would add an integration test that asserts the number of queries for a big customer, so the N+1 does not come back.',
+    followUps: [
+      {
+        prompt: 'The ORM hides the queries: `order.getLineItems()` is a lazy collection. How do you detect and fix the same N+1 pattern?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Enable SQL logging or statistics in tests and count statements per request',
+          'Use a fetch join or entity graph for this use case, or batch fetching of the lazy collection',
+          'Avoid making the association eager globally, which moves the cost to every other query',
+          'Watch for pagination combined with collection fetch joins, which can make the ORM paginate in memory',
+        ],
+        modelAnswer:
+          'With lazy collections the loop looks harmless, so I rely on measurement: in integration tests I enable the ORM\'s statistics or a query-counting data source and assert the number of statements per request. To fix it I fetch the collection for this use case only, with a fetch join or an entity graph, or I enable batch fetching so the lazy loads are grouped into IN queries. I would not make the association eager everywhere, because that just moves the cost into every other query. And I would be careful combining a collection fetch join with pagination, because Hibernate then paginates in memory.',
+      },
+      {
+        prompt: 'The totals are needed for a dashboard that shows the top 20 customers by discounted order value across 2 million customers. Does your design still work?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Per-customer computation in the application does not scale to a global ranking',
+          'Aggregate in the database with a join and GROUP BY, or maintain a precomputed total per customer updated when orders change',
+          'Top 20 needs either a full aggregation or a maintained ordered structure (an index on the stored total, or a sorted set)',
+          'Discount rules that change retroactively force recomputation; decide whether totals are as of order time',
+        ],
+        modelAnswer:
+          'No. Looping over customers in the application would be two million times the work I just optimised. A global ranking needs the totals in one place: either an aggregation query that joins orders, items and discounts and groups by customer, run periodically, or a total per customer that is maintained whenever an order changes and indexed so the top twenty is a short index scan. The second is cheaper to read but needs a clear rule for discounts: if a discount changes, do old orders change their value? Usually the value should be fixed at order time, which also makes the maintained total stable.',
+      },
+    ],
+    prerequisites: ['Big O notation', 'N+1 query problem', 'Hash maps'],
+    versions: [],
+    references: [
+      { title: 'List.sort (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)', kind: 'official' },
+      { title: 'Hibernate ORM User Guide: Fetching', url: 'https://docs.jboss.org/hibernate/orm/6.6/userguide/html_single/Hibernate_User_Guide.html#fetching', kind: 'official' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 3, Characterizing Running Times: asymptotic notation and its limits' },
+    ],
+    estimatedSeconds: 480,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

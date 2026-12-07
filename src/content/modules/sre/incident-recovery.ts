@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('sre', 'incident-recovery', [
   {
@@ -348,5 +348,601 @@ export default defineQuestions('sre', 'incident-recovery', [
     ],
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  },
+  {
+    id: 'sre-incidents-004',
+    tags: ['postmortem', 'action-items', 'blameless', 'migrations'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Picking the postmortem action item that changes the system',
+    prompt:
+      'During the evening peak an engineer ran a schema migration by hand from a laptop, following a wiki page. The statement rewrote the `orders` table and held a lock on it for 11 minutes, during which checkout failed. The draft postmortem lists these action items.\n\nWhich one is most likely to prevent a recurrence?',
+    options: [
+      {
+        id: 'pipeline',
+        text: 'Run migrations only through the deployment pipeline, with an automated check that rejects statements known to rewrite or lock large tables.',
+        rationale:
+          'Correct. It removes the manual path that allowed the failure and adds an automated control that works regardless of who writes the migration or how tired they are.',
+      },
+      {
+        id: 'be-careful',
+        text: 'Remind all engineers in the next team meeting to review migrations more carefully before running them during peak hours.',
+        rationale:
+          'A reminder relies on the same human attention that already failed once. It decays within weeks and changes nothing in the system.',
+      },
+      {
+        id: 'retrain',
+        text: 'Require the engineer who ran the migration to complete database training before regaining production access.',
+        rationale:
+          'This blames an individual for a gap in the system. Anyone else following the same wiki page could have caused the same outage, and punishment discourages honest reporting in future postmortems.',
+      },
+      {
+        id: 'wiki-warning',
+        text: 'Add a bold warning to the wiki page saying that migrations which lock large tables must never run at peak.',
+        rationale:
+          'Documentation helps, but it still depends on someone reading it, recognising that a given statement locks the table, and checking the time. It does not stop the next mistake.',
+      },
+    ],
+    answer: 'pipeline',
+    explanation:
+      'A blameless postmortem asks **how the system allowed the failure**, not who caused it. Here the system allowed it in two ways: production schema changes could be run by hand from a laptop, and nothing checked whether a statement would rewrite or lock a large table before it ran.\n\nAction items can be ranked by how much they depend on people remembering:\n\n1. **Automated prevention**: a pipeline gate, a linter, a guard rail in tooling. Works every time.\n2. **Automated detection and mitigation**: an alert on lock waits, a `lock_timeout` or `statement_timeout` in migration sessions. Limits the damage.\n3. **Process and documentation**: checklists, runbooks, wiki warnings. Useful, but they rely on people.\n4. **Exhortation**: "be more careful". Not an action item.\n\nThe pipeline option is the only one in the first category. It also removes the laptop as a production change path, which matters beyond migrations. Retraining the individual is the classic blameful response: it treats a systemic gap as a personal failing and teaches people to hide mistakes.',
+    productionImplications:
+      'Postmortems that end in reminders and training produce the same incident again, often in another team. Good action items are specific, owned, dated and tracked to completion, and the most valuable ones change tooling or defaults. Review open postmortem actions regularly; a postmortem whose actions are never closed has the same effect as no postmortem. For schema changes specifically, migration tooling with lock-aware checks, timeouts on lock acquisition and expand-and-contract patterns remove most of this class of incident.',
+    misconceptions: [
+      {
+        claim: 'Blameless means nobody is accountable.',
+        correction:
+          'People remain accountable for following up and fixing things. Blameless means the analysis looks for systemic causes and does not punish people for reasonable actions taken with the information they had.',
+      },
+      {
+        claim: 'Better documentation is the natural fix for a human error.',
+        correction:
+          'Documentation still depends on attention at the moment of the mistake. Where possible, change the system so the mistake cannot be made or is caught automatically.',
+      },
+    ],
+    modelAnswer:
+      'I would pick moving migrations into the pipeline with an automated check for statements that rewrite or lock large tables. It is the only option that changes the system: it removes the manual laptop path and catches the dangerous statement no matter who writes it. The reminder and the wiki warning both rely on the same attention that already failed, and retraining the engineer is blame. Anyone following that wiki page could have done the same, and punishing them makes the next person hide their mistake.',
+    followUps: [
+      {
+        prompt: 'The migration really must change a large table. How would you do it without an 11-minute lock?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Expand and contract: add a nullable column, backfill in small batches, then add constraints in steps',
+          'Use operations that avoid a table rewrite, and constraints created as NOT VALID and validated separately in PostgreSQL',
+          'Set lock_timeout so a migration gives up instead of queuing behind long transactions and blocking everyone',
+          'Run it off-peak and watch lock waits while it runs',
+        ],
+      },
+      {
+        prompt: 'Six months later, half of the postmortem action items across the organisation are still open. What do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Give every action an owner, a due date and a priority, and track them in the normal backlog, not in the document',
+          'Review open actions in a recurring operations meeting with engineering leadership',
+          'Fewer, higher-leverage actions per postmortem are more likely to be finished',
+          'Connect it to the error budget policy so reliability work is prioritised when budgets are spent',
+        ],
+      },
+    ],
+    prerequisites: ['Blameless postmortems', 'Schema migrations'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 15: Postmortem Culture: Learning from Failure',
+        url: 'https://sre.google/sre-book/postmortem-culture/',
+        kind: 'book',
+      },
+      {
+        title: 'The Site Reliability Workbook, chapter 10: Postmortem Culture: Learning from Failure',
+        url: 'https://sre.google/workbook/postmortem-culture/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-incidents-005',
+    tags: ['production-debugging', 'jvm', 'thread-dump', 'signals'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'What SIGQUIT does to a running JVM',
+    prompt:
+      'A Java service on Linux has stopped answering requests but its process is still alive. Before restarting it, you want to capture what its threads are doing. The JVM runs on HotSpot with no special signal-related options.\n\nTrue or false: sending `SIGQUIT` (`kill -3 <pid>`) makes the JVM print a thread dump of all its threads to the process\'s standard output, and the application keeps running.',
+    answer: true,
+    explanation:
+      'HotSpot installs a handler for `SIGQUIT` (Ctrl+\\ on a terminal, Ctrl+Break on Windows). On receiving it, the JVM prints a thread dump to its standard output: every thread\'s name, state and stack, the locks each holds and waits for, and any Java-level deadlocks it detects. The Oracle troubleshooting guide states that the thread dump does not terminate the application; it continues after the information is printed.\n\nDespite the name of the `kill` command, signal 3 does not kill a JVM. The output is the same as `jstack <pid>` or `jcmd <pid> Thread.print`, which write to the caller\'s terminal instead.\n\nThe exception is a JVM started with `-Xrs`, which tells it not to install handlers for `SIGQUIT` and the shutdown signals. Then `SIGQUIT` dumps are not available.',
+    productionImplications:
+      'A hung or slow service is often restarted before anyone looks, which destroys the only evidence. Taking two or three thread dumps a few seconds apart takes seconds and shows whether threads are blocked on a lock, waiting on a pool or a socket, or busy in one method. In a container the dump goes to the container\'s log stream, so make sure the log pipeline does not truncate long multi-line output. `jcmd` is often the more convenient tool when you can exec into the container, but it needs the same user and an attachable JVM, while the signal works from the node with only the process id.',
+    misconceptions: [
+      {
+        claim: '`kill -3` terminates the process, just less abruptly than `kill -9`.',
+        correction:
+          'For HotSpot, `SIGQUIT` triggers a thread dump and the application continues. Termination is `SIGTERM` (with shutdown hooks) or `SIGKILL`.',
+      },
+      {
+        claim: 'A single thread dump is enough to diagnose a hang.',
+        correction:
+          'One dump is a snapshot. Several dumps a few seconds apart show which threads are stuck in the same place and which are making progress.',
+      },
+    ],
+    modelAnswer:
+      'True. HotSpot handles SIGQUIT by printing a thread dump to standard output, with every thread\'s state, stack and locks, plus any deadlocks it detects, and then it carries on. It is the same information as jstack or jcmd Thread.print. The only catch is a JVM started with -Xrs, which does not install that handler. In practice I take two or three dumps a few seconds apart before restarting, so I can see what is stuck and not just what was running at one instant.',
+    followUps: [
+      {
+        prompt: 'Three thread dumps taken five seconds apart show 200 request threads in the same state. Which states and frames would point to which causes?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'BLOCKED on a monitor held by one thread: lock contention, look for the owner in the dump',
+          'WAITING in a pool getConnection or semaphore: resource pool exhaustion',
+          'RUNNABLE in socket read: waiting on a slow downstream without a timeout',
+          'Identical stacks across all three dumps confirm they are stuck, not just busy',
+        ],
+      },
+      {
+        prompt: 'The service runs in Kubernetes and is restarted by a liveness probe within a minute of hanging. How do you still get evidence?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Temporarily relax the liveness probe or remove the pod from the service by label so it stays alive for inspection',
+          'Automate a thread dump on the way down, for example from a preStop hook or a sidecar, before the restart',
+          'Ship stdout to a log store that keeps multi-line output intact',
+          'Use continuous profiling or periodic dumps so evidence exists from before the hang',
+        ],
+      },
+    ],
+    prerequisites: ['JVM threads', 'Unix signals'],
+    versions: [
+      {
+        tech: 'Java',
+        range: '17 to 25 (HotSpot)',
+        note: 'Behaviour of the Control+Break handler; not available when the JVM is started with -Xrs.',
+      },
+    ],
+    references: [
+      {
+        title: 'Java SE 21 Troubleshooting Guide: Diagnostic Tools (Control+Break handler, jstack)',
+        url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/diagnostic-tools.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 tool reference: the java command (-Xrs)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-incidents-006',
+    tags: ['production-debugging', 'kubernetes', 'oomkilled', 'jvm-memory', 'direct-buffers'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A JVM pod that restarts every few hours',
+    prompt:
+      '`payment-gateway` runs on Java 21 in Kubernetes with `-Xms1536m -Xmx1536m` and a container memory limit of 2 GiB. Its pods restart every nine hours or so. The application logs contain no `OutOfMemoryError`, and the GC logs show normal pauses.\n\nWhich explanation fits the evidence?',
+    exhibits: [
+      {
+        id: 'describe',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'kubectl describe pod (excerpt)',
+        code: code`
+          Containers:
+            app:
+              Last State:     Terminated
+                Reason:       OOMKilled
+                Exit Code:    137
+              Restart Count:  6
+              Limits:
+                memory:  2Gi
+              Requests:
+                memory:  2Gi
+        `,
+      },
+      {
+        id: 'memory',
+        kind: 'series',
+        title: 'One pod since its last restart',
+        xLabel: 'hours since restart',
+        unit: 'MiB',
+        series: [
+          {
+            name: 'container working set',
+            points: [
+              [0, 1450],
+              [2, 1570],
+              [4, 1700],
+              [6, 1830],
+              [8, 1960],
+              [9, 2030],
+            ],
+          },
+          {
+            name: 'heap used after GC',
+            points: [
+              [0, 640],
+              [2, 700],
+              [4, 690],
+              [6, 710],
+              [8, 700],
+              [9, 705],
+            ],
+          },
+          {
+            name: 'direct buffer memory (jvm_buffer_memory_used_bytes, id="direct")',
+            points: [
+              [0, 40],
+              [2, 160],
+              [4, 290],
+              [6, 420],
+              [8, 550],
+              [9, 620],
+            ],
+          },
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'off-heap',
+        text: 'Off-heap memory, here direct byte buffers, keeps growing until the container\'s total memory crosses 2 GiB and the kernel kills the process.',
+        rationale:
+          'Correct. The working set rises by about 580 MiB, the same amount as direct buffer memory, while the heap after GC is flat. `OOMKilled` with exit code 137 is the kernel\'s OOM killer sending `SIGKILL` when the cgroup limit is hit; the JVM never gets the chance to throw.',
+      },
+      {
+        id: 'heap-leak',
+        text: 'A heap leak fills the heap up to `-Xmx`, and the JVM is killed when it cannot allocate more; raising `-Xmx` to 1,800m buys time.',
+        rationale:
+          'The heap after GC stays near 700 MiB, far below 1,536 MiB. A full heap would produce `OutOfMemoryError: Java heap space` in the logs. Raising `-Xmx` would leave even less room for non-heap memory and make the kills come sooner.',
+      },
+      {
+        id: 'liveness',
+        text: 'Long GC pauses make the liveness probe time out, and the kubelet kills the container with exit code 137.',
+        rationale:
+          'The GC logs show normal pauses, and a liveness restart is recorded as a probe failure in the pod events, not with the reason `OOMKilled`.',
+      },
+      {
+        id: 'heap-overflow',
+        text: 'The heap is too small for the workload, so the JVM requests memory beyond `-Xmx` from the operating system when it is full.',
+        rationale:
+          'The JVM never grows the Java heap beyond `-Xmx`. When the heap cannot satisfy an allocation it throws `OutOfMemoryError`; it does not quietly take more.',
+      },
+      {
+        id: 'eviction',
+        text: 'The node runs short of memory and the kubelet evicts the pod to reclaim it.',
+        rationale:
+          'An eviction terminates the pod with the status `Evicted` and schedules a replacement; it does not restart the container in place with reason `OOMKilled`. The working set also climbs right up to the container\'s own limit.',
+      },
+    ],
+    answer: 'off-heap',
+    explanation:
+      'The JVM\'s footprint is much more than the heap. Besides the heap fixed by `-Xmx`, the process holds metaspace, the code cache, thread stacks, garbage collector structures, and **direct buffers** allocated with `ByteBuffer.allocateDirect`, which network libraries such as Netty use heavily. The container limit applies to all of it.\n\nRead the series against each other:\n\n- Heap after GC is flat around 700 MiB. There is no heap leak, and the heap is nowhere near its 1,536 MiB maximum.\n- Direct buffer memory grows from 40 to 620 MiB, about 580 MiB.\n- The container working set grows from 1,450 to 2,030 MiB, also about 580 MiB, and crosses the 2,048 MiB limit shortly after.\n\nWhen a cgroup exceeds its memory limit and the kernel cannot reclaim enough, the OOM killer sends `SIGKILL`. The exit code is 128 + 9 = 137, Kubernetes records the reason `OOMKilled`, and the JVM has no chance to log anything.\n\nWhy no `OutOfMemoryError: Direct buffer memory`? That error appears when direct allocations reach the JVM\'s own limit. When `-XX:MaxDirectMemorySize` is not set, HotSpot chooses that limit automatically, roughly the maximum heap size, here about 1.5 GiB. The container dies long before the JVM\'s limit is reached.\n\nThe fix has two parts: find what allocates or retains direct buffers (a buffer leak in a client library, buffers not released, a pool sized per connection), and set `-XX:MaxDirectMemorySize` explicitly so that a future leak fails inside the JVM with a clear error instead of a silent kill. Sizing the heap as a smaller share of the limit, so non-heap memory has room, is the general rule.',
+    productionImplications:
+      'Setting `-Xmx` close to the container limit is one of the most common causes of `OOMKilled` JVMs: it leaves no room for metaspace, threads, code cache and direct memory. Leave a substantial share of the limit for non-heap memory, export the JVM\'s buffer pool and non-heap metrics, and use Native Memory Tracking (`-XX:NativeMemoryTracking=summary` with `jcmd <pid> VM.native_memory`) to see where the rest goes. Alert on restarts with reason `OOMKilled` separately from other restarts, because the application\'s own logs will never mention them.',
+    misconceptions: [
+      {
+        claim: 'If `-Xmx` is below the container limit, the JVM cannot be OOM-killed.',
+        correction:
+          '`-Xmx` limits only the Java heap. Metaspace, thread stacks, code cache, GC structures and direct buffers come on top and count towards the container limit.',
+      },
+      {
+        claim: 'A JVM that runs out of memory always logs an `OutOfMemoryError`.',
+        correction:
+          'Only when one of its own limits is reached. When the container limit is reached first, the kernel kills the process with `SIGKILL` and nothing is logged.',
+      },
+    ],
+    modelAnswer:
+      'OOMKilled with exit code 137 means the kernel killed the process for exceeding the container\'s memory limit, so the JVM never threw anything. The heap after GC is flat at about 700 megabytes, so it is not a heap leak. What grows is direct buffer memory, by about the same 580 megabytes as the container working set. So it is off-heap memory, and the JVM\'s own direct memory limit defaults to roughly the heap size, which is far above what the container has left. I would find what is holding the direct buffers, set MaxDirectMemorySize explicitly so a leak fails visibly inside the JVM, and leave more headroom between the heap and the limit.',
+    followUps: [
+      {
+        prompt: 'How would you size `-Xmx` for a 2 GiB container in general, and why do many teams prefer `-XX:MaxRAMPercentage`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Measure non-heap usage under load, then give the heap what is left minus a safety margin',
+          'A heap of around half to three quarters of the limit is common, depending on threads and direct memory',
+          'MaxRAMPercentage derives the heap from the container limit, so changing the limit adjusts the heap without editing flags',
+          'Whatever the method, alert on OOMKilled restarts and watch the working set against the limit',
+        ],
+      },
+      {
+        prompt: 'Direct buffers were flat, but the working set still grows by about 50 MiB per hour. How do you find out where the memory goes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Enable Native Memory Tracking and compare jcmd VM.native_memory summary snapshots over time',
+          'Check thread count growth, metaspace growth from class loading, and code cache',
+          'Memory allocated by native libraries through malloc is invisible to NMT; compare NMT totals with the process RSS',
+          'glibc malloc arenas can fragment with many threads; limiting MALLOC_ARENA_MAX or another allocator is a known mitigation',
+        ],
+      },
+    ],
+    prerequisites: ['JVM memory areas', 'Kubernetes resource limits'],
+    versions: [
+      {
+        tech: 'Java',
+        range: '17 to 25 (HotSpot)',
+        note: 'Container-aware memory detection is on by default. Without -XX:MaxDirectMemorySize, HotSpot sets the direct memory limit automatically, roughly to the maximum heap size.',
+      },
+      {
+        tech: 'Kubernetes',
+        range: 'current',
+        note: 'Container termination reason OOMKilled, exit code 137.',
+      },
+    ],
+    references: [
+      {
+        title: 'Kubernetes documentation: Resource management for pods and containers',
+        url: 'https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 tool reference: the java command (-XX:MaxDirectMemorySize, -XX:MaxRAMPercentage)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 Troubleshooting Guide: Diagnostic Tools (Native Memory Tracking)',
+        url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/diagnostic-tools.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Compare how much each of the three series grows over the nine hours.'],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-incidents-007',
+    tags: ['rto', 'backup-restore', 'point-in-time-recovery', 'postgresql', 'estimation'],
+    difficulty: 'advanced',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Worst-case restore time with weekly base backups',
+    prompt:
+      'A 2 TB PostgreSQL database is protected by a **weekly** base backup, taken every Sunday at 01:00, plus continuous WAL archiving to object storage. The database generates about **60 GB of WAL per day**. The last restore test measured:\n\n- provisioning a host and fetching configuration: **20 minutes**;\n- downloading and extracting the base backup: **400 MB/s**;\n- fetching and replaying WAL: **50 MB/s** of WAL.\n\nEstimate the **worst-case** time, in hours, from starting a restore until the database is ready, for a point-in-time recovery anywhere in the weekly cycle. Use decimal units: 1 TB = 1,000,000 MB and 1 GB = 1,000 MB.',
+    unit: 'hours',
+    expected: 4.06,
+    fullWithinPct: 3,
+    partialWithinFactor: 1.3,
+    explanation:
+      'A point-in-time recovery restores the most recent base backup before the target time and then replays every WAL segment from that backup up to the target. The amount of WAL to replay grows through the week, so the worst case is a target just before the next base backup: almost **7 days** of WAL.\n\n- Provisioning: 20 minutes = 1,200 s.\n- Base backup: 2,000,000 MB / 400 MB/s = 5,000 s.\n- WAL: 7 × 60 GB = 420 GB = 420,000 MB; 420,000 / 50 MB/s = 8,400 s.\n- Total: 1,200 + 5,000 + 8,400 = 14,600 s = **4.06 hours**.\n\nThe breakdown is the lesson: **WAL replay is the largest term**, larger than copying the 2 TB. The best case, a target just after Sunday\'s backup, needs about 1.7 hours, so the restore time varies by a factor of more than two depending on the day of the incident.\n\nWith **daily** base backups the worst case shrinks to one day of WAL: 60,000 / 50 = 1,200 s, for a total of 1,200 + 5,000 + 1,200 = 7,400 s, about 2.06 hours. The cost is more backup storage and more load from taking backups.',
+    productionImplications:
+      'An RTO is only meaningful as a worst case, and the worst case depends on the backup schedule as much as on hardware. Plan base backup frequency from the RTO: if WAL replay dominates, more frequent base backups (or incremental backups where the version supports them) are the lever. Measure WAL replay speed in restore tests, because it depends on the workload and is often single-threaded. Alert on WAL archiving lag and on the age of the last base backup: a backup job that silently stopped turns a four-hour restore into a much longer one, or makes recent data unrecoverable.',
+    misconceptions: [
+      {
+        claim: 'Restore time is mostly the time to copy the database size.',
+        correction:
+          'With point-in-time recovery, replaying the WAL accumulated since the base backup can take longer than copying the backup itself.',
+      },
+      {
+        claim: 'A measured restore time from one test is the RTO.',
+        correction:
+          'The test measured one point in the backup cycle. The worst case is just before the next base backup, when the most WAL has to be replayed.',
+      },
+    ],
+    modelAnswer:
+      'The worst case is just before the next weekly base backup, so I restore the base backup and replay almost seven days of WAL. Twenty minutes of provisioning is 1,200 seconds. Two terabytes at 400 megabytes a second is 5,000 seconds. Seven days at 60 gigabytes is 420 gigabytes of WAL, which at 50 megabytes a second is 8,400 seconds. Together 14,600 seconds, a little over four hours. The interesting part is that WAL replay is the biggest term, so if the RTO is tighter, daily base backups bring the worst case down to about two hours.',
+    followUps: [
+      {
+        prompt: 'The business wants an RTO of one hour for this database. Which options do you present?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Restore from backup cannot reach one hour at this size: copying the base backup alone takes 1.4 hours',
+          'A running standby (streaming replication) promoted on failure gives minutes for infrastructure failures',
+          'Logical errors still need point-in-time recovery; a delayed standby or more frequent base backups shorten that path',
+          'Present costs: a standby doubles database infrastructure, faster restores need faster storage and network',
+        ],
+      },
+      {
+        prompt: 'PostgreSQL 17 added incremental backups. How would they change this calculation, and what new risks do they bring?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Daily incremental backups combined with a weekly full backup cap WAL replay at about one day',
+          'Restore first combines the full and incremental backups with pg_combinebackup, which adds its own time and needs every backup in the chain',
+          'Incremental backups require WAL summarisation to be enabled on the server',
+          'A broken or missing link in the chain makes later backups unusable, so restore tests must cover the chain',
+        ],
+      },
+    ],
+    prerequisites: ['Write-ahead logging', 'Base backups and point-in-time recovery', 'RTO'],
+    versions: [
+      {
+        tech: 'PostgreSQL',
+        range: '16 to 18',
+        note: 'Base backup plus WAL archiving works the same in all versions; incremental backups with pg_combinebackup exist from PostgreSQL 17.',
+      },
+    ],
+    references: [
+      {
+        title: 'PostgreSQL documentation: Continuous Archiving and Point-in-Time Recovery (PITR)',
+        url: 'https://www.postgresql.org/docs/current/continuous-archiving.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 17 documentation: pg_combinebackup',
+        url: 'https://www.postgresql.org/docs/17/app-pgcombinebackup.html',
+        kind: 'official',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 26: Data Integrity: What You Read Is What You Wrote',
+        url: 'https://sre.google/sre-book/data-integrity/',
+        kind: 'book',
+      },
+    ],
+    hints: [
+      'When in the weekly cycle does a point-in-time recovery have to replay the most WAL?',
+      'Add three terms: provisioning, the base backup, and the WAL.',
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'sre-incidents-008',
+    tags: ['disaster-recovery', 'rpo', 'rto', 'failover', 'game-day'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Proving a regional recovery objective that has never been exercised',
+    prompt:
+      'The architecture document of an online shop states for the `orders` system: **survive the loss of the primary region, RPO 1 minute, RTO 15 minutes**. The design:\n\n- PostgreSQL with an asynchronous streaming standby in a second region;\n- the application deployed in both regions, with the secondary scaled to 2 pods (the primary runs 30 at peak);\n- secrets in a regional secrets manager in the primary region;\n- traffic switched by a manual DNS change with a 300-second TTL.\n\nThe failover has never been exercised. An external audit is due in three months, and a vice president asks you to confirm that the numbers are real. How do you approach it?',
+    rubric: [
+      {
+        id: 'unproven',
+        text: 'Treats the objectives as unproven until measured, and says so plainly to the vice president instead of confirming from the design',
+        weight: 2,
+        level: 'must',
+      },
+      {
+        id: 'define-measurement',
+        text: 'Defines how RPO and RTO are measured: replication lag at the moment of failure for RPO, and time from the decision to fail over until the user-facing SLIs recover for RTO',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'staged-exercises',
+        text: 'Plans staged exercises: a tabletop walk-through, component tests such as promoting a standby in a non-production environment, then a planned, announced failover in production with a rollback plan',
+        weight: 3,
+        level: 'must',
+      },
+      {
+        id: 'hidden-deps',
+        text: 'Finds dependencies beyond the database that the design misses: the secrets manager in the failed region, DNS TTL and client caching, external allow-lists, caches, queues and configuration',
+        weight: 3,
+        level: 'senior',
+      },
+      {
+        id: 'capacity',
+        text: 'Identifies that 2 pods cannot carry peak load and estimates scale-up time: node capacity, image pulls, warm-up, connection limits on the promoted database',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'rpo-reality',
+        text: 'Checks that asynchronous replication can meet RPO 1 minute under peak write load, monitors lag continuously, and plans how lost writes are found and reconciled',
+        weight: 2,
+        level: 'senior',
+      },
+      {
+        id: 'fencing',
+        text: 'Covers fencing and failback: the old primary must not accept writes when the region returns, and failing back needs reverse replication and its own plan',
+        weight: 2,
+        level: 'staff',
+      },
+      {
+        id: 'decision',
+        text: 'Addresses who decides to fail over, on which criteria, and how long that decision takes, since it counts towards the RTO',
+        weight: 1,
+        level: 'staff',
+      },
+      {
+        id: 'continuous',
+        text: 'Makes recovery a recurring, increasingly automated practice with tracked gaps, and reports measured numbers and the investment needed, adjusting the objective if the business will not fund it',
+        weight: 2,
+        level: 'staff',
+      },
+    ],
+    redFlags: [
+      'Confirms the objectives based on the architecture document or a design review',
+      'Proposes an unannounced production cut-over without rollback plan as the first test',
+      'Tests only database promotion and ignores application capacity, secrets and DNS',
+      'Assumes asynchronous replication loses no data',
+      'Forgets that the failed region may come back while the old primary still accepts writes',
+    ],
+    explanation:
+      'A recovery objective is a claim about the future behaviour of people, software and infrastructure under stress. Until it has been measured, it is a hope, and an auditor will ask for evidence.\n\n**What to measure.** RPO for an asynchronous standby is the replication lag at the moment the primary is lost: transactions committed on the primary but not yet replayed on the standby are gone. It has to be monitored continuously and observed under peak write load, not at a quiet moment. RTO is the time from the decision to fail over (or from the start of the outage, if the objective is stated that way) until users are served successfully again, measured on user-facing SLIs, not on "the database is promoted".\n\n**What this design misses.** Reading the design against a region loss shows several gaps before any test:\n\n- the secrets manager lives in the failed region, so the secondary may be unable to start new pods or connect to the database;\n- 2 pods cannot carry peak traffic served by 30, and scaling up depends on node capacity, image pulls, warm-up and the promoted database\'s connection limits;\n- a manual DNS change needs someone to decide and act, and then up to 300 s of TTL plus resolvers and clients that cache longer;\n- external partners may allow-list the primary region\'s egress addresses;\n- nothing prevents the old primary from accepting writes when the region returns, which creates two diverging histories.\n\n**How to exercise.** Increase realism in steps: a tabletop walk-through of the runbook, which usually finds the secrets and allow-list problems; component tests such as promoting a standby and starting the application against it in a non-production environment; then a planned, announced production failover at low traffic, with a rollback plan and success criteria written beforehand. Measure every phase and record the gaps.\n\n**What to report.** Tell the vice president that the numbers are not proven yet, present the plan, and afterwards report measured values with the gaps and the cost of closing them. If the business will not fund what 15 minutes requires, the honest outcome is to change the objective, not the measurement.',
+    productionImplications:
+      'Untested disaster recovery tends to fail on mundane details: an expired credential, a secret or a container image only available in the failed region, a quota in the secondary region, a DNS record nobody has permission to change. These are found cheaply in exercises and expensively in disasters. Recovery paths decay as the system changes, so exercises have to recur, ideally with the steps automated and the measured RTO and RPO tracked over time like any other SLI. Failback is often harder than failover and deserves the same rehearsal.',
+    misconceptions: [
+      {
+        claim: 'A warm standby in another region means the regional RTO is met.',
+        correction:
+          'The database is one component. Application capacity, secrets, DNS, external dependencies and the human decision all count towards the time until users are served again.',
+      },
+      {
+        claim: 'Asynchronous replication with low average lag satisfies a one-minute RPO.',
+        correction:
+          'The RPO is set by the lag at the moment of failure, which can be highest exactly during peak load or large batch writes. It needs continuous monitoring and alerting.',
+      },
+      {
+        claim: 'A disaster recovery test that fails is a bad outcome.',
+        correction:
+          'A controlled test that exposes a gap is the purpose of the exercise. The bad outcome is discovering the gap during a real regional outage.',
+      },
+    ],
+    modelAnswer:
+      'My first answer to the vice president is that we do not know yet: the numbers come from a design, and nobody has measured them. Then I make them measurable. RPO for an async standby is the replication lag at the moment we lose the primary, so I monitor it continuously and look at it under peak write load. RTO is the time from the decision to fail over until checkout works again on our SLIs, not until the database is promoted.\n\nReading the design against a region loss already shows gaps: secrets live only in the primary region, two pods cannot carry thirty pods of peak traffic, the DNS switch is manual with a five-minute TTL plus client caching, partners may allow-list our primary egress addresses, and nothing fences the old primary when the region comes back.\n\nSo I would run it in stages over the three months: a tabletop walk-through of the runbook, a component test that promotes a standby and starts the application against it outside production, and then a planned, announced failover in production at low traffic with a rollback plan and success criteria written down. Every phase gets timed. Afterwards I report the measured numbers and the gaps with what it costs to close them, and if that is not funded we change the objective to something true. And I would make it a recurring exercise, because recovery paths rot as the system changes.',
+    followUps: [
+      {
+        prompt: 'The production exercise measures an RTO of 42 minutes: 9 minutes to decide, 6 to promote, 19 to scale the application, 8 for DNS. What do you report and change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Report the measured number honestly with the breakdown; the claim of 15 minutes is not met today',
+          'Scaling is the largest term: keep more warm capacity in the secondary, pre-pull images, reserve node capacity',
+          'Decision time: pre-agreed criteria and authority so the on-call engineer can trigger failover without a meeting',
+          'DNS: lower TTL ahead of time or use a global load balancer or anycast that shifts traffic faster',
+          'Re-run the exercise after the changes and track the trend',
+        ],
+        modelAnswer:
+          'I report 42 minutes with the breakdown, because it shows where the money goes. Scaling is nineteen minutes, so the biggest lever is warm capacity in the secondary region: more running pods, pre-pulled images, reserved node capacity. Nine minutes to decide is a process problem: I want written criteria and the authority for the on-call engineer to trigger the failover. DNS can come down by lowering the TTL or by moving to a global load balancer. Then I repeat the exercise and show the trend, and if the business will not pay for warm capacity, we should state an RTO of thirty minutes instead.',
+      },
+      {
+        prompt: 'The primary region comes back after two hours while the promoted standby has been taking writes. What must happen, and what can go wrong?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The old primary must be fenced so it cannot accept writes or be reached by clients, before it is reachable again',
+          'Transactions that committed on the old primary but never replicated exist only there and must be extracted and reconciled, not silently discarded',
+          'The old primary cannot simply resume as a replica; it is rebuilt from the new primary or rewound with pg_rewind',
+          'Failback is a second, planned failover with its own runbook, at a time of the team\'s choosing',
+        ],
+        modelAnswer:
+          'The dangerous moment is when the old primary comes back and thinks it is still the primary. It has to be fenced first, shut down or cut off from clients, so we never have two writable histories. It may also contain the last transactions that never reached the standby, up to the replication lag at the moment of failure, so I extract those and reconcile them with the business instead of throwing them away. Then I rebuild it as a replica of the new primary, either from a fresh base backup or with pg_rewind. Failing back is a second planned failover, done when we choose, with the same rehearsed runbook.',
+      },
+      {
+        prompt: 'Peak write load pushes replication lag to five minutes for short periods. What are the options for the one-minute RPO?',
+        difficulty: 'expert',
+        keyPoints: [
+          'First find the cause: network bandwidth between regions, replay speed on the standby, large batch jobs or bulk updates',
+          'Fix the cause: throttle batch writes, increase bandwidth, tune the standby so replay keeps up',
+          'Synchronous replication across regions removes the loss but adds the round trip to every commit and couples availability to the second region',
+          'Alternatively accept and state a larger RPO with an application-level reconciliation of lost writes',
+        ],
+        modelAnswer:
+          'I start with why the lag spikes. Usually it is a batch job or bulk update producing WAL faster than the link or the standby\'s replay can handle, so throttling those jobs or adding bandwidth may solve it outright. If the lag is structural, the choices are synchronous replication across regions, which removes the loss but adds the inter-region round trip to every commit and makes writes depend on the second region, or an honest RPO of five minutes combined with a way to reconcile lost orders from other sources such as the payment provider. That trade-off goes to the business with the numbers.',
+      },
+    ],
+    prerequisites: ['RPO and RTO', 'Database replication', 'DNS failover'],
+    versions: [
+      {
+        tech: 'PostgreSQL',
+        range: '16 to 18',
+        note: 'Streaming replication, promotion and pg_rewind as described; the reasoning applies to other databases.',
+      },
+    ],
+    references: [
+      {
+        title: 'AWS Well-Architected Framework, Reliability Pillar: Plan for Disaster Recovery (DR)',
+        url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL documentation: High Availability, Load Balancing, and Replication (log-shipping standby servers)',
+        url: 'https://www.postgresql.org/docs/current/warm-standby.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL documentation: pg_rewind',
+        url: 'https://www.postgresql.org/docs/current/app-pgrewind.html',
+        kind: 'official',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 17: Testing for Reliability',
+        url: 'https://sre.google/sre-book/testing-reliability/',
+        kind: 'book',
+      },
+    ],
+    estimatedSeconds: 720,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
   },
 ])

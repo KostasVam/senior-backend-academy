@@ -311,4 +311,419 @@ export default defineQuestions('testing', 'strategy-design', [
     estimatedSeconds: 90,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'testing-strategy-004',
+    tags: ['code-coverage', 'branch-coverage', 'jacoco', 'test-adequacy'],
+    difficulty: 'foundational',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'What full line coverage says about an if statement',
+    prompt:
+      'A Java method contains a single `if` statement with no `else` branch. The test suite executes every line of the method at least once, and JaCoCo reports 100% line coverage for it.\n\nStatement: **The suite has therefore executed both outcomes of the `if` condition, true and false.**',
+    answer: false,
+    explanation:
+      'The statement is false. Consider:\n\n```java\nint fee(int amount) {\n    int fee = 0;\n    if (amount > 1000) {\n        fee = 5;\n    }\n    return fee;\n}\n```\n\nOne test with `amount = 2000` executes every line: the assignment, the condition, the body and the return. Line coverage is 100%. The false outcome, where the body is skipped, has never run. If the rule were wrong for small amounts (say, they should pay 1), no test would notice.\n\nJaCoCo counts a line as covered when at least one of its instructions has executed, and reports a line whose branches were only partly taken as "partly covered" while still counting it towards line coverage. **Branch coverage** counts each outcome of each decision separately; here it would be 50%. A compound condition such as `a && b` has more branches at bytecode level than the source suggests, and even full branch coverage does not mean the tests *check* the outcome, which is what mutation testing measures.',
+    productionImplications:
+      'Report branch coverage alongside line coverage and look at partly covered lines in reviews of risky code; they point exactly at untested decisions. Do not turn either number into a hard target that tests are written to satisfy, because coverage measures what ran, not what was verified. For critical rules (fees, limits, eligibility), require tests on both sides of each boundary.',
+    misconceptions: [
+      {
+        claim: '100% line coverage means all paths through the code have been tested.',
+        correction: 'It means every line ran at least once. Skipped branches, combinations of conditions and paths are not measured.',
+      },
+      {
+        claim: 'High branch coverage means the behaviour is verified.',
+        correction: 'Coverage records execution. A test without meaningful assertions covers code without checking it.',
+      },
+    ],
+    modelAnswer:
+      'False. With an if and no else, a single test where the condition is true runs every line, including the condition line itself, so line coverage is 100% while the false path never ran. JaCoCo shows that line as partly covered and branch coverage would be 50%. So I look at branch coverage and partly covered lines for important decisions, and I remember that even branch coverage only says the code ran, not that a test checked the result.',
+    followUps: [
+      {
+        prompt: 'Branch coverage is 100% for a method with `if (a && b)`. Which situation can still be untested?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Short-circuit evaluation: tests may cover true/true and false/(not evaluated) without ever making b false while a is true',
+          'Bytecode-level branch counting helps, since each condition has its own jump',
+          'Modified condition/decision coverage (MC/DC) requires each condition to independently affect the outcome',
+          'Even full condition coverage says nothing about assertions; mutation testing does',
+        ],
+      },
+    ],
+    prerequisites: ['Code coverage'],
+    versions: [],
+    references: [
+      { title: 'JaCoCo documentation: Coverage Counters', url: 'https://www.jacoco.org/jacoco/trunk/doc/counters.html', kind: 'official' },
+      { title: 'Martin Fowler: TestCoverage', url: 'https://martinfowler.com/bliki/TestCoverage.html', kind: 'article' },
+    ],
+    estimatedSeconds: 45,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-strategy-005',
+    tags: ['unittest-mock', 'patching', 'python', 'test-doubles'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Patching the clock for a function that imported it by name',
+    prompt:
+      'The function under test reads the time through a name imported with `from time import time as now`, as a module under test might. The test patches `time.time` with `unittest.mock`.\n\nWhat does the program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          import time
+          from time import time as now  # how the module under test imports it
+          from unittest import mock
+
+
+          def stamp():
+              return now()
+
+
+          with mock.patch("time.time", return_value=1000.0):
+              print(time.time())
+              print(stamp() == 1000.0)
+
+          print(time.time() == 1000.0)
+        `,
+        expectedOutput: '1000.0\nFalse\nFalse',
+      },
+    ],
+    options: [
+      {
+        id: 'not-seen',
+        text: '`1000.0`, `False`, `False`',
+        rationale:
+          'Correct. The patch replaces the `time` attribute of the `time` module, which `time.time()` looks up on each call. `now` was bound to the original function at import, so `stamp()` returns the real time. After the block the patch is undone.',
+      },
+      {
+        id: 'seen',
+        text: '`1000.0`, `True`, `False`',
+        rationale: 'This assumes that `now` follows the module attribute. It is a separate name holding a reference to the original function object, and the patch does not change that reference.',
+      },
+      {
+        id: 'leaks',
+        text: '`1000.0`, `True`, `True`',
+        rationale: 'Neither part holds: `stamp()` does not see the patch, and `mock.patch` used as a context manager restores the original attribute on exit.',
+      },
+      {
+        id: 'leaks-only',
+        text: '`1000.0`, `False`, `True`',
+        rationale: 'The second value is right, but the patch does not outlive the `with` block.',
+      },
+    ],
+    answer: 'not-seen',
+    explanation:
+      '`mock.patch("time.time", ...)` temporarily replaces the attribute `time` on the module object `time`. Code that looks the attribute up at call time, like `time.time()`, sees the mock.\n\n`from time import time as now` ran before the patch. It copied a reference to the original function into the importing module\'s namespace under the name `now`. Replacing the attribute on the `time` module later does not touch that name, so `stamp()` still calls the real function.\n\nThis is the rule the `unittest.mock` documentation calls **"where to patch"**: patch the name where it is *looked up*, not where it is defined. If `billing.py` does `from time import time`, the test must patch `billing.time`; if it does `import time` and calls `time.time()`, patching `time.time` works. On leaving the `with` block the original attribute is restored, so the last line prints `False`.\n\nA more robust design avoids patching altogether: pass a clock function or object into the code under test.',
+    productionImplications:
+      'This failure is quiet: the test still passes or fails for reasons unrelated to the patch, and tests that depend on time become flaky around midnight or month ends. Patching by string target also couples tests to import style, so a harmless refactoring from `import time` to `from time import time` breaks them. Prefer injecting dependencies such as clocks, random generators and HTTP clients, and keep patching for code you cannot change.',
+    misconceptions: [
+      {
+        claim: 'Patching a function replaces it everywhere it is used.',
+        correction: 'Patching replaces one attribute on one object. Names that already refer to the original function keep referring to it.',
+      },
+      {
+        claim: 'You should patch a function in the module where it is defined.',
+        correction: 'You patch it where the code under test looks it up, which for a `from ... import` is the importing module.',
+      },
+    ],
+    modelAnswer:
+      'It prints 1000.0, then False, then False. The patch swaps the time attribute on the time module, so time.time() sees it. But now was bound to the original function when it was imported, and patching the module attribute does not change that binding, so stamp() still returns the real time. After the with block the patch is removed. The rule is to patch where the name is looked up, which here would be the module under test. Better still, I would inject a clock so the test does not depend on import style.',
+    followUps: [
+      {
+        prompt: 'What does `autospec=True` add when patching, and what problem does it prevent?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The mock takes the signature of the real object, so calls with wrong arguments fail',
+          'Attributes that do not exist on the real object raise AttributeError instead of returning new mocks',
+          'It prevents tests that pass against a mock whose interface has drifted from the real code',
+          'It costs some speed and does not check return values or behaviour',
+        ],
+      },
+    ],
+    prerequisites: ['Python import system', 'Test doubles'],
+    versions: [],
+    references: [
+      { title: 'Python documentation: unittest.mock, Where to patch', url: 'https://docs.python.org/3/library/unittest.mock.html#where-to-patch', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-strategy-006',
+    tags: ['property-based-testing', 'mutation-testing', 'characterization-tests', 'tdd', 'bdd'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Picking a testing technique for five situations',
+    prompt:
+      'Match each situation with the testing technique that addresses it **most directly**. Each technique is used at most once, and two techniques are not used.',
+    left: [
+      {
+        id: 'codec',
+        text: 'A codec converts orders to and from a binary wire format. You want confidence for inputs nobody thought of, such as empty lists, extreme values and unusual Unicode.',
+      },
+      {
+        id: 'weak-assertions',
+        text: 'Line coverage is 95%, yet defects keep slipping through. You want to know whether the tests would notice if the logic were subtly wrong.',
+      },
+      {
+        id: 'legacy',
+        text: 'You must refactor an untested 2,000-line pricing class whose correct behaviour nobody can fully specify, without changing what it does.',
+      },
+      {
+        id: 'shared-understanding',
+        text: 'Product owners and developers keep disagreeing about when an order qualifies for free shipping. You want concrete examples that both sides agree on before coding.',
+      },
+      {
+        id: 'new-module',
+        text: 'You are writing a new tax-rate module and want its interface shaped by how callers use it, adding each rule only when a failing test demands it.',
+      },
+    ],
+    right: [
+      { id: 'property', text: 'Property-based testing' },
+      { id: 'mutation', text: 'Mutation testing' },
+      { id: 'characterization', text: 'Characterization (golden master) tests' },
+      { id: 'bdd', text: 'Behaviour-driven development with Given/When/Then examples' },
+      { id: 'tdd', text: 'Test-driven development' },
+      { id: 'contract', text: 'Consumer-driven contract testing' },
+      { id: 'load', text: 'Load testing with an open workload model' },
+    ],
+    pairs: {
+      codec: 'property',
+      'weak-assertions': 'mutation',
+      legacy: 'characterization',
+      'shared-understanding': 'bdd',
+      'new-module': 'tdd',
+    },
+    explanation:
+      '- **Property-based testing** states invariants that hold for all inputs, such as `decode(encode(x)) == x`, and lets a generator produce hundreds of inputs, including edge cases, then shrinks failures to a minimal counterexample. Round trips are its textbook use.\n- **Mutation testing** changes the code in small ways (flips a comparison, removes a call) and checks whether some test fails. Surviving mutants show code that runs under test but is not really checked, which is exactly the gap between high coverage and escaping defects.\n- **Characterization tests** record what legacy code does today, right or wrong, so that a refactoring can be checked for unchanged behaviour. They pin behaviour rather than specify it.\n- **BDD** is about shared understanding: concrete examples written in business language, agreed before implementation, which can later be automated as acceptance tests.\n- **TDD** writes a failing test first, makes it pass with the simplest code, then refactors; the tests act as the first client of the interface and drive its design.\n\nContract testing addresses compatibility between a consumer and a provider, and load testing addresses capacity and latency; neither situation here is about those.',
+    productionImplications:
+      'These techniques complement each other. A codec can have example tests for documented cases and property tests for the rest; a legacy class can get characterization tests, then be refactored under them, then gain proper specification tests. Mutation testing is expensive on a whole codebase, so run it incrementally on changed code or on critical modules. BDD only pays off when business people actually read and agree on the examples; otherwise Given/When/Then is just verbose test naming.',
+    misconceptions: [
+      {
+        claim: 'BDD means using Cucumber or Gherkin syntax.',
+        correction: 'BDD is the practice of agreeing on behaviour through concrete examples. Tools can automate those examples, but the tool is not the practice.',
+      },
+      {
+        claim: 'Characterization tests assert correct behaviour.',
+        correction: 'They assert current behaviour, including its bugs, so that refactoring does not change it unintentionally. Fixing bugs is a separate, deliberate step.',
+      },
+    ],
+    modelAnswer:
+      'The codec round trip is the classic property-based test: decode of encode should give back the input for generated inputs, with shrinking to a minimal failure. High coverage with escaping defects is what mutation testing measures, whether the tests notice changed logic. Refactoring untested legacy code calls for characterization tests that pin current behaviour. The free shipping disagreement is a shared-understanding problem, so BDD-style examples agreed with the product owners. And designing a new module test-first is TDD. Contract testing and load testing do not fit any of these.',
+    followUps: [
+      {
+        prompt: 'Which properties would you test for a function that sorts orders by priority and then by creation time?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The output is a permutation of the input: same elements, same count',
+          'Adjacent elements are in order under the comparison',
+          'Stability, if required: orders with equal keys keep their relative input order',
+          'Idempotence: sorting the output again changes nothing',
+        ],
+      },
+    ],
+    prerequisites: ['Unit testing basics', 'Test doubles'],
+    versions: [],
+    references: [
+      { title: 'Hypothesis documentation (property-based testing for Python)', url: 'https://hypothesis.readthedocs.io/en/latest/', kind: 'official' },
+      { title: 'PIT mutation testing: Overview', url: 'https://pitest.org/', kind: 'official' },
+      { title: 'Working Effectively with Legacy Code (Michael Feathers)', kind: 'book', locator: 'Chapter 13, I Need to Make a Change, but I Don\'t Know What Tests to Write' },
+      { title: 'Martin Fowler: GivenWhenThen', url: 'https://martinfowler.com/bliki/GivenWhenThen.html', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-strategy-007',
+    tags: ['code-review', 'test-smells', 'mockito', 'assertions', 'behaviour-verification'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Reviewing a unit test for a money transfer',
+    prompt:
+      'You are reviewing the unit test in the exhibit for a money transfer. `TransferService.transfer` loads both accounts, moves the amount, and saves both.\n\nWhich review comments identify **real weaknesses** of this test? Select all that apply.',
+    exhibits: [
+      {
+        id: 'test',
+        kind: 'code',
+        language: 'java',
+        title: 'TransferServiceTest.java',
+        code: code`
+          class TransferServiceTest {
+
+              private final AccountRepository accounts = mock(AccountRepository.class);
+              private final TransferService service = new TransferService(accounts);
+
+              @Test
+              void transfer() {
+                  Account from = new Account("A-1", new BigDecimal("100.00"));
+                  Account to = new Account("A-2", new BigDecimal("0.00"));
+                  when(accounts.findById("A-1")).thenReturn(Optional.of(from));
+                  when(accounts.findById("A-2")).thenReturn(Optional.of(to));
+
+                  service.transfer("A-1", "A-2", new BigDecimal("30.00"));
+
+                  verify(accounts).findById("A-1");
+                  verify(accounts).findById("A-2");
+                  verify(accounts, times(2)).save(any(Account.class));
+              }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'no-outcome',
+        text: 'The outcome is never checked: no assertion on the balances after the transfer, so moving the wrong amount, or in the wrong direction, would still pass.',
+        rationale:
+          'Correct. The test checks that the service talked to the repository, not that money moved correctly. The balances of `from` and `to` (or the saved arguments) are the behaviour that matters.',
+      },
+      {
+        id: 'verify-stubs',
+        text: 'Verifying the `findById` calls repeats the stubbing and ties the test to how the service loads data, so a harmless refactoring breaks it without protecting behaviour.',
+        rationale:
+          'Correct. If the service did not call `findById`, it could not get the accounts and the outcome assertions would fail anyway. Verifying stubbed queries only adds coupling to implementation details.',
+      },
+      {
+        id: 'name',
+        text: 'The name `transfer` states no expected behaviour; when the test fails, the report does not say which rule was broken.',
+        rationale:
+          'Correct. A name such as `movesAmountFromSourceToTarget` documents the rule and makes a red build informative. It matters more as the class gains tests for insufficient funds and other cases.',
+      },
+      {
+        id: 'real-db',
+        text: 'A unit test of a service must not use a test double for the repository; it has to run against the real database to be meaningful.',
+        rationale:
+          'Replacing the repository is legitimate in a unit test of the service\'s logic; persistence is covered by repository and integration tests. A fake repository might be better than a mock here, but a real database is not a requirement.',
+      },
+      {
+        id: 'one-assert',
+        text: 'A test may contain only one assertion, so the three `verify` calls should be split into three separate tests.',
+        rationale:
+          'The useful rule is one behaviour per test, not one assertion. Several assertions about the same outcome belong together.',
+      },
+      {
+        id: 'matcher',
+        text: '`any(Account.class)` is a bug, because Mockito argument matchers cannot be used inside `verify`.',
+        rationale:
+          'Matchers are allowed in `verify` and are common there. The only rule is that if one argument uses a matcher, all arguments of that call must.',
+      },
+    ],
+    answer: ['no-outcome', 'verify-stubs', 'name'],
+    explanation:
+      'This test is a common shape: it mirrors the implementation call by call. It stubs two queries, calls the method, then verifies the same queries and the saves. It would pass for a service that subtracted 30 from both accounts, added it to the source, or saved unchanged objects.\n\nA better test asserts the **state that results**: `from` has 70.00 and `to` has 30.00, and the saved objects carry those balances (an `ArgumentCaptor` or an in-memory fake repository makes that easy). Verifying an interaction is right when the interaction itself is the behaviour, such as sending a notification or publishing an event, not when it is a query whose result is already needed for the outcome. Mockito\'s own documentation says that stubbed invocations usually need no verification.\n\nThe naming comment is minor but real: test names are the first thing a reader sees when the build is red.\n\nThe three distractors are popular rules applied too strictly. Test doubles for repositories are fine in unit tests; "one assertion per test" is a misreading of "one reason to fail"; and matchers work in `verify`.',
+    productionImplications:
+      'Tests that mirror implementation create the worst combination: they break on every refactoring, which makes the team dislike tests, yet they miss real defects. In reviews, ask "what bug would make this test fail?" for each test. If the answer is "only a change in how the code is written", the test needs outcome assertions. An in-memory fake repository shared across service tests often produces clearer state-based tests than per-test mocks.',
+    misconceptions: [
+      {
+        claim: 'Verifying every call to a mock makes a test more thorough.',
+        correction: 'Verifying stubbed queries adds coupling without checking behaviour. Thoroughness comes from asserting outcomes.',
+      },
+      {
+        claim: 'Each test should contain exactly one assertion.',
+        correction: 'Each test should check one behaviour. Several assertions describing that behaviour are fine.',
+      },
+    ],
+    modelAnswer:
+      'The main problem is that the test never checks the result. It verifies that findById and save were called, which would also be true if the service moved the wrong amount or in the wrong direction. I would assert the balances, 70 and 30, on the objects or through a captor or a fake repository. The findById verifications are noise: they were stubbed, and without them the outcome could not be right anyway, so they only couple the test to the implementation. And the name should state the rule. The other comments are over-applied rules: mocking the repository is fine in a unit test, several assertions are fine, and matchers work in verify.',
+    followUps: [
+      {
+        prompt: 'When is verifying an interaction the right assertion? Give an example from this domain.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'When the interaction is the observable behaviour, typically a command with a side effect outside the unit',
+          'Example: a transfer must publish a TransferCompleted event or send a notification exactly once',
+          'Also negative cases: no event is published when the transfer is rejected',
+          'Queries whose results feed the outcome should be stubbed, not verified',
+        ],
+      },
+    ],
+    prerequisites: ['Mockito basics', 'State versus interaction verification'],
+    versions: [],
+    references: [
+      { title: 'Mockito documentation: Mockito class Javadoc (stubbing and verification)', url: 'https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html', kind: 'official' },
+      { title: 'Martin Fowler: Mocks Aren\'t Stubs', url: 'https://martinfowler.com/articles/mocksArentStubs.html', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'testing-strategy-008',
+    tags: ['property-based-testing', 'money-allocation', 'generators', 'overflow', 'jqwik'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Property-based tests for splitting an amount by weights',
+    prompt:
+      'A payments company splits an amount in minor units (for example cents) between several parties according to integer weights; for example 10,000 cents split 1:1:1. The function is:\n\n`List<Long> allocate(long amountMinor, List<Integer> weights)`\n\nExplain how you would test it with property-based testing: which properties you would state, how you would generate inputs, and how you would combine this with example-based tests.',
+    rubric: [
+      { id: 'conservation', text: 'States conservation: the parts always sum exactly to the amount', weight: 3, level: 'must' },
+      { id: 'fairness', text: 'States a fairness bound: each part differs from its exact proportional share by less than one minor unit, and zero weights get zero', weight: 3, level: 'must' },
+      { id: 'metamorphic', text: 'Adds structural properties: same length as weights, determinism, scaling all weights by k changes nothing, non-negative parts for non-negative amounts', weight: 2, level: 'senior' },
+      { id: 'generators', text: 'Designs generators that include edge cases (0, 1, very large amounts, one party, many parties, zero weights) and relies on shrinking and recorded seeds', weight: 2, level: 'senior' },
+      { id: 'overflow', text: 'Recognises overflow of amount multiplied by weight as a real risk that large generated values should expose', weight: 2, level: 'staff' },
+      { id: 'examples', text: 'Keeps example-based tests for business decisions the properties cannot fix, such as who receives the leftover cents, and for the error contract', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Re-implementing the allocation algorithm in the test to compute the expected result',
+      'Only testing amounts that divide evenly',
+      'Computing expected shares with floating point',
+      'No plan for reproducing a failure found by a random generator',
+    ],
+    explanation:
+      'Property-based testing replaces "for this input expect this output" with "for every input, these statements hold". For allocation, the strongest properties are:\n\n1. **Conservation**: `sum(parts) == amountMinor`. Money is never created or lost.\n2. **Fairness bound**: for each i, `|parts[i] - amount * w[i] / W| < 1`, computed exactly with rational arithmetic or `BigInteger`, never with doubles. Parties with weight 0 get 0.\n3. **Structural and metamorphic properties**: the result has one entry per weight; it is deterministic; multiplying all weights by the same factor gives the same result; parts are non-negative for a non-negative amount.\n\nTogether, conservation and the bound determine the result up to who gets the leftover units, which is a business rule (largest remainder, first parties, a rotating rule). That is where **example-based tests** belong: `allocate(100, [1, 1, 1])` must give `[34, 33, 33]` if that is the rule, plus tests for the error contract (empty list, all weights zero, negative weights).\n\n**Generators** must reach the edges: amounts 0, 1, and values close to `Long.MAX_VALUE`; one party and many; zero weights; large weights. The large values matter, because `amount * weight` overflows a `long` well before the amount does, and that is precisely the kind of bug example-based tests miss. Libraries such as jqwik or Hypothesis shrink a failing input to a minimal one and report the seed so that it can be replayed.',
+    productionImplications:
+      'Allocation bugs are small per transaction and large in aggregate: a cent lost per split becomes a reconciliation break at month end. Property tests document the invariants that finance cares about, and the failing examples they find should be kept as permanent example-based regression tests. Run a moderate number of tries on each build and a larger exploration nightly, and make sure every failure prints its seed.',
+    misconceptions: [
+      {
+        claim: 'Property-based tests need an independent implementation to compare against.',
+        correction: 'Most useful properties are relations that are easy to check, such as sums, bounds and invariance under scaling, not a second implementation.',
+      },
+      {
+        claim: 'Random inputs make tests flaky.',
+        correction: 'A failure found by a generator is a real bug in the code or the property. Recorded seeds and shrinking make it reproducible.',
+      },
+    ],
+    modelAnswer:
+      'I would state conservation first: the parts always sum to the amount. Then a fairness bound: each part is within one minor unit of its exact share, computed with BigInteger or rationals, never doubles, and zero weights get zero. Then cheaper properties: one result per weight, deterministic, unchanged when all weights are scaled by the same factor, non-negative for non-negative amounts. Those properties do not decide who gets the leftover cents, so I would pin that business rule with a few example tests, like 100 split three ways giving 34, 33, 33, plus the error cases. For generators I would push to the edges, including amounts near Long.MAX_VALUE, because amount times weight overflowing is exactly what a property test finds and an example test does not. With jqwik I get shrinking and a seed to reproduce failures.',
+    followUps: [
+      {
+        prompt: 'A property test fails with the shrunk counterexample `amount = 4611686018427387904, weights = [2, 1]`. What is the likely defect, and how do you fix it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The amount is 2^62; multiplying it by the weight 2 gives 2^63, which overflows a long and becomes negative',
+          'The implementation computes amount * weight before dividing by the total weight',
+          'Fix: divide first using quotient and remainder (q = amount / W, r = amount % W, part = q * w + r * w / W), or use Math.multiplyHigh or BigInteger',
+          'Use Math.multiplyExact where overflow should be an error, and keep the counterexample as a regression test',
+        ],
+        modelAnswer:
+          'That amount is 2 to the 62, and times 2 it is 2 to the 63, which wraps to a negative long, so the implementation multiplies before dividing. I would restructure it to divide first: take the quotient and remainder of the amount by the total weight, give each party quotient times weight, and distribute the remainder share, which only multiplies small numbers. Alternatively use BigInteger or multiplyHigh. The shrunk input becomes a permanent example test.',
+      },
+      {
+        prompt: 'The team wants property tests in every pull request build without making builds slow or unpredictable. How do you set that up?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A bounded number of tries per property in pull requests, a much larger exploration in a nightly job',
+          'Print and persist seeds; replay failures with the recorded seed; libraries can store failing examples and retry them first',
+          'Promote every real failure to an example-based regression test',
+          'Treat a newly found failure on an unrelated pull request as a real bug with an owner, not as flakiness; decide whether PR builds use fixed seeds for stability and nightly runs explore',
+        ],
+        modelAnswer:
+          'I would give each property a modest number of tries in pull requests and run a much larger exploration nightly. Every failure prints its seed, and the library\'s failure database replays previous counterexamples first. Any failure we find gets turned into a plain example test so it is checked forever. The tension is that random exploration can surface an old bug on someone else\'s pull request; I would accept that and route it to the owner as a real bug, or, if the team prefers stable PR builds, use fixed seeds there and leave exploration to the nightly job.',
+      },
+    ],
+    prerequisites: ['Unit testing', 'Integer overflow', 'Rounding of money amounts'],
+    versions: [],
+    references: [
+      { title: 'jqwik User Guide', url: 'https://jqwik.net/docs/current/user-guide.html', kind: 'official' },
+      { title: 'Hypothesis documentation (property-based testing for Python)', url: 'https://hypothesis.readthedocs.io/en/latest/', kind: 'official' },
+      { title: 'Java SE 21 API: Math.multiplyExact and Math.multiplyHigh', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

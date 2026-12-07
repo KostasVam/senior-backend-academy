@@ -333,4 +333,726 @@ export default defineQuestions('algorithms', 'backend-patterns', [
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'algorithms-patterns-004',
+    tags: ['sliding-window', 'prefix-sums', 'two-pointers', 'monotonic-stack', 'interval-merging'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching backend problems to algorithmic patterns',
+    prompt:
+      'Match each problem with the pattern that solves it **most directly** within the stated constraints. Two patterns on the right are not used.',
+    left: [
+      {
+        id: 'window-sum',
+        text: 'Transfers (all positive amounts) are sorted by time. Find the largest total amount moved within any 24-hour period.',
+      },
+      {
+        id: 'range-queries',
+        text: 'Daily totals for the last 20 years never change. Answer thousands of "total between day X and day Y" queries per second.',
+      },
+      {
+        id: 'pair-sum',
+        text: 'In a sorted array of refund amounts, find two refunds that add up exactly to a disputed total, using O(1) extra memory.',
+      },
+      {
+        id: 'overlaps',
+        text: 'Several teams submit maintenance windows. Combine overlapping windows into the smallest list of disjoint windows.',
+      },
+      {
+        id: 'next-higher',
+        text: 'For each minute of a day\'s p99 latency series, find how many minutes pass until a strictly higher value occurs.',
+      },
+    ],
+    right: [
+      { id: 'sliding-window', text: 'Sliding window with a running sum' },
+      { id: 'prefix-sums', text: 'Prefix sums' },
+      { id: 'two-pointers', text: 'Two pointers moving inward from both ends' },
+      { id: 'sort-sweep', text: 'Sort by start, then sweep' },
+      { id: 'monotonic-stack', text: 'Monotonic stack' },
+      { id: 'binary-search-answer', text: 'Binary search on the answer' },
+      { id: 'backtracking', text: 'Backtracking over subsets' },
+    ],
+    pairs: {
+      'window-sum': 'sliding-window',
+      'range-queries': 'prefix-sums',
+      'pair-sum': 'two-pointers',
+      overlaps: 'sort-sweep',
+      'next-higher': 'monotonic-stack',
+    },
+    explanation:
+      '- **Largest total in any 24 hours: sliding window.** Move a right pointer over the transfers, add each amount to a running sum, and advance the left pointer (subtracting) while the window spans more than 24 hours. Each transfer enters and leaves once: O(n). It works because all amounts are positive and the input is sorted by time.\n- **Many range totals over fixed data: prefix sums.** Precompute `prefix[i]` = total of days 0 to i − 1 once, in O(n). Every query is then `prefix[y + 1] − prefix[x]`, O(1). A sliding window would answer one range per pass; prefix sums answer any range instantly.\n- **Pair with a given sum in a sorted array, O(1) memory: two pointers.** Start at both ends. If the sum is too small, move the left pointer right; if too large, move the right pointer left. O(n) time, no extra memory. A hash set also finds the pair in O(n), but needs O(n) memory, which the constraint rules out.\n- **Merging overlapping windows: sort and sweep.** Sort by start time, then walk the list, extending the current window while the next one starts before it ends. O(n log n), dominated by the sort.\n- **Next strictly higher value: monotonic stack.** Keep a stack of indices whose next higher value is not yet known, with values non-increasing from bottom to top. Each new value pops every smaller value, and for each popped index the answer is the distance to the current index. Every index is pushed and popped once: O(n), where a naive search is O(n²).\n\nBinary search on the answer suits "smallest value that makes a monotone condition true" problems, and backtracking suits exhaustive search; none of these problems needs either.',
+    productionImplications:
+      'Recognising the pattern is what turns a quadratic first draft into a linear job: per-request rate windows, dashboards over fixed historical aggregates, reconciliation of sorted feeds, calendar and maintenance scheduling, and alerting rules over time series. The preconditions matter as much as the pattern: the sliding window needs positive values and sorted input, two pointers need sorted input, and prefix sums need data that does not change, or a Fenwick tree when it does. State the precondition in the code and check it at the boundary.',
+    misconceptions: [
+      {
+        claim: 'A sliding window works for any "best subarray" problem.',
+        correction:
+          'Shrinking the window when a limit is exceeded is valid only when extending the window can never make the condition easier to satisfy, for example with non-negative values. With negative values, other techniques are needed.',
+      },
+      {
+        claim: 'Prefix sums and sliding windows are interchangeable.',
+        correction:
+          'A sliding window answers one moving range in one pass. Prefix sums answer arbitrary ranges in O(1) each after O(n) preparation, but must be rebuilt or replaced by a Fenwick or segment tree if the data changes.',
+      },
+    ],
+    modelAnswer:
+      'Largest total in any twenty-four hours over sorted, positive transfers is a sliding window with a running sum, linear. Thousands of range totals over fixed data is prefix sums: precompute once and every query is a subtraction. Two refunds summing to a target in a sorted array with constant memory is two pointers from both ends; a hash set would need linear memory. Merging maintenance windows is sort by start and sweep. And next higher latency for every minute is a monotonic stack, where each index is pushed and popped once. Binary search on the answer and backtracking are not needed for any of these.',
+    followUps: [
+      {
+        prompt: 'The daily totals in the range-query problem are now corrected several times per minute. What do you use instead of plain prefix sums?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A Fenwick (binary indexed) tree gives O(log n) point updates and O(log n) prefix queries',
+          'A segment tree does the same and also supports range updates or other aggregates such as min and max',
+          'If updates are rare relative to queries, rebuilding prefix sums after a batch of updates can still be simplest',
+        ],
+      },
+      {
+        prompt: 'For the 24-hour window problem, transfers can now be refunds with negative amounts. Does the sliding window still work?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The window is defined by time, not by the sum, so moving the left edge by time remains valid even with negative amounts',
+          'What breaks is shrinking a window based on its sum (for example "shortest window with total at least X")',
+          'For fixed-duration windows the running sum is still correct; the maximum over all windows is still O(n)',
+          'Precisely stating what defines the window decides whether the technique applies',
+        ],
+      },
+    ],
+    prerequisites: ['Arrays and sorting', 'Stacks', 'Big O notation'],
+    versions: [],
+    references: [
+      { title: 'The Algorithm Design Manual (Skiena)', kind: 'book', locator: 'Chapter 4, Sorting: applications of sorting' },
+      { title: 'Python standard library: itertools.accumulate', url: 'https://docs.python.org/3/library/itertools.html#itertools.accumulate', kind: 'official' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-005',
+    tags: ['binary-search', 'binary-search-on-answer', 'greedy', 'capacity-planning'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'Splitting ordered jobs across a fixed number of workers',
+    prompt:
+      'A nightly pipeline has n jobs that must run in a fixed order, with known durations. They are split into at most W consecutive batches, one per worker, and you want the longest batch to be as short as possible. You solve it with a binary search over the possible batch limit, using the fact that if a limit is feasible, every larger limit is feasible too.\n\nPut the steps in the order in which they are first performed.',
+    items: [
+      { id: 'bounds', text: 'Set `lo` to the duration of the longest single job and `hi` to the sum of all durations.' },
+      { id: 'mid', text: 'Take `mid = lo + (hi - lo) / 2` as the candidate limit for the longest batch.' },
+      { id: 'check', text: 'Walk the jobs in order, packing each into the current batch unless that would exceed `mid`, in which case start a new batch; count the batches.' },
+      { id: 'shrink', text: 'If the count is at most W, set `hi = mid`; otherwise set `lo = mid + 1`.' },
+      { id: 'repeat', text: 'Go back to choosing a candidate while `lo < hi`.' },
+      { id: 'answer', text: 'Return `lo` as the smallest feasible limit, and build the actual batches with one more greedy pass at that limit.' },
+    ],
+    order: ['bounds', 'mid', 'check', 'shrink', 'repeat', 'answer'],
+    explanation:
+      'This is **binary search on the answer**: instead of searching an array, search the range of possible answers for the smallest value that satisfies a monotone condition.\n\n1. **Bounds.** No limit below the longest job can work, since that job must fit in some batch. The sum of all durations always works, with one batch. The answer lies in `[lo, hi]`.\n2. **Candidate.** Take the midpoint, computed without overflow.\n3. **Feasibility check.** For a fixed limit, greedy packing is optimal: putting a job into the current batch whenever it fits never uses more batches than any other split. The check is O(n).\n4. **Shrink.** If the candidate needs at most W batches, it is feasible and the answer is `mid` or smaller, so keep `mid` in range with `hi = mid`. If not, every smaller limit fails too, so `lo = mid + 1`. Both branches make the range strictly smaller.\n5. **Repeat** until the range has one value.\n6. **Answer.** `lo` is the smallest feasible limit; one more greedy pass produces the batches.\n\nCost: O(n × log(sum of durations)). With 10,000 jobs and a total of a few million seconds, about 22 iterations of a linear check.\n\nThe pattern applies whenever "is X enough?" is easy to check and monotone in X: the smallest capacity that meets an SLA, the minimum number of partitions, the lowest rate limit that still drains a queue in time.',
+    productionImplications:
+      'Many capacity questions have this shape: the fewest consumers that keep lag under a target given a throughput model, the smallest batch size that meets a deadline, the minimum heap that passes a replayed load test. When the feasibility check is a simulation or an expensive test, binary search keeps the number of runs logarithmic. The monotonicity assumption must actually hold; if more workers can make things slower (contention, coordination overhead), binary search silently returns a wrong answer, so validate the assumption on a few points first.',
+    misconceptions: [
+      {
+        claim: 'Binary search only works on sorted arrays.',
+        correction:
+          'It works on any monotone predicate over an ordered domain. A sorted array is just one example of such a predicate (element ≥ target).',
+      },
+      {
+        claim: 'The greedy check might be too optimistic or pessimistic, so the result is approximate.',
+        correction:
+          'For a fixed limit and a fixed order, packing each job into the current batch whenever it fits minimises the number of batches, so the check is exact and the search finds the true optimum.',
+      },
+    ],
+    modelAnswer:
+      'I set the bounds first: the longest single job as the lower bound, because it has to fit somewhere, and the sum of all jobs as the upper bound, which is one batch. Then I loop: take the midpoint as a candidate limit, pack jobs greedily in order and count batches. If it needs at most W batches, the answer is the midpoint or less, so hi becomes mid; otherwise lo becomes mid plus one. When lo meets hi that is the minimum limit, and one more greedy pass gives the batches. It is n times the log of the total duration, and it relies on feasibility being monotone in the limit, which it is here.',
+    followUps: [
+      {
+        prompt: 'Why is the greedy packing optimal for a fixed limit?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Exchange argument: any valid split can be transformed into the greedy one without increasing the batch count',
+          'Greedy ends each batch as late as possible, so every later batch starts no later than in any other solution',
+          'With a fixed job order there are no choices other than where to cut',
+        ],
+      },
+      {
+        prompt: 'The jobs may now run in any order. Does the same approach still give the optimum?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'No: the problem becomes multiprocessor scheduling (makespan minimisation), which is NP-hard',
+          'Binary search on the limit still works structurally, but the feasibility check becomes bin packing, itself NP-hard',
+          'Practical answer: longest-processing-time-first assignment to the least loaded worker, which is within a constant factor of optimal',
+          'For a handful of workers and jobs, exact search or an ILP solver is feasible',
+        ],
+      },
+    ],
+    prerequisites: ['Binary search', 'Greedy algorithms'],
+    versions: [],
+    references: [
+      { title: 'The Algorithm Design Manual (Skiena)', kind: 'book', locator: 'Dynamic Programming chapter: the (linear) partition problem' },
+      { title: 'Programming Pearls (Bentley)', kind: 'book', locator: 'Column 4, Writing Correct Programs: binary search invariants' },
+    ],
+    hints: ['What is the smallest limit that could possibly work, and the largest you would ever need?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-006',
+    tags: ['rate-limiting', 'sliding-window', 'deque', 'boundary-conditions'],
+    difficulty: 'advanced',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'A sliding-log rate limiter',
+    prompt:
+      'Complete this per-client rate limiter. It must accept at most `limit` requests in any window of `window` seconds: a request at time `t` counts against the requests accepted in the interval `(t − window, t]`, so a request accepted exactly `window` seconds earlier no longer counts. Rejected requests must not make the client wait longer than if they had not been sent.',
+    template: {
+      language: 'python',
+      code: code`
+        from collections import deque
+
+        class SlidingLogLimiter:
+            def __init__(self, limit, window):
+                self.limit = limit
+                self.window = window
+                self.accepted = deque()   # timestamps of accepted requests, oldest first
+
+            def allow(self, now):
+                while self.accepted and self.accepted[0] {{cmp}} now - self.window:
+                    self.accepted.{{evict}}()
+                if len(self.accepted) {{check}} self.limit:
+                    self.accepted.append(now)
+                    return True
+                {{rejected}}
+                return False
+      `,
+    },
+    blanks: [
+      {
+        id: 'cmp',
+        options: [
+          {
+            id: 'le',
+            text: '`<=`',
+            rationale:
+              'Correct. A timestamp at or before `now - window` lies outside the half-open interval `(now − window, now]` and must be discarded, including one exactly `window` seconds old.',
+          },
+          {
+            id: 'lt',
+            text: '`<`',
+            rationale:
+              'This keeps a timestamp exactly `window` seconds old, so the window becomes the closed interval `[now − window, now]`. Requests are rejected at the boundary that the requirement says should be allowed.',
+          },
+          {
+            id: 'ge',
+            text: '`>=`',
+            rationale: 'This discards the timestamps that are still inside the window and keeps the expired ones: the limiter would forget recent requests.',
+          },
+        ],
+        answer: 'le',
+      },
+      {
+        id: 'evict',
+        options: [
+          {
+            id: 'popleft',
+            text: '`popleft`',
+            rationale: 'Correct. Timestamps are appended in time order, so the oldest is at the left. `popleft` removes it in O(1).',
+          },
+          {
+            id: 'pop',
+            text: '`pop`',
+            rationale: '`pop` removes the newest timestamp at the right end. The loop condition looks at the oldest, so it would delete recent entries while the expired one stays.',
+          },
+          {
+            id: 'clear',
+            text: '`clear`',
+            rationale: 'This forgets every accepted request as soon as one has expired, so a client can immediately send another full `limit` of requests.',
+          },
+        ],
+        answer: 'popleft',
+      },
+      {
+        id: 'check',
+        options: [
+          {
+            id: 'lt',
+            text: '`<`',
+            rationale: 'Correct. After expiry the deque holds the requests accepted in the current window. If fewer than `limit` are there, accepting one more keeps the count at or below the limit.',
+          },
+          {
+            id: 'le',
+            text: '`<=`',
+            rationale: 'With `limit` requests already in the window this accepts one more, allowing `limit + 1` requests per window.',
+          },
+          {
+            id: 'gt',
+            text: '`>`',
+            rationale: 'This inverts the decision: an empty deque would reject, and the limiter would never accept anything.',
+          },
+        ],
+        answer: 'lt',
+      },
+      {
+        id: 'rejected',
+        options: [
+          {
+            id: 'nothing',
+            text: '`pass` (record nothing)',
+            rationale:
+              'Correct. Only accepted requests occupy the window. A rejected request leaves no trace, so the client can send again as soon as the oldest accepted request expires.',
+          },
+          {
+            id: 'record',
+            text: '`self.accepted.append(now)`',
+            rationale:
+              'Recording rejected requests means a client that keeps retrying keeps the window full forever and is never accepted again, which violates the requirement.',
+          },
+          {
+            id: 'reset',
+            text: '`self.accepted.clear()`',
+            rationale: 'Clearing on rejection forgets the accepted requests, so the next request is accepted immediately and the limit is not enforced.',
+          },
+        ],
+        answer: 'nothing',
+      },
+    ],
+    explanation:
+      'A **sliding log** keeps the timestamps of accepted requests, oldest first. Each call:\n\n1. **Expires** timestamps that have left the window. The window is `(now − window, now]`, so anything `<= now - window` goes. Because timestamps are appended in order, expired entries are always at the left, and `popleft` removes each in O(1).\n2. **Decides.** The deque now holds exactly the requests accepted in the current window. Accept if there are fewer than `limit`.\n3. **Records only accepted requests.** If rejected requests were appended, a client retrying in a tight loop would keep the log full and lock itself out permanently.\n\nEvery timestamp is appended once and removed once, so `allow` is amortized O(1), and memory per client is O(limit).\n\nThe sliding log is exact: it never accepts more than `limit` in any window, unlike a **fixed window counter**, which can accept up to twice the limit around a window boundary. Its cost is memory proportional to the limit for every active client. A **sliding window counter** (weighting the previous fixed window\'s count by its overlap) or a **token bucket** needs O(1) memory per client, in exchange for being approximate or for expressing a burst allowance instead of a strict window.',
+    productionImplications:
+      'In a single process this structure needs a lock or per-client confinement, since `allow` reads and writes the deque. Across many instances the log has to live in shared storage: a Redis sorted set per client with `ZREMRANGEBYSCORE` to expire, `ZCARD` to count and `ZADD` to record, executed atomically in a Lua script or transaction so two instances cannot both accept the last slot. Use one clock (the Redis server\'s, for example) rather than each instance\'s, because skew between instances moves the window. For limits in the thousands per client, the memory of a log per client is significant, which is why token buckets are the more common production choice.',
+    misconceptions: [
+      {
+        claim: 'Rejected requests should count toward the limit to punish abusive clients.',
+        correction:
+          'That can be a deliberate policy, but then a client that retries automatically never recovers. A plain rate limit counts only what it accepts; penalties belong in a separate mechanism.',
+      },
+      {
+        claim: 'A fixed window counter enforces "at most N per minute".',
+        correction:
+          'It enforces at most N per calendar minute. A client can send N at the end of one minute and N at the start of the next: 2N within a few seconds.',
+      },
+    ],
+    modelAnswer:
+      'The window is half-open, so I expire timestamps that are less than or equal to now minus the window, and I take them from the left with popleft, because the deque is in arrival order. Then I accept if the count is strictly less than the limit, and I append only when I accept; rejected requests leave no trace, otherwise a retrying client keeps itself locked out forever. Each timestamp is added and removed once, so it is amortized constant time and linear memory in the limit per client. In a distributed setup I would do the same with a Redis sorted set in a Lua script, or switch to a token bucket if per-client memory matters.',
+    followUps: [
+      {
+        prompt: 'Compare the sliding log with a token bucket for an API that allows 600 requests per minute per client.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Sliding log: exact window semantics, up to 600 timestamps per client',
+          'Token bucket: two numbers per client (tokens and last refill time), refill at 10 per second, capacity sets the burst',
+          'A token bucket with capacity 600 allows a burst of 600 and then a steady 10 per second, which is not identical to "600 in any minute"',
+          'Token buckets are cheaper and easier to make atomic in shared storage; most production limiters use them',
+        ],
+      },
+      {
+        prompt: 'The limiter runs on 40 API instances behind a load balancer. How do you enforce the limit globally, and what do you do when the shared store is unavailable?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Keep the state in a shared store and make check-and-record atomic (Lua script or a single conditional operation)',
+          'Use the store\'s clock or pass a single time source to avoid skew between instances',
+          'Alternatively give each instance a share of the limit, accepting imprecision when traffic is uneven across instances',
+          'Decide fail-open or fail-closed explicitly: fail-open protects availability, fail-closed protects downstream capacity; often fail-open with a local fallback limit',
+        ],
+      },
+    ],
+    prerequisites: ['Queues and deques', 'Half-open intervals'],
+    versions: [],
+    references: [
+      { title: 'Python standard library: collections.deque', url: 'https://docs.python.org/3/library/collections.html#collections.deque', kind: 'official' },
+      { title: 'Redis command reference: ZREMRANGEBYSCORE', url: 'https://redis.io/docs/latest/commands/zremrangebyscore/', kind: 'official' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-007',
+    tags: ['interval-merging', 'sorting', 'sweep'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Merging maintenance windows given in minutes',
+    prompt:
+      'A scheduling service merges overlapping maintenance windows, given as `(start, end)` minutes after midnight. What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def merge_windows(windows):
+              merged = []
+              for start, end in sorted(windows):
+                  if merged and start <= merged[-1][1]:
+                      merged[-1][1] = end
+                  else:
+                      merged.append([start, end])
+              return merged
+
+          print(merge_windows([(60, 600), (90, 120), (300, 360), (720, 900), (900, 960)]))
+        `,
+        expectedOutput: '[[60, 120], [300, 360], [720, 960]]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'shrunk',
+        text: '`[[60, 120], [300, 360], [720, 960]]`',
+        rationale:
+          'Correct. `(90, 120)` overlaps `[60, 600]`, and the assignment replaces the end 600 with 120 instead of keeping the larger one. The merged window shrinks, so `(300, 360)` no longer overlaps it.',
+      },
+      {
+        id: 'intended',
+        text: '`[[60, 600], [720, 960]]`',
+        rationale:
+          'This is what the function is meant to return, and would with `merged[-1][1] = max(merged[-1][1], end)`. As written, the end is overwritten, not extended.',
+      },
+      {
+        id: 'touching-separate',
+        text: '`[[60, 600], [720, 900], [900, 960]]`',
+        rationale:
+          'The condition is `start <= merged[-1][1]`, so windows that touch, ending at 900 and starting at 900, are merged. Keeping them separate would need `<`.',
+      },
+      {
+        id: 'both',
+        text: '`[[60, 120], [300, 360], [720, 900], [900, 960]]`',
+        rationale: 'The first part is right, but touching windows are merged because of `<=`, and here extending to 960 is also the larger end.',
+      },
+    ],
+    answer: 'shrunk',
+    explanation:
+      '`sorted` orders the tuples by start, then end: `(60, 600), (90, 120), (300, 360), (720, 900), (900, 960)`.\n\n- `(60, 600)`: nothing merged yet, append `[60, 600]`.\n- `(90, 120)`: 90 ≤ 600, so it overlaps, and `merged[-1][1] = 120` **shrinks** the window to `[60, 120]`. A window that is *contained* in the current one is the case the code gets wrong.\n- `(300, 360)`: 300 ≤ 120 is false, so append `[300, 360]`, although minutes 300 to 360 were inside the original first window.\n- `(720, 900)`: append.\n- `(900, 960)`: 900 ≤ 900, merge; the end becomes 960, which happens to be correct.\n\nOutput: **`[[60, 120], [300, 360], [720, 960]]`**. The fix is `merged[-1][1] = max(merged[-1][1], end)`.\n\nThe algorithm itself is right: sort by start (O(n log n)), then a single sweep that either extends the last merged interval or starts a new one. Sorting is what makes the sweep valid: once intervals are in start order, an interval can only overlap the last merged one.\n\nThe second detail, `<=` versus `<`, is a requirements question: whether windows that touch at 900 count as one window. Make it explicit, especially with half-open intervals `[start, end)`, where touching intervals do not overlap but may still be merged for display.',
+    productionImplications:
+      'Interval merging underlies calendar free/busy views, maintenance and change-freeze windows, coverage calculations for on-call schedules, and coalescing byte ranges or time ranges in storage systems. The containment bug is common because typical test data has partially overlapping intervals rather than nested ones. It loses coverage silently: here a maintenance window from 02:00 to 10:00 becomes 01:00 to 02:00 plus 05:00 to 06:00, and an automated change could run during real maintenance. Property-based tests that compare against a brute-force minute-by-minute coverage check catch it immediately.',
+    misconceptions: [
+      {
+        claim: 'After sorting by start, the next interval\'s end is always at least the current end.',
+        correction:
+          'Sorting by start says nothing about ends. A later-starting interval can be entirely inside the current one, so the merged end must be the maximum of the two.',
+      },
+      {
+        claim: 'Whether touching intervals merge is a detail of the algorithm.',
+        correction: 'It is a requirement. Decide whether intervals are closed or half-open and whether adjacency means continuity, then choose `<` or `<=` accordingly.',
+      },
+    ],
+    modelAnswer:
+      'It prints sixty to one-twenty, three hundred to three-sixty, and seven-twenty to nine-sixty. After sorting, the window from ninety to one-twenty overlaps the first one, but the code overwrites the end with one-twenty instead of taking the maximum, so a window contained in another shrinks it, and three hundred to three-sixty then looks separate. The touching windows at nine hundred do merge because the comparison is less-or-equal. The fix is to take the max of the two ends; the sort-and-sweep approach itself is right and costs n log n.',
+    followUps: [
+      {
+        prompt: 'Given the merged busy windows of 30 people, how do you find the first free slot of 45 minutes that suits everyone?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Concatenate everyone\'s busy windows, sort by start and merge them into one busy list',
+          'Walk the gaps between consecutive merged windows (and the day boundaries) and return the first gap of at least 45 minutes',
+          'O(N log N) for N busy windows in total; a k-way merge of already sorted per-person lists gives O(N log k)',
+        ],
+      },
+      {
+        prompt: 'A service must answer "is time t inside any maintenance window?" millions of times per day while windows are added and removed. Which structure do you use?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Keep the merged, disjoint windows in a sorted structure keyed by start (`TreeMap` in Java, a sorted list with `bisect` in Python)',
+          'Lookup: find the window with the greatest start at or before t (floor) and check whether t is before its end: O(log n)',
+          'Insertion must merge with overlapping neighbours; removal of an original window needs the unmerged windows or reference counts',
+          'For overlapping windows that must stay separate, an interval tree answers stabbing queries in O(log n + k)',
+        ],
+      },
+    ],
+    prerequisites: ['Sorting', 'Intervals'],
+    versions: [],
+    references: [
+      { title: 'The Algorithm Design Manual (Skiena)', kind: 'book', locator: 'Chapter 4, Sorting: applications of sorting' },
+      { title: 'Python Sorting Techniques', url: 'https://docs.python.org/3/howto/sorting.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-008',
+    tags: ['dynamic-programming', 'greedy', 'coin-change'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Two ways of paying out an amount in vouchers',
+    prompt:
+      'A rewards service pays out amounts in vouchers of fixed values and wants to use as few vouchers as possible. A developer compares two implementations. What does this program print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def greedy(amount, denominations):
+              count = 0
+              for d in sorted(denominations, reverse=True):
+                  count += amount // d
+                  amount %= d
+              return count
+
+          def fewest(amount, denominations):
+              best = [0] + [None] * amount
+              for a in range(1, amount + 1):
+                  candidates = [best[a - d] for d in denominations if d <= a and best[a - d] is not None]
+                  best[a] = min(candidates) + 1 if candidates else None
+              return best[amount]
+
+          denominations = [1, 15, 25]
+          for amount in (30, 40, 45):
+              print(amount, greedy(amount, denominations), fewest(amount, denominations))
+        `,
+        expectedOutput: '30 6 2\n40 2 2\n45 7 3\n',
+      },
+    ],
+    options: [
+      {
+        id: 'greedy-fails',
+        text: '`30 6 2`, `40 2 2`, `45 7 3`',
+        rationale:
+          'Correct. Greedy takes the largest voucher first: 30 = 25 + 5 × 1 and 45 = 25 + 15 + 5 × 1. The table finds 15 + 15 and 15 + 15 + 15. For 40 both find 25 + 15.',
+      },
+      {
+        id: 'greedy-optimal',
+        text: '`30 2 2`, `40 2 2`, `45 3 3`',
+        rationale:
+          'This assumes greedy is optimal, which holds for some denomination systems (such as 1, 5, 10, 25) but not for 1, 15, 25. Greedy cannot undo its choice of 25.',
+      },
+      {
+        id: 'same-as-greedy',
+        text: '`30 6 6`, `40 2 2`, `45 7 7`',
+        rationale:
+          '`fewest` does not choose the largest voucher first. It considers every last voucher for every amount and keeps the minimum, so it finds the two-voucher payout of 30.',
+      },
+      {
+        id: 'type-error',
+        text: '`30 6 2`, then the program stops with a `TypeError` from `min`, because `best` contains `None` values.',
+        rationale:
+          'The list comprehension filters out `None` entries before `min` is called, and since a voucher of 1 exists every amount is reachable anyway. The program runs to completion.',
+      },
+    ],
+    answer: 'greedy-fails',
+    explanation:
+      '**Greedy** repeatedly takes as many of the largest voucher as fit:\n\n- 30: one 25, remainder 5, five 1s: **6** vouchers.\n- 40: one 25, remainder 15, one 15: **2**.\n- 45: one 25, remainder 20, one 15, remainder 5, five 1s: **7**.\n\n**`fewest`** is dynamic programming over amounts. `best[a]` is the fewest vouchers that make exactly `a`. The last voucher used is some `d`, and what remains, `a − d`, must itself be paid optimally, so `best[a] = 1 + min(best[a − d])` over the denominations. Filling the table from 1 up to the amount guarantees each `best[a − d]` is ready when needed.\n\n- 30: 15 + 15, **2**. 40: 25 + 15, **2**. 45: 15 + 15 + 15, **3**.\n\nOutput: `30 6 2`, `40 2 2`, `45 7 3`.\n\nGreedy fails because taking 25 commits to a remainder (5 or 20) that is expensive to pay, while the optimal solution avoids 25 altogether. The problem has **optimal substructure** (an optimal payout minus its last voucher is optimal for the rest) but not the **greedy-choice property** for this set of denominations. The DP costs O(amount × number of denominations) time and O(amount) memory.',
+    productionImplications:
+      'Greedy is correct for "canonical" systems such as most real coin sets, which is why the bug survives testing with familiar values and appears when the business introduces a new voucher or bundle size. When the choice structure is configurable (bundles, packaging sizes, fee tiers, batch sizes), either prove the greedy property for every configuration or use DP. Note that the DP is pseudo-polynomial: its cost grows with the numeric amount, so amounts in cents up to millions mean millions of table entries per request; bound the input or reduce it (for example by the greatest common divisor of the denominations) before using it on a hot path.',
+    misconceptions: [
+      {
+        claim: 'Taking the largest denomination first always minimises the number of coins.',
+        correction:
+          'Only for canonical denomination systems. For 1, 15, 25 and the amount 30, greedy uses 6 coins where 2 suffice.',
+      },
+      {
+        claim: 'A DP over amounts is polynomial in the input.',
+        correction:
+          'It is polynomial in the numeric value of the amount, which is exponential in the number of digits used to write it. That is called pseudo-polynomial.',
+      },
+    ],
+    modelAnswer:
+      'Thirty six two, forty two two, forty-five seven three. Greedy grabs a twenty-five and is then stuck paying the remainder in ones, so thirty takes six vouchers instead of fifteen plus fifteen, and forty-five takes seven instead of three fifteens. The second function is dynamic programming: the best payout for an amount is one plus the best payout of the amount minus some voucher, so it explores every last voucher and keeps the minimum. Greedy is only safe for canonical systems; here the DP is needed, at amount times denominations in time.',
+    followUps: [
+      {
+        prompt: 'Change `fewest` so that it also returns which vouchers to use, without storing a full list per amount.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Store the last voucher chosen for each amount alongside `best`',
+          'Reconstruct by following `amount -= last[amount]` until zero',
+          'Memory stays O(amount); storing lists per amount would be O(amount × vouchers used)',
+        ],
+      },
+      {
+        prompt: 'Each voucher value now has a limited stock. Does the same DP work?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'No: the unbounded recurrence assumes unlimited use of every value',
+          'It becomes a bounded knapsack: iterate per denomination and per copy (or binary splitting of the stock), processing amounts downward',
+          'Cost rises to roughly O(amount × total stock) or O(amount × Σ log stock) with binary splitting',
+          'If stock is shared between concurrent payouts, the reservation must also be transactional',
+        ],
+      },
+    ],
+    prerequisites: ['Greedy algorithms', 'Dynamic programming'],
+    versions: [],
+    references: [
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 16 (3rd edition), Greedy Algorithms: Problem 16-1, Coin changing' },
+      { title: 'The Algorithm Design Manual (Skiena)', kind: 'book', locator: 'Dynamic Programming chapter: caching versus computation' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-009',
+    tags: ['hyperloglog', 'cardinality-estimation', 'aggregation', 'redis', 'probabilistic-structures'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Counting distinct daily users across shards',
+    prompt:
+      'An analytics service counts distinct active users. Requests are spread round-robin over 50 shards, so one user typically hits many shards in a day. Each shard adds the ids of users it sees to its own daily Redis HyperLogLog key with `PFADD`. The platform has about 100 million daily active users, identified by 64-bit ids.\n\nSelect **all** statements that are true.',
+    options: [
+      {
+        id: 'merge-week',
+        text: 'Merging the seven daily HyperLogLogs (`PFMERGE`, or `PFCOUNT` with several keys) estimates the weekly distinct users; users active on several days count once.',
+        rationale:
+          'True. Merging takes the register-wise maximum, which is exactly the sketch of the union of the underlying sets. The estimate of the union has the same error bound as a single sketch.',
+      },
+      {
+        id: 'sum-shards',
+        text: 'The global daily count is the sum of the 50 per-shard `PFCOUNT` results.',
+        rationale:
+          'False. With round-robin routing the same user appears in many shard sketches, so summing counts them many times. Merge the 50 sketches and count the union instead.',
+      },
+      {
+        id: 'memory-error',
+        text: 'Each key uses at most about 12 KB, and the estimate has a standard error of about 0.81%, regardless of how many users are counted.',
+        rationale:
+          'True. Redis documents this for its HyperLogLog implementation: 16,384 registers of 6 bits, with a sparse encoding for small cardinalities.',
+      },
+      {
+        id: 'membership',
+        text: '`PFCOUNT` on a single-user query can tell whether a particular user was active on a given day.',
+        rationale:
+          'False. A HyperLogLog stores only per-register maxima of hash properties; it cannot answer membership. That needs a set or a Bloom filter.',
+      },
+      {
+        id: 'intersection',
+        text: 'The number of users active on both Monday and Tuesday can be computed exactly as |Mon| + |Tue| − |Mon ∪ Tue| from the sketches.',
+        rationale:
+          'False. Each term is an estimate with about 0.8% error relative to its own size, so the difference has an error relative to the union. For a small overlap the relative error can be very large, and the result is never exact.',
+      },
+      {
+        id: 'exact-size',
+        text: 'Counting exactly with a set of 64-bit ids would need about 800 MB of raw ids per day, before any data-structure overhead.',
+        rationale: 'True. 100 million × 8 bytes = 800 MB. Hash-set overhead typically multiplies that several times.',
+      },
+    ],
+    answer: ['merge-week', 'memory-error', 'exact-size'],
+    explanation:
+      '**What a HyperLogLog stores.** Each id is hashed; a few bits of the hash choose one of m registers (16,384 in Redis), and the register keeps the maximum number of leading zeros seen in the rest of the hash. Long runs of zeros are rare, so their maximum indicates how many distinct values have been seen. Duplicates hash identically and change nothing, which is why the structure counts **distinct** values. The standard error is about 1.04/√m: 1.04/128 ≈ 0.81%.\n\n**Merging.** The sketch of A ∪ B is the register-wise maximum of the sketches of A and B. So shard sketches merge into a global daily sketch, and daily sketches merge into weekly or monthly ones, with no double counting and no loss of accuracy. That makes HyperLogLog an aggregation primitive: compute partial sketches anywhere and combine them later.\n\n**What it cannot do.** Sums of per-shard counts double count overlapping users. Membership is not stored. Intersections can only be derived by inclusion–exclusion from union estimates, and the errors of large terms swamp small results.\n\n**Exact alternative.** 100 million 64-bit ids are 800 MB raw per day, several GB in a typical hash set, and merging a week means a set union over 700 million entries. Exact distinct counts are feasible in a database or with compressed bitmaps over dense id spaces, but not for free.',
+    productionImplications:
+      'Use HyperLogLog for distinct counts on dashboards, quotas and abuse signals, where 1% error is acceptable and memory or merge cost matters. Keep one sketch per useful time bucket (hour or day) so any range can be answered by merging. Do not use it for billing or anything with contractual exactness, and do not derive small intersections or retention cohorts from it. When the same metric is computed in several systems (Redis, a data warehouse, a streaming job), make sure they use compatible sketches or accept that they will differ slightly.',
+    misconceptions: [
+      {
+        claim: 'Distinct counts from partitions can be added up.',
+        correction:
+          'Only if the partitioning guarantees that each item appears in exactly one partition, for example routing by user id. Otherwise the union must be computed, which sketches like HyperLogLog support by merging.',
+      },
+      {
+        claim: 'A probabilistic sketch can answer any set question approximately.',
+        correction:
+          'Each sketch answers specific questions. HyperLogLog estimates cardinality and unions; Bloom filters answer membership; Count-Min sketches estimate frequencies. Intersections are poorly served by HyperLogLog.',
+      },
+    ],
+    modelAnswer:
+      'True are the weekly merge, the twelve kilobytes and 0.81 percent, and the 800 megabytes for exact ids. A HyperLogLog keeps per-register maxima of hash properties, and the union of two sets is the register-wise maximum of their sketches, so merging days or shards gives the distinct count of the union with no double counting. Summing shard counts double counts, because round-robin routing puts the same user in many shards. It cannot answer membership, and intersections by inclusion–exclusion inherit the error of the large terms, so they are far from exact. Exact counting is possible, but it is 800 megabytes of raw ids per day before overhead, which is why the sketch is attractive for dashboards but not for billing.',
+    followUps: [
+      {
+        prompt: 'Product wants day-7 retention: of the users who signed up on a given day, how many were active seven days later. Can HyperLogLog provide it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Retention is an intersection of two sets, which HyperLogLog estimates poorly, especially when the cohort is small relative to daily actives',
+          'Exact approach: store the cohort ids (small) and test them against the activity data, or use compressed bitmaps keyed by user id',
+          'Sketches designed for set operations (for example theta sketches) support intersections with better error bounds',
+          'Agree on acceptable error before choosing',
+        ],
+      },
+      {
+        prompt: 'Why does merging HyperLogLogs not increase the error, while adding exact counts from overlapping partitions is simply wrong?',
+        difficulty: 'expert',
+        keyPoints: [
+          'A HyperLogLog is a deterministic function of the set of distinct hashes, independent of insertion order and partitioning',
+          'The merged sketch is identical to the sketch built directly from the union, so it has the same error distribution',
+          'Counts are lossy summaries that discard identity, so overlap cannot be recovered from them',
+          'This mergeability (a commutative, idempotent combine) is what makes sketches suitable for distributed aggregation',
+        ],
+        modelAnswer:
+          'Because the sketch depends only on which distinct hashes have been seen. Each register is the maximum over the elements that map to it, and the maximum over a union is the maximum of the maxima, so the merged sketch is bit for bit the sketch you would have built from the union directly, and its error is the same. A count has already thrown identity away, so two counts carry no information about how much they overlap. That combine operation being commutative, associative and idempotent is exactly what you want for distributed aggregation, including retries that merge the same partial twice.',
+      },
+    ],
+    prerequisites: ['Hashing', 'Set union and intersection'],
+    versions: [{ tech: 'Redis', range: '7 and 8', note: 'HyperLogLog commands and the documented 12 KB / 0.81% figures are unchanged.' }],
+    references: [
+      { title: 'Redis documentation: HyperLogLog', url: 'https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/', kind: 'official' },
+      { title: 'Redis command reference: PFMERGE', url: 'https://redis.io/docs/latest/commands/pfmerge/', kind: 'official' },
+      { title: 'Flajolet, Fusy, Gandouet, Meunier: HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm', kind: 'paper', locator: 'Proceedings of the 2007 Conference on Analysis of Algorithms (AofA 07)' },
+    ],
+    estimatedSeconds: 150,
+    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+  },
+  {
+    id: 'algorithms-patterns-010',
+    tags: ['top-k', 'heavy-hitters', 'count-min-sketch', 'stream-aggregation', 'distributed-aggregation'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'The most requested endpoints across a fleet of API nodes',
+    prompt:
+      'A platform runs 200 API nodes. Operations wants a live view of the 100 most requested URL paths over the last hour, refreshed every 10 seconds, to spot abuse and hot spots. Paths include ids (`/orders/8f3a…`), so there are hundreds of millions of distinct paths per hour; the whole fleet serves about 500,000 requests per second.\n\nDesign the computation: what each node does, how results are combined, which data structures you use and how much memory they need, how the one-hour window is maintained, and how accurate the result is.',
+    rubric: [
+      { id: 'exact-cost', text: 'Rules out exact global counting: hundreds of millions of distinct keys per hour cannot be counted in one place cheaply, and shipping every request centrally is 500,000 events per second', weight: 2, level: 'must' },
+      { id: 'merge-trap', text: 'Explains that merging each node\'s local top 100 is not correct: a path that is 101st everywhere can be first globally', weight: 3, level: 'must' },
+      { id: 'sketch', text: 'Uses a frequency sketch such as Count-Min, combined with a heap of candidates, or a counter-based summary such as Space-Saving, and states the error guarantee (overestimates bounded by a fraction of total traffic)', weight: 3, level: 'must' },
+      { id: 'normalise', text: 'Normalises paths to route templates (`/orders/{id}`) where the question is about endpoints, which shrinks the key space dramatically, and keeps raw paths only where individual ids matter', weight: 2, level: 'senior' },
+      { id: 'mergeable', text: 'Uses mergeable summaries: Count-Min sketches of equal dimensions add cell by cell; nodes ship sketches plus candidate lists, not raw events', weight: 2, level: 'senior' },
+      { id: 'window', text: 'Maintains the hour with time buckets (for example one sketch per minute in a ring of 60), adding buckets for queries and dropping expired ones', weight: 2, level: 'senior' },
+      { id: 'sizing', text: 'Sizes the structures: for example a Count-Min sketch of width about 2,700 and depth 5 for ε ≈ 0.1% at 99% confidence is tens of KB per bucket', weight: 1, level: 'staff' },
+      { id: 'accuracy-ops', text: 'States what the view can and cannot promise (approximate counts, heavy hitters above a threshold are found) and how to verify a suspicious entry exactly from logs', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Each node sends its local top 100 and the aggregator keeps the top 100 of the union, presented as exact',
+      'Keeps an exact hash map of every raw path per node and ships it every 10 seconds',
+      'Sorts all paths of the last hour on every refresh',
+      'Uses a HyperLogLog to find the most frequent paths',
+    ],
+    explanation:
+      '**Why exact is expensive.** Hundreds of millions of distinct paths per hour, each with a counter, is tens of gigabytes in hash maps, and routing every request to a central counter is 500,000 messages per second. The question asks for the heavy hitters, which a small summary can find.\n\n**Normalise first.** For "which endpoints are hot", map paths to route templates (`/orders/{id}`). The key space collapses to a few thousand and exact counting becomes easy. Keep raw paths only for the question "which individual resources are hot", which is where sketches are needed.\n\n**The local top-K trap.** If each node sends only its top 100, a path that ranks 101st on every node, with a large total, is dropped everywhere and missed globally. Local top-K lists are only safe with exact counts and a threshold argument (the threshold algorithm), or when keys are partitioned so each key is counted on exactly one node.\n\n**Count-Min sketch plus candidates.** A Count-Min sketch has d rows of w counters; each key increments one counter per row, chosen by a row-specific hash, and its estimate is the minimum over the rows. It never underestimates, and with w = ⌈e/ε⌉ and d = ⌈ln(1/δ)⌉ the overestimate is at most ε × (total count) with probability 1 − δ. For ε = 0.001 and δ = 0.01: w ≈ 2,719, d = 5, about 13,600 counters, roughly 54 KB with 4-byte counters. Each node keeps a sketch plus a small min-heap of candidate keys with their estimates. Sketches of equal dimensions **merge by adding** cell by cell, so the aggregator sums 200 sketches, re-estimates the union of the candidate lists against the merged sketch, and keeps the top 100.\n\nAn alternative is **Space-Saving**, which keeps k counters and, when a new key arrives with all counters taken, replaces the smallest counter and inherits its count. It guarantees that any key with frequency above N/k is present, and its summaries can be merged with bounded error.\n\n**The sliding hour.** Keep one sketch (and candidate set) per minute in a ring of 60. Every 10 seconds the query adds the 60 minute-sketches, or maintains a running sum that adds the newest minute and subtracts the expired one (possible because Count-Min is linear). Memory: 60 × 54 KB ≈ 3.2 MB per node.\n\n**Accuracy statement.** Counts are upper bounds within 0.1% of the hour\'s total traffic, and every path above that threshold is detected. For an investigation, confirm the exact count of a flagged path from logs or a targeted counter.',
+    productionImplications:
+      'Heavy-hitter views are used for abuse detection, hot-key mitigation in caches and databases, and capacity planning. Their failure modes are mostly about interpretation: operators treating approximate counts as exact, alerts tuned on counts that include sketch overestimates, and normalisation rules that miss a new route so its ids flood the key space. Publish the error bound with the view, monitor the number of distinct keys and the total count per bucket, and version the normalisation rules. Shipping sketches every 10 seconds from 200 nodes is about 11 MB per refresh at 54 KB each, which is modest but worth budgeting; compressing or sending only the latest minute bucket reduces it.',
+    misconceptions: [
+      {
+        claim: 'The global top 100 is contained in the union of every node\'s local top 100.',
+        correction:
+          'Not in general. An item can be moderately frequent everywhere, below each local cut-off, and still have the largest total.',
+      },
+      {
+        claim: 'A Count-Min sketch can underestimate as well as overestimate.',
+        correction:
+          'Counters are only incremented and shared by colliding keys, so every counter for a key is at least its true count. Taking the minimum over rows gives an estimate that is never too low.',
+      },
+    ],
+    modelAnswer:
+      'First I would ask what the view is for. If it is about endpoints, I normalise paths to route templates and the problem becomes small enough to count exactly. For hot individual resources I need approximation, because there are hundreds of millions of distinct paths an hour.\n\nI would not merge local top hundreds: a path that is a hundred-and-first on every node can be first overall. Instead each node keeps a Count-Min sketch, for example five rows of about 2,700 counters, around 54 kilobytes, which overestimates by at most a tenth of a percent of total traffic with ninety-nine percent confidence, plus a small heap of candidate paths. For the sliding hour I keep one sketch per minute in a ring of sixty, about three megabytes per node.\n\nEvery ten seconds the nodes send their sketches and candidates. Count-Min sketches add cell by cell, so the aggregator sums them, re-estimates all candidates against the merged sketch and keeps the top hundred. Space-Saving would be a reasonable alternative with a similar guarantee.\n\nI would publish the view with its error bound, because these counts are upper bounds, and I would let operators confirm a suspicious path exactly from the logs before acting on it.',
+    followUps: [
+      {
+        prompt: 'Why does a node also need a candidate list? Could the aggregator find the top 100 from the merged sketch alone?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A Count-Min sketch answers "how often did key x occur" but cannot enumerate keys; it stores no keys at all',
+          'Candidates must come from somewhere: each node tracks keys whose estimate is high in a bounded heap',
+          'The union of candidates is re-scored against the merged sketch, which catches keys that are moderately frequent on many nodes, as long as they were candidates somewhere',
+          'Making the local candidate lists larger than 100 (for example 1,000) reduces the chance of missing a globally heavy key',
+        ],
+        modelAnswer:
+          'The sketch has no keys in it, only counters, so it can estimate the frequency of a key I ask about but cannot tell me which keys exist. So each node keeps a bounded heap of the keys with the highest estimates it has seen. The aggregator takes the union of those candidate lists and asks the merged sketch for each one\'s global estimate. That fixes the local top-K problem for keys that are candidates on at least one node, and to make that likely I would keep a longer candidate list locally, say a thousand, than the hundred I display.',
+      },
+      {
+        prompt: 'An attacker deliberately generates many distinct paths to hide one abusive path among them. Does your design still find it?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Heavy hitters above ε × total are still guaranteed to have estimates at least their true count, so a truly heavy path stays visible',
+          'Many distinct keys raise collision noise and can push innocent keys up, producing false positives rather than hiding the heavy one',
+          'Candidate heaps can churn under high cardinality; a key must be a candidate somewhere to be reported, so size the heaps generously',
+          'Per-client or per-route-template counting gives a second view the attacker cannot dilute as easily',
+        ],
+        modelAnswer:
+          'The guarantee works in my favour: Count-Min never underestimates, so a path whose true count is above a tenth of a percent of traffic still shows at least that count. What the attacker achieves is noise: lots of distinct keys collide with innocent ones and can make them look heavier, so I get false positives, which I can verify from logs. The weaker point is the candidate heap, because heavy churn can evict a key before it accumulates, so I would size the heaps generously and keep a second view counted per client and per route template, where spraying distinct ids does not help the attacker at all.',
+      },
+    ],
+    prerequisites: ['Hash maps and heaps', 'Probabilistic data structures', 'Stream aggregation'],
+    versions: [],
+    references: [
+      { title: 'Cormode, Muthukrishnan: An Improved Data Stream Summary: The Count-Min Sketch and its Applications', kind: 'paper', locator: 'Journal of Algorithms 55(1), 2005' },
+      { title: 'Metwally, Agrawal, El Abbadi: Efficient Computation of Frequent and Top-k Elements in Data Streams', kind: 'paper', locator: 'Proceedings of the International Conference on Database Theory (ICDT), 2005' },
+      { title: 'Redis documentation: Count-min sketch', url: 'https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/', kind: 'official' },
+    ],
+    estimatedSeconds: 900,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])

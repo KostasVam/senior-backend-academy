@@ -360,4 +360,373 @@ export default defineQuestions('financial', 'numeric-precision', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
   },
+  {
+    id: 'financial-precision-004',
+    tags: ['ieee-754', 'python-float', 'round', 'python-decimal'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Five small float and Decimal checks in Python',
+    prompt: 'What does this program print with CPython 3.11 or later? The five lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          from decimal import Decimal
+
+          print(0.1 + 0.2 == 0.3)
+          print(round(2.675, 2))
+          print(round(2.5), round(3.5))
+          print(Decimal(0.1) == Decimal("0.1"))
+          print(sum([0.1] * 10))
+        `,
+        expectedOutput: 'False\n2.67\n2 4\nFalse\n0.9999999999999999\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`False`, `2.67`, `2 4`, `False`, `0.9999999999999999`',
+        rationale:
+          'Correct. Binary doubles cannot represent 0.1, 0.2, 0.3 or 2.675 exactly; `round` works on the stored binary value and breaks exact ties to even; `Decimal(0.1)` captures the binary value exactly; and ten additions of the inexact 0.1 accumulate error.',
+      },
+      {
+        id: 'b',
+        text: '`False`, `2.68`, `3 4`, `False`, `1.0`',
+        rationale:
+          'This assumes schoolbook rounding on exact decimal values. `round(2.5)` is 2 because Python rounds ties to even, and 2.675 is stored as slightly less than 2.675, so it rounds down.',
+      },
+      {
+        id: 'c',
+        text: '`False`, `2.68`, `2 4`, `True`, `0.9999999999999999`',
+        rationale:
+          'This assumes that `round` and the `Decimal` constructor see the decimal literal as written. Both see the binary double that the literal was converted to, which is not exactly 2.675 or 0.1.',
+      },
+      {
+        id: 'd',
+        text: '`False`, `2.67`, `3 4`, `False`, `0.9999999999999999`',
+        rationale:
+          'Everything except the third line is right. `round` with no digits argument returns an `int` and rounds an exact half to the even neighbour: 2.5 becomes 2 and 3.5 becomes 4.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'A Python `float` is an IEEE 754 binary64 double. Decimal fractions such as 0.1 have no finite binary representation, so the literal is converted to the nearest double.\n\n1. `0.1 + 0.2` is the double nearest to 0.30000000000000004, while the literal `0.3` is the double nearest to 0.29999999999999998. They differ, so the comparison is `False`.\n2. The literal `2.675` is stored as 2.67499999999999982236431605997495353221893310546875. `round` works on that value, which is below the halfway point, so it gives 2.67. The Python documentation of `round` uses this very example.\n3. For exact ties, `round` rounds to the even neighbour (banker\'s rounding): `round(2.5)` is 2, `round(3.5)` is 4.\n4. `Decimal(0.1)` converts the double **exactly**: 0.1000000000000000055511151231257827021181583404541015625. `Decimal("0.1")` is exactly one tenth. They are not equal.\n5. Each of the ten additions rounds to the nearest double, and the errors accumulate to 0.9999999999999999.\n\nFor money: construct `Decimal` from strings or integers, never from floats, and round with `quantize` and an explicit rounding mode.',
+    productionImplications:
+      'Each line corresponds to a real defect class: equality checks on computed amounts that fail on values that "look" equal; `round(x, 2)` on floats that rounds some half-cent values down; reports that expect half-up but get half-even from `round`; `Decimal(float_value)` that imports binary noise into an otherwise exact pipeline; and running sums that drift. Typical entry points are JSON parsers that produce floats by default (`json.loads(s, parse_float=Decimal)` avoids that), CSV readers and database drivers configured to return floats.',
+    misconceptions: [
+      {
+        claim: '`round(x, 2)` rounds the decimal number you wrote half-up to two places.',
+        correction: 'It rounds the binary double, which may sit just below or above the written value, and it breaks exact ties to even.',
+      },
+      {
+        claim: 'Wrapping a float in `Decimal(...)` makes it exact.',
+        correction: 'It makes the float\'s binary value exact, including its representation error. Construct from a string to get the decimal value you mean.',
+      },
+    ],
+    modelAnswer:
+      'False, 2.67, then 2 and 4, then False, then 0.9999999999999999. All five come from floats being binary doubles: 0.1 and 2.675 cannot be stored exactly, so 0.1 plus 0.2 is not the double for 0.3, and 2.675 is really a little below 2.675 and rounds down. round on an exact half goes to the even neighbour, so 2.5 gives 2. Decimal of the float 0.1 preserves the binary approximation exactly, so it differs from Decimal of the string. And summing 0.1 ten times accumulates rounding error. For money I construct Decimals from strings and round with quantize and an explicit rounding mode.',
+    followUps: [
+      {
+        prompt: 'A service receives amounts as JSON numbers such as `{"amount": 19.99}`. How do you make sure they never pass through a float in Python and in Java?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Python: json.loads(text, parse_float=Decimal), or a schema library configured to parse decimals',
+          'Java with Jackson: enable DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS or declare the field as BigDecimal',
+          'Better: change the contract to integer minor units or a decimal string plus currency',
+          'Add a test with a value such as 0.1 or 2.675 to prove the path is exact',
+        ],
+      },
+      {
+        prompt: 'Why can two machines running the same Python float code produce different totals, and when does that matter?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Basic float operations are deterministic, but summation order matters: sum, math.fsum and NumPy pairwise summation give different results',
+          'Parallel or vectorised reductions can change the order of additions between runs or library versions',
+          'For booked amounts this is unacceptable; for analytics it is usually acceptable within a stated tolerance',
+          'math.fsum gives a correctly rounded sum when float accuracy matters',
+        ],
+      },
+    ],
+    prerequisites: ['Binary representation of fractions', 'Rounding modes'],
+    versions: [{ tech: 'Python', range: '3.x', note: 'round() has used round-half-to-even since Python 3.0.' }],
+    references: [
+      { title: 'Python tutorial: Floating-Point Arithmetic, Issues and Limitations', url: 'https://docs.python.org/3/tutorial/floatingpoint.html', kind: 'official' },
+      { title: 'Python built-in functions: round', url: 'https://docs.python.org/3/library/functions.html#round', kind: 'official' },
+      { title: 'decimal: Decimal objects', url: 'https://docs.python.org/3/library/decimal.html#decimal-objects', kind: 'official' },
+    ],
+    hints: ['Which number does the literal `2.675` really denote after conversion to binary?', 'How does Python\'s `round` treat an exact tie?'],
+    estimatedSeconds: 90,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'financial-precision-005',
+    tags: ['math-round', 'double', 'half-up', 'bigdecimal'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'Rounding a double to cents by scaling with 100',
+    prompt:
+      'True or false: for every non-negative Java `double` amount below 1,000,000 that is written with at most three decimal places (such as `1.005` or `0.285`), the expression `Math.round(amount * 100) / 100.0` produces the same value as rounding the written decimal number half-up to two decimal places.',
+    answer: false,
+    explanation:
+      'The statement is false. Two counterexamples, run on Java 17:\n\n- `1.005 * 100` is `100.49999999999999`, so `Math.round` gives 100 and the result is `1.0`. The written number 1.005 rounds half-up to **1.01**.\n- `0.285 * 100` is `28.499999999999996`, so the result is `0.28`, where half-up gives **0.29**.\n\nTwo separate errors combine:\n\n1. The literal is stored as the nearest double, which can be slightly below the written value (1.005 is stored as 1.00499999999999989…).\n2. The multiplication by 100 rounds again to the nearest double.\n\nA value that is exactly halfway in decimal can therefore land just below the half in binary, and `Math.round` (which rounds half up, towards positive infinity, on the binary value) goes down. Other values such as 2.675 happen to land on 267.5 after the multiplication and round "correctly", which is why tests with a few examples pass.\n\nThe reliable way is decimal arithmetic: `new BigDecimal("1.005").setScale(2, RoundingMode.HALF_UP)` is 1.01. If the input is already a `double`, `BigDecimal.valueOf(amount)` uses `Double.toString`, the shortest decimal string that maps back to the same double, which recovers "1.005" before rounding.',
+    productionImplications:
+      'This pattern is common in code that "just needs to show cents" and then quietly ends up in invoices, refunds and exports. The errors are a cent on specific values, systematically in one direction, and they produce reconciliation breaks against systems that round in decimal. Search the code base for `Math.round(` combined with `* 100` and for `String.format("%.2f", ...)` on amounts; replace them with `BigDecimal` and an explicit `RoundingMode`, and keep amounts out of `double` in the first place.',
+    misconceptions: [
+      {
+        claim: 'Scaling by 100, rounding to an integer and scaling back is an exact way to round to cents.',
+        correction: 'Both the stored value and the product are binary approximations, so values that are exactly halfway in decimal can round the wrong way.',
+      },
+      {
+        claim: 'Only very large or very small amounts suffer from floating-point error.',
+        correction: 'Ordinary amounts such as 1.005 and 0.285 already round wrongly. The problem is representation of decimal fractions, not magnitude.',
+      },
+    ],
+    modelAnswer:
+      'False. One point zero zero five times a hundred is 100.49999999999999 as a double, so Math.round gives a hundred and the result is 1.0, while the decimal number rounds half-up to 1.01. The same happens with 0.285. The literal is already stored slightly below its written value, and the multiplication rounds again, so exact decimal halves can land just under the half. For money I round in decimal: BigDecimal from a string, or BigDecimal.valueOf from a double, then setScale with an explicit rounding mode.',
+    followUps: [
+      {
+        prompt: 'Why does `BigDecimal.valueOf(1.005)` give 1.005 while `new BigDecimal(1.005)` gives a long tail of digits?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'new BigDecimal(double) converts the exact binary value of the double',
+          'BigDecimal.valueOf(double) goes through Double.toString, the shortest decimal that round-trips to the same double',
+          'valueOf therefore recovers the literal for values that were written with few digits',
+          'It does not repair values that were produced by arithmetic in double, such as 0.1 + 0.2',
+        ],
+      },
+      {
+        prompt: 'A front end in JavaScript computes a basket total and the back end recomputes it with `BigDecimal`. Totals differ by a cent for some baskets. How do you fix the design?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'JavaScript numbers are doubles, so the front end has the same rounding defects',
+          'Make the back end the single source of truth for amounts; the front end displays what it receives',
+          'If the front end must calculate, use integer minor units or a decimal library and the same rounding rules, tested with shared fixtures',
+          'Never accept a client-computed total as the amount to charge',
+        ],
+      },
+    ],
+    prerequisites: ['Binary floating point', 'Rounding modes'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      { title: 'Math.round(double) (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#round(double)', kind: 'official' },
+      { title: 'BigDecimal.valueOf(double) (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#valueOf(double)', kind: 'official' },
+      {
+        title: 'David Goldberg: What Every Computer Scientist Should Know About Floating-Point Arithmetic',
+        url: 'https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html',
+        kind: 'paper',
+      },
+    ],
+    hints: ['Try `1.005 * 100` in your head as a double: is it exactly 100.5?'],
+    estimatedSeconds: 60,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'financial-precision-006',
+    tags: ['bigdecimal', 'scale', 'striptrailingzeros', 'divide', 'serialization'],
+    difficulty: 'advanced',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Scale after multiply, divide and stripTrailingZeros',
+    prompt: 'An invoicing service computes VAT with `BigDecimal`. What does this program print? The five lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.math.BigDecimal;
+          import java.math.RoundingMode;
+
+          public class Invoice {
+              public static void main(String[] args) {
+                  BigDecimal unitPrice = new BigDecimal("19.99");
+                  BigDecimal quantity = new BigDecimal("3");
+                  BigDecimal vatRate = new BigDecimal("0.20");
+
+                  BigDecimal net = unitPrice.multiply(quantity);
+                  BigDecimal vat = net.multiply(vatRate);
+
+                  System.out.println(vat);
+                  System.out.println(vat.setScale(2, RoundingMode.HALF_EVEN));
+                  System.out.println(new BigDecimal("10.00").divide(new BigDecimal("4")));
+                  System.out.println(new BigDecimal("100.00").stripTrailingZeros());
+                  System.out.println(new BigDecimal("100.00").stripTrailingZeros().toPlainString());
+              }
+          }
+        `,
+        expectedOutput: '11.9940\n11.99\n2.50\n1E+2\n100\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`11.9940`, `11.99`, `2.50`, `1E+2`, `100`',
+        rationale:
+          'Correct. The scale of a product is the sum of the operands\' scales (2 + 0 + 2 = 4); exact division uses the preferred scale 2 − 0 = 2; `stripTrailingZeros` turns 100.00 into unscaled value 1 with scale −2, which `toString` prints in scientific notation and `toPlainString` does not.',
+      },
+      {
+        id: 'b',
+        text: '`11.994`, `11.99`, `2.5`, `100`, `100`',
+        rationale:
+          'This assumes `BigDecimal` normalises its results. It keeps the scale the arithmetic rules produce, so trailing zeros remain, and `toString` uses exponent notation for a negative scale.',
+      },
+      {
+        id: 'c',
+        text: '`11.99`, `11.99`, `2.50`, `1E+2`, `100`',
+        rationale:
+          '`multiply` does not keep the scale of the left operand. The exact product of 59.97 and 0.20 has scale 4, so nothing is rounded before the explicit `setScale`.',
+      },
+      {
+        id: 'd',
+        text: '`11.9940`, `11.99`, then an `ArithmeticException` from `divide`',
+        rationale:
+          '`divide(BigDecimal)` without a rounding mode only throws when the exact quotient has a non-terminating decimal expansion. 10.00 / 4 is exactly 2.5, so it succeeds.',
+      },
+      {
+        id: 'e',
+        text: '`11.9940`, `11.99`, `2.5`, `100`, `100`',
+        rationale:
+          'The multiplications are right, but an exact quotient is returned with the preferred scale `this.scale() - divisor.scale()` when possible, here 2, so 2.50; and a stripped 100.00 has a negative scale, which `toString` prints as 1E+2.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'A `BigDecimal` is an unscaled integer and a scale; its value is unscaled × 10^−scale. The arithmetic methods define the scale of each result precisely.\n\n- **`multiply`**: exact, with scale = sum of the scales. 19.99 (scale 2) × 3 (scale 0) = 59.97 (scale 2); × 0.20 (scale 2) = **11.9940** (scale 4). Nothing is rounded.\n- **`setScale(2, HALF_EVEN)`**: 11.9940 → **11.99**.\n- **`divide(BigDecimal)`** without a `MathContext`: returns the exact quotient; if it exists, its scale is the *preferred scale* `this.scale() − divisor.scale()` = 2 − 0 = 2, increased only if more digits are needed. So **2.50**. If the quotient does not terminate (10 / 3), it throws `ArithmeticException`.\n- **`stripTrailingZeros`**: removes trailing zeros from the unscaled value, so 100.00 (10000, scale 2) becomes (1, scale −2). `toString` prints a negative scale in scientific notation: **1E+2**. `toPlainString` never uses an exponent: **100**.',
+    productionImplications:
+      'Scale leaks into every boundary. An unrounded VAT of 11.9940 written to a `NUMERIC(19,2)` column is rounded by the database with its own rule, or rejected, depending on the driver and the database. `stripTrailingZeros` used to "clean up" amounts turns 100.00 into `1E+2` in JSON, CSV files and log lines, which breaks parsers and confuses people. Fix the scale explicitly at the points where amounts leave the calculation (`setScale(currencyExponent, mode)`), serialise with `toPlainString`, and treat scale as part of the domain rule, not as formatting.',
+    misconceptions: [
+      {
+        claim: '`BigDecimal` arithmetic keeps the scale of the left operand, like a fixed-point type.',
+        correction: '`add` and `subtract` use the larger scale, `multiply` the sum of scales, and `divide` a preferred scale or what the exact quotient needs. Fix the scale explicitly where it matters.',
+      },
+      {
+        claim: '`stripTrailingZeros()` is a harmless way to normalise an amount for display.',
+        correction: 'It can produce a negative scale, which `toString` prints in scientific notation. Use `toPlainString` for output, or set the scale to the currency exponent.',
+      },
+    ],
+    modelAnswer:
+      'It prints 11.9940, 11.99, 2.50, 1E+2 and 100. multiply is exact and its scale is the sum of the scales, so two plus zero plus two gives four decimals. setScale then rounds to cents. divide without a rounding mode returns the exact quotient with the preferred scale, the dividend\'s scale minus the divisor\'s, so 2.50; it would only throw for a non-terminating result like ten divided by three. stripTrailingZeros on 100.00 gives unscaled one with scale minus two, which toString prints in scientific notation, while toPlainString prints 100. In practice I set the scale explicitly at every boundary and serialise with toPlainString.',
+    followUps: [
+      {
+        prompt: 'What does `new BigDecimal("2.50").equals(new BigDecimal("2.5"))` return, and how does that affect a `HashSet<BigDecimal>` of amounts?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'false: equals compares value and scale',
+          'hashCode also depends on the scale, so a HashSet keeps 2.50 and 2.5 as different elements',
+          'compareTo returns 0, so a TreeSet keeps only one',
+          'Normalise the scale (setScale to the currency exponent) before using amounts as keys',
+        ],
+      },
+      {
+        prompt: 'A calculation divides an amount by 3 and multiplies the result by 3 again. Design the rounding so that the final amount is predictable and auditable.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'divide needs an explicit scale and rounding mode or a MathContext; choose an intermediate scale well above the currency exponent',
+          'Round to the currency exponent once, at the defined business step, not after each operation',
+          'Reordering (multiply first, divide last) often avoids the intermediate rounding entirely',
+          'Record the rule (intermediate precision, mode, step) as a versioned part of the calculation',
+        ],
+      },
+    ],
+    prerequisites: ['BigDecimal unscaled value and scale', 'Rounding modes'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      { title: 'BigDecimal (Java SE 21 API): scale of arithmetic results', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html', kind: 'official' },
+      {
+        title: 'BigDecimal.stripTrailingZeros (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html#stripTrailingZeros()',
+        kind: 'official',
+      },
+    ],
+    hints: ['What is the scale of a product of two `BigDecimal` values?', 'How does `toString` print a `BigDecimal` with a negative scale?'],
+    estimatedSeconds: 110,
+    review: { status: 'draft', method: 'executed', on: '2026-12-07' },
+  },
+  {
+    id: 'financial-precision-007',
+    tags: ['floating-point', 'risk-models', 'system-boundaries', 'reproducibility', 'design-review'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Where binary floating point is acceptable in a financial system',
+    prompt:
+      'In a design review for a fictional lending platform, a data scientist argues that the new pricing service should use `double` throughout, because the risk model is written with NumPy and "BigDecimal is slow". The payments team insists that no amount may ever pass through a `double`. You are asked to settle it.\n\nWhere in a financial system is binary floating point acceptable, where is it not, and how do you design the boundary between the two?',
+    rubric: [
+      { id: 'booked-vs-estimated', text: 'Distinguishes amounts that are booked, paid, displayed or reconciled (must be exact decimal) from model outputs such as probabilities, scores and risk estimates (approximations by nature)', weight: 3, level: 'must' },
+      { id: 'why-double-fails', text: 'Explains concretely why double fails for booked amounts: decimal fractions are not representable, rounding goes the wrong way on halves, sums drift, and results must match other parties exactly', weight: 2, level: 'must' },
+      { id: 'boundary', text: 'Designs an explicit boundary: the model output becomes money at one place, converted with a defined scale and rounding mode (for example via a decimal string or BigDecimal.valueOf), validated and stored as decimal', weight: 3, level: 'must' },
+      { id: 'price-as-decision', text: 'Treats the quoted price or rate as a decision that is stored with its inputs and model version, so the booked figure never depends on recomputing the model', weight: 2, level: 'senior' },
+      { id: 'determinism', text: 'Discusses reproducibility of floating-point results: summation order, parallel or vectorised reductions, library versions, and that Java double arithmetic is strict since Java 17 while math library functions may still differ from StrictMath', weight: 2, level: 'senior' },
+      { id: 'performance', text: 'Answers the performance claim with measurement and proportion: decimal cost matters in hot numeric loops, rarely in booking paths, and can be contained by using long minor units or decimal only at the boundary', weight: 2, level: 'senior' },
+      { id: 'testing', text: 'Proposes tests at the boundary: tolerance-based tests for the model, exact tests for amounts, golden cases with half-cent values', weight: 1, level: 'staff' },
+      { id: 'resolution', text: 'Resolves the disagreement with a written rule both teams can apply, rather than declaring one side right', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Says double is fine for amounts as long as the result is rounded at the end',
+      'Bans floating point everywhere, including in statistical models, without considering cost or purpose',
+      'Recomputes a booked price later from the model instead of storing the quoted value',
+      'Compares computed doubles for equality in tests of monetary results',
+    ],
+    explanation:
+      'The rubric lists signals of a strong answer; the exact boundary is a design choice.\n\n**Two kinds of numbers.** A booked amount is a fact that must match other parties to the cent: the bank, the customer statement, the general ledger, the tax authority. It needs exact decimal arithmetic with stated scale and rounding. A model output, such as a probability of default, a risk score or a volatility estimate, is an approximation whose own uncertainty is many orders of magnitude larger than double rounding error; doubles, NumPy and GPUs are the right tools there.\n\n**The boundary.** The dangerous moment is when an estimate becomes money, for example when a model\'s rate becomes the rate on a loan offer. Make that one explicit step:\n\n1. Round the model output to the precision the product defines (for example a rate to 4 decimal places of a percent) with a defined mode, converting through a decimal representation (`BigDecimal.valueOf(double)` or `Decimal(str(x))`), never through `new BigDecimal(double)` or `Decimal(float)`.\n2. Validate it (bounds, sanity against the previous quote).\n3. Store the quoted value as decimal together with the model version and inputs. From then on, every calculation uses the stored decimal.\n\n**Reproducibility.** Since Java 17 (JEP 306) all `double` arithmetic is strict IEEE 754, so basic operations are reproducible across platforms; `Math` functions may still differ from `StrictMath`. Summation order is the bigger issue in practice: parallel streams, NumPy\'s pairwise summation and vectorised code can produce different last digits from a naive loop, and library upgrades can change them. That is acceptable for a model with a tolerance, and one more reason not to recompute a booked number from the model.\n\n**Performance.** `BigDecimal` is slower than `double`, but booking paths are dominated by I/O. Where volume is real (end-of-day accrual over millions of accounts), `long` minor units or decimal with a fixed scale are fast enough; measure before deciding.',
+    productionImplications:
+      'Mixing the two worlds without a boundary produces the hardest defects to explain: an offer shown to a customer at one rate and booked at a rate that differs in the last digit, reconciliation breaks of a cent that cannot be reproduced because the model was recomputed with a newer library, and regulators asking how a booked figure was derived. A written rule ("models may use floating point; values cross into money only through the quoting step, rounded with rule X and stored with model version Y") lets both teams work in their natural tools and gives auditors a single place to look.',
+    misconceptions: [
+      {
+        claim: 'Using double is acceptable for money if you round to cents at the end.',
+        correction: 'Rounding a binary value can go the wrong way on decimal halves, and intermediate sums drift. Final rounding cannot recover information that was never represented.',
+      },
+      {
+        claim: 'Financial systems must never use floating point anywhere.',
+        correction: 'Risk models, pricing analytics and statistics routinely use floating point. The requirement is exactness for booked amounts and a controlled conversion at the boundary.',
+      },
+    ],
+    modelAnswer:
+      'I would separate two kinds of numbers. Booked amounts, anything that is paid, shown on a statement or reconciled with another party, must be exact decimal with a stated scale and rounding rule, because doubles cannot represent decimal fractions, round halves the wrong way and drift in sums, and a cent of difference is a reconciliation break. Model outputs, like a probability of default or a risk score, are estimates, and floating point is the right tool for them; the model\'s own uncertainty dwarfs the rounding error.\n\nThe important part is the boundary. There should be exactly one place where a model output becomes money, the quoting step. There the value is rounded to the product\'s precision with a defined mode, converted through a decimal representation, validated, and stored as a decimal together with the model version and inputs. After that, nothing recomputes it from the model.\n\nOn reproducibility, Java double arithmetic is strict since Java 17, but summation order in parallel or vectorised code changes the last digits, which is fine for the model and another reason never to rebuild a booked price from it. On speed, I would ask for a measurement; booking paths are dominated by I/O, and where volume matters, long minor units are fast. Then I would write the rule down so both teams can apply it.',
+    followUps: [
+      {
+        prompt: 'The model returns a rate of `0.0724999999999` as a double, and the product quotes rates to two decimal places of a percent. What rate is offered, and how do you make sure the customer sees and is charged the same rate?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Define the rounding rule explicitly; under half-up at four decimal places 0.0724999999999 becomes 0.0725, under truncation 0.0724',
+          'Convert through a decimal representation and round once with that rule',
+          'Store the quoted decimal rate with a quote id, model version and inputs; display and booking both read the stored value',
+          'Never recompute the rate at booking time, and expire quotes after a defined period',
+        ],
+        modelAnswer:
+          'First the product has to define the rule. Two decimal places of a percent means four decimal places as a fraction, so with half-up the value 0.0724999999999 becomes 0.0725, and with truncation it would be 0.0724; that choice cannot be left to whatever the code happens to do. I convert the double through its decimal representation, round once with the defined mode, and store the result as a decimal with a quote id, the model version and the inputs. The screen and the booking both read that stored rate, the booking never calls the model again, and the quote expires after a set time so a stale rate cannot be booked.',
+      },
+      {
+        prompt: 'How would you test the pricing service so that model changes and money rules are each checked appropriately?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Model tests compare against reference outputs with an explicit tolerance and track drift across library versions',
+          'Boundary tests are exact: given a double output, the quoted decimal must equal a specific value, including half-way and near-half-way cases',
+          'Downstream amount calculations are tested exactly with golden cases',
+          'A regression suite replays historical quotes to confirm stored values are used, not recomputed',
+        ],
+        modelAnswer:
+          'I would test the two sides differently. The model gets tolerance-based tests against reference outputs, and I would track how those outputs drift when NumPy or the JVM is upgraded. The boundary gets exact tests: for a given double, the quoted decimal must be exactly a specific value, with cases right at and just below a rounding half. Everything downstream, interest, fees, schedules, is tested exactly with golden cases. And a replay test takes historical quotes and confirms that booking uses the stored value and gives the same amounts, which catches anyone who starts recomputing from the model.',
+      },
+    ],
+    prerequisites: ['Binary floating point limits', 'BigDecimal and Decimal', 'Rounding rules'],
+    versions: [
+      { tech: 'Java', range: '17+', note: 'JEP 306 made all floating-point operations strict; Math functions may still differ from StrictMath.' },
+    ],
+    references: [
+      { title: 'JEP 306: Restore Always-Strict Floating-Point Semantics', url: 'https://openjdk.org/jeps/306', kind: 'spec' },
+      {
+        title: 'David Goldberg: What Every Computer Scientist Should Know About Floating-Point Arithmetic',
+        url: 'https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html',
+        kind: 'paper',
+      },
+      { title: 'Python tutorial: Floating-Point Arithmetic, Issues and Limitations', url: 'https://docs.python.org/3/tutorial/floatingpoint.html', kind: 'official' },
+    ],
+    estimatedSeconds: 480,
+    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+  },
 ])
