@@ -678,7 +678,7 @@ export default defineQuestions('financial', 'numeric-precision', [
     misconceptions: [
       {
         claim: 'Using double is acceptable for money if you round to cents at the end.',
-        correction: 'Rounding a binary value can go the wrong way on decimal halves, and intermediate sums drift. Final rounding cannot recover information that was never represented.',
+        correction: 'Rounding a binary value can go the wrong way on decimal halves: the double nearest to 2.675 is slightly below it, so Python\'s `round(2.675, 2)` gives 2.67 where half-up on the decimal gives 2.68. Intermediate sums also drift (ten additions of 0.1 give 0.9999999999999999). Final rounding cannot recover information that was never represented.',
       },
       {
         claim: 'Financial systems must never use floating point anywhere.',
@@ -692,13 +692,13 @@ export default defineQuestions('financial', 'numeric-precision', [
         prompt: 'The model returns a rate of `0.0724999999999` as a double, and the product quotes rates to two decimal places of a percent. What rate is offered, and how do you make sure the customer sees and is charged the same rate?',
         difficulty: 'advanced',
         keyPoints: [
-          'Define the rounding rule explicitly; under half-up at four decimal places 0.0724999999999 becomes 0.0725, under truncation 0.0724',
+          'Define the rounding rule explicitly; at four decimal places 0.0724999999999 becomes 0.0725 under any round-to-nearest mode (it is not a tie), and 0.0724 under truncation',
           'Convert through a decimal representation and round once with that rule',
           'Store the quoted decimal rate with a quote id, model version and inputs; display and booking both read the stored value',
           'Never recompute the rate at booking time, and expire quotes after a defined period',
         ],
         modelAnswer:
-          'First the product has to define the rule. Two decimal places of a percent means four decimal places as a fraction, so with half-up the value 0.0724999999999 becomes 0.0725, and with truncation it would be 0.0724; that choice cannot be left to whatever the code happens to do. I convert the double through its decimal representation, round once with the defined mode, and store the result as a decimal with a quote id, the model version and the inputs. The screen and the booking both read that stored rate, the booking never calls the model again, and the quote expires after a set time so a stale rate cannot be booked.',
+          'First the product has to define the rule. Two decimal places of a percent means four decimal places as a fraction, so with any round-to-nearest mode the value 0.0724999999999 becomes 0.0725, and with truncation it would be 0.0724; that choice cannot be left to whatever the code happens to do. I convert the double through its decimal representation, round once with the defined mode, and store the result as a decimal with a quote id, the model version and the inputs. The screen and the booking both read that stored rate, the booking never calls the model again, and the quote expires after a set time so a stale rate cannot be booked.',
       },
       {
         prompt: 'How would you test the pricing service so that model changes and money rules are each checked appropriately?',
@@ -718,15 +718,18 @@ export default defineQuestions('financial', 'numeric-precision', [
       { tech: 'Java', range: '17+', note: 'JEP 306 made all floating-point operations strict; Math functions may still differ from StrictMath.' },
     ],
     references: [
-      { title: 'JEP 306: Restore Always-Strict Floating-Point Semantics', url: 'https://openjdk.org/jeps/306', kind: 'spec' },
+      { title: 'JEP 306: Restore Always-Strict Floating-Point Semantics', url: 'https://openjdk.org/jeps/306', kind: 'spec', locator: 'Summary; delivered in Java 17' },
       {
         title: 'David Goldberg: What Every Computer Scientist Should Know About Floating-Point Arithmetic',
         url: 'https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html',
         kind: 'paper',
       },
       { title: 'Python tutorial: Floating-Point Arithmetic, Issues and Limitations', url: 'https://docs.python.org/3/tutorial/floatingpoint.html', kind: 'official' },
+      { title: 'java.lang.Math (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', kind: 'official', locator: 'Class description: Math results are not defined to be bit-for-bit the same as StrictMath' },
+      { title: 'NumPy: numpy.sum', url: 'https://numpy.org/doc/stable/reference/generated/numpy.sum.html', kind: 'official', locator: 'Notes: partial pairwise summation, and when it applies' },
+      { title: 'java.math.RoundingMode (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/RoundingMode.html', kind: 'official', locator: 'HALF_UP and HALF_EVEN' },
     ],
     estimatedSeconds: 480,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions'], limitations: 'Java 17 strictness, Math, NumPy summation and rounding statements read in primary documentation and checked by running Java and Python. Relative BigDecimal and double performance was not measured; design judgement was read for balance.', fingerprint: '38be943343c7922a' },
   },
 ])

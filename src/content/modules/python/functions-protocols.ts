@@ -661,12 +661,13 @@ export default defineQuestions('python', 'functions-protocols', [
       { tech: 'Python', range: '3.11+', note: '`ExceptionGroup` and `except*` (PEP 654).' },
     ],
     references: [
-      { title: 'Built-in exceptions: exception context and chaining', url: 'https://docs.python.org/3/library/exceptions.html#exception-context', kind: 'official' },
-      { title: 'The Python Language Reference: The raise statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement', kind: 'spec' },
+      { title: 'Built-in exceptions: exception context and chaining', url: 'https://docs.python.org/3/library/exceptions.html#exception-context', kind: 'official', locator: 'Exception context; Exception hierarchy; Exception groups' },
+      { title: 'The Python Language Reference: The raise statement', url: 'https://docs.python.org/3/reference/simple_stmts.html#the-raise-statement', kind: 'spec', locator: 'Section 7.8: bare raise, the from clause, from None, implicit __context__' },
       { title: 'PEP 3134: Exception Chaining and Embedded Tracebacks', url: 'https://peps.python.org/pep-3134/', kind: 'spec' },
+      { title: 'asyncio exceptions: CancelledError', url: 'https://docs.python.org/3/library/asyncio-exceptions.html#asyncio.CancelledError', kind: 'official', locator: 'Changed in version 3.8: subclass of BaseException' },
     ],
     estimatedSeconds: 420,
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions'], limitations: 'Exception chaining, hierarchy and exception-group statements read in Python documentation and confirmed by running Python 3.11.2. The library design and migration advice is guidance, read for balance, not verified.', fingerprint: '05c343be388cf235' },
   },
   {
     id: 'python-functions-007',

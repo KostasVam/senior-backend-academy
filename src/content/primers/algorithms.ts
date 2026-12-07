@@ -9,7 +9,7 @@ export default definePrimers('algorithms', [
       'Common growth rates in order: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, `O(2^n)`, `O(n!)`. Know examples: hash lookup, binary search, a scan, an efficient sort, nested loops over the same input, subset enumeration, permutations.',
       'Drop constants and lower terms (`3n^2 + 10n` is `O(n^2)`), but keep distinct variables: iterating two different collections is `O(n + m)`, a nested loop over them is `O(n * m)`.',
       'Big O is an upper bound, and people use it loosely for the tight bound; `Omega` is a lower bound and `Theta` a tight bound. Say which case you mean: quicksort is `O(n log n)` on average and `O(n^2)` worst case; hash lookup is `O(1)` expected and `O(n)` worst.',
-      '**Amortized** cost averages over a sequence of operations. Appending to a dynamic array is `O(1)` amortized: occasional `O(n)` resizes, with doubling, spread over many cheap appends. This is a guarantee over the sequence, not a probability, and a single operation can still be slow.',
+      '**Amortized** cost averages over a sequence of operations. Appending to a dynamic array is `O(1)` amortized: occasional `O(n)` resizes, with geometric growth, are spread over many cheap appends. The exact growth factor is an implementation detail (Java documents only the amortized constant cost). This is a guarantee over the sequence, not a probability, and a single operation can still be slow.',
       '**Space complexity** counts extra memory beyond the input, including the call stack. A recursive depth-first traversal uses `O(h)` stack for tree height `h`, which is `O(n)` on a degenerate tree.',
       'Recursion analysis: write the recurrence and solve it. Halving with constant work is `T(n) = T(n/2) + O(1)`, giving `O(log n)`; two halves plus a linear merge is `2T(n/2) + O(n)`, giving `O(n log n)`; naive Fibonacci branches twice with little shrinkage and is exponential until memoized.',
       'Hidden costs: string concatenation in a loop can be `O(n^2)` where strings are immutable; `list.contains` is `O(n)`; `ArrayList.remove(0)` shifts elements; a `LinkedList` `get(i)` is `O(n)`.',
@@ -24,7 +24,7 @@ export default definePrimers('algorithms', [
     ],
     interviewAngle:
       'Interviewers ask for the complexity of what you just wrote, then change a constraint: what if the input does not fit in memory, or is nearly sorted, or the call is on the hot path? A strong answer gives time and space with the variables defined, names the case, finds hidden costs in library calls, and explains amortization correctly. Senior answers connect the bound to a real input size and a latency budget instead of reciting notation.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Claims read against Java 21 and Python documentation, Open Data Structures and executed checks. The O, Omega and Theta definitions are convention and were not sourced. Interview angle and pitfalls were read for balance, not verified.', fingerprint: 'ebab39dc630c8096' },
   },
   {
     subtopic: 'core-structures',
@@ -37,7 +37,7 @@ export default definePrimers('algorithms', [
       'A **heap** is a complete binary tree stored in an array that keeps the minimum (or maximum) at the root: `O(log n)` insert and extract, `O(1)` peek, `O(n)` to build from an array. It backs priority queues, scheduling and top-K.',
       'A **binary search tree** keeps ordered data: lookup, insert and delete are `O(h)`, which is `O(log n)` only when balanced. Self-balancing trees (red-black, as used by Java `TreeMap`) guarantee `O(log n)` and give ordered iteration and range queries.',
       'A **graph** is stored as an adjacency list (`O(V + E)` space, good for sparse graphs) or matrix (`O(V^2)`). **BFS** uses a queue and finds shortest paths in unweighted graphs; **DFS** uses a stack or recursion and fits cycle detection, topological sort and connected components. Both are `O(V + E)`.',
-      'Sorting: comparison sorts cannot beat `O(n log n)`. Merge sort is stable and `O(n log n)` worst case with `O(n)` extra space; quicksort is `O(n log n)` average, `O(n^2)` worst case, in place; counting-style sorts are linear for bounded integer keys. Standard library sorts are hybrids; know whether yours is stable.',
+      'Sorting: comparison sorts cannot beat `O(n log n)`. Merge sort is stable, `O(n log n)` worst case, with `O(n)` extra space; classic quicksort is `O(n log n)` expected, `O(n^2)` worst case, in place; counting sort is `O(n + k)` for keys in `0..k-1`. Library sorts are hybrids: Java sorts objects with stable TimSort and primitives with an unstable dual-pivot quicksort; Python\'s sort is stable.',
       '**Binary search** needs sorted input and runs in `O(log n)`. It also applies to any monotonic predicate ("smallest capacity such that the work fits"), and the bugs are off-by-one boundaries and overflow in computing the midpoint.',
     ],
     pitfalls: [
@@ -49,7 +49,7 @@ export default definePrimers('algorithms', [
     ],
     interviewAngle:
       'Interviewers pose a problem and watch how you choose a structure: what is the dominant operation, what is the cost, and what are the edge cases? A strong answer states the complexity of the choice, mentions the alternative and why it loses, and tests empty input, duplicates and cycles. Senior answers also tie structures to real systems: a heap behind a scheduler, a B-tree behind an index, a hash ring behind a cache, and what changes when the data no longer fits in memory.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Claims read against Java 21 and Python documentation, Open Data Structures and executed checks. Real-system examples in the interview angle were not checked. Interview angle and pitfalls were read for balance, not verified.', fingerprint: 'b8ed233063892348' },
   },
   {
     subtopic: 'backend-patterns',
@@ -58,10 +58,10 @@ export default definePrimers('algorithms', [
     keyPoints: [
       '**Sliding window** keeps a contiguous range with a running state (sum, counts, a set) and moves both ends forward, giving `O(n)` instead of `O(n * k)`. Use it for longest substring with a constraint, rate-limit windows and moving averages. Shrink from the left while the window violates the constraint.',
       '**Two pointers** move inward or in step across sorted or structured data: pair sum in a sorted array, partitioning, merging two sorted lists, removing duplicates in place. It works because sorted order lets one move decide which pointer to advance.',
-      '**Top-K** with a min-heap of size `K` costs `O(n log K)` and `O(K)` memory and works on a stream; sorting costs `O(n log n)`; quickselect is `O(n)` on average. For frequencies, count first with a hash map, then take the top K of the counts.',
+      '**Top-K** with a min-heap of size `K` costs `O(n log K)` and `O(K)` memory and works on a stream; sorting costs `O(n log n)`; selection by quickselect is linear on average. For frequencies, count first with a hash map, then take the top K of the counts.',
       '**Aggregation and grouping**: build a hash map from key to running aggregate in one pass, `O(n)` time and `O(distinct keys)` space. When data exceeds memory, partition by key hash, aggregate each partition, and merge, which is the shape of a distributed group-by.',
       '**Deduplication** uses a hash set (exact, memory-bound), sort and scan (no extra memory, `O(n log n)`), or a Bloom filter (approximate, no false negatives, tunable false positives). For a stream, bound the memory with a time window or a probabilistic structure.',
-      'An **LRU cache** pairs a hash map with a doubly linked list: lookup and update are `O(1)`, moving a touched node to the head and evicting from the tail. In Java a `LinkedHashMap` in access order with `removeEldestEntry` does it; it is not thread-safe.',
+      'An **LRU cache** pairs a hash map with a doubly linked list: lookup and update are `O(1)`, moving a touched node to the head and evicting from the tail. In Java a `LinkedHashMap` in access order with `removeEldestEntry` does it; it is not synchronized, and in access order even a `get` is a structural modification, so reads need the same protection as writes.',
       '**Dynamic programming** applies when a problem has overlapping subproblems and optimal substructure. Define the state, the recurrence and the base cases; implement top-down with memoization or bottom-up with a table, and reduce space when a row depends only on the previous one. Classic forms: knapsack, edit distance, coin change.',
       'State the invariant of the pattern and the boundaries explicitly: empty input, a single element, all duplicates, and the window or pointer crossing.',
     ],
@@ -74,6 +74,6 @@ export default definePrimers('algorithms', [
     ],
     interviewAngle:
       'Interviewers present a problem phrased in backend terms, such as the busiest endpoints in a log stream, deduplicating events, or an in-process cache, and look for pattern recognition followed by clean implementation. A strong answer names the pattern, gives time and space, handles boundaries, and then deals with the constraint change: streaming data, memory limits, concurrency. Staff-level answers say where the in-memory approach stops and a distributed or approximate one starts.',
-    review: { status: 'draft', method: 'reasoning', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'versions'], limitations: 'Claims read against Java 21, Python and Redis documentation and the C++ standard for selection. Pattern descriptions and group-by partitioning are standard technique, not sourced. Interview angle and pitfalls were read for balance.', fingerprint: '7d6db32b1dd9d140' },
   },
 ])

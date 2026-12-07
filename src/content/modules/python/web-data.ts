@@ -483,14 +483,17 @@ export default defineQuestions('python', 'web-data', [
     prerequisites: ['Connection pooling', 'Process and thread models of WSGI servers', 'fork semantics'],
     versions: [
       { tech: 'SQLAlchemy', range: '1.4.33+', note: '`Engine.dispose(close=False)` is available from 1.4.33 and is the recommended way to reset the pool in a forked child.' },
-      { tech: 'PostgreSQL', range: '16 to 18', note: 'Each connection is a separate server process, so the connection limit is a memory and CPU budget.' },
+      { tech: 'PostgreSQL', range: '17 (checked)', note: 'Each connection is served by its own backend process (section 50.2), and max_connections sizes shared resources, so the connection limit is a memory and CPU budget.' },
     ],
     references: [
-      { title: 'SQLAlchemy 2.0: Connection pooling, using pools with multiprocessing or os.fork()', url: 'https://docs.sqlalchemy.org/en/20/core/pooling.html#using-connection-pools-with-multiprocessing-or-os-fork', kind: 'official' },
-      { title: 'PgBouncer: Features (SQL feature map for pooling modes)', url: 'https://www.pgbouncer.org/features.html', kind: 'official' },
-      { title: 'PostgreSQL 17: Connections and authentication (max_connections)', url: 'https://www.postgresql.org/docs/17/runtime-config-connection.html', kind: 'official' },
+      { title: 'SQLAlchemy 2.0: Connection pooling, using pools with multiprocessing or os.fork()', url: 'https://docs.sqlalchemy.org/en/20/core/pooling.html#using-connection-pools-with-multiprocessing-or-os-fork', kind: 'official', locator: 'QueuePool defaults (pool_size 5, max_overflow 10, timeout 30); dispose(close=False), added in 1.4.33' },
+      { title: 'PgBouncer: Features (SQL feature map for pooling modes)', url: 'https://www.pgbouncer.org/features.html', kind: 'official', locator: 'SQL feature map: transaction pooling rows for SET/RESET, LISTEN, WITH HOLD CURSOR, PREPARE/DEALLOCATE and session-level advisory locks; max_prepared_statements footnote' },
+      { title: 'PostgreSQL 17: Connections and authentication (max_connections)', url: 'https://www.postgresql.org/docs/17/runtime-config-connection.html', kind: 'official', locator: 'max_connections; superuser_reserved_connections' },
+      { title: 'Gunicorn settings: preload_app, post_fork, threads', url: 'https://gunicorn.org/reference/settings/', kind: 'official', locator: 'preload_app (load application code before the workers are forked); post_fork server hook; threads' },
+      { title: 'PostgreSQL 17: Explicit locking, advisory locks', url: 'https://www.postgresql.org/docs/17/explicit-locking.html#ADVISORY-LOCKS', kind: 'official', locator: 'Section 13.3.5: session-level and transaction-level advisory locks' },
+      { title: 'SQLAlchemy 2.0: Session basics', url: 'https://docs.sqlalchemy.org/en/20/orm/session_basics.html', kind: 'official', locator: 'Session per request; thread and concurrency safety' },
     ],
     estimatedSeconds: 600,
-    review: { status: 'draft', method: 'docs', on: '2026-12-07' },
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions'], limitations: 'Pooling, fork, Gunicorn, PgBouncer and PostgreSQL 17 statements read in documentation; arithmetic checked. PostgreSQL 16 and 18 and PgBouncer version differences were not read. Diagnosis order and sizing advice were read for balance.', fingerprint: '8d1ef273e6c40b45' },
   },
 ])
