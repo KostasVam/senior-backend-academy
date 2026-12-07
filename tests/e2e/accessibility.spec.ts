@@ -28,6 +28,8 @@ const ROUTES = [
   '/visualizers/kafka-delivery-semantics',
   '/visualizers/transactions-isolation',
   '/visualizers/locks-deadlocks',
+  '/visualizers/java-thread-interleaving',
+  '/visualizers/transactional-outbox',
   '/lessons',
   '/lessons/hash-tables-and-hashmap?segment=how-it-works',
   '/lessons/hash-tables-and-hashmap?segment=bucket-picture',

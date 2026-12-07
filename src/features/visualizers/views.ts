@@ -20,4 +20,6 @@ export const VIEWS: Record<string, () => Promise<AnyStateView>> = {
   'kafka-delivery-semantics': () => import('./KafkaViews').then((m) => m.DeliveryView as AnyStateView),
   'transactions-isolation': () => import('./PostgresViews').then((m) => m.IsolationView as AnyStateView),
   'locks-deadlocks': () => import('./PostgresViews').then((m) => m.LocksView as AnyStateView),
+  'java-thread-interleaving': () => import('./JavaViews').then((m) => m.ThreadsView as AnyStateView),
+  'transactional-outbox': () => import('./OutboxView').then((m) => m.OutboxView as AnyStateView),
 }

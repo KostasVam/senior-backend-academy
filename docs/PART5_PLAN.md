@@ -97,7 +97,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | done        |
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | done        |
 | P5B.3   | Transactions and isolation; locks and deadlocks                                                                                   | P5B.1      | done        |
-| P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | not started |
+| P5B.4   | Java thread interleaving; transactional outbox                                                                                    | P5B.1      | done        |
 | P5B.5   | Binary and floating point; hash tables; trees and B-trees; virtual memory; graph traversal; request lifecycle                     | P5B.1      | not started |
 | P5C.1   | Studio workflow, requirements and assumptions, guided and interview modes, data version 4                                         | P5.0       | not started |
 | P5C.2   | Capacity workbench, edge and node annotations, workflows, undo and redo                                                           | P5C.1      | not started |
@@ -314,3 +314,30 @@ interface SimModel<Config, State, Action, Observation> {
   recorded outputs. It removed an unsupported Oracle remark, corrected a section number,
   noted that UPDATE takes FOR NO KEY UPDATE or FOR UPDATE depending on the columns, and
   tightened four explanations. It found no problem in the models' narration.
+
+### P5B.4: Java thread interleaving; transactional outbox
+
+- **Verification method (Java).** A small program on OpenJDK 17.0.15 ran two threads doing
+  5,000,000 increments each: the plain field ended at 9,998,207, the synchronized and CAS
+  counters at exactly 10,000,000 (the CAS loop after 4,646 failed attempts); 164 of 20,000
+  unsynchronised lazy-initialisation trials constructed two objects; two threads taking two
+  monitors in opposite order were both BLOCKED after 3 s and reported by
+  `ThreadMXBean.findDeadlockedThreads`, with no recovery.
+- **Java thread interleaving** (`java-thread-interleaving`): hand-compiled steps (count++ as
+  read, add, write), monitors with BLOCKED threads, a CAS loop, check-then-act, nested monitors.
+  Seven scenarios, five predictions. The tests enumerate every interleaving of each program:
+  plain increments end at 1 or 2, synchronized and CAS always at 2, lazy initialisation
+  constructs one or two objects (always one under the monitor), opposite-order monitors can
+  deadlock and same-order never does. The model is sequentially consistent, and the page says
+  that the Java Memory Model allows more outcomes.
+- **Transactional outbox** (`transactional-outbox`): commit-then-publish, publish-then-commit
+  and the outbox with a relay and a consumer that can deduplicate. Five scenarios, five
+  predictions. Seeded random walks over the sandbox actions check that the outbox never loses
+  an event or publishes a phantom, that it can duplicate, that the idempotent consumer never
+  applies twice, and that the two dual writes do lose events and publish phantoms. Not compared
+  with a running database, relay or broker.
+- Review: a second model checked both entries against JLS 17, the Java Tutorials, the
+  AtomicInteger and ThreadMXBean javadocs, microservices.io and the Debezium documentation.
+  It tightened claims about fairness, deadlock reporting, change data capture and
+  atomic id recording, and found three overstated lines in the model narration, which the
+  coordinator corrected.

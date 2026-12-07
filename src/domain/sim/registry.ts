@@ -23,4 +23,6 @@ export const SIMULATIONS: Record<string, () => Promise<AnySimDefinition>> = {
   'kafka-delivery-semantics': () => import('./kafkaDelivery').then((m) => m.definition),
   'transactions-isolation': () => import('./pgIsolation').then((m) => m.definition),
   'locks-deadlocks': () => import('./pgLocks').then((m) => m.definition),
+  'java-thread-interleaving': () => import('./javaThreads').then((m) => m.definition),
+  'transactional-outbox': () => import('./outbox').then((m) => m.definition),
 }
