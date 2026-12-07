@@ -173,11 +173,32 @@ export const VersionNoteSchema = z.strictObject({
   note: ShortText.optional(),
 })
 
+/**
+ * What a review actually checked. Recorded per review so that "reviewed" never claims more
+ * than was done.
+ * - `key`: the answer key; `distractors`: why each wrong option is wrong;
+ * - `explanation`, `rubric`, `references`: those fields were read for accuracy;
+ * - `claims`: factual claims were checked against the cited primary sources;
+ * - `compiled`, `executed`, `output`: code was compiled, run, and its output compared;
+ * - `versions`: version-specific statements were checked for the stated versions.
+ */
+export const REVIEW_CHECKS = ['key', 'distractors', 'explanation', 'rubric', 'references', 'claims', 'compiled', 'executed', 'output', 'versions'] as const
+export type ReviewCheck = (typeof REVIEW_CHECKS)[number]
+/** Who reviewed. A second model's reading is not independent verification against sources. */
+export const REVIEWERS = ['author', 'second-model', 'human'] as const
+
 export const ReviewSchema = z.strictObject({
   status: z.enum(['draft', 'reviewed', 'verified']),
   /** `executed`: snippet output was produced by really running it. */
   method: z.enum(['executed', 'docs', 'reasoning']).optional(),
   on: z.iso.date(),
+  /** Entries recorded before these fields existed omit them; they keep their original meaning. */
+  checks: z.array(z.enum(REVIEW_CHECKS)).optional(),
+  by: z.enum(REVIEWERS).optional(),
+  /** `npm run content:fingerprint -- <id>` at review time. Validation fails if the item changed since. */
+  fingerprint: z.string().regex(/^[0-9a-f]{16}$/).optional(),
+  /** What the review did not cover, in a sentence or two. */
+  limitations: z.string().min(1).max(400).optional(),
 })
 
 // ---------------------------------------------------------------------------

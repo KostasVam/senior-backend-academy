@@ -5,6 +5,7 @@
  *   npm run content:validate -- --only kafka  validate only files whose path contains "kafka"
  *   npm run content:report                   validate, then write docs/COVERAGE.md and the README stats
  *   npm run content:report -- --check        fail if either of them is out of date (used by CI)
+ *   npm run content:fingerprint -- <id>      print the fingerprint to record in an item's review
  *
  * Content files are loaded through Vite so that path aliases and
  * import.meta.glob behave exactly as they do in the application.
@@ -42,6 +43,7 @@ interface Repository {
 interface Tools {
   validateContent(raw: Raw, options: { partial: boolean }): { findings: Finding[]; errors: number; warnings: number }
   buildReport(raw: Raw): Report
+  fingerprintOf(raw: Raw, id: string): string | undefined
   renderCoverageMarkdown(report: Report): string
   renderReadmeStats(raw: Raw): string
   withReadmeStats(readme: string, block: string): string
@@ -61,6 +63,16 @@ let exitCode = 0
 try {
   const repository = (await server.ssrLoadModule('/src/content/repository.ts')) as Repository
   const tools = (await server.ssrLoadModule('/src/content-tools/validate.ts')) as Tools
+
+  if (command === 'fingerprint') {
+    const id = args[1]
+    if (!id) throw new Error('Usage: npm run content:fingerprint -- <item id>')
+    const value = tools.fingerprintOf(await repository.loadRawContent(), id)
+    if (!value) throw new Error(`No question, design, incident or exercise has the id (primers are named primer:module/subtopic) "${id}".`)
+    console.log(value)
+    await server.close()
+    process.exit(0)
+  }
 
   const raw = await repository.loadRawContent(only)
   const result = tools.validateContent(raw, { partial: Boolean(only) })

@@ -296,6 +296,9 @@ export function Feedback({
         <p className="mt-1.5 text-xs text-muted">
           Review status: {question.review.status}
           {question.review.method ? ` (${question.review.method})` : ''}, {question.review.on}.
+          {question.review.by ? ` Reviewed by ${question.review.by === 'second-model' ? 'a second model, which is not independent verification' : `the ${question.review.by}`}.` : ''}
+          {question.review.checks?.length ? ` Checked: ${question.review.checks.join(', ')}.` : ''}
+          {question.review.limitations ? ` Not covered: ${question.review.limitations}` : ''}
         </p>
       </section>
     </div>

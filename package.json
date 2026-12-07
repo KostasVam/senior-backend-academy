@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "content:validate": "node scripts/content.ts validate",
     "content:report": "node scripts/content.ts report",
+    "content:fingerprint": "node scripts/content.ts fingerprint",
     "content:snippets": "node scripts/verify-snippets.ts",
     "content:exercises": "node scripts/verify-exercises.ts",
     "content:links": "node scripts/check-links.ts",

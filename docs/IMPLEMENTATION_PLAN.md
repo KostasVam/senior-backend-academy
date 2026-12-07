@@ -109,7 +109,7 @@ as `origin/main` when the work started on 2026-12-07.
   - `docs/COVERAGE.md` no longer carries a date, so regenerating unchanged content changes nothing.
   - The README now says that `reviewed` means a second reading, not a guarantee.
 
-### P0.6 Content quality metrics (`in progress`)
+### P0.6 Content quality metrics (`done` for single choice; multiple choice open)
 - **Changes:**
   - The report adds: how often the correct option is the longest, the distribution of correct positions, the share of options with absolutes, and repeated option texts.
   - The worst cues are fixed in the questions themselves.
@@ -119,12 +119,24 @@ as `origin/main` when the work started on 2026-12-07.
   - Absolute words appear in 20% of wrong options and 23% of correct ones, so they give no cue.
   - No option text is repeated across three or more questions.
   - In authored order, the correct option comes first in 162 of 199 single-choice questions. Every mode that shows choice questions shuffles the options (the mock interview, which does not, uses open questions only), so learners never see this order.
+- **Fixed:**
+  - The 33 questions with a clearly longer correct option were rewritten. Each correct option was trimmed, with the detail moved into its rationale, or the wrong options were given comparable, specific and still wrong detail, or both. No answer key changed.
+  - "Correct option is the longest" fell from 47% to 35%, and "clearly the longest" from 33 questions to 0.
+  - The validator now warns about a clearly longer correct option, so the cue cannot return unnoticed.
+  - The edits were made by a model and then read in full by a second model, with one wording corrected (GCM nonce reuse). Neither reading is independent verification. The items keep their earlier review status, because their keys and the facts they test are unchanged.
+- **Open:** in 79% of multiple-choice questions the correct options are longer on average. This needs the same treatment.
 
-### P0.7 Review provenance (`todo`)
+### P0.7 Review provenance (`done`)
 - **Changes:**
   - `ReviewSchema` is extended with optional checks: key, distractors, explanation, rubric, references, claims against sources, compiled, executed, output verified, versions. It also gains a content fingerprint and limitations. Existing entries keep their meaning.
   - Validation rejects inconsistent claims: `compiled` without code, `reviewed` with no checks, or a fingerprint mismatch.
   - History is not upgraded: older entries keep their method as recorded.
+- **Result:**
+  - `ReviewSchema` gains optional `checks`, `by`, `fingerprint` and `limitations`. All 780 existing records (648 questions, 16 designs, 10 incidents, 29 exercises, 77 primers) validate unchanged.
+  - `checkReview` enforces the rules, with tests in `tests/unit/review.test.ts`.
+  - `npm run content:fingerprint -- <id>` prints the value to record. Primers are named `primer:module/subtopic`.
+  - The question feedback shows who reviewed an item, what was checked and what was not covered, when these are recorded.
+  - No existing item was promoted.
 
 ### P0.8 Outstanding content verification (`todo`)
 - **Scope:** 76 draft primers, 54 draft open questions, and 10 low-level design questions (compile the Java sketches or label them as pseudocode).
