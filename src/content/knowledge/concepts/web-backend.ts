@@ -8,7 +8,7 @@ export default defineKnowledge([
     aliases: ['HTTP methods', 'HTTP status codes', 'keep-alive', 'persistent connections', 'RFC 9110'],
     domain: 'web-backend',
     summary:
-      'HTTP defines method semantics (safe, idempotent), status-code classes, headers for caching and preconditions, and persistent connections that carry several exchanges. Clients, proxies and caches rely on these meanings, not only on payloads. See RFC 9110.',
+      'HTTP defines method semantics (safe, idempotent), status-code classes, headers for caching and preconditions, and persistent connections that carry several exchanges. Clients, proxies and caches rely on these meanings, not only on payloads. Method and status-code semantics and preconditions are defined in RFC 9110, caching in RFC 9111, and HTTP/1.1 persistent connections in RFC 9112.',
     modules: [
       {
         module: 'networking-api',
@@ -134,6 +134,12 @@ export default defineKnowledge([
         kind: 'spec',
         locator: 'Section 15',
       },
+      {
+        title: 'RFC 9112: HTTP/1.1, Persistence',
+        url: 'https://www.rfc-editor.org/rfc/rfc9112.html#name-persistence',
+        kind: 'spec',
+        locator: 'Section 9.3',
+      },
     ],
     versions: [
       {
@@ -143,11 +149,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: method properties and status classes in the body of RFC 9110 (the fetch was truncated); HTTP/2 GOAWAY.',
+      fingerprint: 'aeb8f4fa6e18890e',
     },
   },
   {
@@ -201,7 +210,7 @@ export default defineKnowledge([
       {
         id: 'pool-virtual-threads',
         level: 4,
-        text: 'Reason about how virtual threads remove the request-thread limit and which downstream limits (connection pools, partner capacity) then become binding.',
+        text: 'Reason about how virtual threads remove the platform-thread limit on concurrent requests and which downstream limits (connection pools, partner capacity) then become binding.',
         relevance: 'advanced',
       },
     ],
@@ -291,11 +300,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        "Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: Little's law and the virtual-thread claim against a fetched source; the Harchol-Balter locator.",
+      fingerprint: '9de459356ff10ff5',
     },
   },
   {
@@ -446,11 +458,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        "Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: Little's law sizing (the Hikari sizing page does not cover it); HikariCP defaults beyond the current README.",
+      fingerprint: 'ab60465e32572f61',
     },
   },
   {
@@ -556,11 +571,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the stage list (DNS, TLS, proxy), which is a simplified model.',
+      fingerprint: '1825a6149c75daf0',
     },
   },
 ])

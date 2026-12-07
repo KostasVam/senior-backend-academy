@@ -98,11 +98,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        "Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the last part of the BigDecimal page; Python's 28-digit default precision.",
+      fingerprint: '6b31f901eeaac730',
     },
   },
   {
@@ -111,7 +114,7 @@ export default defineKnowledge([
     aliases: ["banker's rounding", 'HALF_EVEN', 'HALF_UP', 'RoundingMode', 'largest remainder', 'penny allocation'],
     domain: 'programming',
     summary:
-      "A rounding mode fixes how a value is reduced to fewer digits: HALF_UP sends ties away from zero, HALF_EVEN (banker's rounding) sends ties to the even neighbour and avoids systematic bias, DOWN truncates. Financial code names the mode, rounds at defined points and allocates remainders so parts sum to the total.",
+      "A rounding mode fixes how a value is reduced to fewer digits: HALF_UP sends ties away from zero, HALF_EVEN (banker's rounding) sends ties to the even neighbour and minimises cumulative error over repeated rounding, DOWN truncates. Financial code names the mode, rounds at defined points and allocates remainders so parts sum to the total.",
     modules: [
       {
         module: 'financial',
@@ -130,7 +133,7 @@ export default defineKnowledge([
       {
         id: 'rm-define',
         level: 1,
-        text: 'Name the common rounding modes (HALF_UP, HALF_EVEN, DOWN, FLOOR), say how each treats a tie, and identify which one avoids statistical bias.',
+        text: 'Name the common rounding modes (HALF_UP, HALF_EVEN, DOWN, FLOOR), say how each treats a tie, and identify which one minimises cumulative error over repeated rounding.',
         relevance: 'essential',
       },
       {
@@ -212,11 +215,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the allocation part of the PoEAA locator.',
+      fingerprint: 'f451ea939043a1e8',
     },
   },
   {
@@ -314,11 +320,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: JPY and KWD minor units (the ISO 4217 page refused automated access); NUMERIC(p,s).',
+      fingerprint: 'eb1340e3a51dbe27',
     },
   },
   {
@@ -352,7 +361,7 @@ export default defineKnowledge([
       {
         id: 'hb-visibility',
         level: 2,
-        text: 'Apply happens-before rules (monitors, volatile, thread start and join, final fields) to decide whether one thread must see another thread write.',
+        text: 'Apply happens-before rules (monitors, volatile, thread start and join) and final-field semantics to decide whether one thread must see another thread write.',
         relevance: 'essential',
       },
       {
@@ -471,11 +480,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the JCIP locator.',
+      fingerprint: 'fce909bd3493761c',
     },
   },
 ])

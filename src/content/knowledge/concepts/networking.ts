@@ -87,11 +87,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the recursive-to-authoritative resolution model (RFC 1034 not fetched).',
+      fingerprint: '852125657d2ac1ec',
     },
   },
   {
@@ -179,11 +182,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: HTTP/2 head-of-line blocking and QUIC (RFC 9113 and 9000 not fetched). The 60 s TIME-WAIT was read from the kernel source.',
+      fingerprint: '367b68ad7e206d66',
     },
   },
   {
@@ -192,7 +198,7 @@ export default defineKnowledge([
     aliases: ['TLS', 'SSL', 'HTTPS', 'TLS 1.3', 'TLS termination', 'X.509 certificates'],
     domain: 'networking',
     summary:
-      'TLS authenticates a server (and optionally a client) with certificates and establishes keys for an encrypted, integrity-protected channel over TCP. In TLS 1.3 the handshake takes one round trip. A proxy may terminate TLS and forward plain or re-encrypted traffic.',
+      'TLS authenticates a server (and optionally a client) with certificates and establishes keys for an encrypted, integrity-protected channel over TCP. A full TLS 1.3 handshake normally takes one round trip before the client can send application data. A proxy may terminate TLS and forward plain or re-encrypted traffic.',
     modules: [
       {
         module: 'networking-api',
@@ -249,8 +255,8 @@ export default defineKnowledge([
     ],
     readings: [
       {
-        title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3',
-        url: 'https://www.rfc-editor.org/rfc/rfc8446',
+        title: 'RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3',
+        url: 'https://www.rfc-editor.org/rfc/rfc9846',
         kind: 'spec',
         locator: 'Section 2, Protocol Overview',
       },
@@ -259,15 +265,18 @@ export default defineKnowledge([
       {
         tech: 'TLS',
         range: '1.3',
-        note: 'RFC 8446. TLS 1.2 needs two round trips and allows non-ephemeral key exchange.',
+        note: 'RFC 9846, which obsoletes RFC 8446. TLS 1.2 needs two round trips and allows non-ephemeral key exchange.',
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that a TLS 1.2 full handshake needs two round trips (RFC 5246 not fetched).',
+      fingerprint: '227284e44506829c',
     },
   },
   {
@@ -375,11 +384,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: idle-timeout mismatches and health-check failure modes.',
+      fingerprint: '269b638ecd5c45c4',
     },
   },
   {
@@ -436,10 +448,14 @@ export default defineKnowledge([
     ],
     versions: [],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: nothing material; cwnd, rwnd, slow start and idle restart were checked in RFC 5681 and 9293.',
+      fingerprint: '3c81f895a2e5a227',
     },
   },
   {
@@ -499,10 +515,14 @@ export default defineKnowledge([
     ],
     versions: [],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: NAT idle timeouts of minutes in practice; RFC 5382 sets only a lower bound.',
+      fingerprint: 'bbaf7355dede480c',
     },
   },
 ])

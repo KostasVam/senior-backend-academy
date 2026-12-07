@@ -1,13 +1,6 @@
 /** Concept registry: discrete mathematics and logic. See src/domain/content/knowledge.ts. */
 import { defineKnowledge } from '@/content/define'
 
-const review = {
-  status: 'draft',
-  on: '2026-12-07',
-  by: 'author',
-  limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
-} as const
-
 export default defineKnowledge([
   {
     id: 'set-operations',
@@ -53,7 +46,16 @@ export default defineKnowledge([
         kind: 'official',
       },
     ],
-    review,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: tables as bags and join row multiplication against the cited pages.',
+      fingerprint: 'e6e9069cd2db5567',
+    },
   },
   {
     id: 'boolean-logic',
@@ -120,7 +122,16 @@ export default defineKnowledge([
         kind: 'official',
       },
     ],
-    review,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        "Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: De Morgan's laws and WHERE keeping only true rows against the cited pages.",
+      fingerprint: '7f648211d3fe3364',
+    },
   },
   {
     id: 'counting-and-collisions',
@@ -135,7 +146,7 @@ export default defineKnowledge([
     ],
     domain: 'discrete-math',
     summary:
-      'The product rule counts the outcomes of independent choices, which sizes identifier and code spaces. The birthday problem shows that random draws collide long before the space is used up, with probability about n²/(2N) for n draws from N values.',
+      'The product rule counts the outcomes of independent choices, which sizes identifier and code spaces. The birthday problem shows that random draws collide long before the space is used up, with probability about n²/(2N) for n draws from N values while that figure is small (the exact probability is 1 minus the chance that all n are distinct, and never exceeds n(n-1)/(2N)).',
     modules: [
       { module: 'system-design', subtopic: 'requirements-estimation' },
       { module: 'system-design', subtopic: 'data-api-modeling' },
@@ -151,7 +162,7 @@ export default defineKnowledge([
       {
         id: 'count-birthday-bound',
         level: 3,
-        text: 'Estimate the probability of a collision among n random identifiers drawn from N values with the birthday approximation n²/(2N), and size an identifier or short code so that collisions stay negligible.',
+        text: 'Estimate the probability of a collision among n random identifiers drawn from N values with the birthday approximation n²/(2N), valid while the result is small, and size an identifier or short code so that collisions stay negligible.',
         relevance: 'advanced',
       },
     ],
@@ -172,11 +183,24 @@ export default defineKnowledge([
     ],
     readings: [
       {
-        title: 'RFC 9562: Universally Unique IDentifiers (UUIDs)',
-        url: 'https://www.rfc-editor.org/rfc/rfc9562',
-        kind: 'spec',
+        title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)',
+        kind: 'book',
+        locator: 'Section 5.4.1, The birthday paradox (3rd edition)',
+      },
+      {
+        title: 'Discrete Mathematics and Its Applications (Rosen)',
+        kind: 'book',
+        locator: 'Section 6.1, The Basics of Counting (7th edition)',
       },
     ],
-    review,
+    review: {
+      status: 'draft',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims'],
+      limitations:
+        'Reviewed by a second model, which qualified the birthday approximation; the replacement book locators were not checked against the text. Stays draft.',
+    },
   },
 ])

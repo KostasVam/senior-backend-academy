@@ -119,15 +119,18 @@ export default defineKnowledge([
       {
         title: 'Designing Data-Intensive Applications (Martin Kleppmann)',
         kind: 'book',
-        locator: 'Chapter 11, Databases and Streams: State, Streams, and Immutability',
+        locator: 'Chapter 11, Stream Processing: State, Streams, and Immutability (first edition)',
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: balancing per currency and position accounts against an accounting source; the DDIA locator (book not checked).',
+      fingerprint: '6f3e2ad594e77175',
     },
   },
   {
@@ -223,11 +226,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that foreign-key checks take FOR KEY SHARE locks on the parent row.',
+      fingerprint: 'c638bd487e63e18e',
     },
   },
   {
@@ -328,11 +334,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: synchronous standbys and statement-level rollback differences between engines.',
+      fingerprint: '4381da5b712b19c9',
     },
   },
   {
@@ -455,11 +464,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that Oracle SERIALIZABLE is snapshot isolation and permits write skew; the Berenson et al. section.',
+      fingerprint: '7d1d52f20515a6a0',
     },
   },
   {
@@ -468,7 +480,7 @@ export default defineKnowledge([
     aliases: ['snapshot', 'row versions', 'dead tuples', 'VACUUM', 'undo', 'read consistency'],
     domain: 'databases',
     summary:
-      'MVCC keeps several versions of a row so readers see a consistent snapshot without blocking writers. PostgreSQL stores old versions in the heap and reclaims them with VACUUM; Oracle rebuilds old data from undo. Long transactions hold back cleanup or can cause snapshot too old.',
+      'MVCC keeps several versions of a row so readers see a consistent snapshot without blocking writers. PostgreSQL stores old versions in the heap and reclaims them with VACUUM; Oracle rebuilds old data from undo. Long transactions hold back cleanup, and in Oracle can cause a snapshot too old error (PostgreSQL removed its snapshot-too-old feature in version 17).',
     modules: [
       {
         module: 'databases',
@@ -499,7 +511,7 @@ export default defineKnowledge([
       {
         id: 'mvcc-cleanup-consequences',
         level: 3,
-        text: 'Diagnose bloat, stuck visibility maps and snapshot-too-old errors caused by long-running transactions or an old cleanup horizon.',
+        text: 'Diagnose bloat, stuck visibility maps and snapshot-too-old errors (Oracle, or PostgreSQL before 17) caused by long-running transactions or an old cleanup horizon.',
         relevance: 'expected',
       },
       {
@@ -578,13 +590,21 @@ export default defineKnowledge([
         url: 'https://www.postgresql.org/docs/current/routine-vacuuming.html',
         kind: 'official',
       },
+      {
+        title: 'PostgreSQL documentation: Heap-Only Tuples (HOT)',
+        url: 'https://www.postgresql.org/docs/current/storage-hot.html',
+        kind: 'official',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: "stuck visibility maps" as wording; the PostgreSQL 17 removal of old_snapshot_threshold was taken from release-note search results.',
+      fingerprint: '2a1aa64f561017c1',
     },
   },
   {
@@ -697,11 +717,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: lock_timeout behaviour.',
+      fingerprint: '6dc1481720da14b5',
     },
   },
   {
@@ -807,11 +830,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the DDIA locator (book not checked).',
+      fingerprint: '98fa0736e2787d49',
     },
   },
   {
@@ -904,11 +930,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the DDIA locator; Oracle SERIALIZABLE permitting write skew.',
+      fingerprint: '724b55468d2b2fa9',
     },
   },
   {
@@ -1036,17 +1065,21 @@ export default defineKnowledge([
         kind: 'official',
       },
       {
-        title: 'Spring Data JPA reference: Locking',
-        url: 'https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html',
-        kind: 'official',
+        title: 'RFC 9110: HTTP Semantics, If-Match',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+        kind: 'spec',
+        locator: 'Section 13.1.1',
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the exact Hibernate version-check UPDATE (only the table of contents was read).',
+      fingerprint: '83a679127214297a',
     },
   },
 ])

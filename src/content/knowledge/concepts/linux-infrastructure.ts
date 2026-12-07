@@ -69,10 +69,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the read, write and execute semantics for directories beyond search permission.',
+      fingerprint: 'e280e73fe4856c70',
     },
   },
 ])

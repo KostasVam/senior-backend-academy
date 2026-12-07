@@ -87,11 +87,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that a Python list is a resizable array of pointers (CPython detail).',
+      fingerprint: 'e94150e89a23fd64',
     },
   },
   {
@@ -177,11 +180,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the claim on uncorrelated percentage rollouts across flags; the reading covers only Math.abs.',
+      fingerprint: '881d15364981e075',
     },
   },
   {
@@ -277,16 +283,18 @@ export default defineKnowledge([
     ],
     review: {
       status: 'draft',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Reviewed by a second model; wording on worst-case and amortised cost is consistent, but the only reading (CLRS) was not checked. Stays draft.',
     },
   },
   {
     id: 'binary-search-tree',
     title: 'Binary search trees and ordered maps',
-    aliases: ['BST', 'sorted map', 'TreeMap', 'red-black tree', 'B-tree', 'ordered map'],
+    aliases: ['BST', 'sorted map', 'TreeMap', 'red-black tree', 'ordered map'],
     domain: 'data-structures',
     summary:
       'A binary search tree keeps keys ordered so that a lookup follows one path whose length is the tree height, logarithmic when balanced and linear when degenerate. Ordered structures support range queries and nearest-key lookups that a hash table cannot, and databases use wide B-tree nodes to keep the tree shallow on disk.',
@@ -342,10 +350,14 @@ export default defineKnowledge([
     ],
     versions: [],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that wide B-tree nodes keep on-disk trees shallow.',
+      fingerprint: '657ce7154e448e63',
     },
   },
 ])

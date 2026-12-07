@@ -85,13 +85,26 @@ export default defineKnowledge([
         url: 'https://docs.python.org/3/library/os.html#os.fork',
         kind: 'official',
       },
+      {
+        title: 'fork(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/fork.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'pid_namespaces(7), Linux manual page (the namespace init process)',
+        url: 'https://man7.org/linux/man-pages/man7/pid_namespaces.7.html',
+        kind: 'official',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: container-runtime PID 1 behaviour (Docker --init, Kubernetes).',
+      fingerprint: '5940b2bd4b2b6d62',
     },
   },
   {
@@ -202,13 +215,21 @@ export default defineKnowledge([
         url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.State.html',
         kind: 'official',
       },
+      {
+        title: 'JEP 444: Virtual Threads (scheduling and time sharing)',
+        url: 'https://openjdk.org/jeps/444',
+        kind: 'spec',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: thread-dump states and context-switch cost.',
+      fingerprint: '1efcfd5ade58a542',
     },
   },
   {
@@ -280,6 +301,11 @@ export default defineKnowledge([
     ],
     readings: [
       {
+        title: 'Linux kernel documentation: Concepts overview (virtual memory, anonymous memory, OOM killer)',
+        url: 'https://docs.kernel.org/admin-guide/mm/concepts.html',
+        kind: 'official',
+      },
+      {
         title: 'Redis documentation: Redis persistence (snapshotting, how it works)',
         url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/',
         kind: 'official',
@@ -289,13 +315,21 @@ export default defineKnowledge([
         url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/latency/',
         kind: 'official',
       },
+      {
+        title: 'Redis FAQ: Background saving fails with a fork() error on Linux?',
+        url: 'https://redis.io/docs/latest/develop/get-started/faq/',
+        kind: 'official',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that copy-on-write growth leads Redis to refuse writes.',
+      fingerprint: 'de346c6b96750832',
     },
   },
   {
@@ -304,7 +338,7 @@ export default defineKnowledge([
     aliases: ['stack overflow', 'stack frame', 'heap allocation', 'escape analysis'],
     domain: 'operating-systems',
     summary:
-      'Each thread has a call stack of frames holding locals and return addresses, freed automatically on return and bounded in size. The heap holds objects whose lifetime outlives a call and is shared by all threads; in managed runtimes it is reclaimed by a garbage collector.',
+      'Each thread has a call stack of frames holding locals and return addresses, freed automatically on return and bounded in size. The heap holds dynamically allocated objects, which can outlive the call that created them, and is shared by all threads; in managed runtimes it is reclaimed by a garbage collector.',
     modules: [
       {
         module: 'java-jvm',
@@ -384,11 +418,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that tail-call syntax does not remove the cost on the JVM or CPython.',
+      fingerprint: '26b17bce707af620',
     },
   },
   {
@@ -453,10 +490,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the relative cost of entering the kernel against a function call.',
+      fingerprint: 'd95d9b6a041f8d04',
     },
   },
   {
@@ -521,10 +562,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: nothing material; descriptor numbering and EMFILE were checked in the man pages.',
+      fingerprint: '42d2a47403315ba1',
     },
   },
 ])

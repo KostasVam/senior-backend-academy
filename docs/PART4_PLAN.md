@@ -532,6 +532,33 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
   - `tests/fixtures/derived/v1-before-part4.json` holds the pre-Part-4 results, and `tests/unit/preserved.test.ts` requires the current code to derive the same;
   - a Playwright test imports the version 1 file in the browser build and finds its history, bookmark and note.
 - **Correction found on the way:** P4.8 part 2 added 19 questions, not 18 as recorded; P4.8 added 48 in all.
+- **Time zones:** CI then failed on the new test. Review due times follow the local study-day boundary, and the fixture had been made in UTC+2. The test now compares whole study days; it passes in UTC, Athens, Los Angeles and Tokyo (`bf8c233`).
+
+**Step 3: content accuracy review of the concept registry.**
+- **Status before:**
+  - all 60 registry concepts were draft: drafted by a model and only spot-checked against their mapped items;
+  - questions, lessons, exercises, designs and incidents were already reviewed or verified;
+  - two design-pattern primers from Part 3 stay draft, as recorded, because their source book could not be checked.
+- **Review:** four bounded Sonnet reviewers, about 15 concepts each, checked every summary, objective and reading against sources they fetched. They were told to report what they could not verify and to change no ids, mappings, levels or prerequisites.
+- **Corrections:**
+  - HALF_EVEN "minimises cumulative error over repeated rounding" (the Javadoc wording), not "avoids bias";
+  - final fields are a separate rule from happens-before (JLS 17.5);
+  - "snapshot too old" is Oracle, or PostgreSQL before 17;
+  - G1 is the default "on most configurations";
+  - Spring 6 class proxies cover protected and package-visible methods;
+  - a TLS 1.3 handshake "normally" takes one round trip, with RFC 9846 (which obsoletes RFC 8446, confirmed at rfc-editor.org);
+  - the birthday approximation holds only while it is small;
+  - heap objects are those that "can outlive" their call.
+- **Readings:** dead or off-topic ones were replaced or removed, and readings were added where an objective had none, such as the PostgreSQL HOT page for HOT updates.
+- **Coordinator checks:**
+  - every diff was read;
+  - the reviewer's "caching is defined in RFC 9110" was corrected to RFC 9111;
+  - the editions of two book locators are now named;
+  - "B-tree" is no longer an alias of the binary search tree.
+- **Result:**
+  - **55 reviewed:** reviewed by a second model, against documentation, checking claims and references, with a fingerprint. Each record names the claims that were not verified.
+  - **5 still draft,** because no source was checked for their core claims: hash-partitioning, reconciliation, hash-table, counting-and-collisions and big-o-notation.
+  - Nothing is verified or human-reviewed. A second model's reading is not independent verification.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

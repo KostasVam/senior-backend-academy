@@ -74,13 +74,21 @@ export default defineKnowledge([
         url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html#abs(int)',
         kind: 'official',
       },
+      {
+        title: 'The Java Language Specification, Java SE 17: 4.2 Primitive Types and Values',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.2',
+        kind: 'spec',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        "Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: nothing material; two's complement, overflow and remainder signs were checked in the JLS.",
+      fingerprint: 'f37702bf3bbf3359',
     },
   },
   {
@@ -198,13 +206,26 @@ export default defineKnowledge([
         url: 'https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html',
         kind: 'paper',
       },
+      {
+        title: 'Python library: round() (round(2.675, 2) gives 2.67)',
+        url: 'https://docs.python.org/3/library/functions.html#round',
+        kind: 'official',
+      },
+      {
+        title: 'Java SE 21 API: Double (Floating-Point Equality, Equivalence, and Comparison)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html',
+        kind: 'official',
+      },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: NaN != NaN against IEEE 754 or the JLS text.',
+      fingerprint: 'f3d9fbee0bf6c611',
     },
   },
   {
@@ -255,13 +276,23 @@ export default defineKnowledge([
         kind: 'official',
         locator: 'What is False Sharing and Possible Mitigations',
       },
+      {
+        title: 'Ulrich Drepper: What Every Programmer Should Know About Memory',
+        url: 'https://www.akkadia.org/drepper/cpumemory.pdf',
+        kind: 'paper',
+        locator: 'Section 3.1, CPU Caches in the Big Picture; Section 3.3.2, Measurements of Cache Effects',
+      },
     ],
     versions: [],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
-      limitations: 'Concept drafted by a model for P4.8. Not yet reviewed.',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: latency figures for SSD and network round trips; the SSD-versus-network ordering depends on context.',
+      fingerprint: '5d6a9da2c95d62e7',
     },
   },
 ])

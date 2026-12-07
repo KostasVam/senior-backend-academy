@@ -153,11 +153,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: Python __hash__ when only __eq__ is defined; records and arrays in the JLS; the Effective Java locator.',
+      fingerprint: 'ec7d395f012820da',
     },
   },
   {
@@ -246,7 +249,7 @@ export default defineKnowledge([
     ],
     readings: [
       {
-        title: 'HashMap (Java SE 21 API), including the implementation notes',
+        title: 'HashMap (Java SE 21 API)',
         url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html',
         kind: 'official',
       },
@@ -269,11 +272,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: LinkedHashMap.newLinkedHashMap and HashSet.newHashSet since Java 19. Bucket layout and treeification are OpenJDK implementation detail.',
+      fingerprint: 'b69cdd867e88c8c1',
     },
   },
   {
@@ -374,11 +380,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the exact release (9) that added the recursive-update check; the JCIP locator.',
+      fingerprint: '4c621fe00787a6f5',
     },
   },
   {
@@ -472,8 +481,8 @@ export default defineKnowledge([
     ],
     readings: [
       {
-        title: 'Native Memory Tracking (Java SE 21, HotSpot Virtual Machine Guide)',
-        url: 'https://docs.oracle.com/en/java/javase/21/vm/native-memory-tracking.html',
+        title: 'Troubleshooting Guide (Java SE 21): Diagnostic Tools, NMT Memory Categories',
+        url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/diagnostic-tools.html',
         kind: 'official',
       },
       {
@@ -490,11 +499,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: Metaspace being native memory since Java 8; container awareness in JDK 10 and 8u191.',
+      fingerprint: '22098dcd11b75259',
     },
   },
   {
@@ -503,7 +515,7 @@ export default defineKnowledge([
     aliases: ['GC', 'G1', 'ZGC', 'stop-the-world', 'GC pause', 'generational GC'],
     domain: 'java',
     summary:
-      'A tracing collector reclaims objects not reachable from GC roots. HotSpot collectors exploit the weak generational hypothesis (most objects die young) and trade pause time, throughput and memory: Serial, Parallel, G1 (default since Java 9) and ZGC (generational mode from Java 21).',
+      'A tracing collector reclaims objects not reachable from GC roots. HotSpot collectors exploit the weak generational hypothesis (most objects die young) and trade pause time, throughput and memory: Serial, Parallel, G1 (default on most configurations since Java 9) and ZGC (generational mode available from Java 21).',
     modules: [
       {
         module: 'java-jvm',
@@ -617,11 +629,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the Java 9 default (JEP 248 not fetched); G1 phases beyond the JDK 21 guide.',
+      fingerprint: '136a881eed5b3737',
     },
   },
   {
@@ -755,11 +770,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: finalization deprecated since Java 9; weak-key and ThreadLocal leak patterns.',
+      fingerprint: 'fa5dd7ca9dea26d3',
     },
   },
   {
@@ -775,7 +793,7 @@ export default defineKnowledge([
     ],
     domain: 'java',
     summary:
-      'In Spring, @Transactional is applied by an AOP proxy: it begins, commits or rolls back around a call that crosses the proxy, so self-invocation and non-public methods are not covered. By default only unchecked exceptions roll back; propagation settings decide whether a call joins or suspends a transaction.',
+      'In Spring, @Transactional is applied by an AOP proxy around calls that cross the proxy, so self-invocation and private methods are not covered (interface proxies need public methods; class proxies add protected and package-visible ones from Spring 6.0). By default only unchecked exceptions roll back; propagation decides whether a call joins or suspends a transaction.',
     modules: [
       {
         module: 'spring-hibernate',
@@ -933,11 +951,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the commit sequence of transaction synchronisation callbacks.',
+      fingerprint: '57beb12d1e001354',
     },
   },
 ])

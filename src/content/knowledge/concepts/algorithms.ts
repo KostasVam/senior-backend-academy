@@ -101,17 +101,19 @@ export default defineKnowledge([
     ],
     readings: [
       {
-        title: 'Python wiki: TimeComplexity',
-        url: 'https://wiki.python.org/moin/TimeComplexity',
+        title: 'Python documentation: Time complexity of operations on built-in types',
+        url: 'https://docs.python.org/3/library/time-complexity.html',
         kind: 'official',
       },
     ],
     review: {
       status: 'draft',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Reviewed by a second model; a dead reading was replaced. No authoritative text for the O, Omega and Theta definitions was checked. Stays draft.',
     },
   },
   {
@@ -201,11 +203,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the CLRS chapter (not fetched).',
+      fingerprint: '61ef587e06eee5b2',
     },
   },
 ])

@@ -142,10 +142,12 @@ export default defineKnowledge([
     ],
     review: {
       status: 'draft',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Reviewed by a second model, which found nothing wrong but fetched no source: the Dynamo paper and DDIA locators are unchecked. Stays draft until checked against a source.',
     },
   },
   {
@@ -230,18 +232,15 @@ export default defineKnowledge([
         kind: 'book',
         locator: 'Chapter 12, Aiming for Correctness: Trust, but Verify',
       },
-      {
-        title: 'Martin Fowler: Accounting Patterns',
-        url: 'https://martinfowler.com/eaaDev/AccountingNarrative.html',
-        kind: 'article',
-      },
     ],
     review: {
       status: 'draft',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Reviewed by a second model; an off-topic reading was removed. The detective-control framing and break classification have no primary source checked. Stays draft.',
     },
   },
   {
@@ -358,11 +357,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: separate connect, read, write and pool-acquisition timeouts (client-library specific).',
+      fingerprint: '0cb15d5555abab83',
     },
   },
   {
@@ -500,11 +502,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: retry topics and dead-letter destinations for asynchronous consumers.',
+      fingerprint: 'b6d3a3e6da908727',
     },
   },
   {
@@ -635,11 +640,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: ordering under competing consumers and backlog estimation (DDIA not fetched).',
+      fingerprint: '017308ce33213da9',
     },
   },
   {
@@ -776,11 +784,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the high watermark and leader-epoch truncation objective.',
+      fingerprint: 'c7d2f8ce986cb639',
     },
   },
   {
@@ -859,7 +870,7 @@ export default defineKnowledge([
     readings: [
       {
         title: 'Apache Kafka documentation: Introduction, Main concepts and terminology',
-        url: 'https://kafka.apache.org/documentation/#intro_concepts_and_terms',
+        url: 'https://kafka.apache.org/documentation/#introduction',
         kind: 'official',
       },
       {
@@ -876,11 +887,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the murmur2 default partitioner and that adding partitions changes the key mapping.',
+      fingerprint: '0828b97c44e3d80c',
     },
   },
   {
@@ -1031,11 +1045,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: that the committed offset is the next record to read; eager, cooperative and static rebalancing beyond the configuration page.',
+      fingerprint: 'cf7d1ab71ce86c3d',
     },
   },
   {
@@ -1220,11 +1237,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: "exactly-once is not achievable for delivery alone" is a simplified model, not Kafka text.',
+      fingerprint: 'e4c60a1b75b8cdeb',
     },
   },
   {
@@ -1408,11 +1428,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: unique-constraint and key-expiry guidance (design guidance).',
+      fingerprint: '6b1dd5388cda0847',
     },
   },
   {
@@ -1521,11 +1544,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
+      method: 'docs',
       on: '2026-12-07',
-      by: 'author',
+      by: 'second-model',
+      checks: ['claims', 'references'],
       limitations:
-        'Summary, objectives and item mappings were drafted by a model and spot-checked by the coordinator against the mapped items. Not yet checked against primary sources.',
+        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: outbox cleanup.',
+      fingerprint: 'b13ad16e6bb6a006',
     },
   },
 ])
