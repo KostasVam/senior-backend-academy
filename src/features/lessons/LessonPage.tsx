@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { recordEvents, useApp, useContent, useDerived } from '@/app/store'
-import { newId, now } from '@/domain/clock'
 import { LEVEL_LABEL } from '@/domain/content/knowledge'
-import { DEPTH_LABEL, DEPTHS, type Depth, type Lesson, type PracticeRef, type Segment } from '@/domain/content/lesson'
+import type { Lesson, PracticeRef, Segment } from '@/domain/content/lesson'
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import {
   lessonProgress,
@@ -14,9 +13,7 @@ import {
   type PlannedSegment,
   type SegmentAdvice,
 } from '@/domain/lessons/engine'
-import type { Attempt, LearningEvent } from '@/domain/types'
-import { Exhibits } from '@/ui/exhibits/Exhibit'
-import { CodeBlock } from '@/ui/CodeBlock'
+import type { Attempt } from '@/domain/types'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { References } from '@/ui/question/Feedback'
 import { Badge, Button, ButtonLink, Callout, Card, EmptyState, Textarea, type Tone } from '@/ui/primitives'
@@ -24,6 +21,8 @@ import { RichText } from '@/ui/RichText'
 import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
 import { useRunTarget } from '../concepts/useConceptActions'
 import { useHotkeys } from '@/ui/useHotkeys'
+import { event, itemTitle } from './helpers'
+import { DiagramSegment, Explanation, WorkedExample } from './segments'
 import { startLessonPractice } from '../session/create'
 
 const ADVICE_TONE: Record<SegmentAdvice, Tone> = { recommended: 'accent', optional: 'neutral', checkpoint: 'warn' }
@@ -43,23 +42,6 @@ const TYPE_LABEL: Record<Segment['type'], string> = {
   application: 'Application',
   transfer: 'Transfer',
   summary: 'Summary',
-}
-
-function event(type: LearningEvent['type'], lesson: Lesson, extra: Partial<LearningEvent> = {}): LearningEvent {
-  return { id: newId(), type, at: now(), lessonId: lesson.id, ...extra }
-}
-
-function itemTitle(content: ReturnType<typeof useContent>, ref: PracticeRef): string {
-  switch (ref.kind) {
-    case 'question':
-      return content.questionById.get(ref.id)?.title ?? ref.id
-    case 'exercise':
-      return content.exerciseById.get(ref.id)?.title ?? ref.id
-    case 'design':
-      return content.designById.get(ref.id)?.title ?? ref.id
-    case 'incident':
-      return content.incidentById.get(ref.id)?.title ?? ref.id
-  }
 }
 
 function PracticeStep({
@@ -155,127 +137,6 @@ function TestOutButton({ conceptIds, label }: { conceptIds: string[]; label: str
   )
 }
 
-function WorkedExample({ lesson, segment }: { lesson: Lesson; segment: Extract<Segment, { type: 'worked-example' }> }) {
-  const content = useContent()
-  const [shown, setShown] = useState(0)
-  const [drafts, setDrafts] = useState<Record<number, string>>({})
-  const reveal = () => {
-    if (shown === 0) recordEvents([event('example-viewed', lesson, { segmentId: segment.id })])
-    setShown((n) => Math.min(segment.steps.length, n + 1))
-  }
-  const next = segment.steps[shown]
-  return (
-    <div className="space-y-4">
-      <RichText text={segment.problem} />
-      <div>
-        <p className="text-sm font-medium">Assumptions</p>
-        <ul className="list-disc pl-5 text-sm">
-          {segment.assumptions.map((a, i) => (
-            <li key={i}>{a}</li>
-          ))}
-        </ul>
-      </div>
-      <ol className="space-y-3">
-        {segment.steps.slice(0, shown).map((step, i) => (
-          <li key={i} className="rounded-md border border-line p-3">
-            <p className="text-xs text-muted">Step {i + 1}</p>
-            {step.learnerCompletes && drafts[i] && (
-              <p className="mt-1 text-[13px] text-muted">
-                Your version: <span className="whitespace-pre-wrap">{drafts[i]}</span>
-              </p>
-            )}
-            <RichText text={step.text} />
-            {step.code && <CodeBlock code={step.code.code} language={step.code.language} />}
-            {step.state && (
-              <div className="mt-2 rounded bg-surface-2 p-2 text-[13px]">
-                <p className="text-xs font-medium text-muted">State after this step</p>
-                <RichText text={step.state} />
-              </div>
-            )}
-            <p className="mt-2 text-[13px]">
-              <span className="font-medium">Why: </span>
-              <RichText text={step.why} inline />
-            </p>
-          </li>
-        ))}
-      </ol>
-      {next ? (
-        next.learnerCompletes ? (
-          <div className="rounded-md border border-dashed border-line p-3">
-            <p className="text-sm font-medium">Step {shown + 1}: your turn</p>
-            <p className="text-[13px] text-muted">Write this step yourself, then compare it with the worked version.</p>
-            <Textarea
-              className="mt-2"
-              value={drafts[shown] ?? ''}
-              onChange={(e) => setDrafts({ ...drafts, [shown]: e.target.value })}
-              aria-label={`Your step ${shown + 1}`}
-            />
-            <Button className="mt-2" disabled={!drafts[shown]?.trim()} onClick={reveal}>
-              Compare with the worked step
-            </Button>
-          </div>
-        ) : (
-          <Button onClick={reveal}>{shown === 0 ? 'Show the first step' : 'Show the next step'}</Button>
-        )
-      ) : (
-        <>
-          <Callout tone="ok" title="Result">
-            <RichText text={segment.result} />
-          </Callout>
-          <Callout tone="warn" title="A common incorrect approach">
-            <RichText text={segment.incorrectApproach.approach} />
-            <p className="mt-2 font-medium">Why it fails</p>
-            <RichText text={segment.incorrectApproach.whyItFails} />
-          </Callout>
-          {segment.next && (
-            <p className="text-[13px] text-muted">Next, on your own: {itemTitle(content, segment.next)}.</p>
-          )}
-        </>
-      )}
-    </div>
-  )
-}
-
-function Explanation({
-  segment,
-  initial,
-}: {
-  segment: Extract<Segment, { type: 'explanation' }>
-  initial: Depth | undefined
-}) {
-  const available = DEPTHS.filter((d) => segment.depths[d])
-  const [depth, setDepth] = useState<Depth>(initial && segment.depths[initial] ? initial : available[0]!)
-  return (
-    <div className="space-y-3">
-      {available.length > 1 && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Depth of explanation">
-          {available.map((d) => (
-            <Button
-              key={d}
-              size="sm"
-              variant={d === depth ? 'primary' : 'secondary'}
-              aria-pressed={d === depth}
-              onClick={() => setDepth(d)}
-            >
-              {DEPTH_LABEL[d]}
-            </Button>
-          ))}
-        </div>
-      )}
-      <RichText text={segment.depths[depth]!} />
-      {segment.simplifications?.length ? (
-        <Callout tone="info" title="Simplified on purpose">
-          <ul className="list-disc pl-5">
-            {segment.simplifications.map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ul>
-        </Callout>
-      ) : null}
-    </div>
-  )
-}
-
 function SegmentBody({
   lesson,
   planned,
@@ -324,16 +185,7 @@ function SegmentBody({
     case 'explanation':
       return <Explanation segment={segment} initial={planned.depth} />
     case 'diagram':
-      return (
-        <div className="space-y-3">
-          <RichText text={segment.purpose} />
-          <Exhibits exhibits={[segment.exhibit]} />
-          <details className="text-[13px]">
-            <summary className="cursor-pointer">Text description of the diagram</summary>
-            <RichText text={segment.alt} />
-          </details>
-        </div>
-      )
+      return <DiagramSegment segment={segment} />
     case 'worked-example':
       return <WorkedExample lesson={lesson} segment={segment} />
     case 'summary':

@@ -91,7 +91,7 @@ Inspected in the code, not taken from earlier specifications:
 | Package | Scope                                                                                                                             | Depends on | Status      |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
 | P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done        |
-| P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | not started |
+| P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done        |
 | P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | not started |
 | P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | not started |
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | not started |
@@ -160,4 +160,20 @@ interface SimModel<Config, State, Action, Observation> {
 
 ## Results
 
-Recorded per package as it completes.
+### P5A.1: concept page views
+
+- Concept pages offer six views, switched freely and kept in the URL (`?view=`): your progress
+  (the Part 4 page), quick refresher, learn from foundations, understand the mechanism,
+  production application and interview preparation. A view appears only when the concept has
+  content for it; a view with nothing for a section says so instead of filling it.
+- No text is copied. The views show lesson explanation segments at the matching depth,
+  diagrams and worked examples in place (each with a link to its lesson), primer key points,
+  pitfalls and interview angle, and the misconceptions, production implications, open questions
+  and follow-ups of the questions mapped to the concept, each naming its source.
+- The handbook index (`src/content/knowledge/handbook.ts`, validated) records which segments of
+  the 33 lessons that teach several concepts explain each concept: 120 entries, 212 segment
+  references, written by an agent and spot-checked. Lessons that teach one concept need none.
+  Every concept a lesson teaches now has at least one segment on its page.
+- Fixed on the way: markdown tables in three lessons were shown as raw pipes; `RichText` now
+  renders pipe tables as tables.
+- Reading a view records nothing and is never evidence.

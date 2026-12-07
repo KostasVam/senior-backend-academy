@@ -17,6 +17,7 @@ import type { Exercise } from '@/domain/content/exercise'
 import type { Primer } from '@/domain/content/primer'
 import type { Concept, FoundationTopic } from '@/domain/content/knowledge'
 import type { Lesson } from '@/domain/content/lesson'
+import type { HandbookEntry } from '@/domain/content/handbook'
 import { subtopicKey } from './curriculum'
 
 type Loader<T> = () => Promise<{ default: T }>
@@ -31,6 +32,7 @@ const trackFiles = import.meta.glob('./tracks/*.ts') as Record<string, Loader<Tr
 const knowledgeFiles = import.meta.glob('./knowledge/concepts/*.ts') as Record<string, Loader<Concept[]>>
 const foundationFiles = import.meta.glob('./knowledge/foundations/*.ts') as Record<string, Loader<FoundationTopic[]>>
 const lessonFiles = import.meta.glob('./lessons/*.ts') as Record<string, Loader<Lesson[]>>
+const handbookFiles = import.meta.glob('./knowledge/handbook.ts') as Record<string, Loader<HandbookEntry[]>>
 
 export interface RawContent {
   questions: Question[]
@@ -48,6 +50,8 @@ export interface RawContent {
   foundations: FoundationTopic[]
   /** Lessons over registry concepts. */
   lessons: Lesson[]
+  /** Which lesson segments explain each concept, for lessons that teach several (handbook.ts). */
+  handbook: HandbookEntry[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -61,7 +65,7 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
 export async function loadRawContent(only?: string): Promise<RawContent> {
-  const [q, c, d, i, t, e, p, k, f, l] = await Promise.all([
+  const [q, c, d, i, t, e, p, k, f, l, h] = await Promise.all([
     loadAll(questionFiles, only),
     loadAll(conceptFiles, only),
     loadAll(designFiles, only),
@@ -72,6 +76,7 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
     loadAll(knowledgeFiles, only),
     loadAll(foundationFiles, only),
     loadAll(lessonFiles, only),
+    loadAll(handbookFiles, only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -97,6 +102,7 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
       for (const x of list) sources[`lesson:${x.id}`] ??= path
       return list
     }),
+    handbook: h.flatMap(([, list]) => list),
     sources,
   }
 }

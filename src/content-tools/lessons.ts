@@ -3,6 +3,7 @@
  * teaches, what it assumes and which items it uses must all exist, and each stage must
  * use items that can give the kind of evidence the stage is for.
  */
+import { HandbookEntrySchema, handbookProblems, type HandbookEntry } from '@/domain/content/handbook'
 import type { RawContent } from '@/content/repository'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
 import { INDEPENDENT_STAGES, LessonSchema, type Lesson, type PracticeRef, type Segment } from '@/domain/content/lesson'
@@ -122,5 +123,16 @@ export function validateLessons(raw: RawContent, add: (f: Finding) => void, opti
       }
     }
   }
+
+  // The handbook index: which segments of a several-concept lesson explain which concept.
+  const entries: HandbookEntry[] = []
+  raw.handbook.forEach((item, i) => {
+    const parsed = HandbookEntrySchema.safeParse(item)
+    if (parsed.success) entries.push(parsed.data)
+    else
+      for (const issue of parsed.error.issues)
+        add({ level: 'error', where: `handbook:#${i}`, message: `schema: ${issue.path.join('.')} ${issue.message}` })
+  })
+  for (const p of handbookProblems(entries, lessons, new Set(concepts.keys()))) add(p)
   return lessons
 }

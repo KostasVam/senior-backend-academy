@@ -207,7 +207,7 @@ describe('lesson validation', () => {
     const original = base.lessons.find((l) => l.id === LESSON)!
     const lesson = mutate(structuredClone(original))
     const out: { level: string; message: string }[] = []
-    validateLessons({ ...base, lessons: [lesson] }, (f) => out.push(f))
+    validateLessons({ ...base, lessons: [lesson], handbook: [] }, (f) => out.push(f))
     return out
   }
   const setSegment = (l: Lesson, id: string, patch: Partial<Segment>) => ({

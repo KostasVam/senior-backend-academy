@@ -252,3 +252,16 @@ test('Settings: a progress file from before Part 4 (data version 1) imports and 
   await open(page, '/bookmarks')
   await expect(page.getByText('Revisit idempotent producer settings.')).toBeVisible()
 })
+
+test('Concept Explorer: a deep link opens a handbook view, which shows lesson text in place and switches by URL', async ({ page }) => {
+  await open(page, '/concepts/mvcc?view=mechanism')
+  const views = page.getByRole('navigation', { name: 'Ways to explore this concept' })
+  await expect(views.getByRole('button', { name: 'Understand the mechanism' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible()
+  await expect(page.getByRole('table').first()).toBeVisible()
+  await views.getByRole('button', { name: 'Interview preparation' }).click()
+  await expect(page).toHaveURL(/view=interview/)
+  await views.getByRole('button', { name: 'Your progress' }).click()
+  await expect(page).not.toHaveURL(/view=/)
+  await expect(page.getByRole('heading', { name: 'What to do next' })).toBeVisible()
+})

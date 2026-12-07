@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useContent, useDerived } from '@/app/store'
 import {
   DIMENSION_LABEL,
@@ -12,6 +12,7 @@ import {
 import { RESOURCE_DESCRIPTORS, resourceRoute } from '@/domain/content/resources'
 import { evidenceSummary, hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
 import { lessonsTeaching, type ConceptAction } from '@/domain/concepts/next'
+import { conceptHandbook, HANDBOOK_VIEW_LABEL, isHandbookView, type HandbookView } from '@/domain/concepts/handbook'
 import {
   CONCEPT_STATE_LABEL,
   DIMENSION_STATE_LABEL,
@@ -39,6 +40,7 @@ import {
   useConceptState,
   useRunTarget,
 } from './useConceptActions'
+import { HandbookViewBody } from './HandbookViews'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -122,13 +124,17 @@ export function ConceptPage() {
   const actions = useConceptActions(concept)
   const state = useConceptState(concept)
   const { run, error } = useRunTarget()
-  if (!concept || !state) {
+  const [params, setParams] = useSearchParams()
+  const book = useMemo(() => (concept ? conceptHandbook(concept, content) : undefined), [concept, content])
+  const requested = params.get('view')
+  if (!concept || !state || !book) {
     return (
       <EmptyState title="This concept does not exist" action={<ButtonLink to="/concepts">All concepts</ButtonLink>}>
         It may have been renamed or removed.
       </EmptyState>
     )
   }
+  const view: HandbookView = isHandbookView(requested) && book.views.includes(requested) ? requested : 'overview'
   const e = derived.conceptEvidence.get(concept.id)
   const { shown, assessable } = evidenceSummary(concept, e)
   const domain = FOUNDATION_DOMAINS.find((d) => d.id === concept.domain)?.title ?? concept.domain
@@ -180,225 +186,278 @@ export function ConceptPage() {
         {concept.aliases.length > 0 && <span className="text-muted">Also called: {concept.aliases.join(', ')}</span>}
       </div>
 
-      <Callout tone={state.state === 'needs-practice' || state.state === 'needs-review' ? 'warn' : 'info'}>
-        <span className="font-medium">{CONCEPT_STATE_LABEL[state.state]}.</span> {state.reason}
-      </Callout>
+      <ViewSwitch
+        views={book.views}
+        current={view}
+        onChange={(v) => setParams(v === 'overview' ? {} : { view: v }, { replace: true })}
+      />
 
-      <Card>
-        <CardHeader
-          title="What to do next"
-          description="Suggestions from your answers, each with the reason. Setting one aside is recorded, and it is not suggested again for a week."
-        />
-        {actions.length ? (
-          <ul className="divide-y divide-line">
-            {actions.map((a, i) => (
-              <NextAction
-                key={`${a.rule}:${JSON.stringify(a.target)}`}
-                concept={concept}
-                action={a}
-                primary={i === 0}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="p-4 text-sm text-muted">Nothing to suggest right now.</p>
-        )}
-      </Card>
-
-      <Card>
-        <CardHeader
-          title="Objectives"
-          description={
-            assessable
-              ? `${shown} of ${assessable} assessable objectives answered correctly on your own.`
-              : 'No item assesses these objectives yet.'
-          }
-        />
-        <ul className="divide-y divide-line">
-          {concept.objectives.map((o) => {
-            const has = concept.assessments.some((m) => m.objective === o.id)
-            const ok = e?.objectivesDemonstrated.includes(o.id)
-            return (
-              <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 p-4 text-sm">
-                <div className="min-w-0 flex-1">
-                  <p>{o.text}</p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    Level {o.level}: {LEVEL_LABEL[o.level]} · {RELEVANCE_LABEL[o.relevance]}
-                  </p>
-                </div>
-                <Badge tone={ok ? 'ok' : 'neutral'}>
-                  {ok ? 'Answered correctly' : has ? 'Not yet shown' : 'No item yet'}
-                </Badge>
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
-
-      {concept.prerequisites.length > 0 && (
-        <Card>
-          <CardHeader
-            title="Builds on"
-            actions={
-              missingPrereqs.length > 0 && (
-                <Button size="sm" onClick={() => run({ kind: 'test-out', conceptIds: missingPrereqs }, concept.title)}>
-                  Test out of {missingPrereqs.length === 1 ? 'it' : `these ${missingPrereqs.length}`}
-                </Button>
-              )
-            }
-          />
-          <ul className="space-y-1.5 p-4 text-sm">
-            {concept.prerequisites.map((p) => {
-              const pe = derived.conceptEvidence.get(p)
-              const ok = hasIndependentSuccess(pe)
-              return (
-                <li key={p} className="flex flex-wrap items-center gap-2">
-                  <Badge tone={ok ? 'ok' : hasIndependentEvidence(pe) ? 'warn' : 'neutral'}>
-                    {ok ? 'Answered correctly' : hasIndependentEvidence(pe) ? 'Not yet correct' : 'No evidence yet'}
-                  </Badge>
-                  {link(p)}
-                </li>
-              )
-            })}
-          </ul>
-        </Card>
-      )}
-
-      <Card>
-        <CardHeader
-          title="Evidence by kind"
-          description="Each kind is judged on its own, so strong evidence of one kind never hides missing evidence of another. Only independent answers count; assisted answers (guided practice, repeats within 18 hours) are shown but never counted."
-        />
-        {dims.length ? (
-          <div className="overflow-x-auto p-4">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted">
-                <tr>
-                  <th className="py-1 pr-4 font-medium">Kind</th>
-                  <th className="py-1 pr-4 font-medium">State</th>
-                  <th className="py-1 pr-4 font-medium">Correct on your own</th>
-                  <th className="py-1 pr-4 font-medium">Different questions</th>
-                  <th className="py-1 pr-4 font-medium">Self-assessed</th>
-                  <th className="py-1 font-medium">Assisted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dims.map(([d, s]) => {
-                  const x = e?.byDimension[d]
-                  return (
-                    <tr key={d} className="border-t border-line">
-                      <td className="py-1.5 pr-4">{DIMENSION_LABEL[d]}</td>
-                      <td className="py-1.5 pr-4">
-                        <Badge tone={DIMENSION_STATE_TONE[s.state]} title={s.reason}>
-                          {DIMENSION_STATE_LABEL[s.state]}
-                        </Badge>
-                      </td>
-                      <td className="py-1.5 pr-4 tabular-nums">
-                        {x?.independentCorrect ?? 0} of {x?.independent ?? 0}
-                      </td>
-                      <td className="py-1.5 pr-4 tabular-nums">{x?.distinctItemsCorrect ?? 0}</td>
-                      <td className="py-1.5 pr-4 tabular-nums">{x?.selfAssessed ?? 0}</td>
-                      <td className="py-1.5 tabular-nums">{x?.assisted ?? 0}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-            <p className="mt-3 text-[13px]">
-              <span className="font-medium">Delayed retention: </span>
-              <RetentionNote state={state} />
-            </p>
-          </div>
-        ) : (
-          <p className="p-4 text-sm text-muted">
-            No answers on this concept yet. That says nothing about what you know.
+      {view !== 'overview' ? (
+        <>
+          <HandbookViewBody view={view} concept={concept} book={book} />
+          {concept.readings.length > 0 && (
+            <Card className="p-4">
+              <References references={concept.readings} />
+            </Card>
+          )}
+          <p className="text-xs text-muted">
+            Reading these views is study: it is not counted as evidence. Your answers to the questions are.
+            {concept.review.status === 'draft' ? ' This concept is a draft and has not been reviewed yet.' : ''}
           </p>
-        )}
-      </Card>
+        </>
+      ) : (
+        <>
+          <Callout tone={state.state === 'needs-practice' || state.state === 'needs-review' ? 'warn' : 'info'}>
+            <span className="font-medium">{CONCEPT_STATE_LABEL[state.state]}.</span> {state.reason}
+          </Callout>
 
-      <Card>
-        <CardHeader title="Learn and practise" />
-        <div className="space-y-3 p-4 text-sm">
-          {lessons.length > 0 && (
-            <div>
-              <p className="font-medium">Lessons</p>
-              <ul className="list-disc space-y-2 pl-5">
-                {lessons.map((l) => (
-                  <li key={l.id}>
-                    <Link to={`/lessons/${l.id}`} className="underline">
-                      {l.title}
-                    </Link>
-                  </li>
+          <Card>
+            <CardHeader
+              title="What to do next"
+              description="Suggestions from your answers, each with the reason. Setting one aside is recorded, and it is not suggested again for a week."
+            />
+            {actions.length ? (
+              <ul className="divide-y divide-line">
+                {actions.map((a, i) => (
+                  <NextAction
+                    key={`${a.rule}:${JSON.stringify(a.target)}`}
+                    concept={concept}
+                    action={a}
+                    primary={i === 0}
+                  />
                 ))}
               </ul>
-            </div>
-          )}
-          {concept.resources.length > 0 && (
-            <div>
-              <p className="font-medium">Study material</p>
-              <ul className="list-disc space-y-2 pl-5">
-                {concept.resources.map((r) => {
-                  const to = resourceRoute(r)
-                  const label = `${RESOURCE_DESCRIPTORS[r.kind].label}: ${r.kind === 'flashcard' ? r.id.replace(/^concept-/, '') : r.id}`
-                  return (
-                    <li key={`${r.kind}:${r.id}`}>
-                      {to ? (
-                        <Link to={to} className="underline">
-                          {label}
-                        </Link>
-                      ) : (
-                        label
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          )}
-          <Collapsible title={`Questions and exercises that assess it (${concept.assessments.length})`}>
-            <ul className="list-disc space-y-2 pl-5">
-              {concept.assessments.map((m) => {
-                const title =
-                  m.kind === 'question'
-                    ? content.questionById.get(m.id)?.title
-                    : m.kind === 'exercise'
-                      ? content.exerciseById.get(m.id)?.title
-                      : m.kind === 'design'
-                        ? content.designById.get(m.id)?.title
-                        : content.incidentById.get(m.id)?.title
+            ) : (
+              <p className="p-4 text-sm text-muted">Nothing to suggest right now.</p>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Objectives"
+              description={
+                assessable
+                  ? `${shown} of ${assessable} assessable objectives answered correctly on your own.`
+                  : 'No item assesses these objectives yet.'
+              }
+            />
+            <ul className="divide-y divide-line">
+              {concept.objectives.map((o) => {
+                const has = concept.assessments.some((m) => m.objective === o.id)
+                const ok = e?.objectivesDemonstrated.includes(o.id)
                 return (
-                  <li key={`${m.kind}:${m.id}`}>
-                    <Link to={resourceRoute(m)!} className="underline">
-                      {title ?? m.id}
-                    </Link>{' '}
-                    <span className="text-xs text-muted">
-                      ({m.dimensions.map((d) => DIMENSION_LABEL[d].toLowerCase()).join(', ')})
-                    </span>
+                  <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 p-4 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p>{o.text}</p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        Level {o.level}: {LEVEL_LABEL[o.level]} · {RELEVANCE_LABEL[o.relevance]}
+                      </p>
+                    </div>
+                    <Badge tone={ok ? 'ok' : 'neutral'}>
+                      {ok ? 'Answered correctly' : has ? 'Not yet shown' : 'No item yet'}
+                    </Badge>
                   </li>
                 )
               })}
             </ul>
-          </Collapsible>
-          {(concept.related.length > 0 || concept.alternatives.length > 0) && (
-            <p className="text-[13px]">
-              {concept.related.length > 0 && (
-                <>Related: {concept.related.map((r, i) => [i > 0 && ', ', <span key={r}>{link(r)}</span>])}. </>
-              )}
-              {concept.alternatives.length > 0 && (
-                <>
-                  Alternatives: {concept.alternatives.map((r, i) => [i > 0 && ', ', <span key={r}>{link(r)}</span>])}.
-                </>
-              )}
-            </p>
-          )}
-        </div>
-      </Card>
+          </Card>
 
-      {concept.readings.length > 0 && (
-        <Card className="p-4">
-          <References references={concept.readings} />
-        </Card>
+          {concept.prerequisites.length > 0 && (
+            <Card>
+              <CardHeader
+                title="Builds on"
+                actions={
+                  missingPrereqs.length > 0 && (
+                    <Button
+                      size="sm"
+                      onClick={() => run({ kind: 'test-out', conceptIds: missingPrereqs }, concept.title)}
+                    >
+                      Test out of {missingPrereqs.length === 1 ? 'it' : `these ${missingPrereqs.length}`}
+                    </Button>
+                  )
+                }
+              />
+              <ul className="space-y-1.5 p-4 text-sm">
+                {concept.prerequisites.map((p) => {
+                  const pe = derived.conceptEvidence.get(p)
+                  const ok = hasIndependentSuccess(pe)
+                  return (
+                    <li key={p} className="flex flex-wrap items-center gap-2">
+                      <Badge tone={ok ? 'ok' : hasIndependentEvidence(pe) ? 'warn' : 'neutral'}>
+                        {ok ? 'Answered correctly' : hasIndependentEvidence(pe) ? 'Not yet correct' : 'No evidence yet'}
+                      </Badge>
+                      {link(p)}
+                    </li>
+                  )
+                })}
+              </ul>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader
+              title="Evidence by kind"
+              description="Each kind is judged on its own, so strong evidence of one kind never hides missing evidence of another. Only independent answers count; assisted answers (guided practice, repeats within 18 hours) are shown but never counted."
+            />
+            {dims.length ? (
+              <div className="overflow-x-auto p-4">
+                <table className="w-full text-sm">
+                  <thead className="text-left text-xs text-muted">
+                    <tr>
+                      <th className="py-1 pr-4 font-medium">Kind</th>
+                      <th className="py-1 pr-4 font-medium">State</th>
+                      <th className="py-1 pr-4 font-medium">Correct on your own</th>
+                      <th className="py-1 pr-4 font-medium">Different questions</th>
+                      <th className="py-1 pr-4 font-medium">Self-assessed</th>
+                      <th className="py-1 font-medium">Assisted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dims.map(([d, s]) => {
+                      const x = e?.byDimension[d]
+                      return (
+                        <tr key={d} className="border-t border-line">
+                          <td className="py-1.5 pr-4">{DIMENSION_LABEL[d]}</td>
+                          <td className="py-1.5 pr-4">
+                            <Badge tone={DIMENSION_STATE_TONE[s.state]} title={s.reason}>
+                              {DIMENSION_STATE_LABEL[s.state]}
+                            </Badge>
+                          </td>
+                          <td className="py-1.5 pr-4 tabular-nums">
+                            {x?.independentCorrect ?? 0} of {x?.independent ?? 0}
+                          </td>
+                          <td className="py-1.5 pr-4 tabular-nums">{x?.distinctItemsCorrect ?? 0}</td>
+                          <td className="py-1.5 pr-4 tabular-nums">{x?.selfAssessed ?? 0}</td>
+                          <td className="py-1.5 tabular-nums">{x?.assisted ?? 0}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-[13px]">
+                  <span className="font-medium">Delayed retention: </span>
+                  <RetentionNote state={state} />
+                </p>
+              </div>
+            ) : (
+              <p className="p-4 text-sm text-muted">
+                No answers on this concept yet. That says nothing about what you know.
+              </p>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="Learn and practise" />
+            <div className="space-y-3 p-4 text-sm">
+              {lessons.length > 0 && (
+                <div>
+                  <p className="font-medium">Lessons</p>
+                  <ul className="list-disc space-y-2 pl-5">
+                    {lessons.map((l) => (
+                      <li key={l.id}>
+                        <Link to={`/lessons/${l.id}`} className="underline">
+                          {l.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {concept.resources.length > 0 && (
+                <div>
+                  <p className="font-medium">Study material</p>
+                  <ul className="list-disc space-y-2 pl-5">
+                    {concept.resources.map((r) => {
+                      const to = resourceRoute(r)
+                      const label = `${RESOURCE_DESCRIPTORS[r.kind].label}: ${r.kind === 'flashcard' ? r.id.replace(/^concept-/, '') : r.id}`
+                      return (
+                        <li key={`${r.kind}:${r.id}`}>
+                          {to ? (
+                            <Link to={to} className="underline">
+                              {label}
+                            </Link>
+                          ) : (
+                            label
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
+              <Collapsible title={`Questions and exercises that assess it (${concept.assessments.length})`}>
+                <ul className="list-disc space-y-2 pl-5">
+                  {concept.assessments.map((m) => {
+                    const title =
+                      m.kind === 'question'
+                        ? content.questionById.get(m.id)?.title
+                        : m.kind === 'exercise'
+                          ? content.exerciseById.get(m.id)?.title
+                          : m.kind === 'design'
+                            ? content.designById.get(m.id)?.title
+                            : content.incidentById.get(m.id)?.title
+                    return (
+                      <li key={`${m.kind}:${m.id}`}>
+                        <Link to={resourceRoute(m)!} className="underline">
+                          {title ?? m.id}
+                        </Link>{' '}
+                        <span className="text-xs text-muted">
+                          ({m.dimensions.map((d) => DIMENSION_LABEL[d].toLowerCase()).join(', ')})
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </Collapsible>
+              {(concept.related.length > 0 || concept.alternatives.length > 0) && (
+                <p className="text-[13px]">
+                  {concept.related.length > 0 && (
+                    <>Related: {concept.related.map((r, i) => [i > 0 && ', ', <span key={r}>{link(r)}</span>])}. </>
+                  )}
+                  {concept.alternatives.length > 0 && (
+                    <>
+                      Alternatives:{' '}
+                      {concept.alternatives.map((r, i) => [i > 0 && ', ', <span key={r}>{link(r)}</span>])}.
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          </Card>
+
+          {concept.readings.length > 0 && (
+            <Card className="p-4">
+              <References references={concept.readings} />
+            </Card>
+          )}
+        </>
       )}
     </div>
+  )
+}
+
+function ViewSwitch({
+  views,
+  current,
+  onChange,
+}: {
+  views: readonly HandbookView[]
+  current: HandbookView
+  onChange: (view: HandbookView) => void
+}) {
+  return (
+    <nav aria-label="Ways to explore this concept" className="flex flex-wrap gap-1.5">
+      {views.map((v) => (
+        <Button
+          key={v}
+          size="sm"
+          variant={v === current ? 'primary' : 'secondary'}
+          aria-current={v === current ? 'page' : undefined}
+          onClick={() => onChange(v)}
+        >
+          {HANDBOOK_VIEW_LABEL[v]}
+        </Button>
+      ))}
+    </nav>
   )
 }

@@ -1,7 +1,8 @@
 /**
  * Renders the restricted Markdown subset used in content files to React
  * elements: paragraphs, **bold**, *italic*, `inline code`, links, bullet and
- * numbered lists, and fenced code blocks. Nothing is injected as raw HTML.
+ * numbered lists, pipe tables with a header row, and fenced code blocks. Nothing is injected
+ * as raw HTML.
  */
 import { Fragment, type ReactNode } from 'react'
 import { LANGUAGES, type Language } from '@/domain/content/schema'
@@ -12,6 +13,17 @@ type Block =
   | { type: 'p'; text: string }
   | { type: 'ul' | 'ol'; items: string[] }
   | { type: 'code'; language: Language; code: string }
+  | { type: 'table'; header: string[]; rows: string[][] }
+
+const TABLE_ROW = /^\s*\|.*\|\s*$/
+const TABLE_RULE = /^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/
+const cells = (line: string): string[] =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim())
 
 function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n/g, '\n').split('\n')
@@ -31,6 +43,14 @@ function parseBlocks(source: string): Block[] {
       i++
       const language = (LANGUAGES as readonly string[]).includes(fence[1] ?? '') ? (fence[1] as Language) : 'plaintext'
       blocks.push({ type: 'code', language, code: body.join('\n') })
+      continue
+    }
+    if (TABLE_ROW.test(line) && TABLE_RULE.test(lines[i + 1] ?? '')) {
+      const header = cells(line)
+      i += 2
+      const rows: string[][] = []
+      while (i < lines.length && TABLE_ROW.test(lines[i]!)) rows.push(cells(lines[i++]!))
+      blocks.push({ type: 'table', header, rows })
       continue
     }
     const bullet = /^\s*[-*]\s+(.*)$/
@@ -119,6 +139,33 @@ export function RichText({ text, className, inline }: { text: string; className?
             )
           case 'code':
             return <CodeBlock key={i} code={block.code} language={block.language} />
+          case 'table':
+            return (
+              <div key={i} className="overflow-x-auto">
+                <table className="w-full border-collapse text-[13px]">
+                  <thead>
+                    <tr>
+                      {block.header.map((h, j) => (
+                        <th key={j} scope="col" className="border-b border-line px-2 py-1 text-left font-medium">
+                          {renderInline(h)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, r) => (
+                      <tr key={r} className="border-b border-line last:border-0">
+                        {row.map((c, j) => (
+                          <td key={j} className="px-2 py-1 align-top">
+                            {renderInline(c)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
         }
       })}
     </div>

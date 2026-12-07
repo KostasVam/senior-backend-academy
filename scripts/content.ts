@@ -35,6 +35,7 @@ interface Raw {
   knowledge: unknown[]
   foundations: unknown[]
   lessons: unknown[]
+  handbook: unknown[]
   sources: Record<string, string>
 }
 interface Report {
