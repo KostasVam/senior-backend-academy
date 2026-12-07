@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
-import { loadPyodide } from 'pyodide'
+import { loadPyodide, type PyodideAPI } from 'pyodide'
 import { PYTHON_HARNESS } from '@/domain/exercise/grade'
+import { removeCapabilities } from './isolate'
 import type { PythonRequests, WorkerMessage, WorkerRequest } from './protocol'
 
 const send = (message: WorkerMessage) => self.postMessage(message)
@@ -8,19 +9,23 @@ const send = (message: WorkerMessage) => self.postMessage(message)
 type Runner = (source: string, testSetup: string, cases: string) => string
 let runner: Promise<Runner> | undefined
 
-/** CPython compiled to WebAssembly, loaded from this site's own files. */
-function start(indexURL: string): Promise<Runner> {
-  return loadPyodide({ indexURL }).then(
-    (py) => {
-      py.runPython(PYTHON_HARNESS)
-      send({ type: 'ready' })
-      return py.globals.get('__run') as Runner
-    },
-    (error: unknown) => {
-      send({ type: 'failed', error: String(error) })
-      throw error
-    },
-  )
+const refuse = () => Promise.reject(new Error('Installing or loading packages is disabled in the Code Lab.'))
+
+/** CPython compiled to WebAssembly, loaded from this site's own files, then cut off from the network and storage. */
+async function start(indexURL: string): Promise<Runner> {
+  try {
+    const py: PyodideAPI = await loadPyodide({ indexURL })
+    py.runPython(PYTHON_HARNESS)
+    // Learner code can reach this object from Python as `pyodide_js`.
+    Object.assign(py, { loadPackage: refuse, loadPackagesFromImports: refuse })
+    const left = removeCapabilities(self, self.navigator)
+    if (left.length) throw new Error(`this browser would not let the engine give up ${left.join(', ')}, so it will not run code`)
+    send({ type: 'ready' })
+    return py.globals.get('__run') as Runner
+  } catch (error) {
+    send({ type: 'failed', error: error instanceof Error ? error.message : String(error) })
+    throw error
+  }
 }
 
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {

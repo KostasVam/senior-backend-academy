@@ -9,6 +9,15 @@ const Md = z.string().trim().min(1)
 const ShortText = z.string().trim().min(1)
 const LocalId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/)
 
+/**
+ * A known wrong solution and the mistake it stands for. `content:exercises` checks that
+ * grading rejects every one of them, so the tests are known to catch that mistake.
+ */
+const NegativeSchema = z.strictObject({
+  mistake: ShortText.max(160),
+  code: z.string().min(1),
+})
+
 const exerciseBase = {
   id: ItemIdSchema,
   /** Bump when the task or its grading changes; older attempts then stop counting toward mastery. */
@@ -25,6 +34,7 @@ const exerciseBase = {
   references: z.array(ReferenceSchema).min(1),
   estimatedMinutes: z.number().int().min(3).max(60),
   review: ReviewSchema,
+  negatives: z.array(NegativeSchema).default([]),
 }
 
 export const SqlExerciseSchema = z.strictObject({
@@ -41,6 +51,13 @@ export const SqlExerciseSchema = z.strictObject({
    * Its result is graded instead of the result of the statements themselves.
    */
   check: z.string().min(1).optional(),
+  /**
+   * More data sets, each a complete alternative to `setup`. "Run" uses `setup` only;
+   * "Submit" passes only when the result matches the reference on every data set, so a
+   * query that fits the visible data by accident (a hard-coded value, a lucky join type)
+   * still fails.
+   */
+  datasets: z.array(z.strictObject({ label: ShortText.max(80), setup: z.string().min(1) })).default([]),
 })
 export type SqlExercise = z.infer<typeof SqlExerciseSchema>
 
@@ -51,7 +68,11 @@ export const PythonExerciseSchema = z.strictObject({
   solution: z.string().min(1),
   /** Optional Python run before the cases (helpers such as a fake clock). */
   testSetup: z.string().optional(),
-  /** Each case evaluates `call` and `expect` as Python expressions and compares them with `==`. */
+  /**
+   * `call` is a Python expression evaluated in the learner's namespace. `expect` must be a
+   * Python literal (`ast.literal_eval`), parsed before the learner's code runs. The values
+   * are compared strictly: same builtin types, floats within a relative 1e-9.
+   */
   cases: z
     .array(
       z.strictObject({

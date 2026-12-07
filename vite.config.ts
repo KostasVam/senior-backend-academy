@@ -64,11 +64,49 @@ function serviceWorker(): Plugin {
   }
 }
 
+/**
+ * The production page's Content Security Policy, set as a meta tag because GitHub Pages
+ * cannot send headers. The code engines' workers are started from `blob:` URLs, so they
+ * inherit it: learner code can then reach only this site's own origin.
+ *
+ * - 'wasm-unsafe-eval' lets the engines compile WebAssembly; it does not allow eval().
+ * - Styles allow 'unsafe-inline' for the style attributes and elements that React Flow
+ *   and the charts set; scripts do not.
+ * - blob: is needed for the engine workers, recorded audio and exported images.
+ * Not settable from a meta tag: frame-ancestors, sandbox and reporting.
+ */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ')
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'content-security-policy',
+    // Development needs inline scripts for hot reloading, so the policy is for builds only.
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`),
+    },
+  }
+}
+
 // A relative base keeps the hash-routed build working under any GitHub Pages
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), pyodideFiles(), serviceWorker()],
+  plugins: [react(), tailwindcss(), pyodideFiles(), serviceWorker(), contentSecurityPolicy()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

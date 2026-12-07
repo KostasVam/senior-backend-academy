@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { ContentIndex } from '@/content/repository'
 import { compareTables, exerciseScore, pythonScore, type SqlTable } from '@/domain/exercise/grade'
-import { cellText, explainStatement } from '@/domain/exercise/sqlRun'
+import { canonicalCell, explainStatement, OID, parseArrayLiteral } from '@/domain/exercise/sqlRun'
 import { derive } from '@/domain/replay'
 import { subtopicKey } from '@/content/curriculum'
 import { makeAttempt, T0, testContent } from '../helpers'
@@ -55,27 +55,41 @@ describe('SQL result comparison', () => {
   })
 })
 
-describe('cell normalisation', () => {
-  it('gives equal numbers one text form', () => {
-    expect(cellText('200.50', 1700)).toBe('200.5')
-    expect(cellText('7.00', 1700)).toBe('7')
-    expect(cellText(7n, 20)).toBe('7')
-    expect(cellText(100, 23)).toBe('100')
-    expect(cellText('1e3', 701)).toBe('1e3')
+describe('cell normalisation (from PostgreSQL text output)', () => {
+  it('gives equal numbers one text form, without converting them to floats', () => {
+    expect(canonicalCell('200.50', OID.numeric)).toBe('200.5')
+    expect(canonicalCell('7.00', OID.numeric)).toBe('7')
+    expect(canonicalCell('7', OID.int8)).toBe('7')
+    expect(canonicalCell('12345678901234567890.10', OID.numeric)).toBe('12345678901234567890.1')
+    expect(canonicalCell('1e+20', OID.float8)).toBe('1e+20')
+    expect(canonicalCell('0.30000000000000004', OID.float8)).not.toBe(canonicalCell('0.3', OID.numeric))
   })
 
-  it('formats dates and timestamps without a time zone shift', () => {
-    const at = new Date(Date.UTC(2026, 0, 5, 9, 30, 0))
-    expect(cellText(at, 1082)).toBe('2026-01-05')
-    expect(cellText(at, 1114)).toBe('2026-01-05 09:30:00')
-    expect(cellText(at, 1184)).toBe('2026-01-05 09:30:00+00')
+  it('keeps fractional seconds and shows timestamptz in UTC', () => {
+    expect(canonicalCell('2026-01-05 09:30:00.1', OID.timestamp)).not.toBe(canonicalCell('2026-01-05 09:30:00.9', OID.timestamp))
+    expect(canonicalCell('2026-01-05', OID.date)).toBe('2026-01-05')
+    expect(canonicalCell('2026-01-05 11:30:00.25+02', OID.timestamptz)).toBe('2026-01-05 09:30:00.25+00')
+    expect(canonicalCell('2026-01-05 04:00:00-05:30', OID.timestamptz)).toBe('2026-01-05 09:30:00+00')
+    expect(canonicalCell('2026-01-01 00:30:00+01', OID.timestamptz)).toBe('2025-12-31 23:30:00+00')
   })
 
   it('keeps text, booleans, JSON and NULL apart', () => {
-    expect(cellText('007', 25)).toBe('007')
-    expect(cellText(true, 16)).toBe('true')
-    expect(cellText({ k: 1 }, 3802)).toBe('{"k":1}')
-    expect(cellText(null, 25)).toBeNull()
+    expect(canonicalCell('007', 25)).toBe('007')
+    expect(canonicalCell('t', OID.bool)).toBe('true')
+    expect(canonicalCell('f', OID.bool)).toBe('false')
+    expect(canonicalCell('{"b": 1, "a": [1, 2]}', OID.jsonb)).toBe('{"a":[1,2],"b":1}')
+    expect(canonicalCell('{"b":1,"a":[1,2]}', OID.json)).toBe(canonicalCell('{"a": [1, 2], "b": 1}', OID.jsonb))
+    expect(canonicalCell(null, 25)).toBeNull()
+    expect(canonicalCell('NULL', 25)).toBe('NULL')
+  })
+
+  it('normalises array elements by their element type', () => {
+    const arrays = new Map([[1231, OID.numeric], [1009, 25]])
+    expect(canonicalCell('{1.50,2}', 1231, arrays)).toBe(canonicalCell('{1.5,2.0}', 1231, arrays))
+    expect(canonicalCell('{a,"b c",NULL,"NULL"}', 1009, arrays)).toBe('["a","b c",null,"NULL"]')
+    expect(parseArrayLiteral('{{1,2},{3,4}}')).toEqual([['1', '2'], ['3', '4']])
+    expect(parseArrayLiteral('{"a\\"b"}')).toEqual(['a"b'])
+    expect(parseArrayLiteral('{1,2')).toBeNull()
   })
 })
 

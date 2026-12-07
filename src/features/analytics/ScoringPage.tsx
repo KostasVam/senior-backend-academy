@@ -147,7 +147,14 @@ export function ScoringPage() {
         <p>
           Passing on the first submit scores 1. Each failed submit before it removes {FAILED_SUBMIT_PENALTY}, down to {SOLVED_FLOOR} at the lowest. Revealing the solution scores 0. Hints reduce the score as they do for questions.
         </p>
-        <p>SQL is graded by comparing the rows your statements return with the rows of a reference solution on the same data. Python is graded by test cases. Passing shows the code is right for those inputs, not that it is efficient or well written.</p>
+        <p>
+          SQL is graded by comparing the rows your statements return with the rows of a reference solution on the same data, using PostgreSQL&apos;s exact text for each value (fractional seconds and decimals are not rounded). Some exercises also check hidden data sets, so a query that fits the visible rows by accident
+          fails. Every run starts from a clean database session.
+        </p>
+        <p>
+          Python is graded by test cases. Expected values are fixed before your code runs, and the comparison is strict about types: a tuple is not a list, and <code>1</code> is not <code>True</code>. Each run starts from a clean interpreter state.
+        </p>
+        <p>Passing shows the code is right for those inputs, not that it is efficient or well written. Grading runs in your tab, so it is built to catch honest mistakes, not to resist deliberate cheating.</p>
       </Section>
 
       <Section title="8. What these numbers cannot tell you">

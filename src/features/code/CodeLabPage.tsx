@@ -38,7 +38,7 @@ export function CodeLabPage() {
         <Stat label="Tried, not solved" value={[...last.values()].filter((x) => !x.solved).length} />
       </div>
       <Callout tone="info" title="What happens when you run code">
-        Your code runs on your own device. Nothing is sent to a server, and the app has no server to send it to. The first run downloads the engine from this site (about 15 MB for SQL, 14 MB for Python); the browser then keeps it
+        Your code runs on your own device, in a worker that cannot reach other sites or this site's saved data. Nothing is sent to a server, and the app has no server to send it to. The first run downloads the engine from this site (about 15 MB for SQL, 14 MB for Python); the browser then keeps it
         cached.
       </Callout>
 

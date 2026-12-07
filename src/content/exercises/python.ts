@@ -62,6 +62,7 @@ export default defineExercises([
       { call: "ops(LRUCache(1), [('put', 'a', 1), ('put', 'b', 2), ('get', 'a'), ('get', 'b')])", expect: '[None, None, None, 2]' },
       { call: "ops(LRUCache(2), [('get', 'x'), ('put', 'a', 1), ('get', 'a')])", expect: '[None, None, 1]' },
       { call: "ops(LRUCache(2), [('put', 'a', 0), ('get', 'a')])", expect: '[None, 0]' },
+      { call: "ops(LRUCache(2), [('put', 'a', 1), ('put', 'b', 2), ('put', 'b', 5), ('get', 'a'), ('get', 'b')])", expect: '[None, None, None, 1, 5]' },
     ],
     hints: [
       'You need a mapping for O(1) lookup and an ordering of keys by recency that you can update in O(1).',
@@ -73,6 +74,125 @@ export default defineExercises([
     references: [{ title: 'Python: collections.OrderedDict', url: `${PY}/library/collections.html#collections.OrderedDict`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'get does not refresh the recency of the key',
+        code: code`
+          class LRUCache:
+              def __init__(self, capacity):
+                  self.capacity = capacity
+                  self.items = {}
+
+              def get(self, key):
+                  return self.items.get(key)
+
+              def put(self, key, value):
+                  if key in self.items:
+                      del self.items[key]
+                  self.items[key] = value
+                  if len(self.items) > self.capacity:
+                      del self.items[next(iter(self.items))]
+        `,
+      },
+      {
+        mistake: 'put on an existing key does not refresh its recency',
+        code: code`
+          from collections import OrderedDict
+
+
+          class LRUCache:
+              def __init__(self, capacity):
+                  self.capacity = capacity
+                  self.items = OrderedDict()
+
+              def get(self, key):
+                  if key not in self.items:
+                      return None
+                  self.items.move_to_end(key)
+                  return self.items[key]
+
+              def put(self, key, value):
+                  self.items[key] = value
+                  if len(self.items) > self.capacity:
+                      self.items.popitem(last=False)
+        `,
+      },
+      {
+        mistake: 'evicts the most recently used key instead of the least recently used',
+        code: code`
+          from collections import OrderedDict
+
+
+          class LRUCache:
+              def __init__(self, capacity):
+                  self.capacity = capacity
+                  self.items = OrderedDict()
+
+              def get(self, key):
+                  if key not in self.items:
+                      return None
+                  self.items.move_to_end(key)
+                  return self.items[key]
+
+              def put(self, key, value):
+                  if key in self.items:
+                      self.items.move_to_end(key)
+                  self.items[key] = value
+                  if len(self.items) > self.capacity:
+                      self.items.popitem(last=True)
+        `,
+      },
+      {
+        mistake: 'evicts when the cache is full even if the put only updates an existing key',
+        code: code`
+          from collections import OrderedDict
+
+
+          class LRUCache:
+              def __init__(self, capacity):
+                  self.capacity = capacity
+                  self.items = OrderedDict()
+
+              def get(self, key):
+                  if key not in self.items:
+                      return None
+                  self.items.move_to_end(key)
+                  return self.items[key]
+
+              def put(self, key, value):
+                  if len(self.items) >= self.capacity:
+                      self.items.popitem(last=False)
+                  self.items[key] = value
+                  self.items.move_to_end(key)
+        `,
+      },
+      {
+        mistake: 'treats a stored falsy value as a miss',
+        code: code`
+          from collections import OrderedDict
+
+
+          class LRUCache:
+              def __init__(self, capacity):
+                  self.capacity = capacity
+                  self.items = OrderedDict()
+
+              def get(self, key):
+                  value = self.items.get(key)
+                  if not value:
+                      return None
+                  self.items.move_to_end(key)
+                  return value
+
+              def put(self, key, value):
+                  if key in self.items:
+                      self.items.move_to_end(key)
+                  self.items[key] = value
+                  if len(self.items) > self.capacity:
+                      self.items.popitem(last=False)
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-token-bucket',
@@ -139,6 +259,8 @@ export default defineExercises([
       { call: "bucket_run(2, 1, [100, 'x', 'x', 'x'])", expect: '[True, True, False]' },
       { call: "bucket_run(1, 2, ['x', 0.25, 'x', 0.25, 'x'])", expect: '[True, False, True]' },
       { call: "bucket_run(1, 1, ['x', 0.5, 'x', 0.5, 'x'])", expect: '[True, False, True]' },
+      { call: "bucket_run(3, 1, ['x', 'x', 'x', 'x', 2, 'x', 'x', 'x'])", expect: '[True, True, True, False, True, True, False]' },
+      { call: "bucket_run(2, 0.5, ['x', 'x', 'x', 1, 'x', 1, 'x', 'x'])", expect: '[True, True, False, False, True, False]' },
     ],
     hints: [
       'Do not run a timer. Refill lazily: on each call, add the tokens earned since the previous call.',
@@ -150,6 +272,114 @@ export default defineExercises([
     references: [{ title: 'Python: time.monotonic', url: `${PY}/library/time.html#time.monotonic`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'the bucket starts empty instead of full',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_second, clock):
+                  self.capacity = capacity
+                  self.refill_per_second = refill_per_second
+                  self.clock = clock
+                  self.tokens = 0.0
+                  self.updated = clock()
+
+              def allow(self):
+                  now = self.clock()
+                  self.tokens = min(self.capacity, self.tokens + (now - self.updated) * self.refill_per_second)
+                  self.updated = now
+                  if self.tokens >= 1:
+                      self.tokens -= 1
+                      return True
+                  return False
+        `,
+      },
+      {
+        mistake: 'tokens are not capped at the capacity',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_second, clock):
+                  self.capacity = capacity
+                  self.refill_per_second = refill_per_second
+                  self.clock = clock
+                  self.tokens = float(capacity)
+                  self.updated = clock()
+
+              def allow(self):
+                  now = self.clock()
+                  self.tokens = self.tokens + (now - self.updated) * self.refill_per_second
+                  self.updated = now
+                  if self.tokens >= 1:
+                      self.tokens -= 1
+                      return True
+                  return False
+        `,
+      },
+      {
+        mistake: 'allows a request when only a fraction of a token is available',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_second, clock):
+                  self.capacity = capacity
+                  self.refill_per_second = refill_per_second
+                  self.clock = clock
+                  self.tokens = float(capacity)
+                  self.updated = clock()
+
+              def allow(self):
+                  now = self.clock()
+                  self.tokens = min(self.capacity, self.tokens + (now - self.updated) * self.refill_per_second)
+                  self.updated = now
+                  if self.tokens > 0:
+                      self.tokens -= 1
+                      return True
+                  return False
+        `,
+      },
+      {
+        mistake: 'a refused call advances the time but throws the fractional tokens away',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_second, clock):
+                  self.capacity = capacity
+                  self.refill_per_second = refill_per_second
+                  self.clock = clock
+                  self.tokens = float(capacity)
+                  self.updated = clock()
+
+              def allow(self):
+                  now = self.clock()
+                  available = min(self.capacity, self.tokens + (now - self.updated) * self.refill_per_second)
+                  self.updated = now
+                  if available >= 1:
+                      self.tokens = available - 1
+                      return True
+                  return False
+        `,
+      },
+      {
+        mistake: 'refills only whole tokens and discards the fraction earned',
+        code: code`
+          class TokenBucket:
+              def __init__(self, capacity, refill_per_second, clock):
+                  self.capacity = capacity
+                  self.refill_per_second = refill_per_second
+                  self.clock = clock
+                  self.tokens = capacity
+                  self.updated = clock()
+
+              def allow(self):
+                  now = self.clock()
+                  earned = int((now - self.updated) * self.refill_per_second)
+                  self.tokens = min(self.capacity, self.tokens + earned)
+                  self.updated = now
+                  if self.tokens >= 1:
+                      self.tokens -= 1
+                      return True
+                  return False
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-merge-intervals',
@@ -182,6 +412,8 @@ export default defineExercises([
       { call: 'merge_intervals([])', expect: '[]' },
       { call: 'merge_intervals([(3, 4), (1, 2)])', expect: '[(1, 2), (3, 4)]' },
       { call: 'merge_intervals([(1, 5), (2, 3), (4, 8), (10, 10)])', expect: '[(1, 8), (10, 10)]' },
+      { call: '(lambda xs: (merge_intervals(xs), xs))([(3, 4), (1, 2), (2, 3)])', expect: '([(1, 4)], [(3, 4), (1, 2), (2, 3)])' },
+      { call: 'merge_intervals([(-5, -1), (-3, 2), (4, 4), (4, 4)])', expect: '[(-5, 2), (4, 4)]' },
     ],
     hints: [
       'Sort by start. After sorting, an interval can only overlap the last merged one.',
@@ -192,6 +424,74 @@ export default defineExercises([
     references: [{ title: 'Python: Sorting techniques', url: `${PY}/howto/sorting.html`, kind: 'official' }],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'intervals that merely touch are not merged',
+        code: code`
+          def merge_intervals(intervals):
+              merged = []
+              for start, end in sorted(intervals):
+                  if merged and start < merged[-1][1]:
+                      merged[-1][1] = max(merged[-1][1], end)
+                  else:
+                      merged.append([start, end])
+              return [tuple(m) for m in merged]
+        `,
+      },
+      {
+        mistake: 'takes the end of the new interval even when it lies inside the previous one',
+        code: code`
+          def merge_intervals(intervals):
+              merged = []
+              for start, end in sorted(intervals):
+                  if merged and start <= merged[-1][1]:
+                      merged[-1][1] = end
+                  else:
+                      merged.append([start, end])
+              return [tuple(m) for m in merged]
+        `,
+      },
+      {
+        mistake: 'sorts the input list in place',
+        code: code`
+          def merge_intervals(intervals):
+              intervals.sort()
+              merged = []
+              for start, end in intervals:
+                  if merged and start <= merged[-1][1]:
+                      merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+                  else:
+                      merged.append((start, end))
+              return merged
+        `,
+      },
+      {
+        mistake: 'returns lists instead of tuples',
+        code: code`
+          def merge_intervals(intervals):
+              merged = []
+              for start, end in sorted(intervals):
+                  if merged and start <= merged[-1][1]:
+                      merged[-1][1] = max(merged[-1][1], end)
+                  else:
+                      merged.append([start, end])
+              return merged
+        `,
+      },
+      {
+        mistake: 'assumes the input is already sorted',
+        code: code`
+          def merge_intervals(intervals):
+              merged = []
+              for start, end in intervals:
+                  if merged and start <= merged[-1][1]:
+                      merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+                  else:
+                      merged.append((start, end))
+              return merged
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-top-k',
@@ -221,6 +521,8 @@ export default defineExercises([
       { call: "top_k(['b', 'a'], 5)", expect: "['a', 'b']" },
       { call: 'top_k([], 3)', expect: '[]' },
       { call: "top_k(['err', 'ok', 'ok', 'err', 'warn', 'ok', 'err'], 1)", expect: "['err']" },
+      { call: "top_k(['a', 'a', 'b'], 0)", expect: '[]' },
+      { call: "top_k(['b', 'c', 'a', 'c', 'b', 'a', 'd'], 3)", expect: "['a', 'b', 'c']" },
     ],
     hints: [
       '`collections.Counter(words)` counts in one pass.',
@@ -234,6 +536,62 @@ export default defineExercises([
     ],
     estimatedMinutes: 6,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'uses Counter.most_common, so ties keep first-seen order instead of alphabetical',
+        code: code`
+          from collections import Counter
+
+
+          def top_k(words, k):
+              return [w for w, _ in Counter(words).most_common(k)]
+        `,
+      },
+      {
+        mistake: 'ties come in reverse alphabetical order',
+        code: code`
+          from collections import Counter
+
+
+          def top_k(words, k):
+              counts = Counter(words)
+              return sorted(counts, key=lambda w: (-counts[w], [-ord(c) for c in w]))[:k]
+        `,
+      },
+      {
+        mistake: 'returns the least frequent strings first',
+        code: code`
+          from collections import Counter
+
+
+          def top_k(words, k):
+              counts = Counter(words)
+              return sorted(counts, key=lambda w: (counts[w], w))[:k]
+        `,
+      },
+      {
+        mistake: 'returns (string, count) pairs instead of strings',
+        code: code`
+          from collections import Counter
+
+
+          def top_k(words, k):
+              counts = Counter(words)
+              return sorted(counts.items(), key=lambda p: (-p[1], p[0]))[:k]
+        `,
+      },
+      {
+        mistake: 'returns one string too many',
+        code: code`
+          from collections import Counter
+
+
+          def top_k(words, k):
+              counts = Counter(words)
+              return sorted(counts, key=lambda w: (-counts[w], w))[:k + 1]
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-retry-backoff',
@@ -296,6 +654,8 @@ export default defineExercises([
       { call: 'trial(5, 3)', expect: "('ValueError', 3, [0.5, 1.0], 'work')" },
       { call: 'trial(1, 3, exc=KeyError, retry_on=(ValueError,))', expect: "('KeyError', 1, [], 'work')" },
       { call: 'trial(3, 4)', expect: "('ok', 4, [0.5, 1.0, 2.0], 'work')" },
+      { call: 'retry(2, 0, lambda s: None)(lambda a, b=1: a + b)(1, b=5)', expect: '6' },
+      { call: '(lambda calls: (lambda w: (raises(w, ZeroDivisionError), raises(w, ZeroDivisionError), len(calls)))(retry(3, 0, lambda s: None)(lambda: calls.append(1) or 1 / 0)))([])', expect: '(True, True, 6)' },
     ],
     hints: [
       'There are three levels: `retry(...)` returns `decorator`, which takes the function and returns `wrapper`, which is what callers actually call.',
@@ -307,6 +667,123 @@ export default defineExercises([
     references: [{ title: 'Python: functools.wraps', url: `${PY}/library/functools.html#functools.wraps`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'sleeps once more after the last failed attempt',
+        code: code`
+          import functools
+
+
+          def retry(times, base_delay, sleep, retry_on=(Exception,)):
+              def decorator(fn):
+                  @functools.wraps(fn)
+                  def wrapper(*args, **kwargs):
+                      for attempt in range(times):
+                          try:
+                              return fn(*args, **kwargs)
+                          except retry_on:
+                              sleep(base_delay * 2 ** attempt)
+                              if attempt == times - 1:
+                                  raise
+
+                  return wrapper
+
+              return decorator
+        `,
+      },
+      {
+        mistake: 'retries on every exception, ignoring retry_on',
+        code: code`
+          import functools
+
+
+          def retry(times, base_delay, sleep, retry_on=(Exception,)):
+              def decorator(fn):
+                  @functools.wraps(fn)
+                  def wrapper(*args, **kwargs):
+                      for attempt in range(times):
+                          try:
+                              return fn(*args, **kwargs)
+                          except Exception:
+                              if attempt == times - 1:
+                                  raise
+                              sleep(base_delay * 2 ** attempt)
+
+                  return wrapper
+
+              return decorator
+        `,
+      },
+      {
+        mistake: 'linear backoff instead of exponential',
+        code: code`
+          import functools
+
+
+          def retry(times, base_delay, sleep, retry_on=(Exception,)):
+              def decorator(fn):
+                  @functools.wraps(fn)
+                  def wrapper(*args, **kwargs):
+                      for attempt in range(times):
+                          try:
+                              return fn(*args, **kwargs)
+                          except retry_on:
+                              if attempt == times - 1:
+                                  raise
+                              sleep(base_delay * (attempt + 1))
+
+                  return wrapper
+
+              return decorator
+        `,
+      },
+      {
+        mistake: 'does not keep the name of the wrapped function',
+        code: code`
+          def retry(times, base_delay, sleep, retry_on=(Exception,)):
+              def decorator(fn):
+                  def wrapper(*args, **kwargs):
+                      for attempt in range(times):
+                          try:
+                              return fn(*args, **kwargs)
+                          except retry_on:
+                              if attempt == times - 1:
+                                  raise
+                              sleep(base_delay * 2 ** attempt)
+
+                  return wrapper
+
+              return decorator
+        `,
+      },
+      {
+        mistake: 'the attempt counter lives outside the wrapper, so it leaks between calls',
+        code: code`
+          import functools
+
+
+          def retry(times, base_delay, sleep, retry_on=(Exception,)):
+              def decorator(fn):
+                  attempt = 0
+
+                  @functools.wraps(fn)
+                  def wrapper(*args, **kwargs):
+                      nonlocal attempt
+                      while True:
+                          try:
+                              return fn(*args, **kwargs)
+                          except retry_on:
+                              if attempt == times - 1:
+                                  raise
+                              sleep(base_delay * 2 ** attempt)
+                              attempt += 1
+
+                  return wrapper
+
+              return decorator
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-allocate',
@@ -342,6 +819,9 @@ export default defineExercises([
       { call: 'allocate(10, [0, 1])', expect: '[0, 10]' },
       { call: 'allocate(7, [1, 1, 1, 1])', expect: '[2, 2, 2, 1]' },
       { call: 'sum(allocate(999_999_999_999, [1, 1, 1, 1, 1, 1, 1]))', expect: '999_999_999_999' },
+      { call: 'allocate(10, [3, 3, 1])', expect: '[4, 4, 2]' },
+      { call: 'allocate(1, [0, 1, 1])', expect: '[0, 1, 0]' },
+      { call: 'allocate(10**20, [1, 1, 1])', expect: '[33333333333333333334, 33333333333333333333, 33333333333333333333]' },
     ],
     hints: [
       'Stay in integers. The share rounded down is `total_cents * ratio // sum(ratios)`.',
@@ -353,6 +833,64 @@ export default defineExercises([
     references: [{ title: 'Python: Floating-point arithmetic, issues and limitations', url: `${PY}/tutorial/floatingpoint.html`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'rounds every share independently, so cents appear or vanish',
+        code: code`
+          def allocate(total_cents, ratios):
+              weight = sum(ratios)
+              return [round(total_cents * r / weight) for r in ratios]
+        `,
+      },
+      {
+        mistake: 'gives all the leftover cents to the last share',
+        code: code`
+          def allocate(total_cents, ratios):
+              weight = sum(ratios)
+              shares = [total_cents * r // weight for r in ratios]
+              shares[-1] += total_cents - sum(shares)
+              return shares
+        `,
+      },
+      {
+        mistake: 'gives the leftover cents to the first shares instead of the largest remainders',
+        code: code`
+          def allocate(total_cents, ratios):
+              weight = sum(ratios)
+              shares = [total_cents * r // weight for r in ratios]
+              for i in range(total_cents - sum(shares)):
+                  shares[i] += 1
+              return shares
+        `,
+      },
+      {
+        mistake: 'computes the floor with floats, which loses precision on large amounts',
+        code: code`
+          def allocate(total_cents, ratios):
+              weight = sum(ratios)
+              shares = [int(total_cents * r / weight) for r in ratios]
+              leftover = total_cents - sum(shares)
+              order = sorted(range(len(ratios)), key=lambda i: (-(total_cents * ratios[i] / weight - shares[i]), i))
+              for i in order[:leftover]:
+                  shares[i] += 1
+              return shares
+        `,
+      },
+      {
+        mistake: 'ties on the remainder go to the later share',
+        code: code`
+          def allocate(total_cents, ratios):
+              weight = sum(ratios)
+              shares = [total_cents * r // weight for r in ratios]
+              remainders = [total_cents * r % weight for r in ratios]
+              leftover = total_cents - sum(shares)
+              order = sorted(range(len(ratios)), key=lambda i: (-remainders[i], -i))
+              for i in order[:leftover]:
+                  shares[i] += 1
+              return shares
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-in-order-delivery',
@@ -393,6 +931,8 @@ export default defineExercises([
       { call: "deliver_in_order([('a', 1), ('a', 3), ('a', 4)])", expect: "[('a', 1)]" },
       { call: "deliver_in_order([('a', 3), ('a', 3), ('a', 2), ('a', 1), ('a', 2)])", expect: "[('a', 1), ('a', 2), ('a', 3)]" },
       { call: 'deliver_in_order([])', expect: '[]' },
+      { call: "deliver_in_order([('a', 2), ('b', 1), ('a', 1), ('b', 1), ('b', 3), ('b', 2)])", expect: "[('b', 1), ('a', 1), ('a', 2), ('b', 2), ('b', 3)]" },
+      { call: "deliver_in_order([('a', 1), ('a', 1), ('a', 1)])", expect: "[('a', 1)]" },
     ],
     hints: [
       'Per key you need one number: the next sequence you are allowed to deliver.',
@@ -404,6 +944,88 @@ export default defineExercises([
     references: [{ title: 'Apache Kafka documentation: Message delivery semantics', url: 'https://kafka.apache.org/documentation/#semantics', kind: 'official' }],
     estimatedMinutes: 15,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'delivers an event as soon as it arrives, without holding back a gap',
+        code: code`
+          def deliver_in_order(events):
+              seen = set()
+              out = []
+              for event in events:
+                  if event not in seen:
+                      seen.add(event)
+                      out.append(event)
+              return out
+        `,
+      },
+      {
+        mistake: 'drops events that arrive early instead of holding them back',
+        code: code`
+          def deliver_in_order(events):
+              next_seq = {}
+              out = []
+              for key, seq in events:
+                  if seq == next_seq.get(key, 1):
+                      out.append((key, seq))
+                      next_seq[key] = seq + 1
+              return out
+        `,
+      },
+      {
+        mistake: 'releases only one held event when a gap fills, not the whole run',
+        code: code`
+          def deliver_in_order(events):
+              next_seq = {}
+              held = {}
+              out = []
+              for key, seq in events:
+                  expected = next_seq.get(key, 1)
+                  if seq < expected:
+                      continue
+                  if seq == expected:
+                      out.append((key, seq))
+                      next_seq[key] = expected + 1
+                      if held.get(key) and expected + 1 in held[key]:
+                          held[key].remove(expected + 1)
+                          out.append((key, expected + 1))
+                          next_seq[key] = expected + 2
+                  else:
+                      held.setdefault(key, set()).add(seq)
+              return out
+        `,
+      },
+      {
+        mistake: 'one global sequence counter shared by all keys',
+        code: code`
+          def deliver_in_order(events):
+              expected = 1
+              held = set()
+              out = []
+              for key, seq in events:
+                  if seq < expected:
+                      continue
+                  held.add((key, seq))
+                  progressed = True
+                  while progressed:
+                      progressed = False
+                      for k, s in sorted(held):
+                          if s == expected:
+                              held.remove((k, s))
+                              out.append((k, s))
+                              expected += 1
+                              progressed = True
+                              break
+              return out
+        `,
+      },
+      {
+        mistake: 'sorts the whole input by key and sequence, which ignores arrival order and gaps',
+        code: code`
+          def deliver_in_order(events):
+              return sorted(set(events))
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-deploy-order',
@@ -455,6 +1077,9 @@ export default defineExercises([
       { call: 'deploy_order({})', expect: '[]' },
       { call: "raises(lambda: deploy_order({'a': ['b'], 'b': ['a']}), ValueError)", expect: 'True' },
       { call: "raises(lambda: deploy_order({'a': ['a']}), ValueError)", expect: 'True' },
+      { call: "deploy_order({'a': ['z'], 'b': []})", expect: "['b', 'z', 'a']" },
+      { call: "raises(lambda: deploy_order({'a': ['b'], 'b': ['c'], 'c': ['a']}), ValueError)", expect: 'True' },
+      { call: "raises(lambda: deploy_order({'ok': [], 'x': ['y'], 'y': ['z'], 'z': ['x']}), ValueError)", expect: 'True' },
     ],
     hints: [
       'This is a topological sort. Kahn\'s algorithm: repeatedly take a service with no unmet dependencies and remove it from the others.',
@@ -466,6 +1091,139 @@ export default defineExercises([
     references: [{ title: 'Python: graphlib.TopologicalSorter', url: `${PY}/library/graphlib.html`, kind: 'official' }],
     estimatedMinutes: 15,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'takes ready services in the order they were declared, not alphabetically',
+        code: code`
+          from collections import deque
+
+
+          def deploy_order(dependencies):
+              pending = {s: set(d) for s, d in dependencies.items()}
+              for deps in dependencies.values():
+                  for dep in deps:
+                      pending.setdefault(dep, set())
+              queue = deque(s for s, d in pending.items() if not d)
+              order = []
+              while queue:
+                  s = queue.popleft()
+                  order.append(s)
+                  for t, d in pending.items():
+                      if s in d:
+                          d.discard(s)
+                          if not d:
+                              queue.append(t)
+              if len(order) != len(pending):
+                  raise ValueError('cycle')
+              return order
+        `,
+      },
+      {
+        mistake: 'leaves out services that only appear as a dependency',
+        code: code`
+          import heapq
+
+
+          def deploy_order(dependencies):
+              pending = {s: set(d) for s, d in dependencies.items()}
+              ready = [s for s, d in pending.items() if not d]
+              heapq.heapify(ready)
+              order = []
+              while ready:
+                  s = heapq.heappop(ready)
+                  order.append(s)
+                  for t, d in pending.items():
+                      if s in d:
+                          d.discard(s)
+                          if not d:
+                              heapq.heappush(ready, t)
+              if len(order) != len(pending):
+                  raise ValueError('cycle')
+              return order
+        `,
+      },
+      {
+        mistake: 'does not detect cycles and returns a partial order',
+        code: code`
+          import heapq
+
+
+          def deploy_order(dependencies):
+              pending = {s: set(d) for s, d in dependencies.items()}
+              for deps in dependencies.values():
+                  for dep in deps:
+                      pending.setdefault(dep, set())
+              ready = [s for s, d in pending.items() if not d]
+              heapq.heapify(ready)
+              order = []
+              while ready:
+                  s = heapq.heappop(ready)
+                  order.append(s)
+                  for t, d in pending.items():
+                      if s in d:
+                          d.discard(s)
+                          if not d:
+                              heapq.heappush(ready, t)
+              return order
+        `,
+      },
+      {
+        mistake: 'only detects cycles of length one or two',
+        code: code`
+          import heapq
+
+
+          def deploy_order(dependencies):
+              for s, deps in dependencies.items():
+                  for dep in deps:
+                      if dep == s or s in dependencies.get(dep, []):
+                          raise ValueError('cycle')
+              pending = {s: set(d) for s, d in dependencies.items()}
+              for deps in dependencies.values():
+                  for dep in deps:
+                      pending.setdefault(dep, set())
+              ready = [s for s, d in pending.items() if not d]
+              heapq.heapify(ready)
+              order = []
+              while ready:
+                  s = heapq.heappop(ready)
+                  order.append(s)
+                  for t, d in pending.items():
+                      if s in d:
+                          d.discard(s)
+                          if not d:
+                              heapq.heappush(ready, t)
+              return order
+        `,
+      },
+      {
+        mistake: 'depth-first search visiting names alphabetically, which is not alphabetical among the ready services',
+        code: code`
+          def deploy_order(dependencies):
+              graph = {s: list(d) for s, d in dependencies.items()}
+              for deps in dependencies.values():
+                  for dep in deps:
+                      graph.setdefault(dep, [])
+              state = {}
+              order = []
+
+              def visit(s):
+                  if state.get(s) == 1:
+                      raise ValueError('cycle')
+                  if state.get(s) == 2:
+                      return
+                  state[s] = 1
+                  for dep in sorted(graph[s]):
+                      visit(dep)
+                  state[s] = 2
+                  order.append(s)
+
+              for s in sorted(graph):
+                  visit(s)
+              return order
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-batched',
@@ -503,6 +1261,9 @@ export default defineExercises([
       { call: 'list(batched((n * n for n in range(5)), 4))', expect: '[[0, 1, 4, 9], [16]]' },
       { call: '[b for b in batched(range(4), 2)]', expect: '[[0, 1], [2, 3]]' },
       { call: 'raises(lambda: list(batched([1], 0)), ValueError)', expect: 'True' },
+      { call: '(lambda it: (next(batched(it, 2)), next(it)))(iter(range(10)))', expect: '([0, 1], 2)' },
+      { call: 'raises(lambda: list(batched([1, 2], -1)), ValueError)', expect: 'True' },
+      { call: '(lambda out: out[0] is not out[1] and out[0] == [1, 2])(list(batched([1, 2, 1, 2], 2)))', expect: 'True' },
     ],
     hints: [
       'A function containing `yield` is a generator: its body runs only as the caller asks for values.',
@@ -517,6 +1278,81 @@ export default defineExercises([
     ],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'slices the input, which fails on generators and infinite iterators',
+        code: code`
+          def batched(iterable, size):
+              if size < 1:
+                  raise ValueError('size')
+              for i in range(0, len(iterable), size):
+                  yield list(iterable[i:i + size])
+        `,
+      },
+      {
+        mistake: 'yields tuples instead of lists',
+        code: code`
+          def batched(iterable, size):
+              if size < 1:
+                  raise ValueError('size')
+              batch = []
+              for item in iterable:
+                  batch.append(item)
+                  if len(batch) == size:
+                      yield tuple(batch)
+                      batch = []
+              if batch:
+                  yield tuple(batch)
+        `,
+      },
+      {
+        mistake: 'yields an empty list at the end when the length is a multiple of size',
+        code: code`
+          def batched(iterable, size):
+              if size < 1:
+                  raise ValueError('size')
+              batch = []
+              for item in iterable:
+                  batch.append(item)
+                  if len(batch) == size:
+                      yield batch
+                      batch = []
+              yield batch
+        `,
+      },
+      {
+        mistake: 'reads one item ahead of what it has yielded',
+        code: code`
+          def batched(iterable, size):
+              if size < 1:
+                  raise ValueError('size')
+              batch = []
+              for item in iterable:
+                  if len(batch) == size:
+                      yield batch
+                      batch = []
+                  batch.append(item)
+              if batch:
+                  yield batch
+        `,
+      },
+      {
+        mistake: 'accepts a negative size (only rejects zero)',
+        code: code`
+          def batched(iterable, size):
+              if size == 0:
+                  raise ValueError('size')
+              batch = []
+              for item in iterable:
+                  batch.append(item)
+                  if len(batch) == size:
+                      yield batch
+                      batch = []
+              if batch:
+                  yield batch
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-first-bad-build',
@@ -562,6 +1398,10 @@ export default defineExercises([
       { call: 'probe(1_000_000, 765_432)', expect: '(765432, True)' },
       { call: 'probe(1_000_000, 1)', expect: '(1, True)' },
       { call: 'probe(1_000_000, 1_000_000)', expect: '(1000000, True)' },
+      { call: 'probe(2, 1)', expect: '(1, True)' },
+      { call: 'probe(3, 2)', expect: '(2, True)' },
+      { call: 'probe(7, 4)', expect: '(4, True)' },
+      { call: 'probe(1_000_000, 500_000)', expect: '(500000, True)' },
     ],
     hints: [
       'The builds are "good, good, ..., bad, bad": a sorted sequence of booleans. Search for the boundary.',
@@ -573,6 +1413,70 @@ export default defineExercises([
     references: [{ title: 'Python: bisect', url: `${PY}/library/bisect.html`, kind: 'official' }],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'linear scan from build 1',
+        code: code`
+          def first_bad(n, is_bad):
+              for build in range(1, n + 1):
+                  if is_bad(build):
+                      return build
+        `,
+      },
+      {
+        mistake: 'upper bound n - 1 misses the case where only the last build is bad',
+        code: code`
+          def first_bad(n, is_bad):
+              lo, hi = 1, n - 1
+              while lo < hi:
+                  mid = (lo + hi) // 2
+                  if is_bad(mid):
+                      hi = mid
+                  else:
+                      lo = mid + 1
+              return lo
+        `,
+      },
+      {
+        mistake: 'returns the first bad build the search happens to hit',
+        code: code`
+          def first_bad(n, is_bad):
+              lo, hi = 1, n
+              while lo <= hi:
+                  mid = (lo + hi) // 2
+                  if is_bad(mid):
+                      return mid
+                  lo = mid + 1
+        `,
+      },
+      {
+        mistake: 'jumps in steps of sqrt(n) and then scans, which is O(sqrt n) checks',
+        code: code`
+          def first_bad(n, is_bad):
+              step = max(1, int(n ** 0.5))
+              lo = 1
+              while lo + step <= n and not is_bad(lo + step - 1):
+                  lo += step
+              for build in range(lo, n + 1):
+                  if is_bad(build):
+                      return build
+        `,
+      },
+      {
+        mistake: 'always returns one build late once the first bad one is found',
+        code: code`
+          def first_bad(n, is_bad):
+              lo, hi = 1, n
+              while lo < hi:
+                  mid = (lo + hi) // 2
+                  if is_bad(mid):
+                      hi = mid
+                  else:
+                      lo = mid + 1
+              return min(lo + 1, n)
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-money-value-object',
@@ -630,6 +1534,11 @@ export default defineExercises([
       { call: "raises(lambda: setattr(Money(1, 'EUR'), 'cents', 2), AttributeError)", expect: 'True' },
       { call: "sorted([Money(300, 'EUR'), Money(100, 'EUR'), Money(200, 'EUR')])[0].cents", expect: '100' },
       { call: "raises(lambda: Money(1, 'EUR') + 1, TypeError)", expect: 'True' },
+      { call: "raises(lambda: Money(1, 'EUR') < Money(2, 'USD'), ValueError)", expect: 'True' },
+      { call: "Money(1, 'EUR') + Money(2, 'EUR') == Money(3, 'EUR')", expect: 'True' },
+      { call: "hash(Money(7, 'EUR')) == hash(Money(7, 'EUR'))", expect: 'True' },
+      { call: "str(Money(-1999, 'USD'))", expect: "'-19.99 USD'" },
+      { call: "str(Money(0, 'EUR'))", expect: "'0.00 EUR'" },
     ],
     hints: [
       '`@dataclass(frozen=True)` generates `__init__`, `__eq__` and `__hash__` from the fields and blocks assignment.',
@@ -644,6 +1553,154 @@ export default defineExercises([
     ],
     estimatedMinutes: 15,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'not frozen: fields can be assigned',
+        code: code`
+          from dataclasses import dataclass
+
+
+          @dataclass
+          class Money:
+              cents: int
+              currency: str
+
+              def __hash__(self):
+                  return hash((self.cents, self.currency))
+
+              def __add__(self, other):
+                  if not isinstance(other, Money):
+                      return NotImplemented
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return Money(self.cents + other.cents, self.currency)
+
+              def __lt__(self, other):
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return self.cents < other.cents
+
+              def __str__(self):
+                  sign = '-' if self.cents < 0 else ''
+                  units, cents = divmod(abs(self.cents), 100)
+                  return f'{sign}{units}.{cents:02d} {self.currency}'
+        `,
+      },
+      {
+        mistake: 'compares and adds amounts of different currencies without error',
+        code: code`
+          from dataclasses import dataclass
+
+
+          @dataclass(frozen=True)
+          class Money:
+              cents: int
+              currency: str
+
+              def __add__(self, other):
+                  if not isinstance(other, Money):
+                      return NotImplemented
+                  return Money(self.cents + other.cents, self.currency)
+
+              def __lt__(self, other):
+                  return self.cents < other.cents
+
+              def __str__(self):
+                  sign = '-' if self.cents < 0 else ''
+                  units, cents = divmod(abs(self.cents), 100)
+                  return f'{sign}{units}.{cents:02d} {self.currency}'
+        `,
+      },
+      {
+        mistake: 'ordering ignores the currency check (only addition checks)',
+        code: code`
+          from dataclasses import dataclass
+
+
+          @dataclass(frozen=True)
+          class Money:
+              cents: int
+              currency: str
+
+              def __add__(self, other):
+                  if not isinstance(other, Money):
+                      return NotImplemented
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return Money(self.cents + other.cents, self.currency)
+
+              def __lt__(self, other):
+                  return self.cents < other.cents
+
+              def __str__(self):
+                  sign = '-' if self.cents < 0 else ''
+                  units, cents = divmod(abs(self.cents), 100)
+                  return f'{sign}{units}.{cents:02d} {self.currency}'
+        `,
+      },
+      {
+        mistake: 'formats negative amounts with floor division, giving -1.95',
+        code: code`
+          from dataclasses import dataclass
+
+
+          @dataclass(frozen=True)
+          class Money:
+              cents: int
+              currency: str
+
+              def __add__(self, other):
+                  if not isinstance(other, Money):
+                      return NotImplemented
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return Money(self.cents + other.cents, self.currency)
+
+              def __lt__(self, other):
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return self.cents < other.cents
+
+              def __str__(self):
+                  return f'{self.cents // 100}.{self.cents % 100:02d} {self.currency}'
+        `,
+      },
+      {
+        mistake: 'equality and hash use the cents only, so currencies collide',
+        code: code`
+          class Money:
+              def __init__(self, cents, currency):
+                  object.__setattr__(self, 'cents', cents)
+                  object.__setattr__(self, 'currency', currency)
+
+              def __setattr__(self, name, value):
+                  raise AttributeError(name)
+
+              def __eq__(self, other):
+                  return isinstance(other, Money) and self.cents == other.cents
+
+              def __hash__(self):
+                  return hash(self.cents)
+
+              def __add__(self, other):
+                  if not isinstance(other, Money):
+                      return NotImplemented
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return Money(self.cents + other.cents, self.currency)
+
+              def __lt__(self, other):
+                  if other.currency != self.currency:
+                      raise ValueError('currency')
+                  return self.cents < other.cents
+
+              def __str__(self):
+                  sign = '-' if self.cents < 0 else ''
+                  units, cents = divmod(abs(self.cents), 100)
+                  return f'{sign}{units}.{cents:02d} {self.currency}'
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-transaction-context',
@@ -714,6 +1771,8 @@ export default defineExercises([
       { call: "use(['insert a', 'insert b'], fail_at=1)", expect: "('KeyError', ['begin', 'insert a', 'rollback'])", example: true },
       { call: 'use([])', expect: "('ok', ['begin', 'commit'])" },
       { call: "use(['insert a'], fail_at=0)", expect: "('KeyError', ['begin', 'rollback'])" },
+      { call: '(lambda conn: (lambda cm: (cm.__enter__() is conn, cm.__exit__(KeyboardInterrupt, KeyboardInterrupt(), None), conn.log))(transaction(conn)))(FakeConnection())', expect: "(True, False, ['begin', 'rollback'])" },
+      { call: "use(['a', 'b', 'c'], fail_at=2)", expect: "('KeyError', ['begin', 'a', 'b', 'rollback'])" },
     ],
     hints: [
       'With `@contextmanager`, the code before `yield` is the entry, and an exception raised in the `with` block is re-raised **at the `yield`**.',
@@ -728,6 +1787,96 @@ export default defineExercises([
     ],
     estimatedMinutes: 10,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'commits in a finally block, so a failed transaction is also committed',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def transaction(conn):
+              conn.begin()
+              try:
+                  yield conn
+              except BaseException:
+                  conn.rollback()
+                  raise
+              finally:
+                  conn.commit()
+        `,
+      },
+      {
+        mistake: 'rolls back but swallows the exception',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def transaction(conn):
+              conn.begin()
+              try:
+                  yield conn
+              except BaseException:
+                  conn.rollback()
+              else:
+                  conn.commit()
+        `,
+      },
+      {
+        mistake: 'only rolls back on Exception, so KeyboardInterrupt leaves the transaction open',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def transaction(conn):
+              conn.begin()
+              try:
+                  yield conn
+              except Exception:
+                  conn.rollback()
+                  raise
+              else:
+                  conn.commit()
+        `,
+      },
+      {
+        mistake: 'never calls begin',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def transaction(conn):
+              try:
+                  yield conn
+              except BaseException:
+                  conn.rollback()
+                  raise
+              else:
+                  conn.commit()
+        `,
+      },
+      {
+        mistake: 'replaces the original exception with a new one',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def transaction(conn):
+              conn.begin()
+              try:
+                  yield conn
+              except BaseException:
+                  conn.rollback()
+                  raise RuntimeError('transaction failed')
+              else:
+                  conn.commit()
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-py-interest-half-even',
@@ -761,6 +1910,9 @@ export default defineExercises([
       { call: 'simple_interest_cents(10_000_000_000, 425, 31)', expect: '36095890' },
       { call: 'simple_interest_cents(0, 500, 30)', expect: '0' },
       { call: 'simple_interest_cents(100 * (10**16 + 3), 365, 50)', expect: '5000000000000002' },
+      { call: 'simple_interest_cents(1100, 365, 50)', expect: '6' },
+      { call: 'simple_interest_cents(100, 365, 1000)', expect: '10' },
+      { call: 'simple_interest_cents(1_000_000, 0, 365)', expect: '0' },
     ],
     hints: [
       'Write the result as one exact fraction: `principal_cents * rate_bps * days` over `10_000 * 365`.',
@@ -775,5 +1927,54 @@ export default defineExercises([
     ],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'float arithmetic with round(), which misjudges exact halves',
+        code: code`
+          def simple_interest_cents(principal_cents, rate_bps, days):
+              return round(principal_cents * rate_bps / 10_000 * days / 365)
+        `,
+      },
+      {
+        mistake: 'rounds halves up',
+        code: code`
+          def simple_interest_cents(principal_cents, rate_bps, days):
+              numerator = principal_cents * rate_bps * days
+              denominator = 10_000 * 365
+              return (2 * numerator + denominator) // (2 * denominator)
+        `,
+      },
+      {
+        mistake: 'truncates instead of rounding',
+        code: code`
+          def simple_interest_cents(principal_cents, rate_bps, days):
+              return principal_cents * rate_bps * days // (10_000 * 365)
+        `,
+      },
+      {
+        mistake: 'rounds halves down',
+        code: code`
+          def simple_interest_cents(principal_cents, rate_bps, days):
+              numerator = principal_cents * rate_bps * days
+              denominator = 10_000 * 365
+              cents, remainder = divmod(numerator, denominator)
+              if 2 * remainder > denominator:
+                  cents += 1
+              return cents
+        `,
+      },
+      {
+        mistake: 'rounds each day separately and multiplies',
+        code: code`
+          def simple_interest_cents(principal_cents, rate_bps, days):
+              daily = principal_cents * rate_bps
+              denominator = 10_000 * 365
+              cents, remainder = divmod(daily, denominator)
+              if 2 * remainder > denominator or (2 * remainder == denominator and cents % 2 == 1):
+                  cents += 1
+              return cents * days
+        `,
+      },
+    ],
   },
 ])

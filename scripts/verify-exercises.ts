@@ -1,8 +1,12 @@
 /**
  * Verifies every Code Lab exercise by really running it:
  *
- *   - SQL: the setup loads, the reference solution returns rows, and the starter does not already pass.
+ *   - SQL: every data set loads, the reference solution returns rows on each, and the starter
+ *     does not already pass.
  *   - Python: the reference solution passes every case, and the starter does not.
+ *   - Both: every negative solution (a known mistake) is rejected, so the tests are known to
+ *     catch it. An extra SQL data set that rejects none of the negatives is reported, because
+ *     it adds nothing the visible data does not already check.
  *
  * It uses the same engines the browser uses (PGlite and Pyodide) and the same grading code.
  *
@@ -18,12 +22,14 @@ interface Base {
   id: string
   starter: string
   solution: string
+  negatives?: { mistake: string; code: string }[]
 }
 interface Sql extends Base {
   kind: 'sql'
   setup: string
   ordered: boolean
   check?: string
+  datasets?: { label: string; setup: string }[]
 }
 interface Python extends Base {
   kind: 'python'
@@ -86,7 +92,21 @@ try {
           if (!own.verdict.ok) fail(e.id, `solution does not pass its own grading: ${own.verdict.message}`)
           const start = await sqlRun.submitSql(db, e, e.starter)
           if (start.verdict.ok) fail(e.id, 'the starter already passes')
-          else console.log(`  ok    ${e.id}  (${reference.table.rows.length} rows; starter: ${start.error ? 'error' : start.verdict.message})`)
+          for (const set of e.datasets ?? []) {
+            const r = await sqlRun.runSql(db, set.setup, e.solution, e.check)
+            if (r.error || !r.table?.rows.length) fail(e.id, `data set "${set.label}": the solution ${r.error ? `fails: ${r.error.message}` : 'returns no rows'}`)
+          }
+          for (const n of e.negatives ?? []) {
+            const v = await sqlRun.submitSql(db, e, n.code)
+            if (v.verdict.ok) fail(e.id, `negative solution passes (${n.mistake})`)
+          }
+          for (const set of e.datasets ?? []) {
+            const only = { ...e, setup: set.setup, datasets: [] }
+            let catches = 0
+            for (const n of e.negatives ?? []) if (!(await sqlRun.submitSql(db, only, n.code)).verdict.ok) catches += 1
+            if (!catches) console.log(`  note  ${e.id}: data set "${set.label}" rejects none of the negative solutions`)
+          }
+          if (!start.verdict.ok) console.log(`  ok    ${e.id}  (${reference.table.rows.length} rows, ${1 + (e.datasets ?? []).length} data set(s), ${(e.negatives ?? []).length} negative(s); starter: ${start.error ? 'error' : start.verdict.message})`)
         }
       } catch (error) {
         fail(e.id, String(error))
@@ -114,7 +134,10 @@ try {
         } else {
           const start = run(e, e.starter)
           if (grade.pythonScore(start).correct) fail(e.id, 'the starter already passes')
-          else console.log(`  ok    ${e.id}  (${score.total} cases)`)
+          for (const n of e.negatives ?? []) {
+            if (grade.pythonScore(run(e, n.code)).correct) fail(e.id, `negative solution passes (${n.mistake})`)
+          }
+          if (!grade.pythonScore(start).correct) console.log(`  ok    ${e.id}  (${score.total} cases, ${(e.negatives ?? []).length} negative(s))`)
         }
       } catch (error) {
         fail(e.id, String(error))

@@ -28,8 +28,9 @@ It includes:
   SQL runs on PostgreSQL ([PGlite](https://pglite.dev)) and is graded by comparing your
   result with a reference result; you can also ask for the real execution plan. Python
   runs on CPython ([Pyodide](https://pyodide.org)) against test cases. Both engines are
-  WebAssembly builds served from this site and run in a Web Worker, so nothing you type
-  leaves the tab and an endless loop is stopped after ten seconds.
+  WebAssembly builds served from this site. Each runs in its own Web Worker that is
+  stopped after ten seconds, cannot reach other origins, and cannot open the site's
+  storage; see "Code Lab isolation" below for exactly what is enforced.
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.
@@ -71,8 +72,38 @@ Scores are learning indicators, not predictions of interview outcomes.
   and **Import** to restore it or move it to another browser. If IndexedDB is not
   available (some private-browsing modes), the app runs in memory, shows a "not saved"
   banner, and loses progress when the tab closes.
-- The page makes no network calls at runtime. Fonts are self-hosted, and there is no
-  analytics or tracking.
+- The app sends no data anywhere. It requests only files from its own origin (the page,
+  its scripts, the content, fonts and, when first used, the code engines). There is no
+  analytics or tracking. Links to documentation open other sites only when you click them.
+
+### Code Lab isolation
+
+Code you write in the Code Lab runs in your browser. What stops it from reaching beyond
+the tab, and what does not:
+
+- **Enforced by the browser:** the production page carries a Content Security Policy
+  (`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, no `eval`). The engine
+  workers are started from `blob:` URLs so that they inherit it. Requests to other origins,
+  remote scripts and `eval` are refused.
+- **Enforced by the worker:** once an engine has loaded, its worker deletes `fetch`,
+  `XMLHttpRequest`, `WebSocket`, `EventSource`, `indexedDB`, `caches`,
+  `navigator.storage`, `Worker`, `BroadcastChannel` and similar APIs from its own scope,
+  and package loading is switched off. If the browser does not let it delete one, the
+  engine refuses to run code.
+- **Tested:** a Playwright test runs Python that tries each of these routes, with the
+  service worker blocked and allowed, and fails if any request leaves the origin.
+- **Limits:**
+  - GitHub Pages cannot send HTTP headers, so the policy is a `<meta>` tag. It cannot
+    set `frame-ancestors` or report violations.
+  - A browser that does not apply a page's policy to `blob:` workers is protected by the
+    worker's own clean-up alone.
+  - Same-origin requests stay possible in principle, because the engines load their own
+    files; there is nothing on this origin that accepts data.
+  - Grading runs in the same tab as your code, so it is not tamper-proof. It is built so
+    that honest mistakes fail, not to stop deliberate cheating.
+
+[SECURITY.md](SECURITY.md) lists each protection, where it is implemented, and how to
+report a problem.
 
 ## Getting started
 

@@ -4,7 +4,7 @@ import type { SqlRunOutput, SqlSubmitOutput } from '@/domain/exercise/sqlRun'
 /** Requests the page sends to an engine worker, and what each returns. */
 export interface SqlRequests {
   run: { payload: { setup: string; sql: string; check?: string | undefined }; result: SqlRunOutput }
-  submit: { payload: { setup: string; solution: string; ordered: boolean; check?: string | undefined; sql: string }; result: SqlSubmitOutput }
+  submit: { payload: { setup: string; solution: string; ordered: boolean; check?: string | undefined; datasets?: { label: string; setup: string }[] | undefined; sql: string }; result: SqlSubmitOutput }
 }
 
 export interface PythonRequests {

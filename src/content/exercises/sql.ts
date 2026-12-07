@@ -30,6 +30,8 @@ const SHOP = code`
     (110, 1, 'PAID',      210.00, '2026-03-09 17:10');
 `
 
+const withRows = (base: string, extra: string): string => `${base}\n${extra}`
+
 const PG = 'https://www.postgresql.org/docs/current'
 
 export default defineExercises([
@@ -65,6 +67,65 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Subquery Expressions (EXISTS, NOT IN)', url: `${PG}/functions-subquery.html`, kind: 'official' }],
     estimatedMinutes: 5,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Inner join with status <> PAID, so customers without orders are lost and customers who also paid are included',
+        code: code`
+          SELECT DISTINCT c.id, c.name
+          FROM customers c
+          JOIN orders o ON o.customer_id = c.id
+          WHERE o.status <> 'PAID'
+          ORDER BY c.id;
+        `,
+      },
+      {
+        mistake: 'LEFT JOIN with the status test in WHERE, so a customer with both paid and unpaid orders is returned',
+        code: code`
+          SELECT DISTINCT c.id, c.name
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id
+          WHERE o.status IS DISTINCT FROM 'PAID'
+          ORDER BY c.id;
+        `,
+      },
+      {
+        mistake: 'NOT IN over the non-paid orders instead of the paid ones',
+        code: code`
+          SELECT c.id, c.name
+          FROM customers c
+          WHERE c.id NOT IN (SELECT customer_id FROM orders WHERE status <> 'PAID')
+          ORDER BY c.id;
+        `,
+      },
+      {
+        mistake: 'HAVING over an inner join, so customers with no orders at all disappear',
+        code: code`
+          SELECT c.id, c.name
+          FROM customers c
+          JOIN orders o ON o.customer_id = c.id
+          GROUP BY c.id, c.name
+          HAVING COUNT(*) FILTER (WHERE o.status = 'PAID') = 0
+          ORDER BY c.id;
+        `,
+      },
+      {
+        mistake: 'Hard-coded rows copied from the visible result',
+        code: code`
+          SELECT * FROM (VALUES (4, 'Dimitri'), (5, 'Eva')) v(id, name) ORDER BY id;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'customers with only refunded orders, or none',
+        setup: withRows(SHOP, code`
+          INSERT INTO customers VALUES (6, 'Farah', 'GR'), (7, 'Gus', 'FR');
+          INSERT INTO orders VALUES
+            (201, 6, 'REFUNDED', 25.00, '2026-03-12 09:00'),
+            (202, 1, 'REFUNDED', 10.00, '2026-03-13 09:00');
+        `),
+      },
+    ],
   },
   {
     id: 'exercise-sql-revenue-per-customer',
@@ -98,6 +159,68 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Joined Tables', url: `${PG}/queries-table-expressions.html`, kind: 'official' }],
     estimatedMinutes: 6,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Status filter in WHERE turns the LEFT JOIN into an inner join, so customers without paid orders vanish',
+        code: code`
+          SELECT c.name, COUNT(o.id) AS paid_orders, COALESCE(SUM(o.total), 0) AS revenue
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id
+          WHERE o.status = 'PAID'
+          GROUP BY c.id, c.name
+          ORDER BY revenue DESC, c.name;
+        `,
+      },
+      {
+        mistake: 'COUNT(*) counts the NULL-extended row, so customers without paid orders show 1',
+        code: code`
+          SELECT c.name, COUNT(*) AS paid_orders, COALESCE(SUM(o.total), 0) AS revenue
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID'
+          GROUP BY c.id, c.name
+          ORDER BY revenue DESC, c.name;
+        `,
+      },
+      {
+        mistake: 'No COALESCE around SUM, so revenue is NULL instead of 0',
+        code: code`
+          SELECT c.name, COUNT(o.id) AS paid_orders, SUM(o.total) AS revenue
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID'
+          GROUP BY c.id, c.name
+          ORDER BY revenue DESC NULLS LAST, c.name;
+        `,
+      },
+      {
+        mistake: 'Status condition missing, so cancelled and refunded orders count as revenue',
+        code: code`
+          SELECT c.name, COUNT(o.id) AS paid_orders, COALESCE(SUM(o.total), 0) AS revenue
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id
+          GROUP BY c.id, c.name
+          ORDER BY revenue DESC, c.name;
+        `,
+      },
+      {
+        mistake: 'Ties on revenue broken by id instead of by name',
+        code: code`
+          SELECT c.name, COUNT(o.id) AS paid_orders, COALESCE(SUM(o.total), 0) AS revenue
+          FROM customers c
+          LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'PAID'
+          GROUP BY c.id, c.name
+          ORDER BY revenue DESC, c.id;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'tied revenue where id order differs from name order',
+        setup: withRows(SHOP, code`
+          INSERT INTO customers VALUES (6, 'Aria', 'FR'), (7, 'Bo', 'GR');
+          INSERT INTO orders VALUES (201, 7, 'CANCELLED', 30.00, '2026-03-12 09:00');
+        `),
+      },
+    ],
   },
   {
     id: 'exercise-sql-latest-order',
@@ -136,6 +259,82 @@ export default defineExercises([
     ],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Ordering ascending, so the oldest order is returned instead of the latest',
+        code: code`
+          SELECT name, order_id, status
+          FROM (
+            SELECT c.name, o.id AS order_id, o.status,
+                   ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.created_at, o.id) AS rn
+            FROM orders o JOIN customers c ON c.id = o.customer_id
+          ) r
+          WHERE rn = 1
+          ORDER BY name;
+        `,
+      },
+      {
+        mistake: 'Joining back on MAX(created_at) returns two rows when orders tie on the timestamp',
+        code: code`
+          SELECT c.name, o.id AS order_id, o.status
+          FROM orders o
+          JOIN customers c ON c.id = o.customer_id
+          WHERE o.created_at = (SELECT MAX(o2.created_at) FROM orders o2 WHERE o2.customer_id = o.customer_id)
+          ORDER BY c.name, o.id;
+        `,
+      },
+      {
+        mistake: 'No tie-breaker on id in the window ordering, so tied orders resolve arbitrarily',
+        code: code`
+          SELECT name, order_id, status
+          FROM (
+            SELECT c.name, o.id AS order_id, o.status,
+                   ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.created_at DESC) AS rn
+            FROM orders o JOIN customers c ON c.id = o.customer_id
+          ) r
+          WHERE rn = 1
+          ORDER BY name;
+        `,
+      },
+      {
+        mistake: 'Only PAID orders considered, although every status counts',
+        code: code`
+          SELECT name, order_id, status
+          FROM (
+            SELECT c.name, o.id AS order_id, o.status,
+                   ROW_NUMBER() OVER (PARTITION BY o.customer_id ORDER BY o.created_at DESC, o.id DESC) AS rn
+            FROM orders o JOIN customers c ON c.id = o.customer_id
+            WHERE o.status = 'PAID'
+          ) r
+          WHERE rn = 1
+          ORDER BY name;
+        `,
+      },
+      {
+        mistake: 'Starting from customers with a LEFT JOIN, so customers without orders appear with NULLs',
+        code: code`
+          SELECT name, order_id, status
+          FROM (
+            SELECT c.name, o.id AS order_id, o.status,
+                   ROW_NUMBER() OVER (PARTITION BY c.id ORDER BY o.created_at DESC, o.id DESC) AS rn
+            FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+          ) r
+          WHERE rn = 1
+          ORDER BY name;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'two orders of one customer with the same timestamp',
+        setup: withRows(SHOP, code`
+          INSERT INTO customers VALUES (6, 'Farah', 'GR');
+          INSERT INTO orders VALUES
+            (201, 6, 'PAID',      20.00, '2026-03-12 10:00'),
+            (202, 6, 'REFUNDED',  20.00, '2026-03-12 10:00');
+        `),
+      },
+    ],
   },
   {
     id: 'exercise-sql-month-over-month',
@@ -176,6 +375,95 @@ export default defineExercises([
     ],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'No status filter, so refunded and cancelled orders count as revenue',
+        code: code`
+          WITH monthly AS (
+            SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+            FROM orders
+            GROUP BY 1
+          )
+          SELECT to_char(m, 'YYYY-MM') AS month, revenue,
+                 revenue - LAG(revenue) OVER (ORDER BY m) AS change
+          FROM monthly
+          ORDER BY m;
+        `,
+      },
+      {
+        mistake: 'Window ordered descending, so each month is compared with the next one',
+        code: code`
+          WITH monthly AS (
+            SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+            FROM orders WHERE status = 'PAID'
+            GROUP BY 1
+          )
+          SELECT to_char(m, 'YYYY-MM') AS month, revenue,
+                 revenue - LAG(revenue) OVER (ORDER BY m DESC) AS change
+          FROM monthly
+          ORDER BY m;
+        `,
+      },
+      {
+        mistake: 'COALESCE turns the first month change into 0 instead of NULL',
+        code: code`
+          WITH monthly AS (
+            SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+            FROM orders WHERE status = 'PAID'
+            GROUP BY 1
+          )
+          SELECT to_char(m, 'YYYY-MM') AS month, revenue,
+                 COALESCE(revenue - LAG(revenue) OVER (ORDER BY m), 0) AS change
+          FROM monthly
+          ORDER BY m;
+        `,
+      },
+      {
+        mistake: 'Filling gaps from a generated calendar, so a month without paid orders appears as a zero row',
+        code: code`
+          WITH paid AS (
+            SELECT date_trunc('month', created_at) AS m, SUM(total) AS revenue
+            FROM orders WHERE status = 'PAID'
+            GROUP BY 1
+          ), cal AS (
+            SELECT generate_series(MIN(m), MAX(m), interval '1 month') AS m FROM paid
+          ), monthly AS (
+            SELECT cal.m, COALESCE(paid.revenue, 0) AS revenue
+            FROM cal LEFT JOIN paid ON paid.m = cal.m
+          )
+          SELECT to_char(m, 'YYYY-MM') AS month, revenue,
+                 revenue - LAG(revenue) OVER (ORDER BY m) AS change
+          FROM monthly
+          ORDER BY m;
+        `,
+      },
+      {
+        mistake: 'Grouping by month number only and hard-coding the year, so months of different years merge',
+        code: code`
+          SELECT '2026-' || to_char(created_at, 'MM') AS month,
+                 SUM(total) AS revenue,
+                 SUM(total) - LAG(SUM(total)) OVER (ORDER BY to_char(created_at, 'MM')) AS change
+          FROM orders
+          WHERE status = 'PAID'
+          GROUP BY to_char(created_at, 'MM')
+          ORDER BY 1;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'a month without paid orders between two months with',
+        setup: withRows(SHOP, code`
+          INSERT INTO orders VALUES (201, 1, 'PAID', 50.00, '2026-05-10 10:00');
+        `),
+      },
+      {
+        label: 'paid orders in an earlier year',
+        setup: withRows(SHOP, code`
+          INSERT INTO orders VALUES (202, 3, 'PAID', 70.00, '2025-03-15 10:00');
+        `),
+      },
+    ],
   },
   {
     id: 'exercise-sql-status-pivot',
@@ -208,6 +496,72 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Aggregate Expressions (FILTER)', url: `${PG}/sql-expressions.html`, kind: 'official' }],
     estimatedMinutes: 6,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'COUNT over a CASE that returns 0 instead of NULL, so every row is counted in every column',
+        code: code`
+          SELECT to_char(created_at, 'YYYY-MM') AS month,
+                 COUNT(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END) AS paid,
+                 COUNT(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+                 COUNT(CASE WHEN status = 'REFUNDED' THEN 1 ELSE 0 END) AS refunded
+          FROM orders
+          GROUP BY 1
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'Inner join of per-status subqueries, so months missing any status are dropped',
+        code: code`
+          SELECT p.month, p.n AS paid, c.n AS cancelled, r.n AS refunded
+          FROM (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'PAID' GROUP BY 1) p
+          JOIN (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'CANCELLED' GROUP BY 1) c ON c.month = p.month
+          JOIN (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'REFUNDED' GROUP BY 1) r ON r.month = p.month
+          ORDER BY p.month;
+        `,
+      },
+      {
+        mistake: 'LEFT JOINs from the paid subquery without COALESCE, so missing statuses show NULL instead of 0',
+        code: code`
+          SELECT p.month, p.n AS paid, c.n AS cancelled, r.n AS refunded
+          FROM (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'PAID' GROUP BY 1) p
+          LEFT JOIN (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'CANCELLED' GROUP BY 1) c ON c.month = p.month
+          LEFT JOIN (SELECT to_char(created_at, 'YYYY-MM') AS month, COUNT(*) AS n FROM orders WHERE status = 'REFUNDED' GROUP BY 1) r ON r.month = p.month
+          ORDER BY p.month;
+        `,
+      },
+      {
+        mistake: 'Summing order totals instead of counting orders',
+        code: code`
+          SELECT to_char(created_at, 'YYYY-MM') AS month,
+                 COALESCE(SUM(total) FILTER (WHERE status = 'PAID'), 0) AS paid,
+                 COALESCE(SUM(total) FILTER (WHERE status = 'CANCELLED'), 0) AS cancelled,
+                 COALESCE(SUM(total) FILTER (WHERE status = 'REFUNDED'), 0) AS refunded
+          FROM orders
+          GROUP BY 1
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'Grouping by month number only and hard-coding the year, so months of different years merge',
+        code: code`
+          SELECT '2026-' || to_char(created_at, 'MM') AS month,
+                 COUNT(*) FILTER (WHERE status = 'PAID') AS paid,
+                 COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled,
+                 COUNT(*) FILTER (WHERE status = 'REFUNDED') AS refunded
+          FROM orders
+          GROUP BY to_char(created_at, 'MM')
+          ORDER BY 1;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'orders from an earlier year in the same calendar month',
+        setup: withRows(SHOP, code`
+          INSERT INTO orders VALUES (201, 3, 'PAID', 70.00, '2025-03-15 10:00'), (202, 2, 'REFUNDED', 5.00, '2025-04-01 00:00');
+        `),
+      },
+    ],
   },
   {
     id: 'exercise-sql-not-in-null',
@@ -251,6 +605,62 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Subquery Expressions (NOT IN and NULL)', url: `${PG}/functions-subquery.html`, kind: 'official' }],
     estimatedMinutes: 5,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'The original NOT IN, which returns nothing because of the NULL manager_id',
+        code: code`
+          SELECT id, name
+          FROM employees
+          WHERE id NOT IN (SELECT manager_id FROM employees)
+          ORDER BY id;
+        `,
+      },
+      {
+        mistake: '<> ALL has the same NULL trap as NOT IN',
+        code: code`
+          SELECT id, name
+          FROM employees
+          WHERE id <> ALL (SELECT manager_id FROM employees)
+          ORDER BY id;
+        `,
+      },
+      {
+        mistake: 'Filters on the employee own manager_id, returning everyone who has a manager',
+        code: code`
+          SELECT id, name FROM employees WHERE manager_id IS NOT NULL ORDER BY id;
+        `,
+      },
+      {
+        mistake: 'NOT EXISTS correlated the wrong way round, returning employees whose own manager is missing',
+        code: code`
+          SELECT e.id, e.name
+          FROM employees e
+          WHERE NOT EXISTS (SELECT 1 FROM employees r WHERE r.id = e.manager_id)
+          ORDER BY e.id;
+        `,
+      },
+      {
+        mistake: 'Hard-coded rows copied from the visible result',
+        code: code`
+          SELECT * FROM (VALUES (4, 'Leo'), (5, 'Maya'), (6, 'Nikos')) v(id, name) ORDER BY id;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'one more employee reporting to a former leaf',
+        setup: code`
+          CREATE TABLE employees (
+            id         int PRIMARY KEY,
+            name       text NOT NULL,
+            manager_id int REFERENCES employees
+          );
+          INSERT INTO employees VALUES
+            (1, 'Irene', NULL), (2, 'Jonas', 1), (3, 'Katia', 1), (4, 'Leo', 2), (5, 'Maya', 2), (6, 'Nikos', 3),
+            (7, 'Olga', 6);
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-running-balance',
@@ -297,6 +707,73 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Window Function Calls (frame clause)', url: `${PG}/sql-expressions.html`, kind: 'official' }],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Window ordered by posted_at only, so entries with the same timestamp share a balance',
+        code: code`
+          SELECT account, id, amount,
+                 SUM(amount) OVER (PARTITION BY account ORDER BY posted_at) AS balance
+          FROM entries
+          ORDER BY account, posted_at, id;
+        `,
+      },
+      {
+        mistake: 'No PARTITION BY, so the balance runs across all accounts',
+        code: code`
+          SELECT account, id, amount,
+                 SUM(amount) OVER (ORDER BY posted_at, id) AS balance
+          FROM entries
+          ORDER BY account, posted_at, id;
+        `,
+      },
+      {
+        mistake: 'Window ordered by id instead of posted_at, which only works while ids follow time',
+        code: code`
+          SELECT account, id, amount,
+                 SUM(amount) OVER (PARTITION BY account ORDER BY id) AS balance
+          FROM entries
+          ORDER BY account, posted_at, id;
+        `,
+      },
+      {
+        mistake: 'Balance before the entry instead of after it',
+        code: code`
+          SELECT account, id, amount,
+                 SUM(amount) OVER (PARTITION BY account ORDER BY posted_at, id) - amount AS balance
+          FROM entries
+          ORDER BY account, posted_at, id;
+        `,
+      },
+      {
+        mistake: 'Rows listed by account and id instead of in the order the entries apply',
+        code: code`
+          SELECT account, id, amount,
+                 SUM(amount) OVER (PARTITION BY account ORDER BY posted_at, id) AS balance
+          FROM entries
+          ORDER BY account, id;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'ids out of time order and a tie inserted in reverse',
+        setup: code`
+          CREATE TABLE entries (
+            id        int PRIMARY KEY,
+            account   text NOT NULL,
+            amount    numeric(12,2) NOT NULL,
+            posted_at timestamp NOT NULL
+          );
+          INSERT INTO entries VALUES
+            (1, 'ACC-1',  500.00, '2026-03-01 09:00'),
+            (2, 'ACC-2',  100.00, '2026-03-01 09:05'),
+            (5, 'ACC-1',  -30.00, '2026-03-02 14:00'),
+            (4, 'ACC-1', -120.50, '2026-03-02 14:00'),
+            (3, 'ACC-1',  250.00, '2026-03-03 10:00'),
+            (6, 'ACC-2',  -40.00, '2026-03-02 08:00');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-reconciliation',
@@ -342,6 +819,81 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Joined Tables (FULL OUTER JOIN)', url: `${PG}/queries-table-expressions.html`, kind: 'official' }],
     estimatedMinutes: 10,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Inner join, so references missing on either side are never reported',
+        code: code`
+          SELECT l.ref, l.amount AS ledger_amount, b.amount AS bank_amount, 'amount mismatch' AS issue
+          FROM ledger_payments l
+          JOIN bank_lines b ON b.ref = l.ref
+          WHERE l.amount <> b.amount
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'LEFT JOIN from the ledger, so references missing in the ledger are lost',
+        code: code`
+          SELECT l.ref, l.amount AS ledger_amount, b.amount AS bank_amount,
+                 CASE WHEN b.ref IS NULL THEN 'missing in bank' ELSE 'amount mismatch' END AS issue
+          FROM ledger_payments l
+          LEFT JOIN bank_lines b ON b.ref = l.ref
+          WHERE b.ref IS NULL OR l.amount <> b.amount
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'Only l.amount <> b.amount in WHERE, which is NULL for one-sided rows and drops them',
+        code: code`
+          SELECT COALESCE(l.ref, b.ref) AS ref, l.amount AS ledger_amount, b.amount AS bank_amount,
+                 'amount mismatch' AS issue
+          FROM ledger_payments l
+          FULL OUTER JOIN bank_lines b ON b.ref = l.ref
+          WHERE l.amount <> b.amount
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'ref taken from the ledger side only, so it is NULL for rows missing in the ledger',
+        code: code`
+          SELECT l.ref AS ref, l.amount AS ledger_amount, b.amount AS bank_amount,
+                 CASE
+                   WHEN b.ref IS NULL THEN 'missing in bank'
+                   WHEN l.ref IS NULL THEN 'missing in ledger'
+                   ELSE 'amount mismatch'
+                 END AS issue
+          FROM ledger_payments l
+          FULL OUTER JOIN bank_lines b ON b.ref = l.ref
+          WHERE l.ref IS NULL OR b.ref IS NULL OR l.amount <> b.amount
+          ORDER BY 1;
+        `,
+      },
+      {
+        mistake: 'Ordered by the ledger reference, which pushes ledger-missing rows to the end',
+        code: code`
+          SELECT COALESCE(l.ref, b.ref) AS ref, l.amount AS ledger_amount, b.amount AS bank_amount,
+                 CASE
+                   WHEN b.ref IS NULL THEN 'missing in bank'
+                   WHEN l.ref IS NULL THEN 'missing in ledger'
+                   ELSE 'amount mismatch'
+                 END AS issue
+          FROM ledger_payments l
+          FULL OUTER JOIN bank_lines b ON b.ref = l.ref
+          WHERE l.ref IS NULL OR b.ref IS NULL OR l.amount <> b.amount
+          ORDER BY l.ref;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'a bank line that sorts before every ledger reference',
+        setup: code`
+          CREATE TABLE ledger_payments (ref text PRIMARY KEY, amount numeric(12,2) NOT NULL);
+          CREATE TABLE bank_lines      (ref text PRIMARY KEY, amount numeric(12,2) NOT NULL);
+          INSERT INTO ledger_payments VALUES ('P-2001', 10.00), ('P-2003', 30.00), ('P-2004', 40.00);
+          INSERT INTO bank_lines VALUES ('P-2000', 5.00), ('P-2001', 10.00), ('P-2003', 30.50);
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-longest-streak',
@@ -391,6 +943,71 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Window Functions', url: `${PG}/functions-window.html`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'No de-duplication, so a second login on the same day breaks the run',
+        code: code`
+          WITH g AS (
+            SELECT user_id, day - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day))::int AS island
+            FROM logins
+          ), runs AS (
+            SELECT user_id, island, COUNT(*) AS n FROM g GROUP BY user_id, island
+          )
+          SELECT user_id, MAX(n) AS longest_streak FROM runs GROUP BY user_id ORDER BY user_id;
+        `,
+      },
+      {
+        mistake: 'Counts distinct login days instead of the longest consecutive run',
+        code: code`
+          SELECT user_id, COUNT(DISTINCT day) AS longest_streak FROM logins GROUP BY user_id ORDER BY user_id;
+        `,
+      },
+      {
+        mistake: 'MIN of the run lengths instead of MAX',
+        code: code`
+          WITH days AS (
+            SELECT DISTINCT user_id, day FROM logins
+          ), g AS (
+            SELECT user_id, day - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day))::int AS island FROM days
+          ), runs AS (
+            SELECT user_id, island, COUNT(*) AS n FROM g GROUP BY user_id, island
+          )
+          SELECT user_id, MIN(n) AS longest_streak FROM runs GROUP BY user_id ORDER BY user_id;
+        `,
+      },
+      {
+        mistake: 'Span from first to last login day, ignoring the gaps',
+        code: code`
+          SELECT user_id, (MAX(day) - MIN(day) + 1) AS longest_streak FROM logins GROUP BY user_id ORDER BY user_id;
+        `,
+      },
+      {
+        mistake: 'Island key built from the day of month, which breaks across a month boundary',
+        code: code`
+          WITH days AS (
+            SELECT DISTINCT user_id, day FROM logins
+          ), g AS (
+            SELECT user_id,
+                   EXTRACT(day FROM day)::int - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day))::int AS island
+            FROM days
+          ), runs AS (
+            SELECT user_id, island, COUNT(*) AS n FROM g GROUP BY user_id, island
+          )
+          SELECT user_id, MAX(n) AS longest_streak FROM runs GROUP BY user_id ORDER BY user_id;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'a run crossing a month boundary and a single-day user',
+        setup: code`
+          CREATE TABLE logins (user_id int NOT NULL, day date NOT NULL);
+          INSERT INTO logins VALUES
+            (10, '2026-04-29'), (10, '2026-04-30'), (10, '2026-05-01'), (10, '2026-05-02'), (10, '2026-05-02'),
+            (11, '2026-04-10');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-sessions',
@@ -437,6 +1054,85 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Window Functions (lag)', url: `${PG}/functions-window.html`, kind: 'official' }],
     estimatedMinutes: 12,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Gap test uses >= 30 minutes, so a gap of exactly 30 minutes starts a new session',
+        code: code`
+          WITH flagged AS (
+            SELECT user_id, at,
+                   CASE WHEN at - LAG(at) OVER (PARTITION BY user_id ORDER BY at) >= interval '30 minutes'
+                        THEN 1 ELSE 0 END AS starts_session
+            FROM events
+          ), numbered AS (
+            SELECT user_id, 1 + SUM(starts_session) OVER (PARTITION BY user_id ORDER BY at) AS session_no FROM flagged
+          )
+          SELECT user_id, session_no, COUNT(*) AS events FROM numbered GROUP BY user_id, session_no ORDER BY user_id, session_no;
+        `,
+      },
+      {
+        mistake: 'LAG without PARTITION BY user_id compares events of different users',
+        code: code`
+          WITH flagged AS (
+            SELECT user_id, at,
+                   CASE WHEN at - LAG(at) OVER (ORDER BY at) > interval '30 minutes' THEN 1 ELSE 0 END AS starts_session
+            FROM events
+          ), numbered AS (
+            SELECT user_id, 1 + SUM(starts_session) OVER (PARTITION BY user_id ORDER BY at) AS session_no FROM flagged
+          )
+          SELECT user_id, session_no, COUNT(*) AS events FROM numbered GROUP BY user_id, session_no ORDER BY user_id, session_no;
+        `,
+      },
+      {
+        mistake: 'One session per user and calendar day instead of a 30-minute timeout',
+        code: code`
+          SELECT user_id, session_no, COUNT(*) AS events
+          FROM (
+            SELECT user_id, DENSE_RANK() OVER (PARTITION BY user_id ORDER BY at::date) AS session_no FROM events
+          ) s
+          GROUP BY user_id, session_no
+          ORDER BY user_id, session_no;
+        `,
+      },
+      {
+        mistake: 'Session numbers start at 0 because the +1 is missing',
+        code: code`
+          WITH flagged AS (
+            SELECT user_id, at,
+                   CASE WHEN at - LAG(at) OVER (PARTITION BY user_id ORDER BY at) > interval '30 minutes'
+                        THEN 1 ELSE 0 END AS starts_session
+            FROM events
+          ), numbered AS (
+            SELECT user_id, SUM(starts_session) OVER (PARTITION BY user_id ORDER BY at) AS session_no FROM flagged
+          )
+          SELECT user_id, session_no, COUNT(*) AS events FROM numbered GROUP BY user_id, session_no ORDER BY user_id, session_no;
+        `,
+      },
+      {
+        mistake: 'Compares only the minutes field of the gap, so a gap of exactly one hour looks like 0 minutes',
+        code: code`
+          WITH flagged AS (
+            SELECT user_id, at,
+                   CASE WHEN EXTRACT(minute FROM at - LAG(at) OVER (PARTITION BY user_id ORDER BY at)) > 30
+                        THEN 1 ELSE 0 END AS starts_session
+            FROM events
+          ), numbered AS (
+            SELECT user_id, 1 + SUM(starts_session) OVER (PARTITION BY user_id ORDER BY at) AS session_no FROM flagged
+          )
+          SELECT user_id, session_no, COUNT(*) AS events FROM numbered GROUP BY user_id, session_no ORDER BY user_id, session_no;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'events exactly one hour apart',
+        setup: code`
+          CREATE TABLE events (id int PRIMARY KEY, user_id int NOT NULL, at timestamp NOT NULL);
+          INSERT INTO events VALUES
+            (1, 3, '2026-05-03 08:00'), (2, 3, '2026-05-03 09:00'), (3, 3, '2026-05-03 09:20'),
+            (4, 4, '2026-05-03 11:00');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-double-booking',
@@ -489,6 +1185,76 @@ export default defineExercises([
     ],
     estimatedMinutes: 8,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Non-strict comparisons, so a booking that starts when another ends counts as overlapping',
+        code: code`
+          SELECT a.id AS first_id, b.id AS second_id
+          FROM bookings a
+          JOIN bookings b ON b.room = a.room AND a.id < b.id
+           AND a.starts_at <= b.ends_at AND b.starts_at <= a.ends_at
+          ORDER BY 1, 2;
+        `,
+      },
+      {
+        mistake: 'Only checks whether the second booking starts inside the first, missing a booking that contains another',
+        code: code`
+          SELECT a.id AS first_id, b.id AS second_id
+          FROM bookings a
+          JOIN bookings b ON b.room = a.room AND a.id < b.id
+           AND b.starts_at >= a.starts_at AND b.starts_at < a.ends_at
+          ORDER BY 1, 2;
+        `,
+      },
+      {
+        mistake: 'Room condition missing, so bookings of different rooms are paired',
+        code: code`
+          SELECT a.id AS first_id, b.id AS second_id
+          FROM bookings a
+          JOIN bookings b ON a.id < b.id
+           AND a.starts_at < b.ends_at AND b.starts_at < a.ends_at
+          ORDER BY 1, 2;
+        `,
+      },
+      {
+        mistake: 'Pairs ordered by start time, so two bookings with the same start are never paired',
+        code: code`
+          SELECT LEAST(a.id, b.id) AS first_id, GREATEST(a.id, b.id) AS second_id
+          FROM bookings a
+          JOIN bookings b ON b.room = a.room
+           AND a.starts_at < b.starts_at AND b.starts_at < a.ends_at
+          ORDER BY 1, 2;
+        `,
+      },
+      {
+        mistake: 'Compares dates instead of timestamps, so bookings on the same day never overlap',
+        code: code`
+          SELECT a.id AS first_id, b.id AS second_id
+          FROM bookings a
+          JOIN bookings b ON b.room = a.room AND a.id < b.id
+           AND a.starts_at::date < b.ends_at::date AND b.starts_at::date < a.ends_at::date
+          ORDER BY 1, 2;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'two identical bookings in one room',
+        setup: code`
+          CREATE TABLE bookings (
+            id        int PRIMARY KEY,
+            room      text NOT NULL,
+            starts_at timestamp NOT NULL,
+            ends_at   timestamp NOT NULL,
+            CHECK (starts_at < ends_at)
+          );
+          INSERT INTO bookings VALUES
+            (1, 'C', '2026-06-02 09:00', '2026-06-02 10:00'),
+            (2, 'C', '2026-06-02 09:00', '2026-06-02 10:00'),
+            (3, 'C', '2026-06-02 10:00', '2026-06-02 11:00');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-category-paths',
@@ -530,6 +1296,78 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: WITH Queries (recursive queries)', url: `${PG}/queries-with.html`, kind: 'official' }],
     estimatedMinutes: 10,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Depth counted from 0 instead of 1 for a root',
+        code: code`
+          WITH RECURSIVE tree AS (
+            SELECT id, 0 AS depth, name AS path FROM categories WHERE parent_id IS NULL
+            UNION ALL
+            SELECT c.id, t.depth + 1, t.path || ' > ' || c.name FROM categories c JOIN tree t ON c.parent_id = t.id
+          )
+          SELECT id, depth, path FROM tree ORDER BY path;
+        `,
+      },
+      {
+        mistake: 'Separator without the surrounding spaces',
+        code: code`
+          WITH RECURSIVE tree AS (
+            SELECT id, 1 AS depth, name AS path FROM categories WHERE parent_id IS NULL
+            UNION ALL
+            SELECT c.id, t.depth + 1, t.path || '>' || c.name FROM categories c JOIN tree t ON c.parent_id = t.id
+          )
+          SELECT id, depth, path FROM tree ORDER BY path;
+        `,
+      },
+      {
+        mistake: 'Anchor without the root filter, so every category also starts its own path',
+        code: code`
+          WITH RECURSIVE tree AS (
+            SELECT id, 1 AS depth, name AS path FROM categories
+            UNION ALL
+            SELECT c.id, t.depth + 1, t.path || ' > ' || c.name FROM categories c JOIN tree t ON c.parent_id = t.id
+          )
+          SELECT id, depth, path FROM tree ORDER BY path;
+        `,
+      },
+      {
+        mistake: 'Ordered by id instead of by path',
+        code: code`
+          WITH RECURSIVE tree AS (
+            SELECT id, 1 AS depth, name AS path FROM categories WHERE parent_id IS NULL
+            UNION ALL
+            SELECT c.id, t.depth + 1, t.path || ' > ' || c.name FROM categories c JOIN tree t ON c.parent_id = t.id
+          )
+          SELECT id, depth, path FROM tree ORDER BY id;
+        `,
+      },
+      {
+        mistake: 'Recursion unrolled into three fixed joins, so deeper categories are missing',
+        code: code`
+          WITH l1 AS (
+            SELECT id, 1 AS depth, name AS path FROM categories WHERE parent_id IS NULL
+          ), l2 AS (
+            SELECT c.id, 2 AS depth, l1.path || ' > ' || c.name AS path FROM categories c JOIN l1 ON c.parent_id = l1.id
+          ), l3 AS (
+            SELECT c.id, 3 AS depth, l2.path || ' > ' || c.name AS path FROM categories c JOIN l2 ON c.parent_id = l2.id
+          ), tree AS (
+            SELECT * FROM l1 UNION ALL SELECT * FROM l2 UNION ALL SELECT * FROM l3
+          )
+          SELECT id, depth, path FROM tree ORDER BY path;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'a deeper branch and an extra root',
+        setup: code`
+          CREATE TABLE categories (id int PRIMARY KEY, parent_id int REFERENCES categories, name text NOT NULL);
+          INSERT INTO categories VALUES
+            (1, NULL, 'Home'), (2, 1, 'Garden'), (3, 2, 'Tools'), (4, 3, 'Hand tools'), (5, 4, 'Spades'),
+            (6, NULL, 'Art');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-keyset-page',
@@ -568,6 +1406,62 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Row and Array Comparisons', url: `${PG}/functions-comparisons.html`, kind: 'official' }],
     estimatedMinutes: 7,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Strict > on created_at alone, which skips posts that share the last timestamp',
+        code: code`
+          SELECT id, created_at FROM posts
+          WHERE created_at > timestamp '2026-07-01 10:00'
+          ORDER BY created_at, id LIMIT 3;
+        `,
+      },
+      {
+        mistake: '>= on created_at, which repeats posts already shown',
+        code: code`
+          SELECT id, created_at FROM posts
+          WHERE created_at >= timestamp '2026-07-01 10:00'
+          ORDER BY created_at, id LIMIT 3;
+        `,
+      },
+      {
+        mistake: 'Filters on id alone, which loses a later post with a smaller id',
+        code: code`
+          SELECT id, created_at FROM posts
+          WHERE id > 14
+          ORDER BY created_at, id LIMIT 3;
+        `,
+      },
+      {
+        mistake: 'OFFSET with the position of the last seen post instead of a keyset condition',
+        code: code`
+          SELECT id, created_at FROM posts
+          ORDER BY created_at, id
+          OFFSET 4 LIMIT 3;
+        `,
+      },
+      {
+        mistake: 'created_at > ts OR id > 14 without tying the id test to the equal timestamp',
+        code: code`
+          SELECT id, created_at FROM posts
+          WHERE created_at > timestamp '2026-07-01 10:00' OR id > 14
+          ORDER BY created_at, id LIMIT 3;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'earlier posts, one with a higher id',
+        setup: code`
+          CREATE TABLE posts (id int PRIMARY KEY, created_at timestamp NOT NULL);
+          CREATE INDEX posts_feed ON posts (created_at, id);
+          INSERT INTO posts VALUES
+            (9,  '2026-07-01 08:00'), (20, '2026-07-01 09:45'),
+            (11, '2026-07-01 09:00'), (12, '2026-07-01 09:30'), (13, '2026-07-01 10:00'), (14, '2026-07-01 10:00'),
+            (15, '2026-07-01 10:00'), (16, '2026-07-01 10:05'), (10, '2026-07-01 10:05'), (17, '2026-07-01 11:00'),
+            (18, '2026-07-01 11:00');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-p95-latency',
@@ -609,6 +1503,59 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: Aggregate Functions (ordered-set aggregates)', url: `${PG}/functions-aggregate.html`, kind: 'official' }],
     estimatedMinutes: 7,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'percentile_disc instead of the requested continuous percentile',
+        code: code`
+          SELECT endpoint, COUNT(*) AS requests, ROUND(AVG(ms), 1) AS avg_ms,
+                 ROUND((percentile_disc(0.95) WITHIN GROUP (ORDER BY ms))::numeric, 1) AS p95_ms
+          FROM requests GROUP BY endpoint ORDER BY p95_ms DESC;
+        `,
+      },
+      {
+        mistake: 'The median (0.5) instead of the 95th percentile',
+        code: code`
+          SELECT endpoint, COUNT(*) AS requests, ROUND(AVG(ms), 1) AS avg_ms,
+                 ROUND((percentile_cont(0.5) WITHIN GROUP (ORDER BY ms))::numeric, 1) AS p95_ms
+          FROM requests GROUP BY endpoint ORDER BY p95_ms DESC;
+        `,
+      },
+      {
+        mistake: 'Ordered by endpoint name instead of p95 descending',
+        code: code`
+          SELECT endpoint, COUNT(*) AS requests, ROUND(AVG(ms), 1) AS avg_ms,
+                 ROUND((percentile_cont(0.95) WITHIN GROUP (ORDER BY ms))::numeric, 1) AS p95_ms
+          FROM requests GROUP BY endpoint ORDER BY endpoint;
+        `,
+      },
+      {
+        mistake: 'Average not rounded to one decimal',
+        code: code`
+          SELECT endpoint, COUNT(*) AS requests, AVG(ms) AS avg_ms,
+                 ROUND((percentile_cont(0.95) WITHIN GROUP (ORDER BY ms))::numeric, 1) AS p95_ms
+          FROM requests GROUP BY endpoint ORDER BY p95_ms DESC;
+        `,
+      },
+      {
+        mistake: 'Ordered by the average instead of the percentile',
+        code: code`
+          SELECT endpoint, COUNT(*) AS requests, ROUND(AVG(ms), 1) AS avg_ms,
+                 ROUND((percentile_cont(0.95) WITHIN GROUP (ORDER BY ms))::numeric, 1) AS p95_ms
+          FROM requests GROUP BY endpoint ORDER BY avg_ms DESC;
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'an endpoint with one huge outlier among fast requests',
+        setup: code`
+          CREATE TABLE requests (endpoint text NOT NULL, ms int NOT NULL);
+          INSERT INTO requests SELECT '/x', 10 FROM generate_series(1, 39);
+          INSERT INTO requests VALUES ('/x', 5000);
+          INSERT INTO requests SELECT '/y', 100 FROM generate_series(1, 40);
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-dedupe',
@@ -645,6 +1592,58 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: DELETE', url: `${PG}/sql-delete.html`, kind: 'official' }],
     estimatedMinutes: 7,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Case-sensitive comparison, so addresses that differ only in case are all kept',
+        code: code`
+          DELETE FROM subscribers s
+          USING subscribers keep
+          WHERE keep.email = s.email AND keep.id < s.id;
+        `,
+      },
+      {
+        mistake: 'Keeps the highest id instead of the lowest',
+        code: code`
+          DELETE FROM subscribers s
+          USING subscribers keep
+          WHERE lower(keep.email) = lower(s.email) AND keep.id > s.id;
+        `,
+      },
+      {
+        mistake: 'Deletes every row that has a twin, including the one to keep',
+        code: code`
+          DELETE FROM subscribers s
+          USING subscribers other
+          WHERE lower(other.email) = lower(s.email) AND other.id <> s.id;
+        `,
+      },
+      {
+        mistake: 'Lower-cases the surviving addresses, changing data that should be kept',
+        code: code`
+          DELETE FROM subscribers s
+          USING subscribers keep
+          WHERE lower(keep.email) = lower(s.email) AND keep.id < s.id;
+          UPDATE subscribers SET email = lower(email);
+        `,
+      },
+      {
+        mistake: 'Hard-coded ids copied from the visible data',
+        code: code`
+          DELETE FROM subscribers WHERE id IN (3, 5, 6);
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'a kept address with mixed case',
+        setup: code`
+          CREATE TABLE subscribers (id int PRIMARY KEY, email text NOT NULL);
+          INSERT INTO subscribers VALUES
+            (1, 'Eve@Example.com'), (2, 'frank@example.com'), (3, 'eve@example.com'),
+            (4, 'EVE@EXAMPLE.COM'), (5, 'gina@example.com');
+        `,
+      },
+    ],
   },
   {
     id: 'exercise-sql-upsert-counters',
@@ -690,5 +1689,68 @@ export default defineExercises([
     references: [{ title: 'PostgreSQL: INSERT (ON CONFLICT clause)', url: `${PG}/sql-insert.html`, kind: 'official' }],
     estimatedMinutes: 10,
     review: REVIEW,
+    negatives: [
+      {
+        mistake: 'Overwrites views with the incoming value instead of adding to it',
+        code: code`
+          INSERT INTO page_views (page, day, views)
+          SELECT page, day, SUM(views) FROM incoming GROUP BY page, day
+          ON CONFLICT (page, day) DO UPDATE SET views = EXCLUDED.views;
+        `,
+      },
+      {
+        mistake: 'DO NOTHING, so counts for existing rows are ignored',
+        code: code`
+          INSERT INTO page_views (page, day, views)
+          SELECT page, day, SUM(views) FROM incoming GROUP BY page, day
+          ON CONFLICT (page, day) DO NOTHING;
+        `,
+      },
+      {
+        mistake: 'Deletes the existing rows and re-inserts the batch, losing the old counts',
+        code: code`
+          DELETE FROM page_views p WHERE EXISTS (SELECT 1 FROM incoming i WHERE i.page = p.page AND i.day = p.day);
+          INSERT INTO page_views (page, day, views)
+          SELECT page, day, SUM(views) FROM incoming GROUP BY page, day;
+        `,
+      },
+      {
+        mistake: 'UPDATE matches on page only and ignores the day, adding counts to the wrong rows',
+        code: code`
+          UPDATE page_views p
+          SET views = p.views + (SELECT SUM(i.views) FROM incoming i WHERE i.page = p.page)
+          WHERE EXISTS (SELECT 1 FROM incoming i WHERE i.page = p.page);
+          INSERT INTO page_views (page, day, views)
+          SELECT i.page, i.day, SUM(i.views) FROM incoming i
+          WHERE NOT EXISTS (SELECT 1 FROM page_views p WHERE p.page = i.page AND p.day = i.day)
+          GROUP BY i.page, i.day;
+        `,
+      },
+      {
+        mistake: 'Hard-coded final table copied from the visible data',
+        code: code`
+          DELETE FROM page_views;
+          INSERT INTO page_views VALUES
+            ('/docs', '2026-08-02', 15), ('/home', '2026-08-01', 107), ('/home', '2026-08-02', 7), ('/pricing', '2026-08-01', 23);
+        `,
+      },
+    ],
+    datasets: [
+      {
+        label: 'repeated new keys and an existing key without a match today',
+        setup: code`
+          CREATE TABLE page_views (
+            page  text NOT NULL,
+            day   date NOT NULL,
+            views int  NOT NULL,
+            PRIMARY KEY (page, day)
+          );
+          CREATE TABLE incoming (page text NOT NULL, day date NOT NULL, views int NOT NULL);
+          INSERT INTO page_views VALUES ('/a', '2026-09-01', 1), ('/b', '2026-09-01', 50);
+          INSERT INTO incoming VALUES
+            ('/b', '2026-09-01', 5), ('/c', '2026-09-02', 9), ('/c', '2026-09-02', 1), ('/a', '2026-09-02', 2);
+        `,
+      },
+    ],
   },
 ])

@@ -202,3 +202,35 @@ and permanent fixes.
   specifically rules out. Say how in `why`.
 - Exactly one hypothesis is the `root`. A trigger that is true but not the cause is `contributing`.
 - All data is fictional.
+
+## Code Lab exercises
+
+Exercises live in `src/content/exercises/sql.ts` and `python.ts`. `npm run content:exercises`
+runs them through the same engines and grading code as the app. Use `-- --only <id>` while
+you work on one.
+
+- **Python `cases`:**
+  - `call` is an expression evaluated in the learner's namespace.
+  - `expect` must be a Python **literal**: numbers, strings, `True`/`False`/`None`, and
+    tuples, lists, dicts and sets of literals. It is parsed before the learner's code runs.
+  - The comparison is strict: types must match exactly, floats match within a relative
+    1e-9, and custom objects never compare equal. To test an exception, call
+    `raises(lambda: f(...), ValueError)` with `expect: 'True'`.
+  - Test only what the prompt specifies. If an edge matters, specify it in the prompt
+    first.
+- **SQL `datasets`:** extra complete alternatives to `setup` that the learner never sees.
+  Submit passes only if the result matches the reference on every one.
+  - Use them to make a plausible mistake visible: a NULL, a tie, a boundary timestamp, a
+    duplicate, another year.
+  - The `label` describes the data neutrally and must not give the answer away.
+  - Each data set should reject at least one negative; the verifier prints a note when
+    one rejects none.
+- **`negatives`:** 3 to 5 wrong solutions that a real engineer might submit, each with a
+  one-sentence `mistake`. The verifier fails if any of them passes.
+  - A syntax error or a run-time error is not a negative; the mistake must produce a
+    wrong result.
+  - If a plausible mistake passes, add a case or a data set that catches it.
+  - Tied rows come back in a plan-dependent order, so a mistake that only reorders ties
+    may pass by luck. Do not record it as a negative.
+- Never change a `solution` to make a check pass. If you think one is wrong, report it.
+- Java exercises stay static: Java never runs in the browser.

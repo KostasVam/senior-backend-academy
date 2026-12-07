@@ -236,14 +236,46 @@ revealing records nothing.
 
 Grading:
 
-- **SQL:** your statements and the reference solution each run on freshly loaded tables,
-  and the two result sets are compared: same number of columns, same rows, and the same
-  order when the task prescribes one. Column names are not compared. Numbers are compared
-  by value, so `200.50` equals `200.5`. For tasks that change data, the table content
-  after your statements is compared instead.
-- **Python:** each case evaluates a call and an expected value and compares them with
-  `==`. Example cases run with "Run"; all cases run on submit.
+- **SQL:**
+  - Your statements and the reference solution each run on freshly loaded tables. Before
+    every run the session is reset: `DISCARD ALL`, every non-system schema dropped
+    (event triggers first), and the output settings fixed (`TimeZone` UTC, ISO dates,
+    `extra_float_digits` 1). Nothing one run does reaches the next, including the
+    reference run that grades it.
+  - The result sets are compared: same number of columns, same rows with the same
+    multiplicity, and the same order when the task prescribes one. Column names are not
+    compared.
+  - Values are compared by PostgreSQL's own text output, never converted to JavaScript
+    numbers or dates:
+    - numbers lose only trailing zeros (`200.50` equals `200.5`);
+    - timestamps keep their fractional seconds;
+    - `timestamptz` is shown in UTC;
+    - JSON is compared with sorted keys;
+    - arrays are compared element by element.
+  - For tasks that change data, the `check` query's result after your statements is
+    compared instead. It runs after any transaction you left open is rolled back.
+  - Some exercises have hidden data sets. "Submit" passes only if your result matches on
+    every one, so a query that fits the visible data by accident fails. The message names
+    the data set but does not show it.
+- **Python:**
+  - Each case evaluates a call in your code's namespace. Its expected value is a Python
+    literal, parsed before your code runs, so names in your code cannot change it.
+  - The comparison is strict: types must match exactly (a list is not a tuple, `1` is not
+    `True`), floats match within a relative 1e-9, and an object's own `__eq__` is never
+    trusted. A failed case says why, for example "returned a tuple where a list is
+    expected".
+  - Each run starts from the same state: builtins, standard streams, trace hooks, the
+    recursion limit and modules your previous run imported are restored. Output is capped
+    at 8,000 characters as it is written.
+  - Example cases run with "Run"; all cases run on submit.
+
+Grading is designed so that honest mistakes fail. It runs in the same tab as your code,
+so it is not tamper-proof against deliberate cheating.
 
 Exercises count toward the mastery of their subtopic like any other item (section 3).
 `npm run content:exercises` runs every reference solution through the same engines and
-grading code, and fails if a solution does not pass or a starter already does.
+grading code. It fails if:
+- a solution does not pass, on any data set;
+- a starter already passes;
+- any **negative solution** passes. A negative solution is a known mistake recorded with
+  the exercise, such as a wrong join type or a float used for money.

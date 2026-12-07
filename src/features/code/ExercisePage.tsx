@@ -116,7 +116,7 @@ function ExerciseRunner({ exercise }: { exercise: Exercise }) {
     guard(mode === 'submit' ? 'Checking' : 'Running', async () => {
       if (exercise.kind === 'sql') {
         if (mode === 'submit') {
-          const result = await sqlEngine.call('submit', { setup: exercise.setup, solution: exercise.solution, ordered: exercise.ordered, check: exercise.check, sql: code })
+          const result = await sqlEngine.call('submit', { setup: exercise.setup, solution: exercise.solution, ordered: exercise.ordered, check: exercise.check, datasets: exercise.datasets, sql: code }, 20)
           setOutput({ kind: 'sql', label: exercise.check ? 'Table after your statements' : 'Your result', run: result, verdict: result.verdict })
           settle(result.verdict.ok)
         } else {
@@ -316,14 +316,15 @@ function Solution({ exercise }: { exercise: SqlExercise | PythonExercise }) {
 
 const ROW_LIMIT = 200
 
-function ResultTable({ table, label }: { table: SqlTable; label: string }) {
+function ResultTable({ table, label, totalRows }: { table: SqlTable; label: string; totalRows?: number | undefined }) {
+  const count = totalRows ?? table.rows.length
   const plan = table.columns.length === 1 && table.columns[0] === 'QUERY PLAN'
   if (plan) return <CodeBlock language="plaintext" title={label} code={table.rows.map((r) => r[0] ?? '').join('\n')} />
   return (
     <figure className="overflow-hidden rounded-md border border-line">
       <figcaption className="border-b border-line bg-surface-2 px-3 py-1.5 text-xs text-muted">
-        {label} · {table.rows.length} row{table.rows.length === 1 ? '' : 's'}
-        {table.rows.length > ROW_LIMIT ? `, first ${ROW_LIMIT} shown` : ''}
+        {label} · {count} row{count === 1 ? '' : 's'}
+        {count > ROW_LIMIT ? `, first ${ROW_LIMIT} shown` : ''}
       </figcaption>
       <div className="max-h-96 overflow-auto">
         <table className="w-full border-collapse text-left font-mono text-xs">
@@ -377,7 +378,7 @@ function OutputView({ output }: { output: Output }) {
               {run.error.position !== undefined && <span className="block text-xs">At character {run.error.position} of the statement.</span>}
             </Callout>
           )}
-          {run.table && <ResultTable table={run.table} label={output.label} />}
+          {run.table && <ResultTable table={run.table} label={output.label} totalRows={run.totalRows} />}
           {!run.table && !run.error && <p className="text-[13px] text-muted">The statements ran and returned no rows{run.affected ? `; ${run.affected} row${run.affected === 1 ? '' : 's'} changed` : ''}.</p>}
         </>
       )
@@ -405,6 +406,12 @@ function OutputView({ output }: { output: Output }) {
                     returned {c.got}
                     <br />
                     expected {c.expected}
+                    {c.note && (
+                      <>
+                        <br />
+                        {c.note}
+                      </>
+                    )}
                   </span>
                 )}
               </li>
