@@ -52,6 +52,11 @@ It includes:
   correct answer at least a week later on a question not seen before; a short check is
   suggested once that week has passed. The rules are in `docs/ALGORITHMS.md`, sections 13
   and 14, and are application policies, not scientific thresholds.
+- **Foundations:** a map of the 16 foundation domains: concepts by state (never a percentage,
+  and "not assessed" is not a failure), a suggested order that respects prerequisites,
+  prerequisite gaps found in your answers, concepts due for review, Test Out where enough
+  questions exist, and the advanced modules each domain is used in. The navigation is grouped
+  into the Academy, the Engineering Labs and Interview Prep; every route and shortcut is unchanged.
 - **Today (daily plan):** choose a goal (16, from computer science foundations to "interview
   tomorrow"), the minutes you have (15 to 120), study days, target role, priority technologies
   and the balance of theory and practice. The plan fits that time: one coherent activity for a

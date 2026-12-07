@@ -572,3 +572,24 @@ objective's, unless the goal overrides it: for example, the production engineeri
 JVM memory areas essential. Relevance and every goal scope are editorial judgements, not
 interview-frequency statistics. Questions inherit relevance through the objectives they are
 mapped to; unmapped questions have none.
+
+## 18. Foundations overview
+
+`src/domain/concepts/foundations.ts` builds the Foundations page from the concept registry, the
+foundations checklist and the concept states (section 13). Nothing here is stored.
+
+- **Domains.** For each of the 16 foundation domains: the concepts filed under it, the number of
+  concepts in each state, how many checklist topics a concept models, and the advanced modules
+  its concepts are used in. States are counted, never turned into a percentage, and "not
+  assessed" is shown as such, not as a failure.
+- **Suggested order.** Concepts that are not demonstrated, retained or due for review, with every
+  prerequisite before the concepts built on it. Among those ready, lower levels first, then the
+  more interview-relevant, then the domain order. Each step names the prerequisites that are not
+  yet demonstrated.
+- **Prerequisite gaps.** The prerequisite-gap rule of section 12, for every concept: a wrong
+  answer on a concept whose prerequisite has no correct answer. A gap the learner set aside on
+  the concept page stays quiet here too.
+- **Due for review.** Concepts that need review, and demonstrated concepts whose delayed check
+  is due (section 14).
+- **Test Out** is offered only for concepts with at least two mapped questions, the minimum a
+  Test Out needs to demonstrate a concept.

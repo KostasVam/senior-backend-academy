@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NAV, SECONDARY_NAV } from '@/app/nav'
+import { NAV, NAV_GROUPS, SECONDARY_NAV } from '@/app/nav'
 import { bootApp, renderAt } from './harness'
 
 describe('route smoke test', () => {
@@ -8,8 +8,16 @@ describe('route smoke test', () => {
     await bootApp()
   })
 
-  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts and the daily plan', () => {
-    expect(NAV).toHaveLength(19)
+  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan and foundations', () => {
+    expect(NAV).toHaveLength(20)
+  })
+
+  it('groups the navigation into the Academy, the Engineering Labs and Interview Prep, with unique routes and shortcuts', () => {
+    expect(NAV_GROUPS.map((g) => g.title).filter(Boolean)).toEqual(['Academy', 'Engineering Labs', 'Interview Prep', 'Your data'])
+    const all = [...NAV, ...SECONDARY_NAV]
+    expect(new Set(all.map((n) => n.to)).size).toBe(all.length)
+    const keys = all.flatMap((n) => (n.key ? [n.key] : []))
+    expect(new Set(keys).size).toBe(keys.length)
   })
 
   it.each([...NAV, ...SECONDARY_NAV].map((n) => [n.label, n.to] as const))('%s (%s) renders without an error', async (_label, to) => {

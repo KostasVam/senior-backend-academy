@@ -468,6 +468,13 @@ P4.8 fills the gaps in two phases, so each commit is coherent on its own.
 - **Coverage now:** 74 of 269 checklist topics are modelled by 60 concepts (61 by 50 before P4.8). Every objective has at least one assessment.
 - **Resume point:** P4.9, navigation, the foundations dashboard, the concept interface, analytics and session summaries.
 
+## P4.9 result: navigation, foundations, analytics and session summaries (in progress)
+
+**Step 1: navigation and the foundations dashboard.**
+- The sidebar is grouped into the three areas of specification section 25, plus a short group for analytics, bookmarks and settings: the Academy (Foundations, Concepts, Lessons, Study Modules, Learning Roadmap, Flashcards), the Engineering Labs (Code Lab, System Design Lab, Incident Simulator, Skill Drills) and Interview Prep (Diagnostic, Mock Interviews, Exam Mode, Weakness Trainer, Story Bank). Routes, labels and keyboard shortcuts are unchanged, so deep links still work. A test checks that routes and shortcuts stay unique.
+- `/foundations` (g u) shows what specification section 26 asks for. The derivation is described in `docs/ALGORITHMS.md` section 18.
+- Untested concepts read "not assessed"; nothing is a percentage.
+
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.
 - **Scope creep from the foundations list.** The specification asks for meaningful coverage, not quotas. P4.8 fills gaps in priority order, and lists what remains.

@@ -5,7 +5,7 @@ import { Icon } from '@/ui/Icon'
 import { Button, Kbd } from '@/ui/primitives'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { CommandPalette } from './CommandPalette'
-import { NAV, SECONDARY_NAV, type NavEntry } from './nav'
+import { NAV, NAV_GROUPS, SECONDARY_NAV, type NavEntry } from './nav'
 import { updateSettings, useApp } from './store'
 
 function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => void }) {
@@ -121,13 +121,22 @@ export function Shell() {
         <Kbd>Ctrl K</Kbd>
       </button>
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3">
-        <ul className="space-y-0.5">
-          {NAV.map((entry) => (
-            <li key={entry.to}>
-              <NavItem entry={entry} onNavigate={() => setMenuOpen(false)} />
-            </li>
-          ))}
-        </ul>
+        {NAV_GROUPS.map((group) => (
+          <div key={group.id} className={group.title ? 'mt-4' : undefined}>
+            {group.title && (
+              <p id={`nav-${group.id}`} className="mb-1 px-2.5 text-[11px] font-semibold tracking-wide text-muted uppercase">
+                {group.title}
+              </p>
+            )}
+            <ul className="space-y-0.5" aria-labelledby={group.title ? `nav-${group.id}` : undefined}>
+              {group.entries.map((entry) => (
+                <li key={entry.to}>
+                  <NavItem entry={entry} onNavigate={() => setMenuOpen(false)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <p className="mt-5 mb-1 px-2.5 text-[11px] font-semibold tracking-wide text-muted uppercase">More</p>
         <ul className="space-y-0.5">
           {SECONDARY_NAV.map((entry) => (

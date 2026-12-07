@@ -39,6 +39,7 @@ const Lessons = page(() => import('@/features/lessons/LessonsPage'), 'LessonsPag
 const Lesson = page(() => import('@/features/lessons/LessonPage'), 'LessonPage')
 const Concepts = page(() => import('@/features/concepts/ConceptsPage'), 'ConceptsPage')
 const Plan = page(() => import('@/features/plan/PlanPage'), 'PlanPage')
+const Foundations = page(() => import('@/features/foundations/FoundationsPage'), 'FoundationsPage')
 const Concept = page(() => import('@/features/concepts/ConceptPage'), 'ConceptPage')
 
 
@@ -80,6 +81,7 @@ export const routes = [
       { path: 'concepts', element: <Concepts /> },
       { path: 'concepts/:id', element: <Concept /> },
       { path: 'plan', element: <Plan /> },
+      { path: 'foundations', element: <Foundations /> },
       { path: '*', element: <NotFound /> },
     ],
   },

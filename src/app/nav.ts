@@ -8,27 +8,71 @@ export interface NavEntry {
   key?: string
 }
 
-export const NAV: NavEntry[] = [
-  { to: '/', label: 'Dashboard', icon: 'dashboard', key: 'd' },
-  { to: '/plan', label: 'Today', icon: 'clock', key: 'h' },
-  { to: '/diagnostic', label: 'Diagnostic Assessment', icon: 'diagnostic', key: 'a' },
-  { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
-  { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },
-  { to: '/concepts', label: 'Concepts', icon: 'table', key: 'p' },
-  { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
-  { to: '/lab', label: 'System Design Lab', icon: 'lab', key: 'l' },
-  { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },
-  { to: '/incidents', label: 'Incident Simulator', icon: 'incident', key: 'i' },
-  { to: '/interviews', label: 'Mock Interviews', icon: 'interview', key: 'v' },
-  { to: '/stories', label: 'Story Bank', icon: 'story', key: 'y' },
-  { to: '/exam', label: 'Exam Mode', icon: 'exam', key: 'e' },
-  { to: '/trainer', label: 'Weakness Trainer', icon: 'trainer', key: 'w' },
-  { to: '/drills', label: 'Skill Drills', icon: 'drill', key: 'k' },
-  { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', key: 'f' },
-  { to: '/bookmarks', label: 'Bookmarks', icon: 'bookmark', key: 'b' },
-  { to: '/analytics', label: 'Analytics', icon: 'analytics', key: 'n' },
-  { to: '/settings', label: 'Settings', icon: 'settings', key: 's' },
+/**
+ * The main navigation, in the three areas of the product: the Academy (learning), the
+ * Engineering Labs (hands-on practice) and Interview Prep (rehearsal and assessment). Routes,
+ * labels and shortcuts are unchanged by the grouping, so deep links keep working.
+ */
+export interface NavGroup {
+  id: string
+  /** Shown above the group; the first group has none. */
+  title?: string
+  entries: NavEntry[]
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    id: 'start',
+    entries: [
+      { to: '/', label: 'Dashboard', icon: 'dashboard', key: 'd' },
+      { to: '/plan', label: 'Today', icon: 'clock', key: 'h' },
+    ],
+  },
+  {
+    id: 'academy',
+    title: 'Academy',
+    entries: [
+      { to: '/foundations', label: 'Foundations', icon: 'layers', key: 'u' },
+      { to: '/concepts', label: 'Concepts', icon: 'table', key: 'p' },
+      { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },
+      { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
+      { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
+      { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', key: 'f' },
+    ],
+  },
+  {
+    id: 'labs',
+    title: 'Engineering Labs',
+    entries: [
+      { to: '/code', label: 'Code Lab', icon: 'code', key: 'c' },
+      { to: '/lab', label: 'System Design Lab', icon: 'lab', key: 'l' },
+      { to: '/incidents', label: 'Incident Simulator', icon: 'incident', key: 'i' },
+      { to: '/drills', label: 'Skill Drills', icon: 'drill', key: 'k' },
+    ],
+  },
+  {
+    id: 'interview',
+    title: 'Interview Prep',
+    entries: [
+      { to: '/diagnostic', label: 'Diagnostic Assessment', icon: 'diagnostic', key: 'a' },
+      { to: '/interviews', label: 'Mock Interviews', icon: 'interview', key: 'v' },
+      { to: '/exam', label: 'Exam Mode', icon: 'exam', key: 'e' },
+      { to: '/trainer', label: 'Weakness Trainer', icon: 'trainer', key: 'w' },
+      { to: '/stories', label: 'Story Bank', icon: 'story', key: 'y' },
+    ],
+  },
+  {
+    id: 'you',
+    title: 'Your data',
+    entries: [
+      { to: '/analytics', label: 'Analytics', icon: 'analytics', key: 'n' },
+      { to: '/bookmarks', label: 'Bookmarks', icon: 'bookmark', key: 'b' },
+      { to: '/settings', label: 'Settings', icon: 'settings', key: 's' },
+    ],
+  },
 ]
+
+export const NAV: NavEntry[] = NAV_GROUPS.flatMap((g) => g.entries)
 
 export const SECONDARY_NAV: NavEntry[] = [
   { to: '/track', label: 'Accelerated track', icon: 'track', key: 't' },
