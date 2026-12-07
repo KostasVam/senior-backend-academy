@@ -135,7 +135,7 @@ export const GOALS: readonly Goal[] = [
     id: 'production-engineering',
     title: 'Production engineering',
     summary:
-      'Operating services: memory and resource limits, timeouts and retries, observability and incident response, practised in the Incident Simulator.',
+      'Operating services: memory and resource limits, timeouts and retries, observability and incident response, practised in the Production Incident Lab.',
     kind: 'scope',
     scope: {
       domains: ['operating-systems', 'linux-infrastructure'],

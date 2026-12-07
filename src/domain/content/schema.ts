@@ -770,7 +770,7 @@ export const SystemDesignScenarioSchema = z.strictObject({
 export type SystemDesignScenario = z.infer<typeof SystemDesignScenarioSchema>
 
 // ---------------------------------------------------------------------------
-// Production Incident Simulator
+// Production Incident Lab
 // ---------------------------------------------------------------------------
 
 export const EVIDENCE_CATEGORIES = [

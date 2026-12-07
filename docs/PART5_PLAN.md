@@ -106,7 +106,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5D.1   | Evidence workbench: metric charts with annotations, log filtering, trace waterfall, technical exhibits                            | P5.0       | done        |
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done        |
 | P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | done        |
-| P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | not started |
+| P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | done        |
 | P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | not started |
 | P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | not started |
 
@@ -575,3 +575,36 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
 - Tests: substitutes in scoring and unchanged scores for every incident; rubric fallback,
   tallies and the postmortem export (unit); judgment ticks that leave the score unchanged
   and a postmortem written and downloaded (e2e).
+
+### P5D.4: Pilot incidents
+
+- **Renamed** Production Incident Lab across navigation, labels, goals, the scoring page
+  and the accelerated track. Every one of the 10 incidents uses the enhanced interface
+  (notebook, correlation, diagnostic kinds, recovery verification, feedback by dimension,
+  postmortem) and links the registry concepts that assess it, in the introduction and the
+  debrief. Incidents without a lab block use the general rubrics and show no misleading
+  evidence or reference postmortem.
+- **Enriched pilots** (marked "Enriched evidence" in the list):
+  `incident-postgres-deadlocks` (database), `incident-kafka-duplicate-processing`
+  (messaging), `incident-jvm-memory-leak` (JVM resources) and
+  `incident-retry-storm-cascade` (distributed resilience). Each has kinds on every step,
+  metric measures and descriptions, structured logs where the original was a log, a
+  consequence on every mitigation, evidence revealed only after a mitigation (recovery or
+  harm, kept apart from root-cause elimination), five starting hypotheses, misleading
+  exhibits with explanations, recovery signals, incident-specific rubrics for evidence,
+  reasoning and recovery, and reference postmortem points. `postgres-deadlocks` also has
+  an alternative investigation path.
+- **General incidents** (enhanced interface, general rubrics): Hibernate N+1, HikariCP
+  exhaustion, Kafka rebalance loop, Redis cache stampede, Kubernetes OOMKilled, outbox
+  publishing failure.
+- **Review**: each pilot was written by one model agent and reviewed by a separate model
+  agent against primary documentation; findings were fixed (leaking starting hypotheses
+  and a log caption, invented log timestamps reverted, values beyond configured limits,
+  contradictory recovery tables, blaming postmortem wording) and the reviews are recorded
+  with fingerprints and limitations. In the retry-storm incident the baseline CPU figure
+  was corrected from 33% to about 65% at 650 requests per second, to agree with the
+  stated capacity of about 100 requests per second per pod. These are second-model
+  reviews, not human verification; post-mitigation figures are invented for the exercise.
+- Tests: an e2e run of an enriched incident (badges, starting hypotheses, log filtering,
+  evidence after the mitigation, misleading evidence, recovery reference and postmortem
+  points); existing scoring tests confirm unchanged scores.

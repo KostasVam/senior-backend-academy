@@ -1,5 +1,5 @@
 /**
- * Incident Simulator scoring: 100 deterministic points.
+ * Production Incident Lab scoring: 100 deterministic points.
  *
  * | Phase         | Points | Rule |
  * |---------------|--------|------|

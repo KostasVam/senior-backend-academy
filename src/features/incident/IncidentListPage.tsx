@@ -22,12 +22,20 @@ export function IncidentListPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Incident Simulator"
-        description="A production alert fires. Choose which evidence to gather within a time budget, write down your own hypothesis, then pick the root cause, a mitigation and a permanent fix. All systems, services and data are fictional."
+        title="Production Incident Lab"
+        description="A production alert fires. Keep hypotheses in a notebook, choose which evidence to gather within a time budget, commit your own diagnosis, then mitigate, verify recovery, choose a permanent fix and write a blameless postmortem. All systems, services, evidence and data are fictional, and nothing is executed."
       />
+      <p className="text-[13px] text-muted">
+        Every incident uses the full investigation workflow. {content.incidents.filter((i) => i.lab).length} enriched
+        incidents also have structured logs and annotated metrics, evidence from after the mitigation, common starting
+        hypotheses, evidence that points the wrong way, and their own review criteria and postmortem points; the others
+        use general criteria.
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         {content.incidents.map((inc) => {
-          const active = Object.values(sessions).some((s) => s.mode === 'incident' && s.status === 'active' && s.itemIds[0] === inc.id)
+          const active = Object.values(sessions).some(
+            (s) => s.mode === 'incident' && s.status === 'active' && s.itemIds[0] === inc.id,
+          )
           const result = last.get(inc.id)
           return (
             <Card key={inc.id} className="flex flex-col p-4">
@@ -43,6 +51,7 @@ export function IncidentListPage() {
                 <Badge>{moduleDef(inc.module).short}</Badge>
                 <Badge>{DIFFICULTY_LABEL[inc.difficulty]}</Badge>
                 <Badge>{inc.budgetMinutes} min budget</Badge>
+                {inc.lab && <Badge tone="accent">Enriched evidence</Badge>}
                 {result && (
                   <span className="ml-auto text-muted">
                     Last run {result.score}/100 · {formatDate(result.at)}
@@ -53,7 +62,13 @@ export function IncidentListPage() {
           )
         })}
       </div>
-      <p className="text-xs text-muted">Titles name the technology area, not the cause. Scoring is explained on the <Link className="underline" to="/analytics/scoring">How scores work</Link> page.</p>
+      <p className="text-xs text-muted">
+        Titles name the technology area, not the cause. Scoring is explained on the{' '}
+        <Link className="underline" to="/analytics/scoring">
+          How scores work
+        </Link>{' '}
+        page.
+      </p>
     </div>
   )
 }

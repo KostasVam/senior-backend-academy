@@ -63,7 +63,7 @@ export function ScoringPage() {
             <strong>System Design Studio:</strong> {LAB_AUTO_SHARE} × automatic part (capacity estimates and the structural checklist) + {1 - LAB_AUTO_SHARE} × {SELF_ASSESSMENT_CAP} × your rubric self-assessment.
           </li>
           <li>
-            <strong>Incident Simulator:</strong> 100 points: investigation {INCIDENT_SCORE.investigation}, root cause {INCIDENT_SCORE.rootCause} (a contributing cause earns {INCIDENT_SCORE.contributingCause}), mitigation {INCIDENT_SCORE.mitigation}, permanent fix {INCIDENT_SCORE.fix}. A harmful mitigation or fix scores zero for that part. Without a root-cause fix the fix part is capped at {INCIDENT_SCORE.fixWithoutRootCap}.
+            <strong>Production Incident Lab:</strong> 100 points: investigation {INCIDENT_SCORE.investigation}, root cause {INCIDENT_SCORE.rootCause} (a contributing cause earns {INCIDENT_SCORE.contributingCause}), mitigation {INCIDENT_SCORE.mitigation}, permanent fix {INCIDENT_SCORE.fix}. A harmful mitigation or fix scores zero for that part. Without a root-cause fix the fix part is capped at {INCIDENT_SCORE.fixWithoutRootCap}.
           </li>
         </ul>
       </Section>

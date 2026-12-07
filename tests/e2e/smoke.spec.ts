@@ -18,7 +18,10 @@ test('the dashboard loads with no console errors', async ({ page }) => {
 
 test('System Design Studio: place and connect components on the canvas, then submit', async ({ page }) => {
   await open(page, '/lab/design-url-shortener')
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Architecture$/ })
+    .click()
 
   const kind = page.getByRole('combobox', { name: 'Component to add' })
   await kind.selectOption('client')
@@ -43,7 +46,10 @@ test('System Design Studio: place and connect components on the canvas, then sub
   // The work survives a reload (autosave to IndexedDB).
   await page.waitForTimeout(500)
   await page.reload()
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Architecture$/ })
+    .click()
   await expect(page.locator('.react-flow__node')).toHaveCount(2)
   await expect(page.locator('.react-flow__edge')).toHaveCount(1)
 
@@ -53,14 +59,18 @@ test('System Design Studio: place and connect components on the canvas, then sub
   await expect(page.getByText(/^Saved .* at \d+%\.$/)).toBeVisible()
 })
 
-test('System Design Studio: record and revise an assumption, challenge a given, and work in interview mode', async ({ page }) => {
+test('System Design Studio: record and revise an assumption, challenge a given, and work in interview mode', async ({
+  page,
+}) => {
   await open(page, '/lab/design-bank-transfer?stage=assumptions')
   await expect(page.getByRole('heading', { name: /Assumptions/ })).toBeVisible()
   await expect(page.getByText('Stated by the scenario')).toBeVisible()
 
   // Challenge a capacity given: the statement itself stays as written.
   await page.getByRole('button', { name: 'Challenge this' }).first().click()
-  await page.getByLabel('What you would question or confirm with the interviewer').fill('Is this the peak or the average?')
+  await page
+    .getByLabel('What you would question or confirm with the interviewer')
+    .fill('Is this the peak or the average?')
   await page.getByRole('button', { name: 'Save the challenge' }).click()
   await expect(page.getByText('Your challenge:')).toBeVisible()
 
@@ -100,7 +110,10 @@ test('System Design Studio: capacity workbench, undo and redo, and a critical wo
   await expect(page.getByText('Must be at least 1.')).toBeVisible()
   await expect(page.getByText('No result until every input is valid.')).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Architecture$/ })
+    .click()
   const kind = page.getByRole('combobox', { name: 'Component to add' })
   await kind.selectOption('client')
   await page.getByRole('button', { name: 'Add component' }).first().click()
@@ -112,7 +125,10 @@ test('System Design Studio: capacity workbench, undo and redo, and a critical wo
   await page.getByRole('button', { name: 'Redo' }).click()
   await expect(page.locator('.react-flow__node')).toHaveCount(2)
 
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Critical workflows$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Critical workflows$/ })
+    .click()
   await page.getByLabel('New workflow').fill('Create a short link')
   await page.getByRole('button', { name: 'Add the workflow' }).click()
   await page.getByRole('button', { name: 'Add a step' }).click()
@@ -123,7 +139,9 @@ test('System Design Studio: capacity workbench, undo and redo, and a critical wo
   await expect(page.getByLabel('Step 1: what happens')).toHaveValue('POST /links')
 })
 
-test('System Design Studio: a decision is recorded, locked with the baseline, revised after a failure, and exported', async ({ page }) => {
+test('System Design Studio: a decision is recorded, locked with the baseline, revised after a failure, and exported', async ({
+  page,
+}) => {
   await open(page, '/lab/design-url-shortener?stage=decisions')
   await page.getByRole('button', { name: 'Record a decision' }).click()
   await page.getByLabel('Decision', { exact: true }).fill('Key generation: counter or hash')
@@ -131,13 +149,19 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
   await page.getByRole('button', { name: 'Record the decision' }).click()
   await expect(page.getByText('Baseline decision')).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Architecture$/ })
+    .click()
   await page.getByRole('combobox', { name: 'Component to add' }).selectOption('service')
   await page.getByRole('button', { name: 'Add component' }).first().click()
   await page.getByRole('button', { name: 'Lock baseline design' }).last().click()
 
   // After the lock the baseline decision cannot be edited, only superseded.
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Decisions and trade-offs$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Decisions and trade-offs$/ })
+    .click()
   await expect(page.getByRole('button', { name: /^Edit the decision/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Revise the decision Key generation: counter or hash' }).click()
   await page.getByLabel('Chosen approach').fill('Random keys with a uniqueness check')
@@ -145,7 +169,10 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
   await expect(page.getByText('Superseded', { exact: true })).toBeVisible()
   await expect(page.getByText('Revision', { exact: true })).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: 'Failure scenarios' }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: 'Failure scenarios' })
+    .click()
   await page.getByLabel('Mitigation now').first().fill('Shed load at the edge')
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
 
@@ -161,7 +188,9 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
   expect(text).toContain('**Mitigation:** Shed load at the edge')
 })
 
-test('System Design Studio: enriched pilots state the scenario, and their failure scenarios give structured context', async ({ page }) => {
+test('System Design Studio: enriched pilots state the scenario, and their failure scenarios give structured context', async ({
+  page,
+}) => {
   await open(page, '/lab')
   await expect(page.getByText('Enriched Studio scenario', { exact: true })).toHaveCount(4)
 
@@ -169,17 +198,25 @@ test('System Design Studio: enriched pilots state the scenario, and their failur
   await expect(page.getByText('Enriched Studio scenario', { exact: true })).toBeVisible()
   await expect(page.getByText('The same seat must never be sold to two buyers.')).toBeVisible()
 
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: /Architecture$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: /Architecture$/ })
+    .click()
   await page.getByRole('combobox', { name: 'Component to add' }).selectOption('service')
   await page.getByRole('button', { name: 'Add component' }).first().click()
   await page.getByRole('button', { name: 'Lock baseline design' }).last().click()
-  await page.getByRole('navigation', { name: 'Studio workflow' }).getByRole('button', { name: 'Failure scenarios' }).click()
+  await page
+    .getByRole('navigation', { name: 'Studio workflow' })
+    .getByRole('button', { name: 'Failure scenarios' })
+    .click()
   await expect(page.getByText(/reasoning exercises/)).toBeVisible()
   await expect(page.getByText('Before it happens', { exact: true })).toHaveCount(4)
   await expect(page.getByText('What is observed', { exact: true })).toHaveCount(4)
 })
 
-test('Incident Lab: notebook, investigation, mitigation with recovery verification, and the debrief', async ({ page }) => {
+test('Incident Lab: notebook, investigation, mitigation with recovery verification, and the debrief', async ({
+  page,
+}) => {
   await open(page, '/incidents/incident-redis-cache-stampede')
   await page.getByRole('button', { name: 'Start the investigation' }).click()
 
@@ -194,7 +231,9 @@ test('Incident Lab: notebook, investigation, mitigation with recovery verificati
   await expect(page.getByText('Revised 2×')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Correlate events' })).toBeVisible()
 
-  await page.getByPlaceholder(/What do you think is happening/).fill('Many requests rebuild the same expired cache entry at once.')
+  await page
+    .getByPlaceholder(/What do you think is happening/)
+    .fill('Many requests rebuild the same expired cache entry at once.')
   await page.getByRole('button', { name: 'Commit and see the candidate causes' }).click()
 
   await page.getByRole('radio').first().check()
@@ -216,20 +255,68 @@ test('Incident Lab: notebook, investigation, mitigation with recovery verificati
   await expect(page.getByText(/plausible → weakened/)).toBeVisible()
 
   // Judgment is ticked by an interviewer here; the score does not move.
-  const total = await page.getByText(/^\d+(\.\d)?\/100$/).first().textContent()
+  const total = await page
+    .getByText(/^\d+(\.\d)?\/100$/)
+    .first()
+    .textContent()
   await expect(page.getByRole('heading', { name: 'Feedback by dimension' })).toBeVisible()
   await page.getByRole('radio', { name: 'An interviewer' }).click()
   await page.getByRole('checkbox', { name: /names a mechanism, not just a symptom/ }).check()
   await expect(page.getByText(/^\d+(\.\d)?\/100$/).first()).toHaveText(total!)
 
   // The postmortem is written, then exported.
-  await page.getByLabel(/^Contributing factors/).fill('Cache entries for hot keys all expired together; no request coalescing.')
+  await page
+    .getByLabel(/^Contributing factors/)
+    .fill('Cache entries for hot keys all expired together; no request coalescing.')
   await expect(page.getByRole('heading', { name: /Postmortem \(1 of 14 sections\)/ })).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Postmortem (Markdown)' }).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('incident-redis-cache-stampede-postmortem.md')
   expect(await readFile((await file.path())!, 'utf8')).toContain('no request coalescing')
+})
+
+test('Incident Lab: an enriched incident offers starting hypotheses, filterable logs, evidence after the mitigation and a reference for recovery', async ({
+  page,
+}) => {
+  await open(page, '/incidents')
+  await expect(page.getByText('Enriched evidence', { exact: true })).toHaveCount(4)
+
+  await open(page, '/incidents/incident-retry-storm-cascade')
+  await expect(page.getByRole('heading', { name: 'Concepts this incident exercises' })).toBeVisible()
+  await page.getByRole('button', { name: 'Start the investigation' }).click()
+  await page.getByRole('button', { name: 'Show common starting hypotheses' }).click()
+  await page.getByRole('button', { name: 'Add', exact: true }).first().click()
+  await expect(page.getByRole('heading', { name: 'Hypothesis notebook (1)' })).toBeVisible()
+
+  // The storefront log is structured from the start and can be filtered by severity.
+  await page.getByRole('button', { name: /, \d+ minutes$/ }).first().click()
+  const logs = page.getByRole('group', { name: /^Filter / }).first()
+  await expect(logs).toBeVisible()
+  const before = await page
+    .getByText(/^\d+ of \d+ lines/)
+    .first()
+    .textContent()
+  await logs.getByLabel('Severity').selectOption({ index: 1 })
+  await expect(page.getByText(/^\d+ of \d+ lines/).first()).not.toHaveText(before!)
+
+  await page
+    .getByPlaceholder(/What do you think is happening/)
+    .fill('Retries at every layer multiply load on a slow dependency.')
+  await page.getByRole('button', { name: 'Commit and see the candidate causes' }).click()
+  await page.getByRole('radio').first().check()
+  for (const box of await page.getByRole('checkbox').all()) await box.check()
+  await page.getByLabel(/Side effects/).fill('Some users get errors while load is shed.')
+  await page.getByRole('button', { name: 'Apply the mitigation' }).click()
+  await expect(page.getByText('After the mitigation', { exact: true }).first()).toBeVisible()
+
+  await page.getByRole('group', { name: 'Has service recovered?' }).getByLabel('Yes').check()
+  await page.getByRole('group', { name: 'Is the root cause eliminated?' }).getByLabel('No', { exact: true }).check()
+  await page.getByRole('checkbox').last().check()
+  await page.getByRole('button', { name: 'Submit and see the debrief' }).click()
+  await expect(page.getByRole('heading', { name: 'Evidence that pointed the wrong way' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Signals that verify recovery' })).toBeVisible()
+  await expect(page.getByText('Points a good postmortem of this incident makes')).toBeVisible()
 })
 
 test('Settings: export progress and import it again', async ({ page }) => {

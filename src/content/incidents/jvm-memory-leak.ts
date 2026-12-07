@@ -36,11 +36,23 @@ export default defineIncident({
   },
 
   timeline: [
-    { at: 'Mon 2 Nov 10:20', text: 'rate-quote-service 2.31.0 deployed (rolling). Quote latency improves slightly. No alerts.' },
-    { at: 'Thu 5 Nov 13:20', text: 'First `OutOfMemoryError: Java heap space`; within 15 minutes four pods have exited. All pods restarted at 13:40 and latency returns to normal.' },
-    { at: 'Thu 5 Nov 16:00', text: 'Follow-up change: `-Xmx` raised from 4g to 6g, memory limit from 6Gi to 8Gi. Ticket closed as "heap too small for current traffic".' },
+    {
+      at: 'Mon 2 Nov 10:20',
+      text: 'rate-quote-service 2.31.0 deployed (rolling). Quote latency improves slightly. No alerts.',
+    },
+    {
+      at: 'Thu 5 Nov 13:20',
+      text: 'First `OutOfMemoryError: Java heap space`; within 15 minutes four pods have exited. All pods restarted at 13:40 and latency returns to normal.',
+    },
+    {
+      at: 'Thu 5 Nov 16:00',
+      text: 'Follow-up change: `-Xmx` raised from 4g to 6g, memory limit from 6Gi to 8Gi. Ticket closed as "heap too small for current traffic".',
+    },
     { at: 'Tue 10 Nov 14:50', text: 'p99 latency of `POST /quotes` starts to climb on all pods.' },
-    { at: 'Tue 10 Nov 20:47', text: 'Pod k8wqz exits with `OutOfMemoryError: Java heap space` and writes a heap dump.' },
+    {
+      at: 'Tue 10 Nov 20:47',
+      text: 'Pod k8wqz exits with `OutOfMemoryError: Java heap space` and writes a heap dump.',
+    },
     { at: 'Tue 10 Nov 20:52', text: 'Latency alert fires. On-call engineer paged.' },
   ],
 
@@ -74,50 +86,123 @@ export default defineIncident({
         title: 'rate-quote-service pods today',
         xLabel: 'hours after Tuesday 08:00',
         unit: '%',
+        measure: 'percentage',
+        description:
+          'Container CPU usage as a percentage of the CPU limit, and the share of wall-clock time the JVM spent in stop-the-world GC pauses, both averaged over the 6 pods. Collected by Prometheus from container and JVM metrics.',
+        thresholds: [{ y: 100, label: 'CPU limit (4 CPUs)' }],
         series: [
-          { name: 'CPU (% of limit)', points: [[0, 38], [2, 40], [4, 44], [6, 49], [8, 58], [10, 71], [11, 82], [12, 93], [12.8, 99]] },
-          { name: 'Time in GC pauses (% of wall clock)', points: [[0, 3], [2, 4], [4, 6], [6, 9], [8, 14], [10, 24], [11, 33], [12, 44], [12.8, 71]] },
+          {
+            name: 'CPU (% of limit)',
+            points: [
+              [0, 38],
+              [2, 40],
+              [4, 44],
+              [6, 49],
+              [8, 58],
+              [10, 71],
+              [11, 82],
+              [12, 93],
+              [12.8, 99],
+            ],
+          },
+          {
+            name: 'Time in GC pauses (% of wall clock)',
+            points: [
+              [0, 3],
+              [2, 4],
+              [4, 6],
+              [6, 9],
+              [8, 14],
+              [10, 24],
+              [11, 33],
+              [12, 44],
+              [12.8, 71],
+            ],
+          },
         ],
-        markers: [{ x: 12.78, label: 'OOM on k8wqz' }],
+        markers: [{ x: 12.78, label: 'OOM on k8wqz', kind: 'event' }],
       },
     },
     {
       category: 'resources',
-      caption: 'Heap occupancy immediately before and after young collections, averaged over the pods, from 31 October to now.',
+      caption:
+        'Heap occupancy immediately before and after young collections, averaged over the pods, from 31 October to now.',
       exhibit: {
         id: 'heap-series',
         kind: 'series',
         title: 'JVM heap before and after GC, 11 days',
         xLabel: 'days after Saturday 31 October 00:00 UTC',
         unit: 'GiB',
+        measure: 'gauge',
+        description:
+          'Heap occupancy in GiB taken from the JVM GC events (immediately before and after each young collection), averaged over the pods, plus the configured maximum heap.',
         series: [
           {
             name: 'Heap used after GC',
             points: [
-              [0, 0.9], [1, 0.9], [2, 0.9], [2.43, 0.9], [3, 1.45], [4, 2.41], [5, 3.37], [5.55, 3.9], [5.57, 0.9],
-              [5.66, 0.99], [5.67, 0.9], [6, 1.22], [7, 2.18], [8, 3.14], [9, 4.1], [10, 5.06], [10.87, 5.89],
+              [0, 0.9],
+              [1, 0.9],
+              [2, 0.9],
+              [2.43, 0.9],
+              [3, 1.45],
+              [4, 2.41],
+              [5, 3.37],
+              [5.55, 3.9],
+              [5.57, 0.9],
+              [5.66, 0.99],
+              [5.67, 0.9],
+              [6, 1.22],
+              [7, 2.18],
+              [8, 3.14],
+              [9, 4.1],
+              [10, 5.06],
+              [10.87, 5.89],
             ],
           },
           {
             name: 'Heap used before GC',
             points: [
-              [0, 2.9], [1, 2.9], [2, 2.9], [2.43, 2.9], [3, 3.2], [4, 3.6], [5, 3.9], [5.55, 4.0], [5.57, 2.9],
-              [5.66, 3.0], [5.67, 3.6], [6, 3.8], [7, 4.4], [8, 5.0], [9, 5.5], [10, 5.9], [10.87, 6.0],
+              [0, 2.9],
+              [1, 2.9],
+              [2, 2.9],
+              [2.43, 2.9],
+              [3, 3.2],
+              [4, 3.6],
+              [5, 3.9],
+              [5.55, 4.0],
+              [5.57, 2.9],
+              [5.66, 3.0],
+              [5.67, 3.6],
+              [6, 3.8],
+              [7, 4.4],
+              [8, 5.0],
+              [9, 5.5],
+              [10, 5.9],
+              [10.87, 6.0],
             ],
           },
-          { name: 'Maximum heap (-Xmx)', points: [[0, 4], [5.66, 4], [5.67, 6], [10.87, 6]] },
+          {
+            name: 'Maximum heap (-Xmx)',
+            points: [
+              [0, 4],
+              [5.66, 4],
+              [5.67, 6],
+              [10.87, 6],
+            ],
+          },
         ],
         markers: [
-          { x: 2.43, label: '2.31.0 deployed' },
-          { x: 5.56, label: 'OOM, restart' },
-          { x: 5.67, label: '-Xmx 4g to 6g' },
-          { x: 10.87, label: 'now' },
+          { x: 2.43, label: '2.31.0 deployed', kind: 'deploy' },
+          { x: 5.56, label: 'OOM, restart', kind: 'event' },
+          { x: 5.67, label: '-Xmx 4g to 6g', kind: 'config' },
+          { x: 10.87, label: 'now', kind: 'event' },
         ],
       },
     },
     {
-      category: 'logs',
-      caption: 'Three excerpts from the GC log of pod k8wqz (JVM started Thursday 16:00:00; the first column is seconds since JVM start).',
+      category: 'jvm',
+      caption:
+        'Three excerpts from the GC log of pod k8wqz (JVM started Thursday 16:00:00; the first column is seconds since JVM start).',
       exhibit: {
         id: 'gc-log',
         kind: 'code',
@@ -180,20 +265,40 @@ export default defineIncident({
     },
     {
       category: 'resources',
-      caption: 'Dominator tree of the heap dump that pod k8wqz wrote at 20:47, opened in a heap analyser (unreachable objects discarded).',
+      caption:
+        'Dominator tree of the heap dump that pod k8wqz wrote at 20:47, opened in a heap analyser (unreachable objects discarded).',
       exhibit: {
         id: 'heap-dominators',
         kind: 'table',
         title: 'java_pid1.hprof: biggest objects by retained size',
         columns: ['Object', 'Shallow heap (bytes)', 'Retained heap (bytes)', 'Share', 'Referenced from'],
         rows: [
-          ['java.util.concurrent.ConcurrentHashMap @ 0x680a31c58 (4,159,777 entries, table of 8,388,608 slots)', 64, '5,358,069,072', '84.72%', 'static field QUOTE_CACHE of class com.example.rating.quote.QuoteCalculator'],
-          ['com.example.rating.tariff.TariffRegistry @ 0x6801f4410', 32, '702,012,468', '11.10%', 'Spring singleton bean tariffRegistry'],
-          ['200 x org.apache.tomcat.util.threads.TaskThread (http-nio-8080-exec-*)', '27,200', '38,579,063', '0.61%', 'Thread roots'],
+          [
+            'java.util.concurrent.ConcurrentHashMap @ 0x680a31c58 (4,159,777 entries, table of 8,388,608 slots)',
+            64,
+            '5,358,069,072',
+            '84.72%',
+            'static field QUOTE_CACHE of class com.example.rating.quote.QuoteCalculator',
+          ],
+          [
+            'com.example.rating.tariff.TariffRegistry @ 0x6801f4410',
+            32,
+            '702,012,468',
+            '11.10%',
+            'Spring singleton bean tariffRegistry',
+          ],
+          [
+            '200 x org.apache.tomcat.util.threads.TaskThread (http-nio-8080-exec-*)',
+            '27,200',
+            '38,579,063',
+            '0.61%',
+            'Thread roots',
+          ],
           ['Everything else', '', '225,776,047', '3.57%', ''],
           ['Total', '', '6,324,436,650', '100%', ''],
         ],
-        caption: 'Average retained size per map entry: 1,288 bytes (a String key of about 90 characters and a RateQuote with 5 CarrierOption objects).',
+        caption:
+          'Average retained size per map entry: 1,288 bytes (a String key of about 90 characters and a RateQuote with 5 CarrierOption objects).',
       },
     },
     {
@@ -235,11 +340,33 @@ export default defineIncident({
         kind: 'deploys',
         title: 'Deployment history',
         entries: [
-          { at: 'Thu 29 Oct 14:05', service: 'rate-quote-service', version: '2.30.2', summary: 'Fix rounding of fuel surcharge' },
-          { at: 'Mon 2 Nov 10:20', service: 'rate-quote-service', version: '2.31.0', summary: 'Keep computed quotes in memory and reuse them for identical requests, to save calls to carrier-adapter' },
-          { at: 'Thu 5 Nov 16:00', service: 'rate-quote-service', version: '2.31.0 (config)', summary: '-Xmx raised from 4g to 6g and memory limit from 6Gi to 8Gi after OutOfMemoryError at 13:20; all pods restarted' },
+          {
+            at: 'Thu 29 Oct 14:05',
+            service: 'rate-quote-service',
+            version: '2.30.2',
+            summary: 'Fix rounding of fuel surcharge',
+          },
+          {
+            at: 'Mon 2 Nov 10:20',
+            service: 'rate-quote-service',
+            version: '2.31.0',
+            summary:
+              'Keep computed quotes in memory and reuse them for identical requests, to save calls to carrier-adapter',
+          },
+          {
+            at: 'Thu 5 Nov 16:00',
+            service: 'rate-quote-service',
+            version: '2.31.0 (config)',
+            summary:
+              '-Xmx raised from 4g to 6g and memory limit from 6Gi to 8Gi after OutOfMemoryError at 13:20; all pods restarted',
+          },
           { at: 'Fri 6 Nov 09:15', service: 'api-gateway', version: '3.4.1', summary: 'TLS certificate rotation' },
-          { at: 'Mon 9 Nov 11:30', service: 'carrier-adapter', version: '1.12.0', summary: 'New carrier integration (NordFracht); rate responses contain one more carrier' },
+          {
+            at: 'Mon 9 Nov 11:30',
+            service: 'carrier-adapter',
+            version: '1.12.0',
+            summary: 'New carrier integration (NordFracht); rate responses contain one more carrier',
+          },
         ],
       },
     },
@@ -273,13 +400,278 @@ export default defineIncident({
         title: 'Trace 91c4…e07, POST /quotes, 5.6 s',
         spans: [
           { id: 'root', service: 'rate-quote-service', op: 'POST /quotes', startMs: 0, durMs: 5648 },
-          { id: 'calc', parent: 'root', service: 'rate-quote-service', op: 'QuoteCalculator.quote', startMs: 3, durMs: 5631 },
-          { id: 'tariff', parent: 'calc', service: 'rate-quote-service', op: 'TariffRegistry.match', startMs: 4, durMs: 6 },
-          { id: 'client', parent: 'calc', service: 'rate-quote-service', op: 'POST carrier-adapter /rates (client span)', startMs: 12, durMs: 5402 },
-          { id: 'server', parent: 'client', service: 'carrier-adapter', op: 'POST /rates (server span)', startMs: 14, durMs: 43 },
-          { id: 'combine', parent: 'calc', service: 'rate-quote-service', op: 'RateEngine.combine', startMs: 5416, durMs: 204 },
-          { id: 'encode', parent: 'root', service: 'rate-quote-service', op: 'write response', startMs: 5636, durMs: 9 },
+          {
+            id: 'calc',
+            parent: 'root',
+            service: 'rate-quote-service',
+            op: 'QuoteCalculator.quote',
+            startMs: 3,
+            durMs: 5631,
+          },
+          {
+            id: 'tariff',
+            parent: 'calc',
+            service: 'rate-quote-service',
+            op: 'TariffRegistry.match',
+            startMs: 4,
+            durMs: 6,
+          },
+          {
+            id: 'client',
+            parent: 'calc',
+            service: 'rate-quote-service',
+            op: 'POST carrier-adapter /rates (client span)',
+            startMs: 12,
+            durMs: 5402,
+          },
+          {
+            id: 'server',
+            parent: 'client',
+            service: 'carrier-adapter',
+            op: 'POST /rates (server span)',
+            startMs: 14,
+            durMs: 43,
+          },
+          {
+            id: 'combine',
+            parent: 'calc',
+            service: 'rate-quote-service',
+            op: 'RateEngine.combine',
+            startMs: 5416,
+            durMs: 204,
+          },
+          {
+            id: 'encode',
+            parent: 'root',
+            service: 'rate-quote-service',
+            op: 'write response',
+            startMs: 5636,
+            durMs: 9,
+          },
         ],
+      },
+    },
+    {
+      category: 'jvm',
+      caption:
+        'Heap occupancy after GC and before GC on the six pods for 48 hours after the rolling rollback to 2.30.2.',
+      exhibit: {
+        id: 'post-rollback-heap',
+        kind: 'series',
+        title: 'JVM heap before and after GC, 48 hours after the rollback',
+        xLabel: 'hours after the rollback started',
+        unit: 'GiB',
+        measure: 'gauge',
+        description:
+          'Heap occupancy in GiB taken from the JVM GC events (immediately before and after each young collection), averaged over the pods, plus the configured maximum heap. Same collection as the 11-day heap graph.',
+        thresholds: [{ y: 8, label: 'Container memory limit (8Gi)' }],
+        series: [
+          {
+            name: 'Heap used after GC',
+            points: [
+              [0, 0.9],
+              [6, 0.9],
+              [12, 0.9],
+              [24, 0.9],
+              [36, 0.9],
+              [48, 0.9],
+            ],
+          },
+          {
+            name: 'Heap used before GC',
+            points: [
+              [0, 2.9],
+              [6, 2.9],
+              [12, 2.9],
+              [24, 2.9],
+              [36, 2.9],
+              [48, 2.9],
+            ],
+          },
+          {
+            name: 'Maximum heap (-Xmx)',
+            points: [
+              [0, 6],
+              [48, 6],
+            ],
+          },
+        ],
+        markers: [{ x: 0, label: 'rollback to 2.30.2 started', kind: 'deploy' }],
+      },
+    },
+    {
+      category: 'resources',
+      caption: 'p99 latency of POST /quotes from gateway metrics for 24 hours after the rollback started.',
+      exhibit: {
+        id: 'post-rollback-latency',
+        kind: 'series',
+        title: 'POST /quotes p99 latency, 24 hours after the rollback',
+        xLabel: 'hours after the rollback started',
+        unit: 'ms',
+        measure: 'percentile',
+        description:
+          '99th percentile of POST /quotes request duration, computed from the gateway latency histogram over one-minute windows, all pods combined.',
+        series: [
+          {
+            name: 'p99 latency (ms)',
+            points: [
+              [0, 4800],
+              [0.25, 2300],
+              [0.5, 310],
+              [1, 125],
+              [2, 120],
+              [6, 119],
+              [12, 121],
+              [24, 120],
+            ],
+          },
+        ],
+        markers: [{ x: 0, label: 'rollback to 2.30.2 started', kind: 'deploy' }],
+      },
+    },
+    {
+      category: 'jvm',
+      caption: 'Heap occupancy after GC on the six pods for 48 hours after the staggered restarts.',
+      exhibit: {
+        id: 'post-restart-heap',
+        kind: 'series',
+        title: 'JVM heap after GC, 48 hours after the restarts',
+        xLabel: 'hours after the restarts',
+        unit: 'GiB',
+        measure: 'gauge',
+        description:
+          'Heap occupancy in GiB immediately after each young collection, from the JVM GC events, averaged over the pods, plus the configured maximum heap.',
+        thresholds: [{ y: 8, label: 'Container memory limit (8Gi)' }],
+        series: [
+          {
+            name: 'Heap used after GC',
+            points: [
+              [0, 0.9],
+              [6, 1.14],
+              [12, 1.38],
+              [24, 1.86],
+              [36, 2.34],
+              [48, 2.82],
+            ],
+          },
+          {
+            name: 'Maximum heap (-Xmx)',
+            points: [
+              [0, 6],
+              [48, 6],
+            ],
+          },
+        ],
+        markers: [{ x: 0, label: 'pods restarted', kind: 'event' }],
+      },
+    },
+    {
+      category: 'jvm',
+      caption:
+        'Heap occupancy after GC, averaged over the pods, from the restart with the heap raised to 7g until the first pod failed.',
+      exhibit: {
+        id: 'post-heap-raise-heap',
+        kind: 'series',
+        title: 'JVM heap after GC with -Xmx7g, from the restart',
+        xLabel: 'hours after the restart with -Xmx7g',
+        unit: 'GiB',
+        measure: 'gauge',
+        description:
+          'Heap occupancy in GiB immediately after each young collection, from the JVM GC events, averaged over the pods, plus the configured maximum heap.',
+        thresholds: [{ y: 8, label: 'Container memory limit (8Gi)' }],
+        series: [
+          {
+            name: 'Heap used after GC',
+            points: [
+              [0, 0.9],
+              [30, 2.1],
+              [60, 3.3],
+              [90, 4.5],
+              [120, 5.7],
+              [147.5, 6.8],
+            ],
+          },
+          {
+            name: 'Maximum heap (-Xmx)',
+            points: [
+              [0, 7],
+              [147.5, 7],
+            ],
+          },
+        ],
+        markers: [
+          { x: 0, label: '-Xmx 6g to 7g, restart', kind: 'config' },
+          { x: 147.5, label: 'OOM on first pod', kind: 'event' },
+        ],
+      },
+    },
+    {
+      category: 'jvm',
+      caption:
+        'CPU and time spent in GC pauses, averaged over the 6 pods, for 6 minutes around the forced collections.',
+      exhibit: {
+        id: 'post-forced-gc-overview',
+        kind: 'series',
+        title: 'rate-quote-service pods after jcmd 1 GC.run',
+        command: 'jcmd 1 GC.run',
+        xLabel: 'minutes after GC.run was issued on every pod',
+        unit: '%',
+        measure: 'percentage',
+        description:
+          'Container CPU usage as a percentage of the CPU limit, and the share of wall-clock time the JVM spent in stop-the-world GC pauses, both averaged over the 6 pods. Same collection as the Tuesday overview.',
+        thresholds: [{ y: 100, label: 'CPU limit (4 CPUs)' }],
+        series: [
+          {
+            name: 'CPU (% of limit)',
+            points: [
+              [0, 99],
+              [1, 100],
+              [2, 100],
+              [4, 100],
+              [6, 100],
+            ],
+          },
+          {
+            name: 'Time in GC pauses (% of wall clock)',
+            points: [
+              [0, 71],
+              [1, 74],
+              [2, 76],
+              [4, 79],
+              [6, 82],
+            ],
+          },
+        ],
+        markers: [{ x: 0, label: 'GC.run on all pods', kind: 'event' }],
+      },
+    },
+    {
+      category: 'kubernetes',
+      caption:
+        'Pod status and JVM figures 130 hours after the exit-on-OutOfMemoryError flag was removed and all pods were restarted together.',
+      exhibit: {
+        id: 'post-flag-removal-pods',
+        kind: 'table',
+        title: 'rate-quote-service pods, 130 hours after the change',
+        command: 'kubectl get pods -l app=rate-quote-service',
+        columns: [
+          'Pod',
+          'Ready',
+          'Restarts since change',
+          'Heap used after GC (GiB)',
+          'Time in GC pauses (%)',
+          'OutOfMemoryError logged',
+        ],
+        rows: [
+          ['rate-quote-service-6b8d4c7f59-2mxqt', 'yes', 0, 5.9, 93, 'yes'],
+          ['rate-quote-service-6b8d4c7f59-5dwlr', 'yes', 0, 5.89, 91, 'yes'],
+          ['rate-quote-service-6b8d4c7f59-7hgvn', 'yes', 0, 5.9, 94, 'yes'],
+          ['rate-quote-service-6b8d4c7f59-9ktzc', 'yes', 0, 5.89, 92, 'yes'],
+          ['rate-quote-service-6b8d4c7f59-c4pjs', 'yes', 0, 5.9, 93, 'yes'],
+          ['rate-quote-service-6b8d4c7f59-f2bnh', 'yes', 0, 5.9, 90, 'yes'],
+        ],
+        caption:
+          'Ready is the Kubernetes readiness state (HTTP check with a 30 s timeout; no liveness probe is configured). p99 latency of POST /quotes over the same hour is 9.4 s.',
       },
     },
   ],
@@ -294,7 +686,9 @@ export default defineIncident({
       costMinutes: 3,
       reveals: ['heap-series'],
       value: 'key',
-      rationale: 'The post-GC floor is the live set, and its trend is the diagnosis. It was flat at 0.9 GiB until 2 November, then climbs at the same 0.04 GiB per hour in both runs regardless of `-Xmx`, and drops only on restart. A workload that merely needs more heap settles on a plateau; a leak never does.',
+      kind: 'metrics',
+      rationale:
+        'The post-GC floor is the live set, and its trend is the diagnosis. It was flat at 0.9 GiB until 2 November, then climbs at the same 0.04 GiB per hour in both runs regardless of `-Xmx`, and drops only on restart. A workload that merely needs more heap settles on a plateau; a leak never does.',
     },
     {
       id: 'histogram',
@@ -302,7 +696,9 @@ export default defineIncident({
       costMinutes: 4,
       reveals: ['class-histogram'],
       value: 'key',
-      rationale: 'The cheapest look inside the heap. About 4.15 million `RateQuote` objects, five `CarrierOption` each, and as many `ConcurrentHashMap$Node` objects tell you what is accumulating and in what kind of container. Note that the command runs a full GC first, which costs a pause of several seconds on a pod in this state.',
+      kind: 'other',
+      rationale:
+        'The cheapest look inside the heap. About 4.15 million `RateQuote` objects, five `CarrierOption` each, and as many `ConcurrentHashMap$Node` objects tell you what is accumulating and in what kind of container. Note that the command runs a full GC first, which costs a pause of several seconds on a pod in this state.',
     },
     {
       id: 'heap-dump',
@@ -310,7 +706,9 @@ export default defineIncident({
       costMinutes: 8,
       reveals: ['heap-dominators'],
       value: 'key',
-      rationale: 'The dominator tree names the owner: one `ConcurrentHashMap` retains 84.7% of the heap and is referenced from the static field `QuoteCalculator.QUOTE_CACHE`. A histogram shows what is piling up; only the reference chain shows who is holding it.',
+      kind: 'other',
+      rationale:
+        'The dominator tree names the owner: one `ConcurrentHashMap` retains 84.7% of the heap and is referenced from the static field `QuoteCalculator.QUOTE_CACHE`. A histogram shows what is piling up; only the reference chain shows who is holding it.',
     },
     {
       id: 'gc-log',
@@ -318,7 +716,9 @@ export default defineIncident({
       costMinutes: 5,
       reveals: ['gc-log'],
       value: 'supporting',
-      rationale: 'Shows the progression from healthy young collections, through concurrent cycles and mixed collections that reclaim almost nothing, to evacuation failures and back-to-back Full GCs that take 5 seconds and free 60 to 100 MB. It explains the latency and confirms that the old generation is full of reachable objects.',
+      kind: 'logs',
+      rationale:
+        'Shows the progression from healthy young collections, through concurrent cycles and mixed collections that reclaim almost nothing, to evacuation failures and back-to-back Full GCs that take 5 seconds and free 60 to 100 MB. It explains the latency and confirms that the old generation is full of reachable objects.',
     },
     {
       id: 'deploys',
@@ -326,7 +726,9 @@ export default defineIncident({
       costMinutes: 2,
       reveals: ['deploy-history'],
       value: 'supporting',
-      rationale: 'Cheap, and the dates line up with the heap graph: growth starts with 2.31.0, and the heap increase on 5 November marks the start of the second, longer run.',
+      kind: 'deploys',
+      rationale:
+        'Cheap, and the dates line up with the heap graph: growth starts with 2.31.0, and the heap increase on 5 November marks the start of the second, longer run.',
     },
     {
       id: 'read-code',
@@ -334,7 +736,9 @@ export default defineIncident({
       costMinutes: 5,
       reveals: ['quote-code'],
       value: 'supporting',
-      rationale: 'Shows the mechanism in full: a static `ConcurrentHashMap` with no size limit and no expiry, keyed by a string that includes weight in grams, ship date, declared value and customer id.',
+      kind: 'other',
+      rationale:
+        'Shows the mechanism in full: a static `ConcurrentHashMap` with no size limit and no expiry, keyed by a string that includes weight in grams, ship date, declared value and customer id.',
     },
     {
       id: 'trace',
@@ -342,7 +746,9 @@ export default defineIncident({
       costMinutes: 4,
       reveals: ['trace-quote'],
       value: 'supporting',
-      rationale: 'The client span of the carrier call lasts 5.4 s while the server span inside it lasts 43 ms. Time that disappears between the two sides of a call, on a healthy network, is the calling process being stopped. Useful to clear `carrier-adapter`, which the application log appears to accuse.',
+      kind: 'traces',
+      rationale:
+        'The client span of the carrier call lasts 5.4 s while the server span inside it lasts 43 ms. Time that disappears between the two sides of a call, on a healthy network, is the calling process being stopped. Useful to clear `carrier-adapter`, which the application log appears to accuse.',
     },
     {
       id: 'traffic',
@@ -350,7 +756,9 @@ export default defineIncident({
       costMinutes: 4,
       reveals: ['traffic-history'],
       value: 'low',
-      rationale: 'Traffic is flat at about 9.5 million requests per day with unchanged payloads, so growth is ruled out. The heap graph already implies it: load with a daily cycle does not produce a floor that rises at night.',
+      kind: 'metrics',
+      rationale:
+        'Traffic is flat at about 9.5 million requests per day with unchanged payloads, so growth is ruled out. The heap graph already implies it: load with a daily cycle does not produce a floor that rises at night.',
     },
     {
       id: 'raise-heap',
@@ -358,7 +766,9 @@ export default defineIncident({
       costMinutes: 10,
       reveals: [],
       value: 'misleading',
-      rationale: 'This experiment was already run on 5 November: going from 4g to 6g moved the failure from 75 hours to 125 hours after start. The restart makes everything look fixed for days, which is exactly how the first ticket got closed with the wrong conclusion.',
+      kind: 'config',
+      rationale:
+        'This experiment was already run on 5 November: going from 4g to 6g moved the failure from 75 hours to 125 hours after start. The restart makes everything look fixed for days, which is exactly how the first ticket got closed with the wrong conclusion.',
     },
     {
       id: 'switch-gc',
@@ -366,7 +776,9 @@ export default defineIncident({
       costMinutes: 8,
       reveals: [],
       value: 'misleading',
-      rationale: 'The pod restarts with an empty map and looks perfect for days, whichever collector it runs. No collector can free objects that are reachable from a static field. On a full heap ZGC replaces long pauses with allocation stalls and the same OutOfMemoryError.',
+      kind: 'config',
+      rationale:
+        'The pod restarts with an empty map and looks perfect for days, whichever collector it runs. No collector can free objects that are reachable from a static field. On a full heap ZGC replaces long pauses with allocation stalls and the same OutOfMemoryError.',
     },
   ],
 
@@ -404,7 +816,8 @@ export default defineIncident({
     },
     {
       id: 'carrier-adapter',
-      statement: 'carrier-adapter 1.12.0 (deployed Monday 9 November) is slow and returns larger responses that fill the heap.',
+      statement:
+        'carrier-adapter 1.12.0 (deployed Monday 9 November) is slow and returns larger responses that fill the heap.',
       verdict: 'wrong',
       why: 'The floor has been rising since 2 November with the same slope before and after 9 November, and the first OutOfMemoryError was on 5 November. In the trace the server span of the adapter takes 43 ms; the 5.4 s is measured by the paused caller. The "carrier-adapter responded in 5544 ms" log lines are stop-the-world pauses observed from inside the JVM.',
     },
@@ -416,36 +829,53 @@ export default defineIncident({
       text: 'Roll back rate-quote-service to 2.30.2',
       effect: 'resolves',
       why: 'Removes the map. Pods start with a 0.9 GiB live set and stay there, as they did for months. The price is the latency that the cache had saved: p99 goes back from about 95 ms to about 120 ms, and `carrier-adapter` receives the full call volume again.',
+      consequence:
+        'Pods are replaced in a rolling update. The new pods start with 0.9 GiB of live heap, p99 of `POST /quotes` falls from several seconds to about 120 ms within the hour, and `carrier-adapter` request volume returns to the level it had before 2.31.0.',
+      evidence: ['post-rollback-heap', 'post-rollback-latency'],
     },
     {
       id: 'staggered-restart',
       text: 'Restart the pods now, one at a time, and schedule staggered restarts until a fix is released',
       effect: 'reduces',
       why: 'Each restart empties the map and buys about 125 hours with a 6g heap. Staggering matters: all six pods were started together, so they all reach the limit together. It is a holding action that depends on somebody remembering the schedule.',
+      consequence:
+        'Each restarted pod comes back with an empty quote map and a live set of 0.9 GiB, and latency on that pod returns to normal within minutes. Heap used after GC then starts to rise again on every pod.',
+      evidence: ['post-restart-heap'],
     },
     {
       id: 'more-heap',
       text: 'Raise -Xmx to 7g within the 8Gi limit and restart',
       effect: 'neutral',
       why: 'The restart is what helps. The extra GiB adds about 25 hours at 0.04 GiB per hour, leaves only 1 GiB for everything outside the heap, and makes the eventual Full GCs longer. This is the 5 November decision repeated.',
+      consequence:
+        'The pods restart with a 7g heap and latency returns to normal. Heap used after GC begins to rise again at the same rate as before, and it stays below the new maximum for days.',
+      evidence: ['post-heap-raise-heap'],
     },
     {
       id: 'zgc',
       text: 'Switch the collector to ZGC or lower the G1 pause target',
       effect: 'neutral',
       why: 'Collectors differ in how they find and move garbage, not in what counts as garbage. Four million entries referenced from a static field are live under every collector.',
+      consequence:
+        "The pods restart with the new collector and an empty quote map, and latency is normal at first. The live set shown by the collector's metrics keeps growing, and the quote map is unchanged.",
     },
     {
       id: 'force-gc',
       text: 'Run `jcmd 1 GC.run` on every pod to free memory',
       effect: 'harmful',
       why: 'The JVM is already running Full GCs back to back and they free about 60 MB of 6 GB. Forcing more adds a 5-second stop-the-world pause on each pod, at the same time if scripted, and reclaims nothing that matters.',
+      consequence:
+        'Every pod runs a Full GC and its request threads stop for the duration. Response times rise further and the heap is almost as full afterwards as before.',
+      evidence: ['post-forced-gc-overview'],
     },
     {
       id: 'remove-exit-flag',
       text: 'Remove -XX:+ExitOnOutOfMemoryError so that pods stop restarting',
       effect: 'harmful',
       why: 'The exit is the only automatic recovery there is. Without it a JVM that has thrown OutOfMemoryError stays in the load balancer with a full heap, spending nearly all its time in Full GC, with whichever threads happened to receive the error dead or in an undefined state.',
+      consequence:
+        'The pods restart without the flag. When the heap fills, `OutOfMemoryError` is logged but the JVMs keep running and stay in the load balancer, and nothing restarts them.',
+      evidence: ['post-flag-removal-pods'],
     },
   ],
 
@@ -489,12 +919,42 @@ export default defineIncident({
   ],
 
   notesRubric: [
-    { id: 'floor-trend', text: 'Uses the trend of heap after GC (the live set) to distinguish a leak from an undersized heap: linear growth, independent of -Xmx, reset only by restart', weight: 3, level: 'must' },
-    { id: 'owner', text: 'Identifies the retaining object and its owner from the histogram and dominator tree: the static QUOTE_CACHE map in QuoteCalculator', weight: 3, level: 'must' },
-    { id: 'why-unbounded', text: 'Explains why the map grows without limit: no eviction and a key with very high cardinality', weight: 2, level: 'senior' },
-    { id: 'gc-symptom', text: 'Explains the latency as a consequence: Full GCs that reclaim almost nothing, and why no collector change can help', weight: 2, level: 'senior' },
-    { id: 'previous-fix', text: 'Recognises that the heap increase on 5 November delayed the failure and hid the diagnosis, with the numbers (75 hours versus 125 hours)', weight: 2, level: 'senior' },
-    { id: 'misleading-signals', text: 'Explains the misleading signals: slow carrier-adapter log lines and client spans caused by pauses in the caller', weight: 1, level: 'staff' },
+    {
+      id: 'floor-trend',
+      text: 'Uses the trend of heap after GC (the live set) to distinguish a leak from an undersized heap: linear growth, independent of -Xmx, reset only by restart',
+      weight: 3,
+      level: 'must',
+    },
+    {
+      id: 'owner',
+      text: 'Identifies the retaining object and its owner from the histogram and dominator tree: the static QUOTE_CACHE map in QuoteCalculator',
+      weight: 3,
+      level: 'must',
+    },
+    {
+      id: 'why-unbounded',
+      text: 'Explains why the map grows without limit: no eviction and a key with very high cardinality',
+      weight: 2,
+      level: 'senior',
+    },
+    {
+      id: 'gc-symptom',
+      text: 'Explains the latency as a consequence: Full GCs that reclaim almost nothing, and why no collector change can help',
+      weight: 2,
+      level: 'senior',
+    },
+    {
+      id: 'previous-fix',
+      text: 'Recognises that the heap increase on 5 November delayed the failure and hid the diagnosis, with the numbers (75 hours versus 125 hours)',
+      weight: 2,
+      level: 'senior',
+    },
+    {
+      id: 'misleading-signals',
+      text: 'Explains the misleading signals: slow carrier-adapter log lines and client spans caused by pauses in the caller',
+      weight: 1,
+      level: 'staff',
+    },
   ],
 
   debrief: {
@@ -508,10 +968,146 @@ export default defineIncident({
   },
 
   references: [
-    { title: 'Java SE 21 Troubleshooting Guide: Troubleshoot Memory Leaks', url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html', kind: 'official' },
-    { title: 'Java SE 21 HotSpot Virtual Machine Garbage Collection Tuning Guide: Garbage-First (G1) Garbage Collector', url: 'https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html', kind: 'official' },
-    { title: 'The jcmd Command (GC.class_histogram, GC.heap_dump)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html', kind: 'official' },
+    {
+      title: 'Java SE 21 Troubleshooting Guide: Troubleshoot Memory Leaks',
+      url: 'https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html',
+      kind: 'official',
+    },
+    {
+      title: 'Java SE 21 HotSpot Virtual Machine Garbage Collection Tuning Guide: Garbage-First (G1) Garbage Collector',
+      url: 'https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html',
+      kind: 'official',
+    },
+    {
+      title: 'The jcmd Command (GC.class_histogram, GC.heap_dump)',
+      url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html',
+      kind: 'official',
+    },
     { title: 'Caffeine wiki: Eviction', url: 'https://github.com/ben-manes/caffeine/wiki/Eviction', kind: 'official' },
   ],
-  review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+  lab: {
+    startingHypotheses: [
+      'The heap is too small for the current workload.',
+      'A recent release changed how the service uses memory.',
+      'carrier-adapter has become slow and the service is waiting on it.',
+      'Traffic or request sizes have grown and the collector cannot keep up.',
+      'The GC settings or the choice of collector are wrong for this service.',
+    ],
+    misleading: [
+      {
+        exhibit: 'app-log',
+        explanation:
+          'The `carrier-adapter responded in 5544 ms` lines suggest a slow downstream. The duration is measured by the caller, and the caller was stopped by Full GC pauses while the call was in flight. The trace shows the adapter server span lasting 43 ms.',
+      },
+      {
+        exhibit: 'deploy-history',
+        explanation:
+          'The `carrier-adapter` 1.12.0 deploy on 9 November is the most recent change and sits close to the first latency rise on 10 November. The post-GC heap floor had been rising since 2 November with the same slope before and after it, and the first `OutOfMemoryError` was on 5 November.',
+      },
+    ],
+    recovery: {
+      signals:
+        'Heap used after GC settles at the 0.9 GiB baseline and stays flat instead of rising; time in GC pauses falls back to a few percent; p99 of `POST /quotes` returns to about 120 ms or below; no pod logs `OutOfMemoryError` or restarts. Keep watching the post-GC floor for at least a day, because a restart also produces a healthy-looking service for days.',
+      rootCause:
+        'Only the rollback removes the unbounded map. A restart or a larger heap restores service but the post-GC floor rises again at the same 0.04 GiB per hour, so the failure returns on a schedule. The code still needs a bounded cache with a deliberate key, plus an alert on the live set trend.',
+    },
+    rubric: {
+      evidence: [
+        {
+          id: 'lab-floor-across-restarts',
+          text: 'Looks at heap used after GC over days, across both restarts and the -Xmx change, rather than at heap usage at one moment',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-inspect-heap-contents',
+          text: 'Inspects what occupies the heap (class histogram, then the dump with its reference chain) before changing any setting',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-pause-vs-downstream',
+          text: 'Uses the trace and the GC log to show that the slow carrier calls are caller-side pauses, not a slow adapter',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-rule-out-traffic',
+          text: 'Checks request volume and payload size history before attributing the growth to load',
+          weight: 1,
+          level: 'senior',
+        },
+      ],
+      reasoning: [
+        {
+          id: 'lab-leak-vs-undersized',
+          text: 'Distinguishes a leak from an undersized heap: a live set that rises at the same slope with 4g and 6g and resets only on restart does not plateau',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-gc-is-consequence',
+          text: 'Treats the Full GC thrashing as the consequence of a full live set and explains why a different collector cannot free reachable objects',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-link-to-release',
+          text: 'Links the start of the growth to the 2.31.0 change and the mechanism in the code, including key cardinality',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-predict-time-to-failure',
+          text: 'Uses the slope to predict time to failure for a given heap size (about 125 hours at 6g) and to test the explanation',
+          weight: 1,
+          level: 'staff',
+        },
+      ],
+      recovery: [
+        {
+          id: 'lab-choose-rollback',
+          text: 'Chooses the rollback as the mitigation that removes the cause and accepts the latency and adapter load it costs',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-verify-floor',
+          text: 'Verifies recovery by the post-GC floor staying flat, not only by latency returning to normal',
+          weight: 3,
+          level: 'must',
+        },
+        {
+          id: 'lab-holding-action',
+          text: 'Treats restarts and a larger heap as holding actions, states their expected time to failure, and staggers restarts if used',
+          weight: 2,
+          level: 'senior',
+        },
+        {
+          id: 'lab-keep-exit-flag',
+          text: 'Keeps ExitOnOutOfMemoryError and heap dumps in place, and avoids forcing GC on pods that are already stalled',
+          weight: 1,
+          level: 'senior',
+        },
+      ],
+    },
+    postmortem: {
+      contributing:
+        '- A static, unbounded map with a high-cardinality key shipped without an eviction policy, a size metric or a hit-rate estimate.\n- Functional tests used few distinct requests and no soak test compared heap behaviour between releases.\n- All six pods were started together, so they approached the heap limit at the same time.\n- The process allowed the 5 November outage to be closed as "heap too small" without requiring that the heap dump that had been written be examined.\n- Raising the heap delayed the failure and removed the pressure to investigate.',
+      detection:
+        'Alerts fired on latency six hours after it began to rise, and about five days after the first outage. The post-GC live set had been rising linearly since 2 November, but nothing watched its trend or GC time. Heap usage alone is a sawtooth in a healthy JVM and does not alert usefully.',
+      actions:
+        '- Replace the map with a bounded, expiring cache keyed by the fields that determine the price; publish its size and hit rate.\n- Alert on the post-GC live set trend and on time in GC pauses.\n- Add a soak test with production-like key variety and compare heap slope between releases.\n- Make opening the heap dump the first runbook step for any `OutOfMemoryError`, and record time to failure after every restart or heap change.\n- Stagger pod start times and add a review item for static collections written on the request path.',
+    },
+  },
+  review: {
+    status: 'reviewed',
+    method: 'docs',
+    on: '2026-12-08',
+    by: 'second-model',
+    checks: ['claims', 'references'],
+    fingerprint: '288acd8be540620e',
+    limitations:
+      "Second-model review against the Java 21 jcmd and java man pages and kubernetes.io resource and probe pages. ExitOnOutOfMemoryError behaviour and probe defaults rest on model knowledge; post-mitigation figures are extrapolated from the incident's own slope. Not reviewed by a human.",
+  },
 })

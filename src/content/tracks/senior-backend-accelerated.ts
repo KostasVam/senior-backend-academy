@@ -188,7 +188,7 @@ const track: Track = {
         'Hypothesis-driven investigation: what evidence would confirm or rule out each cause',
         'Use metrics, traces and logs together; know which signal answers which question',
         'Blameless postmortem with owned, dated actions; alerts tied to user-facing symptoms',
-        'Practise with the Incident Simulator scenarios to rehearse the order of investigation',
+        'Practise with the Production Incident Lab scenarios to rehearse the order of investigation',
       ],
       pitfalls: ['Debugging in production before stopping the bleeding', 'Changing several things at once so the cause is never confirmed', 'A postmortem that blames a person or ends without owned actions'],
     },

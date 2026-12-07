@@ -45,7 +45,7 @@ export const MODE_LABEL: Record<StudyMode, string> = {
   exam: 'Exam',
   flashcards: 'Flashcards',
   lab: 'System Design Studio',
-  incident: 'Incident Simulator',
+  incident: 'Production Incident Lab',
   code: 'Code Lab',
   'test-out': 'Test Out',
 }
@@ -140,7 +140,12 @@ export function formatDate(timestamp: number): string {
 }
 
 export function formatDateTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return new Date(timestamp).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export function relativeDay(timestamp: number, nowMs: number): string {

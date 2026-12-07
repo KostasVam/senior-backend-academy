@@ -214,6 +214,7 @@ function Intro({
           Start the investigation
         </Button>
       </Card>
+      <IncidentConcepts scenario={scenario} />
       {runs.length > 0 && (
         <Card>
           <CardHeader title="Previous runs" />
@@ -235,6 +236,29 @@ function Intro({
         </Card>
       )}
     </div>
+  )
+}
+
+/** Registry concepts whose assessments include this incident. */
+function IncidentConcepts({ scenario }: { scenario: IncidentScenario }) {
+  const content = useContent()
+  const concepts = content.knowledge.filter((c) =>
+    c.assessments.some((a) => a.kind === 'incident' && a.id === scenario.id),
+  )
+  if (!concepts.length) return null
+  return (
+    <Card className="p-5">
+      <h2 className="mb-2 text-base font-semibold">Concepts this incident exercises</h2>
+      <ul className="flex flex-wrap gap-2 text-[13px]">
+        {concepts.map((c) => (
+          <li key={c.id}>
+            <Link to={`/concepts/${c.id}`} className="rounded-md border border-line px-2 py-1 hover:bg-surface-2">
+              {c.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
 
@@ -984,6 +1008,7 @@ function Debrief({
       </div>
       <Postmortem scenario={scenario} st={st} set={set} />
       {evidencePanel}
+      <IncidentConcepts scenario={scenario} />
       <Card className="p-5">
         <h2 className="mb-2 text-base font-semibold">References</h2>
         <References references={scenario.references} />
