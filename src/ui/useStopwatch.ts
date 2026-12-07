@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef } from 'react'
  * `take()` returns the milliseconds since the last call (or since `key` changed) and resets.
  */
 export function useStopwatch(key: string): () => number {
-  const state = useRef({ accumulated: 0, since: Date.now(), visible: true })
+  // Set for real by the effect below, when the item is on screen.
+  const state = useRef({ accumulated: 0, since: 0, visible: true })
   useEffect(() => {
     state.current = { accumulated: 0, since: Date.now(), visible: typeof document === 'undefined' || document.visibilityState !== 'hidden' }
     const onVisibility = () => {

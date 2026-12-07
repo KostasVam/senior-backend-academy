@@ -4,7 +4,7 @@ import { cn } from './cn'
 import { Icon } from './Icon'
 import { formatClock } from './labels'
 
-export function useNow(intervalMs: number, enabled: boolean): number {
+function useNow(intervalMs: number, enabled: boolean): number {
   const [value, setValue] = useState(() => now())
   useEffect(() => {
     if (!enabled) return

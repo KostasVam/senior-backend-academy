@@ -16,7 +16,7 @@ const BUTTON_VARIANT: Record<Variant, string> = {
 }
 const BUTTON_SIZE: Record<Size, string> = { sm: 'h-8 px-2.5 text-[13px]', md: 'h-10 px-4 text-sm' }
 
-export function buttonClass(variant: Variant = 'secondary', size: Size = 'md', className?: string): string {
+function buttonClass(variant: Variant = 'secondary', size: Size = 'md', className?: string): string {
   return cn(BUTTON_BASE, BUTTON_VARIANT[variant], BUTTON_SIZE[size], className)
 }
 

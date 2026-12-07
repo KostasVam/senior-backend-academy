@@ -13,7 +13,7 @@ import {
   type NodeChangeset,
   type NodeProps,
 } from '@xyflow/react'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { EDGE_KINDS, NODE_KINDS, type ArchGraph, type EdgeKind, type NodeKind } from '@/domain/content/schema'
 import { EDGE_DASH, EDGE_KIND_LABEL, FAMILY_COLOR, NODE_FAMILY, NODE_HEIGHT, NODE_KIND_LABEL, NODE_KIND_TAG, NODE_WIDTH } from '@/ui/arch'
 import { Button, Callout, Collapsible, Select } from '@/ui/primitives'
@@ -93,12 +93,15 @@ export function DesignEditor({ graph, onChange, readOnly, title, exportName }: {
   const canvasRef = useRef<HTMLDivElement>(null)
 
   // Follow outside changes (outline edits, imports) while keeping measurements and selection.
-  useEffect(() => {
+  // Done during render when the graph's node list changes, rather than in an effect.
+  const [syncedNodes, setSyncedNodes] = useState(graph.nodes)
+  if (syncedNodes !== graph.nodes) {
+    setSyncedNodes(graph.nodes)
     setNodes((prev) => {
       const byId = new Map(prev.map((n) => [n.id, n]))
       return graph.nodes.map((n) => toFlowNode(n, byId.get(n.id)))
     })
-  }, [graph.nodes])
+  }
 
   const edges = useMemo(() => graph.edges.map((e) => toFlowEdge(e, selectedEdges.includes(e.id))), [graph.edges, selectedEdges])
   const selectedNode = nodes.find((n) => n.selected)

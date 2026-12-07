@@ -67,9 +67,15 @@ export function Shell() {
   const main = useRef<HTMLElement>(null)
   const pendingG = useRef(0)
 
+  // A navigation closes the mobile menu. Adjusted during render, so no frame shows it open.
+  const [menuFor, setMenuFor] = useState(location.pathname)
+  if (menuFor !== location.pathname) {
+    setMenuFor(location.pathname)
+    setMenuOpen(false)
+  }
+
   // Move focus to the page on navigation so screen-reader users hear the new page.
   useEffect(() => {
-    setMenuOpen(false)
     main.current?.focus({ preventScroll: true })
     window.scrollTo?.({ top: 0 })
   }, [location.pathname])

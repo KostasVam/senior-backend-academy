@@ -13,7 +13,7 @@ type Block =
   | { type: 'ul' | 'ol'; items: string[] }
   | { type: 'code'; language: Language; code: string }
 
-export function parseBlocks(source: string): Block[] {
+function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n/g, '\n').split('\n')
   const blocks: Block[] = []
   let i = 0
@@ -59,7 +59,7 @@ export function parseBlocks(source: string): Block[] {
 
 const INLINE = /(`[^`]+`)|(\*\*[^*]+(?:\*(?!\*)[^*]*)*\*\*)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\(https:\/\/[^\s)]+\))/g
 
-export function renderInline(text: string, keyPrefix = ''): ReactNode[] {
+function renderInline(text: string, keyPrefix = ''): ReactNode[] {
   const out: ReactNode[] = []
   let last = 0
   let n = 0
@@ -123,16 +123,6 @@ export function RichText({ text, className, inline }: { text: string; className?
       })}
     </div>
   )
-}
-
-/** Plain text for search indexing and aria labels. */
-export function stripMarkdown(text: string): string {
-  return text
-    .replace(/```\w*\n?/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[*`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 export function Lines({ items }: { items: readonly string[] }) {

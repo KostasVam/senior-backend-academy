@@ -848,7 +848,7 @@ const behavioral = defineQuestions('design-patterns', 'behavioral', [
         difficulty: 'expert',
         keyPoints: [
           'Both executions may proceed; the lease cannot stop the paused worker from continuing',
-          'Its \`complete\` call fails because it is conditional on owner and attempt, which signals the lost lease',
+          'Its `complete` call fails because it is conditional on owner and attempt, which signals the lost lease',
           'The side effects already performed must be idempotent, or guarded by a fencing token that downstream writes check',
           'Reduce the risk with heartbeats and a lease that is long compared with expected pauses; it cannot be eliminated',
         ],

@@ -1,7 +1,7 @@
 /** A small in-memory search over every item, built once per content load. */
 import { CURRICULUM } from '@/content/curriculum'
 import type { ContentIndex } from '@/content/repository'
-import { stripMarkdown } from '@/ui/RichText'
+import { stripMarkdown } from '@/ui/stripMarkdown'
 import { NAV, SECONDARY_NAV } from './nav'
 
 export interface SearchEntry {

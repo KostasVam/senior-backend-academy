@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from 'react'
-import { createHashRouter, Link, useRouteError } from 'react-router'
+import { createHashRouter } from 'react-router'
+import { NotFound, RouteError } from './RouteFallbacks'
 import { Shell } from './Shell'
 
 /** Each page is its own chunk, loaded on first visit. */
@@ -35,30 +36,6 @@ const Drills = page(() => import('@/features/drills/DrillsPage'), 'DrillsPage')
 const Roadmap = page(() => import('@/features/roadmap/RoadmapPage'), 'RoadmapPage')
 const Coverage = page(() => import('@/features/coverage/CoveragePage'), 'CoveragePage')
 
-function RouteError() {
-  const error = useRouteError()
-  const message = error instanceof Error ? error.message : (error as { statusText?: string } | null)?.statusText
-  return (
-    <div className="mx-auto max-w-xl py-16 text-center">
-      <h1 className="text-xl font-semibold">Something went wrong on this page</h1>
-      {message && <p className="mt-2 font-mono text-sm text-muted">{message}</p>}
-      <p className="mt-4 text-sm">
-        Your progress is stored separately and is not affected. <Link className="text-accent underline" to="/">Back to the dashboard</Link>
-      </p>
-    </div>
-  )
-}
-
-function NotFound() {
-  return (
-    <div className="py-16 text-center">
-      <h1 className="text-xl font-semibold">Page not found</h1>
-      <p className="mt-2 text-sm">
-        <Link className="text-accent underline" to="/">Back to the dashboard</Link>
-      </p>
-    </div>
-  )
-}
 
 export const routes = [
   {

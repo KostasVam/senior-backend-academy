@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { setNote, setReport, toggleBookmark, useApp } from '@/app/store'
 import { cn } from '../cn'
 import { Icon, type IconName } from '../Icon'
@@ -13,12 +13,15 @@ export function ItemTools({ itemId, compact }: { itemId: string; compact?: boole
   const [panel, setPanel] = useState<Panel>(null)
   const [draft, setDraft] = useState(state?.note ?? '')
   const [reportDraft, setReportDraft] = useState(state?.report?.text ?? '')
-  useEffect(() => {
-    const current = useApp.getState().itemState[itemId]
-    setDraft(current?.note ?? '')
-    setReportDraft(current?.report?.text ?? '')
+  // When the same component is reused for another item, start from that item's saved text.
+  // Adjusting state during render, rather than in an effect, avoids a render with stale drafts.
+  const [shownFor, setShownFor] = useState(itemId)
+  if (shownFor !== itemId) {
+    setShownFor(itemId)
+    setDraft(state?.note ?? '')
+    setReportDraft(state?.report?.text ?? '')
     setPanel(null)
-  }, [itemId])
+  }
   const hasNote = Boolean(state?.note?.trim())
   const hasReport = Boolean(state?.report)
   const toggle = (p: Exclude<Panel, null>) => setPanel((open) => (open === p ? null : p))

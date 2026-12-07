@@ -1,9 +1,9 @@
 import { CONFIDENCES, type Confidence } from '@/domain/types'
 import { cn } from '../cn'
 import { CONFIDENCE_LABEL } from '../labels'
+import { CONFIDENCE_KEY } from './confidenceKeys'
 
 const SHORT: Record<Confidence, string> = { knew: 'Sure', uncertain: 'Uncertain', guessed: 'Guessing', 'did-not-know': "Don't know" }
-export const CONFIDENCE_KEY: Record<string, Confidence> = { k: 'knew', u: 'uncertain', g: 'guessed', d: 'did-not-know' }
 
 /** Asked before feedback is shown, so that hindsight cannot change the answer. */
 export function ConfidencePicker({ value, onChange, disabled }: { value: Confidence | undefined; onChange: (value: Confidence) => void; disabled?: boolean }) {

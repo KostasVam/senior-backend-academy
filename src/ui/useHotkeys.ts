@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 export type Hotkeys = Record<string, (event: KeyboardEvent) => void>
 
@@ -17,7 +17,10 @@ function isTyping(target: EventTarget | null): boolean {
  */
 export function useHotkeys(hotkeys: Hotkeys, enabled = true): void {
   const ref = useRef(hotkeys)
-  ref.current = hotkeys
+  // The handlers change every render; keep the latest without re-subscribing.
+  useLayoutEffect(() => {
+    ref.current = hotkeys
+  })
   useEffect(() => {
     if (!enabled) return
     const onKey = (event: KeyboardEvent) => {
