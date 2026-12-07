@@ -94,6 +94,13 @@ export default defineVisualizer({
     },
   ],
   checks: ['algorithms-structures-014', 'algorithms-structures-019', 'algorithms-structures-020'],
+  apply: [
+    {
+      kind: 'exercise',
+      id: 'exercise-sql-keyset-page',
+      why: 'A PostgreSQL index on (created_at, id) is a B-tree (a B+-tree variant), ordered like the one you built. When the planner uses it, the next-page query can descend once to the boundary position and read on from there. Compare that with OFFSET, where the skipped rows still have to be computed.',
+    },
+  ],
   references: [
     {
       title:
@@ -109,11 +116,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '8efa82742b19e543',
+    fingerprint: '3b1c4b9a9cb8c0b1',
     limitations:
-      'Checked the claims, predictions and model narration by tracing the scenarios, and the locators against the CLRS and Knuth tables of contents from memory. Not checked: the books themselves were not opened, and no program was run.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims, predictions and model narration by tracing the scenarios, and the locators against the CLRS and Knuth tables of contents from memory. Not checked: the books themselves were not opened, and no program was run.',
   },
 })

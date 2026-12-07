@@ -109,6 +109,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['kafka-producers-003', 'kafka-delivery-004', 'kafka-delivery-005'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-kafka-duplicate-processing',
+      why: 'The simulation shows two sources of duplicates: producer retries and consumer redelivery. Decide from the topic contents and the consumer-side evidence which one applies here, and check whether the handler’s side effect is protected the way the idempotent consumer is.',
+    },
+    {
+      kind: 'design',
+      id: 'design-idempotency-service',
+      why: 'The design is the idempotent consumer from the last scenario at service scale: a key per operation, one recorded outcome, replays answered from it. Check where the key is recorded relative to the effect, and how duplicate redelivery and duplicate relay rows are told apart.',
+    },
+    {
+      kind: 'exercise',
+      id: 'exercise-py-in-order-delivery',
+      why: 'Under at-least-once delivery the consumer sees repeats. The simulation records message ids; here a per-key high-water mark is the compact record of what was already applied. Note what the exercise adds, holding back events that arrive early, and why the mark must be stored with the effect.',
+    },
+  ],
   references: [
     {
       title: 'Apache Kafka documentation: design, message delivery semantics',
@@ -133,11 +150,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '1229642f79fabfb7',
+    fingerprint: '8d1ad4fd19872e5d',
     limitations:
-      'Claims checked against the Kafka 4.1 design and producer-config pages, KIP-98 and KIP-679 as fetched; broker-side sequence-window details and transactions not checked. The simulation was not compared with a running Kafka cluster.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Claims checked against the Kafka 4.1 design and producer-config pages, KIP-98 and KIP-679 as fetched; broker-side sequence-window details and transactions not checked. The simulation was not compared with a running Kafka cluster.',
   },
 })

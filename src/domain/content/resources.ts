@@ -3,8 +3,8 @@
  * anything a learner can open, and what opening or using it means for evidence.
  *
  * A resource is referenced as `{ kind, id }` (ResourceRef in knowledge.ts). Each kind has
- * one descriptor here. Part 5 adds visualizers by giving their descriptor a route; it does
- * not change the concept or evidence model.
+ * one descriptor here. Visualizers have a route like any other kind; they did not change the
+ * concept or evidence model.
  *
  * Rules every descriptor follows:
  * - Opening a resource never produces evidence. Evidence comes only from attempts, which
@@ -75,10 +75,11 @@ export const RESOURCE_DESCRIPTORS: Record<ResourceKind, ResourceDescriptor> = {
   visualizer: {
     kind: 'visualizer',
     label: 'Visualizer',
+    route: (id) => `/visualizers/${id}`,
     producesEvidence: false,
     assessment: 'none',
     completion:
-      'Reserved for Part 5. Exploring a visualizer is study activity; a visualizer that asks a prediction must record it as an attempt to count.',
+      'None: running a simulation and answering its predictions is guided practice, recorded as study events. The linked questions, answered without the simulation, are the evidence.',
   },
   question: {
     kind: 'question',

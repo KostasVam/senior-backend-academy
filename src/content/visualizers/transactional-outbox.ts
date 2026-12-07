@@ -112,6 +112,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['distsys-txmsg-002', 'distsys-txmsg-005', 'arch-tactical-005'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-outbox-publishing-stall',
+      why: 'The relay is the step you crashed in the last scenario, where committed rows waited unpublished. Compare the rate of committed outbox rows with the rate of published events, and what consumers see while nothing new arrives. The simulation models only a relay crash, not other relay failures.',
+    },
+    {
+      kind: 'design',
+      id: 'design-order-management',
+      why: 'The design writes state changes and outgoing messages in one local transaction and a relay publishes them. Note how it keys messages for per-order ordering and uses an inbox on the consumer side, the duplicate handling the outbox alone does not give.',
+    },
+    {
+      kind: 'design',
+      id: 'design-event-driven-ecommerce',
+      why: 'Check how the producer side combines an outbox written with the business change, a relay, and consumers that tolerate repeats. Map each piece to the failure it removes in the simulation, and note what is left for the consumer.',
+    },
+  ],
   references: [
     {
       title: 'Chris Richardson, microservices.io: Pattern: Transactional outbox',
@@ -126,11 +143,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '70acfecd45db4598',
+    fingerprint: '47d3f9b1a7984ba9',
     limitations:
-      'Checked by a second model against the microservices.io outbox pattern page and the Debezium Outbox Event Router documentation. Not compared with a running database, relay or broker; change data capture behaviour was not checked.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the microservices.io outbox pattern page and the Debezium Outbox Event Router documentation. Not compared with a running database, relay or broker; change data capture behaviour was not checked.',
   },
 })

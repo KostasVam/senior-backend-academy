@@ -4,13 +4,14 @@
  * - A concept step shows what independent answers on that concept show.
  * - A practice step (question, exercise, design, incident) shows the learner's last attempt on
  *   that item.
- * - Lesson and comparison steps are reading. Opening them is not evidence, so they carry no
- *   status and do not count towards progress.
+ * - Lesson, comparison and visualizer steps are study. Opening them or running a simulation
+ *   is not evidence, so they carry no status and do not count towards progress.
  * Pure.
  */
 import type { KnowledgePath, PathStep, PathStepKind, Comparison } from '@/domain/content/explorer'
 import type { Lesson } from '@/domain/content/lesson'
 import type { ItemHistory } from '@/domain/analytics/selectors'
+import type { ReviewState } from '@/domain/srs'
 import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
 
 export type StepStatus = 'shown' | 'tried' | 'none' | 'reading'
@@ -52,6 +53,27 @@ export function pathProgress(path: KnowledgePath, evidence: PathEvidence): PathP
     tried: statuses.filter((s) => s === 'tried').length,
   }
 }
+
+/**
+ * Delayed retrieval for a path: which of its practice items the spaced-repetition schedule
+ * (replayed from attempts) will bring back, and when. Nothing is scheduled by the path itself.
+ */
+export function pathReviews(path: KnowledgePath, reviews: ReadonlyMap<string, ReviewState>, now: number) {
+  const scheduled = path.steps
+    .filter((s) => PRACTICE_KINDS.has(s.kind))
+    .map((s) => reviews.get(s.ref))
+    .filter((r) => r !== undefined)
+  const later = scheduled.filter((r) => r.dueAt > now).map((r) => r.dueAt)
+  return {
+    scheduled: scheduled.length,
+    dueNow: scheduled.filter((r) => r.dueAt <= now).length,
+    nextDueAt: later.length ? Math.min(...later) : undefined,
+  }
+}
+
+/** Visualizers a path uses, in order. */
+export const pathVisualizers = (path: KnowledgePath): string[] =>
+  path.steps.filter((s) => s.kind === 'visualizer').map((s) => s.ref)
 
 /** Comparison pages that discuss a concept. */
 export function comparisonsOf(conceptId: string, comparisons: readonly Comparison[]): Comparison[] {

@@ -116,6 +116,13 @@ export default defineVisualizer({
     },
   ],
   checks: ['concurrency-jmm-002', 'concurrency-locks-005', 'concurrency-locks-001'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-hikari-pool-exhaustion',
+      why: 'Read the thread-dump summary as you read thread states here: group the threads by state and top frame and ask what each group holds and what it waits for. These waiters are parked, not BLOCKED on a monitor as in the simulation, so also compare the counts with the pool metrics.',
+    },
+  ],
   references: [
     {
       title: 'The Java Language Specification, Java SE 21: 17.4 Memory Model',
@@ -145,11 +152,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '79ccec639302cb6d',
+    fingerprint: '40e31a976607eaf9',
     limitations:
-      "Checked by a second model against JLS SE 21 chapter 17, the Java Tutorials, the AtomicInteger and ThreadMXBean javadocs, and a recorded OpenJDK 17.0.15 experiment; the model's sequentially consistent execution is a stated simplification, and memory-model outcomes beyond it were not tested.",
+      "2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against JLS SE 21 chapter 17, the Java Tutorials, the AtomicInteger and ThreadMXBean javadocs, and a recorded OpenJDK 17.0.15 experiment; the model's sequentially consistent execution is a stated simplification, and memory-model outcomes beyond it were not tested.",
   },
 })

@@ -61,6 +61,7 @@ interface Lookup {
   incidents: Map<string, RawContent['incidents'][number]>
   flashcards: Set<string>
   primers: Set<string>
+  visualizers: Set<string>
 }
 
 function lookup(raw: RawContent): Lookup {
@@ -71,10 +72,11 @@ function lookup(raw: RawContent): Lookup {
     incidents: new Map(raw.incidents.map((i) => [i.id, i])),
     flashcards: new Set(raw.concepts.map((c) => c.id)),
     primers: new Set(raw.primers.map((p) => `${p.module}/${p.subtopic}`)),
+    visualizers: new Set(raw.visualizers.map((v) => v.id)),
   }
 }
 
-/** Why a reference does not resolve, or undefined when it does. Lessons, worked examples, diagrams and visualizers have no registry yet. */
+/** Why a reference does not resolve, or undefined when it does. Lessons, worked examples and diagrams are checked elsewhere. */
 function unresolved(ref: ResourceRef, l: Lookup): string | undefined {
   const known = (() => {
     switch (ref.kind) {
@@ -90,6 +92,8 @@ function unresolved(ref: ResourceRef, l: Lookup): string | undefined {
         return l.incidents.has(ref.id)
       case 'flashcard':
         return l.flashcards.has(ref.id)
+      case 'visualizer':
+        return l.visualizers.has(ref.id)
       default:
         return false
     }

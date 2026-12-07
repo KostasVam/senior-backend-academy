@@ -107,7 +107,7 @@ Inspected in the code, not taken from earlier specifications:
 | P5D.2   | Hypothesis notebook, diagnostic actions, mitigation and recovery evidence                                                         | P5D.1      | done        |
 | P5D.3   | Structured feedback, alternative paths, postmortem, scoring compatibility                                                         | P5D.2      | done        |
 | P5D.4   | Four enriched pilot incidents; enhanced interface on all 10                                                                       | P5D.3      | done        |
-| P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | not started |
+| P5E     | Concept, lesson and lab links; each visualizer connected; six journeys complete                                                   | 5A–5D      | done        |
 | P5F     | Accuracy, accessibility, performance, persistence and security review; report; deployment                                         | all        | not started |
 
 Each package ends in an independently buildable commit with its tests, and the live site is
@@ -608,3 +608,49 @@ Models written by the coordinator; entries drafted by one model and reviewed by 
 - Tests: an e2e run of an enriched incident (badges, starting hypotheses, log filtering,
   evidence after the mitigation, misleading evidence, recovery reference and postmortem
   points); existing scoring tests confirm unchanged scores.
+
+### P5E: Learning integration
+
+- **One source of links.** A visualizer names the concept objectives it illustrates; its
+  lessons (explanations and worked examples), applications and paths are derived from that
+  and from the registry (`src/domain/concepts/integration.ts`). No second registry: a
+  visualizer may add an `apply` list (design, incident or exercise, with what to transfer),
+  else the page falls back to the registry's non-question assessments of its concepts.
+- **Each of the 12 visualizers** now offers the whole sequence on one page: what to know
+  first and lessons with worked examples, guided scenarios (experiment), predictions,
+  independent check questions (the only evidence), "Apply it" in a design, incident or
+  exercise, "Come back to it later" (the spaced-repetition schedule replayed from
+  attempts), the knowledge paths that use it, concepts and further reading. Running a
+  simulation or answering its predictions stays study activity, never evidence.
+- **Cross-navigation.** Concept pages list the visualizers that illustrate them. Incident
+  and design pages show the concepts they exercise, what those concepts assume, visualizers
+  of the mechanism and the paths that include them (collapsed on the Studio page). The
+  visualizer resource kind has a route like any other resource.
+- **Six engineering journeys** (knowledge paths with visualizer steps, a new step kind
+  that counts as study):
+  1. bits to financial correctness: `bits-to-ledger`;
+  2. memory to production performance: `memory-to-garbage-collector`, ending in the JVM leak
+     and OOMKilled incidents;
+  3. data structures to distributed partitioning: `hash-function-to-partitioned-cluster`,
+     ending in the vessel-tracking design;
+  4. networking to production resilience: new `dns-to-resilient-call`, ending in the
+     retry-storm incident;
+  5. transactions to event-driven architecture: `log-to-effectively-once`, reworked and
+     retitled with the same id;
+  6. concurrency to resource management: new `process-to-saturated-pool`, ending in the
+     HikariCP incident.
+  Visualizer steps were also added to `bytes-to-durable-commit`, `thread-to-safe-update`
+  and `big-o-to-fast-query`. Every path page ends with delayed retrieval read from the
+  schedule. Gaps documented in the review records: no dedicated concepts for circuit
+  breakers, cascading failure, synchronization, executors or hot partitions; those steps
+  use the nearest concepts and questions and say so. `graph-traversal` is linked from its
+  concept and an exercise but is on no path.
+- **Review.** Paths and visualizer applications were written by model agents and reviewed
+  by separate model agents (order and prerequisites, question fit, leaked incident causes,
+  claims against the linked content and PostgreSQL docs); review records carry new
+  fingerprints. These are second-model reviews, not human verification.
+- **Assessment semantics unchanged:** no new evidence source, no scoring change; the
+  attempt pipeline, concept evidence and schedules are as before.
+- Tests: integration helpers, visualizer steps as study, unknown references rejected,
+  delayed retrieval from the schedule (unit); concept, visualizer, path and incident pages
+  linking to each other (e2e).

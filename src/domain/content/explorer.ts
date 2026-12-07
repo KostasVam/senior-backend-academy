@@ -63,6 +63,7 @@ export const PATH_STEP_KINDS = [
   'concept',
   'lesson',
   'comparison',
+  'visualizer',
   'question',
   'exercise',
   'design',
@@ -72,7 +73,7 @@ export type PathStepKind = (typeof PATH_STEP_KINDS)[number]
 
 export const PathStepSchema = z.strictObject({
   kind: z.enum(PATH_STEP_KINDS),
-  /** A concept id, lesson id, comparison id or item id, according to `kind`. */
+  /** A concept, lesson, comparison or visualizer id, or an item id, according to `kind`. */
   ref: ItemIdSchema,
   /** Why this step comes here: what it adds to the previous ones. */
   why: ShortText.max(300),

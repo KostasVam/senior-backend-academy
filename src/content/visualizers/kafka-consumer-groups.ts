@@ -109,6 +109,18 @@ export default defineVisualizer({
     },
   ],
   checks: ['kafka-consumers-004', 'kafka-consumers-001', 'kafka-consumers-002'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-kafka-rebalance-loop',
+      why: 'The simulation covers commits, membership changes and where a new owner resumes; it does not time heartbeats or poll intervals, so those are extra evidence here. Compare lag with commit activity, follow how membership and generations change over time, and ask where each consumer resumes.',
+    },
+    {
+      kind: 'incident',
+      id: 'incident-kafka-duplicate-processing',
+      why: 'Use the commit and rebalance scenarios as a lens. Line up the times of the duplicates against other events in the timeline, and compare committed offsets with what each consumer had processed when a partition changed owner.',
+    },
+  ],
   references: [
     {
       title: 'Apache Kafka documentation: design, consumer position',
@@ -138,11 +150,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '65aaadbb0b9e34d7',
+    fingerprint: 'd7f820b8a9e2e43c',
     limitations:
-      'Claims and the model were checked by a second model against the Kafka 4.1 documentation, the RangeAssignor javadoc, KIP-429 and KIP-848 (read in part). The simulation was not compared with a running Kafka cluster.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Claims and the model were checked by a second model against the Kafka 4.1 documentation, the RangeAssignor javadoc, KIP-429 and KIP-848 (read in part). The simulation was not compared with a running Kafka cluster.',
   },
 })

@@ -25,6 +25,11 @@ export function validateVisualizers(raw: RawContent, add: (f: Finding) => void):
   })
   const concepts = new Map(raw.knowledge.map((c) => [c.id, c]))
   const questions = new Set(raw.questions.map((q) => q.id))
+  const appliable = {
+    design: new Set(raw.designs.map((d) => d.id)),
+    incident: new Set(raw.incidents.map((i) => i.id)),
+    exercise: new Set(raw.exercises.map((e) => e.id)),
+  }
   const seen = new Set<string>()
   for (const v of out) {
     const where = `visualizer:${v.id}`
@@ -50,6 +55,8 @@ export function validateVisualizers(raw: RawContent, add: (f: Finding) => void):
       if (new Set(options).size !== options.length) error(`prediction "${p.id}" repeats an option id`)
       if (!options.includes(p.answer)) error(`prediction "${p.id}" has answer "${p.answer}", which is not an option`)
     }
+    for (const a of v.apply) if (!appliable[a.kind].has(a.id)) error(`unknown ${a.kind} "${a.id}" in apply`)
+    if (new Set(v.apply.map((a) => a.id)).size !== v.apply.length) error('an application is listed twice')
     const taught = new Set(v.objectives.map((o) => o.concept))
     for (const q of v.checks) {
       if (!questions.has(q)) {

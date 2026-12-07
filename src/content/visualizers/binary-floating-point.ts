@@ -122,6 +122,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['java-lang-011', 'java-lang-012', 'financial-precision-004'],
+  apply: [
+    {
+      kind: 'exercise',
+      id: 'exercise-py-interest-half-even',
+      why: 'Rate times principal times days is exactly where a binary float stores a value slightly above or below a half-cent tie. Compare what the exact integer fraction does at the tie with what the double you watched would give, and why this solution avoids floats.',
+    },
+    {
+      kind: 'design',
+      id: 'design-interest-accrual-engine',
+      why: 'The design forbids double and float for rates and balances. Match its reasoning to the 0.1 sum you traced: decimal rates have no exact binary form, and the rounding error depends on evaluation order, so figures stop being reproducible.',
+    },
+    {
+      kind: 'exercise',
+      id: 'exercise-py-allocate',
+      why: 'The exercise splits cents with integer division. One listed wrong solution takes the floor with floats instead; try the 10**20 case and ask how many significant digits a double keeps, and what that does to the shares and the leftover cents.',
+    },
+  ],
   references: [
     {
       title:
@@ -142,11 +159,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: 'aad6003ec19f8408',
+    fingerprint: '0f42ac382a888301',
     limitations:
-      'Checked by a second model against the JLS SE 21, the Double javadoc and recorded OpenJDK 17 output for every scenario value; a model-text error about rounding ties was found and corrected by the coordinator. IEEE 754 itself was not consulted.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the JLS SE 21, the Double javadoc and recorded OpenJDK 17 output for every scenario value; a model-text error about rounding ties was found and corrected by the coordinator. IEEE 754 itself was not consulted.',
   },
 })

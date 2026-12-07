@@ -108,6 +108,13 @@ export default defineVisualizer({
     },
   ],
   checks: ['algorithms-structures-018', 'algorithms-structures-008', 'algorithms-structures-003'],
+  apply: [
+    {
+      kind: 'exercise',
+      id: 'exercise-py-deploy-order',
+      why: 'Model services as nodes and dependencies as directed edges (the simulation’s graph is undirected). Like BFS, work from a frontier of ready nodes and handle each edge once; a node that never becomes ready shows a cycle. Which structure holds the ready services when ties go alphabetically?',
+    },
+  ],
   references: [
     {
       title:
@@ -122,11 +129,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '518e7a4086c22ef4',
+    fingerprint: 'dd0cd053705da676',
     limitations:
-      'Checked the claims and traced all three algorithms on the fixed graph by hand against the predictions and narration; the Dijkstra paper DOI resolves to the cited title. Not checked: the CLRS locator was not opened, and no program was run.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims and traced all three algorithms on the fixed graph by hand against the predictions and narration; the Dijkstra paper DOI resolves to the cited title. Not checked: the CLRS locator was not opened, and no program was run.',
   },
 })

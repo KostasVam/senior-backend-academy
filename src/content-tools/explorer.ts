@@ -83,6 +83,7 @@ export function validateExplorer(
     concept: (id) => concepts.has(id),
     lesson: (id) => lessons.has(id),
     comparison: (id) => comparisons.some((c) => c.id === id),
+    visualizer: (id) => raw.visualizers.some((v) => (v as { id?: string }).id === id),
     question: (id) => raw.questions.some((q) => q.id === id),
     exercise: (id) => raw.exercises.some((e) => e.id === id),
     design: (id) => raw.designs.some((d) => d.id === id),

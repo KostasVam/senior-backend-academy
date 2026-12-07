@@ -96,6 +96,18 @@ export default defineVisualizer({
     },
   ],
   checks: ['java-runtime-006', 'java-runtime-008', 'java-runtime-013'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-jvm-memory-leak',
+      why: 'The simulation shows that the collector frees only what is unreachable. Heap occupancy after collections reflects what is still reachable; examine that series over time, the GC time, and what the heap dump says is keeping objects alive. Static fields as roots are not modelled in the simulation.',
+    },
+    {
+      kind: 'incident',
+      id: 'incident-k8s-oomkilled',
+      why: 'Use the split between reserved, resident and live memory as a lens on the evidence: decide which figures come from the JVM and which from the container or the kernel, and which memory kind each of them measures.',
+    },
+  ],
   references: [
     {
       title:
@@ -116,11 +128,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: 'd601f3e515f7f8ad',
+    fingerprint: 'c2b2d0909bfea31e',
     limitations:
-      'Checked the claims against the JVMS chapter 2 and StackOverflowError pages and traced the scenarios; real JVM behaviour on returning heap memory was not measured and is stated as varying. Not checked: the OSTEP chapters were matched by title only.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims against the JVMS chapter 2 and StackOverflowError pages and traced the scenarios; real JVM behaviour on returning heap memory was not measured and is stated as varying. Not checked: the OSTEP chapters were matched by title only.',
   },
 })

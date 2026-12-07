@@ -57,6 +57,20 @@ export const VisualizerSchema = z.strictObject({
   predictions: z.array(PredictionSchema).min(1),
   /** Questions in the bank that check the idea independently, through the ordinary attempt pipeline. */
   checks: z.array(ItemIdSchema).min(1),
+  /**
+   * Where the idea is used in a realistic setting: a design scenario, an incident or a code
+   * exercise, with what the learner should transfer. Optional: only where it really applies.
+   */
+  apply: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['design', 'incident', 'exercise']),
+        id: ItemIdSchema,
+        why: ShortText.max(300),
+      }),
+    )
+    .max(4)
+    .default([]),
   references: z.array(ReferenceSchema).min(1),
   review: ReviewSchema,
 })
@@ -65,4 +79,4 @@ export type VisualizerInput = z.input<typeof VisualizerSchema>
 
 /** Typed authoring helper; `npm run content:validate` parses and cross-checks entries. */
 export const defineVisualizer = (v: VisualizerInput): Visualizer =>
-  ({ ...v, prerequisites: v.prerequisites ?? [] }) as Visualizer
+  ({ ...v, prerequisites: v.prerequisites ?? [], apply: v.apply ?? [] }) as Visualizer

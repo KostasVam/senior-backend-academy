@@ -41,6 +41,7 @@ import {
   useRunTarget,
 } from './useConceptActions'
 import { comparisonsOf, pathsThrough } from '@/domain/concepts/paths'
+import { visualizersOf } from '@/domain/concepts/integration'
 import { ConceptGraph } from './ConceptGraph'
 import { HandbookViewBody } from './HandbookViews'
 
@@ -368,6 +369,7 @@ export function ConceptPage() {
                   </ul>
                 </div>
               )}
+              <ConceptVisualizers conceptId={concept.id} />
               {concept.resources.length > 0 && (
                 <div>
                   <p className="font-medium">Study material</p>
@@ -464,6 +466,30 @@ function ViewSwitch({
         </Button>
       ))}
     </nav>
+  )
+}
+
+/** Simulations that illustrate this concept: guided practice, never evidence. */
+function ConceptVisualizers({ conceptId }: { conceptId: string }) {
+  const content = useContent()
+  const list = visualizersOf(conceptId, content.visualizers)
+  if (!list.length) return null
+  return (
+    <div>
+      <p className="font-medium">Interactive visualizers</p>
+      <ul className="list-disc space-y-2 pl-5">
+        {list.map((v) => (
+          <li key={v.id}>
+            <Link to={`/visualizers/${v.id}`} className="underline">
+              {v.title}
+            </Link>{' '}
+            <span className="text-muted">
+              (about {v.minutes} min; experiment and predict, then answer its questions for evidence)
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

@@ -159,6 +159,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['databases-tx-005', 'databases-tx-011', 'databases-tx-001'],
+  apply: [
+    {
+      kind: 'design',
+      id: 'design-bank-transfer',
+      why: 'Overdraft protection is the lost-update case. Compare the design’s conditional UPDATE, row lock and optimistic version check with the read-compute-write you ran, and ask why each is safe at READ COMMITTED while a plain read then write in the application is not.',
+    },
+    {
+      kind: 'design',
+      id: 'design-ticket-booking',
+      why: 'Selling a seat is two sessions racing for one row. The design says its conditional update is safe at read committed because the row is re-checked after the lock wait, and that reading availability and writing in separate statements is not. Trace both against the re-read scenario.',
+    },
+    {
+      kind: 'exercise',
+      id: 'exercise-sql-upsert-counters',
+      why: 'Adding to a counter inside the statement (views = page_views.views + EXCLUDED.views) is the in-database arithmetic that did not lose an update in the simulation. Compare it with select-then-write; the exercise also shows why a batch with repeated keys is aggregated first.',
+    },
+  ],
   references: [
     {
       title: 'PostgreSQL 17 documentation: 13.2 Transaction Isolation',
@@ -178,11 +195,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '822e16c1397f6892',
+    fingerprint: 'cb17f9427bf0bfb4',
     limitations:
-      'Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
   },
 })

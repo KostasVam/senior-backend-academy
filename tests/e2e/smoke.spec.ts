@@ -290,7 +290,10 @@ test('Incident Lab: an enriched incident offers starting hypotheses, filterable 
   await expect(page.getByRole('heading', { name: 'Hypothesis notebook (1)' })).toBeVisible()
 
   // The storefront log is structured from the start and can be filtered by severity.
-  await page.getByRole('button', { name: /, \d+ minutes$/ }).first().click()
+  await page
+    .getByRole('button', { name: /, \d+ minutes$/ })
+    .first()
+    .click()
   const logs = page.getByRole('group', { name: /^Filter / }).first()
   await expect(logs).toBeVisible()
   const before = await page
@@ -317,6 +320,28 @@ test('Incident Lab: an enriched incident offers starting hypotheses, filterable 
   await expect(page.getByRole('heading', { name: 'Evidence that pointed the wrong way' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Signals that verify recovery' })).toBeVisible()
   await expect(page.getByText('Points a good postmortem of this incident makes')).toBeVisible()
+})
+
+test('Learning integration: concepts, visualizers, paths and labs link to each other', async ({ page }) => {
+  await open(page, '/visualizers/locks-deadlocks')
+  await expect(page.getByRole('heading', { name: 'Apply it' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Come back to it later' })).toBeVisible()
+  await page.getByRole('link', { name: 'From a thread to a safe concurrent update' }).click()
+
+  await expect(page.getByRole('heading', { name: 'From a thread to a safe concurrent update' })).toBeVisible()
+  await expect(page.getByText('Guided practice, not evidence').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Come back to it later' })).toBeVisible()
+
+  await open(page, '/concepts/deadlock')
+  await expect(page.getByText('Interactive visualizers', { exact: true })).toBeVisible()
+
+  await open(page, '/incidents/incident-postgres-deadlocks')
+  await expect(page.getByText('Experiment with the mechanism:')).toBeVisible()
+  await page
+    .getByRole('link', { name: /deadlock/i })
+    .first()
+    .click()
+  await expect(page).toHaveURL(/#\/(concepts|visualizers)\//)
 })
 
 test('Settings: export progress and import it again', async ({ page }) => {

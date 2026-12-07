@@ -100,6 +100,13 @@ export default defineVisualizer({
     },
   ],
   checks: ['networking-transport-016', 'networking-transport-014', 'networking-transport-006'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-hikari-pool-exhaustion',
+      why: 'The simulation counts the wait for a pooled database connection as part of server time. In the evidence, compare how long requests wait for a connection (log, pool gauges) with the span durations in the trace, and work out which stage the client-visible latency belongs to.',
+    },
+  ],
   references: [
     {
       title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3',
@@ -124,11 +131,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '6879a2de1eb77796',
+    fingerprint: '68528f47071fa19e',
     limitations:
-      'Checked the round-trip counts and every millisecond total against the model, and the RFC 8446, 5246, 9293 and 9112 pages resolve to their titles. Not checked: the RFC section texts were not read line by line, and no network measurement was taken.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the round-trip counts and every millisecond total against the model, and the RFC 8446, 5246, 9293 and 9112 pages resolve to their titles. Not checked: the RFC section texts were not read line by line, and no network measurement was taken.',
   },
 })

@@ -105,6 +105,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['databases-tx-010', 'databases-tx-006', 'concurrency-locks-001'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-postgres-deadlocks',
+      why: 'Use the waits-for graph you built to read the deadlock reports. For one report, work out which transaction holds which row and which row it waits for, and compare the wait times in the log with deadlock_timeout.',
+    },
+    {
+      kind: 'design',
+      id: 'design-bank-transfer',
+      why: 'A transfer touches two account rows, the opposite-order scenario in practice. Read the ordering rule the design states for A-to-B and B-to-A transfers and why it prevents the cycle, and note that it still keeps a retry for deadlocks the database reports.',
+    },
+    {
+      kind: 'design',
+      id: 'design-double-entry-ledger',
+      why: 'A posting updates several balance rows in one transaction. Check how the design orders those updates and compare it with the global lock order that prevented the cycle in the simulation; it also shows how a very hot balance row becomes a queue of waiting transactions.',
+    },
+  ],
   references: [
     {
       title: 'PostgreSQL 17 documentation: 13.3 Explicit Locking (row-level locks, deadlocks)',
@@ -119,11 +136,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '6686c06184a02559',
+    fingerprint: 'fa7cbd9770e76faf',
     limitations:
-      'Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
   },
 })

@@ -263,7 +263,9 @@ describe('resource contract', () => {
       if (d.producesEvidence) expect(ASSESSABLE_KINDS).toContain(kind)
     }
     expect(RESOURCE_DESCRIPTORS.flashcard.producesEvidence).toBe(false)
-    expect(RESOURCE_DESCRIPTORS.visualizer.route).toBeUndefined()
+    // Visualizers open like any resource, but running one is never evidence.
+    expect(resourceRoute({ kind: 'visualizer', id: 'hash-tables' })).toBe('/visualizers/hash-tables')
+    expect(RESOURCE_DESCRIPTORS.visualizer.producesEvidence).toBe(false)
   })
 
   it('routes to the existing players', () => {

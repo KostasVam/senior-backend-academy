@@ -43,6 +43,8 @@ import {
 } from '@/ui/primitives'
 import { FollowUps, References, RubricChecklist } from '@/ui/question/Feedback'
 import { ItemTools } from '@/ui/question/ItemTools'
+import { labConnections } from '@/domain/concepts/integration'
+import { LabConnections } from '@/features/explorer/LabConnections'
 import { RichText } from '@/ui/RichText'
 import { DesignEditor } from './DesignEditor'
 import { DecisionBody, DecisionsPanel } from './studio/DecisionsPanel'
@@ -135,6 +137,9 @@ export function LabPage() {
     setView('problem')
   }
 
+  const connections = labConnections('design', scenario.id, content)
+  const hasConnections = connections.concepts.length + connections.visualizers.length + connections.paths.length > 0
+
   return (
     <div>
       <PageHeader
@@ -186,6 +191,11 @@ export function LabPage() {
           <InterviewClock startedAt={studio.interviewStartedAt} minutes={scenario.estimatedMinutes} />
         )}
       </div>
+      {hasConnections && (
+        <Collapsible title="Concepts this scenario exercises, and what it assumes" className="mb-4">
+          <LabConnections kind="design" id={scenario.id} />
+        </Collapsible>
+      )}
       {!revealed && <ModeNotice studio={studio} />}
       {stored && stored.scenarioRev !== scenario.rev && (
         <Callout tone="warn" className="mb-4">

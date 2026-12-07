@@ -95,6 +95,23 @@ export default defineVisualizer({
     },
   ],
   checks: ['collections-map-007', 'algorithms-structures-013', 'algorithms-structures-012'],
+  apply: [
+    {
+      kind: 'exercise',
+      id: 'exercise-py-lru-cache',
+      why: 'A hash map finds an entry by key in constant time on average, because chains stay short. The exercise adds recency order on top. Decide what the hash table gives you (lookup by key) and what it cannot give (order by use), and how the solution combines the two.',
+    },
+    {
+      kind: 'exercise',
+      id: 'exercise-py-money-value-object',
+      why: 'Dict and set lookups compare hashes first and then equality, as the chain walk here does (CPython’s internal layout differs). Values that compare equal must have the same hash, or equal Money values are not found as one key. Check what each hash and eq choice does to the set-size case.',
+    },
+    {
+      kind: 'design',
+      id: 'design-url-shortener',
+      why: 'Compare the truncated-hash-of-URL code option and the shard chosen by hash of the code with the bucket model: truncating a hash lets different inputs share one value, and a hash maps a key to a partition. Read what the design says must happen when two URLs collide.',
+    },
+  ],
   references: [
     {
       title: 'Java SE 21 API: java.util.HashMap',
@@ -114,11 +131,11 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
-    on: '2026-12-07',
+    on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '639c7b131013d3dc',
+    fingerprint: 'cac9b48f71718d3f',
     limitations:
-      'Checked by a second model against the HashMap and String javadocs, OpenJDK 17 HashMap source and recorded OpenJDK 17 output for hash codes, indices and the resize point; treeification is described but not simulated.',
+      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the HashMap and String javadocs, OpenJDK 17 HashMap source and recorded OpenJDK 17 output for hash codes, indices and the resize point; treeification is described but not simulated.',
   },
 })

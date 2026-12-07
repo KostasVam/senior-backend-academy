@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useContent, useDerived } from '@/app/store'
 import type { ContentIndex } from '@/content/repository'
 import type { PathStep, PathStepKind } from '@/domain/content/explorer'
-import { pathProgress, type StepStatus } from '@/domain/concepts/paths'
+import { pathProgress, pathReviews, type StepStatus } from '@/domain/concepts/paths'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
 import { RichText } from '@/ui/RichText'
 import { Badge, ButtonLink, Card, EmptyState, PageHeader, type Tone } from '@/ui/primitives'
@@ -12,6 +12,7 @@ const KIND_LABEL: Record<PathStepKind, string> = {
   concept: 'Concept',
   lesson: 'Lesson',
   comparison: 'Comparison',
+  visualizer: 'Visualizer',
   question: 'Question',
   exercise: 'Code Lab',
   design: 'Design',
@@ -24,6 +25,8 @@ const STATUS_LABEL: Record<StepStatus, string> = {
   none: 'No evidence yet',
   reading: 'Reading, not evidence',
 }
+const readingLabel = (kind: PathStepKind) =>
+  kind === 'visualizer' ? 'Guided practice, not evidence' : 'Reading, not evidence'
 const STATUS_TONE: Record<StepStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral', reading: 'neutral' }
 
 function stepTarget(step: PathStep, content: ContentIndex): { to: string; title: string } {
@@ -37,6 +40,11 @@ function stepTarget(step: PathStep, content: ContentIndex): { to: string; title:
         to: `/compare/${step.ref}`,
         title: content.comparisons.find((c) => c.id === step.ref)?.title ?? step.ref,
       }
+    case 'visualizer':
+      return {
+        to: `/visualizers/${step.ref}`,
+        title: content.visualizers.find((v) => v.id === step.ref)?.title ?? step.ref,
+      }
     case 'question':
       return { to: `/question/${step.ref}`, title: content.questionById.get(step.ref)?.title ?? step.ref }
     case 'exercise':
@@ -46,6 +54,21 @@ function stepTarget(step: PathStep, content: ContentIndex): { to: string; title:
     case 'incident':
       return { to: `/incidents/${step.ref}`, title: content.incidentById.get(step.ref)?.title ?? step.ref }
   }
+}
+
+/** What kinds of activity a path combines, for the list. */
+function pathActivities(steps: readonly PathStep[]): string {
+  const count = (k: PathStepKind) => steps.filter((s) => s.kind === k).length
+  const parts: [number, string][] = [
+    [count('visualizer'), 'simulation'],
+    [count('question') + count('exercise'), 'practice item'],
+    [count('design'), 'design scenario'],
+    [count('incident'), 'incident'],
+  ]
+  return parts
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}${n === 1 ? '' : 's'}`)
+    .join(' · ')
 }
 
 function pathDomains(steps: readonly PathStep[], content: ContentIndex): string[] {
@@ -66,7 +89,7 @@ export function PathsPage() {
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
         title="Knowledge paths"
-        description="Routes from computing foundations to a backend skill, across domains. Each ends in practice: only answers count as evidence, so reading a step never marks it done."
+        description="Routes from computing foundations to a backend skill, across domains: concepts and lessons, simulations to experiment with, independent questions, and where it fits a design scenario or an incident to apply it in. Only answers count as evidence, so reading a step or running a simulation never marks it done."
         actions={<ButtonLink to="/concepts">Concept Explorer</ButtonLink>}
       />
       {content.paths.length === 0 ? (
@@ -87,6 +110,7 @@ export function PathsPage() {
                     </Badge>
                   )}
                   <p className="text-sm text-muted">{pathDomains(p.steps, content).join(' → ')}</p>
+                  <p className="text-xs text-muted">{pathActivities(p.steps)}</p>
                   <p className="text-xs text-muted">
                     {p.steps.length} steps · answered correctly {progress.shown} of {progress.countable} steps that
                     evidence can show
@@ -108,6 +132,7 @@ export function PathPage() {
   const path = content.paths.find((p) => p.id === id)
   if (!path) return <EmptyState title="Path not found" action={<ButtonLink to="/paths">All paths</ButtonLink>} />
   const progress = pathProgress(path, derived)
+  const later = pathReviews(path, derived.reviews, derived.computedAt)
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
@@ -128,8 +153,8 @@ export function PathPage() {
         <p>
           <span className="font-medium">Your evidence: </span>
           answered correctly on {progress.shown} of the {progress.countable} concept and practice steps
-          {progress.tried ? `, not yet correct on ${progress.tried}` : ''}. Lessons and comparisons are reading and are
-          not counted.
+          {progress.tried ? `, not yet correct on ${progress.tried}` : ''}. Lessons, comparisons and simulations are
+          study and are not counted.
         </p>
       </Card>
       <Card>
@@ -148,7 +173,9 @@ export function PathPage() {
                     <Link to={target.to} className="font-medium underline-offset-2 hover:underline">
                       {target.title}
                     </Link>
-                    <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+                    <Badge tone={STATUS_TONE[status]}>
+                      {status === 'reading' ? readingLabel(step.kind) : STATUS_LABEL[status]}
+                    </Badge>
                   </div>
                   <p className="text-sm text-muted">
                     <RichText text={step.why} inline />
@@ -158,6 +185,28 @@ export function PathPage() {
             )
           })}
         </ol>
+      </Card>
+      <Card className="space-y-1 p-4 text-sm">
+        <h2 className="font-semibold">Come back to it later</h2>
+        <p className="text-muted">
+          Retrieval a few days later is what makes this stick. Questions you answer on this path return on the
+          spaced-repetition schedule, in Today and in the Weakness Trainer; nothing else needs scheduling.
+        </p>
+        <p>
+          {later.scheduled === 0
+            ? 'None of its questions is scheduled yet: answer them to start.'
+            : `${later.scheduled} of its practice items are scheduled; ${later.dueNow} due now${
+                later.nextDueAt ? `, next on ${new Date(later.nextDueAt).toLocaleDateString()}` : ''
+              }.`}
+        </p>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <ButtonLink size="sm" to="/plan">
+            Today
+          </ButtonLink>
+          <ButtonLink size="sm" to="/trainer">
+            Weakness Trainer
+          </ButtonLink>
+        </div>
       </Card>
       <ReviewLine review={path.review} />
     </div>
