@@ -5,7 +5,7 @@ import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
 import { conceptActions } from '@/domain/concepts/next'
 import { evidenceSummary } from '@/domain/concepts/evidence'
 import { CONCEPT_STATE_LABEL, conceptState } from '@/domain/concepts/states'
-import { Badge, Button, Callout, Card, CardHeader, Input, PageHeader } from '@/ui/primitives'
+import { Badge, Button, ButtonLink, Callout, Card, CardHeader, Input, PageHeader } from '@/ui/primitives'
 import { STATE_TONE, useConceptContext, useRunTarget } from './useConceptActions'
 
 export function ConceptsPage() {
@@ -34,8 +34,9 @@ export function ConceptsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
-        title="Concepts"
-        description="The ideas the questions, lessons and labs are built on, each with its objectives, what your answers show, and a suggested next step. “Not assessed” only means you have not answered on it here."
+        title="Concept Explorer"
+        description="The ideas the questions, lessons and labs are built on. Open a concept to read it as a quick refresher, from foundations, as a mechanism, in production or for an interview, and to see how it connects to others. “Not assessed” only means you have not answered on it here."
+        actions={<ButtonLink to="/search?kind=concept">Search with filters</ButtonLink>}
       />
       <Input
         type="search"

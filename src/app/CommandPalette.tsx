@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router'
 import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { Badge } from '@/ui/primitives'
-import { buildSearchIndex, search } from './search'
+import { buildSearchIndex, search, SEARCH_KIND_LABEL } from './search'
 import { useContent } from './store'
-
-const KIND_LABEL = { page: 'Page', module: 'Module', question: 'Question', design: 'Design', incident: 'Incident', exercise: 'Exercise' } as const
 
 /** Global search (Ctrl+K or /). A modal dialog with a listbox of results. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -65,7 +63,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             else return
             e.preventDefault()
           }}
-          placeholder="Search questions, scenarios, modules and pages"
+          placeholder="Search concepts, terms, lessons, questions and labs"
           className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
         />
         <kbd className="rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
@@ -81,7 +79,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             onClick={() => go(r.to)}
             className={cn('flex cursor-pointer items-center gap-3 rounded px-3 py-2', i === active && 'bg-accent-soft')}
           >
-            <Badge className="w-16 justify-center">{KIND_LABEL[r.kind]}</Badge>
+            <Badge className="w-16 justify-center">{SEARCH_KIND_LABEL[r.kind]}</Badge>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm">{r.title}</span>
               <span className="block truncate text-xs text-muted">{r.subtitle}</span>
@@ -90,7 +88,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         ))}
         {!results.length && <li className="px-3 py-6 text-center text-sm text-muted">Nothing matches “{query}”.</li>}
       </ul>
-      <p className="border-t border-line px-3 py-1.5 text-xs text-muted">↑ ↓ to move · Enter to open · {results.length} results</p>
+      <p className="flex flex-wrap justify-between gap-2 border-t border-line px-3 py-1.5 text-xs text-muted">
+        <span>↑ ↓ to move · Enter to open · {results.length} results</span>
+        <button type="button" className="underline" onClick={() => go(`/search?q=${encodeURIComponent(query)}`)}>
+          All results and filters
+        </button>
+      </p>
     </dialog>
   )
 }

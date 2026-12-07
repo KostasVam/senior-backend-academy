@@ -36,6 +36,7 @@ function raw(knowledge: ConceptInput[], foundations: FoundationTopic[] = []): Ra
     foundations,
     lessons: [],
     handbook: [],
+    glossary: [],
     sources: {},
   }
 }

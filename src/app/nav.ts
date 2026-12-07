@@ -33,7 +33,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Academy',
     entries: [
       { to: '/foundations', label: 'Foundations', icon: 'layers', key: 'u' },
-      { to: '/concepts', label: 'Concepts', icon: 'table', key: 'p' },
+      { to: '/concepts', label: 'Concept Explorer', icon: 'table', key: 'p' },
       { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },
       { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
       { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
@@ -78,4 +78,5 @@ export const SECONDARY_NAV: NavEntry[] = [
   { to: '/track', label: 'Accelerated track', icon: 'track', key: 't' },
   { to: '/coverage', label: 'Content coverage', icon: 'table' },
   { to: '/analytics/scoring', label: 'How scores work', icon: 'help' },
+  { to: '/search', label: 'Search with filters', icon: 'search' },
 ]

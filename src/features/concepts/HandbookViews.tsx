@@ -191,7 +191,7 @@ export function HandbookViewBody({
   concept,
   book,
 }: {
-  view: Exclude<HandbookView, 'overview'>
+  view: Exclude<HandbookView, 'overview' | 'connections'>
   concept: Concept
   book: ConceptHandbook
 }) {

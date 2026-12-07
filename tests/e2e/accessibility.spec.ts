@@ -19,6 +19,8 @@ const ROUTES = [
   '/concepts/java-hashmap',
   '/concepts/mvcc?view=mechanism',
   '/concepts/hash-table?view=interview',
+  '/concepts/mvcc?view=connections',
+  '/search?q=isr',
   '/lessons',
   '/lessons/hash-tables-and-hashmap?segment=how-it-works',
   '/lessons/hash-tables-and-hashmap?segment=bucket-picture',

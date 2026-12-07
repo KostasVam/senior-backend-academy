@@ -40,6 +40,7 @@ import {
   useConceptState,
   useRunTarget,
 } from './useConceptActions'
+import { ConceptGraph } from './ConceptGraph'
 import { HandbookViewBody } from './HandbookViews'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -192,7 +193,9 @@ export function ConceptPage() {
         onChange={(v) => setParams(v === 'overview' ? {} : { view: v }, { replace: true })}
       />
 
-      {view !== 'overview' ? (
+      {view === 'connections' ? (
+        <ConceptGraph key={concept.id} concept={concept} />
+      ) : view !== 'overview' ? (
         <>
           <HandbookViewBody view={view} concept={concept} book={book} />
           {concept.readings.length > 0 && (

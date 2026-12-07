@@ -15,10 +15,19 @@ import type { Primer } from '@/domain/content/primer'
 import type { FollowUp, IncidentScenario, Question, SystemDesignScenario } from '@/domain/content/schema'
 import type { Exercise } from '@/domain/content/exercise'
 
-export const HANDBOOK_VIEWS = ['overview', 'refresher', 'foundations', 'mechanism', 'production', 'interview'] as const
+export const HANDBOOK_VIEWS = [
+  'overview',
+  'connections',
+  'refresher',
+  'foundations',
+  'mechanism',
+  'production',
+  'interview',
+] as const
 export type HandbookView = (typeof HANDBOOK_VIEWS)[number]
 export const HANDBOOK_VIEW_LABEL: Record<HandbookView, string> = {
   overview: 'Your progress',
+  connections: 'Connections',
   refresher: 'Quick refresher',
   foundations: 'Learn from foundations',
   mechanism: 'Understand the mechanism',
@@ -130,6 +139,7 @@ export function conceptHandbook(concept: Concept, content: ContentIndex): Concep
 
   const has: Record<HandbookView, boolean> = {
     overview: true,
+    connections: true,
     refresher: true, // the summary is always there
     foundations:
       concept.prerequisites.length > 0 ||

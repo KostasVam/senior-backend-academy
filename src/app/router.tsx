@@ -41,6 +41,7 @@ const Concepts = page(() => import('@/features/concepts/ConceptsPage'), 'Concept
 const Plan = page(() => import('@/features/plan/PlanPage'), 'PlanPage')
 const Foundations = page(() => import('@/features/foundations/FoundationsPage'), 'FoundationsPage')
 const Concept = page(() => import('@/features/concepts/ConceptPage'), 'ConceptPage')
+const Search = page(() => import('@/features/search/SearchPage'), 'SearchPage')
 
 
 export const routes = [
@@ -82,6 +83,7 @@ export const routes = [
       { path: 'concepts/:id', element: <Concept /> },
       { path: 'plan', element: <Plan /> },
       { path: 'foundations', element: <Foundations /> },
+      { path: 'search', element: <Search /> },
       { path: '*', element: <NotFound /> },
     ],
   },

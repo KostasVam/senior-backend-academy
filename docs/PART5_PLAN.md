@@ -92,7 +92,7 @@ Inspected in the code, not taken from earlier specifications:
 | ------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
 | P5.0    | Audit, this plan, shared visualizer architecture, schema and persistence changes                                                  |            | done        |
 | P5A.1   | Concept page views, handbook index, resource discovery                                                                            | P5.0       | done        |
-| P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | not started |
+| P5A.2   | Local relationship graph with outline alternative; search over concepts, aliases, primers, lessons, flashcards, glossary; filters | P5A.1      | done        |
 | P5A.3   | At least 12 comparison pages and 6 knowledge paths, reviewed                                                                      | P5A.2      | not started |
 | P5B.1   | Visualizer registry and validation, simulation core, shared controls, data version 3                                              | P5.0       | not started |
 | P5B.2   | Kafka consumer groups; Kafka delivery semantics                                                                                   | P5B.1      | not started |
@@ -177,3 +177,29 @@ interface SimModel<Config, State, Action, Observation> {
 - Fixed on the way: markdown tables in three lessons were shown as raw pipes; `RichText` now
   renders pipe tables as tables.
 - Reading a view records nothing and is never evidence.
+
+### P5A.2: relationship graph and search
+
+- **Connections** is a view on every concept page (`?view=connections`). It draws the focus
+  concept's neighbourhood: prerequisites to the left, dependents to the right, related,
+  alternative and commonly confused concepts beside it. Relationships come only from registry
+  fields (`prerequisites`, `related`, `alternatives`) and, from P5A.3, comparison pages. No
+  concept field was added.
+- Nodes are buttons in reading order. Selecting one shows its summary and evidence state and
+  offers to show its connections, move the focus to it or open its page. Filters by
+  relationship, foundation domain and backend module, a reset, and a size limit of 36 concepts.
+  Relationship types differ by line pattern and label, learning state is written out, and an
+  outline lists every connection in text, including those the picture leaves out.
+- "Everything it builds on" lists the transitive prerequisites nearest first, telling unknown
+  (no evidence) apart from a gap (a wrong answer on one's own).
+- **Search** indexes concepts with their alternate names, glossary terms, lessons, primers,
+  flashcards, questions, exercises, designs and incidents. Each result has facets: kind,
+  foundation domain, backend module, level, interview relevance, review status and hands-on
+  work. The full search page (`/search`) has these filters in the URL; the command palette
+  links to it.
+- **Glossary** (`src/content/knowledge/glossary.ts`, validated): 112 abbreviations and
+  alternate names, each pointing to the concepts or modules that explain it. Terms with two
+  meanings (PK, CA) have one entry per meaning with a note. Written by an agent; every
+  expansion was read by the coordinator and three were corrected (OAuth is not an acronym; the
+  high-watermark and dynamic-programming notes were imprecise).
+- The Academy entry is renamed Concept Explorer; its route is unchanged.

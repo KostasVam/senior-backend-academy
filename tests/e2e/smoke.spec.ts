@@ -265,3 +265,28 @@ test('Concept Explorer: a deep link opens a handbook view, which shows lesson te
   await expect(page).not.toHaveURL(/view=/)
   await expect(page.getByRole('heading', { name: 'What to do next' })).toBeVisible()
 })
+
+test('Concept Explorer: the connections graph is usable by keyboard and has the same content as a list', async ({ page }) => {
+  await open(page, '/concepts/write-skew?view=connections')
+  const graph = page.getByRole('group', { name: /Concepts connected to/ })
+  const mvcc = graph.getByRole('button', { name: /Multi-version concurrency control/ })
+  await mvcc.focus()
+  await page.keyboard.press('Enter')
+  await expect(mvcc).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Show its connections' }).click()
+  await expect(page.getByRole('region', { name: /Connections of Multi-version/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Move the focus here' }).click()
+  await expect(page).toHaveURL(/concepts\/mvcc\?view=connections/)
+  await page.getByRole('checkbox', { name: 'Related to' }).uncheck()
+  await page.getByRole('button', { name: 'Reset the view' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Related to' })).toBeChecked()
+})
+
+test('Search: an abbreviation resolves to its meaning first, and filters narrow the results', async ({ page }) => {
+  await open(page, '/search?q=isr')
+  const first = page.getByRole('listitem').filter({ hasText: 'ISR: In-sync replicas' }).first()
+  await expect(first).toBeVisible()
+  await page.getByLabel('Kind').selectOption('concept')
+  await expect(page).toHaveURL(/kind=concept/)
+  await expect(page.getByText('ISR: In-sync replicas')).toHaveCount(0)
+})

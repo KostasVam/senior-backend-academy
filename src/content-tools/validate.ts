@@ -24,6 +24,7 @@ import { fingerprint } from './fingerprint'
 import { validateKnowledge } from './knowledge'
 import { validateGoals } from './goals'
 import { validateLessons } from './lessons'
+import { validateGlossary } from './glossary'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -313,6 +314,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
   // --- Concept registry and foundations checklist ---------------------------
   validateKnowledge(raw, add, options)
   validateLessons(raw, add, options)
+  if (!options.partial) validateGlossary(raw, add)
   validateGoals(raw, add, options)
 
   for (const c of concepts) {
