@@ -28,6 +28,7 @@ const Incident = page(() => import('@/features/incident/IncidentPage'), 'Inciden
 const Interviews = page(() => import('@/features/mock/MockListPage'), 'MockListPage')
 const Interview = page(() => import('@/features/mock/MockPage'), 'MockPage')
 const Track = page(() => import('@/features/track/TrackPage'), 'TrackPage')
+const Roadmap = page(() => import('@/features/roadmap/RoadmapPage'), 'RoadmapPage')
 const Coverage = page(() => import('@/features/coverage/CoveragePage'), 'CoveragePage')
 
 function RouteError() {
@@ -82,6 +83,7 @@ export const routes = [
       { path: 'interviews', element: <Interviews /> },
       { path: 'interviews/:id', element: <Interview /> },
       { path: 'track', element: <Track /> },
+      { path: 'roadmap', element: <Roadmap /> },
       { path: 'coverage', element: <Coverage /> },
       { path: '*', element: <NotFound /> },
     ],

@@ -305,6 +305,7 @@ export function SessionPage() {
               question={question}
               rubricTicked={response.interaction === 'open' ? (response.rubric ?? {}) : {}}
               onRubricChange={(rubric) => response.interaction === 'open' && setResponse({ ...response, rubric })}
+              answerText={response.interaction === 'open' ? response.text : undefined}
             />
             <div className="mt-4">
               <Button variant="primary" onClick={() => check()}>
@@ -316,7 +317,7 @@ export function SessionPage() {
 
         {graded && attempt && (
           <div className="mt-5 border-t border-line pt-4" aria-live="polite">
-            <Feedback question={question} outcome={outcomeOf(attempt)} rubricTicked={response.interaction === 'open' ? (response.rubric ?? {}) : undefined} />
+            <Feedback question={question} outcome={outcomeOf(attempt)} rubricTicked={response.interaction === 'open' ? (response.rubric ?? {}) : undefined} answerText={response.interaction === 'open' ? response.text : undefined} />
           </div>
         )}
       </Card>

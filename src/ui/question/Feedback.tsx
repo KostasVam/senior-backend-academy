@@ -1,4 +1,6 @@
 import type { FollowUp, Question, Reference, RubricCriterion } from '@/domain/content/schema'
+import { openAnswerPrompt } from '@/domain/aiPrompt'
+import { CopyForAi } from '../CopyForAi'
 import type { Confidence } from '@/domain/types'
 import { cn } from '../cn'
 import { Icon } from '../Icon'
@@ -181,6 +183,7 @@ export function Feedback({
   followUpTicked,
   onFollowUpTick,
   followUpAnswers,
+  answerText,
   className,
 }: {
   question: Question
@@ -190,6 +193,8 @@ export function Feedback({
   followUpTicked?: Record<string, boolean> | undefined
   onFollowUpTick?: ((ticked: Record<string, boolean>) => void) | undefined
   followUpAnswers?: Record<string, string> | undefined
+  /** The learner's written answer to an open question; enables the AI review request. */
+  answerText?: string | undefined
   className?: string
 }) {
   return (
@@ -209,6 +214,7 @@ export function Feedback({
             <p className="mb-2 text-[13px] text-muted">Tick only what your answer really covered. The reference is one good answer, not the only one.</p>
             <RubricChecklist rubric={question.rubric} ticked={rubricTicked ?? {}} onChange={onRubricChange} />
           </div>
+          {answerText?.trim() && <CopyForAi build={() => openAnswerPrompt(question, answerText, followUpAnswers)} />}
           <Callout tone="warn" title="Red flags an interviewer would notice">
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
               {question.redFlags.map((flag, i) => (

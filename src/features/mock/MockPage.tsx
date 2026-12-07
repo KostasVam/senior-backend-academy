@@ -211,6 +211,7 @@ function Review({ session, st, questions }: { session: SessionRecord; st: MockSt
                 followUpTicked={r.followUpPoints ?? {}}
                 onFollowUpTick={(followUpPoints) => update({ ...r, followUpPoints })}
                 followUpAnswers={r.followUps}
+                answerText={r.text}
               />
             ) : (
               <Feedback className="mt-4" question={q} />

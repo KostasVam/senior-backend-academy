@@ -191,7 +191,7 @@ export function ReportPage() {
                 >
                   <QuestionView question={q} response={responseOf(session, q)} onChange={() => {}} disabled reveal={Boolean(a) && q.interaction !== 'open'} seed={session.seed} shuffle={shouldShuffle(q, session.config.shuffleOptions)} />
                   <div className="mt-4 border-t border-line pt-4">
-                    <Feedback question={q} outcome={a ? outcomeOf(a) : undefined} rubricTicked={a && q.interaction === 'open' ? ((a.response as { rubric?: Record<string, boolean> }).rubric ?? {}) : undefined} />
+                    <Feedback question={q} outcome={a ? outcomeOf(a) : undefined} rubricTicked={a && q.interaction === 'open' ? ((a.response as { rubric?: Record<string, boolean> }).rubric ?? {}) : undefined} answerText={a && q.interaction === 'open' ? (a.response as { text?: string }).text : undefined} />
                     {a && <p className="mt-3 text-xs text-muted">Counted toward mastery: {percent(attemptScore(a))}.</p>}
                   </div>
                 </Collapsible>

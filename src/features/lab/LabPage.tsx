@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { designPrompt } from '@/domain/aiPrompt'
+import { CopyForAi } from '@/ui/CopyForAi'
 import { Link, useParams } from 'react-router'
 import { deleteDesign, recordAttempts, saveDesign, useApp, useContent } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
@@ -188,6 +190,7 @@ export function LabPage() {
           {index >= 0 && <SectionView scenario={scenario} ws={ws} sectionKey={view as SectionKey} number={index + 1} update={update} />}
           {view === 'injections' && <InjectionsView scenario={scenario} ws={ws} update={update} />}
           {view === 'results' && revealed && <ResultsView scenario={scenario} ws={ws} update={update} />}
+          {locked && (view === 'results' || view === 'injections') && <CopyForAi label="Copy my design for AI review" build={() => designPrompt(scenario, ws, SECTION_LABEL)} />}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
             <Button variant="ghost" disabled={position <= 0} onClick={() => setView(views[position - 1]!)}>
