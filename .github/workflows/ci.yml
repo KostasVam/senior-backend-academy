@@ -49,8 +49,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Verify code snippet outputs
-        run: npm run content:snippets
+      - name: Verify code snippet outputs (none may be skipped)
+        run: npm run content:snippets -- --no-skip
         env:
           JAVA21_HOME: ${{ env.JAVA_HOME }}
       - name: Verify Code Lab exercises (runs every solution)

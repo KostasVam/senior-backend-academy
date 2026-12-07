@@ -4,6 +4,7 @@
  *
  *   npm run content:snippets
  *   npm run content:snippets -- --only modules/python
+ *   npm run content:snippets -- --no-skip     fail if any snippet was skipped (CI)
  *
  * Java snippets run with the single-file source launcher (`java File.java`),
  * Python snippets with `python`. Snippets that need Java 21 use the JDK at
@@ -127,4 +128,5 @@ try {
 }
 
 console.log(`\nSnippets: ${passed} passed, ${failed} failed, ${skipped} skipped.`)
-process.exit(failed ? 1 : 0)
+if (skipped && process.argv.includes('--no-skip')) console.log('Failing because --no-skip was given and some snippets were skipped.')
+process.exit(failed || (skipped && process.argv.includes('--no-skip')) ? 1 : 0)

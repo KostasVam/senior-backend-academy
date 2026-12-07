@@ -292,3 +292,24 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - The site can be installed and works offline once a service worker has stored it
     (see Settings). Each Code Lab engine is stored the first time it is used. A new
     version takes over after all tabs of the old one are closed.
+
+## Licensing
+
+The repository has two licenses, one for the software and one for the educational content:
+
+- **Software: [MIT](LICENSE).** This covers the application code, scripts, tests,
+  configuration and engineering documentation.
+- **Educational content: [CC BY-NC-SA 4.0](LICENSE-CONTENT.md).** This covers questions,
+  explanations, primers, flashcards, system design and incident scenarios, exercise
+  descriptions, reference solutions and educational diagrams. You may share and adapt the
+  content with attribution, for non-commercial purposes, under the same license.
+
+Much of the content is stored as TypeScript data, so the license depends on what the
+material is, not on its file extension. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) lists
+exactly which files and parts of files are content. The licenses apply only to the extent
+that the owner holds rights in the material.
+
+Third-party components keep their own licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The site serves the full texts as
+`third-party-notices.txt`, generated at build time. In the app, the licenses are listed in
+**Settings → About and privacy**.

@@ -174,6 +174,21 @@ export function SettingsPage() {
             If this site is published (for example on GitHub Pages), <strong>anyone with the address can open it</strong>, even when the source repository is private. There is no login, because a client-side password on a static site would not protect anything. Do not
             put confidential information in notes if the site is public: notes stay in your browser, but the site itself is not access-controlled.
           </p>
+          <p>
+            Licenses: the application code is under the{' '}
+            <a className="text-accent underline" href="https://github.com/KostasVam/senior-backend-academy/blob/main/LICENSE" target="_blank" rel="noreferrer">
+              MIT license
+            </a>
+            . The educational content (questions, explanations, primers, scenarios, exercises and diagrams) is under{' '}
+            <a className="text-accent underline" href="https://github.com/KostasVam/senior-backend-academy/blob/main/LICENSE-CONTENT.md" target="_blank" rel="noreferrer">
+              CC BY-NC-SA 4.0
+            </a>
+            . Third-party components keep their own licenses:{' '}
+            <a className="text-accent underline" href="./third-party-notices.txt" target="_blank" rel="noreferrer">
+              third-party notices
+            </a>
+            .
+          </p>
           <p className="text-muted">
             Version {APP_VERSION} · {content.questions.length} questions · {content.designs.length} design scenarios · {content.incidents.length} incidents · {content.concepts.length} flashcard concepts
           </p>

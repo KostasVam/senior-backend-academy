@@ -157,8 +157,18 @@ as `origin/main` when the work started on 2026-12-07.
 
 ## Priority 3: expansion and polish (`todo`)
 
+## Commit history note
+
+Commit `becb592` ("Remove the answer-length cue from 33 questions") does not build on its own. Its `src/content-tools/validate.ts` imports `./fingerprint`, which was only added in the next commit, `e6ceb5c`. CI ran on `e6ceb5c` and passed, and every later commit builds. History is not rewritten. If you bisect, skip `becb592` (`git bisect skip`).
+
+From now on, `npm run check` runs on the exact tree of each commit before it is made.
+
+## Licensing (decided by the owner on 2026-12-07)
+- Code and tooling: MIT (`LICENSE`).
+- Educational content: CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`). That file defines what counts as content, because much of it is TypeScript data.
+- Third-party notices: generated at build time into `third-party-notices.txt` by the `thirdPartyNotices` plugin. The engine licenses that npm packages do not ship are kept in `build/licenses/`. An e2e test checks that the file is published.
+
 ## Unresolved issues and owner decisions
-- **Project license:** not chosen. The options will be presented for approval.
 - **Isolation limit:** if the page's policy cannot be enforced in workers on some browser, the remaining options are:
   1. a host that sends headers (`Content-Security-Policy` on worker scripts, and `Cross-Origin-Embedder-Policy`);
   2. running engines in a sandboxed cross-origin iframe;

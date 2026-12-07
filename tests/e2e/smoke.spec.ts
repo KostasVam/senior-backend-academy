@@ -189,3 +189,10 @@ for (const serviceWorkers of ['block', 'allow'] as const) {
     await context.close()
   })
 }
+
+test('the build publishes third-party notices for the code and both engines', async ({ request }) => {
+  const response = await request.get('/third-party-notices.txt')
+  expect(response.ok()).toBe(true)
+  const text = await response.text()
+  for (const name of ['react@', 'zod@', '@electric-sql/pglite@', 'pyodide@', '@fontsource-variable/inter@', 'PostgreSQL (inside PGlite)', 'CPython and its standard library']) expect(text).toContain(name)
+})

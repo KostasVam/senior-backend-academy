@@ -3,6 +3,10 @@
 This guide is for anyone adding questions, system design scenarios, incident scenarios or flashcards.
 Adding content never requires touching UI code: put a file in the right folder and it is discovered.
 
+Content you add or change is educational content, licensed under CC BY-NC-SA 4.0 (see
+`LICENSE-CONTENT.md`). Do not paste text from documentation or other sources; write it in
+your own words and cite the source in `references`.
+
 ## Where things live
 
 | Content | Location | Helper |

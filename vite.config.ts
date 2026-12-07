@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -34,6 +35,74 @@ function pyodideFiles(): Plugin {
       // Emitted once, with the page bundle; worker bundles run this hook too.
       if (this.environment?.name !== 'client') return
       for (const name of Object.keys(PYODIDE_FILES)) this.emitFile({ type: 'asset', fileName: `pyodide/${name}`, source: readFileSync(dir + name) })
+    },
+  }
+}
+
+/**
+ * Writes third-party-notices.txt: the license of every package whose code is in the build,
+ * read from the package itself, plus the engines' components that npm does not describe.
+ * Worker bundles are built first and contribute their modules; the page bundle emits the file.
+ */
+const bundledPackages = new Set<string>()
+const packageRoot = (id: string): string | undefined => /^(.*[\\/]node_modules[\\/](?:@[^\\/]+[\\/])?[^\\/]+)[\\/]/.exec(id.replace(/^\0/, ''))?.[1]
+
+/** Records the npm packages whose modules or files (fonts, WebAssembly) end up in a bundle. */
+function collectPackages(): Plugin {
+  return {
+    name: 'collect-packages',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const sources = [...this.getModuleIds()]
+      for (const output of Object.values(bundle)) {
+        if (output.type === 'asset') sources.push(...(output.originalFileNames ?? []).map((f) => resolve(f)))
+      }
+      for (const source of sources) {
+        const root = packageRoot(source)
+        if (root) bundledPackages.add(resolve(root))
+      }
+    },
+  }
+}
+
+function thirdPartyNotices(): Plugin {
+  const LICENSE_FILE = /^(licen[cs]e|copying|notice)(\.(md|txt))?$/i
+  const engineParts = [
+    { name: 'Pyodide', license: 'MPL-2.0', source: 'https://github.com/pyodide/pyodide', file: 'MPL-2.0.txt', note: 'Served from /pyodide/ unmodified. Source code is available at the address above.' },
+    { name: 'CPython and its standard library (inside Pyodide)', license: 'PSF-2.0 and others', source: 'https://github.com/python/cpython', file: 'Python-PSF.txt', note: '' },
+    { name: 'PostgreSQL (inside PGlite)', license: 'PostgreSQL', source: 'https://github.com/postgres/postgres', file: 'PostgreSQL.txt', note: '' },
+  ]
+  return {
+    name: 'third-party-notices',
+    apply: 'build',
+    generateBundle() {
+      if (this.environment?.name !== 'client') return
+      const sections: string[] = []
+      const seen = new Set<string>()
+      for (const root of [...bundledPackages].sort()) {
+        const pkg = JSON.parse(readFileSync(`${root}/package.json`, 'utf8')) as { name: string; version: string; license?: string; repository?: string | { url?: string } }
+        const key = `${pkg.name}@${pkg.version}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        const repo = typeof pkg.repository === 'string' ? pkg.repository : (pkg.repository?.url ?? '')
+        const files = readdirSync(root).filter((f) => LICENSE_FILE.test(f))
+        const text = files.map((f) => readFileSync(`${root}/${f}`, 'utf8').trim()).join('\n\n')
+        sections.push(`${key} (${pkg.license ?? 'license not declared'})${repo ? `\nSource: ${repo.replace(/^git\+/, '')}` : ''}\n\n${text || 'No license file is included in the package; see its declared license above.'}`)
+      }
+      for (const part of engineParts) {
+        const text = readFileSync(fileURLToPath(new URL(`./build/licenses/${part.file}`, import.meta.url)), 'utf8').trim()
+        sections.push(`${part.name} (${part.license})\nSource: ${part.source}${part.note ? `\n${part.note}` : ''}\n\n${text}`)
+      }
+      const header = [
+        'Third-party software in this site',
+        '',
+        'This file is generated at build time from the packages whose code is in the build,',
+        'plus components of the code engines that are not separate npm packages.',
+        'Each license below applies to its own component only; the project licenses in',
+        'LICENSE and LICENSE-CONTENT.md do not change them.',
+      ].join('\n')
+      const rule = `\n\n${'='.repeat(78)}\n\n`
+      this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: header + rule + sections.join(rule) + '\n' })
     },
   }
 }
@@ -106,13 +175,13 @@ function contentSecurityPolicy(): Plugin {
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), pyodideFiles(), serviceWorker(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicy()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   // Both engines locate their WebAssembly files relative to their own module, which pre-bundling would break.
   optimizeDeps: { exclude: ['@electric-sql/pglite', 'pyodide'] },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [collectPackages()] },
   build: {
     target: 'es2023',
     chunkSizeWarningLimit: 900,
