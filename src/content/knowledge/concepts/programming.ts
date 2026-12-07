@@ -50,6 +50,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'financial-precision-008',
+        objective: 'da-define',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'financial-precision-001',
         objective: 'da-operations',
         dimensions: ['application', 'mechanism'],

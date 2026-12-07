@@ -806,4 +806,611 @@ public class PricingClient {
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '172cb23e9925f7b1', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against RFC 9113 sections 6.8 and 8.7.' },
   },
+  {
+    id: 'networking-transport-011',
+    tags: ['dns', 'recursive-resolver', 'authoritative-server', 'ttl', 'caching'],
+    difficulty: 'foundational',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The path of a first DNS lookup and what gets cached',
+    prompt:
+      'A service needs the address of `api.example.com`. Nothing is cached anywhere: not on the host, not in the recursive resolver. The record for the name has a TTL of 300 seconds.\n\nPut the events in the order in which they occur, ending with a second lookup for the same name 60 seconds later.',
+    items: [
+      {
+        id: 'local',
+        text: 'The application asks the resolver library on its own host, which finds nothing in any local cache.',
+      },
+      {
+        id: 'recursive',
+        text: 'The host sends the query to its configured recursive resolver, which also has no cached answer.',
+      },
+      { id: 'root', text: 'The recursive resolver asks a root server and is referred to the servers for `com`.' },
+      {
+        id: 'tld',
+        text: 'The recursive resolver asks a `com` server and is referred to the authoritative servers for `example.com`.',
+      },
+      {
+        id: 'auth',
+        text: 'The recursive resolver asks an authoritative server for `example.com` and receives the address record with a TTL of 300 seconds.',
+      },
+      {
+        id: 'cache',
+        text: 'The recursive resolver stores the record and returns it to the host, which can keep it for the remaining TTL.',
+      },
+      {
+        id: 'second',
+        text: '60 seconds later a lookup for the same name is answered from the cache, and no authoritative server is contacted.',
+      },
+    ],
+    order: ['local', 'recursive', 'root', 'tld', 'auth', 'cache', 'second'],
+    explanation:
+      'The host does not walk the DNS tree itself. Its resolver library asks a **recursive resolver**, which does the work on its behalf. That resolver follows referrals: the root servers point to the servers of the top-level domain, and those point to the **authoritative** servers of the zone, which hold the actual records. The authoritative server answers with the record and a **TTL**.\n\nThe TTL is a time limit on how long a record may be kept in a cache (RFC 1034, section 3.6). The recursive resolver stores the answer and returns it to the client, and each layer that keeps it, including the resolver and often the client library or runtime, may use it only until the TTL has run out. A lookup 60 seconds later is answered from cache, with about 240 seconds of lifetime left, and the authoritative server never sees it.\n\nIn practice the recursive resolver usually already knows the servers for `com` from earlier lookups, so the first two referrals are often skipped. The question fixes a cold cache to show the full path.',
+    productionImplications:
+      'A DNS change is not seen everywhere at once. Each layer holds the old answer until its own copy expires, so the time to propagate depends on the TTL that was in effect before the change, not the one you set afterwards. Lower the TTL well before a planned migration. A very low TTL also raises query volume and adds a lookup to many new connections.',
+    misconceptions: [
+      {
+        claim: 'The client contacts the authoritative server directly.',
+        correction:
+          'The client asks a recursive resolver, and the resolver contacts the root, TLD and authoritative servers. Authoritative servers see queries from resolvers.',
+      },
+      {
+        claim: 'Changing a record updates every client when the new TTL expires.',
+        correction:
+          'Caches keep the answer they already hold for the TTL it was served with. A shorter TTL set today does not shorten copies already cached.',
+      },
+    ],
+    modelAnswer:
+      'The application asks its local resolver, which asks the recursive resolver configured on the host. With cold caches the recursive resolver walks down: root server, then the servers for the top-level domain, then the authoritative server for the zone, which returns the record and its TTL. The recursive resolver caches it for that TTL and answers the client. A second lookup within the TTL is answered from the cache and never reaches the authoritative server, which is why a change takes up to the old TTL to show up.',
+    followUps: [
+      {
+        prompt:
+          'You plan to move a service to a new address next week. How do you use the TTL to make the cutover quick?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Lower the TTL at least one old-TTL period before the change, so caches holding the old long TTL have expired',
+          'Make the change, then watch traffic on the old address instead of assuming it has stopped',
+          'Raise the TTL again afterwards to cut query load',
+        ],
+      },
+    ],
+    prerequisites: ['IP addresses and hostnames'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1034: Domain Names, Concepts and Facilities',
+        url: 'https://www.rfc-editor.org/rfc/rfc1034',
+        kind: 'spec',
+        locator: 'Section 3.6 (TTL), Section 5.3.3 (resolver algorithm: following delegations). The term recursive resolver is modern usage, not RFC 1034 wording',
+      },
+    ],
+    hints: ['Who contacts the authoritative server: the application or the resolver?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '7224c6a23e0996a3',
+      limitations:
+        'Checked against RFC 1034 sections 3.6 and 5.3.3. The root, TLD and authoritative chain is described in modern terms. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-012',
+    tags: ['dns', 'failover', 'ttl', 'load-balancing', 'connection-pooling'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Judging a plan for DNS-based failover between two regions',
+    prompt:
+      'A team serves `api.example.com` from `region-a` and keeps `region-b` as standby. Their plan: a health checker watches `region-a` and, when it fails, changes the A record to the address of `region-b`. The TTL is set to 30 seconds. Clients are long-running services with pooled keep-alive connections.\n\nWhich assessment of the plan is most accurate?',
+    options: [
+      {
+        id: 'partial',
+        text: 'Switching ends when every cache has expired the old record and old connections close. Expect a tail beyond 30 seconds; add timeouts, connection lifetimes and retries.',
+        rationale:
+          'Correct. The TTL limits how long each cache may keep the old answer, but resolvers and client runtimes each hold their own copy. Connections that are already open never look at DNS again, so they keep using the failed address until they fail or are closed.',
+      },
+      {
+        id: 'ttl-exact',
+        text: 'With a 30 second TTL, every client will be using `region-b` within 30 seconds of the record change, whatever caches or open connections it has.',
+        rationale:
+          'Wrong. The TTL only bounds caches that obey it. Resolvers may enforce a minimum TTL, client runtimes may keep their own copy for a different time, and connections that are open at the time of the change never consult DNS at all.',
+      },
+      {
+        id: 'ttl-zero',
+        text: 'Setting the TTL to 0 makes the failover immediate for all clients and has no downside beyond a few extra queries to the DNS service.',
+        rationale:
+          'Wrong. It does not affect open connections, and every new connection now needs a lookup, which adds latency and load on the DNS service. In practice some resolvers also clamp very low TTLs. RFC 1034 section 3.6 says a zero TTL prohibits caching.',
+      },
+      {
+        id: 'round-robin',
+        text: 'Publishing both addresses in one record set gives failover for free, because DNS stops returning the dead address once the health check fails.',
+        rationale:
+          'Wrong. DNS does not know which address is healthy. Both stay in the answer until someone changes the record, so a share of new connections goes to the failed region unless the client tries the next address.',
+      },
+      {
+        id: 'never',
+        text: 'Because of caching, DNS failover cannot work in practice, so a load balancer with health checks is the only design left to use.',
+        rationale:
+          'Wrong. DNS failover is used successfully, with a known recovery time. It is a trade-off: slower and less precise than an in-path balancer, but it needs no extra component in the request path and can move traffic between regions.',
+      },
+    ],
+    answer: 'partial',
+    explanation:
+      'DNS answers are copied into several caches, and each copy may be used until the **TTL** says it must be discarded (RFC 1034 describes the TTL as a time limit on how long a record can be kept in a cache). A change at the authoritative server therefore reaches each cache only when its copy expires. Clients that have a runtime cache of their own add another layer.\n\nTwo things then limit how fast traffic moves.\n\n- **Caches.** Each cache may keep its copy until the TTL expires. A well-behaved resolver passes on only the remaining TTL, so the delay is normally at most the TTL in effect when the old record was fetched. In practice it is often longer: some resolvers enforce a minimum TTL, some forwarders and client runtimes start their own timer, and some applications resolve once and keep the address.\n- **Open connections.** A pooled keep-alive connection was created against an address. In practice it does not consult DNS again, so it keeps talking to the failed region until a request fails or the connection is closed.\n\nSo DNS failover is a coarse tool. It suits regional failover where a recovery time of minutes is acceptable, and it is weak where users need seconds. In practice, combine it with client timeouts, a maximum connection lifetime so pools reconnect and re-resolve, and retries. Where seconds matter, put the failover inside a load balancer or anycast layer that moves traffic without waiting for caches.',
+    productionImplications:
+      'Test the failover, and measure how long traffic takes to leave the failed region at the 50th and the 99th percentile of clients, not only the TTL. Health checks need hysteresis, because flapping records combined with caching leaves different clients on different regions. Keep the standby warm and sized for the full load, since DNS failover moves all traffic at once.',
+    misconceptions: [
+      {
+        claim: 'A short TTL gives instant failover.',
+        correction:
+          'It shortens how long caches may hold the old answer, but open connections and clients that keep their own copy still delay the switch.',
+      },
+      {
+        claim: 'DNS round robin removes failed servers automatically.',
+        correction:
+          'DNS has no health information of its own. A failed address stays in the answer until the record is changed, or until a client retries with the next address.',
+      },
+    ],
+    modelAnswer:
+      'It will work, but not as quickly as the 30 second TTL suggests. Every cache between the authoritative server and the client holds its copy until its TTL runs out, some of them keep it longer than the TTL, and in practice the long-lived pooled connections never re-resolve, so they stay on the failed region until they break. So I would expect a tail well beyond 30 seconds, and I would make it shorter with client-side timeouts, a maximum connection lifetime and retries, and I would test the failover and measure it. If the requirement is seconds, I would move the failover into a load balancer or an anycast layer instead of relying on DNS.',
+    followUps: [
+      {
+        prompt:
+          'The standby region is much smaller than the primary. What goes wrong at failover, and how do you protect it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'DNS moves all traffic at the pace of cache expiry, so the standby can receive the full load quickly',
+          'Size and warm the standby for full load, or shed non-essential traffic first',
+          'Rate limits and load shedding in the standby protect it from a retry surge',
+        ],
+      },
+    ],
+    prerequisites: ['DNS resolution and TTL', 'HTTP keep-alive and connection pools'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1034: Domain Names, Concepts and Facilities',
+        url: 'https://www.rfc-editor.org/rfc/rfc1034',
+        kind: 'spec',
+        locator: 'Section 3.6 (TTL), Section 5.3.3',
+      },
+    ],
+    hints: ['Think about every place the old answer is stored, and about connections that already exist.'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '9ecffda7075f67a7',
+      limitations:
+        'TTL semantics checked against RFC 1034. Resolver minimum TTLs, client caches and connection reuse are described as practice without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-013',
+    tags: ['tls', 'certificates', 'confidentiality', 'integrity', 'sni', 'authentication'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What TLS gives a client, and what it does not',
+    prompt:
+      'A client opens an HTTPS connection to `shop.example.com`, and the TLS handshake completes successfully. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'server-auth',
+        text: 'A client that verifies certificates has evidence that the server holds the private key for a certificate that chains to a certificate authority the client trusts and that is valid for the requested name.',
+        rationale:
+          'Correct. Server authentication has three parts: a signature that only the key holder can make, a chain of certificates that ends at a trusted authority, and a certificate that covers the name the client wanted to reach.',
+      },
+      {
+        id: 'conf',
+        text: 'Data sent after the handshake can be read only by the two endpoints, not by someone observing the network path.',
+        rationale:
+          'Correct. This is the confidentiality that TLS provides for application data once the channel is established.',
+      },
+      {
+        id: 'integrity',
+        text: 'Someone on the path cannot change the data in transit without the change being detected.',
+        rationale:
+          'Correct. TLS protects the integrity of the data it carries, so tampering shows up as a failed connection instead of altered content.',
+      },
+      {
+        id: 'sni',
+        text: 'The client sends the name it wants to reach in the handshake, so that a server hosting several sites at one address can choose the matching certificate.',
+        rationale:
+          'Correct. This is the server name indication extension. It exists for servers that host multiple virtual servers at a single network address.',
+      },
+      {
+        id: 'safe-site',
+        text: 'A valid certificate shows that the site operator is trustworthy and that the server application has no vulnerabilities.',
+        rationale:
+          'Wrong. A certificate ties a key to a name. It says nothing about the intentions of the operator or about the quality of the code behind the connection.',
+      },
+      {
+        id: 'metadata',
+        text: 'An observer on the network cannot tell which server address the client connected to or how much data was sent.',
+        rationale:
+          'Wrong. The IP addresses, the timing and the sizes of the messages remain visible. The server name is sent in the ClientHello and, in practice, an observer can read it unless Encrypted Client Hello is used.',
+      },
+      {
+        id: 'cert-key',
+        text: 'The certificate is a secret that the server sends so that the client can use it directly to encrypt the data.',
+        rationale:
+          'Wrong. A certificate is public. In TLS 1.3 the keys for the data come from an ephemeral key exchange, and the certificate key is used to sign the handshake to prove identity.',
+      },
+    ],
+    answer: ['server-auth', 'conf', 'integrity', 'sni'],
+    explanation:
+      'The primary goal of TLS is a secure channel between two peers. RFC 9846 (which obsoletes RFC 8446) lists what that means: the server side is always authenticated, data sent over the channel is visible only to the endpoints (**confidentiality**), and it cannot be modified by attackers without detection (**integrity**).\n\nServer authentication relies on certificates.\n\n- The certificate binds a public key to one or more names.\n- A **chain of trust** links it to a certificate authority that the client already trusts, through intermediate certificates.\n- The server proves that it holds the matching private key by signing the handshake.\n- The client checks that the certificate is valid at this moment and that it covers the **name it asked for**. That name check is hostname verification, specified in RFC 9525, not in the TLS protocol itself. The client sends that name in the handshake (server name indication), which also lets one address serve many names with different certificates.\n\nTLS does not hide who talks to whom or how much, and a certificate is not a statement about the quality or honesty of the service.',
+    productionImplications:
+      'Most production TLS incidents are about the parts that authentication depends on: an expired certificate, a missing intermediate, a name that is not covered, or a client without the right trust anchors. Monitor expiry dates, and make sure that servers send the full chain below the root. Remember that TLS protects the connection, not the application, so authorization and input validation are still needed.',
+    misconceptions: [
+      {
+        claim: 'HTTPS means the site is safe.',
+        correction:
+          'It means the connection is encrypted and the server is who the certificate says. A malicious site can have a valid certificate for its own name.',
+      },
+      {
+        claim: 'The certificate is used to encrypt the traffic.',
+        correction:
+          'The certificate key authenticates the server by signing. The traffic is protected by keys from a separate key exchange.',
+      },
+    ],
+    modelAnswer:
+      'TLS gives three things. Confidentiality, so that data after the handshake is visible only to the endpoints. Integrity, so that changes in transit are detected. And server authentication: the server proves it holds the private key for a certificate that chains to a CA the client trusts and covers the name the client asked for. That name is sent in the handshake, which is how one address can serve several certificates. It does not say the site is trustworthy, and it does not hide addresses or traffic volume.',
+    followUps: [
+      {
+        prompt:
+          'A client connects by IP address instead of the host name and gets a certificate error although the certificate is valid and trusted. Why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The client checks that the certificate covers the name it intended to reach',
+          'A certificate that lists host names, but not the IP address, does not match',
+          'The fix is to connect using a name the certificate covers, not to disable verification',
+        ],
+      },
+    ],
+    prerequisites: ['Public-key signatures', 'Hostnames and IP addresses'],
+    versions: [{ tech: 'TLS', range: '1.3', note: 'RFC 9846 (obsoletes RFC 8446). Server name indication is defined in RFC 6066.' }],
+    references: [
+      {
+        title: 'RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3',
+        url: 'https://www.rfc-editor.org/rfc/rfc9846.html',
+        kind: 'spec',
+        locator: 'Section 1, Introduction',
+      },
+      {
+        title: 'RFC 9525: Service Identity in TLS',
+        url: 'https://www.rfc-editor.org/rfc/rfc9525.html',
+        kind: 'spec',
+        locator: 'Section 6, Verifying a Service Identity (6.2 DNS-ID and IP-ID matching, 6.4)',
+      },
+      {
+        title: 'RFC 6066: Transport Layer Security (TLS) Extensions: Extension Definitions',
+        url: 'https://www.rfc-editor.org/rfc/rfc6066',
+        kind: 'spec',
+        locator: 'Section 3, Server Name Indication',
+      },
+      {
+        title: 'RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile',
+        url: 'https://www.rfc-editor.org/rfc/rfc5280',
+        kind: 'spec',
+        locator: 'Section 3.2, Certification Paths and Trust',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'cdecde4bf5505cb0',
+      limitations:
+        'Checked against RFC 9846, RFC 6066, RFC 5280 and RFC 9525. That an observer can read the server name without Encrypted Client Hello is practice, not stated in the cited RFCs. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-014',
+    tags: ['tls', 'tls-termination', 'certificates', 'troubleshooting', 'proxy'],
+    difficulty: 'advanced',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Matching handshake failures and TLS placement to their causes',
+    prompt:
+      'Match each symptom or requirement with the cause or decision that explains it **most directly**. Two answers are not used.',
+    left: [
+      {
+        id: 'trust',
+        text: 'A service in a hardened container fails with "unable to find valid certification path". The same server certificate works from other machines.',
+      },
+      {
+        id: 'name',
+        text: 'Calls to `api.example.com` succeed. Calls to `api-staging.example.com` fail because the name does not match, although the certificate is valid and trusted.',
+      },
+      {
+        id: 'expiry',
+        text: 'Every client of one endpoint began to fail at the same minute during the night, with no deployment, and without any change in the clients.',
+      },
+      {
+        id: 'version',
+        text: 'After the proxy was set to a minimum of TLS 1.2, one old embedded client fails during the handshake and no HTTP status is ever returned.',
+      },
+      {
+        id: 'where',
+        text: 'Policy says traffic must stay encrypted inside the data centre too, and the proxy has to route by URL path.',
+      },
+    ],
+    right: [
+      { id: 'r-trust', text: "The client's trust store lacks the authority that the server chain leads to." },
+      { id: 'r-name', text: 'The certificate does not list the host name that the client used.' },
+      { id: 'r-expiry', text: 'The server certificate reached the end of its validity period.' },
+      { id: 'r-version', text: 'The client and the server share no TLS version.' },
+      { id: 'r-reencrypt', text: 'Terminate at the layer 7 proxy and open a new TLS connection to the backend.' },
+      { id: 'r-ticket', text: 'Session tickets are disabled on the proxy.' },
+      { id: 'r-keepalive', text: 'The proxy idle timeout is shorter than the client keep-alive.' },
+    ],
+    pairs: {
+      trust: 'r-trust',
+      name: 'r-name',
+      expiry: 'r-expiry',
+      version: 'r-version',
+      where: 'r-reencrypt',
+    },
+    explanation:
+      'A handshake fails when one of the things it must check does not hold, and each check has a typical symptom.\n\n- **Trust.** The client builds a chain from the server certificate to an authority in its own trust store. If the issuing authority is missing, for example in a minimal container image, validation fails on that client only.\n- **Name.** The certificate must cover the name the client intended to reach. A valid, trusted certificate for another name still fails.\n- **Expiry.** A certificate is valid from a start time to an end time. When the end passes, all clients fail at once, with no change on either side.\n- **Version.** Both sides must support a common protocol version. Raising the minimum on the server cuts off clients that only know older versions, and the failure happens before any HTTP is exchanged.\n\n**Where to terminate TLS** is a design decision. Terminating at a layer 7 proxy lets it read the request and route by path. Sending plain HTTP behind it exposes traffic inside the network, so the policy calls for a new TLS connection from the proxy to the backend. Passing the encrypted traffic through unchanged keeps encryption end to end, but the proxy can then only balance at layer 4 (industry usage, not an RFC term) and cannot route by path.\n\nSession tickets and idle timeouts are real settings, but they do not produce these symptoms.',
+    productionImplications:
+      'Alert on certificate expiry weeks ahead and automate renewal. When a handshake fails, read the alert or error text first, then reproduce with the same name and protocol version using a tool such as `openssl s_client`, and compare with a client that works. When choosing where to terminate, weigh routing needs, certificate management in one place against many, and what the policy demands of internal traffic.',
+    misconceptions: [
+      {
+        claim: 'If one client fails the TLS handshake, the server certificate must be broken.',
+        correction:
+          'A failure on one client points at that client: its trust store, its clock, the name it uses or the protocol versions it supports.',
+      },
+      {
+        claim: 'Terminating TLS at the proxy means traffic behind it can be plain.',
+        correction:
+          'That is one choice, not a requirement. Many policies require re-encrypting to the backend, or passing TLS through.',
+      },
+    ],
+    modelAnswer:
+      'I read a handshake failure by asking which check failed. If only one client fails with a path error, its trust store lacks the authority. A name mismatch means the certificate does not list the host the client used. Everyone failing at the same minute is expiry. A failure with no HTTP status right after raising the minimum version is a version mismatch. For the placement, if the proxy must route by path it has to terminate TLS, and if policy says internal traffic must be encrypted too, it opens a new TLS connection to the backend.',
+    followUps: [
+      {
+        prompt: 'When would you choose TLS passthrough at the load balancer instead of terminating there?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'End-to-end encryption or client certificates that the backend must see directly',
+          'The balancer then works at layer 4 and cannot route by path or header',
+          'Certificates must be managed on every backend',
+        ],
+      },
+    ],
+    prerequisites: ['TLS handshake', 'Certificate chains'],
+    versions: [{ tech: 'TLS', range: '1.3', note: 'RFC 9846 (obsoletes RFC 8446). TLS 1.2 servers and clients are out of scope for the cited sources; the version symptom is described in general terms.' }],
+    references: [
+      {
+        title: 'RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile',
+        url: 'https://www.rfc-editor.org/rfc/rfc5280',
+        kind: 'spec',
+        locator: 'Section 3.2 (certification paths), Section 4.1.2.5 (validity)',
+      },
+      {
+        title: 'RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3',
+        url: 'https://www.rfc-editor.org/rfc/rfc9846.html',
+        kind: 'spec',
+        locator: 'Section 4.3.1 (supported_versions)',
+      },
+      {
+        title: 'RFC 9525: Service Identity in TLS',
+        url: 'https://www.rfc-editor.org/rfc/rfc9525.html',
+        kind: 'spec',
+        locator: 'Section 6, Verifying a Service Identity (name mismatch)',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'eb4f90087db48e28',
+      limitations:
+        'Checked against RFC 9846, RFC 5280 and RFC 9525. Layer 4 and layer 7 are industry terms; TLS 1.2 is out of scope. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-015',
+    tags: ['reverse-proxy', 'api-gateway', 'load-balancer', 'layer-4', 'layer-7'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Proxy, gateway and balancer vocabulary',
+    prompt: 'Match each term with the description that defines it. One description is not used.',
+    left: [
+      { id: 'reverse', text: 'Reverse proxy' },
+      { id: 'gateway', text: 'API gateway' },
+      { id: 'l4', text: 'Layer 4 load balancer' },
+      { id: 'l7', text: 'Layer 7 load balancer' },
+      { id: 'forward', text: 'Forward proxy' },
+    ],
+    right: [
+      {
+        id: 'd-reverse',
+        text: 'An intermediary that clients treat as the origin server, and that forwards the requests to servers behind it.',
+      },
+      {
+        id: 'd-gateway',
+        text: 'A reverse proxy, typically at the edge of an API, that also applies shared policy, such as authentication, rate limiting and routing by path.',
+      },
+      {
+        id: 'd-l4',
+        text: 'Spreads connections across backends without reading HTTP, so all requests on one connection reach the same backend.',
+      },
+      {
+        id: 'd-l7',
+        text: 'Reads each HTTP request and chooses a backend per request, using the method, path or headers.',
+      },
+      {
+        id: 'd-forward',
+        text: 'An intermediary that the client is configured to use, to reach servers on its behalf.',
+      },
+      { id: 'd-dns', text: 'A DNS record set that returns several addresses for one name.' },
+    ],
+    pairs: {
+      reverse: 'd-reverse',
+      gateway: 'd-gateway',
+      l4: 'd-l4',
+      l7: 'd-l7',
+      forward: 'd-forward',
+    },
+    explanation:
+      'The terms overlap, so the differences matter. RFC 9110 defines only proxy, gateway (reverse proxy) and tunnel. "API gateway", "layer 4 balancer" and "layer 7 balancer" are industry terms, used here in their common sense.\n\n- A **reverse proxy** stands in front of servers. Clients talk to it as if it were the server, and it forwards the requests. RFC 9110 calls this a gateway, also known as a reverse proxy. A **forward proxy** is the opposite case: the client chooses it to reach other servers.\n- A **load balancer** is a reverse proxy whose main job is spreading load across several backends.\n- **Layer 4** balancing works on TCP connections. It does not understand HTTP, so it picks a backend when a connection opens, and everything on that connection goes there. Long-lived connections, such as HTTP/2 or gRPC, can therefore end up uneven.\n- **Layer 7** balancing terminates the HTTP connection and chooses a backend for every request, which allows routing by path or header, retries and request-level metrics, at the cost of more work per request.\n- An **API gateway** is a layer 7 reverse proxy, typically at the edge of an API, that also applies policy shared by many services, for example authentication and rate limiting.\n\nA DNS record with several addresses distributes new lookups but is not a proxy.',
+    productionImplications:
+      'Pick the layer to match the need. If you must route by path, limit by client identity or retry at request level, you need layer 7. If you only need to pass connections through cheaply, or keep TLS end to end, layer 4 is enough. Remember that each proxy is also one more hop with its own timeouts, limits and failure modes.',
+    misconceptions: [
+      {
+        claim: 'An API gateway and a load balancer are the same thing.',
+        correction:
+          'A gateway applies API policy such as authentication and rate limits and routes by request. Balancing across instances is one of its jobs, but not the defining one.',
+      },
+      {
+        claim: 'A layer 4 balancer spreads requests evenly.',
+        correction:
+          'It spreads connections. If a client keeps one connection and sends many requests on it, they all reach one backend.',
+      },
+    ],
+    modelAnswer:
+      'A reverse proxy sits in front of servers and forwards client requests to them, while a forward proxy is the one the client chooses to reach servers. A load balancer is a reverse proxy that spreads load. At layer 4 it balances TCP connections and does not read HTTP, so every request on a connection goes to the same backend. At layer 7 it reads each request and picks a backend per request, which allows routing on path or header. An API gateway is a layer 7 reverse proxy that also applies shared policy: authentication, rate limiting, routing by API.',
+    followUps: [
+      {
+        prompt: 'Why might gRPC traffic be unevenly spread behind a layer 4 balancer?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'gRPC uses a small number of long-lived HTTP/2 connections with many requests on each',
+          'A layer 4 balancer chooses a backend once per connection',
+          'A layer 7 balancer or client-side balancing distributes requests individually',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP request and response', 'TCP connections'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 9110: HTTP Semantics, Section 3.7 Intermediaries',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+        kind: 'spec',
+        locator: 'Section 3.7',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '1509d4c2433a2136',
+      limitations:
+        'Checked against RFC 9110 section 3.7. The definitions of API gateway and layer 4 and layer 7 balancers are industry usage. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'networking-transport-016',
+    tags: ['request-lifecycle', 'dns', 'tls', 'load-balancer', 'thread-pool', 'connection-pool'],
+    difficulty: 'intermediate',
+    format: 'order-steps',
+    interaction: 'ordering',
+    title: 'The stages of a request from client to database',
+    prompt:
+      'A mobile client calls `https://shop.example.com/orders/42`. The request passes a layer 7 load balancer that terminates TLS, reaches a Java application with a bounded request thread pool, and the handler reads one row from a relational database through a connection pool. The client has no open connection and no cached DNS answer.\n\nPut the stages in the order in which the request crosses them on the way to the database.',
+    items: [
+      { id: 'dns', text: 'The client resolves `shop.example.com` to the address of the load balancer.' },
+      { id: 'tcp', text: 'The client opens a TCP connection to that address.' },
+      { id: 'tls', text: 'The client and the load balancer complete the TLS handshake.' },
+      { id: 'lb', text: 'The load balancer reads the HTTP request and selects an application instance.' },
+      { id: 'thread', text: 'The request waits for, and then runs on, a worker thread of the application.' },
+      { id: 'dbpool', text: 'The handler borrows a connection from the database connection pool.' },
+      {
+        id: 'db',
+        text: 'The database executes the query and returns the row, and the response travels back along the same path.',
+      },
+    ],
+    order: ['dns', 'tcp', 'tls', 'lb', 'thread', 'dbpool', 'db'],
+    explanation:
+      'This is a simplified dependency model: each stage can be reached only after the one before it (for example, a name must be resolved before a connection can be opened and a connection must exist before it can be secured). It omits details such as the balancer opening its own connection to the application. Each stage adds its own delay and its own way to fail.\n\n1. **DNS**: a lookup adds latency when it is not cached, and it fails if the name does not resolve or resolves to a stale address.\n2. **TCP connection**: one round trip. It fails when the host is unreachable, which a connect timeout bounds.\n3. **TLS handshake**: at least another round trip and certificate checks. It fails on trust, name, expiry or version problems.\n4. **Load balancer**: reads the request and picks a backend. It adds a hop with its own idle timeout and limits, and it can send traffic to an unhealthy instance.\n5. **Worker thread**: the request waits for a free worker when all threads are busy. What happens when the waiting capacity is also full depends on the server (see the Tomcat connector documentation for maxConnections and acceptCount).\n6. **Connection pool**: the handler waits for a free database connection, and fails with an acquisition timeout when the pool is exhausted.\n7. **Database**: executes the query, where slow plans, locks and load show up as time spent.\n\nThe response then returns through the same stages. Connection reuse removes the first three stages from most requests, which is why they matter mostly for new connections.',
+    productionImplications:
+      'When a request is slow or fails, this list is the order in which to look. Compare where time is spent in each stage using traces and metrics: DNS and connect time on the client, waiting time at the balancer, thread pool queue time, pool wait and query time. Per-stage timeouts add up across the chain, and retries at several stages multiply, so set them from the end-to-end deadline.',
+    misconceptions: [
+      {
+        claim: 'Latency of a request is mostly the database query.',
+        correction:
+          'The query is one stage. Waiting for a worker thread or a pooled connection, and connection setup for new clients, can each exceed the query time.',
+      },
+      {
+        claim: 'The client reaches the application server directly.',
+        correction:
+          'In most deployments the request goes through at least one proxy or load balancer, and each one adds a hop, its own timeouts and a failure mode.',
+      },
+    ],
+    modelAnswer:
+      'For a new connection: the client resolves the name, opens a TCP connection, and does the TLS handshake with the load balancer. The balancer reads the HTTP request and picks an instance. In the application the request waits for a worker thread, then the handler waits for a pooled database connection, and then the database runs the query. The response comes back the same way. Each stage has its own latency and its own failure: a stale DNS answer, a connect timeout, a bad certificate, an overloaded instance, a full thread pool, an exhausted connection pool, a slow query.',
+    followUps: [
+      {
+        prompt: 'Which of these stages disappear for the second request from the same client, and which stay?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'With keep-alive, DNS, TCP and TLS are skipped because the connection is reused',
+          'The balancer, the thread pool wait, the pool wait and the query stay for every request',
+          'So the steady-state latency is dominated by the later stages',
+        ],
+      },
+    ],
+    prerequisites: ['DNS basics', 'TCP and TLS connections', 'Thread pools', 'Database connection pools'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1034: Domain Names, Concepts and Facilities',
+        url: 'https://www.rfc-editor.org/rfc/rfc1034',
+        kind: 'spec',
+        locator: 'Section 5.3.3',
+      },
+      {
+        title: 'RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3',
+        url: 'https://www.rfc-editor.org/rfc/rfc9846.html',
+        kind: 'spec',
+        locator: 'Section 2, Protocol Overview',
+      },
+      {
+        title: 'Apache Tomcat 10.1 Configuration Reference: The HTTP Connector (maxThreads, acceptCount)',
+        url: 'https://tomcat.apache.org/tomcat-10.1-doc/config/http.html',
+        kind: 'official',
+      },
+      {
+        title: 'HikariCP README: connectionTimeout',
+        url: 'https://github.com/brettwooldridge/HikariCP',
+        kind: 'official',
+      },
+    ],
+    hints: [
+      'A name must be resolved before a connection can be opened, and a connection must exist before it can be secured.',
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '8ccca412e0934f9e',
+      limitations:
+        'The order is a simplified dependency model. The stages were checked against RFC 9846, RFC 1034, the Tomcat 10.1 connector documentation and the HikariCP README. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

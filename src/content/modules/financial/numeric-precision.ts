@@ -732,4 +732,120 @@ export default defineQuestions('financial', 'numeric-precision', [
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions'], limitations: 'Java 17 strictness, Math, NumPy summation and rounding statements read in primary documentation and checked by running Java and Python. Relative BigDecimal and double performance was not measured; design judgement was read for balance.', fingerprint: '38be943343c7922a' },
   },
+  {
+    id: 'financial-precision-008',
+    tags: ['bigdecimal', 'unscaled-value', 'scale', 'precision'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Unscaled value, scale and precision of three decimals',
+    prompt:
+      'What does this Java 17 program print? For each `BigDecimal` it prints the unscaled value, the scale and the precision, separated by spaces.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.math.BigDecimal;
+
+          public class Digits {
+              public static void main(String[] args) {
+                  BigDecimal[] values = {
+                      new BigDecimal("0.10"),
+                      new BigDecimal("123.4500"),
+                      new BigDecimal("1.2E3"),
+                  };
+                  for (BigDecimal v : values) {
+                      System.out.println(v.unscaledValue() + " " + v.scale() + " " + v.precision());
+                  }
+              }
+          }
+        `,
+        expectedOutput: '10 2 2\n1234500 4 7\n12 -2 2\n',
+      },
+    ],
+    options: [
+      {
+        id: 'trimmed',
+        text: '`1 1 1`, `12345 2 5`, `12 -2 2`',
+        rationale:
+          'This drops trailing zeros. A `BigDecimal` keeps the scale it was given: `0.10` has two digits after the point, so its unscaled value is 10, not 1.',
+      },
+      {
+        id: 'swapped',
+        text: '`10 2 2`, `1234500 7 4`, `12 2 2`',
+        rationale:
+          'This swaps scale and precision on the second line and ignores the sign of the third scale. Scale is the number of digits to the right of the point, here 4, and precision is the number of digits of the unscaled value, here 7. `1.2E3` has scale -2.',
+      },
+      {
+        id: 'expanded',
+        text: '`10 2 2`, `1234500 4 7`, `1200 0 4`',
+        rationale:
+          'This expands the exponent form as if it had been written 1200. `new BigDecimal("1.2E3")` keeps the unscaled value 12 with scale -2, which means 12 times ten to the power 2. Its value equals 1200 but its representation differs.',
+      },
+      {
+        id: 'correct',
+        text: '`10 2 2`, `1234500 4 7`, `12 -2 2`',
+        rationale:
+          'Correct. Each value is unscaledValue times ten to the power of minus the scale: 10 x 10^-2 = 0.10, 1234500 x 10^-4 = 123.4500 and 12 x 10^2 = 1200. The precision is the number of digits of the unscaled value: 2, 7 and 2.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'A `BigDecimal` is an arbitrary-size integer, the **unscaled value**, and a 32-bit **scale**. The value is `unscaledValue × 10^(-scale)`. A positive scale counts digits right of the decimal point; a negative scale multiplies by a power of ten. The **precision** is the number of digits in the unscaled value.\n\nThe program shows each in turn: `0.10` is 10 with scale 2, `123.4500` is 1234500 with scale 4 (the trailing zeros are kept), and `1.2E3` is 12 with scale -2.\n\nThis is also why a decimal type can hold 0.10 exactly: the value is stored as the integer 10 and a power of ten, with no binary fraction involved. A `double` stores a binary fraction, and 0.1 has no finite binary expansion, so the closest double is slightly off. The Javadoc notes that `new BigDecimal(0.1)` is therefore not exactly 0.1, while the string constructor is.',
+    productionImplications:
+      'Scale is part of what a decimal carries, and it is a place where systems disagree: `0.10` and `0.1` hold the same value but different scales, which matters when you print, serialise, hash or compare with `equals`. SQL databases have the same pair: in PostgreSQL, `NUMERIC(12, 2)` declares precision 12 (total significant digits) and scale 2 (digits after the decimal point). Choosing the scale of money explicitly, rather than inheriting it from the input, avoids surprises.',
+    misconceptions: [
+      {
+        claim: 'A BigDecimal drops trailing zeros, so 0.10 and 0.1 are the same representation.',
+        correction:
+          'They are equal in value but have different scales (2 and 1), because the scale given at construction is kept.',
+      },
+      {
+        claim: 'Precision means the number of digits after the decimal point.',
+        correction: 'That is the scale. Precision is the number of digits in the unscaled value.',
+      },
+    ],
+    modelAnswer:
+      'A BigDecimal is an integer unscaled value and a scale, and its value is the unscaled value times ten to the minus scale. Scale is the number of digits after the point, and it can be negative. Precision is the number of digits in the unscaled value. So 0.10 is 10 with scale 2 and precision 2, 123.4500 is 1234500 with scale 4 and precision 7, and 1.2E3 is 12 with scale -2. Because the value is an integer and a power of ten, 0.10 is held exactly, where a double has to approximate it in binary.',
+    followUps: [
+      {
+        prompt:
+          'Why does `new BigDecimal(0.1)` not equal `new BigDecimal("0.1")`, and how would you create a BigDecimal from a double you cannot avoid?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The double 0.1 is already an approximation, and the constructor copies its exact binary value',
+          'The string constructor reads the decimal digits as written',
+          '`BigDecimal.valueOf(double)` uses the canonical string of the double, which gives 0.1',
+        ],
+      },
+    ],
+    prerequisites: ['Integers and powers of ten', 'Binary floating point'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title:
+          'BigDecimal (Java SE 17 API): unscaled value, scale, precision() and the notes on the double constructor',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/math/BigDecimal.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Numeric Types (precision and scale of NUMERIC)',
+        url: 'https://www.postgresql.org/docs/16/datatype-numeric.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'],
+      fingerprint: '3d7d2a7c6bdc53a5',
+      limitations:
+        'The output was run on Java 17 by the author and on Java 21 by the reviewer. Definitions checked against the BigDecimal Javadoc and the PostgreSQL 16 numeric types page. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

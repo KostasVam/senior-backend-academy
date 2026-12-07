@@ -51,6 +51,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'java-lang-011',
+        objective: 'br-range',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'kafka-producers-004',
         objective: 'br-overflow',
         dimensions: ['mechanism'],

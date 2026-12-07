@@ -885,4 +885,229 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
     estimatedSeconds: 480,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'explanation', 'rubric'], limitations: 'Counts and timings were measured outside the item (stub types, JDK 21); the exhibit is a sketch and is not recorded as compiled. The CLRS reference was not read. Judgement on fix order was read for balance, not verified.', fingerprint: '43bd0645963d886b' },
   },
+  {
+    id: 'algorithms-complexity-011',
+    tags: ['amortized-analysis', 'dynamic-array', 'two-pointers', 'hash-table-resizing'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What an amortized bound claims',
+    prompt:
+      'A teammate reviews performance notes that use the word "amortized". **Select all statements that use it correctly.**',
+    options: [
+      {
+        id: 'doubling',
+        text: 'Appending n items one by one to a dynamic array that doubles its capacity when full does O(n) work in total, so each append is O(1) amortized, although one append that triggers a resize costs O(n).',
+        rationale:
+          'Correct. The occasional resize is paid for by the many cheap appends before it. The bound is about the total cost of the whole sequence divided by its length.',
+      },
+      {
+        id: 'two-pointer',
+        text: 'In a two-pointer scan over n items, the inner `while` loop can run many times for one outer step, but each pointer only moves forward and never passes n, so the total is O(n) and the cost per step is O(1) amortized.',
+        rationale:
+          'Correct. Counting the total number of pointer moves over the whole run gives at most 2n, whatever the data looks like. That is aggregate analysis, with no probability involved.',
+      },
+      {
+        id: 'resize',
+        text: 'A hash table that grows its bucket array by a constant factor when its load limit is reached does O(n) rehash work at a resize, but averaged over the inserts since the previous resize that is O(1) per insert.',
+        rationale:
+          'Correct. The elements moved at each resize are paid for by the inserts that filled the table since the last one, so the resize work adds a constant per insert.',
+      },
+      {
+        id: 'random-inputs',
+        text: 'Amortized cost is the cost averaged over random inputs, so an amortized O(1) claim only holds when the keys or values are drawn at random.',
+        rationale:
+          'That describes **expected** (average-case) cost, which depends on a probability assumption about the input. An amortized bound holds for the worst possible sequence of operations.',
+      },
+      {
+        id: 'each-op',
+        text: 'If an operation is amortized O(1), every single call of it finishes in constant time, so it is safe on a latency-critical path.',
+        rationale:
+          'An amortized bound limits the total over a sequence, not each call. A single call may cost O(n), which shows up as a latency spike on a request that happens to trigger the resize.',
+      },
+      {
+        id: 'best-case',
+        text: 'Amortized cost is the cost of the cheapest operations in a sequence, because the expensive ones are rare and can be ignored.',
+        rationale:
+          'The expensive operations are not ignored: their cost is included in the total and spread over the sequence. Ignoring them would give a best-case figure.',
+      },
+      {
+        id: 'single-resize',
+        text: 'Because one resize copies every element, appending to a dynamic array is O(n) amortized per append.',
+        rationale:
+          'This takes the worst single call as the cost of every call. A resize happens only after many cheap appends, and the total copying for n appends stays below about 2n elements when capacity doubles.',
+      },
+    ],
+    answer: ['doubling', 'two-pointer', 'resize'],
+    explanation:
+      'In the standard analysis, **amortized cost** is the total cost of a sequence of operations, in the worst case over all sequences of that length, divided by the number of operations. No probability is involved, which separates it from expected cost.\n\nThree standard examples:\n\n- **Dynamic array append.** With doubling, resizes copy 1, 2, 4, ... elements, a geometric sum below 2n for n appends. The total is O(n), so O(1) per append, while a single append can cost O(n).\n- **Two-pointer and sliding-window loops.** A nested loop looks quadratic, but if each pointer only advances, the total number of moves is at most 2n. The cost is charged to the pointer moves, not to the outer iterations.\n- **Hash table resizing.** Rehashing is O(n) once per resize, and resizes are triggered by a number of inserts proportional to the table size, so the cost per insert stays constant.\n\nThe wrong statements each shift the meaning: averaging over random inputs is expected cost, the cheapest calls give a best case, and treating one expensive call as typical overstates the cost. An amortized bound also says nothing about the latency of the worst single call.',
+    productionImplications:
+      'Amortized O(1) is the right figure for throughput and total CPU, and the wrong one for tail latency. A request that triggers a resize of a large `ArrayList` or `HashMap` pays for it alone, so services with strict latency targets presize collections when the final size is known, or avoid structures that rehash everything at once. Always ask whether a claim is about the total over many operations or about each call.',
+    misconceptions: [
+      {
+        claim: 'Amortized and average-case mean the same thing.',
+        correction:
+          'Average-case cost needs a probability distribution over inputs. Amortized cost needs none: it is a worst-case guarantee for a sequence of operations.',
+      },
+      {
+        claim: 'An amortized O(1) operation never takes longer than O(1).',
+        correction: 'Individual calls can be expensive. Only the total over a sequence is bounded.',
+      },
+    ],
+    modelAnswer:
+      'Amortized cost is the total cost of a worst-case sequence of operations divided by the number of operations, so it needs no randomness. Appending to a doubling array is the classic case: one append may copy n elements, but n appends copy fewer than two n in total, so each is constant on average. A two-pointer loop is the same idea, because the pointers only move forward and the total moves are bounded by two n even though the inner loop looks nested. Hash table resizing works the same way. What I would not say is that each call is constant: the guarantee is about the total, so tail latency can still spike on the call that resizes.',
+    followUps: [
+      {
+        prompt: 'How does amortized O(1) differ from the expected O(1) of a hash table lookup?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Expected cost averages over a probability distribution, for example over hash values of random keys',
+          'Amortized cost holds for every sequence, with no distribution assumed',
+          'A hash table insert is both: expected O(1) for the bucket work and amortized O(1) for resizing',
+        ],
+      },
+      {
+        prompt:
+          'A service appends to a very large list on every request and has occasional latency spikes. What would you check?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Whether the spike coincides with a resize: copying a large backing array stalls that one request',
+          'Presize the collection if the size is known or can be estimated',
+          'Allocation of the new array can also trigger garbage collection pressure',
+        ],
+      },
+    ],
+    prerequisites: ['Big O notation', 'Dynamic arrays'],
+    versions: [],
+    references: [
+      {
+        title: 'ArrayList (Java SE 21 API): amortized constant time for add',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html',
+        kind: 'official',
+      },
+      {
+        title: 'HashMap (Java SE 21 API): rehash when entries exceed load factor times capacity, about twice the buckets',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'c7203b9489a33939',
+      limitations:
+        'Checked against the ArrayList and HashMap Javadoc. The definition of amortized cost and the two-pointer argument are the standard analysis, not checked against a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'algorithms-complexity-012',
+    tags: ['amortized-analysis', 'expected-cost', 'worst-case', 'growth-policy'],
+    difficulty: 'advanced',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Amortized, expected and worst-case cost of a growing list',
+    prompt:
+      'Two teams implement an array-backed list. Team A starts at capacity 1 and doubles the capacity whenever the array is full. Team B adds a fixed 1,000 slots whenever it is full. Both start empty, and a resize allocates a new array and copies every element.\n\n**Select all statements that are correct.**',
+    options: [
+      {
+        id: 'a-amortized',
+        text: 'For Team A the cost of one append is O(n) in the worst case but O(1) amortized, and no assumption about the data is needed for that.',
+        rationale:
+          'Correct. Doubling makes the resize sizes a geometric series, so the copying over n appends totals O(n) for every possible sequence. The worst single call stays O(n).',
+      },
+      {
+        id: 'b-quadratic',
+        text: 'For Team B, n appends copy about n^2 / 2,000 elements in total, so the amortized cost per append grows linearly with n.',
+        rationale:
+          'Correct. Resizes happen every 1,000 appends and the k-th one copies about 1,000 k elements. For n = 1,000,000 that is roughly 500 million copies, against about 1 million for doubling.',
+      },
+      {
+        id: 'expected-needs-model',
+        text: 'An "expected O(1)" claim, such as for a hash table lookup, is a different kind of statement from an amortized one, because it relies on a probability assumption about the keys or the hash function.',
+        rationale:
+          'Correct. Expected cost averages over a distribution. Amortized cost averages over a sequence of operations and holds for the worst sequence.',
+      },
+      {
+        id: 'large-step',
+        text: 'If the fixed step is made large enough, for example 1,000,000 slots, Team B also becomes amortized O(1) per append.',
+        rationale:
+          'A larger constant reduces the work for realistic sizes but not asymptotically: the number of resizes still grows linearly with n, so the total copying still grows as n squared once n is much larger than the step.',
+      },
+      {
+        id: 'only-two',
+        text: 'Only a growth factor of exactly 2 gives an amortized O(1) append. A factor such as 1.5 gives a worse bound.',
+        rationale:
+          'Any constant factor greater than 1 gives a geometric series and so an amortized O(1) bound. The factor changes the constant (copies per append and wasted space), not the bound.',
+      },
+      {
+        id: 'average-of-random',
+        text: "Team A's amortized O(1) bound is an average over random insertion sequences, so a sequence chosen by an adversary can force O(n) per append.",
+        rationale:
+          'The bound does not depend on the sequence. Whatever the operations, doubling means the total copying over n appends stays below about 2n.',
+      },
+    ],
+    answer: ['a-amortized', 'b-quadratic', 'expected-needs-model'],
+    explanation:
+      '**Doubling.** After a resize the array has room for as many new elements as it holds. The next resize therefore copies twice as many elements as the previous one, after twice as many appends. Resize costs form 1, 2, 4, ... up to about n, which sums to less than 2n. The total for n appends is O(n), so the amortized cost per append is O(1), and the bound holds for every sequence. A growth factor of 1.5 gives the same kind of series with a larger constant.\n\n**Fixed step c.** The array is resized every c appends, and each resize copies everything present. Total copying is c + 2c + 3c + ... up to n, about n^2 / (2c). That is quadratic in n, so the amortized cost per append is O(n / c), which is linear in n for any fixed c. A large c delays the problem but cannot remove it.\n\n**Three kinds of cost.** Worst-case cost is for one call (O(n) for either team). Amortized cost is for a call averaged over a worst-case sequence, no probability. Expected cost averages over a probability distribution, for example hash lookups assuming the keys spread evenly. The first two are guarantees, while expected cost holds only if the assumption about the data holds.',
+    productionImplications:
+      'Growth policy is a performance decision hidden inside a library. In OpenJDK, `ArrayList` and `HashMap` grow geometrically (an implementation detail: the `ArrayList` Javadoc only promises amortized constant time for `add`), and hand-rolled buffers that grow by a fixed increment pass tests on small data and degrade quadratically on large inputs, for example when accumulating a response body or a batch in a loop. If you build a growable buffer, grow it by a factor, and presize it when you know the size.',
+    misconceptions: [
+      {
+        claim: 'Growing by a big fixed chunk is as good as growing by a factor.',
+        correction:
+          'A fixed chunk makes the number of resizes proportional to n, so total copying is quadratic. Only growth proportional to the current size keeps the total linear.',
+      },
+      {
+        claim: 'Amortized O(1) is an average-case result that depends on the data.',
+        correction:
+          'It is a worst-case guarantee over any sequence of operations. Average-case (expected) cost is the one that depends on assumptions about the input.',
+      },
+    ],
+    modelAnswer:
+      'There are three different claims. Worst-case is the cost of one call, which is O of n for a resize in both teams. Amortized is the total cost of a worst-case sequence divided by its length, with no randomness. Expected is an average over a probability assumption, like hash lookups with evenly spread keys. Team A doubles, so resizes copy one, two, four and so on, a geometric sum under two n, which is amortized constant for every sequence. Team B adds a fixed step, so the resizes copy c, two c, three c and so on, about n squared over two c in total, and the amortized cost per append grows with n. A bigger step only moves the problem out. And a factor of one and a half works as well as two: any constant factor above one gives the geometric series.',
+    followUps: [
+      {
+        prompt: 'Why do some implementations grow by 1.5 instead of 2?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Both are amortized O(1); the factor trades copies per append against wasted capacity (OpenJDK ArrayList grows by 1.5, an implementation choice that the Javadoc does not specify)',
+          'A smaller factor wastes less memory and copies more often',
+          'The factor is a tuning constant; it does not change the asymptotic bound',
+        ],
+      },
+      {
+        prompt: 'Does shrinking the array when it becomes half empty keep removal amortized O(1)?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Shrinking at half-full can thrash: alternating insert and remove at the boundary resizes every time',
+          'Shrink only when the array is a quarter full, halving its capacity, to restore a constant-factor gap',
+          'The potential argument needs slack between the grow and shrink thresholds',
+        ],
+      },
+    ],
+    prerequisites: ['Amortized cost', 'Dynamic arrays', 'Geometric series'],
+    versions: [],
+    references: [
+      {
+        title: 'ArrayList (Java SE 21 API): add runs in amortized constant time; growth policy details are not specified',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'c4858faf9cd330f3',
+      limitations:
+        'Checked against the ArrayList Javadoc, and the arithmetic was recomputed. The fixed-step and expected-cost arguments are the standard analysis without a cited source; OpenJDK growth factors were not checked. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

@@ -1156,4 +1156,114 @@ export default defineQuestions('java-jvm', 'language-types', [
     estimatedSeconds: 100,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '82a79d289f22d876', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against JLS SE 21 section 8.4.8.4 and an executed javac 17.0.15 compile of the exhibit (error: class inherits unrelated defaults for tag()).' },
   },
+  {
+    id: 'java-lang-011',
+    tags: ['twos-complement', 'integer-range', 'int', 'byte'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'The range of a signed integer type',
+    prompt:
+      "Java's `int` is a 32-bit signed integer stored in two's complement. Which statement gives its range and correctly explains why `Integer.MIN_VALUE` has no positive counterpart?",
+    options: [
+      {
+        id: 'asymmetric',
+        text: 'The range is -2^31 to 2^31 - 1. Half of the 2^32 bit patterns have the sign bit set; the rest are zero and the positives, so one fewer positive.',
+        rationale:
+          'Correct. Zero uses one of the non-negative patterns, which leaves 2^31 - 1 positive values against 2^31 negative ones. The value +2^31 would need a 33rd bit, so it has no int representation.',
+      },
+      {
+        id: 'sign-magnitude',
+        text: 'The range is -(2^31 - 1) to 2^31 - 1. The sign bit is a separate sign, and the pattern for `Integer.MIN_VALUE` is the second representation of zero, kept unused.',
+        rationale:
+          "This describes sign-and-magnitude, which has two zeros and a symmetric range. Two's complement has a single zero and uses the extra pattern for one more negative value.",
+      },
+      {
+        id: 'reserved',
+        text: 'The range is -2^31 to 2^31 - 1. Java reserves the top positive value, 2^31, as an error marker for overflow, which is why only the negative side keeps it.',
+        rationale:
+          'The range is stated correctly, but nothing is reserved. Overflow wraps silently and there is no marker value. The asymmetry comes from zero taking one non-negative pattern.',
+      },
+      {
+        id: 'wider',
+        text: 'The range is -2^32 to 2^32 - 1, because 32 bits give 2^32 values for each of the two signs.',
+        rationale:
+          '32 bits have only 2^32 patterns in total, shared between negative values, zero and positive values. The sign is part of the pattern, not an extra bit.',
+      },
+      {
+        id: 'symmetric',
+        text: 'The range is -2^31 to 2^31, since negating any int must give another int, so each value has a counterpart.',
+        rationale:
+          'The range would then have 2^32 + 1 values, which do not fit in 32 bits. Negation is not closed: negating `Integer.MIN_VALUE` overflows and gives `Integer.MIN_VALUE` again.',
+      },
+    ],
+    answer: 'asymmetric',
+    explanation:
+      "An n-bit type has 2^n bit patterns. In two's complement the top bit marks negative values: half of the patterns (2^(n-1) of them) are negative. The other half hold zero and the positive values, so there are 2^(n-1) - 1 positive values. The range is therefore **-2^(n-1) to 2^(n-1) - 1**:\n\n- `byte` (8 bits): -128 to 127\n- `int` (32 bits): -2,147,483,648 to 2,147,483,647\n- `long` (64 bits): -2^63 to 2^63 - 1\n\nBecause zero occupies a non-negative pattern, the negative side has one more value than the positive side. `Integer.MIN_VALUE` is -2^31 and its negation, +2^31, does not fit in 32 bits, so it has no positive counterpart. In two's complement negation flips all bits and adds one, which for the minimum value returns the same pattern: `-Integer.MIN_VALUE == Integer.MIN_VALUE`.\n\nThe Java Language Specification defines the integral types as two's-complement integers and gives the `byte` range as -128 to 127 and the `int` range as -2147483648 to 2147483647.",
+    productionImplications:
+      'The asymmetry is the reason for several real bugs: `Math.abs(Integer.MIN_VALUE)` stays negative, negating a user-supplied value can overflow, and a hash code that happens to be `Integer.MIN_VALUE` breaks `abs(hash) % n` partitioning. Check the range when a counter, an amount in minor units or an id is stored in a fixed-width type, and choose a wider type or a checked operation when the limits are reachable.',
+    misconceptions: [
+      {
+        claim: 'Every int has a negative, so negating an int always works.',
+        correction:
+          'Negating `Integer.MIN_VALUE` overflows and returns `Integer.MIN_VALUE`, because +2^31 does not fit.',
+      },
+      {
+        claim: 'A signed n-bit integer ranges from -2^(n-1) to 2^(n-1).',
+        correction: 'The upper limit is 2^(n-1) - 1, because zero takes one of the non-negative patterns.',
+      },
+    ],
+    modelAnswer:
+      "A signed n-bit integer in two's complement ranges from minus two to the n minus one up to two to the n minus one, minus one. There are two to the n bit patterns; half of them have the sign bit set and are negative, and the other half are zero and the positives. Zero uses up one of those, so there is one fewer positive value than negative. For int that means the minimum is minus 2,147,483,648 and the maximum is 2,147,483,647. The positive 2,147,483,648 would need another bit, so Integer.MIN_VALUE has no positive counterpart, and negating it gives itself.",
+    followUps: [
+      {
+        prompt: 'What does `Math.abs(Integer.MIN_VALUE)` return, and how would you detect it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'It returns Integer.MIN_VALUE, which is negative, because the absolute value does not fit',
+          'Math.absExact throws ArithmeticException instead',
+          'For hash indexes use Math.floorMod rather than abs followed by modulo',
+        ],
+      },
+      {
+        prompt: 'How does the range of a signed type change if you use a wider type, and what is the cost?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'long gives -2^63 to 2^63 - 1, enough for most counters and sums',
+          'Wider types use more memory, and a write to a non-volatile long or double may be treated as two separate 32-bit writes (JLS 17.7), so shared 64-bit values need volatile or synchronisation',
+          'Use exact arithmetic methods when the limit can still be reached',
+        ],
+      },
+    ],
+    prerequisites: ['Binary numbers'],
+    versions: [],
+    references: [
+      {
+        title: 'The Java Language Specification, Java SE 21: 4.2 Primitive Types and Values and 4.2.1 Integral Types and Values',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2.1',
+        kind: 'spec',
+      },
+      {
+        title: 'The Java Language Specification, Java SE 17: 17.7 Non-Atomic Treatment of double and long',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.7',
+        kind: 'spec',
+      },
+      {
+        title: 'Integer.MIN_VALUE (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#MIN_VALUE',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '31b791b9286636a5',
+      limitations:
+        'Checked against JLS 4.2, 4.2.1 and 17.7, and -Integer.MIN_VALUE == Integer.MIN_VALUE was run on Java 21. The Math.abs and Math.absExact statements were not checked against the Javadoc. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

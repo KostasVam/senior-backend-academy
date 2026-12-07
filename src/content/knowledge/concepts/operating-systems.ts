@@ -57,6 +57,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'java-runtime-011',
+        objective: 'process-definition',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'python-runtime-008',
         objective: 'process-fork-isolation',
         dimensions: ['mechanism', 'recognition'],
@@ -148,6 +154,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'java-runtime-012',
+        objective: 'thread-vs-process',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'concurrency-jmm-009',
@@ -247,6 +259,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'java-runtime-013',
+        objective: 'vm-resident-vs-virtual',
+        dimensions: ['recognition', 'mechanism', 'troubleshooting'],
+      },
       {
         kind: 'question',
         id: 'redis-ha-005',

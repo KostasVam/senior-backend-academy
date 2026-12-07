@@ -1042,4 +1042,319 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'java-runtime-011',
+    tags: ['process', 'pid', 'address-space', 'file-descriptors', 'jvm'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Starting the same program twice on one Linux host',
+    prompt:
+      'On a Linux host an operator runs `java -jar report-tool.jar` in one terminal and, while it is still running, starts the same command in a second terminal. The file `report-tool.jar` is on disk once. Which statement describes what exists now?',
+    options: [
+      {
+        id: 'one-process',
+        text: 'One process with two threads, because the operating system identifies a running program by the path of its file.',
+        rationale:
+          'A new process is created for each launch. Threads are created inside one process by that process; launching the file again never adds a thread to an existing one.',
+      },
+      {
+        id: 'shared-memory',
+        text: 'Two processes that share one address space, because both load the same file, so a static field set in one is visible in the other.',
+        rationale:
+          "Each process has its own virtual address space. Two JVMs have two separate heaps and separate static fields, even when they run the same bytes. Only processes that set up shared memory deliberately can see each other's data.",
+      },
+      {
+        id: 'two-processes',
+        text: 'Two processes, each with its own PID, virtual address space and table of open file descriptors, started from the same program.',
+        rationale:
+          'Correct. The file is only a program on disk. Each launch creates a running instance, a process, with its own PID, its own virtual address space and its own file descriptors. Memory and descriptors of one are not visible to the other.',
+      },
+      {
+        id: 'shared-fds',
+        text: 'Two processes with different PIDs and address spaces that nevertheless share one table of open file descriptors, so a file opened by one is open in the other.',
+        rationale:
+          'Descriptor tables are per process. A child can inherit descriptors from its parent, but two independently started processes do not share a table. Sharing a table is something threads of one process do.',
+      },
+    ],
+    answer: 'two-processes',
+    explanation:
+      "A **program** is a file on disk: instructions and data. A **process** is a running instance of it, created by the kernel, with a process ID (PID), a private virtual address space and its own table of open file descriptors. Starting the program twice creates two processes, and neither can read or write the other's memory unless both arrange shared memory or another form of communication.\n\nA **thread** is a different thing again: an execution path inside one process. Threads of a process share its address space and descriptor table, which is why two JVM threads can see the same heap while two JVM processes cannot. Linux implements a thread as a task created with `clone`, which shares memory with `CLONE_VM` and the descriptor table with `CLONE_FILES` (together with other flags such as `CLONE_THREAD` and `CLONE_SIGHAND`); a plain `fork` gives the child its own memory space and its own PID.",
+    productionImplications:
+      "Per-process state explains many operational facts: each JVM needs its own heap, a second copy of a service does not see the first one's in-memory cache, and a descriptor limit applies per process. Tools such as `ps`, `top` and `/proc/<pid>` report per process, and the PID is how signals and monitoring address a service.",
+    misconceptions: [
+      {
+        claim: 'Two instances of the same program share their memory because they run the same code.',
+        correction:
+          'The code is the same but each process has a private virtual address space with its own heap and static data.',
+      },
+      {
+        claim: 'A process and a thread are the same, only the names differ.',
+        correction:
+          'A process owns an address space, descriptors and a PID. A thread is an execution path inside a process and shares those resources with the other threads of that process.',
+      },
+    ],
+    modelAnswer:
+      "The jar is just a program on disk. Each time it is started the kernel creates a new process, a running instance with its own PID, its own virtual address space and its own table of open file descriptors. So I have two processes, two heaps and two sets of static fields, and neither sees the other's memory. Threads are different: they live inside one process and share its address space and descriptors.",
+    followUps: [
+      {
+        prompt:
+          'The second instance needs to use the cache the first one built. What are your options, and what changes compared with two threads?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Processes do not share heap objects, so data crosses a boundary through a socket, a pipe, a file, or a shared mapping',
+          'An external store such as a cache server is the usual choice for services',
+          'Threads in one process would simply share the object, with the synchronisation problems that brings',
+        ],
+      },
+    ],
+    prerequisites: ['Program versus running program', 'Virtual address space'],
+    versions: [],
+    references: [
+      {
+        title: 'fork(2), Linux manual page: separate memory spaces and a unique process ID for the child',
+        url: 'https://man7.org/linux/man-pages/man2/fork.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'clone(2), Linux manual page: CLONE_VM, CLONE_FILES and threads',
+        url: 'https://man7.org/linux/man-pages/man2/clone.2.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'd7cc2db24056c0ff',
+      limitations:
+        'Checked against fork(2) and clone(2). Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'java-runtime-012',
+    tags: ['thread', 'process', 'address-space', 'stack', 'context-switch'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What threads of one JVM process share and what each owns',
+    prompt:
+      'A fictional `invoice-worker` is one Java 17 process on Linux that runs 16 worker threads, besides the threads the JVM starts for itself. **Select all that apply:** which statements about these threads are true?',
+    options: [
+      {
+        id: 'address-space',
+        text: 'All 16 threads run in the same virtual address space, so a reference to a heap object is valid in every thread.',
+        rationale:
+          'Correct. Threads of one process share the address space. This is why they can pass objects by reference, and why unsynchronised access to those objects needs care.',
+      },
+      {
+        id: 'descriptors',
+        text: "All 16 threads share the process's table of open file descriptors, so a socket opened by one thread can be used by another.",
+        rationale: 'Correct. The descriptor table belongs to the process. Linux builds threads so that they share it.',
+      },
+      {
+        id: 'statics',
+        text: 'A static field of a class has one value shared by all threads that use that class (within one class loader), so every thread reads and writes the same one.',
+        rationale:
+          'Correct. Static fields live in memory that all threads can see. A `ThreadLocal` is the explicit way to give each thread its own copy.',
+      },
+      {
+        id: 'stack',
+        text: "The call stack with the local variables of the running methods is shared, so one thread's local variable can be read by another thread.",
+        rationale:
+          'Each thread has its own call stack. Local variables of one thread are not visible to others, unless the thread publishes a reference to an object it created.',
+      },
+      {
+        id: 'registers',
+        text: 'The program counter and register contents are shared, so the scheduler only has to save them once per process.',
+        rationale:
+          'Each thread has its own program counter and registers, because each is at a different point in the code. The scheduler saves and restores them whenever it switches between threads.',
+      },
+      {
+        id: 'switch-cost',
+        text: 'Switching between two threads of this process costs the same as switching between two different processes, because the memory mappings must be replaced in both cases.',
+        rationale:
+          'Two threads of one process use the same address space, so a switch between them has no address-space change to make. A switch between processes does, which makes it the more expensive one. Both still involve saving and restoring registers and entering the kernel.',
+      },
+      {
+        id: 'own-heap',
+        text: 'Each thread gets a private heap, so an object created by one thread is invisible to the others unless it is copied.',
+        rationale:
+          'The Java heap is shared by all threads. An object created by one thread is reachable by another as soon as a reference to it is shared.',
+      },
+    ],
+    answer: ['address-space', 'descriptors', 'statics'],
+    explanation:
+      "A thread is an execution path within a process. The process owns the resources: the virtual address space (and so the heap, static fields and loaded code) and the table of open file descriptors. A thread owns only what it needs to run on its own: a stack, a program counter and a set of registers.\n\nOn Linux this is visible in `clone(2)`: with `CLONE_VM` the caller and the child run in the same memory space, and with `CLONE_FILES` they share one descriptor table; the manual page names this as a way to implement threads. A switch between threads of the same process saves and restores the thread's registers and stack pointer but keeps the same address space, so in the usual simplified model it is cheaper than a switch between processes, which also changes the address space and its translations. The real difference depends on the processor and the kernel (for example, how address translations are tagged), so treat this as a rule of thumb, not a measured figure.",
+    productionImplications:
+      'Sharing is what makes threads cheap to create and communicate between, and also what makes data races possible: anything reachable from a static field or a shared object needs safe publication or synchronisation. Per-thread stacks are why thread count matters for memory, and why stack size options matter at high thread counts. Because a switch has a cost, thousands of runnable threads waste CPU on scheduling, which is one motivation for pools and for virtual threads.',
+    misconceptions: [
+      {
+        claim: 'Each thread has its own copy of the object fields, so threads cannot interfere with each other.',
+        correction:
+          'Only the stack, with local variables, is private. Objects on the heap and static fields are shared, which is why races exist.',
+      },
+      {
+        claim: 'A thread switch is as costly as a process switch.',
+        correction:
+          'Threads of one process avoid the address-space change that a process switch needs. The cost is lower but not zero.',
+      },
+    ],
+    modelAnswer:
+      'A thread is an execution path inside a process. All threads of a process share its virtual address space, so the heap, static fields and loaded code, and its table of open file descriptors. Each thread owns only its stack, program counter and registers. A context switch between two threads of the same process saves and restores those registers but keeps the address space, so it is cheaper than switching between processes, though still not free. The sharing is the reason threads are convenient and the reason shared mutable state needs synchronisation.',
+    followUps: [
+      {
+        prompt: "If a thread's stack is private, how can a local variable still be involved in a data race?",
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The variable itself is private, but it may hold a reference to a heap object',
+          'If the reference is shared with another thread, both threads touch the same object',
+          'Escaping a reference, for example by storing it in a field or passing it to another thread, is what creates the sharing',
+        ],
+      },
+    ],
+    prerequisites: ['Process and address space', 'Java heap and stack'],
+    versions: [],
+    references: [
+      {
+        title: 'clone(2), Linux manual page: CLONE_VM, CLONE_FILES and the note on implementing threads',
+        url: 'https://man7.org/linux/man-pages/man2/clone.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'The Java Virtual Machine Specification, Java SE 17: 2.5 Run-Time Data Areas (per-thread pc register and stack, shared heap)',
+        url: 'https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html#jvms-2.5',
+        kind: 'spec',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '0fed50d8f811b08b',
+      limitations:
+        'Checked against clone(2), JLS 8.3.1.1 and JVMS 2.5. The relative cost of thread and process switches is a simplified model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'java-runtime-013',
+    tags: ['virtual-memory', 'rss', 'page-fault', 'proc', 'heap-sizing'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A JVM whose virtual size is twenty times its resident size',
+    prompt:
+      'A fictional `ledger-sync` service runs on Linux with `-Xms256m -Xmx4g`. A few minutes after startup, an engineer reads the memory lines of its `/proc/<pid>/status` file and is told the host has 16 GiB of free RAM. A teammate says: "6 GiB of virtual memory means this JVM is already using 6 GiB of RAM." Which explanation is correct?',
+    exhibits: [
+      {
+        id: 'status',
+        kind: 'table',
+        title: 'Memory lines of /proc/<pid>/status',
+        columns: ['Field', 'Value (kB)'],
+        rows: [
+          ['VmSize', 6291456],
+          ['VmRSS', 301056],
+        ],
+        caption: 'The service has handled a few requests and has not yet filled its initial heap.',
+      },
+    ],
+    options: [
+      {
+        id: 'ram-used',
+        text: 'The JVM occupies about 6 GiB of RAM right now, because `VmSize` is the memory in use; `VmRSS` is only the small part of it that happens to sit in the CPU caches.',
+        rationale:
+          'RSS is not a CPU cache measure. It counts the pages of the process that are in physical memory now, and it is the figure that is much smaller here.',
+      },
+      {
+        id: 'swapped',
+        text: 'About 6 GiB of the process has been written out to swap because the host is short of RAM, and `VmRSS` is only the part of the process that is still in memory.',
+        rationale:
+          'The host has 16 GiB free, and the gap is already present just after startup. The difference between the two numbers is mostly memory that was never touched, not memory pushed out.',
+      },
+      {
+        id: 'lazy',
+        text: '`VmSize` counts all mapped address space, including the heap reserved up to `-Xmx`. `VmRSS` counts pages in RAM; an anonymous page gets a frame at its first write, via a page fault.',
+        rationale:
+          'Correct. Mapping reserves address space; physical frames are assigned lazily, when the process first writes to a page and the kernel handles the page fault. Untouched parts of the 4 GiB heap, libraries and stacks add to `VmSize` but not to `VmRSS`.',
+      },
+      {
+        id: 'before-gc',
+        text: '`VmSize` is the size of the Java heap before the last garbage collection, and `VmRSS` is the amount of live data that remained in it afterwards.',
+        rationale:
+          'Both fields describe the whole process, heap and non-heap, by address space and by resident pages. Neither is related to what a collection leaves behind.',
+      },
+    ],
+    answer: 'lazy',
+    explanation:
+      'Every process runs in a virtual address space. **Virtual size** (`VmSize`) is how much of that space is mapped: the executable and libraries, thread stacks, and for a JVM the heap range it reserved up to `-Xmx`. **Resident size** (`VmRSS`) is how much of it is currently backed by physical pages.\n\nMappings are set up without allocating RAM. When the process first writes to an anonymous page that has no physical frame yet, the hardware raises a **page fault** and the kernel assigns a frame (a first read of such a page is served by a shared zero page, and for a file-backed page the kernel reads the data in). This is the general model of demand paging; the kernel page cited below covers the zero page and allocation on write. That is why a JVM with a 4 GiB maximum heap can show a virtual size far above its resident size right after start, and why resident size grows with use. The exhibit values are consistent with this: 6 GiB mapped, about 294 MiB resident.',
+    productionImplications:
+      "In my judgement, alerting on virtual size is almost always wrong: it counts address space that costs nothing until it is written. In practice container limits and the kernel's out-of-memory killer are driven by charged memory, mostly resident memory, so resident size is the number to watch. Resident size also rises with use, so a reading taken just after startup says little about the steady state.",
+    misconceptions: [
+      {
+        claim: 'Virtual memory size is the amount of RAM the process is using.',
+        correction:
+          'It is the size of the mapped address space. Only the pages that have been touched and are in memory count towards resident size.',
+      },
+      {
+        claim: 'The operating system loads all of a mapping into memory when it is created.',
+        correction:
+          'Pages are normally brought in when first accessed, through a page fault. Prefaulting is an explicit option, such as `MAP_POPULATE` for `mmap`.',
+      },
+    ],
+    modelAnswer:
+      'Virtual size is the address space the process has mapped, resident size is the part currently held in physical memory. Mappings are lazy: the kernel gives a page a frame when the process first writes to it, which causes a page fault. A JVM reserves its maximum heap up front and uses only what it touches, so a 6 GiB virtual size with about 300 MiB resident is normal after startup. The teammate is wrong to read virtual size as RAM use, and for limits and out-of-memory kills I look at resident memory.',
+    followUps: [
+      {
+        prompt:
+          'The resident size of the JVM keeps rising over a week although the heap occupancy after collection is flat. Where do you look?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Native memory outside the heap: metaspace, thread stacks, direct buffers, code cache, native libraries',
+          'Native Memory Tracking (`-XX:NativeMemoryTracking`, `jcmd VM.native_memory`) to compare snapshots',
+          'The collector may also keep freed heap pages resident until it uncommits them',
+        ],
+      },
+    ],
+    prerequisites: ['Virtual address space', 'Java heap sizing flags'],
+    versions: [],
+    references: [
+      {
+        title: 'proc_pid_status(5), Linux manual page: VmSize and VmRSS',
+        url: 'https://man7.org/linux/man-pages/man5/proc_pid_status.5.html',
+        kind: 'official',
+      },
+      {
+        title: 'mmap(2), Linux manual page: MAP_POPULATE and page faults',
+        url: 'https://man7.org/linux/man-pages/man2/mmap.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'Java 17 garbage collection tuning guide: the whole heap up to -Xmx is reserved at start-up, and only part is committed',
+        url: 'https://docs.oracle.com/en/java/javase/17/gctuning/factors-affecting-garbage-collection-performance.html',
+        kind: 'official',
+      },
+      {
+        title: 'Linux kernel documentation, memory management concepts: demand paging and allocation on first write',
+        url: 'https://docs.kernel.org/admin-guide/mm/concepts.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '7f99fec2f25716b5',
+      limitations:
+        'Checked against proc_pid_status(5), mmap(2), the Java 17 garbage collection tuning guide and the kernel memory management concepts page. Page-fault handling and container memory accounting were not checked against a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

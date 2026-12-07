@@ -755,4 +755,121 @@ export default defineQuestions('databases', 'internals-operations', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'c8b7ab2b116c6f2d', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against PostgreSQL current documentation, section 66.7 Heap-Only Tuples (HOT conditions, pruning, BRIN).' },
   },
+  {
+    id: 'databases-ops-009',
+    tags: ['mvcc', 'row-versions', 'vacuum', 'undo', 'snapshot', 'oracle', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Where old row versions live in PostgreSQL and Oracle',
+    prompt:
+      'Both PostgreSQL 16 and Oracle Database 19c let a reader see a consistent snapshot while writers change the same rows. Which of the following statements are **correct**? Select all that apply.',
+    options: [
+      {
+        id: 'pg-table',
+        text: 'In PostgreSQL, an `UPDATE` does not remove the old version of the row; it stays in the table until `VACUUM` reclaims it once no transaction can still see it.',
+        rationale:
+          'Correct. The row version must not be deleted while it is still potentially visible to other transactions. Once no transaction is interested in it, `VACUUM` marks its space for reuse.',
+      },
+      {
+        id: 'oracle-undo',
+        text: 'In Oracle, old versions are kept in undo segments, and a query rebuilds an older copy of a block by applying undo data to a copy of the current block.',
+        rationale:
+          'Correct. Oracle achieves read consistency through undo data: it copies the current block into a buffer and rolls the changes back to the point in time the query started.',
+      },
+      {
+        id: 'snapshot-point',
+        text: 'A snapshot is a point in time. A reader sees the changes of transactions that had committed at that point and none made later, so an uncommitted change is not visible.',
+        rationale:
+          'Correct. Oracle describes this point as an SCN, and a query only sees data committed with respect to it. In PostgreSQL each statement (or, at higher levels, each transaction) sees the database as it was at its snapshot.',
+      },
+      {
+        id: 'pg-undo',
+        text: 'PostgreSQL copies the old row into a separate undo area and overwrites the row in the table, so `VACUUM` is needed only to shrink the undo area.',
+        rationale:
+          'Wrong. That describes the Oracle design. PostgreSQL leaves the old version in the table next to the new one, and `VACUUM` reclaims dead row versions in tables and indexes.',
+      },
+      {
+        id: 'oracle-heap',
+        text: 'In Oracle, old versions stay in the table until a background purge removes them, which is why Oracle needs a `VACUUM` equivalent.',
+        rationale:
+          'Wrong. Oracle keeps the old values in undo segments, and a query rebuilds an older copy of a block from them. Its operational limit is how long undo is retained, not dead rows in the table.',
+      },
+      {
+        id: 'copy',
+        text: 'A snapshot is a full copy of the data made when the transaction starts, which is why long transactions consume a lot of disk space in both databases.',
+        rationale:
+          'Wrong. Nothing is copied up front. A snapshot only fixes a point in time. PostgreSQL keeps old row versions while some snapshot may still need them; Oracle keeps undo for roughly the retention period and may overwrite it, which is how a long query ends in snapshot too old.',
+      },
+    ],
+    answer: ['pg-table', 'oracle-undo', 'snapshot-point'],
+    explanation:
+      'Under MVCC a writer does not overwrite what a reader may still need, so a **second version** of the data has to live somewhere. The two databases put it in different places:\n\n- **PostgreSQL** writes the new version of the row into the table and leaves the old one there. The old version stays because it may still be visible to another transaction. When no transaction can see it any more, `VACUUM` removes dead row versions from tables and indexes and marks their space for reuse.\n- **Oracle** writes the old values of changed data to **undo segments**. A reader that needs an older state copies the current block and applies undo to rebuild a consistent copy.\n\n**Visibility** is decided by the snapshot, which is a point in time: the reader sees what had committed at that point and ignores later or uncommitted changes. At `READ COMMITTED` the point is the start of each statement; at `SERIALIZABLE` in Oracle, and at `REPEATABLE READ` in PostgreSQL, it is the start of the transaction\'s first query (the first statement that is not a transaction-control command).\n\nEach design has its own price. PostgreSQL tables and indexes grow with dead row versions until `VACUUM` catches up. Oracle can run out of undo history for a long query, which then fails with a `snapshot too old` error.',
+    productionImplications:
+      'In PostgreSQL, watch for long-running transactions and abandoned sessions that keep old snapshots alive: because a row version must not be deleted while it may still be visible to a transaction, they can stop `VACUUM` from reclaiming row versions, and tables bloat. In Oracle, size undo retention for the longest query you run, or long reports fail with snapshot too old. The same symptom, a slow report next to heavy writes, therefore has a different cause and a different fix in each database.',
+    misconceptions: [
+      {
+        claim: 'PostgreSQL keeps old row versions in an undo log, like Oracle.',
+        correction:
+          'PostgreSQL keeps them in the table itself, and VACUUM removes them. Oracle keeps them in undo segments.',
+      },
+      {
+        claim: 'A snapshot is a copy of the data.',
+        correction:
+          'A snapshot is a point in time that decides which versions a reader may see. The versions already exist because writers did not overwrite them.',
+      },
+    ],
+    modelAnswer:
+      'MVCC needs old versions to live somewhere. PostgreSQL leaves the old row version in the table when you update, and VACUUM reclaims it once no snapshot can still see it, so long transactions cause bloat. Oracle updates the block in place and puts the old values in undo segments; a reader rebuilds an older copy of the block from undo, so a long query can hit snapshot too old if undo was overwritten. The snapshot itself is just a point in time: the reader sees what had committed by then and nothing newer, per statement at read committed and per transaction at the stricter levels.',
+    followUps: [
+      {
+        prompt:
+          'A nightly report on PostgreSQL makes a heavily updated table grow. Explain the mechanism and name a fix.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The report keeps an old snapshot, so VACUUM cannot remove row versions that the snapshot might still need',
+          'Dead versions accumulate in the table and its indexes',
+          'Shorten the transaction, split the report, or run it elsewhere; monitor the age of the oldest open transaction',
+        ],
+      },
+    ],
+    prerequisites: ['MVCC basics', 'READ COMMITTED and REPEATABLE READ'],
+    versions: [
+      { tech: 'PostgreSQL', range: 'all supported versions' },
+      { tech: 'Oracle Database', range: '19c', note: 'Read consistency through undo data.' },
+    ],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Routine Vacuuming, Recovering Disk Space',
+        url: 'https://www.postgresql.org/docs/16/routine-vacuuming.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Concurrency Control, Introduction',
+        url: 'https://www.postgresql.org/docs/16/mvcc-intro.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation, Repeatable Read Isolation Level',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+      {
+        title: 'Oracle Database 19c Concepts: Data Concurrency and Consistency',
+        url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'c6d2832f211c90e6',
+      limitations:
+        'Checked against the PostgreSQL 16 pages on routine vacuuming, MVCC and transaction isolation, and the Oracle Database 19c Concepts chapter on data concurrency and consistency. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

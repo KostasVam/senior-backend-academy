@@ -165,6 +165,18 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'algorithms-complexity-011',
+        objective: 'am-define',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'algorithms-complexity-012',
+        objective: 'am-contrast',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'algorithms-complexity-002',
         objective: 'am-analyse',
         dimensions: ['application', 'mechanism'],

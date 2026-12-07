@@ -181,7 +181,8 @@ describe('concept next actions', () => {
     const open = conceptActions(c, ctx([makeAttempt({ itemId: 'collections-map-001', answeredAt: NOW - DAY })]))
     expect(open[0]).toMatchObject({ rule: 'objectives-open', target: { kind: 'practice' } })
 
-    const ids = ['collections-map-001', 'collections-map-007', 'collections-map-002']
+    // One item for each objective of the concept, iteration order included.
+    const ids = ['collections-map-001', 'collections-map-007', 'collections-map-002', 'collections-choice-004']
     const allShown = ids.map((itemId, i) => makeAttempt({ itemId, answeredAt: NOW - 30 * DAY + i * DAY }))
     const later = conceptActions(c, ctx(allShown))
     expect(later.map((a) => a.rule)).toEqual(['retention-check'])

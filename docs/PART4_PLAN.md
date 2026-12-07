@@ -185,7 +185,7 @@ Everything shown to the learner is already derived by replaying raw attempts (`r
 | P4.5 | The six reference lesson families end to end, with verified content | done (`4398e45`) |
 | P4.6 | Concept evidence by dimension, states, delayed assessment, calibration view | done (`3350069`) |
 | P4.7 | Goals and tracks, interview relevance, daily plans | done |
-| P4.8 | Fill the foundation gaps that P4.2 identified | next |
+| P4.8 | Fill the foundation gaps that P4.2 identified | in progress |
 | P4.9 | Navigation, foundations dashboard, concept interface, analytics, session summaries | |
 | P4.10 | Full verification, migration checks, documentation, Part 5 contract | |
 
@@ -406,6 +406,30 @@ Each line says what no existing item assesses. The P4.5 lessons fill these gaps 
   - study days a week only inform the weekly estimate; the plan does not decide which days are study days.
 - **Tests:** 20 unit tests for budgets, coherence, ordering, horizons, goal scope and relevance, plan actions, stability and completion, and an integration flow for setup, skip with reason and pause. The route smoke test includes `/plan`, and a Playwright test reaches the plan by keyboard (g h), checks that a 15-minute plan holds one activity, and that the settings survive a reload. That test found a real bug, now fixed: during setup each change saved the plan at once, and "Use these settings" then reset it to the defaults.
 - **Resume point:** P4.8, filling the foundation gaps.
+
+## P4.8 result: foundation gaps (in progress)
+
+P4.8 fills the gaps in two phases, so each commit is coherent on its own.
+
+**Phase A: every registry objective has an assessment.** After P4.6, 38 objectives of 31 concepts had no item, 26 of them essential level 1 objectives such as ACID, row locks, timeouts and DNS resolution.
+- Two existing items were mapped after checking that answering them requires the objective: `collections-choice-004` (iteration order of HashMap and the ordered maps) and `collections-choice-005` (a fixed-size list view of an array). The other candidates were already mapped to another objective of the same concept, or only mentioned the topic.
+- 29 new questions, placed in existing subtopics, cover the remaining objectives: matching, ordering, fill-blanks and multi-select where the objective calls for it, and single-choice otherwise.
+- **How they were made and checked.**
+  - Four bounded Sonnet agents drafted the items against primary sources and ran the one code example.
+  - Three separate Sonnet agents then reviewed the items, reading the cited pages. One of them ran Java code to test a claim. They found real errors:
+    - in the Tomcat queue model (`maxConnections` comes before `acceptCount`);
+    - in an overstated claim that DNS caches add up their TTLs;
+    - in a rollout bucketing answer that is right only for a well-mixing hash. `String.hashCode` correlates flags, which the reviewer measured;
+    - in a static field described as "one per process" (it is one per class loader);
+    - in a lost-update and write-skew prompt that contradicted its own isolation level;
+    - in an optimistic-locking distractor that was not actually wrong;
+    - in RFC 8446, which RFC 9846 has obsoleted.
+  - The reviewers applied their fixes, and the coordinator checked the diffs.
+  - The items are `reviewed` by a second model, listing only the checks that were done. Each record's limitations name the statements that remain standard models or practice without a cited source.
+  - Nothing is human-reviewed or `verified`.
+  - The agents ran prettier over whole files. Those files were rebuilt as their previous text plus the new items, with a check that the rebuilt and the agent versions format identically.
+  - Version ranges an agent had picked without checking ("Linux 2.6 and later", "current at authoring") were removed.
+- **Result:** no objective is unassessed. The concept next-action test now includes the iteration-order item among the items that show every objective of the HashMap concept.
 
 ## Risks
 - **Mapping 648 items to concepts is editorial work, and it can be wrong.** Mappings carry review metadata like content does. Unmapped items still count for subtopic mastery exactly as today.

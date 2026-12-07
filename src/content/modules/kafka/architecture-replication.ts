@@ -664,4 +664,100 @@ export default defineQuestions('kafka', 'architecture-replication', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '415be85f644c8cf2', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kafka 4.0 broker configuration (min.insync.replicas, unclean.leader.election.enable, broker.rack).' },
   },
+  {
+    id: 'kafka-replication-009',
+    tags: ['append-only-log', 'offset', 'consumer-position', 'partition', 'replay'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Two readers of the same partition and what reading changes',
+    prompt:
+      'A partition of `orders` holds records at offsets 0 to 9. Consumer group `billing` has read up to offset 6. Consumer group `analytics` has read up to offset 2. Retention has not deleted anything. A producer then appends two more records.\n\nWhich statement describes what is true afterwards?',
+    options: [
+      {
+        id: 'own-position',
+        text: 'The new records get offsets 10 and 11. Each group continues from its own position, and `analytics` can still read offsets 3 to 6, unchanged.',
+        rationale:
+          'Correct. The log is append-only, so new records go at the end with the next offsets, and existing records are not modified. Reading does not remove anything, and each group keeps its own position.',
+      },
+      {
+        id: 'consumed',
+        text: 'The records at offsets 0 to 6 were removed when `billing` read them, so `analytics` can only continue from offset 7.',
+        rationale:
+          'Wrong. Reading does not delete a record. That is the model of a queue with acknowledgements. In a log, records stay until retention removes them, whichever readers have seen them.',
+      },
+      {
+        id: 'shared',
+        text: 'The partition keeps one read position that is shared by all readers, so both groups are at offset 6.',
+        rationale:
+          'Wrong. The position belongs to the reader, not to the log. Each group has its own, which is why two groups can be at different offsets in the same partition.',
+      },
+      {
+        id: 'renumber',
+        text: 'Offsets are renumbered when new records arrive, so that the oldest unread record is always at offset 0.',
+        rationale:
+          'Wrong. An offset is a permanent identifier of a position in the partition. It never changes, which is what lets a reader store it and come back later.',
+      },
+      {
+        id: 'overwrite',
+        text: 'A producer that wants to correct the record at offset 4 can overwrite it, and `analytics` will then read the corrected version.',
+        rationale:
+          'Wrong. Records are immutable and appended only at the end. A correction is a new record at a later offset, and readers decide how to interpret it.',
+      },
+    ],
+    answer: 'own-position',
+    explanation:
+      'A Kafka partition is an **append-only log**: a totally ordered sequence of records. Three properties define the model.\n\n1. **Immutable records appended at the end.** In the standard model of the log a record is never modified in place, and new records go after the last one. The Kafka documentation says that the log allows serial appends which always go to the last file; that records are immutable is the standard model rather than a sentence of the cited pages.\n2. **Addressed by offset.** Each record has an offset that identifies its position in the partition and does not change.\n3. **The reader owns its position.** The consumer controls where it is in the log. According to the Kafka design documentation, the position of a consumer in each partition is just a single integer, the offset of the next record to read.\n\nBecause reading does not consume anything, several independent readers can read the same data at different speeds, and a reader can deliberately rewind to an old offset and read again. Records are normally removed only by retention or compaction (administrative deletion aside), which is a separate mechanism.',
+    productionImplications:
+      'Replay and independent consumers follow from this model: a new consumer group can read the whole retained history (if it starts from the earliest offset), and a bug fix can be followed by resetting a group to an earlier offset. The cost is that the broker keeps data for the retention period whether or not it was read, so disk sizing is about retention, not about consumption. Consumer lag, by the usual definition, is the distance between the end of the log and the reader position.',
+    misconceptions: [
+      {
+        claim: 'A record is removed from the topic once it has been consumed.',
+        correction:
+          'Consumption only moves the reader position. The record normally stays until retention or compaction deletes it (administrative deletion aside), and other readers can still read it.',
+      },
+      {
+        claim: 'The broker tracks one position for the topic.',
+        correction: 'Each consumer group keeps its own position per partition, so groups progress independently.',
+      },
+    ],
+    modelAnswer:
+      'A partition is an append-only log. Records are immutable, new ones go at the end with the next offset, and the offset is a permanent address for the record. The position is held by the reader and is one integer per partition. So reading does not remove anything. Billing and analytics each continue from their own offset, analytics can still read offsets 3 to 6, and a new consumer group could start from the beginning. Records normally go away only through retention or compaction, administrative deletion aside.',
+    followUps: [
+      {
+        prompt: 'How does this model make replaying after a bug fix possible, and what limits how far back you can go?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Reset the group position to an earlier offset and read again, since records are immutable and still in the log',
+          'Retention bounds the history: segments older than the retention limit are deleted',
+          'Processing must tolerate seeing records twice',
+        ],
+      },
+    ],
+    prerequisites: ['Topics and partitions', 'Message ordering'],
+    versions: [{ tech: 'Apache Kafka', range: '3.7', note: 'Design documentation, Consumer Position.' }],
+    references: [
+      {
+        title: 'Apache Kafka 3.7 documentation: Design (Consumer Position)',
+        url: 'https://kafka.apache.org/37/design/design/',
+        kind: 'official',
+      },
+      {
+        title: 'Apache Kafka 3.7 documentation: Implementation (Log)',
+        url: 'https://kafka.apache.org/37/implementation/log/',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '32c0876cfe34e97a',
+      limitations:
+        'Checked against the Kafka 3.7 design and log implementation pages. Append-only, immutable records are the standard model, and consumer lag is the usual definition. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

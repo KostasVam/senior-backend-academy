@@ -304,6 +304,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'distsys-resilience-009',
+        objective: 'timeout-kinds',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'networking-transport-007',
         objective: 'timeout-config',
         dimensions: ['recognition', 'application'],
@@ -419,6 +425,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-resilience-010',
+        objective: 'retry-fundamentals',
+        dimensions: ['recognition', 'application'],
+      },
       {
         kind: 'question',
         id: 'distsys-resilience-005',
@@ -702,6 +714,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'kafka-replication-009',
+        objective: 'log-model',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'kafka-operations-004',

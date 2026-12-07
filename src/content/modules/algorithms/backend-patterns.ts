@@ -1056,4 +1056,110 @@ export default defineQuestions('algorithms', 'backend-patterns', [
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'explanation', 'rubric'], limitations: 'Count-Min and Space-Saving statements were read in the papers; sizing, merging and the top-K trap were also run in a Python script outside the item. Judgement on design trade-offs was read for balance, not verified.', fingerprint: 'd47efd094127793d' },
   },
+  {
+    id: 'algorithms-patterns-011',
+    tags: ['hash-function', 'percentage-rollout', 'feature-flags', 'bucketing', 'seeding'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Bucketing users for a percentage rollout',
+    prompt:
+      'A fictional feature-flag service decides, for each request, whether a user is inside the rollout percentage `p` (0 to 100) of a flag. The service runs as many instances behind a load balancer and is redeployed often. The decision must meet three requirements:\n\n1. **Stable:** a user gets the same answer on every instance, on every request and after a restart, and raising `p` from 10 to 20 only adds users.\n2. **Even:** about `p` percent of users are inside, whatever the user ids look like.\n3. **Uncorrelated:** being among the first 10 percent for one flag says nothing about being among the first 10 percent for another flag.\n\nThe user id is a string. Which design meets all three?',
+    options: [
+      {
+        id: 'flag-keyed',
+        text: 'Compute `bucket = Math.floorMod(stableHash(flagKey + ":" + userId), 100)` with a fixed, documented, well-mixing `stableHash` such as MurmurHash3, and treat the user as inside when `bucket < p`.',
+        rationale:
+          'Correct. The function gives the same value everywhere, the flag key acts as a per-flag seed so each flag orders the users differently, `floorMod` gives a bucket from 0 to 99 even for negative hashes, and a user with `bucket < p` stays inside when `p` grows.',
+      },
+      {
+        id: 'java-hashcode',
+        text: 'Compute `bucket = userId.hashCode() % 100` once per user id, with no other input, and treat the user as inside when `bucket < p`.',
+        rationale:
+          '`String.hashCode` is specified, so it is stable, but `%` gives negative results for negative hash codes, and a negative bucket is below every `p`, so those users are inside every rollout. The bucket is also the same for every flag, which correlates them.',
+      },
+      {
+        id: 'random',
+        text: 'For each request, draw a uniformly random number from 0 to 99 from a good random number generator, and treat the user as inside when it is below `p`.',
+        rationale:
+          'This is even and uncorrelated, but not stable: the same user flips between inside and outside from one request to the next and between instances.',
+      },
+      {
+        id: 'seeded-process',
+        text: 'Compute `bucket = hash(flagKey + ":" + userId) % 100` with Python\'s built-in `hash`, in a service that runs many instances.',
+        rationale:
+          'The built-in string hash is seeded randomly for each process unless a seed is set, so different instances, and the same instance after a restart, disagree about the bucket of a user.',
+      },
+      {
+        id: 'global-salt',
+        text: 'Compute `bucket = Math.floorMod(stableHash(globalSalt + userId), 100)` with the same fixed, documented, well-mixing `stableHash` and one service-wide salt, and treat the user as inside when `bucket < p`.',
+        rationale:
+          'This is stable and even, but every flag uses the same bucket for a user. The users in the first 10 percent of one flag are the same users as in the first 10 percent of every other flag, so they absorb every experiment and all the risk.',
+      },
+    ],
+    answer: 'flag-keyed',
+    explanation:
+      "Percentage rollout is a **hash used as a deterministic pseudo-random assignment**. Each requirement points at one property:\n\n- **Stable.** The function must be deterministic across processes and restarts, so it has to be specified and not seeded per process. `String.hashCode` is defined by a formula in the Javadoc, so it is stable. Python's built-in `hash` of a `str` is randomly seeded unless `PYTHONHASHSEED` is set, so it is not. `String.hashCode` is stable but a poor choice for the bucketing hash: it is a linear polynomial, so prefixing different flag keys only shifts the same values and the flags stay strongly correlated (measured with Java 21 on sequential six-digit ids and two 10 percent flags: the overlap was 0 users, against about 1,000 expected if the flags were independent). Use a well-mixing hash instead. Comparing a fixed bucket with `p` also makes the rollout monotone: raising `p` only adds users.\n- **Even.** A good hash spreads typical ids over its range. Reduce it to a bucket with `floorMod` (or an unsigned operation), never a plain `%`, which returns negative values for negative inputs in Java.\n- **Uncorrelated.** If every flag buckets by the user id alone, each flag orders users identically. Mixing a per-flag value, the **seed or salt**, into the input gives every flag its own independent-looking ordering.\n\nThe distractors each fail one requirement: the random draw is unstable, the per-process hash is unstable across instances, the global salt is correlated, and `%` on `hashCode` gives negative buckets as well as the correlation.",
+    productionImplications:
+      'Document the hash function and the key format as part of the contract, because changing either silently reassigns every user: a deploy that switches hash functions flips the experience of millions of users at once. Test the spread with real ids (sequential numbers and similar strings are common and expose weak functions), and keep the flag key out of any rename. For experiments, add the experiment version to the seed when you deliberately want to reshuffle users.',
+    misconceptions: [
+      {
+        claim: 'Any hash of the user id is fine for bucketing.',
+        correction:
+          'It must be deterministic across processes and restarts, evenly spread, and seeded per flag. A per-process seeded hash or a single shared salt each break a requirement.',
+      },
+      {
+        claim: '`hash % 100` always gives a bucket from 0 to 99.',
+        correction:
+          'In Java the remainder has the sign of the dividend, so a negative hash gives a negative bucket. Use `Math.floorMod` or clear the sign bit properly.',
+      },
+    ],
+    modelAnswer:
+      "I would hash the flag key together with the user id using a fixed, documented hash function, reduce it with floorMod to a bucket from zero to ninety-nine, and include the user when the bucket is below the percentage. That is stable because the function is deterministic everywhere, so raising the percentage only adds users. It is even because the hash spreads ids well, and the flag key works as a per-flag seed, so the same users are not always first in every rollout. I would avoid the random draw, which flips users between requests, avoid any per-process seeded hash like Python's built-in string hash, avoid a global salt, and avoid a plain modulo on a Java hash code, which can go negative.",
+    followUps: [
+      {
+        prompt: 'The product team wants to reshuffle who is in an experiment without renaming the flag. How?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Add a version or salt value to the hash input and change it deliberately',
+          'Accept that every user is reassigned at once, and warn analysts',
+          'Keep the old version for flags that must stay stable',
+        ],
+      },
+      {
+        prompt: 'How would you check that the assignment is evenly spread and uncorrelated before shipping?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Hash a large sample of real ids and compare the bucket counts with the expected uniform counts',
+          'Compare the bucket assignments of pairs of flags and check that membership overlap matches the product of the percentages',
+          'Test sequential and structured ids, which expose weak hash functions',
+        ],
+      },
+    ],
+    prerequisites: ['Hash functions', 'Modulo and negative numbers'],
+    versions: [],
+    references: [
+      {
+        title: 'String.hashCode (Java SE 21 API): the hash code is defined by a formula',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#hashCode()',
+        kind: 'official',
+      },
+      {
+        title: 'Python command line and environment: PYTHONHASHSEED',
+        url: 'https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '1a3b1dfbd5a83529',
+      limitations:
+        'Checked against the String.hashCode Javadoc and the Python documentation. The correlation of String.hashCode buckets was measured by the reviewer with a Java program over sequential ids. The quality of MurmurHash3 was not checked against a source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

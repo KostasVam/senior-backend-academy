@@ -49,6 +49,18 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'networking-transport-012',
+        objective: 'dns-failover-judgement',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-011',
+        objective: 'dns-resolve-and-cache',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'networking-transport-005',
         objective: 'dns-stale-address',
         dimensions: ['recognition', 'mechanism', 'troubleshooting'],
@@ -218,6 +230,18 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'networking-transport-014',
+        objective: 'tls-termination-failures',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-013',
+        objective: 'tls-purpose',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
         id: 'networking-transport-001',
         objective: 'tls-handshake-flow',
         dimensions: ['recognition', 'mechanism'],
@@ -300,6 +324,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-015',
+        objective: 'proxy-roles',
+        dimensions: ['recognition'],
+      },
       {
         kind: 'question',
         id: 'distsys-scaling-002',

@@ -221,6 +221,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'collections-choice-004',
+        objective: 'jh-order',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'collections-map-001',
         objective: 'jh-put',
         dimensions: ['recognition', 'mechanism'],
@@ -674,6 +680,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'java-gc-014',
+        objective: 'leak-definition',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'java-gc-009',

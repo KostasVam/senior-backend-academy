@@ -1,4 +1,4 @@
-import { defineQuestions } from '@/content/define'
+import { code, defineQuestions } from '@/content/define'
 
 export default defineQuestions('databases', 'transactions-isolation', [
   {
@@ -784,6 +784,617 @@ export default defineQuestions('databases', 'transactions-isolation', [
       checks: ['explanation', 'rubric', 'references', 'claims', 'versions'],
       limitations: 'The subtransaction cache size (64) was read from the PostgreSQL source, not the user documentation. The claim that PL/pgSQL has no autonomous transactions rests on the documentation not describing any. Nothing was run.',
       fingerprint: '310086b33c8a146e',
+    },
+  },
+  {
+    id: 'databases-tx-009',
+    tags: ['acid', 'atomicity', 'consistency', 'isolation', 'durability', 'transactions'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Four failures and the transaction property that guards each',
+    prompt:
+      'A relational database runs a money transfer as one transaction. Match each failure with the ACID property whose job it is to prevent it. Each property is used at most once, and two of the options are not ACID properties.',
+    left: [
+      {
+        id: 'crash-midway',
+        text: 'The transfer has debited account A when the server process crashes, before account B is credited. After restart, A has lost money and B has gained none.',
+      },
+      {
+        id: 'bad-state',
+        text: 'A transaction tries to commit a debit that would take a balance below zero, although the table declares a rule that balances must not be negative.',
+      },
+      {
+        id: 'half-visible',
+        text: 'While a transfer is running, a concurrent report adds up all balances and counts the debit of A but not yet the credit of B.',
+      },
+      {
+        id: 'lost-after-ack',
+        text: 'The client receives the confirmation of `COMMIT`. A power failure follows a second later, and after the restart the transfer is gone.',
+      },
+    ],
+    right: [
+      { id: 'atomicity', text: '**Atomicity**: all statements of the transaction take effect, or none of them do.' },
+      {
+        id: 'consistency',
+        text: '**Consistency**: a transaction takes the database from one state that satisfies the declared rules to another.',
+      },
+      {
+        id: 'isolation',
+        text: "**Isolation**: concurrent transactions do not see each other's unfinished work, to the degree the isolation level promises.",
+      },
+      { id: 'durability', text: '**Durability**: once the commit is acknowledged, the changes survive a crash.' },
+      {
+        id: 'replica-consistency',
+        text: '**Replica agreement**: every replica returns the latest committed write at the same moment.',
+      },
+      {
+        id: 'idempotence',
+        text: '**Idempotence**: running the same operation twice has the same effect as running it once.',
+      },
+    ],
+    pairs: {
+      'crash-midway': 'atomicity',
+      'bad-state': 'consistency',
+      'half-visible': 'isolation',
+      'lost-after-ack': 'durability',
+    },
+    explanation:
+      'ACID names four guarantees, and each one answers a different failure:\n\n- **Atomicity** answers a failure in the middle of the work: a crash or an error rolls back everything the transaction did, so the transfer is never half applied.\n- **Consistency** answers a change that would break the rules the database knows about, such as `CHECK`, `NOT NULL`, `UNIQUE` and foreign key constraints. The statement that would break the rule fails with an error (for a deferred constraint, the `COMMIT` fails), so the invalid state is never stored. The database can only enforce the rules that were declared; rules that live only in application code are the application\'s job.\n- **Isolation** answers interference between concurrent transactions. The report must not see the debit without the credit. How much interference remains depends on the isolation level, which is why isolation is a spectrum and not a switch.\n- **Durability** answers a loss after the commit was acknowledged. With synchronous commit, PostgreSQL waits until the transaction\'s WAL records are flushed to permanent storage before it reports success, so a transaction reported as committed is preserved even if the server crashes right after.\n\nThe two unused options are real ideas from other topics. Agreement between replicas is a distributed-systems property and is not the "C" of ACID. Idempotence is a property of operations that makes retries safe.',
+    productionImplications:
+      'Knowing which property protects against which failure tells you where a bug sits. Half-applied changes after a crash point at missing transaction boundaries, because work that must be atomic ran in separate transactions. A report that does not add up points at the isolation level. Lost acknowledged writes point at settings that trade durability for speed, such as asynchronous commit or disabled fsync. Invalid data points at rules that were never declared as constraints.',
+    misconceptions: [
+      {
+        claim: 'The C in ACID means that all replicas of the data agree with each other.',
+        correction:
+          'In ACID, consistency means that a transaction moves the database between states that satisfy its declared rules. Agreement between replicas is a separate topic.',
+      },
+      {
+        claim: 'A transaction in any SQL database is fully isolated from other transactions.',
+        correction:
+          "Isolation depends on the level. At lower levels a transaction can still see other transactions' committed changes between its statements, and some anomalies remain even at higher levels.",
+      },
+      {
+        claim: 'Atomicity means that concurrent transactions run one after another.',
+        correction:
+          'Atomicity is about one transaction being all or nothing. Whether transactions behave as if they ran one after another is the question of isolation.',
+      },
+    ],
+    modelAnswer:
+      "Atomicity means a transaction applies completely or not at all, so a crash between the debit and the credit rolls the debit back. Consistency means a commit only moves the database to a state that satisfies the declared constraints, so a debit that breaks a check is rejected. Isolation means concurrent transactions do not see each other's half-finished work, to the extent of the chosen isolation level, so a report does not see the debit without the credit. Durability means that once commit is acknowledged the data survives a crash, because the commit is in the log on disk. I would add that consistency only covers rules the database knows about.",
+    followUps: [
+      {
+        prompt:
+          'Which of the four properties can you weaken with a configuration setting, and what does each setting cost you?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Isolation: a lower isolation level allows more anomalies in exchange for less waiting or fewer aborts',
+          'Durability: asynchronous commit acknowledges before the log is flushed, so a crash can lose recent commits but does not corrupt the data',
+          'Atomicity and consistency are not normally traded away',
+        ],
+      },
+      {
+        prompt:
+          'A rule says that an order total must equal the sum of its lines. Does the consistency property enforce it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Only if the rule is expressed in a form the database enforces, such as a constraint or trigger; a rule that spans rows is hard to declare',
+          'Otherwise the transaction code must keep it true, and concurrency can still break it',
+          'So consistency is a joint responsibility of the schema and the application',
+        ],
+      },
+    ],
+    prerequisites: ['What a transaction is', 'COMMIT and ROLLBACK'],
+    versions: [],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Tutorial, Transactions (atomicity, all-or-nothing)',
+        url: 'https://www.postgresql.org/docs/16/tutorial-transactions.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Constraints',
+        url: 'https://www.postgresql.org/docs/16/ddl-constraints.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Asynchronous Commit',
+        url: 'https://www.postgresql.org/docs/16/wal-async-commit.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '4a4c3cfd7dcbb524',
+      limitations:
+        'Checked against the PostgreSQL 16 pages on transactions, transaction isolation and asynchronous commit. Consistency and isolation follow the standard definitions. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-tx-010',
+    tags: ['row-locks', 'update', 'lock-wait', 'read-committed', 'postgresql'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A second UPDATE on a row that is already being changed',
+    prompt:
+      'PostgreSQL 16 at the default `READ COMMITTED` level, with default settings. The table `seat(id, status, note)` has a row with `id = 12`. Session A and session B run the statements below in the order shown. Session B is not in an explicit transaction. When does the `UPDATE` of session B at step 3 return?',
+    exhibits: [
+      {
+        id: 'timeline',
+        kind: 'table',
+        title: 'Interleaving',
+        columns: ['Step', 'Session A', 'Session B'],
+        rows: [
+          [1, 'BEGIN;', ''],
+          [2, "UPDATE seat SET status = 'held' WHERE id = 12;", ''],
+          [3, '', "UPDATE seat SET note = 'window' WHERE id = 12;"],
+          [4, '(A does other work for ten seconds)', ''],
+          [5, 'COMMIT;', ''],
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'different-columns',
+        text: 'Immediately at step 3, because the two statements change different columns, so they do not conflict.',
+        rationale:
+          "Wrong. Row locks are taken per row, not per column. A has locked row 12 for its update, and B's `UPDATE` of the same row must wait, whichever columns each statement changes.",
+      },
+      {
+        id: 'immediate-error',
+        text: 'Immediately at step 3, with an error saying that the row is locked.',
+        rationale:
+          'Wrong. A plain `UPDATE` waits for the lock. An error instead of a wait has to be asked for, for example with `SELECT ... FOR UPDATE NOWAIT`, and a plain `UPDATE` otherwise waits.',
+      },
+      {
+        id: 'statement-end',
+        text: "Shortly after step 2, because A's row lock ends when A's `UPDATE` statement finishes.",
+        rationale:
+          "Wrong. A row lock is not tied to the statement. It stays until the transaction ends, so A's ten seconds of other work keep B waiting.",
+      },
+      {
+        id: 'after-commit',
+        text: 'At step 5, once A has ended its transaction by committing.',
+        rationale:
+          "Correct. A's `UPDATE` took the row lock, and the lock is released only at the end of A's transaction. B's `UPDATE` waits until then, and then runs against the committed version of the row.",
+      },
+      {
+        id: 'zero-rows',
+        text: 'Immediately at step 3, reporting `UPDATE 0` because the row is locked and was skipped.',
+        rationale:
+          'Wrong. Skipping locked rows is what `SELECT ... FOR UPDATE SKIP LOCKED` does on request. A plain `UPDATE` never skips a row it has found; it waits for it.',
+      },
+    ],
+    answer: 'after-commit',
+    explanation:
+      "An `UPDATE` (like a `DELETE` or `SELECT ... FOR UPDATE`) takes a **row-level lock** on every row it changes. The lock is **released at transaction end** (commit or rollback), or when a savepoint is rolled back, not at the end of the statement.\n\nRow-level locks do not affect data querying; they block only **writers and lockers of the same row**. So a plain `SELECT` of row 12 would return the old committed version at any step, but B's `UPDATE` finds the row locked and **waits** for A's transaction to complete. The wait has no time limit unless `lock_timeout` is set. After A commits, B's statement continues, re-checks its `WHERE` clause against the updated row and applies its change. If A had rolled back, B would proceed on the original row.\n\nThe lock is per row: a statement of B that touched row 13 would not wait.",
+    productionImplications:
+      'A transaction that updates a row and then does slow work, such as a remote call or a long loop, keeps that row locked for the whole time, and every other writer of the row queues behind it. Keep write transactions short, do slow work before `BEGIN` or after `COMMIT`, and set `lock_timeout` for statements that must not wait indefinitely.',
+    misconceptions: [
+      {
+        claim: 'Two updates of different columns of the same row can run at the same time.',
+        correction:
+          'The lock covers the row. The second writer waits until the first transaction ends, even if the changed columns differ.',
+      },
+      {
+        claim: 'A row lock is released when the UPDATE statement finishes.',
+        correction:
+          'It is held until the end of the transaction, so a long transaction keeps its rows locked long after the statement returned.',
+      },
+    ],
+    modelAnswer:
+      "The update at step 3 returns at step 5, after A commits. A's update locked row 12, and PostgreSQL releases row locks only when the transaction ends, not when the statement ends. B's update is a second writer of the same row, so it waits; it does not fail and it does not skip the row. The columns do not matter because the lock is per row. Once A has committed, B continues on the updated row. A plain select by anyone would not have waited, since readers use the old committed version.",
+    followUps: [
+      {
+        prompt:
+          'How would you make session B give up after two seconds instead of waiting, and what does B see when that happens?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Set lock_timeout for the session or transaction, or use NOWAIT on a SELECT ... FOR UPDATE',
+          'The statement fails with an error saying a lock could not be obtained or that it timed out',
+          'The application then retries later or reports that the row is busy',
+        ],
+      },
+    ],
+    prerequisites: ['UPDATE and COMMIT', 'Transactions'],
+    versions: [{ tech: 'PostgreSQL', range: 'all supported versions' }],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Explicit Locking, Row-Level Locks',
+        url: 'https://www.postgresql.org/docs/16/explicit-locking.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation, Read Committed Isolation Level (waiting and WHERE re-check)',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: SELECT, The Locking Clause (NOWAIT, SKIP LOCKED)',
+        url: 'https://www.postgresql.org/docs/16/sql-select.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Client Connection Defaults (lock_timeout)',
+        url: 'https://www.postgresql.org/docs/16/runtime-config-client.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'e836c99e9cb5ac49',
+      limitations:
+        'Checked against the PostgreSQL 16 pages on explicit locking, transaction isolation, SELECT and client configuration. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-tx-011',
+    tags: ['lost-update', 'read-modify-write', 'read-committed', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'concurrency-issue',
+    interaction: 'single',
+    title: 'Which schedule makes one of two sales disappear',
+    prompt:
+      'PostgreSQL 16 at `READ COMMITTED`. The row `stock(item_id = 1, qty = 10)` is changed by two sessions, A and B. Each session sells **one unit** and commits, so the correct final value is `qty = 8`. When a session says it reads, it runs `SELECT qty FROM stock WHERE item_id = 1` and keeps the value in the application. When it writes a number, it runs `UPDATE stock SET qty = <number> WHERE item_id = 1` and commits. Which schedule is a **lost update**?',
+    options: [
+      {
+        id: 'serial',
+        text: 'A reads 10, A writes 9 and commits. Then B reads 9, B writes 8 and commits.',
+        rationale:
+          "Not a lost update. B starts its read after A has committed, so it sees A's sale. The final value is 8, as it would be if the sessions had run one after the other.",
+      },
+      {
+        id: 'overlap',
+        text: 'A reads 10, B reads 10, A writes 9 and commits, B writes 9 and commits.',
+        rationale:
+          "Correct. Both sessions read the same old value and write a result computed from it. B's write replaces A's without ever seeing it, so one sale is gone and the final value is 9, not 8.",
+      },
+      {
+        id: 'atomic',
+        text: "A and B both run `UPDATE stock SET qty = qty - 1 WHERE item_id = 1` and commit; B's statement starts while A is still open.",
+        rationale:
+          "Not a lost update. The new value is computed inside the statement from the current row, and B waits for A's row lock, then applies its change to A's committed result. The final value is 8.",
+      },
+      {
+        id: 'rollback',
+        text: 'A reads 10, B reads 10, A writes 9 and commits, B writes 9 and then rolls back.',
+        rationale:
+          "Not a lost update. B's write never committed, so B's sale did not happen. The final value is 9, which is correct for the one sale that did.",
+      },
+      {
+        id: 'two-rows',
+        text: 'A reads rows 1 and 2 (a second row, `item_id = 2`, exists), B reads rows 1 and 2, A writes row 1 and commits, B writes row 2 and commits.',
+        rationale:
+          "Not a lost update, because neither session overwrites the other's row. Reading overlapping data and writing different rows is the setting where write skew can occur, when a rule spanning the rows is broken by the combination. That is a different anomaly from a lost update on one value.",
+      },
+    ],
+    answer: 'overlap',
+    explanation:
+      "A **lost update** happens when two transactions read the same value, each computes a new value in the application and writes it back, and the second write overwrites the first without having seen it. The two steps (read, then write a value derived from what was read) are called read-modify-write, and the interleaving that loses data is: read, read, write, write.\n\nIn the correct schedule B read `10` before A's write became visible, so its `9` replaces A's `9`. Two sales produced one decrement.\n\nThe other schedules differ in the point that matters. In the serial schedule, B reads after A committed. In the atomic update, the arithmetic happens inside the statement, so no stale value is carried through the application. In the rollback schedule, nothing of B survives. The last schedule writes two different rows, so no write replaces another.\n\nNote that all the writes in the correct schedule are legal and nothing fails: a lost update is silent, which is why it is found by reasoning about interleavings rather than by error logs.\n\nThe definition of a lost update is the standard textbook one. What the PostgreSQL documentation specifies is the behaviour that makes the schedule possible: at `READ COMMITTED` a statement sees the data committed before it began, and an `UPDATE` waits only for a concurrent transaction that is still in progress, so B's `UPDATE` after A's commit runs without waiting and replaces the value.",
+    productionImplications:
+      'Lost updates show up as counters and balances that drift under load and stay correct in single-user tests. Search the code for a read followed by a write of a computed value, for example `get`, change a field, `save`. The usual fixes are a single `UPDATE ... SET qty = qty - 1`, a row lock taken before the read, a version check on write, or an isolation level that aborts the second transaction.',
+    misconceptions: [
+      {
+        claim: 'If two transactions both commit without an error, none of their writes can have been lost.',
+        correction:
+          'A lost update raises no error. Both transactions succeed, and one result silently replaces the other.',
+      },
+      {
+        claim: 'Wrapping the read and the write in one transaction prevents a lost update.',
+        correction:
+          'At READ COMMITTED the second transaction can still write a value computed from a stale read. The transaction groups the statements; it does not stop another transaction from changing the row between them.',
+      },
+      {
+        claim: 'Two sessions that write different rows can lose an update.',
+        correction:
+          'A lost update needs both writes on the same data. Writes to different rows after overlapping reads are write skew.',
+      },
+    ],
+    modelAnswer:
+      'A lost update is when two transactions read the same value, each computes a new value in the application, and both write it back, so the later write overwrites the earlier one without ever seeing it. Here that is: A reads ten, B reads ten, A writes nine and commits, B writes nine and commits. Two units were sold and the stock shows nine. Nothing fails, which is what makes it dangerous. A schedule where B reads after A commits is fine, an in-statement decrement is fine, and a rollback of B is fine.',
+    followUps: [
+      {
+        prompt:
+          'Name three ways to prevent the lost update in the schedule above, and say how each one changes what session B does.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A single UPDATE that computes the new value in SQL: B waits for A and then applies the decrement to the new value',
+          'SELECT ... FOR UPDATE before the read: B waits at the read and then reads 9',
+          'A version check on write: B writes zero rows and must retry or report a conflict',
+          'REPEATABLE READ or SERIALIZABLE in PostgreSQL: B fails with a serialization error and must retry the whole transaction',
+        ],
+      },
+    ],
+    prerequisites: ['Transactions', 'READ COMMITTED'],
+    versions: [
+      { tech: 'PostgreSQL', range: 'all supported versions', note: 'The schedule is shown at READ COMMITTED.' },
+    ],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation, Read Committed Isolation Level',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'b47e5a805f9b5448',
+      limitations:
+        'READ COMMITTED behaviour checked against the PostgreSQL 16 transaction isolation page. The definition of a lost update is the standard one, not taken from a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-tx-012',
+    tags: ['write-skew', 'lost-update', 'snapshot-isolation', 'anomalies'],
+    difficulty: 'intermediate',
+    format: 'concurrency-issue',
+    interaction: 'multi',
+    title: 'Telling write skew from a lost update',
+    prompt:
+      'Two transactions, A and B, run concurrently, for example in PostgreSQL at `READ COMMITTED`, where nothing stops the schedules below. Each reads some rows, decides, and writes. Unless a description says otherwise, both transactions commit. Select **all** the descriptions that are **write skew**.',
+    options: [
+      {
+        id: 'two-doctors',
+        text: 'A and B both read rows `dr_1` and `dr_2` to check that someone stays on call. A then sets `dr_1` to off duty and B sets `dr_2` to off duty. Both commit, and nobody is on call.',
+        rationale:
+          'Correct. Each transaction wrote a different row after reading the same two rows, and each write was valid for the snapshot it saw. Together they break a rule that spans both rows.',
+      },
+      {
+        id: 'same-counter',
+        text: 'A and B both read `counter` = 10. A writes `counter` = 11 and B writes `counter` = 11. Both commit.',
+        rationale:
+          'Wrong. Both transactions write the same row, and B overwrites A without seeing its result. That is a lost update.',
+      },
+      {
+        id: 'room-bookings',
+        text: 'A and B both count the bookings of room 3 (two, and the limit is three). A inserts one new booking row and B inserts another one. Both commit, and the room has four bookings.',
+        rationale:
+          'Correct. The transactions insert different new rows after reading the same set, so neither write replaces the other, and the limit that spans the set is exceeded. This is write skew with inserts.',
+      },
+      {
+        id: 'atomic-increment',
+        text: 'A and B both run `UPDATE counter SET n = n + 1` on one row. B waits for A to commit and then adds 1 to the new value.',
+        rationale:
+          'Wrong. Neither anomaly occurs: the second statement waits for the first and builds on its result, so both increments count.',
+      },
+      {
+        id: 'dirty',
+        text: 'A updates a row but does not commit. B reads the new value, and A then rolls back.',
+        rationale:
+          'Wrong. This is a dirty read, caused by reading uncommitted data. It does not involve two writers acting on stale reads, and PostgreSQL does not allow it at any isolation level.',
+      },
+      {
+        id: 'stale-form',
+        text: 'A and B both load the same customer record. A saves an edited phone number and B then saves an edited address, which also writes back the old phone number it loaded.',
+        rationale:
+          "Wrong. Both transactions write the same row, and B's save replaces A's phone number with the old one. That is a lost update, even though the intended edits touch different fields.",
+      },
+    ],
+    answer: ['two-doctors', 'room-bookings'],
+    explanation:
+      'The two anomalies look alike, because in both of them the transactions read before they write and both commit. The difference is in **which rows each transaction writes**:\n\n- **Lost update:** both write the **same** row. The later write replaces the earlier one, using a value computed from stale data.\n- **Write skew:** each writes a **different** row (or inserts a different new row) after reading **overlapping** data. Each write is fine against the snapshot that transaction saw, but the combination breaks a rule that covers several rows.\n\nThis matters for the defence. A lost update is caught when a database detects a second write to a row that changed after the snapshot, or when a version check fails, because both writes collide on one row. Write skew has no collision, so row-level conflict detection does not see it. It takes a serializable level, locks on the rows that were read (which do not help when the writes are inserts of new rows, because there is nothing yet to lock), or a constraint or design that makes the writes collide on a single row, for example locking a shared parent row.\n\nThe definitions of lost update and write skew are the standard ones from the literature. The PostgreSQL documentation specifies the related behaviour: `REPEATABLE READ` is implemented as snapshot isolation, where the second writer of a changed row fails with a serialization error, and the Serializable section shows an insert-based example in which both transactions may commit at `REPEATABLE READ` but one is rolled back at `SERIALIZABLE`.',
+    productionImplications:
+      'Rules such as "at least one on call", "no more than three bookings" or "the total stays under a limit" are rules over a set of rows, and they are the typical victims. Do not trust a check-then-write on those rules at snapshot isolation. Express the rule as a constraint where possible, serialize the writers by locking one shared row, or use a serializable isolation level and retry transactions that fail.',
+    misconceptions: [
+      {
+        claim:
+          'If every row is written by only one of the transactions, concurrent transactions cannot corrupt the data.',
+        correction:
+          'Write skew is exactly that case: the rows differ, but the rule spans them. Each transaction was right about its own snapshot and wrong about the combination.',
+      },
+      {
+        claim: 'A version column on each row protects against write skew.',
+        correction:
+          'A version check detects two writers of the same row. In write skew, the writers touch different rows, so each version check passes.',
+      },
+    ],
+    modelAnswer:
+      'In both cases two transactions read, decide and write, and both commit. In a lost update they write the same row, so the second overwrites the first with a value computed from stale data. In write skew they write different rows, or insert different new rows, after reading overlapping data, and each write is valid on its own snapshot, but together they break a rule that spans the rows, like two doctors both going off call. The same-row case is caught by locks or version checks; write skew needs serializable isolation, locking what was read, or a constraint.',
+    followUps: [
+      {
+        prompt:
+          'Why does a version column on each row not stop the two-doctors schedule, and what could you add so that it does?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Each doctor row is written by one transaction only, so every version check succeeds',
+          'Make both transactions write or lock one shared row, such as a team row with a version, so they collide',
+          'Or use serializable isolation with retries, or lock the rows that were read with SELECT ... FOR UPDATE (this works for two doctors, but not when the writes are inserts of new rows)',
+        ],
+      },
+    ],
+    prerequisites: ['Snapshot isolation', 'Lost update'],
+    versions: [
+      {
+        tech: 'PostgreSQL',
+        range: 'all supported versions',
+        note: 'At REPEATABLE READ both transactions of such a schedule may commit; SERIALIZABLE aborts one of them.',
+      },
+    ],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation, Serializable Isolation Level',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 140,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '0e91287a1f683a4d',
+      limitations:
+        'Checked against the PostgreSQL 16 transaction isolation page, which supports the insert-based example. The definition of write skew and the on-call example are standard, not taken from a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'databases-tx-013',
+    tags: ['optimistic-locking', 'version-column', 'compare-and-set', 'conflict-detection', 'sql'],
+    difficulty: 'intermediate',
+    format: 'complete-code',
+    interaction: 'fill-blanks',
+    title: 'A version check on the write and what a miss means',
+    prompt:
+      'A back-office screen loads a `document` row, including its `version`, lets a person edit it for several minutes and then saves. No transaction stays open while the person edits. Complete the save statement so that it **detects** a change made by someone else since the row was loaded, and say what the result means.',
+    template: {
+      language: 'sql',
+      code: code`
+        -- :seen_version is the version that was loaded together with the row
+
+        UPDATE document
+           SET body    = :body,
+               version = {{bump}}
+         WHERE id = :id
+           AND {{guard}};
+
+        -- If the statement reports 0 updated rows: {{meaning}}
+      `,
+    },
+    blanks: [
+      {
+        id: 'bump',
+        options: [
+          {
+            id: 'plus-one',
+            text: '`version + 1`',
+            rationale:
+              'Correct. Every successful save changes the version, so a later writer that loaded the old value fails its guard.',
+          },
+          {
+            id: 'unchanged',
+            text: '`version`',
+            rationale:
+              'The version stays the same, so a second writer that loaded the same version would pass its guard too, and the check would never detect anything.',
+          },
+          {
+            id: 'null',
+            text: '`NULL`',
+            rationale:
+              'After the first save the version is null, and `version = :seen_version` is never true for a null, so every later save reports a conflict.',
+          },
+        ],
+        answer: 'plus-one',
+      },
+      {
+        id: 'guard',
+        options: [
+          {
+            id: 'equals-seen',
+            text: '`version = :seen_version`',
+            rationale:
+              'Correct. The row matches only if nobody changed it since it was loaded. If someone did, the condition is false and no row is updated.',
+          },
+          {
+            id: 'at-least-seen',
+            text: '`version >= :seen_version`',
+            rationale:
+              'Versions only grow, so this is true for any row that was changed after loading. The statement would overwrite the other change instead of detecting it.',
+          },
+          {
+            id: 'param-not-null',
+            text: '`:seen_version IS NOT NULL`',
+            rationale:
+              'This tests the parameter, which is always present, not the row. It is true whatever happened to the row.',
+          },
+        ],
+        answer: 'equals-seen',
+      },
+      {
+        id: 'meaning',
+        options: [
+          {
+            id: 'conflict',
+            text: 'the row changed or was deleted after it was loaded, so the save is rejected and the caller reloads and decides',
+            rationale:
+              'Correct. A failed version check is the conflict signal. Nothing was written, and the caller must reload the row and either ask the person to merge or retry.',
+          },
+          {
+            id: 'queued',
+            text: 'the update is queued and applies after the other writer commits',
+            rationale:
+              'No. The version check is part of the `WHERE` clause. A row that does not match is not updated at all and is not queued.',
+          },
+          {
+            id: 'rolled-back',
+            text: 'the database has rolled the transaction back by itself',
+            rationale:
+              'No. The statement succeeded and simply matched no row. The database raises no error, so the application has to look at the update count.',
+          },
+        ],
+        answer: 'conflict',
+      },
+    ],
+    explanation:
+      '**Optimistic locking** takes no lock while the person is editing. The row carries a version, the version loaded with the row is sent back with the save, and the write is conditional: `UPDATE ... SET version = version + 1 WHERE id = :id AND version = :seen_version`.\n\nIf nobody else saved in between, the guard matches, one row is updated and the version moves on. If someone else saved first, their save already raised the version, the guard is false, and **zero rows are updated**. That is the conflict signal. It is not an error from the database, so the application must check the update count and treat 0 as "someone else changed this" (or deleted it), then reload the row and either retry or show the person both versions.\n\nThe pattern fits long conversations and low contention, because nothing is locked or held while the person thinks. The cost is that conflicts show up at save time.\n\nThe version-column pattern is a design pattern, not a PostgreSQL feature. The documentation specifies the behaviour it relies on: if another transaction is updating the row, a second `UPDATE` waits for it to finish and then re-evaluates its `WHERE` clause against the new version of the row.',
+    productionImplications:
+      "Always inspect the number of updated rows; code that ignores it silently drops the user's edit. Return a clear conflict response and give the user a way to merge or retry. Increment the version in every code path that writes the row, including batch jobs and manual fixes, or those writes escape the check. Under high contention on one row, many saves fail and a row lock may be the better tool.",
+    misconceptions: [
+      {
+        claim: 'An optimistic version check makes the second writer wait until the first has finished.',
+        correction:
+          'It holds no lock during the person\'s edit, and a stale save is not queued to be applied later. The conditional update matches no row, and the second writer gets a conflict to handle. A short row-lock wait can occur only if another save of the same row is in progress at that moment.',
+      },
+      {
+        claim: 'A zero update count means a database error that the driver would have thrown.',
+        correction:
+          'A statement that matches no rows is a successful statement. Only the application can recognise the conflict, by checking the count.',
+      },
+    ],
+    modelAnswer:
+      'With optimistic locking each row has a version. On save I run an update that sets the version to version plus one and has the version I originally read in the where clause. If no one else saved, one row is updated. If someone did, their save changed the version, my where clause matches nothing, and the update count is zero. Zero means a conflict: someone changed or deleted the row after I loaded it, so my save was not applied. I then reload and either retry or ask the user to merge. I have to check the count, because the database raises no error.',
+    followUps: [
+      {
+        prompt: 'When is optimistic locking a poor choice compared with locking the row up front?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'When many writers hit the same row, most saves fail and are retried, which wastes work',
+          'When a conflict is expensive to redo or cannot be shown to a person, a row lock taken before the read avoids it',
+          'It fits long edit conversations and low contention, because nothing is held while the person thinks',
+        ],
+      },
+    ],
+    prerequisites: ['UPDATE and WHERE', 'Lost update'],
+    versions: [],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Transaction Isolation, Read Committed Isolation Level',
+        url: 'https://www.postgresql.org/docs/16/transaction-iso.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '979f6811f141b894',
+      limitations:
+        'The wait and re-check behaviour was checked against the PostgreSQL 16 pages on transaction isolation and explicit locking. The version column is a design pattern without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
 ])

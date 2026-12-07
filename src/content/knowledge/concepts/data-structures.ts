@@ -57,6 +57,18 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'algorithms-structures-011',
+        objective: 'array-layout',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'collections-choice-005',
+        objective: 'array-views',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'collections-choice-001',
         objective: 'array-list-costs',
         dimensions: ['recognition', 'application'],
@@ -138,6 +150,18 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'algorithms-structures-012',
+        objective: 'hf-properties',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'algorithms-patterns-011',
+        objective: 'hf-choose',
+        dimensions: ['recognition', 'application'],
+      },
       {
         kind: 'question',
         id: 'kafka-producers-004',
@@ -225,6 +249,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'algorithms-structures-013',
+        objective: 'ht-structure',
+        dimensions: ['recognition'],
+      },
       {
         kind: 'question',
         id: 'algorithms-complexity-001',

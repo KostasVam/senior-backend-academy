@@ -187,6 +187,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'databases-sql-009',
+        objective: 'integrity-constraint-kinds',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
         id: 'databases-ops-004',
         objective: 'integrity-uniqueness-mechanism',
         dimensions: ['mechanism', 'recognition'],
@@ -284,6 +290,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'databases-tx-009',
+        objective: 'acid-definitions',
+        dimensions: ['recognition'],
+      },
       {
         kind: 'exercise',
         id: 'exercise-py-transaction-context',
@@ -520,6 +532,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'databases-ops-009',
+        objective: 'mvcc-version-storage',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'databases-tx-004',
         objective: 'mvcc-readers-writers',
         dimensions: ['recognition', 'mechanism'],
@@ -616,6 +634,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'databases-tx-010',
+        objective: 'rowlock-basics',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'databases-tx-003',
@@ -728,6 +752,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'databases-tx-011',
+        objective: 'lostupdate-definition',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'databases-tx-005',
         objective: 'lostupdate-prevent-sql',
         dimensions: ['application', 'mechanism'],
@@ -830,6 +860,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'databases-tx-012',
+        objective: 'writeskew-recognise',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'databases-tx-001',
@@ -944,6 +980,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'databases-tx-013',
+        objective: 'optimistic-definition',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'databases-tx-003',

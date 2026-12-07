@@ -224,6 +224,12 @@ export default defineKnowledge([
     assessments: [
       {
         kind: 'question',
+        id: 'distsys-resilience-011',
+        objective: 'pool-model',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
         id: 'concurrency-executors-001',
         objective: 'pool-sizing-littles-law',
         dimensions: ['mechanism'],
@@ -517,6 +523,12 @@ export default defineKnowledge([
       },
     ],
     assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-016',
+        objective: 'lifecycle-stages',
+        dimensions: ['recognition', 'mechanism'],
+      },
       {
         kind: 'question',
         id: 'distsys-resilience-003',

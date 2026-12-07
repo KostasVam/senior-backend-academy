@@ -839,4 +839,117 @@ export default defineQuestions('databases', 'sql-modeling', [
       fingerprint: '2f30b1a92d0f7ea6',
     },
   },
+  {
+    id: 'databases-sql-009',
+    tags: ['primary-key', 'unique-constraint', 'foreign-key', 'not-null', 'check-constraint', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Five bad rows and the constraint that rejects each',
+    prompt:
+      'PostgreSQL 16. Each situation below describes a row that the application should never be able to store. Match each with the declarative feature that rejects it **best**. Each feature is used at most once, and two are not used.',
+    left: [
+      {
+        id: 'no-id',
+        text: 'The `customer` table ends up with two rows that have the same `id`, and one row with no `id` at all.',
+      },
+      {
+        id: 'dup-email',
+        text: 'Two `customer` rows carry the same email address. The `email` column is optional, and rows without an email are fine, but no address may appear twice.',
+      },
+      {
+        id: 'orphan',
+        text: 'An `order_line` row stores `product_id = 9001`, but the `product` table has no row with that `id`.',
+      },
+      {
+        id: 'no-date',
+        text: 'An `invoice` row is saved with no `issued_on` value at all.',
+      },
+      {
+        id: 'negative',
+        text: 'A `product` row is saved with `price_cents = -500`.',
+      },
+    ],
+    right: [
+      { id: 'pk', text: '`PRIMARY KEY (id)`' },
+      { id: 'unique', text: '`UNIQUE (email)`' },
+      { id: 'fk', text: '`FOREIGN KEY (product_id) REFERENCES product (id)`' },
+      { id: 'not-null', text: '`NOT NULL` on `issued_on`' },
+      { id: 'check', text: '`CHECK (price_cents >= 0)`' },
+      { id: 'default', text: '`DEFAULT CURRENT_DATE` on `issued_on`' },
+      { id: 'plain-index', text: 'A plain, non-unique index on `email`' },
+    ],
+    pairs: {
+      'no-id': 'pk',
+      'dup-email': 'unique',
+      orphan: 'fk',
+      'no-date': 'not-null',
+      negative: 'check',
+    },
+    explanation:
+      'Each feature guarantees one thing, and the guarantees are checked by the database on every write, whichever application sends it.\n\n- **PRIMARY KEY** requires that the values are both unique and not null, and a table can have at most one. PostgreSQL backs it with a unique B-tree index and marks the columns `NOT NULL`. Duplicates and missing ids are both rejected, which is why it fits the first row.\n- **UNIQUE** requires that the values are unique among the rows of the table. By default two null values are not considered equal, so rows without an email do not collide, which is what the second row asks for.\n- **FOREIGN KEY** requires that the value matches a row of another table (referential integrity), so an order line cannot point at a product that does not exist.\n- **NOT NULL** requires that a column never holds the null value.\n- **CHECK** requires that a Boolean expression evaluates to true **or null** for the row. It does not stop nulls, which is why `NOT NULL` is a separate feature.\n\n`DEFAULT` only fills in a value when the statement omits the column; an explicit `NULL` still gets stored. A plain index makes a lookup fast but forbids nothing.',
+    productionImplications:
+      'Constraints are the only check that holds when several services, scripts and manual fixes write to the same table. An application-level check before insert can be raced by a concurrent request, while a unique constraint cannot. Add constraints when the table is created: adding them later means validating the existing rows and cleaning any that already violate them. Remember that `CHECK` and a nullable foreign key column both let null through, so pair them with `NOT NULL` when a missing value is also invalid.',
+    misconceptions: [
+      {
+        claim: 'A CHECK constraint rejects null values, because null is not a valid price.',
+        correction:
+          'A check passes when its expression is true or null, and most expressions are null when an operand is null. Only `NOT NULL` rejects nulls.',
+      },
+      {
+        claim: 'An index on `email` already keeps emails unique.',
+        correction:
+          'Only a unique index or `UNIQUE` constraint rejects duplicates. A plain index only speeds up lookups.',
+      },
+      {
+        claim: 'UNIQUE allows at most one row with a null email.',
+        correction:
+          'By default null values are not considered equal, so any number of rows may have a null in a unique column. `NULLS NOT DISTINCT` changes that.',
+      },
+    ],
+    modelAnswer:
+      'A primary key says the value is unique and not null, and there is only one per table. Unique says no two rows share the value, and by default nulls do not count as equal. A foreign key says the value must exist in the referenced table, so there are no orphans. Not null says the column always has a value. Check says a condition on the row must not be false, but a null result passes, so I add not null when missing values are also wrong. I put these in the schema because they hold for every writer and under concurrency, which an application check does not.',
+    followUps: [
+      {
+        prompt:
+          'The `product_id` column of `order_line` is nullable and has a foreign key. Can a row with a null `product_id` be stored, and what do you add if that should be impossible?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'With the default MATCH SIMPLE a row escapes the foreign key check if any referencing column is null',
+          'Add NOT NULL to the referencing column when the reference is mandatory',
+          'The foreign key and NOT NULL guard different things: existence of the target and presence of a value',
+        ],
+      },
+      {
+        prompt:
+          'Why is a unique constraint safer than checking for an existing email in the application before inserting?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Two concurrent requests can both see no existing row and both insert',
+          'The unique index makes the second insert fail or wait for the first transaction',
+          'The application then handles a unique violation instead of relying on a check-then-insert',
+        ],
+      },
+    ],
+    prerequisites: ['Relational tables and rows', 'NULL in SQL'],
+    versions: [],
+    references: [
+      {
+        title: 'PostgreSQL 16 documentation: Constraints',
+        url: 'https://www.postgresql.org/docs/16/ddl-constraints.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '3053461ea00b5ecb',
+      limitations:
+        'Checked against the PostgreSQL 16 constraints page. That a unique constraint cannot be raced, unlike an application check, is judgement. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

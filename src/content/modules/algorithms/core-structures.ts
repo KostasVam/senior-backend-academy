@@ -895,4 +895,326 @@ export default defineQuestions('algorithms', 'core-structures', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'explanation', 'rubric'], limitations: 'Wheel and heap claims read against Kafka and Netty sources, Java 21 and PostgreSQL docs; the Varghese and Lauck paper was not read, and queue throughput was not measured. Judgement on alternatives was read for balance.', fingerprint: '3d06194e6f616ad1' },
   },
+  {
+    id: 'algorithms-structures-011',
+    tags: ['array', 'contiguous-memory', 'random-access', 'insertion-cost'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Why indexing is cheap and middle insertion is not',
+    prompt:
+      'An array of 4-byte integers is stored in one contiguous block of memory that starts at address `A`. The block has capacity for more than 1,000,000 elements and currently holds 1,000,000, with spare room after the last one. Which explanation of its costs is correct?',
+    options: [
+      {
+        id: 'address-arithmetic',
+        text: 'Element `i` is at address `A + 4 * i`, so reading it is one multiplication and one addition whatever the length. Inserting at index 10 keeps the elements contiguous and in order only by moving every later element one slot, which is linear in the number of elements after it.',
+        rationale:
+          'Correct. Equal-sized elements in one block make the address a formula in `i`. The same layout forbids gaps, so an insertion in the middle has to shift the elements behind it.',
+      },
+      {
+        id: 'index-table',
+        text: 'The runtime keeps a table of element positions, so lookup by index is a constant-time table read. Inserting in the middle is linear because the whole table must then be rebuilt.',
+        rationale:
+          'Arrays need no position table: the position follows from the start address, the index and the element size. The cost of insertion comes from moving the elements themselves.',
+      },
+      {
+        id: 'realloc',
+        text: 'Reading by index is constant time because the block is contiguous. Inserting in the middle is linear because a new, larger block has to be allocated and all elements copied into it on every insertion.',
+        rationale:
+          'The first half is right, the second is not: with spare room at the end no new block is needed, and the insertion still costs linear time because the later elements are shifted. Reallocation only happens when the block is full.',
+      },
+      {
+        id: 'search',
+        text: 'Reading by index is O(log n) because the element is located by a binary search over positions. Inserting in the middle is O(log n) as well, because only the half of the array behind the position needs to be searched.',
+        rationale:
+          'Binary search needs no work for index access, since the index already identifies the element, and it has nothing to do with moving elements. Both statements are wrong.',
+      },
+      {
+        id: 'pointers',
+        text: 'Each element holds the address of the next one, so reading element `i` takes constant time by following a stored shortcut, while inserting in the middle is linear because every pointer behind the new element must be updated.',
+        rationale:
+          'This describes a linked structure, where reaching element `i` takes `i` pointer hops. An array has no per-element pointers and gets constant-time access from its contiguous layout.',
+      },
+    ],
+    answer: 'address-arithmetic',
+    explanation:
+      'An array is a block of equally sized elements laid out one after another. Because every element has the same size and there are no gaps, the address of element `i` is `start + size * i`. That is one multiplication and one addition, independent of how many elements the array holds, so reading or writing by index takes **constant time**.\n\nThe same property makes middle insertion and removal expensive. To insert at index `k` while keeping the elements contiguous and in order, the elements at indexes `k` to the end must each move one slot to the right. That is up to n - k element moves: **linear time**. Removing from the middle shifts the other way to close the gap. Inserting or removing at the end moves nothing, which is why appending is cheap.\n\nA fixed size means the block has no room to grow in place. Resizable lists such as `ArrayList` allocate a larger block and copy when they are full, but the shifting cost for a middle insertion exists even when there is spare capacity.',
+    productionImplications:
+      'Array-backed collections are fast for reading and appending and slow for repeated insertion at the front or in the middle: building a 100,000 element list by inserting each new element at index 0 moves billions of elements in total. Contiguous layout also gives good cache behaviour when scanning. When a workload edits the middle constantly, consider building the data in a different order, using a deque if the edits are at the ends, or batching changes and rebuilding.',
+    misconceptions: [
+      {
+        claim: 'Inserting into an array is slow because the array has to be reallocated each time.',
+        correction:
+          'Reallocation happens only when the block is full. Inserting in the middle is linear even with spare capacity, because later elements must shift to keep the block contiguous.',
+      },
+      {
+        claim: 'Access by index must search for the element, so it is O(log n) or O(n).',
+        correction:
+          'The position is computed from the start address, the index and the element size, in constant time.',
+      },
+    ],
+    modelAnswer:
+      'An array stores equally sized elements back to back in one block, so element i lives at the start address plus i times the element size. That is a single calculation, so access by index is constant time whatever the length. The same layout is why the middle is expensive: there can be no gap, so inserting at position k moves every element from k to the end one slot over, and removing moves them back. That is linear, and it holds even with spare capacity. Appending at the end moves nothing, so it is cheap, and reallocation only comes into play when the array is full.',
+    followUps: [
+      {
+        prompt:
+          'How many element moves does inserting 10,000 elements one by one at index 0 of an initially empty array-backed list cost in total?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The k-th insertion moves k - 1 elements, so the total is 0 + 1 + ... + 9,999, about 50 million moves',
+          'That is quadratic in the number of insertions',
+          'Appending and reversing once, or using a deque, avoids it',
+        ],
+      },
+      {
+        prompt: 'When would a linked list beat an array for middle insertion in practice?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Only if you already hold a reference to the position; finding it by index costs a linear walk',
+          'Per-node allocation and poor cache locality often make arrays faster up to large sizes',
+          'Measure with realistic sizes before choosing',
+        ],
+      },
+    ],
+    prerequisites: ['Memory addresses', 'Big O notation'],
+    versions: [],
+    references: [
+      {
+        title: 'ArrayList (Java SE 21 API): resizable-array implementation, constant-time positional access',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'a5fc2ddb1fffec3f',
+      limitations:
+        'Checked against the ArrayList Javadoc, and the arithmetic was recomputed. Address arithmetic and element shifting are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'algorithms-structures-012',
+    tags: ['hash-function', 'collisions', 'determinism', 'pigeonhole'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What a hash function must provide for a hash table',
+    prompt:
+      'A team writes a non-cryptographic hash function for an in-memory hash table whose keys are customer reference strings of varying length, and the table index is derived from a 32-bit hash value. **Select all statements that are true about a hash function used for a hash table like this.**',
+    options: [
+      {
+        id: 'deterministic',
+        text: 'Equal keys always produce the same hash value while the table is in use.',
+        rationale:
+          'Correct. A lookup must compute the same value as the insert did, or it would search the wrong bucket and miss the entry.',
+      },
+      {
+        id: 'fixed-range',
+        text: 'The output has a fixed size, here 32 bits, however long the key is.',
+        rationale:
+          'Correct. A fixed range lets the value be reduced to an index into an array of buckets in constant time.',
+      },
+      {
+        id: 'spread',
+        text: 'Typical keys are spread roughly evenly over the output range.',
+        rationale:
+          'Correct. Clustering sends many keys to few buckets and turns constant-time operations into long scans.',
+      },
+      {
+        id: 'collisions',
+        text: 'Distinct keys will unavoidably sometimes share a hash value, because there are more possible keys than output values.',
+        rationale:
+          'Correct. This is the pigeonhole principle: strings of any length cannot all map to different values among 2^32. The table must therefore handle collisions.',
+      },
+      {
+        id: 'injective',
+        text: 'Different keys must always produce different hash values, otherwise the table gives wrong answers.',
+        rationale:
+          'No hash function with a fixed range can promise that for unbounded keys. A table stays correct under collisions because it compares the keys themselves after finding the bucket.',
+      },
+      {
+        id: 'one-way',
+        text: 'It must be a one-way function, so that the key cannot be recovered from the hash value.',
+        rationale:
+          'That is a requirement of cryptographic hashes. A hash table never needs to hide the key, and a fast, simple function is preferred.',
+      },
+      {
+        id: 'same-width',
+        text: 'The output must be at least as long as the key, so that no information is lost.',
+        rationale:
+          'Hashing deliberately maps long keys to a short value and loses information. Equality is then decided by comparing the keys.',
+      },
+    ],
+    answer: ['deterministic', 'fixed-range', 'spread', 'collisions'],
+    explanation:
+      'A hash function used for data structures maps a key of any size to an integer in a fixed range. Four statements about it are true:\n\n- **Deterministic.** Equal keys give equal hash values. Java states this as part of the `hashCode` contract: equal objects must have equal hash codes, and the value must be consistent during one execution of the program.\n- **Fixed-range output.** A bounded integer can be reduced to a bucket index.\n- **Even spread.** The values for typical keys should be spread over the range, since lookup is constant-time only if the function disperses the keys properly among the buckets.\n- **Collisions are unavoidable.** With more possible keys than hash values, some different keys must share a value. The Java contract states that unequal objects are *not* required to have distinct hash codes.\n\nThe wrong options mistake a hash table hash for something else: being injective is impossible, one-way is a cryptographic property, and keeping all information contradicts the point of mapping to a small range.',
+    productionImplications:
+      'Because collisions are normal, the table always compares keys after finding the bucket, and a poorly spreading function (for example one that uses only the first characters of a key) degrades performance rather than correctness. Do not use a hash value as an identifier or for equality: two different keys can collide, and many hash functions are only stable within one process, so do not persist them either.',
+    misconceptions: [
+      {
+        claim: 'A good hash function never produces collisions.',
+        correction:
+          'With a finite output range and an unbounded key space, collisions are guaranteed to exist. Quality means spreading keys evenly, so collisions are rare in practice, not absent.',
+      },
+      {
+        claim: 'A hash table needs a cryptographic hash.',
+        correction:
+          'It needs a fast, deterministic, evenly spreading function. Cryptographic strength is for integrity or security, not for bucket selection.',
+      },
+    ],
+    modelAnswer:
+      'For a hash table I need the function to be deterministic, so equal keys always land in the same bucket, and to produce a fixed-range output such as 32 bits that I can reduce to a bucket index. It should spread typical keys evenly, because clustering turns constant-time lookups into long scans. And I have to accept collisions: there are more possible keys than hash values, so distinct keys must sometimes share one, and the table copes by comparing keys inside the bucket. It does not need to be one-way or collision-free; those are cryptographic hash concerns.',
+    followUps: [
+      {
+        prompt: 'The hash function uses only the first four characters of the key. What goes wrong?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Keys with a common prefix, such as reference numbers that all start the same way, collide in one bucket',
+          'Lookups degrade towards a linear scan of that bucket, though results stay correct',
+          'Use every part of the key that distinguishes entries',
+        ],
+      },
+      {
+        prompt: 'Is it safe to store the hash value in a database and compare it later?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Only if the function is specified and stable across versions and runtimes',
+          'Some runtimes seed hashes per process, so values differ between runs',
+          'Collisions mean equal hashes do not prove equal keys',
+        ],
+      },
+    ],
+    prerequisites: ['Hash table basics'],
+    versions: [],
+    references: [
+      {
+        title: 'Object.hashCode (Java SE 21 API): the general contract',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()',
+        kind: 'official',
+      },
+      {
+        title:
+          'HashMap (Java SE 21 API): constant-time performance assumes the hash function disperses elements properly',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html',
+        kind: 'official',
+      },
+      {
+        title: 'Python command line and environment: PYTHONHASHSEED (str and bytes hashes are randomly seeded by default)',
+        url: 'https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '62ef91035b261506',
+      limitations:
+        'Checked against the Object.hashCode and HashMap Javadoc and the Python documentation of PYTHONHASHSEED. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'algorithms-structures-013',
+    tags: ['hash-table', 'bucket', 'collision', 'chaining', 'open-addressing'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'The vocabulary of a hash table',
+    prompt:
+      'A hash table stores its entries in an array and uses the hash of each key to choose where an entry goes. Match each term with its meaning in that structure. One entry on the right is not used.',
+    left: [
+      { id: 'bucket', text: 'Bucket' },
+      { id: 'collision', text: 'Collision' },
+      { id: 'chaining', text: 'Chaining' },
+      { id: 'open-addressing', text: 'Open addressing' },
+    ],
+    right: [
+      {
+        id: 'slot',
+        text: "A position in the table's array, chosen from the hash of the key, where an entry with that hash index is stored or first looked for",
+      },
+      { id: 'same-bucket', text: 'Two different keys whose hashes lead to the same bucket' },
+      {
+        id: 'list-per-bucket',
+        text: 'Entries that share a bucket are kept together in a list or tree attached to that bucket',
+      },
+      {
+        id: 'probe',
+        text: 'An entry that finds its bucket occupied is stored in another slot of the array itself, found by a probe sequence',
+      },
+      { id: 'load', text: 'The ratio of stored entries to buckets that triggers the table to grow' },
+    ],
+    pairs: {
+      bucket: 'slot',
+      collision: 'same-bucket',
+      chaining: 'list-per-bucket',
+      'open-addressing': 'probe',
+    },
+    explanation:
+      "In the standard model, a hash table is an **array of buckets**. To store or find a key, the table hashes the key and reduces the value to an index in the array. That slot is the key's **bucket**.\n\nA **collision** happens when two different keys lead to the same bucket. Collisions cannot be prevented, because there are far more possible keys than buckets, so every hash table needs a resolution strategy. There are two standard ones:\n\n- **Chaining** keeps all entries of a bucket together in a small collection attached to it, usually a linked list.\n- **Open addressing** keeps every entry in the array itself. If the bucket is occupied, the table tries other slots in a defined probe sequence, for example the next slot (linear probing).\n\nThe unused entry, the ratio of entries to buckets, is the **load factor**. It is a related idea: it decides when the table grows, but it does not define a bucket, a collision or how collisions are resolved.",
+    productionImplications:
+      'The two strategies behave differently under load. Chaining degrades gradually as chains grow, and a table can hold more entries than buckets. Open addressing needs free slots to work, so tables are kept well below full and performance falls sharply as they fill. Knowing this explains why presizing a table and a good hash function matter, and why many keys with the same hash value make lookups slow in either design.',
+    misconceptions: [
+      {
+        claim: 'A collision means two equal keys were stored twice.',
+        correction:
+          'A collision is two different keys that land in the same bucket. Equal keys replace each other or are found as the same entry.',
+      },
+      {
+        claim: 'Chaining and open addressing are two names for the same technique.',
+        correction:
+          'Chaining stores colliding entries outside the main array structure in a per-bucket collection. Open addressing stores all entries in the array itself and moves to other slots on collision.',
+      },
+    ],
+    modelAnswer:
+      "A hash table is an array of buckets. I hash the key, reduce the value to an array index, and that slot is the key's bucket. A collision is two different keys that map to the same bucket, which is unavoidable because there are more keys than buckets. There are two standard resolutions. With chaining, every bucket holds a list of its entries. With open addressing, an entry whose bucket is taken goes to another slot in the same array, found by probing. Load factor is related, but it only says when to grow the table.",
+    followUps: [
+      {
+        prompt: 'What happens to lookup cost in each design as the table fills up?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Chaining: chains lengthen in proportion to load, so cost rises roughly linearly with load factor',
+          'Open addressing: probe sequences lengthen sharply as the array approaches full, so the load limit is kept low',
+          'Both are fixed by growing the table and rehashing',
+        ],
+      },
+      {
+        prompt: 'How is deletion different in open addressing?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Emptying a slot can break a probe sequence that passed through it, so later keys become unreachable',
+          'Implementations mark a deleted slot with a tombstone and clean up when rehashing',
+          'Chaining simply removes the entry from its list',
+        ],
+      },
+    ],
+    prerequisites: ['Arrays', 'Hash functions'],
+    versions: [],
+    references: [
+      {
+        title: 'HashMap (Java SE 21 API): capacity as number of buckets, load factor and rehashing (chaining and open addressing are not covered by this page)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: 'd38e1661b8795a9c',
+      limitations:
+        'Buckets, load factor and rehashing checked against the HashMap Javadoc. Chaining, open addressing and tombstones are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

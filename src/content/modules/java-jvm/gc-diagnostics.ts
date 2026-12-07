@@ -946,4 +946,106 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
     estimatedSeconds: 75,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
+  {
+    id: 'java-gc-014',
+    tags: ['memory-leak', 'reachability', 'gc-roots', 'definition'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What makes retained memory a leak in a garbage-collected language',
+    prompt:
+      'A team reviews a fictional `catalog-api` service written in Java 17. Heap usage measured right after each full or mixed collection climbs steadily for days, and the service eventually fails with `OutOfMemoryError: Java heap space`. A colleague says: "A garbage collector cannot leak, so this must be a collector bug." Which statement correctly defines a memory leak in a managed runtime and explains why the collector keeps the memory?',
+    options: [
+      {
+        id: 'unreachable',
+        text: 'Objects that nothing references any more but that the collector has not yet freed, because it only runs when the heap is full.',
+        rationale:
+          "Those objects are ordinary garbage, and reclaiming them is the collector's job. Collectors also run before the heap is full, and garbage that is still waiting is not what makes heap occupancy after collection climb.",
+      },
+      {
+        id: 'reachable',
+        text: 'Objects the program will never use again but that can still be reached from a live thread or a static field through a chain of references, so the collector must treat them as live.',
+        rationale:
+          'Correct. Collectors decide liveness by reachability, not by whether the program will use an object again. An object held by a static map, a registered listener or a scheduled task is reachable, so it is retained, however unneeded it is.',
+      },
+      {
+        id: 'missing-free',
+        text: 'Objects created with `new` for which the developer never called a release method, because the collector frees only objects that were released explicitly.',
+        rationale:
+          'That describes manual memory management. Java has no free for ordinary objects, and the collector reclaims anything unreachable without being told.',
+      },
+      {
+        id: 'large-objects',
+        text: 'Objects that are too large to be moved or compacted, so the collector skips them and the heap fragments.',
+        rationale:
+          'Large objects can cause fragmentation or extra collection work, but a collector still reclaims them once they are unreachable. Size is not what keeps an object alive.',
+      },
+    ],
+    answer: 'reachable',
+    explanation:
+      "A tracing collector approximates this by following references from roots (a live thread's stack, a static field and similar). The Java Language Specification defines a reachable object as \"any object that can be accessed in any potential continuing computation from any live thread\", and a collector must not reclaim such an object. The collector cannot know whether the program intends to use a reachable object again, so it cannot reclaim it.\n\nA managed-memory leak is therefore **reachable but unused** objects: some reference chain, usually unintended, still points at them. Typical holders are a static collection that only grows, a cache without eviction, a listener that was never deregistered and a scheduled task whose lambda captured a large object. The collector is working correctly in each case. The fix is to break the reference, not to tune the collector.",
+    productionImplications:
+      'Because the retained set is reachable, the signature is a rising live set: heap occupancy measured **after** collections trends upward over hours or days while pauses and collection frequency grow, until the heap fills. A larger heap only delays the failure. Look at the trend after full or mixed collections, not at the peak, then use a heap dump or histogram to find which reference chain holds the objects.',
+    misconceptions: [
+      {
+        claim: 'A garbage-collected language cannot leak memory.',
+        correction:
+          'The collector frees unreachable objects only. Objects that are still referenced but no longer needed are retained, and that is a leak in a managed runtime.',
+      },
+      {
+        claim: 'Any growth in heap usage is a leak.',
+        correction:
+          'Occupancy that falls back after each collection is normal allocation and garbage. A leak shows as growth in the occupancy measured after full collections.',
+      },
+    ],
+    modelAnswer:
+      'In a managed runtime a leak means objects that are still reachable but that the program no longer needs. The collector decides by reachability from roots such as thread stacks and static fields. It cannot tell that I am done with an object, so anything a chain of references still points to is kept. Plain garbage is unreachable and gets collected, so it is not a leak. The usual causes are static collections, caches without eviction, listeners and captured lambdas, and the fix is to remove the reference rather than to tune the collector.',
+    followUps: [
+      {
+        prompt:
+          'Heap usage shown by the monitoring dashboard rises and falls in a sawtooth. How do you tell normal behaviour from a leak?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Compare the low points of the sawtooth, the occupancy after full collections, over a long window',
+          'A flat floor means normal garbage; a rising floor means a growing live set',
+          'Confirm with a heap histogram or dump taken some time apart',
+        ],
+      },
+      {
+        prompt: 'Why can a leak be present while the JVM has not yet thrown `OutOfMemoryError`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The leaked set grows slowly and is still smaller than the maximum heap',
+          'The error appears only when a collection cannot free enough space for an allocation',
+          'Before that point the leak shows only as a rising live set and longer or more frequent collections',
+        ],
+      },
+    ],
+    prerequisites: ['Garbage collection basics', 'Object references'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      {
+        title:
+          'The Java Language Specification, Java SE 17: 12.6.1 Implementing Finalization (definition of a reachable object)',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.6.1',
+        kind: 'spec',
+      },
+      {
+        title: 'Java SE 17 Troubleshooting Guide: Troubleshoot Memory Leaks',
+        url: 'https://docs.oracle.com/en/java/javase/17/troubleshoot/troubleshooting-memory-leaks.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '12c978b9674f55a3',
+      limitations:
+        'Checked against JLS 12.6.1 and the Java 17 guide to troubleshooting memory leaks. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])

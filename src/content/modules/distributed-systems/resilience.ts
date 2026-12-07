@@ -832,4 +832,309 @@ export default defineQuestions('distributed-systems', 'resilience', [
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric', 'references', 'claims'], by: 'second-model', limitations: 'Status codes, Retry-After, backlog and LIFO advice, queue age and metastable retries were checked against RFCs, AWS Builders Library, SRE book and the HotOS paper. Design choices and priorities are judgement, read for balance.', fingerprint: '108ea8a30fb6606c' },
   },
+  {
+    id: 'distsys-resilience-009',
+    tags: ['timeouts', 'connect-timeout', 'read-timeout', 'deadlines', 'connection-pool'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What each client timeout bounds, and why waiting forever is a defect',
+    prompt:
+      'A service calls a partner API through a pooled HTTP client. The client exposes a connect timeout, a read timeout, a pool-acquisition timeout and an overall request deadline.\n\nSelect **all** statements that are correct.',
+    options: [
+      {
+        id: 'connect',
+        text: 'A connect timeout limits only the time to establish the connection. It says nothing about how long the server may take to answer afterwards.',
+        rationale:
+          'Correct. It covers the phase before any request is sent. A server that accepts the connection and then never replies is outside its scope.',
+      },
+      {
+        id: 'read-total',
+        text: 'A read timeout of 5 seconds guarantees that every call finishes or fails within 5 seconds.',
+        rationale:
+          'Wrong. In many clients a read timeout limits the wait for the next piece of data, so a response that trickles in can take far longer in total. It is also applied per attempt, so retries add up. Only an overall deadline bounds the total.',
+      },
+      {
+        id: 'acquire',
+        text: "A pool-acquisition timeout limits how long a caller waits for a free connection from the client's own pool, before any network traffic for that call.",
+        rationale:
+          'Correct. When the pool is exhausted, callers queue for a connection. This timeout turns that queue into a fast error. HikariCP, for example, throws an exception when connectionTimeout passes without a connection becoming available.',
+      },
+      {
+        id: 'accepts',
+        text: 'A connect timeout also protects the caller from a server that accepts the connection and then never sends a response.',
+        rationale:
+          'Wrong. Once the TCP connection is established the connect timeout is finished. That stall is what a read timeout, or an overall deadline, has to catch.',
+      },
+      {
+        id: 'deadline',
+        text: 'An overall request deadline is the setting that bounds the total time of the call across all its phases, including waiting for a connection and any retries.',
+        rationale:
+          'Correct. Per-phase timeouts each bound one wait. The deadline expresses how long the caller is willing to spend in total, so per-attempt values can be derived from it.',
+      },
+      {
+        id: 'unbounded',
+        text: "A call with no timeout can wait indefinitely while holding a thread and a connection, so a slow dependency can exhaust the caller's own resources. That is a defect, not a neutral default.",
+        rationale:
+          'Correct. Each stuck call keeps its thread and connection. With enough of them the caller stops serving requests that never needed the slow dependency, and the failure spreads.',
+      },
+      {
+        id: 'reliable',
+        text: 'If the partner is reliable, leaving timeouts unset is acceptable, because a wait that long will be rare.',
+        rationale:
+          'Wrong. Reliability is a statistic, and the worst case is what the timeout is for. One bad afternoon with no bound is enough to tie up every worker thread.',
+      },
+    ],
+    answer: ['connect', 'acquire', 'deadline', 'unbounded'],
+    explanation:
+      "A call to another service passes through phases, and each can hang for its own reason. Clients therefore expose one limit per phase.\n\n- **Connect timeout**: establishing the connection to an address that may be down or unreachable.\n- **Read timeout**: waiting for response data. Often an inactivity limit between reads rather than a limit on the whole response.\n- **Write timeout**: sending the request to a peer that is not reading.\n- **Pool-acquisition timeout**: waiting for a free connection from the client's own pool. This is a local wait, and it grows when downstream calls are slow.\n- **Overall deadline**: the total budget for the call.\n\nNo single per-phase value bounds the total, which is why a deadline exists. An unbounded wait is a defect because the resources it holds, a thread and a connection, are finite. Chapter 22 of the Google SRE book advises setting a deadline and warns that having none, or a very high one, keeps consuming server resources.",
+    productionImplications:
+      'Audit every outbound client for all four settings, because some clients default to infinite or very long values; check each library. Log which timeout fired: a connect timeout points at reachability, a read timeout at a slow server, an acquisition timeout at your own pool sizing. Alert on pool wait time, since it is the first sign that a dependency has slowed down.',
+    misconceptions: [
+      {
+        claim: 'One timeout value on the HTTP client covers everything.',
+        correction:
+          'Connect, read, write and pool acquisition bound different waits and are often set separately. Only an overall deadline bounds the total.',
+      },
+      {
+        claim: 'If the dependency is healthy, a missing timeout costs nothing.',
+        correction:
+          'The cost appears only when the dependency stops answering, and then it is large: threads and connections pile up until the caller is down too.',
+      },
+    ],
+    modelAnswer:
+      'I think of a call as phases: getting a connection from my own pool, connecting, sending, and waiting for the response. Each has its own timeout, and none of them bounds the total, so I also set an overall deadline. A connect timeout does not help if the server accepts and then stays silent, that is the read timeout or the deadline. Having no timeout is a defect, not a default, because every waiting call holds a thread and a connection. When the dependency slows down, those pile up and my service goes down with it.',
+    followUps: [
+      {
+        prompt:
+          'A dependency has a p99 of 300 ms and your caller has a 1 second budget. How would you choose the values?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Start from the caller budget and derive per-attempt values from what remains',
+          'Set the read timeout somewhat above the dependency p99 so normal slow calls pass but hangs fail',
+          'Keep the connect and acquisition timeouts short, since they should almost never fire',
+          'Account for retries inside the same deadline',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connection establishment', 'Connection pools'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures (Deadlines and timeouts)',
+        url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+        kind: 'book',
+      },
+      {
+        title: 'HikariCP README: connectionTimeout',
+        url: 'https://github.com/brettwooldridge/HikariCP',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '88f58b2103a7fda6',
+      limitations:
+        'Checked against the HikariCP README and the SRE book chapter on cascading failures. Read and write timeout semantics vary by client and were not checked against a source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'distsys-resilience-010',
+    tags: ['retries', 'exponential-backoff', 'jitter', 'idempotency', 'transient-failure'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Choosing a sound retry policy for a client',
+    prompt:
+      '`checkout-service` calls `quotes.example.com` over HTTP. Occasionally a call fails with a connection timeout or a `503`. Sometimes it receives a `400` for a malformed request. It also creates orders with `POST /orders`, which has no idempotency key yet.\n\nWhich retry policy is sound?',
+    options: [
+      {
+        id: 'sound',
+        text: 'Retry connection timeouts and 503 up to 3 retries, with doubling, jittered delays. Do not retry 400. Retry `POST /orders` once it carries an idempotency key.',
+        rationale:
+          'Correct. Timeouts and 503 are likely transient. A 400 is permanent and will fail the same way every time. Doubling spreads the load over time, jitter keeps clients from retrying in step, the limit stops retries from running forever, and a retried POST is safe only when the server can recognise the duplicate.',
+      },
+      {
+        id: 'all-errors',
+        text: 'Retry every non-2xx response immediately, up to 10 attempts, so that even rare failures are absorbed without the user noticing.',
+        rationale:
+          'Wrong. A 400 or 404 is a permanent failure, and retrying it only repeats the same error. Immediate retries without any delay also add load at exactly the moment the server is struggling.',
+      },
+      {
+        id: 'fixed-forever',
+        text: 'Retry 503 with a fixed delay of 1 second until it succeeds, since the service will recover and the caller needs the answer.',
+        rationale:
+          'Wrong. With no retry limit, callers keep waiting and keep sending traffic during a long outage. A fixed delay also keeps all clients in step instead of backing off.',
+      },
+      {
+        id: 'no-jitter',
+        text: 'Retry transient failures with exponential backoff and no randomness, up to 3 attempts, so that delays are predictable and easy to test.',
+        rationale:
+          'Wrong. Clients that failed at the same moment compute the same delays and return together, producing synchronized bursts. Jitter exists to spread them out.',
+      },
+      {
+        id: 'post-backoff',
+        text: 'Retry `POST /orders` on timeout with exponential backoff and jitter, because backoff prevents it from overloading the service.',
+        rationale:
+          'Wrong. Backoff protects the server from load, not from duplicates. After a timeout the first request may have succeeded, so a retry without an idempotency key can create a second order.',
+      },
+    ],
+    answer: 'sound',
+    explanation:
+      'A retry policy decides four things.\n\n1. **Which failures to retry.** Transient failures, such as a connection timeout or an overloaded server, may succeed on a later attempt. Permanent failures, such as a malformed request, will not, and retrying them wastes capacity.\n2. **How long to wait.** Exponential backoff increases the delay after each failure, giving the server time to recover.\n3. **Jitter.** A random component keeps clients that failed together from retrying together.\n4. **Limits.** A maximum number of attempts, within the overall deadline.\n\nA fifth condition is easy to forget: **the operation must be safe to repeat**. After a timeout the client cannot tell whether the request was lost or only the response was, so the operation may already have happened. Methods such as PUT and DELETE are defined as idempotent. POST is not, which is why a key that lets the server recognise a duplicate is needed. An idempotency key is common practice, not something RFC 9110 defines.',
+    productionImplications:
+      'Retries multiply load: three attempts at every one of several layers can turn one user request into dozens of calls to the bottom dependency. Put retries at one layer where possible, cap them with a budget, and record the attempt number in logs so that a storm is visible. Honour `Retry-After` when a server sends it.',
+    misconceptions: [
+      {
+        claim: 'Exponential backoff alone is enough to retry safely.',
+        correction:
+          'Backoff protects the server from load. It does nothing about duplicates, which need idempotency, or about synchronization, which needs jitter.',
+      },
+      {
+        claim: 'Any error is worth retrying a few times.',
+        correction:
+          'Permanent errors, such as a malformed request, fail every time. Retrying them delays the real error and adds load.',
+      },
+    ],
+    modelAnswer:
+      'First I decide which failures are transient, timeouts and 503 for example, and I do not retry permanent ones like a 400. Then exponential backoff with jitter, so that delays grow and clients do not retry in step, and a hard limit on attempts inside the overall deadline. And the operation has to be safe to repeat. After a timeout I cannot tell whether the order was created, so for the POST I would add an idempotency key before enabling retries at all.',
+    followUps: [
+      {
+        prompt:
+          'Three services in a chain each retry 3 times. What happens to the bottom service during an outage, and what do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Attempts multiply across layers: up to 27 calls at the bottom for one top-level request',
+          'Retry at one layer only, or use a retry budget per process',
+          'Propagate the deadline so inner layers stop when the caller has given up',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP status codes', 'Idempotent methods'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures (Retries)',
+        url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+        kind: 'book',
+      },
+      {
+        title: 'RFC 9110: HTTP Semantics, Section 9.2.2 Idempotent Methods',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+        kind: 'spec',
+        locator: 'Section 9.2.2 (idempotent methods and automatic retry); Section 10.2.3 (Retry-After)',
+      },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '71cf5233a469deac',
+      limitations:
+        'Checked against the SRE book chapter on cascading failures and RFC 9110 sections 9.2.2 and 10.2.3. Idempotency keys are common practice, not a cited standard. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
+  {
+    id: 'distsys-resilience-011',
+    tags: ['thread-pool', 'thread-per-request', 'accept-queue', 'tomcat', 'rejection'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A request that arrives when every worker is busy and the queue is full',
+    prompt:
+      'A thread-per-request application server has a bounded pool of 200 worker threads, all busy, and a bounded queue in front of it, also full.\n\nWhat happens to a new request that arrives?',
+    options: [
+      {
+        id: 'refused',
+        text: 'It gets neither a thread nor a queue slot. The connection is refused or left waiting until the client gives up, depending on the server and system.',
+        rationale:
+          'Correct. Both limits are fixed. For example, in Tomcat, once `maxConnections` is reached and the `acceptCount` queue is full, the documentation says the operating system may refuse additional connections or let them time out. The caller sees an error or a timeout.',
+      },
+      {
+        id: 'new-thread',
+        text: 'The pool starts a new thread for it, up to what the machine memory allows, so the request is served after a short delay.',
+        rationale:
+          'Wrong. The pool is bounded on purpose, because every thread costs memory and adds context switching. When the maximum is reached no more threads are created.',
+      },
+      {
+        id: 'evict',
+        text: 'It takes the place of the oldest queued request, which is dropped so that the newest request is served first by the next free worker.',
+        rationale:
+          'Wrong. A standard bounded queue does not evict its members to make room. Only a deliberately chosen policy for shedding load would drop queued work.',
+      },
+      {
+        id: 'acceptor',
+        text: 'The thread that accepts connections handles it directly on its own stack, so that no request is lost while the workers are busy.',
+        rationale:
+          'Wrong. This describes the generic model, not Tomcat: it is the behaviour of a caller-runs rejection policy of a Java thread pool, which has to be chosen explicitly and slows down accepting. It is not the default behaviour of a bounded pool with a bounded queue.',
+      },
+      {
+        id: 'grow-queue',
+        text: 'The queue grows past its bound, because a waiting request costs almost nothing and the workers will catch up later.',
+        rationale:
+          'Wrong. The bound is the purpose of the queue. An unbounded queue hides overload as rising latency and memory use until the server fails.',
+      },
+    ],
+    answer: 'refused',
+    explanation:
+      'A thread-per-request server handles each request on one worker thread from a pool. The model has three parts.\n\n1. A **bounded pool** of workers, for example 200 threads.\n2. A **queue** in front of it, where requests wait for a free worker. Servers differ in where that wait happens. In Tomcat, the connector keeps accepting connections up to `maxConnections` (default 8192) even when all `maxThreads` (default 200) are busy, and they wait for a worker. Only after `maxConnections` is reached does the operating system queue, whose length is `acceptCount` (default 100), come into play.\n3. A **limit on both**, so that overload shows up as refusal or waiting for the caller instead of unlimited memory use in the server.\n\nWhen workers and the waiting capacity are all full, the server has nowhere to put the request. In Tomcat that means `maxConnections` reached and the `acceptCount` queue full; the Tomcat documentation says the operating system may then refuse further connections or let them time out. Which of refusal or timeout occurs depends on the server and the operating system. What does not happen is that the pool grows or that queued work is silently discarded.',
+    productionImplications:
+      'Saturation appears first as latency, because requests wait in the queue, and only later as errors. Alert on busy threads versus the maximum and on queue depth. If the cause is a slow dependency holding threads, a larger pool only moves the problem, so combine timeouts on outbound calls with load shedding.',
+    misconceptions: [
+      {
+        claim: 'The pool will create more threads when it needs them.',
+        correction:
+          'A bounded pool stops at its maximum size. Requests beyond the workers and the queue are rejected or time out.',
+      },
+      {
+        claim: 'A longer queue makes the server handle more load.',
+        correction:
+          'A queue only delays requests. Past a point the waiting requests time out at the caller, and the server does work nobody is waiting for.',
+      },
+    ],
+    modelAnswer:
+      'The server has a fixed number of worker threads and a bounded queue in front of them. When all workers are busy new requests wait in the queue, and when the queue is full too there is nowhere for the request to go. Depending on the server and the operating system the connection is refused or it just times out at the client. The pool does not grow and the queue does not stretch. That is deliberate, because it keeps overload visible instead of letting memory fill up.',
+    followUps: [
+      {
+        prompt: 'Latency rises long before any request is refused. Why, and which two metrics show it first?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Requests wait in the queue for a free worker, which adds waiting time to every request (in Tomcat, connections beyond busy threads wait in the connector until maxConnections)',
+          'Busy worker threads against the maximum shows saturation',
+          'Queue depth or time spent waiting for a worker shows the delay directly',
+        ],
+      },
+    ],
+    prerequisites: ['Threads', 'Blocking I/O'],
+    versions: [
+      { tech: 'Apache Tomcat', range: '10.1', note: 'maxThreads defaults to 200; maxConnections defaults to 8192; acceptCount defaults to 100 and applies only once maxConnections is reached.' },
+    ],
+    references: [
+      {
+        title:
+          'Apache Tomcat 10.1 Configuration Reference: The HTTP Connector (maxThreads, acceptCount, maxConnections)',
+        url: 'https://tomcat.apache.org/tomcat-10.1-doc/config/http.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 60,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      fingerprint: '43c4f53e81297ea3',
+      limitations:
+        'Checked against the Tomcat 10.1 HTTP connector documentation. The caller-runs distractor describes a generic thread pool. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
+    },
+  },
 ])
