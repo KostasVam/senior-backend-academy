@@ -1162,4 +1162,262 @@ export default defineQuestions('algorithms', 'backend-patterns', [
         'Checked against the String.hashCode Javadoc and the Python documentation. The correlation of String.hashCode buckets was measured by the reviewer with a Java program over sequential ids. The quality of MurmurHash3 was not checked against a source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'algorithms-patterns-012',
+    tags: ['dynamic-programming', 'coin-change', 'table', 'states-times-transitions', 'bottom-up'],
+    difficulty: 'intermediate',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Table cells and checks in a bottom-up coin table',
+    prompt:
+      'A rewards service pays out an amount of 10,000 points with the fewest vouchers. It fills a table `best[a]`, the fewest vouchers for each amount `a` from 0 to 10,000, bottom-up. The voucher values are 1, 2, 5, 10, 20, 50, 100, 200, 500, 1,000, 2,000 and 5,000. For each amount `a` from 1 to 10,000 it tries every voucher value that is at most `a` and reads `best[a - value]`.\n\nHow many of these (amount, voucher) checks does it make in total?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          coins = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
+          amount = 10000
+          INF = 10**9
+          best = [0] + [INF] * amount
+          checks = 0
+          for a in range(1, amount + 1):
+              for c in coins:
+                  if c <= a:
+                      checks += 1
+                      best[a] = min(best[a], best[a - c] + 1)
+          print(checks, best[amount])
+        `,
+        expectedOutput: '111124 2\n',
+      },
+    ],
+    unit: 'checks',
+    expected: 111124,
+    fullWithinPct: 1,
+    partialWithinFactor: 1.2,
+    explanation:
+      'A dynamic-programming table has one cell per **state** (here the amount), and each cell is computed from earlier cells through the **transitions** (here one per voucher value). The total work is the number of states times the transitions per state, at most 10,000 x 12 = 120,000 checks.\n\nThe exact count is a little lower because a voucher larger than the amount is skipped. The 12 values are all at most `a` only for amounts of 5,000 and above, 5,001 of the 10,000 amounts. Smaller amounts have fewer usable values: for example amounts 1 to 1 have one value (1), amounts 2 to 4 have two, and so on. Summing over all amounts gives 111,124, which the program prints (together with the answer, 2 vouchers: 5,000 twice).\n\nThe point is the shape of the cost: the table needs O(amount x number of values) time and O(amount) memory, polynomial in the input. The same problem solved by plain recursion that tries every voucher at each step has no memory of subproblems and takes exponential time, because the same remainders are reached through many orders of vouchers. And since each row of a two-dimensional table (as in knapsack or edit distance) depends only on the previous row, two rows are enough for the answer when only the final value is needed, reducing memory from O(m x n) to O(n).',
+    productionImplications:
+      'State the state space before writing a DP: how many distinct subproblems exist, how many transitions each has, and how much memory the table needs. A table of 10,000 x 12 checks is trivial, but a state defined over pairs of 100,000-element sequences is 10^10 cells and cannot be stored, so check the size and reduce it (rolling rows, restricting a band of states) or choose another approach. Cap or validate the input sizes accepted from clients for any algorithm whose cost is the product of two inputs.',
+    misconceptions: [
+      {
+        claim: 'Dynamic programming is just a cleverer search that is still exponential in the worst case.',
+        correction: 'When the number of distinct subproblems is polynomial, as it is here, memoizing or tabulating them makes the cost the number of states times the work per state.',
+      },
+      {
+        claim: 'The table must be kept in full: the whole table is needed to return the answer.',
+        correction: 'The final answer needs only the cells that later cells still depend on. For recurrences that read only the previous row, two rows are enough.',
+      },
+    ],
+    modelAnswer:
+      'About 111,000. The states are the 10,000 amounts and each has up to 12 transitions, so at most 120,000 checks, and a bit less because large vouchers are skipped for small amounts; counting exactly gives 111,124. So the table is polynomial, states times transitions, with O(amount) memory, where naive recursion would be exponential because it re-solves the same remainders.',
+    followUps: [
+      {
+        prompt: 'The same problem is posed with a million-point amount and 50 voucher values. What do you check before running the table?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'States times transitions: 10^6 x 50 = 5 x 10^7 checks, fine in time',
+          'Memory: one array of a million integers, about 4 to 8 MB, fine as well',
+          'Whether the amount comes from a client, in which case it needs a validated upper bound',
+        ],
+      },
+    ],
+    prerequisites: ['Recursion', 'Big O notation', 'Arrays'],
+    versions: [{ tech: 'Python', range: '3.x', note: 'Executed on Python 3.11.2.' }],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: dynamic programming', url: 'https://xlinux.nist.gov/dads/HTML/dynamicprog.html', kind: 'article' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Dynamic Programming chapter (15 in the 3rd edition, 14 in the 4th)' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'executed'],
+      limitations:
+        'Checked: program run on Python 3.11 (111,124 checks, 2 vouchers), the 5,001 count and the states times transitions bound. Not verified: rolling-row memory remark and the follow-up arithmetic are reasoning; CLRS and NIST DP pages are only locators here.',
+      fingerprint: '56041c5623498378',
+    },
+  },
+  {
+    id: 'algorithms-patterns-013',
+    tags: ['two-pointers', 'sorted-array', 'pair-sum', 'invariant'],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'Which pointer moves in a sorted pair-sum scan',
+    prompt:
+      'A reconciliation tool receives a list of refund amounts **sorted ascending** and a target. It must say, in O(n) time and O(1) extra memory, whether two different entries add up to the target. It keeps `lo = 0` and `hi = n - 1`, and each round computes `s = a[lo] + a[hi]`. If `s` equals the target it stops with a pair found. When `s` is **less than** the target, which update is correct, and why?',
+    options: [
+      {
+        id: 'lo-up',
+        text: 'Move `lo` one step right: even with `a[hi]`, the largest value in play, `a[lo]` is too small, so it can be discarded.',
+        rationale:
+          'Correct. Every remaining partner is at most `a[hi]`, and even that gives a sum below the target, so `a[lo]` can never be part of a solution among the remaining entries. Discarding it keeps the invariant that any solution lies within `lo..hi`.',
+      },
+      {
+        id: 'hi-down',
+        text: 'Move `hi` one step left, to try a different partner for `a[lo]`.',
+        rationale:
+          'A smaller partner gives a smaller sum, which is further from the target. The scan would discard `a[hi]`, which might be needed for a different `lo`, and the search could miss a valid pair.',
+      },
+      {
+        id: 'either',
+        text: 'Either pointer may move, because the array is sorted and the search is symmetric; moving the left one is only a convention.',
+        rationale:
+          'The two moves are not interchangeable. Only the move that discards an entry that cannot belong to any solution is safe, and for a sum that is too small that entry is `a[lo]`.',
+      },
+      {
+        id: 'reset',
+        text: 'Move `hi` left and reset `lo` to 0, so every earlier entry is tried against the new partner.',
+        rationale:
+          'Resetting is not needed, because discarded entries are provably useless, and it makes the scan quadratic. It also defeats the purpose of sorting the data.',
+      },
+    ],
+    answer: 'lo-up',
+    explanation:
+      '**Two pointers** scan sorted data from both ends (or in step) and use the order to decide, from one comparison, which entry can be discarded. The state is a range `lo..hi` that is guaranteed to contain any solution that exists. The comparison with the target decides which end to remove:\n\n- If `a[lo] + a[hi] < target`, then `a[lo]` plus any other entry in the range is at most `a[lo] + a[hi]`, which is still too small. So `a[lo]` is in no solution within the range: advance `lo`.\n- If the sum is **greater** than the target, then `a[hi]` plus any other entry is at least `a[lo] + a[hi]`, too big, so `a[hi]` is in no solution: retreat `hi`.\n\nEach step discards one entry, so there are at most n - 1 steps, O(n) time, and only two indices are stored, O(1) memory. Compared with a hash set (O(n) time but O(n) memory) it trades the memory away by relying on sorted input; if the input is not sorted, sorting first costs O(n log n). The loop runs while `lo < hi`, which also keeps the two entries different.\n\nI checked the rule against a brute-force search on 3,000 random sorted arrays and targets: they agreed every time.',
+    productionImplications:
+      'The same reasoning (sorted order lets one comparison discard part of the search space) underlies merging two sorted streams, removing duplicates in place, partitioning, and merging overlapping intervals. When the data is already sorted, as with timestamped logs or index scans, a pointer scan avoids building a hash structure. If sorting would be needed only for this scan, compare O(n log n) plus O(1) memory against a hash set with O(n) time and memory.',
+    misconceptions: [
+      {
+        claim: 'Two pointers works on any array, because it only compares two values at a time.',
+        correction: 'The argument for discarding an entry depends on the order. On unsorted data the move can discard an entry that belongs to a solution.',
+      },
+      {
+        claim: 'Two pointers is O(n squared) because it has two indices.',
+        correction: 'Each step moves one pointer permanently in one direction, so the total number of steps is at most n.',
+      },
+    ],
+    modelAnswer:
+      'I advance the left pointer. The right pointer holds the largest remaining value, so if the sum with the left one is still too small, the left value cannot work with any remaining partner and I can discard it. If the sum were too big I would discard the right one instead. Each step discards one element, so the scan is linear with two indices of memory, and it depends on the array being sorted.',
+    followUps: [
+      {
+        prompt: 'The input is not sorted and you must keep memory small. What do you do, and what does it cost?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Sort first, O(n log n) time, then run the pointer scan, with O(1) extra memory if sorting is in place',
+          'Or use a hash set for O(n) time and O(n) memory, which is simpler when memory allows',
+          'If the original positions are needed, sort indices or copy, which costs extra memory',
+        ],
+      },
+    ],
+    prerequisites: ['Arrays', 'Sorting', 'Loop invariants'],
+    versions: [],
+    references: [
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 2, Getting Started: loop invariants, and the merging of sorted sequences as the two-pointer pattern' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations:
+        'Checked: pair-sum pointer rule against brute force on 3,000 random sorted arrays in Python 3.11, and the discard argument by reasoning. Not verified: CLRS locator; the unsorted-input follow-up is judgement.',
+      fingerprint: 'ca78f69b59229a69',
+    },
+  },
+  {
+    id: 'algorithms-patterns-014',
+    tags: ['dynamic-programming', 'memoization', 'recursion', 'overlapping-subproblems'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'single',
+    title: 'A memo table that never saves any work',
+    prompt:
+      'A pricing service counts the ways to reach step `n` by taking 1 or 2 steps at a time. The plain recursion made about 2.7 million calls for `n = 30`, so a developer added a `HashMap` cache. A load test shows the memoized version **still makes 2,692,537 calls** for `n = 30` and returns the same answer, 1,346,269. Why, and what is the fix?',
+    exhibits: [
+      {
+        id: 'memo-code',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          static Map<Integer, Long> memo = new HashMap<>();
+
+          static long ways(int k) {
+              long result = (k <= 1) ? 1 : ways(k - 1) + ways(k - 2);
+              Long cached = memo.get(k);
+              if (cached != null) return cached;
+              memo.put(k, result);
+              return result;
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'lookup-first',
+        text: 'The cache is read after the recursive calls were already made; read it first and return early on a hit.',
+        rationale:
+          'Correct. The recursive calls sit before the lookup, so every call still recurses and the cache only changes which value is returned. With the lookup first the same input makes 59 calls: 31 computations and 28 hits.',
+      },
+      {
+        id: 'bigger-map',
+        text: 'HashMap resizes and loses entries as it grows, so switch to a ConcurrentHashMap or a larger initial capacity.',
+        rationale:
+          'A HashMap never drops entries when it resizes. The entries are stored correctly, they are just never consulted before the expensive work.',
+      },
+      {
+        id: 'store-first',
+        text: 'The result is stored too late; call `memo.put` before the recursive calls so that the recursion can see it.',
+        rationale:
+          'The value is not known before the recursive calls return, so there is nothing correct to store. The problem is the order of the lookup, not of the store.',
+      },
+      {
+        id: 'bottom-up',
+        text: 'Memoization cannot help here because Fibonacci-style recursions have no repeated subproblems; only a bottom-up loop would work.',
+        rationale:
+          'The subproblems repeat heavily: ways(28) is needed by ways(30) and by ways(29). A bottom-up loop is a valid alternative, but a correct memo gives the same linear cost.',
+      },
+    ],
+    answer: 'lookup-first',
+    explanation:
+      'Memoization saves work only if a call **returns before doing the work** when its answer is already stored. The pattern is: (1) look up the state; if present, return it; (2) otherwise compute it, recursing as needed; (3) store the result; (4) return it. In the code shown, step 1 happens after step 2, so every call still makes both recursive calls: the call tree is exactly the original one, 2,692,537 calls (run in Java 17 and Python 3.11), and the cache is filled but never saves anything.\n\nWith the lookup first, `ways(30)` makes **59 calls**. Each of the 31 states 0..30 is computed once (31 calls that miss), and each computation after the first for a state hits the cache and returns at once: the other 28 calls. Each state is solved once because the second and later requests for it return from the cache, and its two sub-states were solved during the first computation. So the cost is the number of states times the work per state (two additions), linear in n.',
+    productionImplications:
+      'The same ordering mistake appears in recursive permission, pricing and dependency resolvers that "have a cache" and are still slow. Check a memo with a call counter or a timer, not by reading the code: a cache that is written but not read first leaves the output unchanged, so only the cost reveals it. Also bound the cache (it can grow with the number of states) and key it by every input that affects the result.',
+    misconceptions: [
+      {
+        claim: 'Adding a cache to a recursive function makes it fast.',
+        correction: 'Only if the cache is consulted before the recursive work. A cache that is checked afterwards, or keyed by too few parameters, gives the right answer at the old cost.',
+      },
+      {
+        claim: 'Memoization changes what the recursion computes.',
+        correction: 'It computes the same values. It only changes how many times each state is computed: once.',
+      },
+    ],
+    modelAnswer:
+      'The lookup happens after the two recursive calls, so each call still makes them and the call tree is the same as before: 2,692,537 calls. I would move the lookup to the top and return on a hit; then compute, store and return. Each of the 31 states is computed once and the later requests hit the cache, 59 calls in total, because the cost is the number of states times the work per state.',
+    followUps: [
+      {
+        prompt: 'The state of a different problem is two numbers, (row, col). What must the memo key contain, and what does the cost become?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The key must include every parameter that changes the result: both row and col',
+          'The cost is the number of distinct (row, col) states times the work per state',
+          'A key with only one of them returns wrong answers for the other',
+        ],
+      },
+    ],
+    prerequisites: ['Recursion', 'Hash maps', 'Overlapping subproblems'],
+    versions: [],
+    references: [
+      { title: 'Jeff Erickson, Algorithms, Chapter 3: Dynamic Programming (memoized Fibonacci checks whether F[n] is defined before recursing)', url: 'https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf', kind: 'book', locator: 'Chapter 3, Memoization and Dynamic Programming' },
+    ],
+    hints: ['Count the calls that happen before the lookup is reached.'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references', 'executed'],
+      limitations:
+        'Checked: the exact exhibit run in Java 17.0.15 and an equivalent in Python 3.11: 2,692,537 calls and 1,346,269 for the late lookup, 59 calls (31 misses, 28 hits) with the lookup first; Erickson ch. 3 memoized Fibonacci checks the entry before recursing. Not verified: cache-size advice in productionImplications.',
+      fingerprint: '7bba9bd17bab7f73',
+    },
+  },
 ])

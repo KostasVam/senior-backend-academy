@@ -620,4 +620,218 @@ export default defineQuestions('architecture-ddd', 'design-principles', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'rubric', 'references', 'claims', 'versions'], limitations: 'Spring CGLIB default, proxy limits and Mockito were checked against documentation; the Boot 2.0 default change was read only as a search summary of its migration guide. The review advice is judgement, and the Clean Architecture chapter locator was not checked.', fingerprint: '4fa88f5b13dcdc99' },
   },
+  {
+    id: 'arch-principles-007',
+    tags: ['coupling', 'cohesion', 'modularity', 'information-hiding'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Naming the design problems in a utility class',
+    prompt:
+      "A class `ReportUtils` in a Java service renders PDF invoices, looks up tax rates, sends reminder e-mails and builds CSV exports. Its methods read the private-looking fields of `OrderEntity` directly through public getters for every column, so a column rename in `OrderEntity` breaks `ReportUtils` and four other classes.\n\nWhich description uses the terms coupling and cohesion correctly?",
+    options: [
+      {
+        id: 'low-high',
+        text: 'Low cohesion, because its parts change for unrelated reasons; tight coupling, because it depends on the internals of `OrderEntity`.',
+        rationale:
+          'Correct. Cohesion is the strength of association of the elements within a module, and this class mixes unrelated jobs. Coupling is the interdependence among modules, and a column rename rippling into five classes shows that other classes depend on the internals of `OrderEntity`.',
+      },
+      {
+        id: 'high-high',
+        text: 'High cohesion, because everything about reports lives in one place; tight coupling, because many classes call `ReportUtils`.',
+        rationale:
+          'Wrong. Rendering, tax lookup, e-mail and CSV are different responsibilities, so cohesion is low. The coupling named in the scenario is the dependence on `OrderEntity` internals, not the number of callers of `ReportUtils`.',
+      },
+      {
+        id: 'low-low',
+        text: 'Low cohesion, because the class is long; low coupling, because it has no subclasses and implements no interfaces.',
+        rationale:
+          'Wrong. Length is a symptom, not the definition: a long class can be cohesive. And the absence of inheritance says nothing about coupling, which is the interdependence among modules: here, the reads of `OrderEntity` internals.',
+      },
+      {
+        id: 'high-low',
+        text: 'High cohesion, because every method is static and stateless; low coupling, because the class stores no references to other objects.',
+        rationale:
+          'Wrong. Static methods can still serve unrelated purposes, and a class that reads another class\'s fields on every call is coupled to it whether or not it keeps a reference.',
+      },
+    ],
+    answer: 'low-high',
+    explanation:
+      "**Cohesion** is \"a measure of the strength of association of the elements within a module\"; a module whose elements belong together tends to change for one kind of reason. **Coupling** is \"a measure of the interdependence among modules in a computer program\" (both definitions as quoted in the SWEBOK Guide, which says most design methods advocate loose coupling and maximal cohesion). Low coupling means a change in one module rarely forces a change in another, which is why these properties decide how many places a change touches.\n\n`ReportUtils` fails both. Four unrelated jobs mean it changes whenever any of them does (low cohesion). And because it uses `OrderEntity`'s internal columns instead of a narrow interface that hides them, a change in the entity spreads to every class that reads them (tight coupling, the absence of information hiding).",
+    productionImplications:
+      "Both properties show up as the cost of changes: shotgun surgery, merge conflicts in a catch-all class, and tests that need half the system. Split by reason to change, and let modules talk through small interfaces so that internals can change without a ripple.",
+    misconceptions: [
+      {
+        claim: 'A module that many others depend on is highly coupled.',
+        correction: 'Coupling is about what is known and shared, not about the count of callers. A small, stable interface used widely is fine; a wide dependency on internals is not.',
+      },
+      {
+        claim: 'Long classes have low cohesion and short classes high cohesion.',
+        correction: 'Cohesion is about whether the contents belong together, not about size.',
+      },
+    ],
+    modelAnswer:
+      "The class has low cohesion: PDF rendering, tax lookup, e-mail and CSV are unrelated reasons to change, so it changes whenever any of them does. And it is tightly coupled to OrderEntity, because it knows the entity's internal columns, so a rename ripples through five classes. I would split by responsibility and give OrderEntity's callers a small interface or view that hides the columns.",
+    followUps: [
+      {
+        prompt: 'How would you reduce the coupling to `OrderEntity` without introducing an interface for every class?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Expose a narrow read model or a method that answers the question callers ask',
+          'Keep the entity internal to its module, and let others depend on a small public API',
+          'Add an interface only where it protects a direction of dependency',
+        ],
+      },
+    ],
+    prerequisites: ['Classes and interfaces'],
+    versions: [],
+    references: [
+      { title: 'SWEBOK Guide V4.0a, Software Design KA, Software Design Principles (coupling, cohesion, encapsulation)', url: 'https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf', kind: 'spec', locator: 'Chapter 3, Software Design Principles' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['explanation', 'references', 'claims'], limitations: 'Coupling and cohesion definitions checked against SWEBOK V4.0a (fetched). Not verified: the misconception that many dependents does not by itself mean high coupling, and the information-hiding remedy, are design judgement beyond SWEBOK; the follow-up key points were not sourced.', fingerprint: 'df6276a3063f57f9' },
+  },
+  {
+    id: 'arch-principles-008',
+    tags: ['refactoring', 'behaviour-preservation', 'small-steps'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Which change counts as a refactoring',
+    prompt:
+      "A team agrees to \"refactor\" the invoicing module this sprint. Four developers propose the changes below.\n\nWhich one is a refactoring in the usual sense of the word?",
+    options: [
+      {
+        id: 'extract',
+        text: 'Splitting a 200-line method into named methods in small steps, running the existing tests after each step.',
+        rationale:
+          'Correct. A refactoring restructures code without changing its observable behaviour, in small steps that are each checked, so that it stays releasable and any mistake is easy to locate.',
+      },
+      {
+        id: 'new-algorithm',
+        text: 'Replacing the discount calculation with a simpler algorithm that gives a different cent in rare cases.',
+        rationale:
+          'Wrong. Output changes for some inputs, so this is a behaviour change, even if the code is cleaner. It needs its own tests and a decision about the new behaviour.',
+      },
+      {
+        id: 'cache',
+        text: 'Adding a cache in front of the slow tax-rate lookup so that repeated calls return quickly.',
+        rationale:
+          'Wrong. This is a performance change that adds a new behaviour (staleness, invalidation). Some performance work is structural, but a cache changes what callers can observe.',
+      },
+      {
+        id: 'bundled',
+        text: 'Tidying a method and fixing an off-by-one bug in it in the same commit, since the developer is there anyway.',
+        rationale:
+          'Wrong. Mixing a bug fix into a restructuring makes both harder to review and to revert, and the result is no longer behaviour-preserving. Do them as two changes.',
+      },
+    ],
+    answer: 'extract',
+    explanation:
+      "Refactoring means changing the internal structure of code to make it easier to understand and change **without changing its observable behaviour**. Fowler defines the activity as applying a series of refactorings without changing observable behaviour; in practice each is a small transformation, such as extracting a method, renaming, moving a function or introducing a parameter object.\n\nTwo things make it safe: a net of automated tests (or at least a way to check behaviour is unchanged) and small steps, so that when a test fails the last step is the cause. Changes that alter behaviour, such as new algorithms, caches, features or bug fixes, are not refactorings, and mixing them in hides the risk. Refactoring also needs a reason: a smell such as a long method, duplicated knowledge or shotgun surgery that makes the next change harder.",
+    productionImplications:
+      "Keep refactoring commits separate from behaviour changes so that review is quick and a regression can be bisected. When there are no tests, the first step is to add characterization tests that pin current behaviour, then restructure.",
+    misconceptions: [
+      {
+        claim: 'Refactoring means rewriting code that is hard to read.',
+        correction: 'A rewrite replaces code; a refactoring transforms it in small checked steps while behaviour stays the same.',
+      },
+      {
+        claim: 'It is efficient to fix bugs while refactoring.',
+        correction: 'It blurs which change caused which effect. Fix the bug in a separate change, preferably with a test written first.',
+      },
+    ],
+    modelAnswer:
+      "A refactoring changes structure and leaves observable behaviour alone, in small steps with tests run in between. Splitting a long method into named methods is the textbook example. A new discount algorithm that rounds differently is a behaviour change, a cache adds new behaviour, and folding a bug fix into a tidy-up mixes two kinds of change, which makes both harder to review and to revert.",
+    followUps: [
+      {
+        prompt: 'The module has no tests. How do you start refactoring it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Write characterization tests that pin what the code does today, including odd results',
+          'Make the smallest safe change to create a seam, then restructure in small steps',
+          'Keep every intermediate state releasable',
+        ],
+      },
+    ],
+    prerequisites: ['Automated unit tests'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Definition of Refactoring', url: 'https://martinfowler.com/bliki/DefinitionOfRefactoring.html', kind: 'article' },
+      { title: 'Refactoring (Fowler), 2nd edition', kind: 'book', locator: 'Chapter 2, Principles in Refactoring: Defining Refactoring' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Fowler page confirms the definition (internal structure change, observable behaviour unchanged). Small steps, characterization tests and the book locator come from the book and were not opened. Treating a cache as not a refactoring is a defensible reading, not a quotation.', fingerprint: 'f790d98276853bce' },
+  },
+  {
+    id: 'arch-principles-009',
+    tags: ['code-review', 'pull-requests', 'change-size'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Responding to a very large pull request',
+    prompt:
+      "A colleague opens a pull request of about 2,400 changed lines. It renames a class in 60 files, upgrades a library, and adds a new refund feature, in one commit. The author asks you for a review before the end of the day because the feature is urgent.\n\nWhat is the most effective response?",
+    options: [
+      {
+        id: 'split',
+        text: 'Ask for it to be split into separate changes (the mechanical rename, the upgrade, the feature), and review the feature first.',
+        rationale:
+          'Correct. Review quality falls as the change grows, and a mechanical rename needs a different kind of check from new logic. Separate changes can be reviewed quickly, reverted independently and read in the history later.',
+      },
+      {
+        id: 'skim',
+        text: 'Skim it and approve if the build passes, since automated tests will catch whatever a reviewer misses.',
+        rationale:
+          'Wrong. Tests find the failures they were written for. Review catches missing cases, unclear intent, design problems and risks that no test covers, and a skim does not do that.',
+      },
+      {
+        id: 'everything',
+        text: 'Block off the afternoon and read every line in the order the tool shows the files, commenting on each issue you find.',
+        rationale:
+          'Wrong. Long reviews are tiring, and the rename noise hides the real logic in the feature, so important problems are likely to be missed.',
+      },
+      {
+        id: 'feature-only',
+        text: 'Review only the refund files and approve the rest on trust, because the rename and upgrade are mechanical.',
+        rationale:
+          'Wrong. A rename can break reflection, serialization or configuration, and a library upgrade can change behaviour, so those changes also need a check, which a separate small change makes easy.',
+      },
+    ],
+    answer: 'split',
+    explanation:
+      "The purpose of a code review is to improve the change and share understanding before it ships: correctness, missing tests or cases, design fit, readability and risk. A reviewer can do that well only if the change is small and has a single purpose. Large mixed changes get shallow reviews because the reviewer's attention is spread thin and unrelated parts hide each other.\n\nPractical guidance: keep changes small and focused, separate mechanical changes (renames, formatting, upgrades) from logic changes, describe the intent in the description, and respond to review promptly. As a reviewer, say what must change before merge and what is only a suggestion, and explain why.",
+    productionImplications:
+      "Small changes reviewed within hours are the habit behind fast delivery: they merge sooner, conflict less and are easier to roll back. Teams set expectations for size and response time, and many automate formatting and static checks so that human review can focus on design and correctness.",
+    misconceptions: [
+      {
+        claim: 'If tests pass, review is a formality.',
+        correction: 'Review covers what tests cannot: intent, design, missing cases, readability and risky changes.',
+      },
+      {
+        claim: 'A reviewer must read everything in one pass to be thorough.',
+        correction: 'Thoroughness comes from a reviewable size, not from endurance. Ask for smaller changes.',
+      },
+    ],
+    modelAnswer:
+      "I would ask the author to split it: the rename, the library upgrade and the refund feature are three different kinds of change. The mechanical ones are quick to verify and easy to revert, and the feature gets a proper review without the noise. For the urgency, I would offer to review the feature part first, today. Passing tests do not replace this, because review is what catches missing cases and design problems.",
+    followUps: [
+      {
+        prompt: 'How do you word a comment that must be fixed before merge, versus a preference?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'State the issue about the code, not the person, and give the reason',
+          'Label non-blocking suggestions as such',
+          'Ask a question when you are not sure',
+        ],
+      },
+    ],
+    prerequisites: ['Pull requests'],
+    versions: [],
+    references: [
+      { title: 'Software Engineering at Google (Winters, Manshreck, Wright)', kind: 'book', locator: 'Chapter 9, Code Review' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Small, single-purpose changes and prompt review checked against Software Engineering at Google chapter 9 web edition (about 200 lines, 24-hour expectation). The claim that renames break reflection or serialisation is general engineering knowledge, not sourced.', fingerprint: '9ca15565e3b6ef96' },
+  },
 ])

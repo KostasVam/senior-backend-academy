@@ -735,4 +735,186 @@ export default defineQuestions('spring-hibernate', 'web-cloud', [
       fingerprint: '96c52a80d44818b1',
     },
   },
+  {
+    id: 'spring-web-009',
+    tags: ['validation', 'bean-validation', 'request-body', 'valid', 'spring-mvc'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'Invalid orders accepted although the request class has constraints',
+    prompt:
+      'A Spring Boot 3 application (`spring-boot-starter-web` and `spring-boot-starter-validation` are on the classpath) exposes `POST /orders`. The request class declares constraints, but a client that sends `{"customerId": "", "quantity": -3}` receives `201 Created` and an order with quantity -3 is stored.\n\nSelect the line that causes the constraints to be ignored.',
+    snippet: {
+      language: 'java',
+      code: code`
+        public record CreateOrderRequest(
+                @NotBlank String customerId,
+                @Positive int quantity) {}
+        @RestController
+        @RequestMapping("/orders")
+        class OrderController {
+            private final OrderService orders;
+            OrderController(OrderService orders) { this.orders = orders; }
+            @PostMapping
+            ResponseEntity<OrderDto> create(@RequestBody CreateOrderRequest request) {
+                OrderDto created = orders.place(request.customerId(), request.quantity());
+                return ResponseEntity.created(URI.create("/orders/" + created.id())).body(created);
+            }
+        }
+      `,
+    },
+    answer: [10],
+    lineNotes: {
+      '2': 'Correct use of a Bean Validation constraint: a customer id must contain at least one non-whitespace character. The annotation is fine; it is just never evaluated here.',
+      '3': 'A correct constraint for a quantity that must be greater than zero. Constraints on record components apply to the record\'s accessors and fields.',
+      '12': 'Returning `201 Created` with a `Location` header is the right response for a successful create. The problem is that the method is reached with invalid data.',
+    },
+    explanation:
+      'Constraint annotations such as `@NotBlank` and `@Positive` are only metadata. Something has to ask the validator to check an object. In Spring MVC, an `@RequestBody` argument is validated when it is annotated with `jakarta.validation.Valid` or with Spring\'s `@Validated`. The `create` method on line 10 has neither, so the body is deserialised and passed to the service unchecked. Adding `@Valid` makes Spring MVC validate the object before the method runs. If a constraint fails, a `MethodArgumentNotValidException` is thrown and, by default, answered with `400 Bad Request` (Spring Framework reference, `@RequestBody`). If you prefer to handle failures inside the method, add an `Errors` or `BindingResult` parameter right after the validated one. Validation of a nested object needs `@Valid` on the field too, and the service layer should still defend its invariants, since not every caller comes through the controller.',
+    productionImplications:
+      'Missing `@Valid` is easy to miss, because everything works for well-formed data and the constraints look as if they were active. A test that sends an invalid body and expects `400` catches it. Decide how validation failures are reported: a global handler (`@RestControllerAdvice`) can turn `MethodArgumentNotValidException` into a consistent error body that lists every invalid field, ideally as RFC 9457 problem details. Validate at the boundary for shape and range, and enforce business rules, such as stock levels, in the domain layer, because they cannot be known from the request alone.',
+    misconceptions: [
+      {
+        claim: 'Annotating the fields of a request class with constraints is enough to have them enforced.',
+        correction: 'Something must trigger validation: `@Valid` or `@Validated` on the controller parameter, or a call to a `Validator`. Without it the annotations are ignored.',
+      },
+      {
+        claim: 'The validation starter makes Spring validate every request body by default.',
+        correction: 'The starter provides the validator. Which arguments are validated is decided by `@Valid` or `@Validated` on them.',
+      },
+    ],
+    modelAnswer:
+      'Line 10. The constraints on the record are never evaluated, because the @RequestBody parameter has no @Valid or @Validated. Spring MVC only validates a request body when asked. With @Valid, a violation raises MethodArgumentNotValidException, which becomes a 400 by default, and I would map it in a controller advice to a consistent error body listing all failed fields. I would also add a test posting an invalid body and expecting 400, and keep business rules in the service because they cannot be checked from the request alone.',
+    followUps: [
+      {
+        prompt: 'Which status code would you return for a body that parses but breaks a constraint, and why do teams disagree between 400 and 422?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Spring answers 400 by default; 422 Unprocessable Content says the syntax is fine but the content cannot be processed',
+          'Either is defensible if used consistently and documented in the contract',
+          'The body should list every invalid field in a machine-readable form, not stop at the first',
+        ],
+      },
+    ],
+    prerequisites: ['Spring MVC controllers', 'Bean Validation annotations'],
+    versions: [
+      { tech: 'Spring Boot', range: '3.x', note: 'Bean Validation is in the jakarta.validation package and needs spring-boot-starter-validation on the classpath.' },
+    ],
+    references: [
+      {
+        title: 'Spring Framework reference: @RequestBody',
+        url: 'https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html',
+        kind: 'official',
+      },
+      {
+        title: 'Spring Framework reference: Validation in Spring MVC',
+        url: 'https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['What tells Spring MVC to run the validator on the request body?'],
+    estimatedSeconds: 70,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'compiled', 'executed', 'output'], limitations: 'Snippet compiled and run in MockMvc with Spring Framework 6.1.14 and Hibernate Validator 8.0.1: 201 without @Valid, 400 with it; line 10 is correct. Not run inside a full Spring Boot 3 application; the reference text on @RequestBody was read.', fingerprint: '8dd7de5a1ae7323d' },
+  },
+  {
+    id: 'spring-web-010',
+    tags: ['logging', 'log-levels', 'slf4j', 'structured-logging', 'pii', 'exceptions'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which of these log statements are good practice',
+    prompt:
+      'A team writes logging guidelines for a Java checkout service that uses SLF4J. Their convention is: `ERROR` means a person should look at it, `WARN` means something degraded but the service recovered by itself, `INFO` records business events, and `DEBUG` is for diagnosis and is off in production. Logs are read by a log platform, so lines should be parseable. Select **all** the statements that follow good practice.',
+    options: [
+      {
+        id: 'info-event',
+        text: '`log.info("order placed orderId={} customerId={} totalCents={}", order.id(), order.customerId(), order.totalCents());`',
+        rationale:
+          'Good. A business event at `INFO`, with stable key=value fields that a log platform can parse, ids rather than personal data, and `{}` placeholders so no string is built when the level is disabled.',
+      },
+      {
+        id: 'warn-retry',
+        text: '`log.warn("payment provider timed out, retrying attempt={}/3 orderId={}", attempt, orderId);`',
+        rationale:
+          'Good. A recoverable degradation is a warning: nobody needs to act yet, but a rise in these lines is a useful signal.',
+      },
+      {
+        id: 'handler-once',
+        text: 'In the global exception handler: `log.error("Unhandled exception requestId={}", requestId, ex);`',
+        rationale:
+          'Good. The failure is logged once, where it is finally handled, with the exception as the last argument so that the stack trace and its causes are written, and with a correlation id to find the request.',
+      },
+      {
+        id: 'decline-error',
+        text: '`log.error("Card declined orderId={}", orderId);` for every card that the issuer declines.',
+        rationale:
+          'A declined card is an expected business outcome, not a fault of the service. At `ERROR` it would raise alerts and bury real failures, so it belongs at `INFO`, or in a metric.',
+      },
+      {
+        id: 'debug-concat',
+        text: '`log.debug("Loaded user " + objectMapper.writeValueAsString(user));` in the request path.',
+        rationale:
+          'The string is built and the object serialised even when `DEBUG` is off, because the argument is evaluated before the call. It also writes the whole user, probably including personal data, into the logs.',
+      },
+      {
+        id: 'password',
+        text: '`log.info("Login attempt user={} password={}", username, password);` to help support check failed logins.',
+        rationale:
+          'Credentials and other secrets must never be logged. Log the user name and the outcome, not the password.',
+      },
+      {
+        id: 'log-and-rethrow',
+        text: 'In the repository: `catch (SQLException e) { log.error("db failed", e); throw new RepositoryException("db failed", e); }`',
+        rationale:
+          'Logging and rethrowing writes the same failure once in every layer it passes through, which makes the log noisy and misleading. Wrap the exception with its cause and let the layer that handles it log it.',
+      },
+    ],
+    answer: ['info-event', 'warn-retry', 'handler-once'],
+    explanation:
+      'A log line is a record for a reader who was not there. Good practice has a few parts. **Levels** express who must act: with the usual convention, `ERROR` is for a failure that needs attention, `WARN` for degraded but handled situations, `INFO` for business events and lifecycle, `DEBUG` and `TRACE` for diagnosis. Expected outcomes, like a declined card or a validation failure, are not errors of the service. **Structure** matters because machines read logs: use a consistent format, stable key=value or JSON fields, a timestamp and a correlation id that you also pass downstream. **Cost**: use `{}` placeholders (SLF4J) so that the message is only formatted when the level is enabled, and never serialise large objects for a message that may not be written. **Content**: never log secrets or unnecessary personal data. **Exceptions**: pass the throwable as the last argument so the stack trace is kept, and log it **once**, where it is handled, not in every layer that rethrows it.',
+    productionImplications:
+      'Logging is a production dependency: it consumes CPU, disk and money, and a log platform bills by volume. Expected failures logged at `ERROR` train people to ignore alerts. Logs that contain personal data or tokens become a data breach and a compliance problem, and are hard to purge. Without correlation ids, a request that crosses services cannot be followed. Make levels configurable at run time (for example per logger) so that `DEBUG` can be enabled briefly for a single component, and sample or aggregate very frequent events instead of logging each one.',
+    misconceptions: [
+      {
+        claim: 'Everything that goes wrong should be logged at ERROR where it happens.',
+        correction: 'ERROR should mean that someone has to look. Expected outcomes and recovered problems belong at lower levels, and an exception should be logged once, where it is handled.',
+      },
+      {
+        claim: 'Debug statements cost nothing in production when DEBUG is disabled.',
+        correction: 'The call is cheap only if its arguments are cheap. Concatenation or serialisation in the argument runs before the logger checks the level; placeholders defer the formatting, not the evaluation of expensive arguments.',
+      },
+    ],
+    modelAnswer:
+      'The info statement with key=value fields and placeholders is fine, the warn for a retried timeout is fine, and so is a single error log with the throwable in the global handler. Logging every card decline at error is wrong, because it is an expected outcome and would drown real alerts. Serialising the user in a debug message builds the string even when debug is off and leaks personal data. Logging passwords is never acceptable. And log-and-rethrow produces duplicate entries in every layer. I would also add a correlation id to every line, through MDC.',
+    followUps: [
+      {
+        prompt: 'A request id must appear in every log line of a request, including lines written from other threads. How do you do it in a Spring application?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Put the id into the logging context (MDC) in a servlet filter at the start of the request and clear it at the end',
+          'MDC is thread-local: when work moves to another thread or executor, the context must be copied explicitly, for example with a task decorator',
+          'Return the id in a response header and pass it to downstream calls so that logs and traces can be joined across services',
+        ],
+      },
+    ],
+    prerequisites: ['Java exceptions', 'Application logging basics'],
+    versions: [],
+    references: [
+      {
+        title: 'SLF4J user manual',
+        url: 'https://www.slf4j.org/manual.html',
+        kind: 'official',
+        locator: 'Typical usage pattern ({}-placeholders)',
+      },
+      {
+        title: 'OWASP Logging Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html',
+        kind: 'official',
+        locator: 'Data to exclude',
+      },
+    ],
+    hints: ['Ask for each line: who has to act on it, what does it cost when it is off, and what does it reveal?'],
+    estimatedSeconds: 110,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Levels, placeholders and secret exclusion read against the SLF4J manual and the OWASP Logging cheat sheet. Not verified: the rule that SLF4J treats a trailing Throwable as the exception was not located in the fetched page; level convention is the one stated in the prompt.', fingerprint: 'de3a282431dd1374' },
+  },
 ])

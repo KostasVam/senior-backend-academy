@@ -24,6 +24,8 @@ export default defineFoundations('discrete-math', [
     id: 'predicates-and-quantifiers',
     title: 'Predicates and quantifiers',
     audit: { coverage: 'none', found: [], note: 'Nothing covers predicates, quantifiers or their negation.' },
+    deferred:
+      'Quantifier notation and negating for-all and there-exists are rarely asked of backend engineers. Their practical forms (SQL EXISTS versus NOT IN, any-match tests) are only touched on in the boolean-logic lesson, with no objective of their own. Revisit if quantifier items are wanted.',
   },
   {
     id: 'sets-and-set-operations',
@@ -43,6 +45,7 @@ export default defineFoundations('discrete-math', [
       found: [],
       note: 'No item covers relations, injective/surjective functions or composition.',
     },
+    concepts: ['relations-functions-orders'],
   },
   {
     id: 'equivalence-relations',
@@ -56,6 +59,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'The equals contract (reflexive, symmetric, transitive) is tested only via an advanced subclass-symmetry item and union-find; equivalence classes and partitions are never named or assessed.',
     },
+    concepts: ['relations-functions-orders'],
   },
   {
     id: 'partial-orders',
@@ -70,6 +74,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'Topological ordering of dependencies and Comparable consistency appear, but partial order properties (antisymmetry, Hasse diagrams, total vs partial) are not assessed.',
     },
+    concepts: ['relations-functions-orders'],
   },
   {
     id: 'mathematical-induction',
@@ -79,11 +84,14 @@ export default defineFoundations('discrete-math', [
       found: [],
       note: 'No item teaches or assesses induction proofs; loop invariants are the nearest idea.',
     },
+    concepts: ['loop-invariants-and-induction'],
   },
   {
     id: 'proof-by-contradiction',
     title: 'Proof by contradiction',
     audit: { coverage: 'none', found: [], note: 'Nothing covers it.' },
+    deferred:
+      'A formal proof technique with little direct backend use. The pigeonhole argument for hash collisions is taught in the relations lesson without the formal technique, and induction is covered separately. Revisit if a proofs module is added.',
   },
   {
     id: 'invariants',
@@ -103,6 +111,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'Loop invariants (binary search, k-way merge) and the ledger balance invariant are assessed; invariants as a general proof or design tool (preservation, termination, state-machine invariants) are not.',
     },
+    concepts: ['loop-invariants', 'loop-invariants-and-induction'],
   },
   {
     id: 'basic-combinatorics',
@@ -126,6 +135,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'Bloom filter false-positive rates and approximate counting appear only in advanced/expert items; basic probability, expectation and independence are not assessed.',
     },
+    concepts: ['probability-basics'],
   },
   {
     id: 'graph-theory',
@@ -143,6 +153,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'BFS shortest paths, DFS/topological sort, cycles and connected components are covered in a backend setting; formal terminology, trees, bipartiteness, degree and flow are missing.',
     },
+    concepts: ['graph-fundamentals'],
   },
   {
     id: 'recurrence-relations',
@@ -157,6 +168,7 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'Recursive cost and DP recurrences appear (exponential recursion, geometric doubling), but solving recurrences, master theorem and divide-and-conquer analysis are not taught.',
     },
+    concepts: ['recurrence-relations'],
   },
   {
     id: 'applications-to-software-correctness',
@@ -175,5 +187,6 @@ export default defineFoundations('discrete-math', [
       ],
       note: 'Loop invariants and property-based testing of invariants are assessed; pre/postconditions, formal reasoning about correctness and proof of termination are missing.',
     },
+    concepts: ['loop-invariants-and-induction'],
   },
 ])

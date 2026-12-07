@@ -79,4 +79,599 @@ export default defineKnowledge([
       fingerprint: 'e280e73fe4856c70',
     },
   },
+  {
+    id: 'files-and-directories',
+    title: 'Files, directories, links and the page cache',
+    aliases: [
+      'paths',
+      'inode',
+      'hard link',
+      'symbolic link',
+      'symlink',
+      'df vs du',
+      'page cache',
+      'deleted but open file',
+    ],
+    domain: 'linux-infrastructure',
+    summary:
+      'Linux organises files in one directory tree addressed by absolute or relative paths. A directory maps names to inodes, hard links are extra names for one inode, and a symbolic link stores a path. File data is freed only when no name and no open descriptor remain, and the kernel caches file data in otherwise idle memory.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'fs-paths-links',
+        level: 1,
+        text: 'Resolve absolute and relative paths, and distinguish a hard link (another name for the same inode) from a symbolic link (a stored path, which can dangle), including switching a release with a symlink.',
+        relevance: 'essential',
+      },
+      {
+        id: 'fs-inode-deleted',
+        level: 2,
+        text: 'Explain that a directory maps names to inodes and that data is freed only after the last link and the last open descriptor are gone, and use it to explain a disk that stays full after a file was deleted.',
+        relevance: 'expected',
+      },
+      {
+        id: 'fs-page-cache',
+        level: 2,
+        text: 'Explain that the kernel keeps file data in a reclaimable page cache in memory that is otherwise idle, so low free memory alone does not signal memory pressure.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process', 'file-descriptor'],
+    related: ['file-permissions', 'virtual-memory', 'host-resource-monitoring'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-014',
+        objective: 'fs-paths-links',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-015',
+        objective: 'fs-inode-deleted',
+        dimensions: ['mechanism', 'troubleshooting', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-incidents-013',
+        objective: 'fs-page-cache',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'symlink(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/symlink.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'inode(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/inode.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'unlink(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/unlink.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'free(1), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man1/free.1.html',
+        kind: 'official',
+      },
+      {
+        title: 'path_resolution(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/path_resolution.7.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against symlink(7), unlink(2) and free(1). Not verified: nothing run on GNU/Linux (df, du, /proc); journaling and file system types are not covered; fs-page-cache is assessed by one item (sre-incidents-013) that also serves monitoring.',
+      fingerprint: 'e78e62a7d5e2af3d',
+    },
+  },
+  {
+    id: 'shell-pipelines',
+    title: 'Shell commands, redirection, pipes and exit status',
+    aliases: ['stdin stdout stderr', '2>&1', 'redirect', 'pipe', 'pipefail', 'exit code', '&&'],
+    domain: 'linux-infrastructure',
+    summary:
+      'A shell runs programs with arguments and gives each one standard input, output and error (descriptors 0, 1 and 2). Redirections point these at files, a pipe connects the output of one command to the input of the next, and every command ends with an exit status, zero for success, that the shell uses for && and ||.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'infrastructure', subtopic: 'delivery-cloud' },
+    ],
+    objectives: [
+      {
+        id: 'shell-streams-pipes',
+        level: 1,
+        text: 'Use standard input, output and error as descriptors 0, 1 and 2, write redirections with > >> and 2>&1 and know that they apply left to right, and say that a pipe connects the standard output of one command to the standard input of the next.',
+        relevance: 'essential',
+      },
+      {
+        id: 'shell-exit-status',
+        level: 2,
+        text: 'Explain exit status (zero is success), how && and || use it, and why a pipeline reports the status of its last command unless pipefail is set, so a failure can be hidden in CI scripts.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['process', 'file-descriptor'],
+    related: ['environment-variables', 'unix-signals'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-016',
+        objective: 'shell-streams-pipes',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-017',
+        objective: 'shell-exit-status',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Bash Reference Manual: Redirections',
+        url: 'https://www.gnu.org/software/bash/manual/html_node/Redirections.html',
+        kind: 'official',
+      },
+      {
+        title: 'Bash Reference Manual: Pipelines',
+        url: 'https://www.gnu.org/software/bash/manual/html_node/Pipelines.html',
+        kind: 'official',
+      },
+      {
+        title: 'Bash Reference Manual: Lists of commands',
+        url: 'https://www.gnu.org/software/bash/manual/html_node/Lists.html',
+        kind: 'official',
+      },
+      {
+        title: 'pipe(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/pipe.7.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      { tech: 'GNU Bash', range: '5.x', note: 'Redirection order and pipefail behaviour were run in Bash 5.' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Redirection order, >> and pipefail, && and ||, stdout-only pipes run in Bash 5.2 (Git Bash on Windows, not GNU/Linux); pipelines and lists checked against the Bash manual. Not verified: the Redirections manual page (fetch failed); quoting and job control are not covered.',
+      fingerprint: '568ec1ad495c01fd',
+    },
+  },
+  {
+    id: 'environment-variables',
+    title: 'Environment variables and configuration',
+    aliases: ['env vars', 'export', 'environment', 'ENV and ARG', '12-factor config'],
+    domain: 'linux-infrastructure',
+    summary:
+      'The environment is a list of NAME=value strings that a process receives from its parent when it starts. A child gets a copy, a running process does not see later changes made elsewhere, and services use the environment to receive per-environment configuration, including in containers and Kubernetes.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+    ],
+    objectives: [
+      {
+        id: 'env-inheritance',
+        level: 1,
+        text: 'Explain that a process receives a copy of its parent environment at start, that export marks a shell variable for its children, and that a running process does not see later changes, so a changed ConfigMap or variable needs a restart.',
+        relevance: 'essential',
+      },
+      {
+        id: 'env-config',
+        level: 1,
+        text: 'Tell a build-time value (ARG), which is not available in the running container, from a runtime variable (ENV) in a Dockerfile.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['shell-pipelines', 'container-images'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-kubernetes-005',
+        objective: 'env-inheritance',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      { kind: 'question', id: 'infra-containers-007', objective: 'env-config', dimensions: ['recognition'] },
+    ],
+    readings: [
+      {
+        title: 'environ(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/environ.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'Bash Reference Manual: Environment',
+        url: 'https://www.gnu.org/software/bash/manual/html_node/Environment.html',
+        kind: 'official',
+      },
+      {
+        title: 'Dockerfile reference: ARG and ENV',
+        url: 'https://docs.docker.com/reference/dockerfile/#environment-replacement',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against environ(7), the Bash Environment page, Dockerfile reference (ARG not in the final container, ENV persists) and a run showing export, non-export and parent unchanged in Bash. Not verified: secrets handling (only mentioned). env-config rests on one recognition item.',
+      fingerprint: '6f3816f63fffd337',
+    },
+  },
+  {
+    id: 'network-diagnostic-tools',
+    title: 'Network diagnostic tools: dig, ss, curl, tcpdump',
+    aliases: ['dig', 'ss', 'netstat', 'curl', 'tcpdump', 'listening socket', 'bind address', 'connection refused'],
+    domain: 'linux-infrastructure',
+    summary:
+      'Each command-line network tool answers a question at one layer: dig shows what a DNS server answers, ss lists sockets and the processes that own them, curl shows what an HTTP endpoint returns, and tcpdump shows packets on an interface. Diagnosing a connectivity problem means choosing the tool for the layer in doubt.',
+    modules: [
+      { module: 'sre', subtopic: 'incident-recovery' },
+      { module: 'infrastructure', subtopic: 'containers' },
+    ],
+    objectives: [
+      {
+        id: 'net-tool-choice',
+        level: 2,
+        text: 'Choose dig, ss, curl or tcpdump for a given connectivity question, and say which layer each one examines.',
+        relevance: 'expected',
+      },
+      {
+        id: 'net-listen-diagnose',
+        level: 2,
+        text: 'Read the listening sockets of a host, recognise a service bound to the loopback address only, and tell a refused connection from a timeout when diagnosing.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['dns-resolution', 'tcp-connection'],
+    related: ['process', 'file-descriptor', 'host-resource-monitoring'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'sre-incidents-010',
+        objective: 'net-tool-choice',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-incidents-011',
+        objective: 'net-listen-diagnose',
+        dimensions: ['mechanism', 'troubleshooting', 'transfer'],
+      },
+    ],
+    readings: [
+      { title: 'ss(8), Linux manual page', url: 'https://man7.org/linux/man-pages/man8/ss.8.html', kind: 'official' },
+      { title: 'curl manual page', url: 'https://curl.se/docs/manpage.html', kind: 'official' },
+      {
+        title: 'dig, BIND 9 documentation',
+        url: 'https://bind9.readthedocs.io/en/latest/manpages.html',
+        kind: 'official',
+      },
+      { title: 'tcpdump(1) manual page', url: 'https://www.tcpdump.org/manpages/tcpdump.1.html', kind: 'official' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'ss options checked against ss(8). dig, curl and tcpdump roles come from the author reading of their manuals. Not verified: output formats (none claimed); refused versus timed out is stated as typical, not documented.',
+      fingerprint: '2a637c4c3d964bb5',
+    },
+  },
+  {
+    id: 'host-resource-monitoring',
+    title: 'Host resource monitoring: load, CPU and memory',
+    aliases: ['load average', 'top', 'free', 'vmstat', 'iostat', 'uptime', 'available memory', 'iowait'],
+    domain: 'linux-infrastructure',
+    summary:
+      'Host tools report CPU, memory and I/O, and each figure needs the right reading. On Linux the load average counts runnable tasks and tasks in uninterruptible sleep, not CPU percent, and the free memory column ignores the reclaimable page cache that the available column includes.',
+    modules: [
+      { module: 'sre', subtopic: 'incident-recovery' },
+      { module: 'sre', subtopic: 'observability' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+    ],
+    objectives: [
+      {
+        id: 'mon-load',
+        level: 2,
+        text: 'Read a load average against the core count, and explain why it can be high with idle CPUs when tasks wait in uninterruptible sleep for I/O.',
+        relevance: 'expected',
+      },
+      {
+        id: 'mon-memory',
+        level: 2,
+        text: 'Read memory figures: free against available, the page cache, resident against virtual size, and a container working set against heap use, and tell a leak from cache growth.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['virtual-memory', 'cpu-scheduling'],
+    related: ['files-and-directories', 'container-isolation', 'network-diagnostic-tools'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'sre-incidents-012',
+        objective: 'mon-load',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-incidents-013',
+        objective: 'mon-memory',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-incidents-006',
+        objective: 'mon-memory',
+        dimensions: ['troubleshooting', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'proc_loadavg(5), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man5/proc_loadavg.5.html',
+        kind: 'official',
+      },
+      {
+        title: 'free(1), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man1/free.1.html',
+        kind: 'official',
+      },
+      {
+        title: 'proc_meminfo(5), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man5/proc_meminfo.5.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against proc_loadavg(5) and free(1). Not verified: top, vmstat and iostat options and columns (not taught); the JVM working-set claim rests on sre-incidents-006 and the existing reviewed material.',
+      fingerprint: 'a8efc2fe86fffd75',
+    },
+  },
+  {
+    id: 'package-management',
+    title: 'Package management with apt',
+    aliases: ['apt', 'apt-get', 'dpkg', 'yum', 'repository', 'package index', 'version pinning'],
+    domain: 'linux-infrastructure',
+    summary:
+      'A package manager installs software from repositories using a local package index and resolves the dependencies of each package. With apt, update refreshes the index, install adds a package with its dependencies, and upgrade installs newer versions; builds are reproducible only when versions are pinned.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'infrastructure', subtopic: 'delivery-cloud' },
+    ],
+    objectives: [
+      {
+        id: 'pkg-apt-basics',
+        level: 1,
+        text: 'Say what a repository, the package index and a dependency are, and what apt-get update, install and upgrade each do.',
+        relevance: 'essential',
+      },
+      {
+        id: 'pkg-reproducible',
+        level: 2,
+        text: 'Explain why rebuilding an unchanged Dockerfile can install different package versions, and how pinning versions and base image digests trades reproducibility for maintenance.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: [],
+    related: ['container-images', 'deployment-strategies'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-019',
+        objective: 'pkg-apt-basics',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-018',
+        objective: 'pkg-reproducible',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'apt-get(8), Debian manual page',
+        url: 'https://manpages.debian.org/trixie/apt/apt-get.8.en.html',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Dockerfile best practices (apt-get and version pinning)',
+        url: 'https://docs.docker.com/build/building/best-practices/',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'apt',
+        range: 'Debian 13 (trixie) manual',
+        note: 'Other package managers (dnf, apk) follow the same index and dependency model with different commands.',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'update, install, upgrade and version selection checked against Debian apt-get(8); update with install in one RUN and pinning against Docker best practices. Not verified: yum, dnf, apk and dpkg (named only).',
+      fingerprint: 'b5a79acebd221f1e',
+    },
+  },
+  {
+    id: 'container-images',
+    title: 'Container images, layers and Dockerfile instructions',
+    aliases: ['image layers', 'Dockerfile', 'layer cache', 'writable layer', 'CMD and ENTRYPOINT'],
+    domain: 'linux-infrastructure',
+    summary:
+      'An image is a stack of read-only layers, one per instruction that changes files, and a running container adds a thin writable layer. The builder caches each layer and, once an instruction misses the cache, rebuilds all later ones, so a Dockerfile orders instructions from least to most frequently changing.',
+    modules: [{ module: 'infrastructure', subtopic: 'containers' }],
+    objectives: [
+      {
+        id: 'cont-image-layers',
+        level: 1,
+        text: 'Explain that image layers are read-only, that a container adds a writable layer that is lost when the container is removed, and that data to keep belongs in a volume.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cont-dockerfile-instructions',
+        level: 1,
+        text: 'Match the Dockerfile instructions CMD, ENTRYPOINT, ARG, ENV and EXPOSE to their purpose.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cont-layer-cache',
+        level: 2,
+        text: 'Order Dockerfile instructions for the layer cache and find the instruction that invalidates the dependency layer on every build.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['container-isolation', 'package-management', 'environment-variables'],
+    resources: [{ kind: 'primer', id: 'infrastructure/containers' }],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-004',
+        objective: 'cont-image-layers',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-007',
+        objective: 'cont-dockerfile-instructions',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-001',
+        objective: 'cont-layer-cache',
+        dimensions: ['troubleshooting', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Docker documentation: Understanding image layers',
+        url: 'https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/',
+        kind: 'official',
+      },
+      {
+        title: 'Docker documentation: Docker build cache',
+        url: 'https://docs.docker.com/build/cache/',
+        kind: 'official',
+      },
+      {
+        title: 'Dockerfile reference',
+        url: 'https://docs.docker.com/reference/dockerfile/',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Layer and writable-layer claims rest on the reviewed containers primer; CMD, ENTRYPOINT (exec form), EXPOSE and ARG checked against the Dockerfile reference. Not verified: layer-cache rules beyond the existing items. Instruction is split between the containers primer and the Linux lesson.',
+      fingerprint: '0fd4ed2dd2c9d3ac',
+    },
+  },
+  {
+    id: 'deployment-strategies',
+    title: 'Deployment strategies: rolling, blue-green and canary',
+    aliases: ['rolling update', 'blue-green', 'canary', 'recreate', 'rollback', 'maxSurge', 'maxUnavailable'],
+    domain: 'linux-infrastructure',
+    summary:
+      'A deployment strategy decides how a new version replaces the old one and how fast it can be undone. Rolling replaces instances gradually, blue-green switches traffic between two full environments, canary exposes a small share of traffic first, and recreate stops everything before starting the new version.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'delivery-cloud' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+    ],
+    objectives: [
+      {
+        id: 'deploy-strategy-choice',
+        level: 2,
+        text: 'Choose between rolling, blue-green, canary and recreate for a change, by its risk, its compatibility between versions and the capacity available.',
+        relevance: 'expected',
+      },
+      {
+        id: 'deploy-rolling-settings',
+        level: 3,
+        text: 'Set the surge and unavailability limits of a rolling update so that a service with no spare capacity keeps its serving capacity during the rollout.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: [],
+    related: ['container-images', 'package-management'],
+    resources: [{ kind: 'primer', id: 'infrastructure/delivery-cloud' }],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-delivery-001',
+        objective: 'deploy-strategy-choice',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-delivery-002',
+        objective: 'deploy-rolling-settings',
+        dimensions: ['application', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Kubernetes documentation: Deployments, rolling update',
+        url: 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'maxSurge, maxUnavailable, defaults, rounding, minReadySeconds and Recreate checked against the Kubernetes Deployment page. Blue-green and canary come from the reviewed delivery primer and are not tied to a fetched source. Plain-host deployment is only touched on.',
+      fingerprint: '981f0b69e18c31c1',
+    },
+  },
 ])

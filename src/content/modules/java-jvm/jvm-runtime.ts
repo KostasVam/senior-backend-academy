@@ -1763,4 +1763,82 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
         'Checked against getrlimit(2), proc_pid_fd(5), proc_pid_limits(5), open(2) and pthreads(7); the exhibit counts were recomputed. EMFILE from socket and accept, and leak-hunting practice, are not checked against a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'java-runtime-018',
+    tags: ['javac', 'bytecode', 'class-file-version', 'jdk-jre'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Running a class compiled by a newer JDK on an older Java runtime',
+    prompt:
+      'A build server compiles a service with `javac` from JDK 17 and default options. The resulting `.class` files are copied to a host that has only a Java 11 runtime installed, and the service is started with `java -cp app Main`. The code uses only classes that also exist in Java 11. What happens?',
+    options: [
+      {
+        id: 'version-error',
+        text: 'The JVM rejects the classes with `UnsupportedClassVersionError`, because their class file version, 61, is newer than the 45 to 55 that Java 11 accepts.',
+        rationale:
+          'Correct. `javac` stamps each class file with a format version (61 for Java 17). A JVM rejects class files newer than it knows when it loads them, before running any code. `--release 11` produces version 55 files and checks the API against Java 11.',
+      },
+      {
+        id: 'portable',
+        text: 'It runs unchanged, because bytecode is platform independent and Java versions are compatible in both directions when the same API is used.',
+        rationale:
+          'Bytecode is independent of the operating system and CPU, not of the class file version. Compatibility goes one way: newer JVMs run older class files, not the other way round.',
+      },
+      {
+        id: 'late-failure',
+        text: 'It starts, and fails later with `NoSuchMethodError` or `NoClassDefFoundError` where the code calls APIs that Java 11 does not have.',
+        rationale:
+          'Missing APIs can cause such errors when `javac` is run without `--release`, but the version check happens first, when each class is loaded. Here the very first class fails, whatever APIs it uses.',
+      },
+      {
+        id: 'language-features',
+        text: 'It fails only if the source used language features newer than Java 11, such as records, because the JVM checks which features are used.',
+        rationale:
+          'The JVM does not know the source language. It checks the class file version number, which `javac` sets from the target release whether or not a new feature was used.',
+      },
+      {
+        id: 'recompile',
+        text: 'The Java 11 launcher recompiles the class files for the older release when it starts, which makes the first start slower.',
+        rationale:
+          'The launcher never recompiles class files. The JVM interprets bytecode and its JIT compiler turns hot methods into machine code at run time, but a class file with a newer version is rejected, not translated.',
+      },
+    ],
+    answer: 'version-error',
+    explanation:
+      'The Java platform separates three steps. **`javac`** (part of the JDK, not of a plain runtime) translates source into **bytecode** stored in `.class` files. Each file starts with a format version (`major_version`; JVMS 4.1 maps 55 to Java SE 11 and 61 to Java SE 17). The **JVM** loads class files, checks them, and executes the bytecode, first interpreting and then compiling hot code to machine code (the JIT).\n\nA JVM implementing Java SE N accepts exactly the class file versions up to its own, so a Java 11 JVM refuses version 61 with `java.lang.UnsupportedClassVersionError`. The reverse is fine: a Java 17 JVM runs version 55 files.\n\nTo target an older runtime, compile with `javac --release 11` (or the equivalent Maven or Gradle setting). It sets the class file version *and* restricts the API to what Java 11 offers, which the older `-source` and `-target` flags alone do not.\n\nThe JDK is the development kit (compiler, `jar`, `javap`, diagnostic tools plus a runtime); a JRE is the runtime part only.',
+    productionImplications:
+      'Mismatched build and runtime JDK versions are a classic deployment failure that appears only on the first start in the target environment. Pin the JDK in the build, set `--release` (or the toolchain) to the oldest runtime you deploy to, and run the same Java major version in test and production. Container images make this explicit: build in a JDK image, run in a runtime image of the same major version.',
+    misconceptions: [
+      {
+        claim: 'Compiled once, runs anywhere means any JVM can run any class file.',
+        correction: 'Class files are portable across operating systems and CPUs. A JVM still rejects class files whose version is newer than it supports.',
+      },
+      {
+        claim: 'The JDK and the JRE are different languages or versions of the language.',
+        correction: 'The JDK contains the tools for developing (`javac`, `jar`, `javap`) in addition to a runtime. The JRE is just the runtime: JVM and class library.',
+      },
+    ],
+    modelAnswer:
+      'It fails at startup with UnsupportedClassVersionError. javac writes a class file version, 61 for Java 17, and a Java 11 JVM only accepts versions up to 55, checked when it loads the first class. Bytecode is portable across operating systems, but compatibility only goes forward. The fix is to compile with release 11, which sets the version and restricts the API, or to run on a Java 17 runtime, and to keep the build JDK and the runtime aligned in the pipeline.',
+    followUps: [
+      {
+        prompt: 'What does `--release 11` give you that `-source 11 -target 11` does not?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          '`--release` also compiles against the API signatures of Java 11, so a call to a newer method is a compile error',
+          '`-source` and `-target` alone compile against the JDK 17 class library, so such calls compile and fail at run time with `NoSuchMethodError`',
+        ],
+      },
+    ],
+    prerequisites: ['Compiling and running a Java program'],
+    versions: [{ tech: 'Java', range: '11 to 17', note: 'Class file major versions: 55 for Java SE 11, 61 for Java SE 17.' }],
+    references: [
+      { title: 'The Java Virtual Machine Specification, SE 17, section 4.1: The ClassFile Structure', url: 'https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-4.html', kind: 'spec' },
+      { title: 'UnsupportedClassVersionError (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/UnsupportedClassVersionError.html', kind: 'official' },
+      { title: 'The javac command (JDK 17)', url: 'https://docs.oracle.com/en/java/javase/17/docs/specs/man/javac.html', kind: 'official' },
+    ],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'versions'], limitations: 'JVMS 17 table 4.1-A (55 is Java 11, 61 is Java 17, a JVM accepts 45 up to its own), the UnsupportedClassVersionError API and the javac --release text read; javac -source 11 versus --release 11 run on JDK 17 (API checked only with --release). Not run: a JDK 17 class file on a real Java 11 JVM (none installed).', fingerprint: 'f58595d6ac3c35c2' },
+  },
 ])

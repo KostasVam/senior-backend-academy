@@ -970,4 +970,351 @@ export default defineQuestions('sre', 'incident-recovery', [
       fingerprint: '385533d42224bed5',
     },
   },
+  {
+    id: 'sre-incidents-010',
+    tags: ['networking-tools', 'dig', 'ss', 'curl', 'tcpdump'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Which tool answers which connectivity question',
+    prompt: 'During an incident on a Linux host, each question on the left has to be answered with the command-line tool that answers it most directly. Match each question with its tool. One tool is not used.',
+    left: [
+      {
+        id: 'resolve',
+        text: 'Which addresses does the name `orders.internal` resolve to when asked of a specific DNS server?',
+      },
+      {
+        id: 'listen',
+        text: 'Is any process listening on TCP port 8080 on this host, on which address, and which process owns the socket?',
+      },
+      {
+        id: 'http',
+        text: 'What status line and headers does the HTTP endpoint return, without downloading the body?',
+      },
+      {
+        id: 'packets',
+        text: 'Do packets for port 8080 reach this host\'s network interface at all, whether or not anything accepts them?',
+      },
+    ],
+    right: [
+      {
+        id: 'dig',
+        text: '`dig`',
+      },
+      {
+        id: 'ss',
+        text: '`ss -ltnp`',
+      },
+      {
+        id: 'curl',
+        text: '`curl -I`',
+      },
+      {
+        id: 'tcpdump',
+        text: '`tcpdump`',
+      },
+      {
+        id: 'ps',
+        text: '`ps`',
+      },
+    ],
+    pairs: {
+      resolve: 'dig',
+      listen: 'ss',
+      http: 'curl',
+      packets: 'tcpdump',
+    },
+    explanation: '`dig` queries DNS servers and shows what they answer; the `@server` argument chooses the server. `ss` dumps socket statistics: `-l` lists listening sockets, `-t` limits to TCP, `-n` prints numbers instead of names, and `-p` shows the processes using the sockets. `curl -I` fetches the headers only, using a HEAD request. `tcpdump` prints the packets seen on a network interface, which shows whether traffic arrives even when no process accepts it, and usually needs elevated privileges. `ps` lists processes and does not show sockets.',
+    productionImplications: 'Working from the bottom up avoids guessing: name resolution (`dig`), then whether the service listens where you expect (`ss`), then what the application answers (`curl`), and packet capture (`tcpdump`) only when the layers above do not explain the symptom. Each tool answers one layer, so an answer from one tool says nothing about the others.',
+    misconceptions: [
+      {
+        claim: 'If curl works from the host, the service is reachable from everywhere.',
+        correction: 'It shows only that the service answers on the address used from this host. Other clients may use another address, another path or another resolver.',
+      },
+    ],
+    modelAnswer: 'dig for DNS answers from a chosen server, ss -ltnp for listening sockets and their owning processes, curl -I for the HTTP status and headers, and tcpdump for the packets on an interface. Use them layer by layer.',
+    followUps: [
+      {
+        prompt: 'What is the difference between "connection refused" and a timeout?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Refused typically means the host answered but nothing accepts connections on that address and port',
+          'A timeout typically means packets were dropped or the host is unreachable',
+          'Both are symptoms; ss and tcpdump show which layer is at fault',
+        ],
+      },
+    ],
+    prerequisites: ['DNS resolution', 'TCP connections'],
+    versions: [],
+    references: [
+      {
+        title: 'ss(8), Linux manual page: socket statistics and the -l, -t, -n, -p options',
+        url: 'https://man7.org/linux/man-pages/man8/ss.8.html',
+        kind: 'official',
+      },
+      {
+        title: 'dig, BIND 9 documentation: interrogating DNS name servers',
+        url: 'https://bind9.readthedocs.io/en/latest/manpages.html',
+        kind: 'official',
+      },
+      {
+        title: 'curl manual page: -I, --head',
+        url: 'https://curl.se/docs/manpage.html',
+        kind: 'official',
+      },
+      {
+        title: 'tcpdump(1) manual page: dumping traffic on a network interface',
+        url: 'https://www.tcpdump.org/manpages/tcpdump.1.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations:
+        'Key and pairs read; ss options checked against ss(8); dig, curl and tcpdump roles from their documentation pages by the author, not re-fetched. Not verified: tool output formats (none claimed).',
+      fingerprint: '01d446ad460f7555',
+    },
+  },
+  {
+    id: 'sre-incidents-011',
+    tags: ['networking-tools', 'ss', 'listening-socket', 'loopback', 'bind-address'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Works on the host, refused from another machine',
+    prompt: 'A fictional `report-api` has just been deployed on a host. On that host `curl http://localhost:8080/health` returns the expected response. From a different machine, `curl http://report-host:8080/health` fails at once with "connection refused". The engineer runs `ss -ltn` on the host and finds a listening TCP socket on port 8080 whose local address is the loopback address `127.0.0.1`. Which conclusion and action fit?',
+    options: [
+      {
+        id: 'loopback-bind',
+        text: 'The service is bound to the loopback address only, so it accepts local connections and nothing arriving on the host\'s network address. Rebind it to `0.0.0.0` and restart.',
+        rationale: 'Correct. A socket bound to 127.0.0.1 is reachable only through the loopback interface. The immediate refusal is consistent with the host answering and nothing accepting connections for that address and port.',
+      },
+      {
+        id: 'dns',
+        text: 'The name `report-host` resolves to the wrong address, so fix the DNS record for it and wait for the old record to expire from the resolver caches.',
+        rationale: 'A wrong record would normally send the client to another machine or fail the lookup. The host here is reached and the local socket list already shows the cause.',
+      },
+      {
+        id: 'firewall-drop',
+        text: 'A firewall silently drops the packets that arrive from the other machine, so open port 8080 in the host firewall and in any network firewall.',
+        rationale: 'A firewall that drops packets typically makes the client wait until it times out. An immediate refusal means the host rejected the connection, and the listening address explains why.',
+      },
+      {
+        id: 'app-crash',
+        text: 'The application crashed after it started and is only half running, so restart it with the same settings and the problem will then disappear.',
+        rationale: 'The service answers on localhost and appears in the listening sockets, so it is running. Restarting it with the same bind address gives the same result.',
+      },
+    ],
+    answer: 'loopback-bind',
+    explanation: 'A server socket is bound to an **address and a port**. Binding to the loopback address `127.0.0.1` accepts only connections made through the loopback interface, which means from the same host. Binding to `0.0.0.0` accepts connections arriving on any IPv4 address of the host, and binding to a specific address accepts that address only. `ss -ltn` lists the listening TCP sockets with their local address and port, so it shows which of these was configured, and with `-p` which process owns the socket.\n\nThe difference between the two failures guides the diagnosis. A connection refused at once means a host answered and no socket accepted the connection. A timeout usually means packets were dropped on the way. In this case the first points to the bind address rather than to a network filter.',
+    productionImplications: 'Many frameworks bind to localhost by default for safety in development, which then fails in a container or on a server. Inside a container the service must listen on `0.0.0.0` or the container\'s own address for published ports to work. Always check the bind address with `ss` before changing firewalls.',
+    misconceptions: [
+      {
+        claim: 'If it works with localhost, the service is reachable from other machines.',
+        correction: 'Localhost uses the loopback interface only. Another machine must reach an address the socket is bound to.',
+      },
+    ],
+    modelAnswer: 'The listening socket is bound to 127.0.0.1, so only local connections are accepted. An immediate refusal from another machine fits a host that answered with nothing accepting on that address, whereas a firewall drop would normally time out. Rebind the service to 0.0.0.0 or the host address and verify with ss -ltn.',
+    followUps: [
+      {
+        prompt: 'Why must a service in a container listen on 0.0.0.0 for a published port to work?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The published port forwards traffic to the container\'s own network interface, not to its loopback',
+          'A socket bound to the container\'s localhost accepts only connections made inside the container',
+        ],
+      },
+    ],
+    prerequisites: ['TCP connections', 'Bind address and port'],
+    versions: [],
+    references: [
+      {
+        title: 'ss(8), Linux manual page: listing listening sockets (-l, -t, -n, -p)',
+        url: 'https://man7.org/linux/man-pages/man8/ss.8.html',
+        kind: 'official',
+      },
+      {
+        title: 'curl manual page',
+        url: 'https://curl.se/docs/manpage.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations:
+        'Key and distractors read; ss -l/-t/-n options checked against ss(8). Not verified: refused versus timeout is stated as typical; bind to 0.0.0.0 and container publishing are general networking knowledge.',
+      fingerprint: '2a6694fe798fbcd2',
+    },
+  },
+  {
+    id: 'sre-incidents-012',
+    tags: ['load-average', 'uninterruptible-sleep', 'io-wait', 'resource-monitoring'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A load average of 12 on four cores with idle CPUs',
+    prompt: 'A Linux host has 4 cores. Its one-, five- and fifteen-minute load averages are about 12, 11 and 9. `top` shows the CPUs mostly idle, and a process listing shows many of the service\'s processes in state `D` (uninterruptible sleep) while they wait for reads from a slow network file system. Which interpretation fits?',
+    options: [
+      {
+        id: 'io-wait',
+        text: 'On Linux the load average counts runnable tasks and tasks in uninterruptible sleep, usually waiting for I/O. High load with idle CPUs points to I/O, here the file system, not to a lack of cores.',
+        rationale: 'Correct. The kernel documentation defines the load figures as the number of jobs in the run queue (state R) or waiting for disk I/O (state D), averaged over 1, 5 and 15 minutes.',
+      },
+      {
+        id: 'cpu-bound',
+        text: 'Twelve tasks are using the CPU all the time, so the host is CPU-bound and needs at least twelve cores to cope with the demand that it sees, as the load average of twelve shows clearly.',
+        rationale: 'Tasks in state D are not using CPU, and `top` shows idle CPUs. The load counts them anyway, which is why load alone cannot tell the two cases apart.',
+      },
+      {
+        id: 'percent',
+        text: 'A load average of 12 means the four CPUs are 1200% utilised, which `top` has wrongly rounded down to show them as nearly idle.',
+        rationale: 'Load average is not a utilisation percentage. It averages a count of tasks.',
+      },
+      {
+        id: 'memory',
+        text: 'The load average mainly measures memory pressure on the host, so the right fix is to add RAM and to enable more swap space.',
+        rationale: 'Memory shortage can contribute through swapping, but the load figure counts tasks in R and D state and nothing in this evidence points to memory.',
+      },
+    ],
+    answer: 'io-wait',
+    explanation: 'The Linux **load average** is an exponentially damped average, over 1, 5 and 15 minutes, of the number of tasks that are runnable (state `R`) or in uninterruptible sleep (state `D`, typically waiting for disk or network file system I/O). It is a count of demand, not a percentage. Comparing it with the number of cores tells you whether more tasks want to run than there are cores, but only when the tasks are in state R. To tell the cases apart, look at CPU utilisation split by user, system and I/O wait, at the states of the processes, and at I/O statistics.\n\nHere, the CPU is idle, tasks are in state D and the load is high, so the bottleneck is I/O.',
+    productionImplications: 'Alerting on load average alone causes false alarms and missed problems. Pair it with CPU utilisation and I/O latency, and read the trend across the three averages: 12, 11 and 9 shows demand rising over 15 minutes. Compare with the core count only after checking what the tasks are waiting for.',
+    misconceptions: [
+      {
+        claim: 'A high load average always means the CPU is busy.',
+        correction: 'On Linux it also counts tasks waiting for I/O in uninterruptible sleep.',
+      },
+      {
+        claim: 'A load of 4 on a 4-core machine is a percentage of 100%.',
+        correction: 'It is an average count of tasks wanting to run, which is comparable with the core count but is not a percentage.',
+      },
+    ],
+    modelAnswer: 'On Linux the load average counts runnable tasks and tasks in uninterruptible sleep, so a load far above the core count with idle CPUs and processes in state D means tasks are waiting for I/O. Check I/O latency and the storage, not core count.',
+    followUps: [
+      {
+        prompt: 'How would you tell a CPU-bound host from an I/O-bound host with the same load?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Look at CPU utilisation split into user, system and I/O wait',
+          'Look at process states, R for runnable and D for waiting',
+          'Check I/O statistics such as device latency and queue depth',
+        ],
+      },
+    ],
+    prerequisites: ['CPU scheduling', 'Process states'],
+    versions: [],
+    references: [
+      {
+        title: 'proc_loadavg(5), Linux manual page: the load average fields',
+        url: 'https://man7.org/linux/man-pages/man5/proc_loadavg.5.html',
+        kind: 'official',
+      },
+      {
+        title: 'sched(7), Linux manual page: runnable threads and the scheduler',
+        url: 'https://man7.org/linux/man-pages/man7/sched.7.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations:
+        'Key and distractors read; load average definition (R and D states, 1/5/15 minutes) confirmed in proc_loadavg(5). Not verified: process state D behaviour on network file systems beyond that page.',
+      fingerprint: 'a4d670f2e0e7c303',
+    },
+  },
+  {
+    id: 'sre-incidents-013',
+    tags: ['free', 'page-cache', 'available-memory', 'resource-monitoring', 'false-alarm'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Almost no free memory, and nothing is wrong',
+    prompt: 'A fictional host with 16 GiB of RAM runs a service that reads and writes large files. A monitoring rule pages the on-call engineer when the "free" memory reported by `free` is under 5%. The page fires. The output shows the `free` column at about 300 MiB, the `buff/cache` column at about 11 GiB and the `available` column at about 12 GiB. Swap is almost unused and the service responds normally. Which interpretation and action fit?',
+    options: [
+      {
+        id: 'reclaimable-cache',
+        text: 'The kernel fills idle memory with a reclaimable file cache; `available` estimates what new applications can use without swapping. Alert on available memory and swap, not on the free column.',
+        rationale: 'Correct. The `free` column is unused memory. The `available` column accounts for reclaimable page cache, so about 12 GiB is usable here.',
+      },
+      {
+        id: 'leak',
+        text: 'The service is leaking memory, so restart it now and schedule a restart of the service every night until the cause has been found.',
+        rationale: 'Nothing in the evidence points to a leak: the memory is in `buff/cache`, swap is quiet and the service is healthy.',
+      },
+      {
+        id: 'drop-caches',
+        text: 'The cache must be dropped regularly with a command that clears it, otherwise the host will eventually run out of memory for applications, because the kernel never gives cache pages back by itself.',
+        rationale: 'The kernel reclaims cache when applications need memory. Dropping it forces files to be read from disk again and slows the service.',
+      },
+      {
+        id: 'add-ram',
+        text: 'The host is almost out of memory, so add more RAM to the machine until the free column stays above 5% of the total.',
+        rationale: 'Added RAM would also be used for cache and the free column would fall again. The metric is wrong, not the capacity.',
+      },
+    ],
+    answer: 'reclaimable-cache',
+    explanation: 'Linux uses memory that no process needs for the **page cache**, a cache of file contents. Reads and writes go through it, so repeated reads of a file are served from RAM. When a process needs memory, the kernel gives up cache pages first. So a healthy, busy host normally shows little *free* memory. `free` reports `free` as unused memory, `buff/cache` as the sum of buffers and cache, and `available` as an estimate of the memory available for starting new applications without swapping, which includes reclaimable cache.\n\nThe signs of real memory pressure are different: `available` becoming small, heavy swap activity, a growing resident size of a process, and the kernel killing processes for memory.',
+    productionImplications: 'False memory alerts on the free column are common and teach teams to ignore pages. Use available memory, swap in and out, and per-process or per-container working set. Remember that the working set of a container can include cache that is charged to it, so inspect which part is reclaimable before declaring a leak.',
+    misconceptions: [
+      {
+        claim: 'Low free memory means the host is running out of memory.',
+        correction: 'It usually means the kernel is using the memory for caching. Check `available` and swap activity.',
+      },
+      {
+        claim: 'The page cache is lost memory that applications cannot use.',
+        correction: 'It is reclaimed when applications need memory.',
+      },
+    ],
+    modelAnswer: 'The free column is unused memory, and the kernel deliberately fills spare memory with the page cache, which is reclaimable. The available column estimates memory usable without swapping, about 12 GiB here, and swap is quiet. Alert on available memory and swap activity, and investigate per-process growth for leaks.',
+    followUps: [
+      {
+        prompt: 'What is the difference between a process\'s virtual size and its resident size?',
+        difficulty: 'foundational',
+        keyPoints: [
+          'Virtual size is the address space mapped, resident size is the part currently in RAM',
+          'Memory limits and pressure concern the resident part',
+        ],
+      },
+    ],
+    prerequisites: ['Page cache', 'Virtual and resident memory'],
+    versions: [],
+    references: [
+      {
+        title: 'free(1), Linux manual page: the free, buff/cache and available columns',
+        url: 'https://man7.org/linux/man-pages/man1/free.1.html',
+        kind: 'official',
+      },
+      {
+        title: 'proc_meminfo(5), Linux manual page: MemAvailable and the page cache',
+        url: 'https://man7.org/linux/man-pages/man5/proc_meminfo.5.html',
+        kind: 'official',
+      },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations:
+        'Key and distractors read; free, buff/cache and available confirmed in free(1); reclaimable page cache from the author reading of proc_meminfo(5). Not verified: MemAvailable estimate details; container cache charging.',
+      fingerprint: 'bff3b44e1af49ac1',
+    },
+  },
 ])

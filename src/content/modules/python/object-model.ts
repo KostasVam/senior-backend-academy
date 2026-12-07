@@ -830,4 +830,395 @@ export default defineQuestions('python', 'object-model', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'python-object-009',
+    tags: ['truthiness', 'str', 'bytes', 'none', 'built-in-types'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Truth values, string methods and indexing bytes',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def describe(value):
+              return "set" if value else "unset"
+
+
+          print(describe(0), describe("0"), describe([0]), describe({}), describe(None))
+
+          name = "ledger"
+          name.upper()
+          print(name)
+          print(b"ab"[0], "ab"[0])
+        `,
+        expectedOutput: 'unset set set unset unset\nledger\n97 a\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: 'Line 1 `unset unset set unset unset`, line 2 `ledger`, line 3 `97 a`',
+        rationale:
+          'This treats the string `"0"` as false because of the digit. Truth testing looks at emptiness, not at what the text means: any non-empty string is true.',
+      },
+      {
+        id: 'b',
+        text: 'Line 1 `unset set set unset unset`, line 2 `ledger`, line 3 `97 a`',
+        rationale:
+          'Correct. Zero, empty containers and `None` are false; a non-empty string and a non-empty list are true whatever they contain. `str.upper()` returns a new string, so `name` is unchanged. Indexing `bytes` gives an `int`, indexing `str` gives a one-character `str`.',
+      },
+      {
+        id: 'c',
+        text: 'Line 1 `unset set set unset unset`, line 2 `LEDGER`, line 3 `97 a`',
+        rationale:
+          'This assumes `upper()` changes the string in place. Strings are immutable, so every string method returns a new object and the call on its own line discards it.',
+      },
+      {
+        id: 'd',
+        text: 'Line 1 `unset set unset unset unset`, line 2 `ledger`, line 3 `97 a`',
+        rationale:
+          'This treats `[0]` as false because it contains a falsy element. A list is true when it has at least one element, whatever the elements are.',
+      },
+      {
+        id: 'e',
+        text: 'Line 1 `unset set set unset unset`, line 2 `ledger`, line 3 `a a`',
+        rationale:
+          'Indexing a `bytes` object yields an integer (the byte value 97), not a one-byte `bytes` or a character. Slicing (`b"ab"[0:1]`) would give `b\'a\'`.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      'Python decides truth by a few fixed rules. Numbers equal to zero, `None`, and empty sequences, mappings and sets are false; every other object is true unless its class defines `__bool__` or `__len__` differently. So `0`, `{}` and `None` are `unset`, while `"0"` (a non-empty string) and `[0]` (a non-empty list) are `set`.\n\n`str` and `bytes` are immutable. `name.upper()` builds and returns a new string; since the result is not bound to a name it is lost, and `name` still refers to `"ledger"`.\n\n`bytes` is a sequence of integers in the range 0 to 255, so `b"ab"[0]` is `97`. A `str` is a sequence of characters, so `"ab"[0]` is the one-character string `\'a\'`. The two types are not interchangeable: `"ab" == b"ab"` is `False`, and network and file APIs return `bytes` that must be decoded explicitly.',
+    productionImplications:
+      'Truthiness bugs hide in validation code: `if not amount` rejects a legitimate zero, and `if value` accepts the string `"false"` read from an environment variable or a form. Prefer explicit tests (`is None`, `== 0`, `len(x) == 0`) when the distinction matters. Calling a string method and ignoring the result is a common silent bug, caught by linters; forgetting to decode `bytes` from a socket or hash function surfaces as a `TypeError` far from its cause.',
+    misconceptions: [
+      {
+        claim: 'A non-empty string like "0" or "False" is false because of what it says.',
+        correction:
+          'Truth testing checks emptiness, not content. Parse the text (`int(s)`, `s.lower() == \'true\'`) if you need its meaning.',
+      },
+      {
+        claim: 'String methods such as upper() or replace() change the string they are called on.',
+        correction:
+          'Strings are immutable. Methods return new strings, so the result must be assigned or used.',
+      },
+    ],
+    modelAnswer:
+      'Zero, None and empty containers are false, and everything else is true, so the string zero and a list holding a zero are both true. Strings are immutable, so upper returns a new string and name stays ledger. Indexing bytes gives an integer, so the first byte of ab is ninety-seven, while indexing the string gives the letter a. I prefer explicit checks like is None when zero or empty is a valid value.',
+    followUps: [
+      {
+        prompt: 'Why is `if not items:` usually preferred to `if len(items) == 0:` for a list, and when is it wrong?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Empty containers are false, so it is idiomatic and works for any sized container',
+          'It is wrong when `None` and an empty list mean different things, or when the value is a number where 0 is valid',
+          'Use `is None` for the absent case and compare explicitly for the others',
+        ],
+      },
+    ],
+    prerequisites: ['Names and objects'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Standard Library: Truth Value Testing', url: 'https://docs.python.org/3/library/stdtypes.html#truth-value-testing', kind: 'official' },
+      { title: 'The Python Standard Library: Text and binary sequence types', url: 'https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str', kind: 'official' },
+    ],
+    hints: ['Which of the five values would an empty `if` treat as empty or zero?'],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'a22a02941ca6feac', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-object-010',
+    tags: ['dict', 'set', 'dict-views', 'set-operations', 'built-in-types'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Dictionary lookups, live views and set algebra',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          stock = {"eur": 3, "usd": 0}
+          print(stock.get("gbp"), stock.get("gbp", 0), stock.setdefault("jpy", 7), len(stock))
+          keys = stock.keys()
+          stock["chf"] = 1
+          print(list(keys))
+          a = {1, 2, 3}
+          b = {3, 4}
+          print(sorted(a | b), sorted(a & b), sorted(a - b))
+        `,
+        expectedOutput: 'None 0 7 3\n[\'eur\', \'usd\', \'jpy\', \'chf\']\n[1, 2, 3, 4] [3] [1, 2]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: 'Line 1 `None 0 7 3`; line 2 `[\'eur\', \'usd\', \'jpy\']`; line 3 `[1, 2, 3, 4] [3] [1, 2]`',
+        rationale:
+          'This treats `keys()` as a snapshot. A dictionary view is live: it reflects entries added after it was created, so `\'chf\'` appears.',
+      },
+      {
+        id: 'b',
+        text: 'Line 1 `None 0 7 3`; line 2 `[\'eur\', \'usd\', \'jpy\', \'chf\']`; line 3 `[1, 2, 3, 4] [3] [1, 2]`',
+        rationale:
+          'Correct. `get` returns the default (`None` if omitted) without inserting; `setdefault` inserts and returns the value; the view is live and keeps insertion order; `|` is union, `&` intersection and `-` difference.',
+      },
+      {
+        id: 'c',
+        text: 'Line 1 `None 0 7 2`; line 2 `[\'eur\', \'usd\', \'jpy\', \'chf\']`; line 3 `[1, 2, 3, 4] [3] [1, 2]`',
+        rationale:
+          'This assumes `setdefault` only returns the default. It also stores it, and the arguments are evaluated left to right, so `len(stock)` already sees three entries.',
+      },
+      {
+        id: 'd',
+        text: 'Line 1 `0 0 7 3`; line 2 `[\'chf\', \'eur\', \'jpy\', \'usd\']`; line 3 `[1, 2, 3, 4] [3] [1, 2]`',
+        rationale:
+          '`get` without a default returns `None`, not `0`, and dictionaries keep insertion order (guaranteed since Python 3.7), they do not sort their keys.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      '**`get` and `setdefault`.** `d.get(k)` returns `d[k]` or `None`, and `d.get(k, default)` returns the default; neither changes the dictionary. `d.setdefault(k, v)` returns `d[k]` if present, otherwise inserts `v` and returns it. Python evaluates the arguments of `print` left to right, so by the time `len(stock)` runs the dictionary has three entries.\n\n**Views are live.** `keys()`, `values()` and `items()` return view objects over the dictionary, not copies. A key added later shows up when the view is read. Iteration follows insertion order, a language guarantee since Python 3.7.\n\n**Set algebra.** `a | b` is the union, `a & b` the intersection, `a - b` the elements of `a` not in `b`. Sets have no order, which is why the program sorts before printing.',
+    productionImplications:
+      '`get` with a default and `setdefault` (or `collections.defaultdict`) replace most check-then-insert code. Remember that views are live when you keep one: adding or deleting entries while iterating over its view may raise `RuntimeError`. Sets turn many quadratic list scans into linear work (membership is expected constant time), and set algebra expresses reconciliation (`expected - actual`) directly; never rely on set iteration order in output or tests.',
+    misconceptions: [
+      {
+        claim: 'dict.keys() returns a list copy of the keys at that moment.',
+        correction:
+          'It returns a live view. Wrap it in `list(...)` when a snapshot is needed.',
+      },
+      {
+        claim: 'setdefault only reads, like get with a default.',
+        correction:
+          'It inserts the default when the key is missing, so it mutates the dictionary.',
+      },
+    ],
+    modelAnswer:
+      'get returns the default or None and never inserts, while setdefault inserts the value when the key is missing and returns it, so the dictionary has three entries by the time length is evaluated. keys returns a live view in insertion order, so the key added afterwards appears. For sets, bar is union, ampersand is intersection and minus is difference, giving one to four, three, and one and two.',
+    followUps: [
+      {
+        prompt: 'When would you choose `collections.defaultdict` over `setdefault`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Grouping or counting where every missing key starts from the same factory, such as `defaultdict(list)`',
+          '`defaultdict` creates the value on a missing-key lookup, so plain reads can insert entries; use `get` when you must not insert',
+          '`setdefault` builds its default argument on every call, even when the key exists',
+        ],
+      },
+    ],
+    prerequisites: ['Names and objects'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Standard Library: Mapping types, dict', url: 'https://docs.python.org/3/library/stdtypes.html#typesmapping', kind: 'official' },
+      { title: 'The Python Standard Library: Dictionary view objects', url: 'https://docs.python.org/3/library/stdtypes.html#dict-views', kind: 'official' },
+      { title: 'The Python Standard Library: Set types', url: 'https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset', kind: 'official' },
+    ],
+    hints: ['Is `keys()` a copy or something that follows the dictionary?'],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '7652d3ea69067246', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-object-011',
+    tags: ['classes', 'class-attributes', 'inheritance', 'super', 'init'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Class attributes, instance attributes and super()',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          class Account:
+              currency = "EUR"
+              audit = []
+
+              def __init__(self, owner):
+                  self.owner = owner
+                  self.balance = 0
+
+              def deposit(self, amount):
+                  self.balance += amount
+                  self.audit.append((self.owner, amount))
+
+
+          class Savings(Account):
+              currency = "USD"
+
+              def __init__(self, owner, rate):
+                  super().__init__(owner)
+                  self.rate = rate
+
+
+          a = Account("ana")
+          s = Savings("bo", 0.02)
+          a.deposit(10)
+          s.deposit(5)
+          a.currency = "GBP"
+          print(Account.currency, a.currency, s.currency)
+          print(a.audit is s.audit, len(Account.audit))
+          print(a.balance, s.balance, s.rate)
+        `,
+        expectedOutput: 'EUR GBP USD\nTrue 2\n10 5 0.02\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`GBP GBP USD`, `False 1`, `10 5 0.02`',
+        rationale:
+          'Assigning `a.currency = "GBP"` creates an attribute on the instance `a`; it does not change the class attribute. And `audit` is defined once on the class, so both instances share one list.',
+      },
+      {
+        id: 'b',
+        text: '`EUR GBP USD`, `True 2`, `10 5 0.02`',
+        rationale:
+          'Correct. The assignment shadows `currency` on `a` only. `Savings` overrides `currency` at class level. `audit` is a single list on `Account`, found through each instance, so both deposits land in it. `super().__init__` sets `owner` and `balance` per instance.',
+      },
+      {
+        id: 'c',
+        text: '`EUR GBP EUR`, `True 2`, `10 5 0.02`',
+        rationale:
+          'A subclass attribute defined in the class body takes precedence over the parent\'s for instances of the subclass, so `s.currency` is `USD`.',
+      },
+      {
+        id: 'd',
+        text: '`EUR GBP USD`, `False 1`, `10 5 0.02`',
+        rationale:
+          'This gives each instance its own `audit` list. A list created in the class body exists once; only attributes assigned through `self` in `__init__` are per instance.',
+      },
+      {
+        id: 'e',
+        text: '`EUR GBP USD`, `True 2`, `10 0 0.02`',
+        rationale:
+          'This assumes `Savings.__init__` replaces the parent initializer without calling it. It does call `super().__init__(owner)`, so `s.balance` starts at 0 and `deposit` raises it to 5.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      'A name read on an instance is looked up on the instance first, then on its class, then on the parent classes. **Class attributes** (assigned in the class body) are shared by every instance; **instance attributes** (assigned through `self`) belong to one object.\n\n- `a.currency = "GBP"` assigns an instance attribute on `a`. `Account.currency` is still `EUR`, and `s.currency` finds `USD` on `Savings`.\n- `audit = []` runs once, when the class body executes. `self.audit.append(...)` mutates that one list, so `a.audit is s.audit` and the list holds both deposits. (Writing `self.audit = ...` would instead create an instance attribute.)\n- `Savings.__init__` must call `super().__init__(owner)` to run the parent initializer; otherwise `owner` and `balance` would never be set.',
+    productionImplications:
+      'A mutable class attribute used as per-object state is the class-level twin of the mutable default argument: state leaks between instances, requests or tenants and only shows up under real traffic. Initialize per-instance containers in `__init__`, keep class attributes for constants, and always call `super().__init__()` in cooperative hierarchies. Frameworks such as Django models and SQLAlchemy declarative classes assign class attributes that are descriptors, which is a different mechanism from plain shared data.',
+    misconceptions: [
+      {
+        claim: 'Assigning obj.attr = value always updates the class attribute if the class has one.',
+        correction:
+          'Assignment through an instance creates or updates an instance attribute and shadows the class attribute for that object.',
+      },
+      {
+        claim: 'A list defined in the class body is a separate list for each instance.',
+        correction:
+          'It is created once and shared. Per-instance state belongs in `__init__`.',
+      },
+    ],
+    modelAnswer:
+      'Reads go to the instance, then the class, then the parents. Setting currency on the instance shadows the class value only for that object, so the class still says EUR and the savings account, which overrides it, says USD. The audit list lives on the base class, so both instances append to the same list and it has two entries. The subclass calls super init, so balance is initialized per instance.',
+    followUps: [
+      {
+        prompt: 'How do you keep a class-level default but give each instance its own list?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Create the list in `__init__` (`self.audit = []`), or use `dataclasses.field(default_factory=list)`',
+          'Keep immutable constants such as strings and numbers as class attributes',
+          'A copy-on-write approach is possible but less clear than per-instance initialization',
+        ],
+      },
+    ],
+    prerequisites: ['Names and objects', 'Functions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Tutorial: Class and instance variables', url: 'https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables', kind: 'official' },
+      { title: 'The Python Tutorial: Inheritance', url: 'https://docs.python.org/3/tutorial/classes.html#inheritance', kind: 'official' },
+      { title: 'The Python Standard Library: super()', url: 'https://docs.python.org/3/library/functions.html#super', kind: 'official' },
+    ],
+    hints: ['Which assignment creates a new attribute, and which one mutates an existing object?'],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '7125b6e6bf5bf0ab', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-object-012',
+    tags: ['type-hints', 'mypy', 'optional', 'static-typing'],
+    difficulty: 'intermediate',
+    format: 'identify-bug',
+    interaction: 'line-select',
+    title: 'Which lines would a static type checker report',
+    prompt:
+      'Run a static type checker such as mypy or Pyright (default settings, Python 3.11) over this module. Select **every** line it reports as an error. The code is never executed by the checker.',
+    snippet: {
+      language: 'python',
+      code: code`
+        def first_name(user: dict[str, str] | None) -> str:
+            return user["name"].title()
+
+
+        def count_items(amounts: list[int]) -> int:
+            return len(amounts)
+
+
+        count_items([1, 2, 3])
+        count_items(["1", "2"])
+        total: int = 0
+        total = "none"
+        print(count_items((1, 2, 3)))
+      `,
+    },
+    answer: [2, 10, 12, 13],
+    lineNotes: {
+      '1': 'A union with `None` in a parameter annotation is a declaration, not an error. The problem is how the value is used.',
+      '5': 'Declaring a parameter as `list[int]` is fine; the calls decide whether it is respected.',
+      '9': '`[1, 2, 3]` is a `list[int]`, exactly what the signature asks for.',
+      '11': 'Annotating a variable and initializing it with an `int` is consistent.',
+      '6': '`len` accepts any sized object, so the body is valid.',
+    },
+    explanation:
+      'Type hints are checked by tools, not by the interpreter. A checker reads the annotations and reports places where values may not match.\n\n- **Line 2** uses `user["name"]` although `user` may be `None`. The checker reports that a value of type `dict[str, str] | None` is not indexable; the fix is `if user is None: ...` before the access (narrowing).\n- **Line 10** passes a list of strings where `list[int]` is expected.\n- **Line 12** rebinds `total`, declared `int`, to a string.\n- **Line 13** passes a tuple where `list[int]` is declared. A tuple is not a list, even though `len` would accept it at runtime.\n\nNote that this program would run without any of these complaints, because CPython ignores the annotations. `X | None` in annotations needs Python 3.10 or later (PEP 604); on older versions use `Optional[X]`.',
+    productionImplications:
+      'Running mypy or Pyright in CI turns hints into a safety net: `None` handling, wrong argument types and renamed fields are caught before deployment. Adopt it gradually (per module, with `--strict` on new code) and treat `Optional` results as a contract: functions that can return `None` force callers to handle it. Hints on public APIs also feed editors, FastAPI and Pydantic, which read them at runtime for validation.',
+    misconceptions: [
+      {
+        claim: 'A type hint makes Python raise a TypeError when the wrong type is passed.',
+        correction:
+          'The interpreter does not enforce annotations. Only a checker or a library that reads them on purpose (Pydantic, FastAPI) acts on them.',
+      },
+      {
+        claim: '`list[int]` accepts any sequence of integers, including tuples.',
+        correction:
+          'A checker treats `list[int]` as a list. Use `Sequence[int]` or `Iterable[int]` in a parameter when any sequence will do.',
+      },
+    ],
+    modelAnswer:
+      'A checker flags line two because the user can be None and indexing None would fail, so I narrow it first. It also flags the list of strings, the tuple passed where a list is declared, and rebinding an int variable to a string. None of that stops the program at runtime, because annotations are not enforced, so I run mypy or pyright in CI and use Sequence or Iterable for read-only parameters.',
+    followUps: [
+      {
+        prompt: 'How would you fix the signature of `count_items` so the tuple call is accepted?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Annotate the parameter with `Sequence[int]` (or `Collection[int]`) from `collections.abc`',
+          'Accepting the most general read-only type makes the function usable with lists, tuples and others',
+          'Keep `list[int]` only when the function mutates or needs list-specific methods',
+        ],
+      },
+    ],
+    prerequisites: ['Functions', 'Built-in types'],
+    versions: [{ tech: 'Python', range: '3.10+' }],
+    references: [
+      { title: 'The Python Standard Library: typing, the runtime does not enforce annotations', url: 'https://docs.python.org/3/library/typing.html', kind: 'official' },
+      { title: 'PEP 604: Allow writing union types as X | Y', url: 'https://peps.python.org/pep-0604/', kind: 'spec' },
+      { title: 'mypy documentation: Type hints cheat sheet', url: 'https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html', kind: 'official' },
+    ],
+    hints: ['Which lines would be wrong if the annotations were taken literally?'],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '111585239b014ec0', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'], limitations: 'Run with mypy 2.4.1: exactly lines 2, 10, 12 and 13 are reported. Pyright was not run; its default behaviour on these lines is stated from its documentation, not executed. Production advice is editorial and not checked.' },
+  },
 ])

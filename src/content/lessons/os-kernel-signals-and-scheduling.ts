@@ -1,0 +1,506 @@
+import { defineLessons } from '../define'
+
+/**
+ * Lesson for the operating-system family (Part 4.1, batch 5): the kernel boundary, system calls,
+ * file descriptors, signals, CPU scheduling and deadlock. Every practice step reuses an existing,
+ * mapped item. Priorities and nice values, journaling and the mechanics of the Linux fair
+ * scheduler are not taught here.
+ */
+export default defineLessons([
+  {
+    id: 'os-kernel-signals-and-scheduling',
+    title: 'The kernel, system calls, signals, scheduling and deadlock',
+    objectives: [
+      { concept: 'kernel-user-space', objective: 'kernel-boundary' },
+      { concept: 'kernel-user-space', objective: 'kernel-shared' },
+      { concept: 'system-call', objective: 'syscall-define' },
+      { concept: 'system-call', objective: 'syscall-blocking' },
+      { concept: 'file-descriptor', objective: 'fd-define' },
+      { concept: 'file-descriptor', objective: 'fd-limits' },
+      { concept: 'unix-signals', objective: 'sig-kinds' },
+      { concept: 'unix-signals', objective: 'sig-graceful-shutdown' },
+      { concept: 'cpu-scheduling', objective: 'sched-run-queue' },
+      { concept: 'cpu-scheduling', objective: 'sched-cpu-limits' },
+      { concept: 'deadlock', objective: 'dl-conditions' },
+      { concept: 'deadlock', objective: 'dl-diagnose' },
+    ],
+    level: 2,
+    prerequisites: ['process', 'thread', 'shared-mutable-state'],
+    minutes: 75,
+    segments: [
+      {
+        id: 'before-you-start',
+        type: 'prerequisites',
+        title: 'What this lesson builds on',
+        concepts: ['process', 'thread', 'shared-mutable-state'],
+      },
+      {
+        id: 'quick-check',
+        type: 'diagnostic',
+        title: 'Quick check: why one-byte writes are slow',
+        items: [{ kind: 'question', id: 'java-runtime-014' }],
+      },
+      {
+        id: 'kernel-and-system-calls',
+        type: 'explanation',
+        title: 'The kernel boundary and system calls',
+        depths: {
+          refresher: [
+            '- The **kernel** is the privileged part of the operating system. It controls hardware and all memory.',
+            '- Programs run in **user mode**. They cannot touch hardware, other processes or files directly.',
+            '- A **system call** (`open`, `read`, `write`, `fork`, `mmap`) is how a process asks the kernel to act for it.',
+            '- Entering the kernel costs more than a function call, so many tiny calls are slow. Buffering turns many small writes into few large ones.',
+            '- A **blocking** call such as `read` on a socket with no data suspends the calling thread until data, end of stream or an error arrives. The thread uses no CPU while it waits.',
+            '- A thread-per-request server that blocks on a slow peer without a timeout loses a thread per stuck request.',
+          ].join('\n'),
+          foundational: [
+            'A computer has to protect itself from the programs it runs. A buggy or hostile program must not be able to overwrite another program’s memory or send arbitrary commands to the disk. The CPU therefore runs code in at least two **privilege modes**. The **kernel** runs in the privileged mode and can reach all memory and all devices. Every other program, which means your Java service, the shell and the database, runs in **user mode**, where those operations are not allowed.',
+            '',
+            'A program still needs the kernel’s services all the time: to read a file, to send bytes on a socket, to start a process, to get more memory. It gets them with a **system call**. The program puts the arguments in agreed places and executes a special instruction that switches the CPU into kernel mode at a fixed entry point of the kernel. The kernel checks the request, performs it and switches back. The C library function `write` is a thin wrapper around this.',
+            '',
+            'Two practical consequences follow. First, **crossing into the kernel has a fixed cost** that an ordinary function call does not have. A program that writes a megabyte one byte at a time makes a million system calls. The same data written through an 8 KiB buffer takes about 128. This is why buffered streams exist. Second, some system calls **block**. A `read` on a socket with no data waiting does not return an empty result. The kernel takes the thread off the CPU and wakes it when data arrives, the peer closes the connection or an error occurs. A blocked thread uses no CPU, but it is not available for other work. In a server with one thread per request and no read timeout, a partner that stops answering ties up one thread per request until the pool is gone, while the CPU stays idle.',
+            '',
+            '**Common misconceptions.** A system call is not a function of your own program that happens to be slow: the work happens in the kernel. A blocked thread is not spinning in a loop: it is waiting off the CPU. And the library you call is not the kernel: the library runs in user mode and makes the system call for you.',
+          ].join('\n'),
+          mechanism: [
+            '**Entry.** On Linux x86-64 the library puts the system call number and arguments in registers and executes the `syscall` instruction. The kernel looks the number up in its table and runs the handler on the kernel stack of the calling thread. The return value comes back in a register, and a negative value in the error range is turned into `errno` by the library. `syscalls(2)` lists the calls the kernel offers.',
+            '',
+            '**Cost.** The fixed cost covers the mode switch, the checks and, depending on the CPU and the kernel, the cleanup after speculative-execution mitigations. It is small in absolute terms but is paid per call, so it dominates when each call does little work. Measure it on your hardware rather than quoting a number.',
+            '',
+            '**Blocking.** A blocking `read` puts the thread in a sleeping state in the kernel and the scheduler runs something else. When the socket receives data the kernel makes the thread runnable again. Timeouts such as Java’s `Socket.setSoTimeout` make the wait end after a chosen interval with an error. Non-blocking I/O and `epoll` let one thread wait for many descriptors and are outside this lesson.',
+          ].join('\n'),
+          production: [
+            '- **Buffer small writes.** Wrap file and socket streams in buffers, and flush deliberately.',
+            '- **Set timeouts on every blocking call that leaves your process**: sockets, HTTP clients and database connections. Without a timeout, a stalled peer holds a thread indefinitely.',
+            '- **Read the profile.** A profiler that shows most time in the kernel and little in your code points to too many system calls or to waiting, not to slow computation.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Privilege modes are described as two. CPUs have more levels, and Linux uses two of them.',
+          'The cost of a system call is described as a fixed cost with no number, because it depends on the CPU and kernel.',
+          'Non-blocking I/O, `epoll` and asynchronous I/O are left out.',
+        ],
+      },
+      {
+        id: 'recall-blocking',
+        type: 'recall',
+        title: 'Recall: threads stuck in a blocking read',
+        item: { kind: 'question', id: 'java-runtime-015' },
+      },
+      {
+        id: 'descriptors',
+        type: 'explanation',
+        title: 'File descriptors and their limits',
+        depths: {
+          refresher: [
+            '- A **file descriptor** is a small non-negative integer, valid inside one process, that refers to an open file, socket, pipe or device.',
+            '- A process starts with 0 (standard input), 1 (standard output) and 2 (standard error). `open` and `socket` return the lowest unused number.',
+            '- The kernel limits the number of descriptors per process (`ulimit -n` shows the soft limit). Beyond it, `open` and `accept` fail with `EMFILE`, shown as "Too many open files".',
+            '- A leak (sockets or files opened and never closed) grows the count until the limit. A restart cures it for a while, which is the signature.',
+            '- Diagnose with the descriptor list of the process under `/proc/<pid>/fd` and the limit under `/proc/<pid>/limits`.',
+          ].join('\n'),
+          foundational: [
+            'When a program opens a file, the kernel creates an internal record of the open file and gives the process a **file descriptor**: a small integer that names that record in this process only. Every later `read`, `write` and `close` passes the integer. Sockets, pipes and devices are used the same way, which is why the same calls work on all of them.',
+            '',
+            'Three descriptors exist before your code runs: **0** is standard input, **1** is standard output and **2** is standard error. A new `open` returns the lowest number not currently in use, which is 3 in a fresh process. The number means nothing outside the process: descriptor 5 in one process and descriptor 5 in another are unrelated.',
+            '',
+            'Each process may hold only a limited number of descriptors. The soft limit is often 1024, and a service can raise it to the hard limit. When the process reaches it, the next `open` or `accept` fails with the error `EMFILE`, which Java shows as `Too many open files`. A server whose requests each open a socket or a file and sometimes forget to close it will see the count rise slowly, run for 40 minutes and then fail, and a restart will cure it for another 40 minutes. The right first step is to look at what the descriptors refer to, not to raise the limit: if 988 of 1024 are sockets, a code path leaks sockets and a larger limit only delays the failure.',
+            '',
+            '**Common misconceptions.** A descriptor is not a global identifier of a file; it is a per-process number. "Too many open files" is not about disk space. And the standard descriptors are not special files: they are ordinary descriptors that the shell points at the terminal, a file or a pipe before it starts the program.',
+          ].join('\n'),
+          mechanism: [
+            '**Tables.** The kernel keeps a per-process table that maps each descriptor number to an entry for an open file, which holds the current position and flags and points to the file itself. `fork` copies the table, so the child shares the open files of the parent. Two descriptors can refer to the same open file after `dup`, which is how a shell makes descriptor 2 a copy of descriptor 1 for `2>&1`.',
+            '',
+            '**Limits.** `RLIMIT_NOFILE` is the per-process limit, read with `getrlimit(2)`. The error `EMFILE` means the process reached it. A separate system-wide limit exists too, which gives the error `ENFILE`.',
+            '',
+            '**Inspecting.** Under `/proc/<pid>/fd` each descriptor appears as a symbolic link to what it refers to, so counting entries and grouping them by target shows what is leaking. `/proc/<pid>/limits` shows the limits the process runs with.',
+          ].join('\n'),
+          production: [
+            '- **Close in `finally` or with try-with-resources.** Every acquired file, socket and stream needs a guaranteed close.',
+            '- **Pool connections.** A connection pool bounds the number of sockets by design.',
+            '- **Raise the limit as a deliberate decision.** Services that really hold many connections need a higher limit, and the platform (container runtime, systemd) decides the value the process gets.',
+            '- **Alert on the count against the limit** before it fails.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'The kernel’s separate table of open file descriptions is mentioned only in the mechanism depth.',
+          'The difference between the soft and the hard limit is mentioned, not explained.',
+        ],
+      },
+      {
+        id: 'descriptor-table',
+        type: 'diagram',
+        title: 'What descriptors look like inside one process',
+        purpose:
+          'Notice that the numbers are small and local to the process, that the first three are the standard streams, and that sockets, files and pipes sit in the same table. A leak is a table that keeps filling.',
+        exhibit: {
+          id: 'fd-table-example',
+          kind: 'table',
+          title: 'An illustrative descriptor table of one process (not output of a real command)',
+          columns: ['Descriptor', 'Refers to', 'Comment'],
+          rows: [
+            [0, 'standard input', 'Set up by whoever started the process'],
+            [1, 'standard output', 'Terminal, file or pipe, chosen by the starter'],
+            [2, 'standard error', 'Often the same target as 1, but a separate descriptor'],
+            [3, 'a log file', 'The first descriptor the program opened itself'],
+            [4, 'a listening socket', 'Waits for connections'],
+            ['5, 6, 7, ...', 'one socket per connection', 'Each must be closed when the connection ends'],
+          ],
+          caption: 'The limit applies to the number of rows this table can hold.',
+        },
+        alt: 'A table with three columns: descriptor, what it refers to, and a comment. Descriptor 0 is standard input, 1 is standard output and 2 is standard error, which are set up by whoever started the process. Descriptor 3 is a log file the program opened, descriptor 4 is a listening socket, and descriptors 5, 6, 7 and onward are one socket per connection that must be closed when the connection ends. A caption says the limit applies to the number of rows the table can hold.',
+      },
+      {
+        id: 'recall-fd',
+        type: 'recall',
+        title: 'Recall: what descriptors 0, 1 and 2 are',
+        item: { kind: 'question', id: 'java-runtime-016' },
+      },
+      {
+        id: 'apply-fd-limit',
+        type: 'application',
+        title: 'Application: a service failing with "Too many open files"',
+        item: { kind: 'question', id: 'java-runtime-017' },
+      },
+      {
+        id: 'one-kernel',
+        type: 'explanation',
+        title: 'One kernel for every container',
+        depths: {
+          refresher: [
+            '- A container is an ordinary process of the host. There is **one kernel** for all containers on a host.',
+            '- **Namespaces** give a process its own view of process ids, mounts, network and more. **Cgroups** limit its CPU and memory.',
+            '- The image brings user-space files and libraries, not a kernel.',
+            '- So the kernel version and any kernel bug apply to every container, and the isolation is weaker than that of a virtual machine.',
+          ].join('\n'),
+          foundational: [
+            'Because the kernel is the only way to reach hardware and files, the question of how containers are isolated becomes a question about the kernel. A container is not a small virtual machine with its own kernel. It is one or more processes of the host, and the host kernel serves every system call of every container.',
+            '',
+            'The kernel makes processes look separate with **namespaces**. A process in its own PID namespace sees only the processes of that namespace, and its first process is PID 1 there. Other namespace types give a private view of mount points, the network stack (devices and ports), the hostname, user ids and inter-process communication objects. It limits and accounts for resources with **cgroups**: a memory limit, a CPU limit and others, applied to a group of processes.',
+            '',
+            'The image, whether Alpine or Ubuntu based, supplies only the files the process finds: libraries, shell and tools. This has consequences. A kernel upgrade is a host upgrade. A container cannot load a different kernel version. A kernel vulnerability affects every container on the node, which is why untrusted code needs stronger isolation than an ordinary container.',
+            '',
+            '**Common misconception.** An Ubuntu image does not run an Ubuntu kernel. It runs Ubuntu’s programs on whatever kernel the host has.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Only the namespaces and cgroup controllers that matter for a backend engineer are named. The kernel has more types and controllers.',
+          'The case in which containers run inside a virtual machine that supplies the kernel is not covered.',
+        ],
+      },
+      {
+        id: 'apply-shared-kernel',
+        type: 'application',
+        title: 'Application: what two containers on one host share',
+        item: { kind: 'question', id: 'infra-containers-012' },
+      },
+      {
+        id: 'signals',
+        type: 'explanation',
+        title: 'Signals and graceful shutdown',
+        depths: {
+          refresher: [
+            '- A **signal** is a small asynchronous notification the kernel delivers to a process. `kill` sends one; despite the name it is not always fatal.',
+            '- `SIGTERM` asks a process to terminate. `SIGINT` is sent by Ctrl-C. `SIGQUIT` by default terminates and dumps core. `SIGKILL` ends the process and cannot be caught.',
+            '- A process may install a **handler** for most signals, or ignore them. `SIGKILL` and `SIGSTOP` can be neither caught, blocked nor ignored.',
+            '- The JVM installs handlers: `SIGTERM` runs shutdown hooks and `SIGQUIT` prints a thread dump instead of terminating.',
+            '- Orchestrators stop a service with `SIGTERM`, wait for the grace period and then send `SIGKILL`.',
+            '- A service started as **PID 1** of a container is only signalled for signals it has handlers for. A shell script that runs the service as a child does not pass `SIGTERM` on, so the service is killed at the end of the grace period.',
+          ].join('\n'),
+          foundational: [
+            'A **signal** is the kernel’s way of tapping a process on the shoulder. It is asynchronous: it arrives whatever the process is doing. Each signal has a number and a name, and each has a **default action**, such as terminating the process, ignoring the signal, or terminating and dumping core.',
+            '',
+            'The signals to know are these. `SIGTERM` is the polite request to terminate and the default of the `kill` command. `SIGINT` is what Ctrl-C sends. `SIGQUIT` terminates and dumps core by default, and Ctrl-\\ sends it. `SIGKILL` terminates the process at once. The `kill` command is only a way to send a signal, so `kill -QUIT <pid>` does not have to kill anything.',
+            '',
+            'A process can replace the default action of most signals with a **handler**, a function the kernel calls when the signal is delivered, or it can ignore the signal. The exceptions are `SIGKILL` and `SIGSTOP`: they cannot be caught, blocked or ignored, which guarantees that an administrator can always stop a runaway process. The JVM shows both sides. It installs a handler for `SIGTERM` that runs the shutdown hooks and then exits. For `SIGQUIT` it installs a handler that prints a thread dump and keeps running, so the signal that would normally kill and dump core becomes a diagnostic tool.',
+            '',
+            '**Graceful shutdown** uses this. To stop a service, the platform sends `SIGTERM`, the service stops accepting new work and finishes what it has, and it exits. If the process is still alive after the **grace period**, the platform sends `SIGKILL`, which gives the process no chance to clean up and shows as exit code 137 (128 plus signal 9). The service must receive the signal to react to it. In a container the first process is **PID 1** of its namespace, and the kernel delivers to PID 1 only the signals for which it has installed a handler. A service started through a shell script, with the shell as PID 1 and the service as its child, never sees `SIGTERM`, and every deployment ends with the grace period expiring and a `SIGKILL`.',
+            '',
+            '**Common misconceptions.** `kill` does not mean "kill". `SIGTERM` is a request, which a process can handle or ignore, and `SIGKILL` is the command that cannot be refused. And a long shutdown is not always a slow application: it can be a signal that never arrived.',
+          ].join('\n'),
+          mechanism: [
+            '**Delivery.** The kernel marks the signal pending for the process and delivers it when the process next returns to user mode, running the handler on that thread, or taking the default action. A handler must be careful: only a small set of functions is safe to call inside one, so handlers usually set a flag that the main logic checks.',
+            '',
+            '**PID 1.** The first process of a PID namespace is its init process. The kernel protects it: signals from inside the namespace reach it only if it has a handler for them, so a program that does not handle `SIGTERM` is not terminated by it when it runs as PID 1, whereas the same program started normally would be. `pid_namespaces(7)` describes this. The fix is to make the service PID 1 with `exec` in the script, use the exec form of `ENTRYPOINT` and `CMD`, or add a small init process.',
+            '',
+            '**Termination sequence.** In Kubernetes the pod is marked terminating, the `preStop` hook runs, `SIGTERM` is sent to PID 1 of each container, and `SIGKILL` follows when the grace period ends. The endpoint removal happens in parallel, which is why services keep serving briefly after `SIGTERM`.',
+          ].join('\n'),
+          production: [
+            '- **Handle `SIGTERM`.** Stop accepting new work, finish in-flight requests, close pools and exit within the grace period.',
+            '- **Check what PID 1 is.** `exec` the service at the end of an entrypoint script and use the exec form in Dockerfiles.',
+            '- **Size the grace period** for the longest request you want to complete, and watch for exit code 137 at deploy time.',
+            '- **Do not reach for `kill -9` first.** It skips cleanup, shutdown hooks and flushing.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Signal masking, real-time signals and the details of signal-safe functions are left out.',
+          'Only the default actions of four signals are given. `signal(7)` lists all of them.',
+          'The Kubernetes termination sequence is shortened to the steps that matter for signals.',
+        ],
+      },
+      {
+        id: 'signal-worked-example',
+        type: 'worked-example',
+        title: 'Worked example: a container that is killed on every deploy',
+        problem:
+          'A Java service runs in a container whose entrypoint is a shell script. The last line of the script is `java -jar /app/app.jar`. At every rollout the old pods take the whole 45-second grace period to disappear, their exit code is 137, and the application log does not contain the line its shutdown hook prints. Explain the cause and the fix.',
+        assumptions: [
+          'The script is the first process of the container, so it is PID 1 of the container’s PID namespace.',
+          'The JVM prints a log line from a shutdown hook when it receives `SIGTERM`.',
+          'The grace period is 45 seconds, as configured for this pod.',
+        ],
+        steps: [
+          {
+            text: 'List what receives the signal. The platform sends `SIGTERM` to PID 1. PID 1 is the shell running the script, and the JVM is its child with another PID.',
+            why: 'A signal goes to a process, not to a program by name. You have to know which process is PID 1 before you can say who is signalled.',
+            state: 'PID 1: sh entrypoint.sh · child: java -jar app.jar',
+          },
+          {
+            text: 'Check whether the shell has a handler for `SIGTERM`. A plain script installs none, and the kernel delivers to PID 1 only signals it has a handler for.',
+            why: 'This is the rule that makes PID 1 special. The same signal would terminate an ordinary process, but PID 1 of a namespace is protected.',
+            state: '`SIGTERM` to PID 1: no handler, so it is not acted upon',
+          },
+          {
+            text: 'Follow the timeline. Nothing happens for 45 seconds. Then the platform sends `SIGKILL`, which cannot be caught.',
+            why: 'This explains all three symptoms: the full grace period, the exit code 137 (128 + 9) and the missing hook line. The JVM never saw `SIGTERM`, so its hook never ran.',
+            state: 't = 0 s `SIGTERM` ignored · t = 45 s `SIGKILL` · exit code 137',
+          },
+          {
+            text: 'Change the last line of the script to `exec java -jar /app/app.jar`.',
+            why: '`exec` replaces the shell with the JVM, so the JVM becomes PID 1 and receives the signal. The JVM has a `SIGTERM` handler, so the hook runs and the process exits after the shutdown.',
+            learnerCompletes: true,
+            state: 'PID 1: java -jar app.jar · `SIGTERM` handled, hooks run, normal exit',
+          },
+        ],
+        result:
+          'The shell was PID 1 and had no `SIGTERM` handler, so the signal was not acted upon, and the platform ended the pod with `SIGKILL` after the full grace period. Using `exec` makes the JVM PID 1, which handles `SIGTERM` and shuts down cleanly.',
+        incorrectApproach: {
+          approach: 'Raise the grace period to 120 seconds so that the shutdown has more time.',
+          whyItFails:
+            'The JVM is not slow to shut down: it never receives the signal. A longer grace period only makes every rollout take longer before the same `SIGKILL`.',
+        },
+      },
+      {
+        id: 'recall-signal',
+        type: 'recall',
+        title: 'Recall: what SIGQUIT does to a JVM',
+        item: { kind: 'question', id: 'sre-incidents-005' },
+      },
+      {
+        id: 'guided-pod-delete',
+        type: 'guided',
+        title: 'Guided practice: the order of events when a pod is deleted',
+        item: { kind: 'question', id: 'infra-kubernetes-002' },
+        support:
+          'Place the signal steps first: which process receives `SIGTERM`, what happens at the end of the grace period, and what runs in parallel with the signal. Hints are available if you are stuck.',
+      },
+      {
+        id: 'transfer-signals',
+        type: 'transfer',
+        title: 'Transfer: a JVM container that never shuts down cleanly',
+        item: { kind: 'question', id: 'infra-containers-002' },
+        shift:
+          'The service and the script are different from the worked example, and the question offers several plausible fixes to choose from.',
+      },
+      {
+        id: 'scheduling',
+        type: 'explanation',
+        title: 'CPU scheduling and CPU limits',
+        depths: {
+          refresher: [
+            '- A thread is **runnable**, **running** or **blocked**. Only runnable threads compete for a core.',
+            '- The default Linux time-sharing scheduler is **preemptive**: it switches a running thread out so others get a turn. A thread that never blocks does not keep a core.',
+            '- With more runnable threads than cores, each gets a share. Total work is capped by the cores, so extra CPU-bound threads add waiting and context switches, not throughput.',
+            '- A **cgroup CPU limit** (`cpu.max`: a quota of CPU time per period) caps a container even when the host is idle. A busy container is **throttled**: its threads are held until the next period.',
+            '- A CPU **request** or weight only matters when the CPUs are contended.',
+            '- Runtimes size thread pools from the processor count they see, which depends on how the limit is expressed.',
+          ].join('\n'),
+          foundational: [
+            'A core runs one thread at a time. A machine with 4 cores and hundreds of threads works because most threads are not ready to run: they wait for I/O, a lock or a timer. A thread is **blocked** while it waits, **runnable** when it could use a core now and **running** when it has one. The **scheduler** keeps the runnable threads in run lists and decides which one gets a free core.',
+            '',
+            'The default Linux time-sharing scheduling (`SCHED_OTHER`) is **preemptive**. The scheduler does not wait for a thread to give up the core. After a short time it switches the running thread out and gives the core to another one. This is a **context switch**: the kernel saves one thread’s registers and restores another’s. It is why a CPU-bound loop does not freeze the machine. It has a cost, and the cache contents of the old thread are partly lost.',
+            '',
+            'The consequence for sizing is direct. 16 CPU-bound threads on 4 cores each get about a quarter of a core. The work done per second is that of 4 cores, however many threads there are. The extra threads only add waiting before each thread’s turn and more context switches. This is why CPU-bound pools are sized near the core count, while pools for threads that mostly wait can be much larger.',
+            '',
+            'Containers add a second mechanism, **CPU limits**. A cgroup can be given a quota, for example 2 CPUs of time per 100 ms period. When the container’s threads have used the quota within a period, the kernel stops running them until the next period begins. This is **throttling**, and it happens even if the host has idle cores. A **request** is different: in Kubernetes it feeds a relative weight and the scheduler’s placement, which matters only when CPUs are contended. Memory differs too: exceeding a memory limit gets the process killed, while exceeding a CPU limit only slows it.',
+            '',
+            'Runtimes read the CPU limit to decide how many processors they have, and size GC threads and default pools from it. A change from a limit to a request only, as in `infra-containers-009`, changes the number a JVM sees.',
+            '',
+            '**Common misconceptions.** More threads do not give more CPU-bound throughput. A CPU limit does not kill a process, it throttles it. And a low CPU request does not cap a container; it only affects how it competes.',
+          ].join('\n'),
+          mechanism: [
+            '**Run lists.** `sched(7)` describes a list of runnable threads for each priority. The standard time-sharing policy `SCHED_OTHER` picks among normal threads using a dynamic priority that is influenced by the nice value. Real-time policies always run before it. The default time slice length and the way the fair scheduler tracks each thread’s share are not covered here.',
+            '',
+            '**Quota.** In cgroups v2, `cpu.max` holds a quota and a period in microseconds, and the group may use up to the quota in each period. `cpu.stat` reports how often and for how long the group was throttled, in `nr_throttled` and `throttled_usec`. `cpu.weight` shares CPU among sibling groups proportionally when they compete.',
+            '',
+            '**Latency.** A throttled service shows latency spikes at the point where its quota is used up in the period, even if its average CPU use looks low. The throttling counters are the evidence.',
+          ].join('\n'),
+          production: [
+            '- **Size CPU-bound pools near the number of cores** the process can use, and I/O-bound pools by the ratio of waiting to computing time.',
+            '- **Know what the limit does.** A limit that is too low gives throttling and tail latency, not errors. Watch the throttling counters before raising it.',
+            '- **Check the processor count the runtime reports** inside the container, because pools and GC threads follow it.',
+            '- **Do not read a high load average as a CPU problem** before checking what the tasks wait for. That is covered in the next lesson.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Priorities, nice values and real-time policies are mentioned only in the mechanism depth.',
+          'The details of the Linux fair scheduler and the typical length of a time slice are not covered.',
+          'Hardware threads (hyper-threading) are ignored: a core runs one thread at a time.',
+        ],
+      },
+      {
+        id: 'apply-run-queue',
+        type: 'application',
+        title: 'Application: sixteen busy threads on four cores',
+        item: { kind: 'question', id: 'infra-containers-013' },
+      },
+      {
+        id: 'apply-cpu-limit',
+        type: 'application',
+        title: 'Application: what requests and limits do to a running container',
+        item: { kind: 'question', id: 'infra-kubernetes-003' },
+      },
+      {
+        id: 'deadlock',
+        type: 'explanation',
+        title: 'Deadlock: conditions, prevention and diagnosis',
+        depths: {
+          refresher: [
+            '- A **deadlock** is a situation where two or more threads are blocked forever, each waiting for something another holds.',
+            '- Four conditions must hold together: **mutual exclusion**, **hold and wait**, **no preemption** and **circular wait**.',
+            '- Prevention removes one condition. The usual way is a **global lock order**: if every code path takes locks in the same order, no cycle can form.',
+            '- Diagnose with several **thread dumps**: threads in `BLOCKED` or `WAITING` on locks that another thread in the cycle holds. The JVM can report a cycle of monitors and ownable synchronizers.',
+            '- **Pool starvation** is a deadlock too: tasks that occupy every thread of a pool wait for tasks queued behind them in the same pool. CPUs stay idle.',
+          ].join('\n'),
+          foundational: [
+            'A **deadlock** is a situation in which two or more threads are blocked forever, each waiting for something that another of them holds. Nothing crashes and nothing logs an error: the threads simply stop, and CPU use drops to idle.',
+            '',
+            'Four conditions must hold together for a deadlock to be possible. **Mutual exclusion**: a resource, such as a lock, can be held by one thread at a time. **Hold and wait**: a thread holds one resource while it waits for another. **No preemption**: the resource cannot be taken away from its holder. **Circular wait**: there is a cycle of threads in which each waits for a resource held by the next. If any one condition is missing, no deadlock can occur, so prevention means removing one of them.',
+            '',
+            'The most useful one to remove is circular wait with a **global lock order**. In a transfer between two accounts, one thread runs `transfer(A, B)` and locks A then B, while another runs `transfer(B, A)` and locks B then A. Each can take its first lock and then wait for the second, which the other holds. If every transfer locks the account with the smaller id first, both threads try A first, one of them waits, and no cycle can form.',
+            '',
+            'A second form needs no explicit locks. In **pool starvation**, a task running in a bounded pool submits subtasks to the same pool and waits for their results. When enough outer tasks have taken all the threads, every thread waits for a subtask that is queued but has no thread to run on. The waiting is the cycle: tasks wait for tasks. Raising the pool size only moves the point at which it happens. The fix is to avoid blocking on work submitted to the same pool, or to use a separate pool.',
+            '',
+            'To diagnose, take **thread dumps** a few seconds apart. Threads stuck on the same frames in every dump are hung, not slow. Look for the lock each blocked thread waits for and the thread that owns it, and follow the chain: a cycle is a deadlock. The JVM reports cycles of monitors and ownable synchronizers in the dump. Threads that are blocked behind a cycle but not part of it are victims, not members.',
+            '',
+            '**Common misconceptions.** A deadlock is not the same as slow code or high contention: it never ends by itself. A bigger pool does not prevent a starvation deadlock. And a fair lock does not remove a lock-order deadlock, because fairness changes who waits first, not whether a cycle exists.',
+          ].join('\n'),
+          mechanism: [
+            '**Detection in the JVM.** A thread dump lists, for each thread, its state and the monitor or lock it waits for, with the owner. The JVM searches the wait-for graph for a cycle and prints "Found one Java-level deadlock". A cycle through a lock that is not tracked as an ownable synchronizer, or through a database or a remote call, is not found by this search.',
+            '',
+            '**Databases.** Row and table locks form the same cycles between transactions. A database detects them with a wait-for graph and aborts one transaction as the victim, which is why a deadlock error in a database is retried, not fixed by waiting.',
+            '',
+            '**Other prevention.** Besides ordering, `tryLock` with a timeout breaks hold and wait by giving up, and acquiring all locks at once removes hold and wait. Both have costs in complexity and in retry logic.',
+          ].join('\n'),
+          production: [
+            '- **Define the lock order in one place** and document it. Review every code path that holds two locks.',
+            '- **Do not call foreign code while holding a lock**: callbacks and remote calls lengthen the critical section and create cycles nobody sees locally.',
+            '- **Do not block on subtasks in the same bounded pool.** Use separate pools or asynchronous composition.',
+            '- **Capture several thread dumps before restarting** a hung service, and keep a liveness probe from restarting it before you have them.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'Resource-allocation graphs and formal detection algorithms are not covered.',
+          'Livelock and starvation without a cycle are not distinguished here.',
+          'Database deadlock handling is mentioned only in the mechanism depth.',
+        ],
+      },
+      {
+        id: 'transfer-worked-example',
+        type: 'worked-example',
+        title: 'Worked example: two transfers that block each other',
+        problem:
+          'A service moves money between accounts. `transfer(from, to)` locks `from`, then `to`, moves the amount and unlocks both. Two requests run at the same moment: thread T1 runs `transfer(A, B)` and thread T2 runs `transfer(B, A)`. After some load the service stops answering transfers while CPU use is near zero. Explain why and fix it.',
+        assumptions: [
+          'Each account has its own exclusive lock, and a lock cannot be taken away from its holder.',
+          'Account ids are comparable, for example A has id 1 and B has id 2.',
+        ],
+        steps: [
+          {
+            text: 'Trace the schedule in which both threads take their first lock before either takes its second: T1 holds A and T2 holds B.',
+            why: 'This is the interleaving that exposes the problem. The two threads may run correctly many times and fail only when this timing occurs, which is why the failure shows up only under load.',
+            state: 'T1 holds A, wants B · T2 holds B, wants A',
+          },
+          {
+            text: 'Check the four conditions. The locks are exclusive. Each thread holds one lock and waits for another. A lock cannot be taken away. T1 waits for T2, which waits for T1.',
+            why: 'All four hold, so the threads wait forever. Naming the conditions shows which one can be removed.',
+            state: 'mutual exclusion yes · hold and wait yes · no preemption yes · circular wait yes',
+          },
+          {
+            text: 'Remove circular wait by locking in a global order: always lock the account with the smaller id first, whatever the direction of the transfer.',
+            why: 'If both threads must take account 1 first, the thread that gets it proceeds to account 2, and the other waits for account 1 while holding nothing. A cycle needs a thread to hold the later lock while waiting for the earlier one, which the order forbids.',
+            learnerCompletes: true,
+            state: 'T1: lock 1 then 2 · T2: lock 1 then 2 · one waits, nobody holds what the other needs',
+          },
+        ],
+        result:
+          'T1 and T2 deadlocked because each held one account lock and waited for the other. Locking the lower account id first in every transfer, in both directions, removes the cycle.',
+        incorrectApproach: {
+          approach: 'Use a fair lock for each account, so that waiting threads are served in arrival order.',
+          whyItFails:
+            'A fair lock decides who is next when a lock is released. In the schedule above no lock is ever released, because each thread holds one and waits for the other, so fairness changes nothing. Only breaking the cycle, for example with a lock order, helps.',
+        },
+      },
+      {
+        id: 'apply-deadlock',
+        type: 'application',
+        title: 'Application: two transfers that block each other forever',
+        item: { kind: 'question', id: 'concurrency-locks-001' },
+      },
+      {
+        id: 'guided-deadlock-dump',
+        type: 'guided',
+        title: 'Guided practice: reading a deadlock report',
+        item: { kind: 'question', id: 'concurrency-locks-010' },
+        support:
+          'Find the threads that are members of the cycle first: each waits for a lock the other holds. Then ask which threads are only blocked behind it. Hints are available if you are stuck.',
+      },
+      {
+        id: 'transfer-starvation',
+        type: 'transfer',
+        title: 'Transfer: a service that stops under month-end load',
+        item: { kind: 'question', id: 'concurrency-executors-007' },
+        shift:
+          'There are no explicit locks: the cycle is formed by tasks that wait for other tasks in the same bounded pool.',
+      },
+      {
+        id: 'remember',
+        type: 'summary',
+        title: 'What to remember',
+        points: [
+          'The kernel runs in privileged mode. Programs run in user mode and reach files, sockets and processes only through system calls, which cost more than function calls and can block the calling thread.',
+          'A file descriptor is a small per-process integer for an open file, socket or pipe. 0, 1 and 2 are standard input, output and error. The per-process limit gives "Too many open files", and a growing count points to a leak.',
+          'All containers on a host share one kernel. Namespaces give each a view, cgroups limit it, and the image supplies only user-space files.',
+          'SIGTERM asks, SIGKILL cannot be caught. A process can handle most signals. Graceful shutdown needs the service to receive SIGTERM, so make it PID 1 with exec.',
+          'The scheduler preempts running threads and shares cores among runnable ones. More CPU-bound threads than cores add waiting, not throughput.',
+          'A CPU limit throttles a container even on an idle host, while exceeding a memory limit gets it killed.',
+          'Deadlock needs mutual exclusion, hold and wait, no preemption and circular wait. A global lock order removes circular wait. Pool starvation is a deadlock between tasks.',
+        ],
+      },
+    ],
+    completion: {
+      attempt: [
+        'recall-blocking',
+        'recall-fd',
+        'apply-fd-limit',
+        'apply-shared-kernel',
+        'recall-signal',
+        'transfer-signals',
+        'apply-run-queue',
+        'apply-cpu-limit',
+        'apply-deadlock',
+        'transfer-starvation',
+      ],
+    },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against signal(7), kill(1), pid_namespaces(7), the Kubernetes pod termination page, sched(7), cgroup v2 documentation, unlink(2) and OSTEP. Not verified: JVM deadlock detection text, system call cost, privilege levels beyond two. Teaches the four objectives of system-call and file-descriptor.',
+      fingerprint: 'e8259d7ec6c2cd2b',
+    },
+  },
+])

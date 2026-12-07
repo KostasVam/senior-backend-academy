@@ -55,6 +55,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Only ArrayList versus LinkedList cost and the LRU doubly linked list use appear; no pointer manipulation, reversal or cycle questions.',
     },
+    concepts: ['linear-structures'],
   },
   {
     id: 'stacks',
@@ -69,6 +70,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Stacks appear in a matching question, monotonic stack and call stack depth; LIFO behaviour itself is never tested directly.',
     },
+    concepts: ['linear-structures'],
   },
   {
     id: 'queues',
@@ -83,6 +85,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Queues show up as the BFS engine and in a matching item; FIFO semantics, circular buffers and queue implementations are not assessed.',
     },
+    concepts: ['linear-structures'],
   },
   {
     id: 'deques',
@@ -97,6 +100,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'A foundational Python deque versus list.pop(0) item and an advanced sliding-log limiter exist; Java ArrayDeque and double-ended operations are not directly assessed.',
     },
+    concepts: ['linear-structures'],
   },
   {
     id: 'hash-tables',
@@ -131,6 +135,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'HashSet membership cost and set equality quirks appear, but set operations, uniqueness semantics and choosing between set types are not directly assessed.',
     },
+    concepts: ['set-data-structure'],
   },
   {
     id: 'maps',
@@ -176,6 +181,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'TreeMap behaviour is assessed, and the primer notes degenerate BSTs, but no item tests BST insert, search or degeneration directly.',
     },
+    concepts: ['binary-search-tree'],
   },
   {
     id: 'balanced-trees',
@@ -191,6 +197,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Red-black treeification and TreeMap are met through the Java API; rotations and balance guarantees are only mentioned in primers.',
     },
+    concepts: ['balanced-search-trees'],
   },
   {
     id: 'b-trees',
@@ -208,6 +215,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'B-tree indexes are assessed from the database angle (column order, descent cost, fanout in an explanation); node structure and splits are not.',
     },
+    concepts: ['balanced-search-trees'],
   },
   {
     id: 'heaps',
@@ -226,6 +234,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Heap property, heapify cost, iteration order and mutable-element breakage are assessed and explained.',
     },
+    concepts: ['heap-priority-queue'],
   },
   {
     id: 'priority-queues',
@@ -244,6 +253,7 @@ export default defineFoundations('data-structures', [
       ],
       note: 'Java PriorityQueue behaviour, scheduling and k-way merge are covered; the delayed-jobs design builds on them.',
     },
+    concepts: ['heap-priority-queue'],
   },
   {
     id: 'graphs',
@@ -261,10 +271,12 @@ export default defineFoundations('data-structures', [
       ],
       note: 'BFS shortest paths is assessed at intermediate level, other graph items are advanced; representation (adjacency list or matrix) is not assessed directly.',
     },
+    concepts: ['graph-traversal'],
   },
   {
     id: 'tries',
     title: 'Tries',
     audit: { coverage: 'none', found: [], note: 'No item or primer mentions tries or prefix trees.' },
+    concepts: ['trie'],
   },
 ])

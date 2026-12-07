@@ -62,10 +62,16 @@ describe('substantive coverage', () => {
 
   it('counts a lesson that teaches an objective as instruction', async () => {
     const content = await testContent()
-    const lesson = content.lessons[0]!
+    const lesson = content.lessons.find((l) => l.review.status !== 'draft')!
     const taught = lesson.objectives[0]!.concept
     const c = content.knowledge.find((k) => k.id === taught)!
-    expect(conceptSubstance({ ...c, resources: [] }, content.lessons).instruction).toBe(true)
+    expect(conceptSubstance({ ...c, resources: [] }, [lesson]).instruction).toBe(true)
+    // The same lesson as a draft does not count yet.
+    const draft = {
+      ...lesson,
+      review: { status: 'draft' as const, on: '2026-12-07', by: 'author' as const, limitations: 'Not yet reviewed.' },
+    }
+    expect(conceptSubstance({ ...c, resources: [] }, [draft]).instruction).toBe(false)
   })
 
   it('counts only questions that exist when a question list is given', () => {

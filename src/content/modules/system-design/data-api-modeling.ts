@@ -748,4 +748,308 @@ CREATE INDEX seat_reservation_event_seat ON seat_reservation (event_id, seat_lab
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'sysdesign-modeling-009',
+    tags: ['functions', 'injective', 'sharding', 'hash-function', 'discrete-math'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What kind of mapping a shard rule is',
+    prompt:
+      'An orders service routes each request to one of 16 database shards with `shard = hash(customerId) mod 16`. The system has about 40 million distinct customer ids.\n\nWhich statement describes this mapping from customer ids to shards correctly?',
+    options: [
+      {
+        id: 'function-not-injective',
+        text: 'It is a function, because every id gets exactly one shard, but it is not one-to-one: with far more ids than shards, many ids must share a shard.',
+        rationale:
+          'Correct. A function gives each input exactly one output. It is injective (one-to-one) only if different inputs always give different outputs, which is impossible when 40 million ids map into 16 values (the pigeonhole principle).',
+      },
+      {
+        id: 'not-function',
+        text: 'It is not a function, because several customers are mapped to the same shard.',
+        rationale:
+          'Sharing an output is allowed. What a function forbids is one input with two outputs. A deterministic rule gives each id one shard.',
+      },
+      {
+        id: 'one-to-one',
+        text: 'It is one-to-one, because the hash is deterministic: the same id always gives the same shard, so different ids give different shards.',
+        rationale:
+          'Determinism makes it a function, not an injection. Different ids can, and by counting must, give the same shard.',
+      },
+      {
+        id: 'needs-injective',
+        text: 'It is a function only if it is one-to-one; otherwise a request could not be routed back from the shard to its customer.',
+        rationale:
+          'Being a function does not depend on being invertible. Routing goes from id to shard; recovering the id from a shard was never required.',
+      },
+      {
+        id: 'injective-no-collisions',
+        text: 'It is one-to-one provided the underlying hash function has no collisions on the 40 million ids.',
+        rationale:
+          'The reduction `mod 16` collapses the hash values to 16 outputs after hashing. A perfect hash would still send 40 million ids to 16 shards.',
+      },
+    ],
+    answer: 'function-not-injective',
+    explanation:
+      'A relation is a set of pairs. A **function** is a relation in which every input appears in exactly one pair, so every customer id has exactly one shard. It is **injective** (one-to-one) when no two inputs share an output, and **surjective** (onto) when every output is used by some input. With 40 million inputs and 16 outputs, injectivity is impossible by counting: some shards must receive many ids. Surjectivity is likely in practice, since with this many ids it is practically certain every shard receives some.\n\nThe same reasoning explains why a hash table has collisions and why a shard cannot be mapped back to a single customer.',
+    productionImplications:
+      'Any reduction into a smaller range is many-to-one, so uniqueness must come from somewhere else: a unique key in the table, not the shard rule. The counting argument also tells you that a hash of a long identifier cannot be an identifier, and that capacity planning must consider how evenly the function spreads inputs.',
+    misconceptions: [
+      {
+        claim: 'If two inputs give the same output, the rule is not a function.',
+        correction: 'A function may send many inputs to one output. It may not send one input to two outputs.',
+      },
+      {
+        claim: 'A hash with a good spread is one-to-one on the data it sees.',
+        correction: 'A good spread means the outputs are evenly used, not distinct. Distinct outputs for n inputs need at least n possible outputs.',
+      },
+    ],
+    modelAnswer:
+      'It is a function because each customer id has exactly one shard. It cannot be one-to-one, because there are forty million ids and only sixteen shards, so by counting many ids share a shard. It is almost certainly onto, since every shard will receive some customers. So uniqueness of customers has to come from a key, not from the shard.',
+    followUps: [
+      {
+        prompt: 'Why does it follow that a hash table must handle collisions even with a perfect hash function?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The table has fewer buckets than there are possible keys, so the reduction to a bucket index is many-to-one',
+          'A collision is two keys with the same bucket, not necessarily the same hash value',
+        ],
+      },
+    ],
+    prerequisites: ['Sets', 'Hash functions'],
+    versions: [],
+    references: [
+      {
+        title: 'Injective function: distinct inputs give distinct outputs, so the codomain cannot be smaller than the domain',
+        url: 'https://en.wikipedia.org/wiki/Injective_function',
+        kind: 'article',
+      },
+      {
+        title: 'Java SE 17 API: Object.hashCode (equal objects must have equal hash codes; unequal objects may share one)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html#hashCode()',
+        kind: 'official',
+      },
+    ],
+    hints: ['Compare the number of possible inputs with the number of possible outputs.'],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: 'f8d6a94a13fd90cf',
+      limitations:
+        'Key and distractors checked by the definitions of function, injective and surjective and the pigeonhole counting (40 million ids into 16 shards). Not verified: the two references (Wikipedia injective function, Object.hashCode Javadoc) were not fetched.',
+    },
+  },
+  {
+    id: 'sysdesign-modeling-010',
+    tags: ['induction', 'proof', 'base-case', 'doubling', 'discrete-math'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Which argument proves the formula for every size',
+    prompt:
+      'A buffer doubles its capacity whenever it is full. After k doublings the copies made so far total 1 + 2 + 4 + ... + 2^(k-1) elements. A teammate wants to confirm that this always equals 2^k - 1 for every k >= 1 before using it in a capacity estimate.\n\nWhich argument is a complete proof?',
+    options: [
+      {
+        id: 'base-and-step',
+        text: 'Base case: for k = 1 the sum is 1, which is 2^1 - 1. Step: assume the sum for k equals 2^k - 1; then the sum for k + 1 is (2^k - 1) + 2^k = 2^(k+1) - 1.',
+        rationale:
+          'Correct. The base case anchors the claim, and the step shows that if it holds for k it holds for k + 1. Together they cover k = 1, then 2, then 3, and so on.',
+      },
+      {
+        id: 'many-examples',
+        text: 'Run a script for k = 1 to 30 and compare both sides; every case matches, so the formula holds for every k.',
+        rationale:
+          'Checking cases is evidence, not proof: it says nothing about k = 31. Induction covers all k with two finite arguments.',
+      },
+      {
+        id: 'step-only',
+        text: 'Assume the sum for k equals 2^k - 1 and add the next term 2^k to get 2^(k+1) - 1. No base case is needed, because the step works for every k.',
+        rationale:
+          'The step alone proves nothing. The same style of step "proves" the false claim that the sum equals 2^k: assuming 2^k and adding 2^k gives 2^(k+1). The base case (1 versus 2) is what rejects it.',
+      },
+      {
+        id: 'backwards',
+        text: 'Base case: k = 1 holds. Then assume the formula for k + 1 and subtract the last term 2^k to obtain 2^k - 1, which is the formula for k.',
+        rationale:
+          'This assumes the claim for the larger case in order to prove the smaller one. Induction goes from k to k + 1, using only what is already established.',
+      },
+      {
+        id: 'pattern',
+        text: 'Base case: k = 1 holds. The pattern clearly continues, because every term is double the previous one.',
+        rationale:
+          'Describing a pattern is not a step. The proof needs the explicit implication from k to k + 1, here that adding 2^k to 2^k - 1 gives 2^(k+1) - 1.',
+      },
+    ],
+    answer: 'base-and-step',
+    explanation:
+      '**Proof by induction** shows that a statement P(k) holds for all k from a starting value. It needs two parts. The base case proves P at the start. The inductive step proves that if P(k) holds (the inductive hypothesis) then P(k + 1) holds. Because the base case is true and every case implies the next one, all cases are true.\n\nHere P(k) is "1 + 2 + ... + 2^(k-1) = 2^k - 1". For k = 1 both sides are 1. If the sum for k is 2^k - 1, adding the next term 2^k gives 2^(k+1) - 1. That is the identity behind the total copy cost of a doubling buffer: about twice the final size.',
+    productionImplications:
+      'Induction is the argument behind loop invariants and recursion: a loop body that preserves a property is the inductive step, and the state before the loop is the base case. Knowing the structure helps you review "it works for all inputs" claims, which are often only a few examples checked.',
+    misconceptions: [
+      {
+        claim: 'If the step from k to k + 1 is valid, the formula is proved.',
+        correction: 'A valid step needs a true base case. Without one, the step also "proves" false claims, because a chain of implications starting from nothing proves nothing.',
+      },
+      {
+        claim: 'Testing many cases by machine is as good as a proof for integers.',
+        correction: 'Finitely many checks leave infinitely many cases open. Induction closes them with a finite argument.',
+      },
+    ],
+    modelAnswer:
+      'Induction needs a base case and a step. The base case is k equals one: the sum is one, and two to the one minus one is one. For the step I assume the sum up to two to the k minus one equals two to the k minus one, add two to the k, and get two to the k plus one minus one. A step alone is not enough, since the same kind of step would prove that the sum equals two to the k, which the base case refutes.',
+    followUps: [
+      {
+        prompt: 'How is a loop invariant related to induction?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Initialization is the base case: the property holds before the first iteration',
+          'Maintenance is the inductive step: if it holds before an iteration, it holds after',
+          'Termination uses the invariant together with the exit condition to conclude the result',
+        ],
+      },
+    ],
+    prerequisites: ['Sums and powers of two', 'Implication'],
+    versions: [],
+    references: [
+      {
+        title: 'Mathematical induction (base case, inductive step, strong induction)',
+        url: 'https://en.wikipedia.org/wiki/Mathematical_induction',
+        kind: 'article',
+      },
+    ],
+    hints: ['A proof by induction has two parts. Which one would reject the false claim that the sum equals 2^k?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: 'a427f68b363aaecb',
+      limitations:
+        "Key and distractors checked by working the proof: base case, step, and the base-case-less step that also 'proves' sum = 2^k. The identity was also run in Python 3.11 for k below 200. Not verified: the Wikipedia induction reference was not fetched.",
+    },
+  },
+  {
+    id: 'sysdesign-modeling-011',
+    tags: ['graph', 'dag', 'tree', 'degree', 'dependencies', 'discrete-math'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Reading a service call graph',
+    prompt:
+      'The exhibit lists which service calls which. Model it as a directed graph with an edge from caller to callee.\n\nSelect **all** statements that are true.',
+    exhibits: [
+      {
+        id: 'calls',
+        kind: 'table',
+        title: 'Calls between six services',
+        columns: ['Caller', 'Callee'],
+        rows: [
+          ['gateway', 'orders'],
+          ['gateway', 'payments'],
+          ['orders', 'inventory'],
+          ['orders', 'payments'],
+          ['orders', 'notifications'],
+          ['payments', 'ledger'],
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'degrees',
+        text: '`orders` has out-degree 3 and `payments` has in-degree 2.',
+        rationale:
+          'Correct. `orders` has three outgoing edges (inventory, payments, notifications). `payments` receives edges from gateway and orders.',
+      },
+      {
+        id: 'not-a-tree',
+        text: 'Ignoring directions the graph is connected but has 6 edges on 6 vertices, so it contains a cycle and is not a tree, even though it has no directed cycle.',
+        rationale:
+          'Correct. A tree on n vertices has n - 1 edges. Here gateway, orders and payments form a cycle if directions are ignored. A directed acyclic graph (DAG) may still have undirected cycles.',
+      },
+      {
+        id: 'new-cycle',
+        text: 'Adding a call from `ledger` to `gateway` would create a directed cycle.',
+        rationale:
+          'Correct. gateway to payments to ledger to gateway returns to the start, and no valid start-up order could then exist.',
+      },
+      {
+        id: 'tree-claim',
+        text: 'The graph is a tree, because no service can reach itself by following calls.',
+        rationale:
+          'That shows it has no directed cycle (it is a DAG), which is weaker than being a tree. A tree has no cycles when directions are ignored, and exactly n - 1 edges.',
+      },
+      {
+        id: 'unique-order',
+        text: 'There is exactly one valid order in which to start the services so that each starts after the services it calls, because the graph is connected.',
+        rationale:
+          'Connectivity does not make the order unique. `inventory`, `notifications` and `payments` have no order between them, so several orders are valid (12 in all).',
+      },
+      {
+        id: 'in-degree-three',
+        text: '`payments` has in-degree 3, because gateway, orders and ledger are all connected to it.',
+        rationale:
+          'The edge between payments and ledger leaves payments (payments calls ledger), so it counts toward out-degree. In-degree counts incoming edges only: gateway and orders.',
+      },
+    ],
+    answer: ['degrees', 'not-a-tree', 'new-cycle'],
+    explanation:
+      'A **graph** is a set of vertices and edges. Edges can be directed or undirected. The **degree** of a vertex counts its edges, split into in-degree and out-degree for directed graphs. A **cycle** is a path that returns to its start. A **tree** is a connected graph without cycles, and a connected graph with n vertices is a tree exactly when it has n - 1 edges. A **DAG** is a directed graph without directed cycles; many dependencies form a DAG, and its vertices can be put in an order where every edge points forward (a topological order), usually in many ways.\n\nThe valid orders and the path counts were computed with Python 3.11 (`graphlib` and a brute-force check of all permutations).',
+    productionImplications:
+      'Service dependencies, build and deployment ordering, schema migrations and workflow steps are graphs. Checking for a cycle before executing a plan, and treating "no cycle" as different from "a tree", avoids both impossible plans and wrongly assuming a unique order.',
+    misconceptions: [
+      {
+        claim: 'A graph with no directed cycle is a tree.',
+        correction: 'A DAG can have several paths between two vertices and cycles when directions are ignored; a tree has neither.',
+      },
+      {
+        claim: 'A dependency graph defines one correct order.',
+        correction: 'It defines only that each service comes after its dependencies. Unrelated services can come in any relative order.',
+      },
+    ],
+    modelAnswer:
+      'I read it as a directed graph. Orders has three outgoing edges, so out-degree three, and payments is called by gateway and orders, so in-degree two. It has six vertices and six edges, so ignoring directions it has a cycle and is not a tree, but it has no directed cycle, so it is a DAG. Adding ledger calling gateway would close a directed cycle. And the start-up order is not unique, since inventory, notifications and payments are independent.',
+    followUps: [
+      {
+        prompt: 'How would you start all six services as fast as possible, and what would you do if the manifest had a cycle?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Topological order in waves: start every service whose dependencies are all running, in parallel',
+          'Callees first: inventory, notifications and ledger; then payments; then orders; then gateway',
+          'A cycle means no wave can start; report the services on the cycle',
+        ],
+      },
+    ],
+    prerequisites: ['Sets of pairs', 'Paths and cycles'],
+    versions: [],
+    references: [
+      {
+        title: 'Python library: graphlib, topological ordering (a complete order exists if and only if the graph is a DAG)',
+        url: 'https://docs.python.org/3.11/library/graphlib.html',
+        kind: 'official',
+      },
+      {
+        title: 'Tree (graph theory): connected and acyclic, n - 1 edges',
+        url: 'https://en.wikipedia.org/wiki/Tree_(graph_theory)',
+        kind: 'article',
+      },
+    ],
+    hints: ['Count vertices and edges, and remember that in-degree counts only incoming edges.'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: '94211b98c94675dd',
+      limitations:
+        'Degrees, 6 vertices and 6 edges, the cycle after adding ledger to gateway and the 12 valid start orders run in Python 3.11 (graphlib, brute-force permutations). Not verified: the Wikipedia tree reference was not fetched; the graphlib claim was checked against the fetched docs.',
+    },
+  },
 ])

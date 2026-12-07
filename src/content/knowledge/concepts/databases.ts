@@ -1082,4 +1082,739 @@ export default defineKnowledge([
       fingerprint: '83a679127214297a',
     },
   },
+  {
+    id: 'relational-model',
+    title: 'Relational model: tables, rows, columns and keys',
+    aliases: ['relation', 'tuple', 'attribute', 'table', 'schema', 'candidate key'],
+    domain: 'databases',
+    summary:
+      'The relational model stores data as relations: tables of rows (tuples) whose columns (attributes) have fixed names and types, and keys identify rows and link tables. SQL follows it with differences: a table is a bag unless a key forbids duplicates, rows have no inherent order, and NULL marks a missing value.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'rm-structure',
+        level: 1,
+        text: 'Describe a table as rows with fixed, typed columns, and state that a SQL table is an unordered bag that keeps duplicate rows unless a key forbids them.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rm-keys',
+        level: 2,
+        text: 'Explain what a primary key, a unique constraint and a foreign key each guarantee about rows, and which of them identifies a row and which links two tables.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: [],
+    related: ['relational-integrity', 'relational-algebra', 'transaction-acid'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-013',
+        objective: 'rm-structure',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-011',
+        objective: 'rm-structure',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-009',
+        objective: 'rm-keys',
+        dimensions: ['recognition'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Table Basics',
+        url: 'https://www.postgresql.org/docs/16/ddl-basics.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Sorting Rows',
+        url: 'https://www.postgresql.org/docs/16/queries-order.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Inserting Data',
+        url: 'https://www.postgresql.org/docs/16/dml-insert.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked on PostgreSQL 16 Table Basics, Sorting Rows and Modifying Tables (no unique row ids, unspecified order, typed columns, ADD COLUMN gives NULL); SQLite run. Not checked: Codd and Date definitions of candidate key, surrogate versus natural key advice (judgement), text rejected by a numeric column (PostgreSQL not run).',
+      fingerprint: '74e456390aec6abe',
+    },
+  },
+  {
+    id: 'relational-algebra',
+    title: 'Relational algebra: selection, projection, set operations and joins',
+    aliases: ['relational algebra', 'sigma pi', 'set difference', 'cartesian product', 'natural join'],
+    domain: 'databases',
+    summary:
+      'Relational algebra is the small set of operators on relations behind SQL: selection (rows), projection (columns), union, difference, intersection, Cartesian product, join and rename. Its relations are sets, while SQL tables are bags, so SQL needs DISTINCT or UNION to match.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'ra-operators',
+        level: 1,
+        text: 'Name the operators selection, projection, union, difference, intersection, Cartesian product and join, and say which SQL clause or operator expresses each.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ra-translate',
+        level: 2,
+        text: 'Translate between a relational algebra expression and a SQL query that returns the same relation, including a join with a selection and a projection.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ra-bag',
+        level: 2,
+        text: 'Explain how SQL bag semantics differ from the set semantics of the algebra, using DISTINCT, UNION versus UNION ALL and a join on a repeated key.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['relational-model'],
+    related: ['sql-joins-subqueries'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-010',
+        objective: 'ra-operators',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-014',
+        objective: 'ra-translate',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-011',
+        objective: 'ra-bag',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Combining Queries (UNION, INTERSECT, EXCEPT)',
+        url: 'https://www.postgresql.org/docs/16/queries-union.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Table Expressions (joined tables)',
+        url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html',
+        kind: 'official',
+      },
+      {
+        title: 'Wikipedia: Relational algebra',
+        url: 'https://en.wikipedia.org/wiki/Relational_algebra',
+        kind: 'article',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'SQL mapping of the operators checked on PostgreSQL 16 UNION and joined-table pages and by running the queries in SQLite 3.39. Algebra notation and the definition of join as product plus selection rest on Wikipedia and common usage, not a textbook; intersection and difference semantics with NULLs not checked.',
+      fingerprint: '24c6dfd99d3a773b',
+    },
+  },
+  {
+    id: 'sql-dml-basics',
+    title: 'SQL queries and data changes: SELECT, INSERT, UPDATE, DELETE',
+    aliases: ['SELECT WHERE ORDER BY', 'DML', 'INSERT', 'UPDATE', 'DELETE', 'clause evaluation order', 'affected rows'],
+    domain: 'databases',
+    summary:
+      'SELECT reads rows that satisfy a WHERE condition, in an order only ORDER BY guarantees, and its clauses are evaluated in a fixed logical order that differs from the written order. INSERT, UPDATE and DELETE change rows, and an UPDATE or DELETE without WHERE applies to every row.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'sdb-select',
+        level: 1,
+        text: 'Write a SELECT with WHERE, ORDER BY and LIMIT, combine conditions with AND, OR and NOT, and state the logical order in which the clauses are evaluated.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sdb-modify',
+        level: 2,
+        text: 'Write INSERT, UPDATE and DELETE statements with a WHERE clause, predict the rows each affects including defaults and multi-row inserts, and avoid changing all rows by accident.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['relational-model'],
+    related: ['transaction-acid', 'relational-integrity'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-007',
+        objective: 'sdb-select',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-012',
+        objective: 'sdb-select',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-015',
+        objective: 'sdb-modify',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-dedupe',
+        objective: 'sdb-modify',
+        dimensions: ['application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Inserting Data',
+        url: 'https://www.postgresql.org/docs/16/dml-insert.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Updating Data',
+        url: 'https://www.postgresql.org/docs/16/dml-update.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Deleting Data',
+        url: 'https://www.postgresql.org/docs/16/dml-delete.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Sorting Rows',
+        url: 'https://www.postgresql.org/docs/16/queries-order.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'PostgreSQL 16 Updating and Deleting Data pages fetched (no WHERE changes all rows); Sorting Rows page for unspecified order. Counts and defaults run in SQLite. Not checked: the INSERT page, the logical clause order (taken from the reviewed item databases-sql-007), PostgreSQL command tags.',
+      fingerprint: 'c8deebe24e7d8170',
+    },
+  },
+  {
+    id: 'sql-joins-subqueries',
+    title: 'Joins and subqueries',
+    aliases: [
+      'inner join',
+      'left join',
+      'cross join',
+      'self join',
+      'anti-join',
+      'EXISTS',
+      'IN subquery',
+      'correlated subquery',
+      'join fan-out',
+    ],
+    domain: 'databases',
+    summary:
+      'A join combines rows of two tables that satisfy a condition: inner keeps matching pairs, outer joins also keep unmatched rows with NULLs, cross returns every pair. A subquery nests a query in another and can be correlated with the outer row. Repeated keys multiply join rows, and NOT IN misbehaves with NULLs.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'sjq-join-types',
+        level: 1,
+        text: 'Choose between inner, left, full and cross joins for a requirement, and predict how many rows each returns when keys repeat.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sjq-outer-filter',
+        level: 2,
+        text: 'Explain why a condition in ON differs from one in WHERE for an outer join, and find a join that multiplies rows and inflates a COUNT or SUM.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sjq-subqueries',
+        level: 2,
+        text: 'Use scalar, IN and EXISTS subqueries, including correlated ones, and explain why NOT IN over a NULL returns no rows while NOT EXISTS does not.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['relational-algebra', 'sql-dml-basics'],
+    related: ['sql-aggregation-null', 'query-execution-plans'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-016',
+        objective: 'sjq-join-types',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-004',
+        objective: 'sjq-outer-filter',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-011',
+        objective: 'sjq-join-types',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-revenue-per-customer',
+        objective: 'sjq-outer-filter',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-002',
+        objective: 'sjq-subqueries',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-never-paid',
+        objective: 'sjq-subqueries',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-not-in-null',
+        objective: 'sjq-subqueries',
+        dimensions: ['application', 'troubleshooting'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Joined Tables',
+        url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Subquery Expressions',
+        url: 'https://www.postgresql.org/docs/16/functions-subquery.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Join row counts and ON versus WHERE re-run in SQLite 3.39. PostgreSQL 16 Subquery Expressions page fetched (NOT IN yields null when the list holds null; EXISTS may refer to the outer query). Joined Tables page not re-read; full and right join behaviour in PostgreSQL not run.',
+      fingerprint: '7cd162c44934de13',
+    },
+  },
+  {
+    id: 'sql-aggregation-null',
+    title: 'Aggregation, GROUP BY and NULL semantics',
+    aliases: [
+      'GROUP BY',
+      'HAVING',
+      'COUNT(*) versus COUNT(column)',
+      'three-valued logic',
+      'IS NULL',
+      'COALESCE',
+      'NOT IN with NULL',
+    ],
+    domain: 'databases',
+    summary:
+      'Aggregates collapse groups of rows into one value: COUNT(*) counts rows, COUNT(column) and most other aggregates skip NULLs, and WHERE filters rows before grouping while HAVING filters groups after. NULL means unknown, so comparisons with it yield unknown and a WHERE keeps only true.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'san-aggregates',
+        level: 1,
+        text: 'Group rows with GROUP BY and apply COUNT, SUM and AVG, stating the difference between COUNT(*), COUNT(column) and COUNT(DISTINCT column) and between WHERE and HAVING.',
+        relevance: 'essential',
+      },
+      {
+        id: 'san-null',
+        level: 2,
+        text: 'Predict the result of comparisons, aggregates and NOT IN when NULL is present, and write the correct test with IS NULL, IS DISTINCT FROM or COALESCE.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['sql-dml-basics'],
+    related: ['sql-joins-subqueries'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-017',
+        objective: 'san-aggregates',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-status-pivot',
+        objective: 'san-aggregates',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-002',
+        objective: 'san-null',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-006',
+        objective: 'san-null',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-sql-not-in-null',
+        objective: 'san-null',
+        dimensions: ['application', 'troubleshooting'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Aggregate Functions',
+        url: 'https://www.postgresql.org/docs/16/functions-aggregate.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Comparison Functions and Operators (NULL, IS DISTINCT FROM)',
+        url: 'https://www.postgresql.org/docs/16/functions-comparison.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Grouping and HAVING',
+        url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Aggregate results with NULLs and HAVING re-run in SQLite 3.39; rules (COUNT star, skip NULL, SUM of nothing) from the PostgreSQL 16 aggregate page as quoted by the author, and the subquery page re-fetched for NOT IN. IS DISTINCT FROM and Oracle empty-string claims rest on existing reviewed items. PostgreSQL not run.',
+      fingerprint: '5823f974605bb64c',
+    },
+  },
+  {
+    id: 'normalization',
+    title: 'Normalization and denormalization',
+    aliases: [
+      'normal forms',
+      '1NF 2NF 3NF',
+      'functional dependency',
+      'update anomaly',
+      'insert anomaly',
+      'delete anomaly',
+      'denormalization',
+    ],
+    domain: 'databases',
+    summary:
+      'Normalization organizes tables so that each fact is stored once, guided by functional dependencies between columns. It prevents update, insertion and deletion anomalies. Denormalization copies facts back on purpose for read performance and then must keep the copies consistent.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'sql-modeling',
+      },
+    ],
+    objectives: [
+      {
+        id: 'nrm-anomalies',
+        level: 1,
+        text: 'Explain update, insertion and deletion anomalies in a table that mixes facts, identify the partial or transitive dependency that causes them, and split the table.',
+        relevance: 'essential',
+      },
+      {
+        id: 'nrm-denorm',
+        level: 3,
+        text: 'Decide when to denormalize or store semi-structured data, such as EAV versus JSONB, and name who keeps the redundant copies consistent.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['relational-model', 'relational-integrity'],
+    related: ['sql-joins-subqueries'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'databases/sql-modeling',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-018',
+        objective: 'nrm-anomalies',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-sql-008',
+        objective: 'nrm-denorm',
+        dimensions: ['application', 'communication'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Microsoft Learn: Database normalization description',
+        url: 'https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description',
+        kind: 'article',
+      },
+      {
+        title: 'An Introduction to Database Systems (C. J. Date)',
+        kind: 'book',
+        locator: 'Chapters on functional dependencies and further normalization',
+      },
+    ],
+    review: {
+      status: 'draft',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      limitations:
+        'Stays draft. Microsoft Learn page fetched: it supports redundancy, the insertion problem and third normal form but is informal about first and second normal form. The formal partial-dependency definition of 2NF, BCNF and the Date chapter were not checked against an authoritative source.',
+    },
+  },
+  {
+    id: 'database-indexes',
+    title: 'Database indexes: what they are, types and design',
+    aliases: ['B-tree index', 'composite index', 'partial index', 'covering index', 'selectivity', 'index write cost'],
+    domain: 'databases',
+    summary:
+      'An index is a separate sorted structure, usually a B-tree, that lets the database find rows by value without scanning the table, at the cost of space and work on every write. The planner decides per query whether to use it, and column order, selectivity and expressions on the column decide whether it helps.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'indexing-plans',
+      },
+    ],
+    objectives: [
+      {
+        id: 'idx-what',
+        level: 1,
+        text: 'Explain what an index is and how it speeds a lookup, and state its costs on INSERT, UPDATE and DELETE and that the planner chooses whether to use it.',
+        relevance: 'essential',
+      },
+      {
+        id: 'idx-types',
+        level: 2,
+        text: 'Choose an index type for an access pattern: B-tree, hash, partial, covering or one of the specialised types such as GIN and BRIN.',
+        relevance: 'expected',
+      },
+      {
+        id: 'idx-design',
+        level: 2,
+        text: 'Design a composite or partial index with equality columns before range columns, and explain why a function on the column or a low-selectivity predicate defeats it.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['relational-model'],
+    related: ['query-execution-plans'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'databases/indexing-plans',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-plans-013',
+        objective: 'idx-what',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-004',
+        objective: 'idx-types',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-002',
+        objective: 'idx-design',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-008',
+        objective: 'idx-design',
+        dimensions: ['application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Indexes, Introduction',
+        url: 'https://www.postgresql.org/docs/16/indexes-intro.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Using EXPLAIN',
+        url: 'https://www.postgresql.org/docs/16/using-explain.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'PostgreSQL 16 Indexes Introduction, Index Types and Multicolumn Indexes pages fetched: overhead on writes, planner choice, hash equality only, anchored LIKE needs operator class, BRIN and GIN purpose, column-order rule. SQLite plans run. Not checked: BRIN being tiny, covering and partial index pages, PostgreSQL itself.',
+      fingerprint: '8a330aec00a48457',
+    },
+  },
+  {
+    id: 'query-execution-plans',
+    title: 'Query execution: logical clause order, EXPLAIN and join algorithms',
+    aliases: [
+      'EXPLAIN ANALYZE',
+      'query plan',
+      'sequential scan',
+      'index scan',
+      'nested loop',
+      'hash join',
+      'merge join',
+      'planner statistics',
+    ],
+    domain: 'databases',
+    summary:
+      'A query is parsed, planned and executed: the planner picks scan and join methods as a tree of plan nodes from table statistics, and EXPLAIN shows that tree with estimates. EXPLAIN ANALYZE runs the query and adds actual rows and time, so the gap between estimate and actual points to the cause.',
+    modules: [
+      {
+        module: 'databases',
+        subtopic: 'indexing-plans',
+      },
+    ],
+    objectives: [
+      {
+        id: 'qe-order',
+        level: 1,
+        text: 'State the logical order in which the clauses of a SELECT are evaluated and use it to explain why an alias or window result cannot be used in WHERE.',
+        relevance: 'essential',
+      },
+      {
+        id: 'qe-explain',
+        level: 2,
+        text: 'Read an EXPLAIN (ANALYZE) plan: find the scan and join nodes, compare estimated with actual rows, and name likely causes such as stale statistics, a type mismatch or a missing index.',
+        relevance: 'essential',
+      },
+      {
+        id: 'qe-joins',
+        level: 3,
+        text: 'Explain when the planner chooses a nested loop, hash join or merge join, and what makes each one the right or wrong choice.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['database-indexes', 'sql-joins-subqueries'],
+    related: [],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'databases/indexing-plans',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'databases-sql-007',
+        objective: 'qe-order',
+        dimensions: ['mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-001',
+        objective: 'qe-explain',
+        dimensions: ['application', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-009',
+        objective: 'qe-explain',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-010',
+        objective: 'qe-explain',
+        dimensions: ['troubleshooting', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-plans-003',
+        objective: 'qe-joins',
+        dimensions: ['mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'PostgreSQL 16 documentation: Using EXPLAIN',
+        url: 'https://www.postgresql.org/docs/16/using-explain.html',
+        kind: 'official',
+      },
+      {
+        title: 'PostgreSQL 16 documentation: Indexes, Introduction',
+        url: 'https://www.postgresql.org/docs/16/indexes-intro.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'PostgreSQL 16 Using EXPLAIN fetched (estimated versus actual rows, EXPLAIN ANALYZE runs the query and BEGIN/ROLLBACK). Join algorithm descriptions, cast causing a scan and clause order come from reviewed primer and items, not re-fetched. Planner cost model, statistics targets and PostgreSQL plans were not run.',
+      fingerprint: 'dfb5aef50d31edc8',
+    },
+  },
 ])

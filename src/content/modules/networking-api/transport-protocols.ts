@@ -1786,4 +1786,268 @@ public class PricingClient {
         'Checked against RFC 5382 REQ-5. The 300 second gateway timeout is a fictional setting, shorter than RFC 5382 requires; that real gateways are often configured shorter is practice. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'networking-transport-021',
+    tags: ['network-layers', 'ethernet', 'mac-address', 'ip-address', 'ports'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Which layer owns which identifier',
+    prompt:
+      'A request from a browser to `https://shop.example/cart` uses several identifiers on its way. Match each description with the layer of the four-layer Internet model (link, internet, transport, application) at which it is used. One layer on the right is not used.',
+    left: [
+      { id: 'mac', text: 'A 48-bit hardware address that a switch uses to forward a frame to a device on the same local network.' },
+      { id: 'ip', text: 'An address that routers use to forward a packet towards the destination network; it normally stays the same from source to destination.' },
+      { id: 'port', text: 'A 16-bit number that tells the receiving host which socket or process gets the data.' },
+      { id: 'host', text: 'The `Host: shop.example` header, which lets one server address serve several websites.' },
+    ],
+    right: [
+      { id: 'r-link', text: 'Link layer (Ethernet)' },
+      { id: 'r-internet', text: 'Internet layer (IP)' },
+      { id: 'r-transport', text: 'Transport layer (TCP or UDP)' },
+      { id: 'r-app', text: 'Application layer (HTTP)' },
+      { id: 'r-physical', text: 'Physical layer (cables, radio, voltages)' },
+    ],
+    pairs: { mac: 'r-link', ip: 'r-internet', port: 'r-transport', host: 'r-app' },
+    explanation:
+      'Each layer adds its own header to the data it receives from the layer above (**encapsulation**) and uses its own kind of address. HTTP puts the `Host` header in the message. TCP adds source and destination **ports**, which identify the two sockets on the hosts. IP adds source and destination **IP addresses**, which routers use to move the packet between networks. Ethernet adds source and destination **MAC addresses**, which are valid only on one local link: a frame is rebuilt with new MAC addresses at every router. RFC 1122 describes the Internet protocol suite as link, IP (internet) and transport layers with applications above them. The physical layer belongs to the OSI model and is not part of the Internet model; it is the unused entry here.',
+    productionImplications:
+      'Debugging goes faster when you ask which layer an address belongs to. A packet capture shows all four headers, and a failure usually sits at one layer: wrong IP or route (internet), a closed port (transport), a missing `Host` header or wrong virtual host (application). Load balancers are named after the layer they inspect: a layer 4 balancer looks at IP addresses and ports, a layer 7 balancer reads HTTP. Firewall rules, security groups and network policies are written against IP ranges and ports for the same reason.',
+    misconceptions: [
+      {
+        claim: 'A MAC address identifies a device across the whole internet, like an IP address.',
+        correction: 'MAC addresses matter only on one local network. At each router the frame is discarded and a new one is built, while the IP addresses stay the same.',
+      },
+      {
+        claim: 'The port belongs to the IP layer.',
+        correction: 'Ports are a transport layer concept (TCP and UDP). IP delivers a packet to a host; the transport protocol chooses the socket on that host.',
+      },
+    ],
+    modelAnswer:
+      'The MAC address is link layer and only has meaning on the local network. The IP address is internet layer; routers use it to move the packet between networks. The port belongs to the transport layer, TCP or UDP, and selects the socket on the destination host. The Host header is application layer, part of HTTP. The physical layer, cables and signals, is the one I did not need. Each layer wraps the data from the layer above with its own header, which is why a capture shows all four.',
+    followUps: [
+      {
+        prompt: 'Which of these headers can a layer 4 load balancer use to choose a backend, and which can it not?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'It sees IP addresses and TCP or UDP ports, so it can balance by connection or by a hash of the addresses and ports',
+          'It cannot read the Host header, the path or cookies without terminating the connection, which is what a layer 7 balancer does',
+          'With TLS passed through, even a layer 7 device cannot read HTTP unless it terminates TLS',
+        ],
+      },
+    ],
+    prerequisites: ['Client-server communication'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers',
+        url: 'https://www.rfc-editor.org/rfc/rfc1122',
+        kind: 'spec',
+        locator: 'Section 1.1.3, Internet Protocol Suite',
+      },
+      {
+        title: 'RFC 9110: HTTP Semantics',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+        kind: 'spec',
+        locator: 'Section 7.2, Host and :authority',
+      },
+    ],
+    hints: ['Which of these only makes sense between two devices connected to the same switch?'],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Key, distractors and claims read against RFC 1122 (layers) and RFC 9110 (Host). Not verified: the layer 4 versus layer 7 balancer remarks and the OSI model, which come from existing content.', fingerprint: '171a66288c7727e4' },
+  },
+  {
+    id: 'networking-transport-022',
+    tags: ['ethernet', 'arp', 'default-gateway', 'routing', 'subnet'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Two packets from one host: a neighbour and a server in another subnet',
+    prompt:
+      'Host A has the address `10.0.1.20/24` and the default gateway `10.0.1.1` (a router). Host B, `10.0.1.31`, is on the same switch. Server S, `10.0.2.50`, is in another subnet, behind the router. A sends one IP packet to B and one to S. Which statement describes the **Ethernet destination address** that A puts in each frame and what the router does with S\'s packet?',
+    options: [
+      {
+        id: 'gateway-for-remote',
+        text: 'For B, A uses B\'s MAC address, which it learns with ARP. For S, A uses the router\'s MAC address, learned with ARP for `10.0.1.1`. The router forwards the packet with a new Ethernet header and leaves the destination IP address `10.0.2.50` unchanged.',
+        rationale:
+          'Correct. `10.0.1.31` is inside `10.0.1.0/24`, so A sends directly to B. `10.0.2.50` is not, so A sends the frame to the default gateway while the IP header still names S. The router chooses the next hop from its routing table and builds a new frame for the next link.',
+      },
+      {
+        id: 'arp-for-server',
+        text: 'For both, A uses the MAC address of the destination host. A learns S\'s MAC address with an ARP request that the router passes on to S\'s network.',
+        rationale:
+          'ARP is a broadcast on one local link, and routers do not forward link-layer broadcasts. A can only learn the MAC addresses of hosts on its own network, so for S it must address the gateway.',
+      },
+      {
+        id: 'gateway-for-all',
+        text: 'A sends every frame to the router\'s MAC address, including the one for B, and the router sends B\'s packet back out of the same interface.',
+        rationale:
+          'The local/remote decision compares the destination with the connected network. A destination inside `10.0.1.0/24` is on-link and is sent directly. Routing every packet through the gateway would waste capacity and add a hop.',
+      },
+      {
+        id: 'router-rewrites-ip',
+        text: 'For S, A uses the router\'s MAC address, and the router replaces the destination IP address with the address of its next hop, so that each link carries a packet addressed to the device at its far end.',
+        rationale:
+          'The MAC address changes at every hop, but the destination IP address does not. Rewriting it would make the packet unaddressable to S. Only NAT devices rewrite IP addresses, and then the source or destination for a different reason.',
+      },
+    ],
+    answer: 'gateway-for-remote',
+    explanation:
+      'A host first decides whether the destination is **on-link**: it compares the destination address with its own address and prefix length. `10.0.1.20/24` covers `10.0.1.0` to `10.0.1.255`, so `10.0.1.31` is on-link and `10.0.2.50` is not (RFC 1122 Section 3.3.1.1, the local/remote decision). For an on-link destination the host needs the destination\'s MAC address, which it asks for with **ARP**: a broadcast request on the local network ("who has 10.0.1.31?") and a unicast reply (RFC 826). For a remote destination the host sends the frame to its **default gateway**, so it resolves the MAC address of `10.0.1.1` instead. The IP header still carries S\'s address. The router removes the Ethernet header, looks up the destination in its routing table (the longest matching prefix wins), decrements the TTL and builds a new Ethernet header for the next link. Source and destination MAC addresses therefore change at every hop; the IP addresses do not (unless a NAT device rewrites them).',
+    productionImplications:
+      'This is why a wrong subnet mask or default gateway produces confusing symptoms: a host with a mask that is too wide thinks remote hosts are local, ARPs for them and never gets an answer; a host with no or a wrong gateway reaches its own subnet but nothing else. Cloud virtual networks hide ARP but keep the model: routes decide whether traffic leaves the subnet, and a missing route or a security group blocks traffic at the internet layer. When you debug "can reach the neighbour but not the server", check the prefix length, the gateway and the route table before blaming the application.',
+    misconceptions: [
+      {
+        claim: 'The destination MAC address of a packet stays the same from the sender to the final host.',
+        correction: 'It describes only the next device on the current link. Each router builds a new frame with the MAC address of the next hop. The destination IP address is what stays the same.',
+      },
+      {
+        claim: 'A host can resolve the MAC address of any IP address with ARP.',
+        correction: 'ARP works only on the local network. For off-link destinations the host resolves the gateway.',
+      },
+    ],
+    modelAnswer:
+      'A compares each destination with its own prefix. 10.0.1.31 is inside 10.0.1.0/24, so A uses ARP to find B\'s MAC address and sends the frame straight to B. 10.0.2.50 is outside, so A sends the frame to the default gateway: it ARPs for 10.0.1.1 and puts the router\'s MAC address in the frame, while the IP header still says 10.0.2.50. The router looks up the longest matching route, builds a new Ethernet header for the next link and forwards the packet without changing the destination IP.',
+    followUps: [
+      {
+        prompt: 'Host A is configured as `10.0.1.20/16` by mistake. What happens when it tries to reach S at `10.0.2.50`?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'With a /16 prefix, 10.0.2.50 looks on-link, so A sends an ARP request for it instead of using the gateway',
+          'The request stays on A\'s local network; unless S is really there or the router answers with proxy ARP, no reply arrives',
+          'Traffic to S fails while traffic to the local /24 works, which points to the prefix length',
+        ],
+      },
+    ],
+    prerequisites: ['IP addresses and prefixes', 'Layers of the network model'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers',
+        url: 'https://www.rfc-editor.org/rfc/rfc1122',
+        kind: 'spec',
+        locator: 'Section 3.3.1, Routing Outbound Datagrams (local/remote decision)',
+      },
+      {
+        title: 'RFC 826: An Ethernet Address Resolution Protocol',
+        url: 'https://www.rfc-editor.org/rfc/rfc826',
+        kind: 'spec',
+      },
+      {
+        title: 'RFC 4632: Classless Inter-domain Routing (CIDR)',
+        url: 'https://www.rfc-editor.org/rfc/rfc4632',
+        kind: 'spec',
+        locator: 'Section 5.1 (longest-match forwarding)',
+      },
+    ],
+    hints: ['Is the destination inside the prefix of A\'s own address? What does ARP reach?'],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Key and claims read against RFC 826 (ARP broadcast), RFC 1122 3.3.1.1 (local/remote decision) and RFC 4632 (longest match). Not verified: the proxy ARP follow-up, and behaviour of cloud virtual networks, which emulate ARP.', fingerprint: '72b8051f5f5a38c5' },
+  },
+  {
+    id: 'networking-transport-023',
+    tags: ['ip-addresses', 'private-addresses', 'loopback', 'link-local', 'cidr'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'IPv4 addresses that are never reachable on the public internet',
+    prompt:
+      'A partner asks you to allow-list the IPv4 address your service will call them from, and says: "we reject anything that is not a public internet address". A teammate has pasted addresses seen on different machines. Select **all** addresses that are **not** public internet addresses, that is, that routers on the public internet do not route to.',
+    options: [
+      {
+        id: 'ten',
+        text: '`10.4.7.9`',
+        rationale: 'Not public. `10.0.0.0/8` is one of the three private ranges of RFC 1918.',
+      },
+      {
+        id: 'one-seven-two-twenty',
+        text: '`172.20.30.4`',
+        rationale: 'Not public. RFC 1918 reserves `172.16.0.0/12`, which runs from `172.16.0.0` to `172.31.255.255`, so 172.20 is inside it.',
+      },
+      {
+        id: 'one-seven-two-thirty-two',
+        text: '`172.32.0.5`',
+        rationale: 'Public. The private block ends at `172.31.255.255`; the first octet being 172 is not enough. This address is outside `172.16.0.0/12`.',
+      },
+      {
+        id: 'one-nine-two',
+        text: '`192.168.200.1`',
+        rationale: 'Not public. `192.168.0.0/16` is the third RFC 1918 private range.',
+      },
+      {
+        id: 'link-local',
+        text: '`169.254.10.7`',
+        rationale: 'Not public. `169.254.0.0/16` is the IPv4 link-local range of RFC 3927, used when no address could be configured, and valid only on the local link.',
+      },
+      {
+        id: 'loopback',
+        text: '`127.0.0.2`',
+        rationale: 'Not public. The whole of `127.0.0.0/8` is loopback, not only `127.0.0.1`. RFC 1122 says that addresses of this form must not appear outside a host.',
+      },
+      {
+        id: 'public-dns',
+        text: '`8.8.8.8`',
+        rationale: 'Public. It is a widely used public DNS resolver address, routed on the internet.',
+      },
+    ],
+    answer: ['ten', 'one-seven-two-twenty', 'one-nine-two', 'link-local', 'loopback'],
+    explanation:
+      'Several IPv4 ranges are reserved for use that never leaves a network. RFC 1918 sets aside three **private** blocks: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. Hosts in them can talk to each other, and reach the internet only through **NAT**, which presents a public address. `169.254.0.0/16` is **link-local** (RFC 3927): hosts give themselves such an address when they find no other, and routers do not forward it. `127.0.0.0/8` is **loopback** (RFC 1122): packets to it never leave the host. Prefix arithmetic matters, because `172.16.0.0/12` covers only the second octets 16 to 31, so `172.32.0.5` is public. A host with a service behind NAT therefore shows a private address locally and a different public address to the partner; the address to allow-list is the public one of the NAT gateway. IPv6 has its own equivalents: `::1` is loopback, and `fc00::/7` is reserved for unique local addresses (RFC 4193).',
+    productionImplications:
+      'Private ranges cause real incidents: two networks that both use `10.0.0.0/16` cannot be joined by a VPN or peering without renumbering, so plan address space across accounts and offices before you need it. A pod or VM that shows `169.254.x.x` failed to get an address. A service that listens only on `127.0.0.1` cannot be reached from another machine or from outside a container, which is a frequent cause of "works locally, not in Docker". When a partner asks for an IP to allow-list, give the public egress address of your NAT gateway, not an address you see on the machine.',
+    misconceptions: [
+      {
+        claim: 'Every address starting with 172 is private.',
+        correction: 'Only `172.16.0.0` to `172.31.255.255` is private. Check the prefix length, not just the first octet.',
+      },
+      {
+        claim: '`127.0.0.1` is the only loopback address.',
+        correction: 'The whole `127.0.0.0/8` block is loopback in IPv4, more than sixteen million addresses.',
+      },
+    ],
+    modelAnswer:
+      'The private ranges are 10/8, 172.16/12 and 192.168/16, so 10.4.7.9, 172.20.30.4 and 192.168.200.1 are private. 169.254/16 is link-local, which hosts use when they could not get an address, and 127/8 is all loopback, so 127.0.0.2 counts too. 172.32.0.5 is a trap: the 172 private block stops at 172.31.255.255, so that one is public, like 8.8.8.8. For the allow-list I would give the partner the public egress address of our NAT gateway.',
+    followUps: [
+      {
+        prompt: 'Two companies merge and both use `10.0.0.0/16` in their networks. What is the problem and what are the options?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Routing needs a destination address to identify one network, so overlapping ranges cannot be routed between without translation',
+          'Renumber one side, or put a NAT between them for the overlapping part, which makes logs and ACLs harder to read',
+          'Plan non-overlapping blocks centrally; this is also the reason cloud VPC peering refuses overlapping CIDR ranges',
+        ],
+      },
+    ],
+    prerequisites: ['IP addresses', 'CIDR prefixes'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 1918: Address Allocation for Private Internets',
+        url: 'https://www.rfc-editor.org/rfc/rfc1918',
+        kind: 'spec',
+        locator: 'Section 3, Private Address Space',
+      },
+      {
+        title: 'RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses',
+        url: 'https://www.rfc-editor.org/rfc/rfc3927',
+        kind: 'spec',
+        locator: 'Section 1 (169.254/16 prefix)',
+      },
+      {
+        title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers',
+        url: 'https://www.rfc-editor.org/rfc/rfc1122',
+        kind: 'spec',
+        locator: 'Section 3.2.1.3, Addressing (loopback, { 127, <any> })',
+      },
+      {
+        title: 'RFC 4193: Unique Local IPv6 Unicast Addresses',
+        url: 'https://www.rfc-editor.org/rfc/rfc4193',
+        kind: 'spec',
+        locator: 'Section 3.1 (FC00::/7 prefix)',
+      },
+    ],
+    hints: ['What are the exact bounds of 172.16.0.0/12?'],
+    estimatedSeconds: 80,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Ranges checked with Python ipaddress and RFC 3927 and RFC 1122 (fetched). RFC 1918 and RFC 4193 were not re-fetched; their ranges are standard and the arithmetic was confirmed. Not verified: the VPC peering remark in the follow-up.', fingerprint: '299f58fbe8415a99' },
+  },
 ])

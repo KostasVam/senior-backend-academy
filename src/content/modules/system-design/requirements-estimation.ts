@@ -721,4 +721,188 @@ export default defineQuestions('system-design', 'requirements-estimation', [
         'The birthday approximation is standard mathematics; the approximate and exact values were recomputed in Python. The unique-constraint advice is design judgement. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'sysdesign-estimation-011',
+    tags: ['probability', 'independence', 'fan-out', 'availability', 'complement'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Page failures from a fan-out of calls',
+    prompt:
+      'A page request calls **20 backend services in parallel**. Each call succeeds with probability **99.9%**, independently of the others, and there are no retries. The page fails if **any** call fails.\n\nWhat percentage of page requests fail?',
+    unit: 'percent',
+    expected: 1.98,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'For independent events the probabilities multiply, so the chance that all 20 calls succeed is 0.999^20 = 0.98019. "At least one fails" is the complement: 1 - 0.98019 = 0.01981, which is **1.98%**. A quick estimate adds the failure chances, 20 x 0.1% = 2%, which slightly overstates the result because it counts requests with two failures twice.\n\nThe values were computed with Python 3.11. The calculation assumes independence. If the calls share a dependency, such as one database or one network path, failures are correlated and the real rate differs.',
+    productionImplications:
+      'Availability multiplies down along a chain or fan-out: twenty calls at 99.9% give a page at about 98%, which is roughly 29 minutes of failure in a day. This is why fan-out depth is a budget, why timeouts and fallbacks for non-critical calls matter, and why per-call SLOs must be much stricter than the page SLO.',
+    misconceptions: [
+      {
+        claim: 'Twenty calls at 99.9% each give a page at 99.9%.',
+        correction: 'Each extra call must also succeed, so the success probabilities multiply: 0.999^20, about 98%.',
+      },
+      {
+        claim: 'Independence is a safe default for failures in the same system.',
+        correction: 'Shared infrastructure, deployments and overload correlate failures. The product formula is an optimistic estimate when they do.',
+      },
+    ],
+    modelAnswer:
+      'If the calls fail independently, the page succeeds only when all twenty succeed, so the success probability is point nine nine nine to the twentieth, about 98 percent. The failure rate is the complement, roughly 1.98 percent. Adding twenty times 0.1 percent gives 2 percent, a good approximation for small rates. Real failures are correlated, so I would treat this as the best case.',
+    followUps: [
+      {
+        prompt: 'The page now needs only 19 of the 20 calls to succeed. Roughly how does the failure rate change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The page fails when two or more calls fail, which needs two independent failures',
+          'About C(20,2) x 0.001^2 = 190 x 10^-6, roughly 0.019%, about a hundred times lower',
+          'This is why optional dependencies with fallbacks help so much',
+        ],
+      },
+    ],
+    prerequisites: ['Probability of independent events', 'Complement rule'],
+    versions: [],
+    references: [
+      {
+        title: 'Independence (probability theory): P(A and B) = P(A) P(B)',
+        url: 'https://en.wikipedia.org/wiki/Independence_(probability_theory)',
+        kind: 'article',
+      },
+    ],
+    hints: ['What is the probability that all twenty succeed? Failure is the opposite of that.'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: '8e33ceab0f504385',
+      limitations:
+        '0.999^20 = 0.98019, failure 1.98% computed in Python 3.11; the 2% sum and the 29 minutes a day figure were checked. Not verified: the independence assumption is a stated premise, not a measured one.',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-012',
+    tags: ['recurrence', 'divide-and-conquer', 'merge', 'complexity'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Total merge cost of a recursive halving job',
+    prompt:
+      'A batch job processes a list of **1,024 records** recursively. To process a list of n records with n greater than 1, it splits the list into two halves of n/2 records, processes each half the same way, and then merges the two results at a cost of **n work units**. A single record costs nothing.\n\nWhat is the total number of work units, counting every merge at every level?',
+    unit: 'work units',
+    expected: 10240,
+    fullWithinPct: 1,
+    partialWithinFactor: 2,
+    explanation:
+      'The cost satisfies the recurrence T(1) = 0 and T(n) = 2 T(n/2) + n. Unroll it by level. The top level does one merge of size 1,024. The next level does two merges of 512, which is again 1,024 units. Each level costs n = 1,024 units in total, because the sizes add up to the whole list. The list is halved 10 times (1,024 = 2^10) until single records remain, so there are 10 levels: 10 x 1,024 = **10,240**, which is n log2 n.\n\nThe master theorem gives the same shape: a = 2, b = 2 and f(n) = n, so the work per level is constant and the total is Theta(n log n). The value was checked by evaluating the recurrence in Python 3.11.',
+    productionImplications:
+      'This is the cost shape of merge sort and of any split-process-merge job. Reading the recurrence off the code (number of subproblems, their size, the work to combine) tells you quickly whether a recursive design is n log n, quadratic or exponential before you run it on production-sized input.',
+    misconceptions: [
+      {
+        claim: 'Halving the input at each step means the total work is logarithmic.',
+        correction: 'The depth is logarithmic, but every level still touches all n records in the merges, so the total is n times the depth.',
+      },
+      {
+        claim: 'Two recursive calls always make the algorithm exponential.',
+        correction: 'Exponential growth comes from the subproblems staying almost as large as the problem, as in T(n) = 2 T(n - 1) + 1. Halving the size gives n log n.',
+      },
+    ],
+    modelAnswer:
+      'The recurrence is T of n equals two T of n over two plus n. Each level of the recursion merges lists that together hold all 1,024 records, so each level costs 1,024 units. Halving takes ten levels, so the total is about ten times 1,024, which is 10,240, the n log n shape of merge sort.',
+    followUps: [
+      {
+        prompt: 'What would the total be if the merge cost were a constant 1 unit instead of n?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'T(n) = 2 T(n/2) + 1: the leaves dominate and the total is linear in n',
+          'Here T(1024) = 1,023, one unit for each of the 1,023 internal merges',
+        ],
+      },
+    ],
+    prerequisites: ['Recursion', 'Logarithms'],
+    versions: [],
+    references: [
+      {
+        title: 'Master theorem (analysis of algorithms): T(n) = a T(n/b) + f(n); merge sort is Theta(n log n)',
+        url: 'https://en.wikipedia.org/wiki/Master_theorem_(analysis_of_algorithms)',
+        kind: 'article',
+      },
+    ],
+    hints: ['How much merge work happens at one level of the recursion, summed over all the lists on that level?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: 'c5b82e8eae24b463',
+      limitations:
+        'T(1)=0, T(n)=2T(n/2)+n evaluated for n=1,024 in Python 3.11 gives 10,240. Not verified: the master-theorem remark was not checked against a source.',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-013',
+    tags: ['expectation', 'retries', 'geometric', 'probability'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Expected time until a flaky job succeeds',
+    prompt:
+      'A job is retried until it succeeds. Each attempt succeeds with probability **0.2**, independently of earlier attempts, and every attempt, failed or not, takes **3 seconds**. There is no limit on the number of attempts and no waiting between them.\n\nWhat is the **expected** total time until the first success?',
+    unit: 'seconds',
+    expected: 15,
+    fullWithinPct: 3,
+    partialWithinFactor: 2,
+    explanation:
+      'The number of attempts until the first success has expected value 1 / p = 1 / 0.2 = 5. Each attempt costs 3 seconds, and expectation is linear, so the expected time is 5 x 3 = **15 seconds**.\n\nThe value 1 / p can be checked directly: the expected count is the sum over i of i x p x (1 - p)^(i - 1), which equals 1 / p. A simulation of the process in Python 3.11 gave a mean close to 15 seconds. Expected value is an average over many runs, not a bound: some runs succeed on the first attempt and some take 20 attempts or more.',
+    productionImplications:
+      'Expected retry cost shows how a modest failure rate turns into load: at p = 0.2 every request costs five attempts on average, so a downstream system receives five times the traffic. It is also why retries need a budget, backoff and a cap, and why the tail (the 95th percentile of attempts) matters more than the mean for timeouts.',
+    misconceptions: [
+      {
+        claim: 'With a 20% success chance, the job succeeds within 5 attempts.',
+        correction: 'Five is an average. The chance of still failing after five attempts is 0.8^5, about 33%.',
+      },
+      {
+        claim: 'Expected time is the success probability times the attempt time.',
+        correction: 'The expected number of attempts is 1 / p, which is the reciprocal, not the product.',
+      },
+    ],
+    modelAnswer:
+      'Attempts until the first success follow a geometric distribution with mean one over p, which is five attempts at a success probability of 0.2. By linearity of expectation the expected time is five times three seconds, so fifteen seconds. That is a mean, not a promise: about a third of runs still need more than five attempts.',
+    followUps: [
+      {
+        prompt: 'What is the probability that the job needs more than 10 attempts?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It fails 10 times in a row: 0.8^10, about 10.7%',
+          'The mean is 5 attempts, yet one run in ten needs more than 10, so budgets should look at the tail',
+        ],
+      },
+    ],
+    prerequisites: ['Independent events', 'Expected value'],
+    versions: [],
+    references: [
+      {
+        title: 'Expected value: definition and linearity; mean of a geometric distribution is 1/p',
+        url: 'https://en.wikipedia.org/wiki/Expected_value',
+        kind: 'article',
+      },
+    ],
+    hints: ['How many attempts does it take on average if one in five succeeds?'],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: '0c597b0fc2150611',
+      limitations:
+        'Expected attempts 1/p = 5 checked by the exact series and a 200,000-run simulation (mean 4.99); 0.8^5 = 0.328 computed; expected time 15 s. Not verified: nothing material.',
+    },
+  },
 ])

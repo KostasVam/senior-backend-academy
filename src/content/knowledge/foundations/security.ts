@@ -16,6 +16,7 @@ export default defineFoundations('security', [
       found: [{ kind: 'question', id: 'security-attacks-009' }],
       note: 'Threat modelling appears only in one expert upload-pipeline item; no item on attackers, assets or trust boundaries.',
     },
+    concepts: ['security-principles'],
   },
   {
     id: 'confidentiality-integrity-availability',
@@ -29,6 +30,7 @@ export default defineFoundations('security', [
       ],
       note: 'Matching requirements to mechanisms touches confidentiality and integrity, and Argon2 DoS touches availability; the triad is never named or assessed.',
     },
+    concepts: ['security-principles'],
   },
   {
     id: 'authentication-and-authorization',
@@ -46,6 +48,7 @@ export default defineFoundations('security', [
       ],
       note: 'The distinction, 401 versus 403 and common authorization failures are covered.',
     },
+    concepts: ['authentication-and-authorization'],
   },
   {
     id: 'hash-functions',
@@ -59,7 +62,7 @@ export default defineFoundations('security', [
       ],
       note: 'Hashing appears in password storage and HMAC items; collision resistance, preimage resistance and hash versus encryption are not assessed.',
     },
-    concepts: ['hash-function'],
+    concepts: ['hashing-and-macs'],
   },
   {
     id: 'password-hashing',
@@ -74,6 +77,7 @@ export default defineFoundations('security', [
       ],
       note: 'Salted fast hash versus Argon2id and its CPU cost are covered.',
     },
+    concepts: ['password-storage'],
   },
   {
     id: 'salts',
@@ -87,6 +91,7 @@ export default defineFoundations('security', [
       ],
       note: 'Salt purpose versus work factor is covered in one question and a flashcard.',
     },
+    concepts: ['password-storage'],
   },
   {
     id: 'symmetric-encryption',
@@ -100,6 +105,7 @@ export default defineFoundations('security', [
       ],
       note: 'Envelope encryption (foundational) and AES-GCM nonce reuse (expert) are covered; block cipher modes and key sizes are not.',
     },
+    concepts: ['encryption-and-signatures'],
   },
   {
     id: 'asymmetric-encryption',
@@ -113,6 +119,7 @@ export default defineFoundations('security', [
       ],
       note: 'Key pairs appear in matching and JWT signature items; no item on RSA/ECC encryption or key exchange.',
     },
+    concepts: ['encryption-and-signatures'],
   },
   {
     id: 'digital-signatures',
@@ -127,6 +134,7 @@ export default defineFoundations('security', [
       ],
       note: 'Signatures versus MACs and JWT verification are covered at intermediate-advanced; signing and verification steps are not assessed directly.',
     },
+    concepts: ['encryption-and-signatures'],
   },
   {
     id: 'message-authentication-codes',
@@ -142,6 +150,7 @@ export default defineFoundations('security', [
       ],
       note: 'HMAC for webhooks, replay protection and TOTP are covered.',
     },
+    concepts: ['hashing-and-macs'],
   },
   {
     id: 'certificates',
@@ -157,6 +166,7 @@ export default defineFoundations('security', [
       ],
       note: 'Certificates appear within TLS and mTLS items; chain validation, CAs and expiry handling are not assessed.',
     },
+    concepts: ['tls-handshake'],
   },
   {
     id: 'tls-fundamentals',
@@ -187,6 +197,7 @@ export default defineFoundations('security', [
       ],
       note: 'Path traversal, output encoding and allow-listing are covered.',
     },
+    concepts: ['injection-and-input-validation'],
   },
   {
     id: 'injection-vulnerabilities',
@@ -202,6 +213,7 @@ export default defineFoundations('security', [
       ],
       note: 'SQL injection (review and ORDER BY allow-list), XSS and path traversal are covered; command injection is not.',
     },
+    concepts: ['injection-and-input-validation'],
   },
   {
     id: 'least-privilege',
@@ -216,6 +228,7 @@ export default defineFoundations('security', [
       ],
       note: 'Least privilege is assumed in advanced secret and pipeline items; no basic item.',
     },
+    concepts: ['security-principles'],
   },
   {
     id: 'secret-management',
@@ -231,5 +244,6 @@ export default defineFoundations('security', [
       ],
       note: 'Leaked credentials, KMS and CI secrets are covered; rotation and vault-style storage lack a foundational item.',
     },
+    concepts: ['secrets-management'],
   },
 ])

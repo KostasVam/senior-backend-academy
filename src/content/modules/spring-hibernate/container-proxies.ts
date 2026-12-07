@@ -1042,4 +1042,87 @@ export default defineQuestions('spring-hibernate', 'container-proxies', [
       fingerprint: '0c07646cfeb6c654',
     },
   },
+  {
+    id: 'spring-container-010',
+    tags: ['configuration', 'externalized-configuration', 'profiles', 'environment-variables', 'spring-boot', 'twelve-factor'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'The same property in the jar, in a profile file and in the environment',
+    prompt:
+      'A Spring Boot 3 application is packaged as a jar. Inside it, `application.yml` sets `server.port: 8080` and `application-prod.yml` sets `server.port: 9090`. The container is started with the environment variable `SERVER_PORT=7070` and the command `java -jar app.jar --spring.profiles.active=prod`. No other configuration source sets the port.\n\nOn which port does the embedded server listen, and why?',
+    options: [
+      {
+        id: 'env-wins',
+        text: '7070. The operating system environment variable is a property source that Spring Boot ranks above the packaged configuration files, including the profile-specific one.',
+        rationale:
+          'Correct. Spring Boot builds its `Environment` from property sources in a defined order in which later sources override earlier ones. Config data files such as `application.yml` and `application-prod.yml` come before OS environment variables, and Boot maps `SERVER_PORT` to `server.port`.',
+      },
+      {
+        id: 'profile-wins',
+        text: '9090. A profile-specific file is more specific than everything else, so the active profile always wins.',
+        rationale:
+          'A profile-specific file overrides the plain `application.yml` (it is considered after it), but it is still a config data file. Environment variables and command line arguments rank above it.',
+      },
+      {
+        id: 'default-wins',
+        text: '8080. The value in `application.yml` is the default, and defaults are only replaced by arguments on the command line, not by environment variables.',
+        rationale:
+          'Environment variables do override values in `application.yml`; Boot includes `SERVER_PORT` through its relaxed mapping of `server.port`. Only some sources, such as command line arguments, rank higher still.',
+      },
+      {
+        id: 'startup-fails',
+        text: 'The application fails to start, because the same property is defined in three places and Spring Boot does not choose between sources.',
+        rationale:
+          'Boot is designed for overriding: defining a property at several levels is the normal way to express defaults, environment overrides and per-deployment settings. The precedence order decides which value is used.',
+      },
+    ],
+    answer: 'env-wins',
+    explanation:
+      'The **twelve-factor** approach keeps everything that varies between deployments (ports, URLs, credentials, feature switches) outside the build artifact, so the same artifact runs in every environment and only the configuration changes. Spring Boot supports this with **externalized configuration**: the `Environment` is assembled from many property sources in a fixed order, and later sources override earlier ones. From low to high priority the documented order starts with default properties, then `@PropertySource` annotations, then **config data files** (`application.yml` inside the jar, then `application-{profile}.yml` inside the jar, then the same two outside the jar), then random values, then **OS environment variables**, then Java system properties, and further up SPRING_APPLICATION_JSON and **command line arguments**. So `SERVER_PORT=7070` beats both files. A command line `--server.port=6060` would beat the environment variable. A value read at startup is fixed for the life of the process unless the application supports a refresh; changing an environment variable needs a restart.',
+    productionImplications:
+      'Knowing the order saves hours of "why is my setting ignored". A container platform usually injects configuration as environment variables or mounted files, and those override the file baked into the image, which is the intent: the image stays identical across environments. Treat profile files as defaults for a kind of environment (`dev`, `prod`) rather than as the place for secrets or per-instance values. Keep secrets in a secrets manager, not in the image or in YAML in the repository. Use `/actuator/env` (protected) or startup logs of the active profiles to see where a value came from, and validate bound properties at startup with `@ConfigurationProperties` and `@Validated`, so that a missing value fails the deployment immediately.',
+    misconceptions: [
+      {
+        claim: 'The active profile\'s file overrides every other source.',
+        correction: 'It overrides the plain application file only. Environment variables, system properties and command line arguments rank above config data files.',
+      },
+      {
+        claim: 'Changing an environment variable changes the setting of a running application.',
+        correction: 'The environment is read when the process starts. A running Spring Boot application keeps its values until it is restarted, unless it uses a refresh mechanism.',
+      },
+    ],
+    modelAnswer:
+      'It listens on 7070. Boot resolves a property from an ordered list of sources where later ones override earlier ones. The application.yml and the profile file are config data files, and they sit below OS environment variables, which sit below command line arguments. So SERVER_PORT=7070 beats the profile file\'s 9090 and the default 8080. That order is what makes the same image work in every environment: I keep defaults in the files and override per deployment with environment variables, and secrets come from a secrets manager.',
+    followUps: [
+      {
+        prompt: 'The image contains `application-prod.yml` with the production database password. What is wrong, and what do you change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A secret in the artifact is readable by everyone who can pull the image or read the repository, and rotating it needs a rebuild',
+          'Inject it at runtime from a secrets manager or an orchestrator secret, as an environment variable or a mounted file',
+          'Rotate the exposed password, since it has to be treated as leaked',
+        ],
+      },
+    ],
+    prerequisites: ['Spring Boot basics', 'Environment variables'],
+    versions: [
+      { tech: 'Spring Boot', range: '3.x', note: 'Order of property sources as in the 3.x externalized configuration reference; later sources override earlier ones.' },
+    ],
+    references: [
+      {
+        title: 'Spring Boot reference: Externalized Configuration',
+        url: 'https://docs.spring.io/spring-boot/reference/features/external-config.html',
+        kind: 'official',
+      },
+      {
+        title: 'The Twelve-Factor App: III. Config',
+        url: 'https://12factor.net/config',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which sources does the Boot reference list later, and so give priority?'],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'versions'], limitations: 'Precedence checked against the Spring Boot 3.3 Externalized Configuration reference: config data files, then OS environment variables, then system properties, then command line. Not run; Boot 3.0 to 3.2 were not separately checked.', fingerprint: '6eab3ad889f51dfb' },
+  },
 ])

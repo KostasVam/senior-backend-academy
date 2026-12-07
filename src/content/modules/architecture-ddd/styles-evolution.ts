@@ -977,4 +977,217 @@ export default defineQuestions('architecture-ddd', 'styles-evolution', [
     estimatedSeconds: 100,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'arch-styles-011',
+    tags: ['git', 'version-control', 'branches', 'commits'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What creating a branch and committing does in Git',
+    prompt:
+      "On the `main` branch of a Git repository, a developer runs `git switch -c fix-rounding` and then makes two commits.\n\nWhich description of what happened is correct?",
+    options: [
+      {
+        id: 'pointer',
+        text: 'A new name was created for the current commit; each new commit is a snapshot with the previous one as its parent, and `fix-rounding` moved forward to the newest.',
+        rationale:
+          'Correct. A commit is a stored snapshot with a pointer to its parent commit(s), and a branch is only a movable name that points at one commit. Committing creates the commit and moves the checked-out branch name to it; `main` still points where it did.',
+      },
+      {
+        id: 'copy',
+        text: 'The whole working tree was copied into a separate area for `fix-rounding`, so the two commits are stored apart from the history of `main` until the branch is merged.',
+        rationale:
+          'Wrong. Git does not copy the project per branch. Both branches share the same commit objects; the new commits are simply reachable from `fix-rounding` and not from `main`.',
+      },
+      {
+        id: 'container',
+        text: 'The branch is a container that holds its own list of commits, so deleting the branch name deletes the two commits from the repository at once.',
+        rationale:
+          'Wrong. A branch does not contain commits; it points at one. Deleting the name leaves the commit objects in the repository, and `git reflog` can usually still lead to them until Git removes unreachable objects later.',
+      },
+      {
+        id: 'diff',
+        text: 'The branch stores a diff against `main` that is applied on top of `main` each time the branch is checked out, so a later change to `main` changes what the branch contains.',
+        rationale:
+          'Wrong. Commits are snapshots linked by parent pointers, not diffs recomputed on checkout. Later commits on `main` do not alter the existing commits on `fix-rounding`.',
+      },
+    ],
+    answer: 'pointer',
+    explanation:
+      "Git stores history as a graph of commits. Each commit records a snapshot of the tracked files, the author, a message and the identifiers of its parent commit or commits. A branch is just a name that points to one commit, and `HEAD` says which branch is checked out.\n\nSo `git switch -c fix-rounding` adds a second name for the commit you are on, and each `git commit` creates a new commit on top of it and moves only the checked-out name. `main` stays where it was. This is why creating a branch is instant and why merging, rebasing and resetting are all operations on pointers and on the commits reachable from them.",
+    productionImplications:
+      "Because a branch is a pointer, mistakes such as a bad reset or a deleted branch are usually recoverable: the commits still exist, and `git reflog` lists where `HEAD` and the branch names used to point. Knowing that branches are cheap also removes the reason to let one live for weeks.",
+    misconceptions: [
+      {
+        claim: 'A branch is a copy of the code.',
+        correction: 'A branch is a name for one commit. Branches share all the commits they have in common.',
+      },
+      {
+        claim: 'Deleting a branch deletes the work on it.',
+        correction: 'Deleting the name removes the pointer. Commits only become eligible for garbage collection when nothing points at them, and the reflog keeps them reachable for a while.',
+      },
+    ],
+    modelAnswer:
+      "A commit is an immutable snapshot with a pointer to its parent, and a branch is a movable name that points at one commit. Creating the branch gave the current commit a second name. The two commits were created on top of it and the name fix-rounding moved forward each time, while main stayed where it was. Nothing was copied and nothing is stored inside the branch, which is why branches are cheap and why a deleted branch's commits can still be found through the reflog.",
+    followUps: [
+      {
+        prompt: 'You delete `fix-rounding` by mistake before merging it. How do you get the commits back?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The commits still exist; only the name was removed',
+          '`git reflog` shows the commit the branch pointed at',
+          'Create a new branch at that commit with `git branch fix-rounding <sha>`',
+        ],
+      },
+    ],
+    prerequisites: ['Directed graphs'],
+    versions: [{ tech: 'Git', range: '2.23+', note: '`git switch` was added in Git 2.23; `git checkout -b` does the same in older versions.' }],
+    references: [
+      { title: 'Pro Git, Branches in a Nutshell', url: 'https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell', kind: 'official' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against Pro Git Branches in a Nutshell (snapshots, parent pointers, branch as pointer, HEAD). Recovery of a deleted branch through git reflog was shown on a Git 2.50 demo, not on a fetched page.', fingerprint: '88d5be0ab67c4ecd' },
+  },
+  {
+    id: 'arch-styles-012',
+    tags: ['git', 'merge', 'rebase', 'shared-branches', 'history'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Bringing main into a feature branch that others use',
+    prompt:
+      "The branch `feature/statements` has been pushed to the shared remote. Two teammates have fetched it and committed their own work on top of it. Meanwhile `main` has received six new commits, and you need them in `feature/statements`.\n\nNobody wants to lose any commit. Which approach is the safest for the whole team?",
+    options: [
+      {
+        id: 'merge',
+        text: 'Merge `main` into `feature/statements` and push normally, accepting a merge commit in the branch history.',
+        rationale:
+          'Correct. A merge adds a commit and leaves every existing commit unchanged, so your teammates\' work still sits on commits they already have, and a normal push is accepted.',
+      },
+      {
+        id: 'rebase-force',
+        text: 'Rebase `feature/statements` onto `main` and force-push, so that the history stays a straight line.',
+        rationale:
+          'Wrong for this situation. Rebase creates new commits with new identifiers and discards the old ones from the branch. Teammates who built on the old commits must repair their own history, and duplicated commits can appear.',
+      },
+      {
+        id: 'rebase-push',
+        text: 'Rebase `feature/statements` onto `main` and run a plain `git push`, which will update the remote branch.',
+        rationale:
+          'Wrong. After a rebase the local branch no longer contains the commits the remote branch has, so a plain push is rejected as a non-fast-forward. Getting it through needs a force push, with the same problems for teammates.',
+      },
+      {
+        id: 'recreate',
+        text: 'Delete the remote branch and push a fresh branch of the same name that starts from the tip of `main`, then cherry-pick the feature commits.',
+        rationale:
+          'Wrong. This is a rebase done by hand, with the same rewriting of published commits, and it also discards the teammates\' commits from the branch unless they are cherry-picked too.',
+      },
+    ],
+    answer: 'merge',
+    explanation:
+      "Merge and rebase both integrate the work of one branch into another, but they differ in what happens to existing commits. A merge creates a new commit with two parents and leaves history as it was. A rebase replays your commits on a new base, which gives them new identifiers; the old commits are abandoned.\n\nRewriting commits that nobody else has is harmless, so rebasing a private branch before opening a pull request is common and gives a linear history. Once others have based work on those commits, a rebase forces them to repair their history. The Git manual warns that rewriting a branch that others have based work on is a bad idea, and that the real fix is to avoid doing it. The safe options are to merge, or to agree with the team who owns the branch and when it may be rewritten.",
+    productionImplications:
+      "Teams agree a rule and write it down: rewrite only unpublished or personally owned branches, never the shared mainline, and protect `main` against force pushes. Many teams squash or rebase a feature branch when it merges, and use merge commits when syncing a shared branch. The cost of getting it wrong is lost or duplicated commits and an afternoon of repairing the teammates' clones.",
+    misconceptions: [
+      {
+        claim: 'Rebase is always cleaner than merge.',
+        correction: 'Rebase gives a linear history but rewrites commits. That is fine for private commits and harmful for commits that other people already have.',
+      },
+      {
+        claim: 'A force push only affects your own branch.',
+        correction: 'It replaces the remote branch for everyone who has fetched it; their local copies now diverge from the remote.',
+      },
+    ],
+    modelAnswer:
+      "I would merge main into the feature branch and push normally. Teammates have already built on the existing commits, and a merge leaves those commits untouched. A rebase would give my commits new identifiers, I would need to force-push, and the two teammates would have to repair their branches, possibly duplicating commits. Rebasing is a good tool for my own unpublished work, and I can propose a squash or rebase at merge time if the team prefers a linear main.",
+    followUps: [
+      {
+        prompt: 'When is a rebase the better choice, and what do you do when a teammate has already rebased a branch you build on?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Rebase a private, unpublished branch to get a linear history before review',
+          'After an upstream rebase, replay only your own commits with `git rebase --onto <new base> <old base>`',
+          'Prefer agreeing in advance who may rewrite which branch',
+        ],
+      },
+    ],
+    prerequisites: ['Git commits and branches'],
+    versions: [],
+    references: [
+      { title: 'Git documentation: git-rebase', url: 'https://git-scm.com/docs/git-rebase', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against the git-rebase manual (rewriting a branch others based work on is a bad idea; rebased commits are new). Push rejection after rebase is standard Git behaviour, not quoted from a page. Team conventions are judgement.', fingerprint: '2b50777812614eda' },
+  },
+  {
+    id: 'arch-styles-013',
+    tags: ['git', 'revert', 'reset', 'undo', 'shared-history'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Undoing a bad commit that others already pulled',
+    prompt:
+      "Commit `a41f9c2` on the shared `main` branch introduced a bug. It was pushed three hours ago. Four teammates have pulled it, and two of them have since pushed their own commits on top of it. `main` is protected only by a code-review rule.\n\nWhich action removes the effect of `a41f9c2` while keeping everyone's history valid?",
+    options: [
+      {
+        id: 'revert',
+        text: 'Run `git revert a41f9c2`, review the new commit, and push it as a normal commit on `main`.',
+        rationale:
+          'Correct. Revert records a new commit that applies the inverse of the faulty one. Nothing is rewritten, so every clone can fast-forward to it, and the history shows what happened and why.',
+      },
+      {
+        id: 'reset-force',
+        text: 'Run `git reset --hard a41f9c2~1` and force-push `main`, so the faulty commit is gone from the history.',
+        rationale:
+          'Wrong. Reset moves the branch pointer back and discards the later commits from the branch, including the two teammates\' commits, and the force push replaces what everyone has fetched.',
+      },
+      {
+        id: 'amend',
+        text: 'Run `git commit --amend` on the commit and push it, so that the bug is fixed in place.',
+        rationale:
+          'Wrong. Amend replaces the latest commit of your branch with a new one. `a41f9c2` is not the tip any more, and for a pushed commit the amended version would need a force push that conflicts with everyone else\'s copy.',
+      },
+      {
+        id: 'interactive',
+        text: 'Run an interactive rebase from before `a41f9c2`, drop that commit, and force-push the rewritten `main`.',
+        rationale:
+          'Wrong. This keeps the later commits but gives them new identifiers, so every teammate\'s clone of `main` diverges and needs repairing.',
+      },
+    ],
+    answer: 'revert',
+    explanation:
+      "Undoing in Git means two different things. `git revert` is additive: it creates a new commit whose changes are the inverse of an earlier commit, leaving history intact. `git reset` and rewriting tools such as an interactive rebase move or replace branch pointers, so commits disappear from the branch.\n\nOn local, unpublished commits, reset is a tidy way to throw work away. On a shared branch the history others have fetched must stay valid, so the safe tool is revert. If the bad commit was a merge commit, `git revert -m 1 <merge>` is needed to say which parent is the mainline. Reverting a faulty change does not remove it from history, so if it is later wanted again, the revert itself has to be reverted.",
+    productionImplications:
+      "During an incident, reverting is fast, auditable and safe to deploy because the pipeline sees an ordinary commit on main. Protect shared branches against force pushes so that nobody can rewrite published history under time pressure.",
+    misconceptions: [
+      {
+        claim: 'To undo a commit you have to delete it from the history.',
+        correction: 'You can add a commit that cancels its effect. That is the right default on shared branches.',
+      },
+      {
+        claim: '`git reset --hard` is a safe undo.',
+        correction: 'It discards uncommitted changes in the working tree for good. Committed work can often be found again through the reflog, but uncommitted work cannot.',
+      },
+    ],
+    modelAnswer:
+      "git revert on that commit, then push it as a normal commit. Revert adds a commit that applies the inverse change, so nobody's history is rewritten and the two teammates who built on top of the bad commit can simply pull. Reset or an interactive rebase followed by a force push would remove the commit from main but also strand everyone's clones. I would also protect main against force pushes, and if the commit was a merge I would need revert with -m 1.",
+    followUps: [
+      {
+        prompt: 'You committed a bug on a local branch that nobody has fetched. What would you do differently?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Local, unpublished commits can be rewritten safely',
+          '`git reset` or an amend or interactive rebase can remove or fix the commit',
+          'The reflog can recover a commit discarded by mistake',
+        ],
+      },
+    ],
+    prerequisites: ['Git commits and branches'],
+    versions: [],
+    references: [
+      { title: 'Git documentation: git-revert', url: 'https://git-scm.com/docs/git-revert', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against the git-revert manual (new commits that reverse earlier ones; -m for merges). reset --hard and revert -m 1 re-run on Git 2.50 in the lesson demo. Production advice on protecting main is judgement.', fingerprint: 'e876699aae20f4b9' },
+  },
 ])

@@ -710,4 +710,38 @@ export default defineQuestions('security', 'identity-access', [
     estimatedSeconds: 60,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
+  {
+    id: 'security-identity-009',
+    tags: ['least-privilege', 'database-roles', 'blast-radius'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Database access for a nightly report job',
+    prompt: 'A nightly job reads two tables to produce a report. Today it connects to the production database with the same account the application uses to run migrations: that account owns every table and can create and drop objects.\n\nWhich change best applies the principle of least privilege?',
+    options: [
+      { id: 'role', text: 'Create a dedicated database role for the job with only `SELECT` on those two tables, and have the job use it.', rationale: 'Correct. The job can now do only what it needs, so a bug or compromise in it cannot modify or drop data.' },
+      { id: 'vault', text: 'Move the existing owner password into a secrets manager and keep the job on the owner account.', rationale: 'This protects how the password is stored, which is worthwhile, but the job still holds far more power than it needs. Secret storage and privilege are different controls.' },
+      { id: 'schedule', text: 'Run the job at 03:00 only, when few users are online.', rationale: 'Timing lowers the chance of load problems, not the power of the credential.' },
+      { id: 'tls', text: 'Require TLS for the connection from the job to the database.', rationale: 'TLS protects data in transit. The account behind the connection is unchanged.' },
+    ],
+    answer: 'role',
+    explanation: '**Least privilege** means giving each user, process or credential the minimum permissions needed for its task, and for as short a time as needed. NIST states it as restricting access privileges to the minimum necessary to accomplish assigned tasks. It does not make a component more correct; it limits what a bug, a leaked credential or an injection can do (the **blast radius**).\n\nApply it at every level: database roles, cloud roles, API token scopes, file system and network access. Compare the permissions a component has with the permissions it actually uses, and remove the difference.',
+    productionImplications: 'Create one identity per workload, review permissions periodically (privilege creep), prefer deny by default, and use temporary credentials where available. Use separate accounts for migrations and for the running application.',
+    misconceptions: [
+      { claim: 'Least privilege is satisfied once passwords are stored safely.', correction: 'Storing a credential safely says nothing about how much it can do.' },
+      { claim: 'Least privilege only concerns human users.', correction: 'Services, jobs and CI pipelines are the usual places where credentials are far broader than needed.' },
+    ],
+    modelAnswer: 'I would give the job its own role with SELECT on those two tables and nothing else. Moving the owner password into a vault is good hygiene but the job would still be able to drop tables if it were compromised. Least privilege is about the size of the permission, not the storage of the credential.',
+    followUps: [
+      { prompt: 'How would you find out what permissions a service really uses?', difficulty: 'intermediate', keyPoints: ['Review audit and query logs against granted permissions', 'Start with no grants and add what fails in test', 'Remove unused grants regularly'] },
+    ],
+    prerequisites: ['Database users and grants'],
+    versions: [],
+    references: [
+      { title: 'NIST Computer Security Resource Center Glossary: least privilege', url: 'https://csrc.nist.gov/glossary/term/least_privilege', kind: 'official' },
+      { title: 'OWASP Authorization Cheat Sheet: enforce least privileges', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html', kind: 'official' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', fingerprint: 'a0b446e667f0c5f4', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Least privilege read against the NIST glossary and the OWASP Authorization cheat sheet. Database role details not executed.' },
+  },
 ])

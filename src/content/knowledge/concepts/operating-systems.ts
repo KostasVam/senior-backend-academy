@@ -572,4 +572,393 @@ export default defineKnowledge([
       fingerprint: '42d2a47403315ba1',
     },
   },
+  {
+    id: 'kernel-user-space',
+    title: 'Kernel and user space',
+    aliases: ['kernel mode', 'user mode', 'privilege levels', 'protection rings', 'shared kernel'],
+    domain: 'operating-systems',
+    summary:
+      'The kernel is the privileged part of the operating system that controls hardware and memory. Ordinary programs run in user mode, where they cannot touch hardware or other processes directly, and ask the kernel for services through system calls. All containers on a host share that one kernel.',
+    modules: [
+      { module: 'java-jvm', subtopic: 'jvm-runtime' },
+      { module: 'infrastructure', subtopic: 'containers' },
+    ],
+    objectives: [
+      {
+        id: 'kernel-boundary',
+        level: 1,
+        text: 'Explain that the kernel runs in a privileged mode with direct access to hardware and all memory, that processes run in user mode, and that a process must cross into the kernel with a system call to reach files, sockets or devices.',
+        relevance: 'essential',
+      },
+      {
+        id: 'kernel-shared',
+        level: 2,
+        text: 'Explain that containers on one host share the host kernel, isolated by namespaces and limited by cgroups, and what follows: no per-container kernel, one kernel version, and kernel faults that affect every container.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['system-call', 'container-isolation', 'thread'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'java-runtime-014',
+        objective: 'kernel-boundary',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-012',
+        objective: 'kernel-shared',
+        dimensions: ['recognition', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Operating Systems: Three Easy Pieces, Limited Direct Execution (user mode, kernel mode, system calls)',
+        url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf',
+        kind: 'book',
+      },
+      {
+        title: 'syscalls(2), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man2/syscalls.2.html',
+        kind: 'official',
+      },
+      {
+        title: 'namespaces(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/namespaces.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'cgroups(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/cgroups.7.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against OSTEP cpu-mechanisms (user and kernel mode, system calls), namespaces(7), cgroups(7). Not verified: that CPUs have more than two privilege levels (general knowledge). kernel-boundary rests on java-runtime-014, also mapped to syscall-define.',
+      fingerprint: 'c4116fbb0e91214e',
+    },
+  },
+  {
+    id: 'cpu-scheduling',
+    title: 'CPU scheduling and CPU limits',
+    aliases: ['scheduler', 'run queue', 'time slice', 'preemption', 'CPU throttling', 'nice value'],
+    domain: 'operating-systems',
+    summary:
+      'The kernel scheduler shares the CPU cores among the threads that are ready to run, preempting running threads so others get a turn. A cgroup CPU limit caps how much CPU time a group of processes receives in each period, which throttles a busy container even when the host is idle.',
+    modules: [
+      { module: 'concurrency', subtopic: 'coordination-virtual-threads' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+      { module: 'infrastructure', subtopic: 'containers' },
+    ],
+    objectives: [
+      {
+        id: 'sched-run-queue',
+        level: 1,
+        text: 'Explain that threads are runnable, running or blocked, that the scheduler preempts running threads to share cores, and that more runnable CPU-bound threads than cores add waiting and switching, not throughput.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sched-cpu-limits',
+        level: 3,
+        text: 'Explain that a cgroup CPU limit caps CPU time per period and throttles a busy container, unlike a request, which matters only under contention, and that runtimes size their thread pools from the processor count they see.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['thread'],
+    related: ['container-isolation', 'host-resource-monitoring', 'kernel-user-space'],
+    resources: [{ kind: 'primer', id: 'infrastructure/kubernetes' }],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-013',
+        objective: 'sched-run-queue',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-kubernetes-003',
+        objective: 'sched-cpu-limits',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-009',
+        objective: 'sched-cpu-limits',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'sched(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/sched.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'Linux kernel documentation: Control Group v2 (cpu.max, cpu.weight)',
+        url: 'https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Linux cgroups',
+        range: 'v2',
+        note: 'cpu.max sets a quota per period and cpu.weight a share among siblings. cgroups v1 uses different file names.',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against sched(7) and the cgroup v2 document (cpu.max, cpu.weight, cpu.stat). Not verified: time-slice lengths and fair-scheduler internals (not taught). sched-cpu-limits rests on two items that cover different halves (request versus limit; processor count). Taught by the lesson and the kubernetes primer.',
+      fingerprint: '20ca6d48ffc5bed5',
+    },
+  },
+  {
+    id: 'container-isolation',
+    title: 'Containers as OS isolation: namespaces and cgroups',
+    aliases: ['namespaces', 'cgroups', 'resource limits', 'OOM killer', 'container isolation'],
+    domain: 'operating-systems',
+    summary:
+      'A container is an ordinary process isolated by kernel features: namespaces give it its own view of process ids, mounts, network and more, and cgroups limit the CPU and memory it can use. A process that exceeds its memory cgroup limit is killed by the kernel.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'iso-namespaces',
+        level: 2,
+        text: 'Explain that namespaces give a process its own view of resources such as process ids, mount points and network, that the container shares the host kernel, and why the first process of a container is PID 1 of its own namespace.',
+        relevance: 'expected',
+      },
+      {
+        id: 'iso-cgroups',
+        level: 2,
+        text: 'Explain that cgroups limit and account the resources of a group of processes, that exceeding a memory limit gets a process killed by the kernel while exceeding a CPU limit throttles it, and read an OOMKilled restart accordingly.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['kernel-user-space', 'cpu-scheduling', 'virtual-memory', 'file-descriptor'],
+    resources: [
+      { kind: 'primer', id: 'infrastructure/containers' },
+      { kind: 'primer', id: 'infrastructure/kubernetes' },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-containers-002',
+        objective: 'iso-namespaces',
+        dimensions: ['mechanism', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-012',
+        objective: 'iso-namespaces',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-kubernetes-003',
+        objective: 'iso-cgroups',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-incidents-006',
+        objective: 'iso-cgroups',
+        dimensions: ['troubleshooting', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'namespaces(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/namespaces.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'cgroups(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/cgroups.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'Linux kernel documentation: Control Group v2 (memory.max, the OOM killer in the cgroup)',
+        url: 'https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html',
+        kind: 'official',
+      },
+      {
+        title: 'pid_namespaces(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/pid_namespaces.7.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against namespaces(7), cgroups(7), pid_namespaces(7) and the cgroup v2 memory.max text. Not verified: private views of mounts and network are assessed only indirectly (infra-containers-002 tests PID 1, -012 the shared kernel). No I/O or PID limits. Taught by the containers and kubernetes primers.',
+      fingerprint: '8b8e363091235fee',
+    },
+  },
+  {
+    id: 'unix-signals',
+    title: 'Unix signals and graceful shutdown',
+    aliases: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGQUIT', 'kill command', 'signal handler'],
+    domain: 'operating-systems',
+    summary:
+      'A signal is a small asynchronous notification the kernel delivers to a process. Most signals can be caught by a handler or ignored, but SIGKILL and SIGSTOP cannot. Orchestrators stop services by sending SIGTERM and, after a grace period, SIGKILL.',
+    modules: [
+      { module: 'infrastructure', subtopic: 'containers' },
+      { module: 'infrastructure', subtopic: 'kubernetes' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'sig-kinds',
+        level: 1,
+        text: 'Name the common signals (SIGTERM, SIGINT, SIGKILL, SIGQUIT), say that a process may install a handler for most of them but never for SIGKILL or SIGSTOP, and that the kill command sends a signal, not necessarily a fatal one.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sig-graceful-shutdown',
+        level: 2,
+        text: 'Explain graceful shutdown: SIGTERM asks the process to finish and exit, SIGKILL follows after the grace period, and the application must receive and handle SIGTERM, which fails when it is not PID 1 of the container or runs behind a shell.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['process'],
+    related: ['container-isolation', 'system-call', 'thread'],
+    resources: [],
+    assessments: [
+      { kind: 'question', id: 'sre-incidents-005', objective: 'sig-kinds', dimensions: ['recognition', 'mechanism'] },
+      {
+        kind: 'question',
+        id: 'infra-kubernetes-002',
+        objective: 'sig-graceful-shutdown',
+        dimensions: ['mechanism', 'recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-containers-002',
+        objective: 'sig-graceful-shutdown',
+        dimensions: ['mechanism', 'troubleshooting', 'transfer'],
+      },
+    ],
+    readings: [
+      {
+        title: 'signal(7), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man7/signal.7.html',
+        kind: 'official',
+      },
+      {
+        title: 'kill(1), Linux manual page',
+        url: 'https://man7.org/linux/man-pages/man1/kill.1.html',
+        kind: 'official',
+      },
+      {
+        title: 'Kubernetes documentation: Pod lifecycle, termination of Pods',
+        url: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against signal(7), kill(1) (util-linux page), pid_namespaces(7) and the Kubernetes pod termination page. Not verified: JVM handler behaviour beyond existing reviewed items. The transfer credit of infra-containers-002 rests on a close variant of the lesson worked example.',
+      fingerprint: '62f31818a897f1fa',
+    },
+  },
+  {
+    id: 'deadlock',
+    title: 'Deadlock: conditions, prevention and diagnosis',
+    aliases: ['deadlock', 'Coffman conditions', 'circular wait', 'lock ordering', 'thread starvation deadlock'],
+    domain: 'operating-systems',
+    summary:
+      'A deadlock is a situation where two or more threads are blocked forever, each waiting for a resource another holds. It needs four conditions together (mutual exclusion, hold and wait, no preemption, circular wait), and prevention removes one, most often by acquiring locks in a single global order.',
+    modules: [
+      { module: 'concurrency', subtopic: 'locks-atomics' },
+      { module: 'concurrency', subtopic: 'executors-async' },
+      { module: 'databases', subtopic: 'transactions-isolation' },
+    ],
+    objectives: [
+      {
+        id: 'dl-conditions',
+        level: 2,
+        text: 'Define deadlock, name the four conditions that must hold together, and show how a fixed global lock order removes circular wait in a two-lock transfer.',
+        relevance: 'essential',
+      },
+      {
+        id: 'dl-diagnose',
+        level: 3,
+        text: 'Diagnose a deadlock from a thread dump, including the pool-starvation form in which tasks wait for tasks queued behind them, and choose the fix that removes the cycle.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['thread', 'shared-mutable-state'],
+    related: ['server-thread-pool', 'row-locking'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'concurrency-locks-001',
+        objective: 'dl-conditions',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'concurrency-locks-010',
+        objective: 'dl-diagnose',
+        dimensions: ['troubleshooting', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'concurrency-executors-007',
+        objective: 'dl-diagnose',
+        dimensions: ['mechanism', 'troubleshooting', 'transfer'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Operating Systems: Three Easy Pieces, Common Concurrency Problems (conditions for deadlock)',
+        url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf',
+        kind: 'book',
+      },
+      {
+        title: 'The Java Tutorials: Deadlock',
+        url: 'https://docs.oracle.com/javase/tutorial/essential/concurrency/deadlock.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Four conditions checked against OSTEP and the Java tutorial (author). Not verified from a source: JVM thread-dump cycle detection wording, the limit of that detection, database wait-for-graph handling. Resource-allocation graphs are not covered.',
+      fingerprint: 'f547451613168554',
+    },
+  },
 ])

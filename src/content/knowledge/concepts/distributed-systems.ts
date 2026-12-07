@@ -131,8 +131,30 @@ export default defineKnowledge([
     readings: [
       {
         title: "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+        url: 'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
         kind: 'paper',
-        locator: 'SOSP 2007, section 4.2 Partitioning',
+        locator:
+          'SOSP 2007, section 4.2 Partitioning Algorithm (ring, virtual nodes) and section 6.2 (load distribution)',
+      },
+      {
+        title: 'Apache Cassandra documentation: Dynamo (consistent hashing, token ring, vnodes)',
+        url: 'https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html',
+        kind: 'official',
+      },
+      {
+        title: 'Redis Cluster specification: key distribution model (16384 hash slots, CRC16, hash tags)',
+        url: 'https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/',
+        kind: 'spec',
+      },
+      {
+        title: 'Apache Kafka documentation: design, the producer and load balancing (partition by key)',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+      {
+        title: 'Apache Kafka documentation: basic operations, modifying topics (adding partitions)',
+        url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/',
+        kind: 'official',
       },
       {
         title: 'Designing Data-Intensive Applications (Kleppmann)',
@@ -141,13 +163,14 @@ export default defineKnowledge([
       },
     ],
     review: {
-      status: 'draft',
+      status: 'reviewed',
       method: 'docs',
       on: '2026-12-07',
       by: 'second-model',
-      checks: ['claims'],
+      checks: ['claims', 'references'],
       limitations:
-        'Reviewed by a second model, which found nothing wrong but fetched no source: the Dynamo paper and DDIA locators are unchecked. Stays draft until checked against a source.',
+        'Simulation in Python (md5, 200000 keys): hash mod N to N+1 moved 80.1 percent for N=4, 91.0 for N=10, matching N/(N+1); ring with 200 virtual nodes moved 20.3 and 9.5 percent, one position per node 41.7 percent (ideal 20); hot-key load f+(1-f)/P. Dynamo paper, Cassandra, Redis and Kafka pages read. Real hash functions and Kafka murmur2 not run.',
+      fingerprint: '4c2d354dffa5db0c',
     },
   },
   {
@@ -156,7 +179,7 @@ export default defineKnowledge([
     aliases: ['bank reconciliation', 'breaks', 'control totals', 'statement matching', 'settlement reconciliation'],
     domain: 'distributed-systems',
     summary:
-      'Reconciliation compares an internal record, such as a ledger, with an independent external one, such as a bank statement, to find items that are missing, duplicated, mismatched in amount or different in timing. It is a detective control: every difference is explained or stays an open break.',
+      'Reconciliation compares an internal record, such as a ledger, with an independent external one, such as a bank statement, to find items that are missing, duplicated, mismatched in amount or different in timing. In payments, for example, a provider payout is matched with the settled transactions it contains, and payouts the merchant triggers itself must be reconciled by the merchant.',
     modules: [
       {
         module: 'financial',
@@ -228,6 +251,22 @@ export default defineKnowledge([
     ],
     readings: [
       {
+        title: 'Stripe documentation: payout reconciliation (matching a payout to the transactions it settles)',
+        url: 'https://docs.stripe.com/payouts/reconciliation',
+        kind: 'official',
+      },
+      {
+        title:
+          'Stripe documentation: payout reconciliation report (payout timing, itemized report, instant and manual payouts)',
+        url: 'https://docs.stripe.com/reports/payout-reconciliation',
+        kind: 'official',
+      },
+      {
+        title: 'Wikipedia: Bank reconciliation (reasons for differences, resolution, internal control)',
+        url: 'https://en.wikipedia.org/wiki/Bank_reconciliation',
+        kind: 'article',
+      },
+      {
         title: 'Designing Data-Intensive Applications (Martin Kleppmann)',
         kind: 'book',
         locator: 'Chapter 12, Aiming for Correctness: Trust, but Verify',
@@ -240,7 +279,7 @@ export default defineKnowledge([
       by: 'second-model',
       checks: ['claims'],
       limitations:
-        'Reviewed by a second model; an off-topic reading was removed. The detective-control framing and break classification have no primary source checked. Stays draft.',
+        'Stays draft. Stripe payout reconciliation (re-fetched) supports matching a payout to its transactions and self-reconciling manual payouts; Adyen pages thin; PCAOB 403. No authoritative source for break classes and actions, full outer join matching, control totals, cut-over sign-off or platform design.',
     },
   },
   {
@@ -1552,6 +1591,715 @@ export default defineKnowledge([
       limitations:
         'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: outbox cleanup.',
       fingerprint: 'b13ad16e6bb6a006',
+    },
+  },
+  {
+    id: 'distributed-system-model',
+    title: 'Distributed systems: networks, partial failure and unknown outcomes',
+    aliases: [
+      'partial failure',
+      'unreliable network',
+      'fallacies of distributed computing',
+      'unknown outcome',
+      'failure containment',
+      'graceful degradation',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'A distributed system is processes on different machines that cooperate only by messages over a network that can lose, delay, duplicate or reorder them. Parts can fail while others run, and a caller cannot tell a lost request, a slow server and a lost reply apart, so the outcome of a call can be unknown.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'resilience',
+      },
+    ],
+    objectives: [
+      {
+        id: 'dsm-premise',
+        level: 1,
+        text: 'Explain why a caller cannot distinguish a lost request, a slow server and a lost reply, and what that implies for timeouts, retries and idempotency.',
+        relevance: 'essential',
+      },
+      {
+        id: 'dsm-partial',
+        level: 2,
+        text: 'Give examples of partial failure, such as a slow dependency, a down replica or an isolated zone, and match each to the mechanism that contains it: timeout, retry with backoff, circuit breaker, bulkhead or load shedding.',
+        relevance: 'essential',
+      },
+      {
+        id: 'dsm-degrade',
+        level: 3,
+        text: 'Decide per dependency whether to fail open, fail closed or degrade gracefully, and state the risk of each choice.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: [],
+    related: ['timeouts', 'retries-backoff', 'idempotency'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'distributed-systems/resilience',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-resilience-012',
+        objective: 'dsm-premise',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-001',
+        objective: 'dsm-partial',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-004',
+        objective: 'dsm-degrade',
+        dimensions: ['application', 'communication'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Wikipedia: Fallacies of distributed computing',
+        url: 'https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing',
+        kind: 'article',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 8, The Trouble with Distributed Systems',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'AWS Builders Library timeouts article fetched (a timeout does not mean side effects did not happen; retries need idempotency). Fail open, fail closed and degrade rest on the reviewed resilience primer and items. Fallacies of distributed computing (Wikipedia) and the Kleppmann chapter were not checked.',
+      fingerprint: '9f836b72aae628ac',
+    },
+  },
+  {
+    id: 'sync-async-communication',
+    title: 'Synchronous and asynchronous communication',
+    aliases: [
+      'request-response',
+      'asynchronous messaging',
+      'polling',
+      'webhook',
+      'fire and forget',
+      'temporal coupling',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      "In synchronous communication the caller waits for the answer, so both sides must be up and the caller inherits the callee's latency and failures. In asynchronous communication the caller hands off work through a message, a queue or a status resource and continues, trading simplicity for decoupling in time and extra states to handle.",
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'transactions-messaging',
+      },
+      {
+        module: 'networking-api',
+        subtopic: 'api-styles-evolution',
+      },
+    ],
+    objectives: [
+      {
+        id: 'sac-patterns',
+        level: 1,
+        text: 'Distinguish synchronous request-response from asynchronous messaging, and choose an interaction pattern (request-response, streaming, webhook, queue) for an integration need.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sac-async-contract',
+        level: 2,
+        text: 'Describe the contract of a long-running operation exposed asynchronously: an accepted response, a status resource, polling or a callback, and an idempotency key.',
+        relevance: 'expected',
+      },
+      {
+        id: 'sac-queue-choice',
+        level: 2,
+        text: 'Judge when a message broker decouples producer and consumer better than a direct call, and whether a queue or a log fits a workload.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['distributed-system-model'],
+    related: ['message-queue', 'delivery-guarantees', 'idempotency'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-api-004',
+        objective: 'sac-patterns',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-002',
+        objective: 'sac-async-contract',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'rabbitmq-models-002',
+        objective: 'sac-queue-choice',
+        dimensions: ['recognition', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 4, Modes of Dataflow; Chapter 11, Messaging Systems',
+      },
+      {
+        title: 'RFC 9110: HTTP Semantics, section 15.3.3 202 Accepted',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110#section-15.3.3',
+        kind: 'spec',
+      },
+      {
+        title: 'Apache Kafka documentation: Design, the producer and the consumer (push versus pull)',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'RFC 9110 section 15.3.3 fetched (202 means accepted but not completed, response should describe status and point to a status monitor). Queue versus log rests on the reviewed messaging items. Webhook and polling patterns, Kafka push versus pull and the DDIA chapters were not checked.',
+      fingerprint: '0cf85f3c33e09bf9',
+    },
+  },
+  {
+    id: 'latency-throughput',
+    title: 'Latency, throughput and queueing',
+    aliases: ['latency', 'throughput', 'percentile', 'p99', 'tail latency', "Little's law", 'utilisation', 'batching'],
+    domain: 'distributed-systems',
+    summary:
+      'Latency is how long one request takes and throughput is how many complete per unit of time. Adding capacity raises throughput but not the time of a request that does not wait. Queues grow as utilisation nears capacity, latency is reported as percentiles, and batching trades latency for throughput.',
+    modules: [
+      {
+        module: 'system-design',
+        subtopic: 'requirements-estimation',
+      },
+      {
+        module: 'distributed-systems',
+        subtopic: 'scaling-topology',
+      },
+    ],
+    objectives: [
+      {
+        id: 'lt-define',
+        level: 1,
+        text: 'Define latency and throughput, say how they differ, and predict how adding workers changes each at low and at high load.',
+        relevance: 'essential',
+      },
+      {
+        id: 'lt-littles',
+        level: 2,
+        text: "Apply Little's law to concurrency under a slowdown, and explain the latency-throughput trade-off of batching.",
+        relevance: 'expected',
+      },
+      {
+        id: 'lt-tail',
+        level: 3,
+        text: 'Explain tail latency: why percentiles matter, how fan-out amplifies slow tails, and why waiting time grows steeply as utilisation approaches 100%.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: [],
+    related: ['timeouts'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-scaling-007',
+        objective: 'lt-define',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-006',
+        objective: 'lt-littles',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-producers-002',
+        objective: 'lt-littles',
+        dimensions: ['application', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-007',
+        objective: 'lt-tail',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-scaling-007',
+        objective: 'lt-tail',
+        dimensions: ['mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Google SRE Book: Monitoring Distributed Systems (latency, traffic, histograms)',
+        url: 'https://sre.google/sre-book/monitoring-distributed-systems/',
+        kind: 'book',
+        locator: 'Chapter 6',
+      },
+      {
+        title: 'Apache Kafka documentation: Design, Efficiency (batching trades latency for throughput)',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Google SRE monitoring chapter fetched (latency definition, percentiles, histograms, tail compounding). Little law figures and 1 - 0.98^20 recomputed in Python. Little law statement, throughput as completed requests per time and the Kafka batching trade-off were not checked in a source; queueing near full utilisation rests on reviewed items.',
+      fingerprint: '9877bfc989a862a7',
+    },
+  },
+  {
+    id: 'availability-redundancy',
+    title: 'Availability, redundancy and failure domains',
+    aliases: [
+      'nines',
+      'uptime',
+      'downtime budget',
+      'serial dependencies',
+      'redundancy',
+      'failure domain',
+      'availability zone',
+      'SLO',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'Availability is the share of time, or of requests, in which a service works. Hard dependencies in series multiply availabilities, so a chain is less available than its weakest link, while redundancy across independent failure domains raises it. Targets are stated in nines and tracked as an error budget.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'resilience',
+      },
+      {
+        module: 'sre',
+        subtopic: 'reliability-targets',
+      },
+    ],
+    objectives: [
+      {
+        id: 'av-target',
+        level: 1,
+        text: 'Express availability as a measurable target over a window, relate nines to allowed downtime, and tell time-based from request-based measurement.',
+        relevance: 'essential',
+      },
+      {
+        id: 'av-budget',
+        level: 2,
+        text: 'Compute the share of an error budget consumed by an outage that affects part of the traffic for a while.',
+        relevance: 'expected',
+      },
+      {
+        id: 'av-compose',
+        level: 2,
+        text: 'Compute the availability of dependencies in series and of independent replicas, and explain what a failure domain such as an availability zone protects against.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: [],
+    related: ['distributed-system-model'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'sysdesign-estimation-004',
+        objective: 'av-target',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'sre-targets-001',
+        objective: 'av-budget',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-resilience-013',
+        objective: 'av-compose',
+        dimensions: ['application', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-delivery-004',
+        objective: 'av-compose',
+        dimensions: ['recognition', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Google SRE Book: Embracing Risk (availability, request success rate, error budgets)',
+        url: 'https://sre.google/sre-book/embracing-risk/',
+        kind: 'book',
+        locator: 'Chapter 3',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Google SRE Embracing Risk fetched (availability as request success rate, 99.99 percent is 52.56 minutes per year). Series, parallel and error budget arithmetic recomputed in Python; the series rule and independence assumption are probability, not from a source. Failure domain advice is judgement.',
+      fingerprint: 'b3652ad0626d2ba5',
+    },
+  },
+  {
+    id: 'replication',
+    title: 'Replication: leaders, followers and lag',
+    aliases: [
+      'leader-follower',
+      'primary-replica',
+      'synchronous replication',
+      'asynchronous replication',
+      'replication lag',
+      'in-sync replicas',
+      'read replicas',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'Replication keeps copies of data on several machines for availability and read capacity. In leader-follower replication writes go to a leader and followers copy its log, synchronously or asynchronously. Asynchronous followers lag and can lose recent writes on failover, and synchronous replication makes commits wait.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'consistency-models',
+      },
+      {
+        module: 'databases',
+        subtopic: 'internals-operations',
+      },
+      {
+        module: 'kafka',
+        subtopic: 'architecture-replication',
+      },
+    ],
+    objectives: [
+      {
+        id: 'rep-model',
+        level: 1,
+        text: 'Describe leader-follower replication, say what it protects against and what it does not, and define terms such as follower, lag and in-sync replica.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rep-lag',
+        level: 3,
+        text: 'Design a read path over asynchronous replicas that handles lag, for example read-your-writes by routing or a log-position token, and weigh the cost of synchronous replication.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rep-quorum',
+        level: 3,
+        text: 'Choose read and write quorum sizes so that every read overlaps every successful write, and state how many failures the choice tolerates.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['distributed-system-model'],
+    related: ['consistency-models', 'coordination-basics', 'append-only-log'],
+    resources: [],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'infra-delivery-004',
+        objective: 'rep-model',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-replication-004',
+        objective: 'rep-model',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consistency-006',
+        objective: 'rep-lag',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-ops-002',
+        objective: 'rep-lag',
+        dimensions: ['application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'sysdesign-modeling-008',
+        objective: 'rep-lag',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-001',
+        objective: 'rep-quorum',
+        dimensions: ['application'],
+      },
+    ],
+    readings: [
+      {
+        title:
+          'PostgreSQL 16 documentation: Log-Shipping Standby Servers (streaming replication, synchronous replication)',
+        url: 'https://www.postgresql.org/docs/16/warm-standby.html',
+        kind: 'official',
+      },
+      {
+        title: 'Apache Kafka documentation: Design, Replication',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+      {
+        title: "Dynamo: Amazon's Highly Available Key-value Store (DeCandia et al.)",
+        url: 'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf',
+        kind: 'paper',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'PostgreSQL 16 warm-standby page fetched (async delay typically under a second, loss proportional to delay, synchronous commit waits for standby WAL write); Dynamo paper text checked for R + W > N. Kafka replication claims (followers do not serve consumers by default, ISR) not re-fetched. Not run: any PostgreSQL or Kafka cluster.',
+      fingerprint: 'effe831231829bf1',
+    },
+  },
+  {
+    id: 'consistency-models',
+    title: 'Consistency models: eventual, session guarantees and linearizability',
+    aliases: [
+      'eventual consistency',
+      'read-your-writes',
+      'monotonic reads',
+      'linearizability',
+      'CAP theorem',
+      'PACELC',
+      'stale read',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'A consistency model states what reads may return in a replicated system. Eventual consistency promises only convergence once writes stop, session guarantees such as read-your-writes add per-client rules, and linearizability makes operations appear atomic in real-time order at the cost of availability under partitions.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'consistency-models',
+      },
+    ],
+    objectives: [
+      {
+        id: 'con-eventual',
+        level: 1,
+        text: 'State what eventual consistency guarantees and what it does not, and recognise a stale or reordered read as expected behaviour.',
+        relevance: 'essential',
+      },
+      {
+        id: 'con-session',
+        level: 2,
+        text: 'Name the guarantee a symptom shows to be missing, such as read-your-writes, monotonic reads or consistent prefix, and give a mechanism that provides it.',
+        relevance: 'essential',
+      },
+      {
+        id: 'con-strong',
+        level: 3,
+        text: 'Classify a history as linearizable or only sequentially consistent, and explain the CAP and PACELC trade-offs of choosing a consistency level per operation.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['replication'],
+    related: ['coordination-basics', 'distributed-system-model'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'distributed-systems/consistency-models',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-consistency-004',
+        objective: 'con-eventual',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consistency-002',
+        objective: 'con-session',
+        dimensions: ['recognition', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consistency-006',
+        objective: 'con-session',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consistency-001',
+        objective: 'con-strong',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consistency-005',
+        objective: 'con-strong',
+        dimensions: ['recognition', 'mechanism'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Jepsen: Linearizability',
+        url: 'https://jepsen.io/consistency/models/linearizable',
+        kind: 'official',
+      },
+      {
+        title: 'Jepsen: Read Your Writes',
+        url: 'https://jepsen.io/consistency/models/read-your-writes',
+        kind: 'official',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 5, Problems with Replication Lag; Chapter 9, Linearizability',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Jepsen pages fetched: linearizable (definition, cannot be totally or sticky available), read your writes (sticky available), monotonic reads (can be totally available). Jepsen has no consistent prefix page. CAP, PACELC and the session guarantee mechanisms were not checked in a paper; sequential versus linearizable rests on reviewed items.',
+      fingerprint: '8b4d51de4244daba',
+    },
+  },
+  {
+    id: 'coordination-basics',
+    title: 'Coordination basics: quorums, logical clocks, leader election and leases',
+    aliases: [
+      'quorum',
+      'majority',
+      'Lamport clock',
+      'logical clock',
+      'leader election',
+      'Raft',
+      'lease',
+      'fencing token',
+    ],
+    domain: 'distributed-systems',
+    summary:
+      'Coordination lets machines agree without a shared clock. A majority quorum tolerates minority failures, logical clocks order causally related events, and consensus protocols such as Raft elect one leader per term. A lock or lease can expire while its holder is paused, so protected resources check fencing tokens.',
+    modules: [
+      {
+        module: 'distributed-systems',
+        subtopic: 'consensus-coordination',
+      },
+    ],
+    objectives: [
+      {
+        id: 'co-quorum',
+        level: 1,
+        text: 'Compute the majority quorum of a cluster and the failures it tolerates, and explain why growing a cluster from three to four members does not add fault tolerance.',
+        relevance: 'essential',
+      },
+      {
+        id: 'co-clocks',
+        level: 2,
+        text: 'Apply Lamport logical clocks to order events and find the bug in an implementation that breaks the clock condition.',
+        relevance: 'expected',
+      },
+      {
+        id: 'co-leader',
+        level: 3,
+        text: 'Explain how a leader or lock holder is chosen and kept safe: terms and randomized election timeouts, leases with an expiry and ownership token, and fencing tokens.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['replication'],
+    related: ['consistency-models', 'timeouts'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'distributed-systems/consensus-coordination',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'distsys-consensus-004',
+        objective: 'co-quorum',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-005',
+        objective: 'co-clocks',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-007',
+        objective: 'co-leader',
+        dimensions: ['mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'redis-locks-001',
+        objective: 'co-leader',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'distsys-consensus-008',
+        objective: 'co-leader',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'In Search of an Understandable Consensus Algorithm (Ongaro and Ousterhout)',
+        url: 'https://raft.github.io/raft.pdf',
+        kind: 'paper',
+      },
+      {
+        title: 'Time, Clocks, and the Ordering of Events in a Distributed System (Lamport)',
+        url: 'https://lamport.azurewebsites.net/pubs/time-clocks.pdf',
+        kind: 'paper',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Raft paper text checked (terms, at most one leader per term, votes once per term, randomized timeouts, majority) and the Lamport paper receive rule. Majority arithmetic by hand. Redis lease and fencing token text rests on reviewed items; the Kleppmann fencing argument was not opened.',
+      fingerprint: '053f885147f076d8',
     },
   },
 ])

@@ -22,11 +22,13 @@ export default defineFoundations('networking', [
       ],
       note: 'The path DNS -> TCP/QUIC -> TLS -> HTTP and L4 versus L7 are covered; no item on the layer model (link, IP, transport, application) itself.',
     },
+    concepts: ['network-layers-and-ethernet'],
   },
   {
     id: 'ethernet-fundamentals',
     title: 'Ethernet fundamentals',
     audit: { coverage: 'none', found: [], note: 'No content on frames, MAC addresses, switches or ARP.' },
+    concepts: ['network-layers-and-ethernet'],
   },
   {
     id: 'ip-addresses',
@@ -40,6 +42,7 @@ export default defineFoundations('networking', [
       ],
       note: 'Address ranges appear only in cloud VPC planning and container networking; IPv4/IPv6, private ranges and loopback are not assessed.',
     },
+    concepts: ['ip-addressing-and-routing'],
   },
   {
     id: 'subnets',
@@ -52,6 +55,7 @@ export default defineFoundations('networking', [
       ],
       note: 'One intermediate item computes CIDR subnets for a VPC; subnet masks, broadcast domains and gateways are not covered.',
     },
+    concepts: ['ip-addressing-and-routing'],
   },
   {
     id: 'routing',
@@ -61,6 +65,8 @@ export default defineFoundations('networking', [
       found: [],
       note: 'No item on routing tables, default gateways or next hops; only container bridge networks are touched.',
     },
+    deferred:
+      'The lesson network-addressing-and-transport teaches routing tables and longest-prefix matching, but no question or exercise assesses them yet; the host-side gateway decision is assessed under ip-addressing-and-routing only.',
   },
   {
     id: 'ports',

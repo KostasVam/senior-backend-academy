@@ -20,6 +20,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Linear scans appear only as hidden O(n) membership tests; linear search itself and when it beats binary search are not assessed.',
     },
+    concepts: ['searching-algorithms'],
   },
   {
     id: 'binary-search',
@@ -35,6 +36,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Probe counts, loop invariant bugs and binary search on an answer are assessed and explained.',
     },
+    concepts: ['searching-algorithms'],
   },
   {
     id: 'sorting-algorithms',
@@ -50,6 +52,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Stability and comparators are assessed; merge sort, quicksort and counting sort are explained only in the primer with no questions on how they work.',
     },
+    concepts: ['sorting-algorithms'],
   },
   {
     id: 'recursion',
@@ -64,6 +67,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Stack depth of recursion is assessed at foundational level and exponential recursion with memoization at advanced; writing base cases or tracing recursion is not.',
     },
+    concepts: ['recursion'],
   },
   {
     id: 'iteration',
@@ -78,6 +82,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Loop cost analysis and safe iteration with removal appear; iteration versus recursion and basic loop construction are not assessed.',
     },
+    concepts: ['functions-and-control-flow', 'recursion'],
   },
   {
     id: 'big-o-omega-theta',
@@ -108,6 +113,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Worst-case probes and expected versus amortized cost are touched; no item asks for best, average and worst case of quicksort, hash lookup or insertion sort.',
     },
+    concepts: ['big-o-notation'],
   },
   {
     id: 'amortized-complexity',
@@ -141,6 +147,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Hash set for speed, recursion stack space and probabilistic structures are covered piecemeal; the trade-off is never assessed as a topic.',
     },
+    concepts: ['time-space-tradeoff'],
   },
   {
     id: 'bfs-and-dfs',
@@ -156,6 +163,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'BFS is assessed at intermediate level and DFS only inside advanced topological sort; no basic DFS, cycle or visited-set item.',
     },
+    concepts: ['graph-traversal'],
   },
   {
     id: 'graph-traversal',
@@ -172,6 +180,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Shortest hops with BFS is covered; traversal order, visited marking and component finding appear only at advanced level.',
     },
+    concepts: ['graph-traversal'],
   },
   {
     id: 'hash-based-aggregation',
@@ -192,6 +201,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Grouping, counting and merging into maps are widely assessed and explained, up to partitioned aggregation at scale.',
     },
+    concepts: ['hash-aggregation'],
   },
   {
     id: 'sliding-windows',
@@ -206,6 +216,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Window pattern recognition and amortized cost are assessed; writing the shrink-while-invalid loop is only in an advanced fill-in.',
     },
+    concepts: ['two-pointers-sliding-window'],
   },
   {
     id: 'two-pointers',
@@ -220,6 +231,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Two pointers is assessed through a matching item and a loop-cost item; no direct pair-sum or in-place partition question.',
     },
+    concepts: ['two-pointers-sliding-window'],
   },
   {
     id: 'greedy-algorithms',
@@ -235,6 +247,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Greedy versus DP on coin change and greedy splitting are assessed with explanations; the primer has no greedy section.',
     },
+    concepts: ['greedy-algorithms'],
   },
   {
     id: 'divide-and-conquer',
@@ -249,6 +262,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Halving recurrences and merging sorted runs appear indirectly; no item addresses divide and conquer as a technique.',
     },
+    concepts: ['recursion'],
   },
   {
     id: 'dynamic-programming-fundamentals',
@@ -263,6 +277,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Coin change and memoization are assessed and a flashcard gives the two properties; only two questions, no table-building or state design.',
     },
+    concepts: ['dynamic-programming'],
   },
   {
     id: 'algorithm-correctness',
@@ -277,6 +292,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'Correctness appears only through bug-finding items (boundaries, visited marking); no proof or reasoning item.',
     },
+    concepts: ['loop-invariants'],
   },
   {
     id: 'loop-invariants',
@@ -290,6 +306,7 @@ export default defineFoundations('algorithms', [
       ],
       note: 'A binary search invariant bug and the heap invariant of k-way merge are assessed, but there are only two items.',
     },
+    concepts: ['loop-invariants'],
   },
   {
     id: 'practical-complexity-analysis',

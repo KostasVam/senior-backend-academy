@@ -519,4 +519,83 @@ export default defineQuestions('distributed-systems', 'scaling-topology', [
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric', 'references', 'claims'], by: 'second-model', limitations: 'Tenant key, co-location, unique constraints, tenant isolation and online shard moves were checked against Citus and Vitess docs. The directory design, id scheme and timing advice are judgement, read for balance.', fingerprint: 'c026f3f4855345ec' },
   },
+  {
+    id: 'distsys-scaling-007',
+    tags: ['latency', 'throughput', 'horizontal-scaling', 'queueing', 'capacity'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Adding workers to a service whose requests take 800 ms',
+    prompt:
+      'A report endpoint is served by one worker that handles one request at a time. Each request needs **800 ms** of work, and at today\'s load requests rarely wait for the worker. The team adds four identical workers behind a load balancer, five in total, with negligible balancing overhead.\n\nWhat changes?',
+    options: [
+      {
+        id: 'throughput-not-latency',
+        text: 'Maximum throughput rises about five times, to 6.25 requests per second; one request still takes about 800 ms.',
+        rationale:
+          'Correct. Throughput is the number of requests completed per unit of time, and it grows with the number of workers. Latency is the time one request takes, and extra workers do not make one request faster. Latency improves only when requests were waiting in a queue.',
+      },
+      {
+        id: 'latency-divided',
+        text: 'The latency of each request drops to about 160 ms, because five workers now share the work of every request.',
+        rationale: 'One request is still handled by one worker and still needs 800 ms. Parallel workers shorten the waiting time, not the service time of a single request.',
+      },
+      {
+        id: 'both-same',
+        text: 'Neither changes, because the work per request is the same.',
+        rationale: 'The capacity changes: five workers complete five requests at the same time, so the throughput limit is five times higher, and requests that would have queued now wait less.',
+      },
+      {
+        id: 'throughput-same-latency-lower',
+        text: 'Throughput stays at 1.25 requests per second, but latency improves because the requests are spread over five workers.',
+        rationale: 'The reverse is true. One worker at 800 ms per request completes at most 1.25 requests per second, five workers up to 6.25, while the time one request takes is unchanged.',
+      },
+    ],
+    answer: 'throughput-not-latency',
+    explanation:
+      '**Latency** is how long one request takes from sending to response. **Throughput** is how many requests the system completes per unit of time. They are related but not the same: a worker that takes 800 ms per request can complete 1 / 0.8 = 1.25 requests per second at most, so five workers can complete up to 6.25.\n\nThe two measures are linked through queueing. While the load is below capacity, a request starts almost at once and its latency is its service time, here 800 ms. When the load approaches or exceeds capacity, requests wait in a queue, and latency grows with the waiting time even though throughput is at its limit. More workers move that limit up, so waiting time shrinks, but the 800 ms of a request that does not wait stays. To lower that floor you need a faster implementation, caching, or splitting the work of one request across workers.\n\nBecause latency varies from request to request, it is reported as percentiles such as p50 and p99, not only as a mean.',
+    productionImplications:
+      'Scaling out is the right answer to a throughput or queueing problem and the wrong answer to a slow request. Before adding instances, check whether latency is high at low load, which means the work itself is slow, or only at high load, which means queueing. Look at percentiles per endpoint: a healthy mean can hide a slow tail that users feel.',
+    misconceptions: [
+      {
+        claim: 'Throughput and latency are two names for performance, so improving one improves the other.',
+        correction: 'They can move independently. Batching raises throughput and often raises latency, and caching lowers latency without adding capacity.',
+      },
+      {
+        claim: 'The average latency describes what users experience.',
+        correction: 'Users feel the slow requests. Percentiles, for example p99, show the tail that an average hides.',
+      },
+    ],
+    modelAnswer:
+      'Throughput goes up about five times, from 1.25 to 6.25 requests per second, because five workers run in parallel. Latency for a request that does not have to wait stays around 800 ms, since one worker still does one request. It improves only if requests were queueing before. If the goal is a faster response, I would make the work cheaper or cache it, not add workers.',
+    followUps: [
+      {
+        prompt: 'The p99 latency was 6 seconds before the change and is 900 ms after. Is that consistent with your answer?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Yes: the slow tail was queueing time, which extra capacity removes',
+          'The 800 ms service time remains as the floor',
+          'Check the median at low load to confirm that the floor did not move',
+        ],
+      },
+    ],
+    prerequisites: ['Processes and threads', 'Requests and responses'],
+    versions: [],
+    references: [
+      { title: 'Google SRE Book: Monitoring Distributed Systems (latency, traffic, percentiles)', url: 'https://sre.google/sre-book/monitoring-distributed-systems/', kind: 'book' },
+      { title: 'Apache Kafka documentation: Design, Efficiency (batching trades latency for throughput)', url: 'https://kafka.apache.org/42/design/design/', kind: 'official' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 1, Describing Performance' },
+    ],
+    hints: ['How many requests per second can one worker finish if each takes 0.8 s?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'SRE monitoring chapter fetched: latency is the time to service a request, percentiles and histograms over means. Throughput and the 1.25 and 6.25 requests per second arithmetic are by definition. Kafka batching and the Kleppmann chapter not checked.',
+      fingerprint: '4ef8ab4fdb0faa74',
+    },
+  },
 ])

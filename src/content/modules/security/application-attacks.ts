@@ -831,4 +831,37 @@ export default defineQuestions('security', 'application-attacks', [
     estimatedSeconds: 900,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'rubric', 'explanation'], limitations: 'Controls were read against OWASP, MDN and RFC 6265. Prioritisation and sandbox choices are judgement, read for balance only; malware scanning effectiveness is not claimed.', fingerprint: '90ec8f9ca915bf98' },
   },
+  {
+    id: 'security-attacks-010',
+    tags: ['threat-modeling', 'trust-boundaries', 'data-flow'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A team starts threat modelling with a list of firewall rules',
+    prompt: 'A team adding a "bulk export to partner" feature is asked to threat-model it. Their first step is to draft web application firewall rules for the export endpoint, because "that is where attackers will hit".\n\nWhat is the best correction to their process?',
+    options: [
+      { id: 'model-first', text: 'Model the system first: components, flows and trust boundaries. Then ask what can go wrong, choose mitigations and review.', rationale: 'Correct. This follows the four questions of threat modelling: what are we working on, what can go wrong, what are we going to do about it, did we do a good enough job. Mitigations chosen before the model are guesses.' },
+      { id: 'scanner', text: 'Run an automated vulnerability scanner against the finished endpoint, since threat modelling is for new protocols.', rationale: 'A scanner finds known flaws in an implementation. A threat model looks at the design, including threats a scanner cannot see, such as a partner receiving more data than intended.' },
+      { id: 'stride-only', text: 'List the six STRIDE categories and write one mitigation for each, without drawing the system first.', rationale: 'STRIDE is a prompt for the "what can go wrong" step. Without a model of components, flows and boundaries there is nothing to apply the categories to.' },
+      { id: 'after-release', text: 'Postpone threat modelling until after release, when real attack traffic shows which controls matter.', rationale: 'Design-level flaws are expensive to change after release, and the first attacker may find them before your data does.' },
+    ],
+    answer: 'model-first',
+    explanation: '**Threat modelling** is a structured way of finding and addressing design-level security problems before they ship. The OWASP Threat Modeling Cheat Sheet adopts four questions: what are we working on, what can go wrong, what are we going to do about it, and did we do a good enough job.\n\nThe first question produces a model: components, data stores, external parties, the data flows between them, and the **trust boundaries** where data crosses between different levels of trust (for example from a partner into your service). Boundaries often show the possible points of attack. The second question applies a technique such as STRIDE (spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege) to each element and flow. Only then are controls selected and later checked.',
+    productionImplications: 'Keep the model small and current: a data flow diagram in the repository, revisited when a feature adds a flow or a new external party. Record each threat with its mitigation or accepted risk, and turn mitigations into tests and tickets.',
+    misconceptions: [
+      { claim: 'Threat modelling means running security tools on the finished system.', correction: 'Tools test an implementation. A threat model analyses the design and catches flaws before code exists.' },
+      { claim: 'Only security specialists can do it.', correction: 'The team that knows the system draws the model; specialists help with what can go wrong.' },
+    ],
+    modelAnswer: 'I would stop the rule-writing and start with a data flow diagram: the export job, the data store, the partner, and the trust boundaries between them, plus which assets are involved. Then ask what can go wrong at each boundary, for example partner impersonation, over-broad exports or an unauthenticated trigger, pick mitigations, and check afterwards that they hold.',
+    followUps: [
+      { prompt: 'Name two trust boundaries in a typical web shop.', difficulty: 'intermediate', keyPoints: ['Browser to server', 'Service to database or to a third-party provider', 'Internal network to the internet'] },
+    ],
+    prerequisites: ['Data flow diagrams', 'Authentication and authorization'],
+    versions: [],
+    references: [
+      { title: 'OWASP Threat Modeling Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', fingerprint: '28f5351d805c38ed', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Four questions, trust boundaries and STRIDE read against the OWASP Threat Modeling cheat sheet. Cost-of-change claim is general knowledge.' },
+  },
 ])

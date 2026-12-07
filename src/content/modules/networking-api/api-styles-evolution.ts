@@ -678,4 +678,104 @@ Accept: text/event-stream
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'rubric', 'explanation'], limitations: 'Signing, retry and SSRF claims were read against the Standard Webhooks spec and OWASP. At-least-once reasoning and design trade-offs are judgement, read for balance only.', fingerprint: '95c8d2db14d6a584' },
   },
+  {
+    id: 'networking-api-008',
+    tags: ['json', 'serialization', 'numbers', 'duplicate-keys', 'null', 'python'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'What a JSON round trip does to numbers, duplicate names and NaN',
+    prompt:
+      'An order service written in Python 3.11 reads a JSON document that a partner sent and writes a JSON response with the standard `json` module. The partner is a JavaScript service. What does the program print, and which of the three lines would a **strict JSON parser or a JavaScript client** have trouble with?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'orders_json.py',
+        code: code`
+          import json
+
+          doc = json.loads('{"orderId": 9007199254740993, "price": 19.90, "note": null, "note": "gift"}')
+          print(doc["orderId"], doc["price"], doc["note"])
+          print(float(doc["orderId"]))
+          print(json.dumps({"qty": 1, "ok": True, "gift": None, "total": float("nan")}))
+        `,
+        expectedOutput:
+          '9007199254740993 19.9 gift\n9007199254740992.0\n{"qty": 1, "ok": true, "gift": null, "total": NaN}\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: 'Output: `9007199254740993 19.9 gift`, then `9007199254740992.0`, then `{"qty": 1, "ok": true, "gift": null, "total": NaN}`. Trouble: the last line is not valid JSON because of `NaN`, and a JavaScript client reads the id `9007199254740993` as `9007199254740992`.',
+        rationale:
+          'Correct. Python integers have no fixed size, so the id survives; the duplicate name `note` is accepted and the last value wins; `json.dumps` writes `NaN` by default, which RFC 8259 does not allow. JavaScript parses every number as a 64-bit float, which cannot represent `9007199254740993`.',
+      },
+      {
+        id: 'error-duplicate',
+        text: 'A `json.JSONDecodeError` is raised on the first line because the object has the name `note` twice, so nothing is printed.',
+        rationale:
+          'RFC 8259 only says that names SHOULD be unique and that behaviour with duplicates is unpredictable. Python\'s parser accepts them and keeps the last value, and many other parsers do the same, so a duplicate is not an error.',
+      },
+      {
+        id: 'rounded-in-python',
+        text: 'Output: `9007199254740992 19.9 None`, then `9007199254740992.0`, then `{"qty": 1, "ok": True, "gift": null, "total": null}`. Python rounds large JSON numbers as JavaScript does.',
+        rationale:
+          'Python parses an integer literal as an `int` of any size, so the id is exact. `None` and `True` are printed only by `print` on Python objects: `json.dumps` writes `null` and `true`, and it writes `NaN`, not `null`, for a float NaN unless told otherwise.',
+      },
+      {
+        id: 'strict-null',
+        text: 'Output: `9007199254740993 19.9 None`, then `9007199254740992.0`, then `{"qty": 1, "ok": true, "gift": null}`. The `note` value is `None` because the first duplicate wins, and `NaN` values are left out of the output.',
+        rationale:
+          'With duplicate names the last value wins in Python, so `note` is `gift`. And `json.dumps` does not drop NaN: by default (`allow_nan=True`) it writes the non-standard token `NaN`.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'JSON (RFC 8259) has objects, arrays, strings, numbers, `true`, `false` and `null`. Its **numbers** are decimal text with no distinction between integer and float and no size limit in the format; interoperability is only good for values that fit an IEEE 754 double (RFC 8259, Section 6). JavaScript and many other clients use doubles, so integers above 2^53 (9007199254740992) lose precision, as the second line shows with `float()`. APIs therefore send large identifiers and money amounts with many digits as **strings**. Names within an object SHOULD be unique; with duplicates the receivers behave unpredictably, and many keep the last one (Section 4). `NaN` and `Infinity` are not permitted (Section 6), but Python\'s `json.dumps` writes `NaN` unless `allow_nan=False`, and the output then fails in strict parsers. JSON also has no date type, no binary type and no comments: timestamps are agreed upon, usually as ISO 8601 strings, and binary data is encoded as Base64 strings. A missing member and a member set to `null` are different in the text, and whether they mean different things is a contract decision.',
+    productionImplications:
+      'Silent corruption of 64-bit ids is a classic production bug: a Java or Python service emits ids as numbers, a JavaScript consumer rounds them, and two different orders look the same. Send such ids as strings. Parsers that disagree about duplicate names or about numbers can be exploited when a gateway and a service read the same document differently, so reject duplicates at a strict boundary. Use `allow_nan=False` (or the equivalent) so that bad values fail at the producer instead of in a partner\'s parser. Agree explicitly on timestamp format and time zone, on decimal amounts as strings or as integers of minor units, and on whether `null` and absent mean the same.',
+    misconceptions: [
+      {
+        claim: 'JSON numbers are 64-bit integers or doubles, as defined by the format.',
+        correction: 'The format defines only decimal text. What a number means depends on the parser: JavaScript uses doubles, Python and Java can use arbitrary or wider types. Interoperability is only safe within double range and precision.',
+      },
+      {
+        claim: 'Duplicate names in a JSON object are a syntax error.',
+        correction: 'They are grammatically valid; the specification only says the behaviour is unpredictable, and parsers differ. Treat duplicates as invalid input at your boundary.',
+      },
+    ],
+    modelAnswer:
+      'Python keeps the big integer exactly, the duplicate note key is accepted and the last value, gift, wins, and price prints as 19.9. Converting the id to a float shows what a JavaScript client would see, 9007199254740992, because JSON numbers become doubles there. The last line contains NaN, which json.dumps writes by default but which RFC 8259 does not allow, so strict parsers reject it. So the problems are the NaN and the rounded id. I would send large ids as strings, reject duplicate keys at the boundary, and use allow_nan=False.',
+    followUps: [
+      {
+        prompt: 'A price field arrives as `19.90` in one payload and as `"19.90"` in another. How do you decide what the contract should say?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'For money, avoid binary floating point: use strings with a fixed number of decimals or integers of minor units, and fix the currency',
+          'Document the type in the schema (OpenAPI or JSON Schema) and validate on both sides',
+          'Changing the type of a field is a breaking change, so decide before the first release',
+        ],
+      },
+    ],
+    prerequisites: ['Python basics', 'HTTP APIs'],
+    versions: [{ tech: 'Python', range: '3.11', note: 'json.loads keeps the last of duplicate names and json.dumps writes NaN unless allow_nan is False.' }],
+    references: [
+      {
+        title: 'RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format',
+        url: 'https://www.rfc-editor.org/rfc/rfc8259',
+        kind: 'spec',
+        locator: 'Section 4 (Objects) and Section 6 (Numbers)',
+      },
+      {
+        title: 'MDN: Number.MAX_SAFE_INTEGER',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER',
+        kind: 'official',
+      },
+    ],
+    hints: ['Python integers are not limited to 64 bits. What does `float()` do to an integer above 2^53?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Program run on Python 3.11.2; all three output lines match. RFC 8259 sections 4 and 6 read (duplicates, NaN). Not verified: the JavaScript rounding of 2^53+1 was not run here; it follows from IEEE 754 doubles and MDN MAX_SAFE_INTEGER.', fingerprint: 'b3452bacdca816cc' },
+  },
 ])

@@ -22,6 +22,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Swallowed and vacuous assertions and assertion smells are assessed; what makes a good assertion (state versus behaviour, messages, exact matching) is only partly covered.',
     },
+    concepts: ['test-case-design'],
   },
   {
     id: 'test-cases',
@@ -36,6 +37,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Test smells and adequacy are covered; structuring a test case (arrange-act-assert, one reason to fail, naming) has no direct foundational item.',
     },
+    concepts: ['test-case-design'],
   },
   {
     id: 'boundary-values',
@@ -50,6 +52,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Boundary values appear inside a clock-based expiry test and a mutation-testing question; no item teaches boundary value analysis itself (off-by-one boundaries, min/max/just-outside).',
     },
+    concepts: ['test-case-design'],
   },
   {
     id: 'equivalence-partitioning',
@@ -59,6 +62,7 @@ export default defineFoundations('testing', [
       found: [],
       note: 'Equivalence classes and choosing representative inputs are not assessed or explained.',
     },
+    concepts: ['test-case-design'],
   },
   {
     id: 'unit-tests',
@@ -76,6 +80,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Unit isolation, doubles, coverage and test smells are covered with a primer and flashcard; a plain what-is-a-unit-test question is missing.',
     },
+    concepts: ['test-levels'],
   },
   {
     id: 'integration-tests',
@@ -94,6 +99,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Real database/HTTP boundaries, Testcontainers and contract tests are well covered, though many items are Spring-specific.',
     },
+    concepts: ['test-levels'],
   },
   {
     id: 'end-to-end-tests',
@@ -107,6 +113,7 @@ export default defineFoundations('testing', [
       ],
       note: 'E2E tests appear only as the top of the pyramid in an advanced suite-reshaping case and in the primer; no item checks their cost, flakiness or when to use them.',
     },
+    concepts: ['test-levels'],
   },
   {
     id: 'test-doubles',
@@ -122,6 +129,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Dummy, stub, fake, mock distinctions, patching and over-mocking are covered; spies are only implicit.',
     },
+    concepts: ['test-doubles'],
   },
   {
     id: 'mocks-and-stubs',
@@ -137,6 +145,7 @@ export default defineFoundations('testing', [
       ],
       note: 'State versus interaction verification, stub versus mock and mocked client versus stub server are assessed; Mockito basics themselves are assumed.',
     },
+    concepts: ['test-doubles'],
   },
   {
     id: 'deterministic-testing',
@@ -154,6 +163,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Test isolation, controlled clocks, flaky causes and async waiting are covered; seeding randomness and controlling ordering are only briefly mentioned.',
     },
+    concepts: ['deterministic-tests'],
   },
   {
     id: 'regression-tests',
@@ -170,6 +180,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Characterization tests, perf-regression gates and contract tests touch regression protection; writing a regression test for a fixed bug has no direct item.',
     },
+    concepts: ['regression-tests'],
   },
   {
     id: 'property-based-testing-fundamentals',
@@ -184,6 +195,7 @@ export default defineFoundations('testing', [
       ],
       note: 'A flashcard explains properties versus examples and one matching question includes it; generators, shrinking and choosing properties are only in an advanced money-split item.',
     },
+    concepts: ['property-based-testing'],
   },
   {
     id: 'test-design',
@@ -201,6 +213,7 @@ export default defineFoundations('testing', [
       ],
       note: 'Test pyramid, technique choice, mutation testing and test smells are covered; systematic derivation of cases (partitions, decision tables) is missing.',
     },
+    concepts: ['test-case-design'],
   },
   {
     id: 'coverage-and-its-limitations',
@@ -214,5 +227,6 @@ export default defineFoundations('testing', [
       ],
       note: 'Line versus branch coverage and mutation testing showing weak assertions in covered code are directly assessed.',
     },
+    concepts: ['test-coverage'],
   },
 ])

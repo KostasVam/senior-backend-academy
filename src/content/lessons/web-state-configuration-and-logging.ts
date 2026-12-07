@@ -1,0 +1,295 @@
+import { defineLessons } from '../define'
+
+/**
+ * Lesson: cookies, sessions, configuration and logging in a web service (Part 4.1, batch 8a).
+ * Teaches http-cookies, http-sessions, application-configuration and application-logging.
+ * Every practice step reuses a mapped item.
+ */
+export default defineLessons([
+  {
+    id: 'web-state-configuration-and-logging',
+    title: 'Cookies, sessions, configuration and logging in a web service',
+    objectives: [
+      { concept: 'http-cookies', objective: 'ck-attributes' },
+      { concept: 'http-cookies', objective: 'ck-samesite-csrf' },
+      { concept: 'http-sessions', objective: 'ss-model' },
+      { concept: 'http-sessions', objective: 'ss-fixation' },
+      { concept: 'http-sessions', objective: 'ss-revocation' },
+      { concept: 'application-configuration', objective: 'cfg-externalize' },
+      { concept: 'application-configuration', objective: 'cfg-delivery' },
+      { concept: 'application-configuration', objective: 'cfg-secrets' },
+      { concept: 'application-logging', objective: 'lg-levels' },
+      { concept: 'application-logging', objective: 'lg-correlation' },
+      { concept: 'application-logging', objective: 'lg-handle-once' },
+    ],
+    level: 2,
+    prerequisites: ['http-semantics'],
+    minutes: 55,
+    segments: [
+      {
+        id: 'before-you-start',
+        type: 'prerequisites',
+        title: 'What this lesson builds on',
+        concepts: ['http-semantics'],
+      },
+      {
+        id: 'cookies-explained',
+        type: 'explanation',
+        title: 'Cookies and their attributes',
+        depths: {
+          refresher: [
+            '- A **cookie** is a name and value set by the server with a `Set-Cookie` response header; the browser stores it and sends it back in a `Cookie` header on every matching request. It is how a stateless protocol remembers a visitor.',
+            '- **Secure**: only over HTTPS. **HttpOnly**: invisible to page scripts (`document.cookie`), which limits what XSS can steal. **SameSite** (`Strict`, `Lax`, `None`): whether the cookie is sent on cross-site requests. **Max-Age** (seconds) or **Expires**: lifetime; without either it is a session cookie. **Domain**: widen to a domain and its subdomains (default: only the host that set it). **Path**: limit to a path prefix.',
+            '- A session cookie normally carries `Secure; HttpOnly; SameSite=Lax`, a short `Max-Age` or none, and no `Domain`.',
+            '- `HttpOnly` does not stop forged requests; `SameSite` helps against CSRF but is not a complete defence.',
+          ].join('\n'),
+          foundational: [
+            'HTTP has no memory: each request stands alone. A **cookie** adds a small piece of memory. The server sends `Set-Cookie: theme=dark; Max-Age=86400` in a response; the browser stores it and attaches `Cookie: theme=dark` to later requests to the same site (RFC 6265). The server may also use it to recognise a returning user, which is how login sessions work.',
+            '',
+            'The **attributes** after the value decide when the browser sends the cookie and who can read it:',
+            '',
+            '| Attribute | Effect |',
+            '|---|---|',
+            '| `Secure` | The browser sends the cookie only over a secure connection such as HTTPS. |',
+            '| `HttpOnly` | Scripts in the page cannot read it through `document.cookie`. It limits what an XSS flaw can steal; the browser still sends the cookie with requests. |',
+            '| `SameSite=Strict / Lax / None` | Whether the cookie accompanies requests that come from another site. `Strict`: only same-site. `Lax`: also top-level navigations with a safe method such as `GET` (following a link), but not cross-site subrequests or `POST`. `None`: always, and requires `Secure`. |',
+            '| `Max-Age` (seconds) or `Expires` (a date) | Lifetime. `Max-Age` wins if both are set. With neither, the cookie is a **session cookie** that the browser drops when it closes (a browser may restore it). `Max-Age=0` deletes it. |',
+            '| `Domain` | Without it the cookie is **host-only**. With `Domain=shop.example` it goes to that domain and all its subdomains. |',
+            '| `Path` | Limits the cookie to URLs under that path. It is a convenience, not a security boundary. |',
+            '',
+            'A session cookie should have `Secure`, `HttpOnly` and `SameSite=Lax`, and no `Domain`, so that only the issuing host receives it. Setting `Domain` is a conscious widening: every subdomain, including a forgotten or compromised one, can read and overwrite the cookie.',
+            '',
+            '**Cross-site request forgery.** Because the browser attaches cookies automatically, a malicious page can make the browser send a request to your site with the user’s cookie. `SameSite=Lax` stops the cookie on cross-site `POST` requests and subrequests, which closes the common form-post attack, but it still allows a cross-site top-level `GET`. An endpoint that changes state on `GET` (an "unsubscribe all" link) stays exposed, and not all clients support `SameSite` the same way. Defence in depth: never change state on `GET`, use anti-CSRF tokens or origin checks for state-changing requests where the cookie is the credential, and keep `SameSite`.',
+            '',
+            '**Common misconceptions.** (1) `HttpOnly` is not CSRF protection. (2) A cookie without `Domain` is not shared with subdomains. (3) `Path` does not isolate cookies from other pages on the same origin. (4) `SameSite=Lax` is not a replacement for anti-CSRF tokens in every case.',
+          ].join('\n'),
+        },
+        simplifications: [
+          'SameSite is specified by browser vendors and a later draft of the cookie specification, not by RFC 6265; details such as Lax-allowing-POST for a short period after a cookie is set are left out.',
+          'Cookie prefixes (`__Host-`, `__Secure-`) and partitioned cookies are not covered.',
+        ],
+      },
+      {
+        id: 'sessions-explained',
+        type: 'explanation',
+        title: 'Sessions: where the state lives',
+        depths: {
+          refresher: [
+            '- A **session** links requests to a user: a random, unguessable **session id** in a cookie points to state (user id, roles, cart) kept **on the server**.',
+            '- With several instances, the instance that gets a request must find that state: a **shared store** (Redis, database) lets any instance answer; **sticky sessions** (affinity) route a client to the same instance but lose the session when it restarts; **signed tokens** put the state in the client and need no lookup, but are hard to revoke.',
+            '- **Session fixation**: if the id stays the same across login, an attacker who planted a known id gets the authenticated session. **Issue a new id when privilege changes.**',
+            '- Set an **idle timeout** and an **absolute timeout**; support **logout** by deleting server state.',
+            '- Revocation and "log out everywhere" are easy with server-side state and hard with self-contained tokens.',
+          ].join('\n'),
+          foundational: [
+            'A **session** is how an application remembers who a client is between requests. After login the server creates a long random **session id**, stores the data it needs (user id, roles, cart) in a table or cache under that id, and sets the cookie `sid=<id>`. The cookie holds only the identifier (RFC 6265, Section 8.4); the data stays on the server. On each request the server reads the cookie and loads the data. Because the identifier is the key to the session, it must come from a cryptographically secure random generator and be long (OWASP asks for at least 64 bits of entropy and an identifier of at least 128 bits), sent only over HTTPS, and protected from scripts (`HttpOnly`).',
+            '',
+            '**Several instances.** In one process the data can live in memory. With three instances behind a load balancer, a request may reach an instance that never created the session, and the user appears logged out. There are three answers:',
+            '',
+            '- **Shared session store.** All instances read and write sessions in a store such as Redis or a database. Instances become interchangeable, deployments do not log users out, and sessions can be deleted centrally. The store becomes a dependency: give it timeouts and decide what happens when it is down.',
+            '- **Sticky sessions.** The balancer sends the same client to the same instance. It hides the problem but the application is still stateful: a restart, a scale-in or a crash loses the sessions on that instance, and load can become uneven.',
+            '- **Client-side state.** Put the data in a **signed (and perhaps encrypted) token** that the client presents. No lookup is needed and instances stay stateless. The cost: a valid token stays valid until it expires, so revocation, "log out everywhere" and instant role changes need extra machinery such as short lifetimes plus refresh, or a deny list that brings back a lookup. A cookie holds only a few kilobytes.',
+            '',
+            '**Session fixation.** If the application keeps the same session id when the user logs in, an attacker who obtained or planted an id before login (a link, a subdomain cookie) can use the authenticated session afterwards. The defence is to **issue a new session id whenever the privilege level changes**, in particular at login, and invalidate the old one (OWASP Session Management Cheat Sheet).',
+            '',
+            '**Lifetime.** Set an **idle timeout** (the session ends after a period without requests) and an **absolute timeout** (it ends after a maximum age whatever the activity). Logging out must delete the server-side state, not only the cookie.',
+            '',
+            '**Choosing.** Choose server-side sessions in a shared store when you need immediate revocation, small cookies and simple security reasoning. Choose signed tokens when many services must validate identity without calling a central store and a short window of staleness is acceptable. Many systems combine them: short-lived access tokens with a revocable refresh token held server-side.',
+            '',
+            '**Common misconceptions.** (1) The session cookie does not contain the session data. (2) Sticky sessions do not make an application stateless. (3) A JWT is not revoked just because the user logged out.',
+          ].join('\n'),
+        },
+      },
+      {
+        id: 'config-explained',
+        type: 'explanation',
+        title: 'Application configuration',
+        depths: {
+          refresher: [
+            '- **Configuration** is everything that differs between deployments: URLs, ports, credentials, feature switches. Keep it **outside the artifact**, so the same build runs in every environment (**twelve-factor** config).',
+            '- Frameworks merge several sources in a fixed **precedence order**, where later sources override earlier ones. Spring Boot, from low to high: defaults, files in the jar, profile files (`application-prod.yml`), files outside the jar, OS environment variables, system properties, command line arguments.',
+            '- Environment variable names map from property names: `app.timeout` becomes `APP_TIMEOUT`.',
+            '- A value is normally read **once at startup**. Changing an environment variable needs a restart; a ConfigMap mounted as a file is refreshed later, and one injected as an environment variable is not.',
+            '- **Secrets** are configuration with extra rules: never in the repository or the image; supply them at run time from a secrets store; rotate; treat any exposed secret as compromised.',
+          ].join('\n'),
+          foundational: [
+            'A build produces one artifact (a jar, an image). The same artifact should run on a laptop, in staging and in production. What differs, the database URL, the port, the credentials, the address of a partner, a feature switch, is **configuration**, and it must not be baked into the artifact. This is the third factor of the twelve-factor methodology: strict separation of config from code. A useful test: could the codebase be made open source at any moment without exposing credentials?',
+            '',
+            '**Sources and precedence.** A framework collects configuration from several places and defines which one wins. Spring Boot builds its `Environment` from property sources in a fixed order where later sources override earlier ones. From low to high priority, the documented order includes: default properties; `@PropertySource`; **config data files** (`application.yml` inside the jar, `application-{profile}.yml` inside, then the same two outside the jar); **OS environment variables**; Java system properties; `SPRING_APPLICATION_JSON`; **command line arguments**. So an environment variable beats both YAML files, and a command line argument beats the environment variable. **Profiles** (`dev`, `prod`) select extra files; they are defaults for a kind of environment, not a place for per-deployment values or secrets. An environment variable name is derived from the property name by replacing dots with underscores, removing dashes and upper-casing (`app.timeout` becomes `APP_TIMEOUT`).',
+            '',
+            '**When does a change take effect?** Most applications read configuration once when they start and keep the values. A changed environment variable reaches only new processes. On Kubernetes, a ConfigMap key injected as an **environment variable** does not change in running containers; a ConfigMap **mounted as a file** is updated in the container after a delay, but the application must reread it. The simple and reliable way to apply changes is a restart (a rolling deployment), unless the application supports refresh explicitly.',
+            '',
+            '**Secrets** are configuration whose exposure causes harm: passwords, API keys, signing keys. Rules: never in source control, images or logs; supplied at run time from a secrets manager or an orchestrator secret as a file or environment variable; access controlled and audited; rotated routinely. If a secret has been committed or baked into an image, **treat it as compromised**: rotate it first, then remove it, since history and registries keep copies.',
+            '',
+            '**Validate on startup.** Bind configuration to typed classes (`@ConfigurationProperties`), validate them, and fail fast when a required value is missing, so a wrong deployment never takes traffic.',
+            '',
+            '**Common misconceptions.** (1) The active profile’s file does not override every other source. (2) Changing an environment variable does not change a running process. (3) A private repository is not a safe place for production secrets.',
+          ].join('\n'),
+        },
+      },
+      {
+        id: 'worked-precedence',
+        type: 'worked-example',
+        title: 'Worked example: which value does each property get',
+        problem:
+          'A Spring Boot 3 service runs with the `prod` profile. Three properties are set in several places, as shown in the assumptions. Find the value of `server.port`, `app.greeting` and `app.timeout`, and what happens to `app.timeout` if the environment variable is changed while the service runs.',
+        assumptions: [
+          '`application.yml` in the jar sets `server.port: 8080`, `app.greeting: hello` and `app.timeout: 5s`.',
+          '`application-prod.yml` in the jar sets `server.port: 9090` and `app.timeout: 10s`.',
+          'The container has the environment variable `APP_TIMEOUT=20s`.',
+          'The service is started with `java -jar app.jar --spring.profiles.active=prod --app.greeting=hi`.',
+        ],
+        steps: [
+          {
+            text: 'Order the sources from low to high priority: `application.yml`, `application-prod.yml`, OS environment variables, command line arguments.',
+            why: 'Later sources override earlier ones, so the order is the whole algorithm. The profile file is considered after the plain file but is still a config data file, below the environment.',
+            state: 'yml < prod yml < environment < command line',
+          },
+          {
+            text: '`server.port` is set in the plain file (8080) and in the prod file (9090). No environment variable or argument sets it. Find the winner.',
+            why: 'Only two sources define it, and the profile-specific file overrides the plain file.',
+            learnerCompletes: true,
+            state: 'server.port = 9090',
+          },
+          {
+            text: '`app.greeting` is `hello` in the plain file and `hi` on the command line.',
+            why: 'The command line is the highest source in this example.',
+            state: 'app.greeting = hi',
+          },
+          {
+            text: '`app.timeout` is `5s` in the plain file, `10s` in the prod file and `20s` in the variable `APP_TIMEOUT`, which Boot maps to `app.timeout` (dots become underscores, upper-case).',
+            why: 'The environment variable is above both config data files, so the profile file does not win.',
+            state: 'app.timeout = 20s',
+          },
+          {
+            text: 'Someone changes `APP_TIMEOUT` to `30s` in the deployment while the process runs.',
+            why: 'The environment of a running process is fixed when it starts, and Boot reads it into the property sources at startup. The new value reaches only processes started afterwards.',
+            state: 'running instance: app.timeout stays 20s until restart',
+          },
+        ],
+        result:
+          '`server.port` is 9090, `app.greeting` is `hi` and `app.timeout` is `20s`. A change of the environment variable takes effect only after a restart, so a rolling restart is the way to apply it.',
+        incorrectApproach: {
+          approach:
+            'Assume the active profile’s file overrides everything, so `app.timeout` is 10s, and expect that editing the environment variable changes the running service.',
+          whyItFails:
+            'Boot ranks environment variables and command line arguments above config data files, including profile-specific ones, so the value is 20s. And a running process does not see a changed environment; configuration is read at startup.',
+        },
+      },
+      {
+        id: 'logging-explained',
+        type: 'explanation',
+        title: 'Application logging practice',
+        depths: {
+          refresher: [
+            '- **Levels** say who must act: `ERROR` a person should look; `WARN` degraded but recovered; `INFO` business events and lifecycle; `DEBUG`/`TRACE` diagnosis, off in production.',
+            '- Write **structured** lines: stable key=value (or JSON) fields, ids instead of personal data, never secrets. Use `{}` placeholders (SLF4J) so messages are formatted only if the level is on, and do not build or serialise big objects in the argument.',
+            '- Put a **correlation id** (request id) in every line, through the **MDC**; MDC is thread-local, so copy it when work moves to another thread or executor.',
+            '- Log an exception **once**, where it is handled, with the throwable as the last argument so the cause chain is kept; no log-and-rethrow in every layer.',
+            '- Expected outcomes (declined card, validation failure) are not errors of the service.',
+          ].join('\n'),
+          foundational: [
+            'Logs are how you find out what a service did when you were not watching. A log line is only useful if it can be found, understood and trusted, and it must not cost or leak more than it is worth.',
+            '',
+            '**Levels.** A level says who must act. A common convention: `ERROR`, a failure that needs a person (an unhandled exception, a lost message); `WARN`, something degraded that the service handled (a retry after a timeout); `INFO`, business events and lifecycle (order placed, service started); `DEBUG` and `TRACE`, detail for diagnosis, normally off in production and switchable per component at run time. Expected outcomes are not errors: a declined card or a rejected request is `INFO` or a metric. Logging them at `ERROR` fills alerts with noise and hides real failures.',
+            '',
+            '**Structure.** Logs are read by machines first. Use a consistent format, a timestamp, the level, the logger, a message with stable `key=value` fields (or a JSON encoder), and a **correlation id**. Log identifiers, not whole objects, and never **secrets or unnecessary personal data**: logs are copied to many systems, kept for a long time and are hard to purge (OWASP Logging Cheat Sheet).',
+            '',
+            '**Cost.** With SLF4J, `log.debug("Loaded user {}", id)` formats the message only if `DEBUG` is on. But in `log.debug("Loaded " + mapper.writeValueAsString(user))` the string is built before the call, whatever the level. Avoid expensive arguments on hot paths, or guard them.',
+            '',
+            '**Correlation across threads.** To follow one request through the logs, put its id into the logging context (the **MDC** in SLF4J) in a filter at the start of the request, print it in every line, return it in a response header, and send it to downstream services. The MDC is **thread-local**: when work moves to another thread, an executor or an asynchronous task, the new thread has an empty context unless you copy it (for example with a task decorator). Python’s `ContextVar` behaves differently in threads and tasks, which is why the same bug appears there.',
+            '',
+            '**Log once.** When an exception passes through layers, handle and log it in **one place**, usually a global exception handler at the boundary. Lower layers translate the exception and **chain the cause** (`throw new RepositoryException("...", e)`), but do not also log it: a failure written five times at five layers makes the log misleading. Pass the throwable as the **last argument** of the log call (`log.error("Unhandled exception requestId={}", id, ex)`) so the stack trace and its causes are written.',
+            '',
+            '**Common misconceptions.** (1) Not every failure is an `ERROR`. (2) A disabled `DEBUG` statement is not free if its argument is expensive. (3) Logging the message of an exception without the exception loses the cause. (4) "It is only a log" is not an excuse for writing a password into it.',
+          ].join('\n'),
+        },
+      },
+      {
+        id: 'recall-cookies',
+        type: 'recall',
+        title: 'Recall: the Set-Cookie attribute for each requirement',
+        item: { kind: 'question', id: 'networking-http-010' },
+      },
+      {
+        id: 'recall-sessions',
+        type: 'recall',
+        title: 'Recall: users randomly logged out behind a load balancer',
+        item: { kind: 'question', id: 'networking-http-011' },
+      },
+      {
+        id: 'apply-fixation',
+        type: 'application',
+        title: 'Application: a session cookie that survives login unchanged',
+        item: { kind: 'question', id: 'security-identity-008' },
+      },
+      {
+        id: 'apply-config-precedence',
+        type: 'application',
+        title: 'Application: the same property in the jar, a profile file and the environment',
+        item: { kind: 'question', id: 'spring-container-010' },
+      },
+      {
+        id: 'apply-config-delivery',
+        type: 'application',
+        title: 'Application: changing a ConfigMap that feeds an environment variable',
+        item: { kind: 'question', id: 'infra-kubernetes-005' },
+      },
+      {
+        id: 'apply-logging-levels',
+        type: 'application',
+        title: 'Application: which log statements are good practice',
+        item: { kind: 'question', id: 'spring-web-010' },
+      },
+      {
+        id: 'apply-log-context',
+        type: 'application',
+        title: 'Application: a request id across a thread pool, a worker thread and a task',
+        item: { kind: 'question', id: 'sre-observability-006' },
+      },
+      {
+        id: 'transfer-samesite',
+        type: 'transfer',
+        title: 'Transfer: relying on SameSite=Lax for two banking endpoints',
+        item: { kind: 'question', id: 'security-attacks-005' },
+        shift:
+          'The lesson explained cookie attributes in general; here you judge what SameSite=Lax protects in a concrete banking application with one JSON endpoint and one state-changing GET.',
+      },
+      {
+        id: 'remember',
+        type: 'summary',
+        title: 'What to remember',
+        points: [
+          'Cookie attributes decide who receives and who can read a cookie: Secure (HTTPS only), HttpOnly (no scripts), SameSite (cross-site sending), Max-Age or Expires, Domain (widens to subdomains) and Path. A session cookie normally has Secure, HttpOnly, SameSite=Lax and no Domain.',
+          'HttpOnly is not CSRF protection and SameSite=Lax does not cover state changes made with GET; never change state on GET and use anti-CSRF tokens where the cookie is the credential.',
+          'A session cookie carries only an id; the state lives on the server. With several instances use a shared store, accept sticky sessions as a stopgap, or move state into signed tokens at the price of revocation.',
+          'Issue a new session id at login to prevent fixation, set idle and absolute timeouts, and delete server state on logout.',
+          'Keep configuration outside the artifact. Later sources override earlier ones: files, profile files, environment variables, command line. Values are read at startup, and secrets come from a secrets store at run time.',
+          'Choose log levels by who must act, log structured lines without secrets, carry a correlation id (and copy it across threads), and log an exception once with its cause.',
+        ],
+      },
+    ],
+    completion: {
+      attempt: [
+        'recall-cookies',
+        'recall-sessions',
+        'apply-fixation',
+        'apply-config-precedence',
+        'apply-config-delivery',
+        'apply-logging-levels',
+        'apply-log-context',
+        'transfer-samesite',
+      ],
+    },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims read against RFC 6265, MDN Set-Cookie, OWASP session cheat sheet (entropy wording fixed), Spring Boot 3.3 precedence list and twelve-factor; precedence example worked by hand against that list. Not verified: Kubernetes ConfigMap refresh (from an existing item), MDC and ContextVar remarks not run, idle and absolute timeouts are taught but not assessed.',
+      fingerprint: 'de2fd7f495ea99f8',
+    },
+  },
+])

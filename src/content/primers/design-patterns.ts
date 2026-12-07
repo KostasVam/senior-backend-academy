@@ -23,7 +23,7 @@ export default definePrimers('design-patterns', [
     ],
     interviewAngle:
       'Interviewers show a snippet or a problem and ask which pattern applies, or ask for the difference between two similar ones. A strong answer states the intent first, then the structure, then a real example from a library the candidate has used, and then when not to use it. It also names the drawback of Singleton and explains how dependency injection replaces it.',
-    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'Spring singleton scope, constructor injection, proxies and self-invocation, Hibernate lazy loading and Java I/O wrappers were checked against documentation. The Gang of Four book could not be reached, so the factory, builder, adapter, facade, decorator and proxy descriptions are worded as common working meanings and are not attributed to the book or checked against its text.', fingerprint: '412164ab4fdefe8b' },
+    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'Kept draft. Spring singleton scope, constructor injection, proxies, Hibernate lazy loading and Java I/O wrappers match documentation (FilterInputStream re-read in the Java SE 17 API). The Gang of Four book is not freely fetchable, so the pattern intents are working meanings, not verified against it.', fingerprint: '412164ab4fdefe8b' },
   },
   {
     subtopic: 'behavioral',
@@ -31,7 +31,7 @@ export default definePrimers('design-patterns', [
       'Behavioural patterns distribute responsibility and communication between objects. They mostly replace conditionals and hard-wired calls with polymorphism: instead of a growing `if`/`switch`, behaviour is chosen, chained or triggered through an interface.\n\nStrategy, State and Template Method are easy to confuse because they all vary behaviour behind an interface. The difference is who decides, and when. The descriptions below are the working meanings used in practice, not quotations from the Gang of Four book.',
     keyPoints: [
       '**Strategy** encapsulates interchangeable algorithms behind one interface; the client or configuration selects one. In modern Java and Python a lambda or function often is the strategy.',
-      '**State** lets an object change behaviour when its internal state changes. The state objects decide the transitions themselves, whereas with Strategy the client picks the algorithm.',
+      '**State** lets an object change behaviour when its internal state changes. The current state of the object drives the change of behaviour, often with the state objects choosing the next state, whereas with Strategy the client or configuration picks the algorithm.',
       '**Template Method** fixes the skeleton of an algorithm in a base class and lets subclasses fill in steps. It uses inheritance; Strategy achieves a similar end through composition and is usually more flexible.',
       '**Observer** notifies dependants of changes, decoupling the publisher from its subscribers. Watch for memory leaks from listeners never removed, ordering assumptions, and exceptions in one listener affecting others.',
       '**Command** turns a request into an object, enabling queues, logging, retry, undo and scheduling. Job queues and many message handlers are commands.',
@@ -47,7 +47,7 @@ export default definePrimers('design-patterns', [
     ],
     interviewAngle:
       'Interviewers give a messy conditional or a workflow and ask how to restructure it. A strong answer names the pattern, explains why the alternatives fit worse (for example Strategy chosen by the client versus State driven by the object itself), shows how it is used in a framework the candidate knows, and says what it costs in indirection. It is willing to say that a conditional is fine.',
-    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'The servlet FilterChain example was checked against the Jakarta Servlet 6.0 API and Specification against Evans and Fowler. The Gang of Four book was not reachable: the Strategy, State, Template Method, Observer, Command and Chain of Responsibility descriptions are common working meanings, not checked against its text. Strategy-as-lambda is judgement.', fingerprint: 'f82900a7c692cefb' },
+    review: { status: 'draft', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims'], limitations: 'Kept draft. The servlet FilterChain example matches the Jakarta Servlet 6.0 API and Specification matches Evans and Fowler. The Gang of Four book is not freely fetchable, so the other pattern descriptions are working meanings, not verified against it. State-transition wording loosened. Strategy-as-lambda is judgement.', fingerprint: 'd3bd697d795f6036' },
   },
   {
     subtopic: 'applied-judgement',

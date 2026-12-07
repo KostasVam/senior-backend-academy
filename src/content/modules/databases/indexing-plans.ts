@@ -909,4 +909,88 @@ export default defineQuestions('databases', 'indexing-plans', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'databases-plans-013',
+    tags: ['index', 'b-tree', 'write-cost', 'sequential-scan', 'postgresql'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What an index on a lookup column changes, and what it costs',
+    prompt:
+      'PostgreSQL 16. The table `orders` has 10 million rows and a primary key on `id`. The query `SELECT * FROM orders WHERE customer_id = 42` returns about 20 rows and scans the whole table. A developer runs:\n\n`CREATE INDEX orders_customer_idx ON orders (customer_id);`\n\nWhich statement about the effect is correct?',
+    options: [
+      {
+        id: 'lookup-and-write-cost',
+        text: 'The query can find the matching entries by walking the index instead of reading every row, and every later INSERT, DELETE and UPDATE of `customer_id` must also maintain the index.',
+        rationale:
+          'Correct. An index is a separate structure kept in step with the table. It lets the planner locate rows by search instead of a sequential scan, and the price is extra work on every change plus disk space.',
+      },
+      {
+        id: 'reorders-table',
+        text: 'The table rows are physically rewritten in `customer_id` order, so rows of one customer are stored together and there is no extra cost on writes.',
+        rationale: 'CREATE INDEX builds a separate structure and leaves the table rows where they are. Rewriting the table in index order is a different, explicit operation, and any index adds write work.',
+      },
+      {
+        id: 'always-used',
+        text: 'The planner will use the index for this query from now on, whatever the statistics say, because an index always beats a table scan.',
+        rationale:
+          'The planner chooses per query, from statistics and cost estimates. It uses the index when it expects that to be cheaper, and ignores it for example when the predicate matches a large part of the table.',
+      },
+      {
+        id: 'reads-only',
+        text: 'Only reads are affected: the index costs disk space but writes are not slower.',
+        rationale: 'The database has to update the index whenever the table changes, which adds overhead to data modification. Indexes that are seldom or never used are worth removing.',
+      },
+      {
+        id: 'sorted-guarantee',
+        text: 'Results of queries on `customer_id` are now guaranteed to come back sorted by `customer_id`, so `ORDER BY` can be dropped.',
+        rationale: 'An index can supply an ordering to the planner, but the result order is only guaranteed by ORDER BY. A different plan, such as a bitmap scan, returns rows in physical order.',
+      },
+    ],
+    answer: 'lookup-and-write-cost',
+    explanation:
+      'An index is a separate, sorted structure over one or more columns, usually a B-tree, that stores each column value with a pointer to the row. With it, finding the 20 rows for one customer means walking a few levels of a tree instead of reading all 10 million rows.\n\nThe index must follow the table. Each INSERT adds an entry, a DELETE eventually has its entry removed (in PostgreSQL by vacuum), and an UPDATE of an indexed column adds a new entry, so writes get slower and the index takes space. The planner, which estimates costs from table statistics, decides for each query whether to use it.\n\nThe PostgreSQL documentation describes this: without an index the system scans the entire table row by row, with one it can walk a few levels of a search tree, the index adds overhead to data manipulation, and the index is used when the planner thinks it is more efficient than a sequential scan. In SQLite 3.39 the plan for the same query changed from SCAN orders to SEARCH orders USING INDEX after the index was created.',
+    productionImplications:
+      'Index the columns that queries filter and join on, and keep the number of indexes proportional to what the workload needs: on a write-heavy table each extra index costs throughput and storage. Verify with EXPLAIN that the index is used, and remove indexes that never are. Never rely on an index for result order without an ORDER BY.',
+    misconceptions: [
+      {
+        claim: 'More indexes are always better.',
+        correction: 'Each index slows down writes and uses space. Add the ones the queries need and drop the unused ones.',
+      },
+      {
+        claim: 'If an index exists, the database uses it.',
+        correction: 'The planner uses an index only when it estimates that doing so is cheaper than the alternatives, which depends on how many rows match.',
+      },
+    ],
+    modelAnswer:
+      'An index is a separate sorted structure, normally a B-tree, so a lookup on customer_id walks the tree to the twenty matching rows instead of scanning ten million. The cost is that every insert, delete and update of that column also has to update the index, plus the space it takes. The planner decides per query whether to use it, and only an ORDER BY guarantees the order of the result.',
+    followUps: [
+      {
+        prompt: 'The same table is mostly queried by customer_id and status together. How does that change the index you create?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A composite index on (customer_id, status) can serve both predicates; leading column order matters',
+          'It also serves queries on customer_id alone, which makes a separate index on that column redundant',
+          'Check with EXPLAIN and weigh the extra write cost',
+        ],
+      },
+    ],
+    prerequisites: ['Tables, rows and columns', 'Primary keys'],
+    versions: [{ tech: 'SQLite', range: '3.39', note: 'The plan change from SCAN to SEARCH was observed in SQLite.' }],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Indexes, Introduction', url: 'https://www.postgresql.org/docs/16/indexes-intro.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Using EXPLAIN', url: 'https://www.postgresql.org/docs/16/using-explain.html', kind: 'official' },
+    ],
+    hints: ['Think about what has to happen to the index when a row is inserted.'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'PostgreSQL 16 Indexes Introduction fetched (overhead on data manipulation, planner uses index when more efficient, walk a few levels of a tree); Using EXPLAIN page for plans. SQLite plan change SCAN to SEARCH re-run. Vacuum-time removal of deleted entries and PostgreSQL itself not checked.',
+      fingerprint: '1e302c0db3b0bb03',
+    },
+  },
 ])

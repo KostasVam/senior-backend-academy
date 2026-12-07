@@ -9,28 +9,28 @@ Flashcard concepts are listed separately and are not counted as items.
 
 | # | Module | Questions | Designs | Incidents | Items | Target | Coverage | Subtopics with content | Concept cards |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Core Java and JVM | 53 |  | 1 | 54 | 40 | 135% | 4 of 4 | 6 |
-| 2 | Collections and Streams | 31 |  |  | 31 | 30 | 103% | 4 of 4 | 6 |
+| 1 | Core Java and JVM | 64 |  | 1 | 65 | 40 | 163% | 4 of 4 | 6 |
+| 2 | Collections and Streams | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
 | 3 | Concurrency and Java Memory Model | 39 |  |  | 39 | 35 | 111% | 4 of 4 | 6 |
-| 4 | Spring Boot and Hibernate | 41 |  | 2 | 43 | 40 | 108% | 4 of 4 | 6 |
-| 5 | Python | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
-| 6 | Databases, SQL, PostgreSQL and Oracle | 54 |  | 1 | 55 | 40 | 138% | 5 of 5 | 6 |
+| 4 | Spring Boot and Hibernate | 44 |  | 2 | 46 | 40 | 115% | 4 of 4 | 6 |
+| 5 | Python | 45 |  |  | 45 | 30 | 150% | 4 of 4 | 6 |
+| 6 | Databases, SQL, PostgreSQL and Oracle | 61 |  | 1 | 62 | 40 | 155% | 5 of 5 | 6 |
 | 7 | Apache Kafka | 40 |  | 2 | 42 | 40 | 105% | 5 of 5 | 8 |
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
-| 10 | Distributed Systems | 41 |  | 2 | 43 | 40 | 108% | 5 of 5 | 7 |
-| 11 | System Design | 26 | 16 |  | 42 | 40 | 105% | 4 of 4 | 6 |
-| 12 | Software Architecture and DDD | 35 |  |  | 35 | 35 | 100% | 4 of 4 | 6 |
+| 10 | Distributed Systems | 44 |  | 2 | 46 | 40 | 115% | 5 of 5 | 7 |
+| 11 | System Design | 35 | 16 |  | 51 | 40 | 127% | 4 of 4 | 6 |
+| 12 | Software Architecture and DDD | 41 |  |  | 41 | 35 | 117% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
-| 14 | Networking and API Design | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
-| 15 | Infrastructure and Cloud | 32 |  | 1 | 33 | 30 | 110% | 3 of 3 | 6 |
-| 16 | Security | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
-| 17 | Testing and Quality | 25 |  |  | 25 | 25 | 100% | 3 of 3 | 6 |
-| 18 | Production Engineering and SRE | 26 |  |  | 26 | 25 | 104% | 3 of 3 | 6 |
-| 19 | Algorithms and Data Structures | 40 |  |  | 40 | 30 | 133% | 3 of 3 | 6 |
+| 14 | Networking and API Design | 42 |  |  | 42 | 25 | 168% | 3 of 3 | 6 |
+| 15 | Infrastructure and Cloud | 40 |  | 1 | 41 | 30 | 137% | 3 of 3 | 6 |
+| 16 | Security | 32 |  |  | 32 | 25 | 128% | 3 of 3 | 6 |
+| 17 | Testing and Quality | 30 |  |  | 30 | 25 | 120% | 3 of 3 | 6 |
+| 18 | Production Engineering and SRE | 30 |  |  | 30 | 25 | 120% | 3 of 3 | 6 |
+| 19 | Algorithms and Data Structures | 53 |  |  | 53 | 30 | 177% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **696** | **16** | **10** | **722** | **640** | **113%** | | **126** |
+| | **Total** | **793** | **16** | **10** | **819** | **640** | **128%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -38,61 +38,61 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Difficulty | Count | Share |
 |---|---|---|
-| foundational | 110 | 16% |
-| intermediate | 270 | 39% |
-| advanced | 242 | 35% |
-| expert | 74 | 11% |
+| foundational | 146 | 18% |
+| intermediate | 331 | 42% |
+| advanced | 242 | 31% |
+| expert | 74 | 9% |
 
 ## Formats (questions)
 
 | Format | Count |
 |---|---|
-| multiple-choice | 72 |
-| single-choice | 69 |
-| predict-output | 61 |
-| identify-bug | 60 |
-| match-concepts | 58 |
+| single-choice | 106 |
+| predict-output | 85 |
+| multiple-choice | 84 |
+| identify-bug | 63 |
+| match-concepts | 62 |
 | open-ended | 58 |
 | case-study | 52 |
+| logs-metrics | 46 |
 | order-steps | 43 |
-| logs-metrics | 42 |
+| estimation | 39 |
 | true-false | 36 |
 | complete-code | 35 |
-| estimation | 34 |
-| compare-approaches | 31 |
-| sql-analysis | 15 |
+| compare-approaches | 34 |
+| sql-analysis | 16 |
+| complexity | 13 |
 | concurrency-issue | 13 |
-| complexity | 9 |
 | execution-plan | 8 |
 
 ## Interactions (questions)
 
 | Interaction | Count |
 |---|---|
-| single | 219 |
+| single | 289 |
 | open | 117 |
-| multi | 83 |
-| matching | 64 |
-| line-select | 59 |
+| multi | 96 |
+| matching | 68 |
+| line-select | 61 |
+| numeric | 48 |
 | ordering | 43 |
-| numeric | 40 |
 | boolean | 36 |
 | fill-blanks | 35 |
 
-Automatically graded questions: 579 of 696. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 676 of 793. The rest are open-ended and self-assessed against a rubric.
 
 
 ## Answer cues
 
 Cues that let a test-wise reader pick the answer without knowing the subject. Lower is better unless stated.
 
-- **Correct option is the longest** (single choice): 37%. Chance level is about 25% to 33%.
+- **Correct option is the longest** (single choice): 42%. Chance level is about 25% to 33%.
 - **Correct option is clearly the longest** (at least 25% longer than every other option): 0%, 0 questions.
-- **Multiple choice, correct options longer on average than wrong ones:** 40% of 83 questions. About 50% is neutral.
-- **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 0.97. 1.00 is neutral.
-- **Multiple choice, longest option is correct:** 38 of 83 questions; about 41 would be expected if length carried no information.
-- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 22% of wrong options and 22% of correct ones. A large gap teaches "absolute means wrong".
-- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 176, position 2: 18, position 3: 18, position 4: 7.
+- **Multiple choice, correct options longer on average than wrong ones:** 47% of 96 questions. About 50% is neutral.
+- **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 1.00. 1.00 is neutral.
+- **Multiple choice, longest option is correct:** 49 of 96 questions; about 48 would be expected if length carried no information.
+- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 23% of wrong options and 22% of correct ones. A large gap teaches "absolute means wrong".
+- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 240, position 2: 24, position 3: 18, position 4: 7.
 - **Option texts repeated in three or more questions:** none.
 
 How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.

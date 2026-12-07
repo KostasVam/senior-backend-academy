@@ -763,4 +763,270 @@ Cache-Control: {{secret}}`,
     estimatedSeconds: 540,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'rubric', 'explanation'], limitations: 'Status code and header semantics were read against RFCs. Migration strategy and business-error modelling are judgement, read for balance only.', fingerprint: 'c1442ff9618d3bf5' },
   },
+  {
+    id: 'networking-http-009',
+    tags: ['rest', 'resource-design', 'uri-design', 'statelessness', 'post'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which of these designs follow resource-oriented REST',
+    prompt:
+      'A team designs the HTTP API of an order service and reviews seven proposals against the usual rules of resource-oriented REST: URIs name resources, methods carry the meaning of the operation, requests are self-contained, and unsafe operations never use `GET`. Select **all** the proposals that fit these rules.',
+    options: [
+      {
+        id: 'post-collection',
+        text: '`POST /orders` with a JSON body creates an order. The server answers `201 Created` with a `Location` header holding the URI of the new order, for example `/orders/981`.',
+        rationale:
+          'Correct. A collection resource receives new members by `POST`, the server picks the identifier, and `201` with `Location` tells the client where the new resource is (RFC 9110, `201 Created`).',
+      },
+      {
+        id: 'sub-collection',
+        text: '`GET /customers/17/orders?status=open` returns the open orders of customer 17.',
+        rationale:
+          'Correct. A nested path names a collection that belongs to a customer, and a query parameter filters it. `GET` is safe and cacheable, and a client could bookmark the URI.',
+      },
+      {
+        id: 'action-resource',
+        text: '`POST /orders/981/cancellation` cancels an order that has not shipped, and answers `409 Conflict` if it has shipped.',
+        rationale:
+          'Correct. A state change that is not plain create, replace or delete is commonly modelled as creating a sub-resource that represents the action. It uses an unsafe method and gives the outcome a status code.',
+      },
+      {
+        id: 'get-cancel',
+        text: '`GET /orders/981/cancel` cancels the order, so that a partner can call it from a link or a browser.',
+        rationale:
+          '`GET` is defined as safe: clients, crawlers, prefetchers and caches may call it freely. A `GET` that changes state will be triggered by tools that never meant to cancel orders.',
+      },
+      {
+        id: 'verb-uri',
+        text: '`POST /getOrder` with `{ "id": 981 }` reads an order, because `POST` accepts a body and so avoids long query strings.',
+        rationale:
+          'This is RPC style tunnelled through `POST`. The URI names an operation, not a resource, and the read cannot be cached or safely retried by intermediaries, because `POST` is not safe or idempotent.',
+      },
+      {
+        id: 'server-side-selection',
+        text: '`PUT /selection` stores the order id the user is working on in the server\'s memory, and `GET /selection/details` returns the details of that stored order.',
+        rationale:
+          'The meaning of the second request depends on state the server kept from an earlier request, which breaks statelessness: any other instance, or the same instance after a restart, would answer differently. Put the id in the URI instead.',
+      },
+      {
+        id: 'put-whole-collection',
+        text: 'To add one order, the client sends `PUT /orders` with the full array of all existing orders plus the new one.',
+        rationale:
+          'Replacing the whole collection to add one member sends large bodies and loses orders created by other clients in the meantime. `POST` to the collection adds one member without touching the others.',
+      },
+    ],
+    answer: ['post-collection', 'sub-collection', 'action-resource'],
+    explanation:
+      'REST models an API as **resources** identified by URIs and manipulated through a **uniform interface**: the same few methods, with the same meaning, on every resource (Fielding, Section 5.1.5). In practice that gives these rules. URIs are nouns (`/orders`, `/orders/981`, `/customers/17/orders`), not verbs. The method says what happens: `GET` reads (safe), `POST` creates a member or triggers processing, `PUT` replaces, `PATCH` modifies partly and `DELETE` removes. A `POST` that creates something returns `201 Created` and a `Location` header (RFC 9110, Section 15.3.2). Requests are **stateless**: each carries everything needed to understand it, so any server instance can answer and responses can be cached. Operations that do not map onto create, read, replace and delete are usually modelled as a resource for the action, such as `/orders/981/cancellation`. Fielding\'s full style also includes hypermedia (links that tell the client what it can do next), which many "REST" APIs omit; the rules above are what most teams mean by a RESTful API.',
+    productionImplications:
+      'Consistent resource modelling is what lets generic infrastructure work: caches and CDNs may cache `GET`, gateways and clients may retry safe and idempotent methods, and monitoring can group traffic by method and route template. A `GET` with side effects gets triggered by link prefetching and crawlers. State kept in server memory between requests makes horizontal scaling and rolling deployments painful, which is why sessions often move into a shared store. Pick a convention, such as plural nouns and `POST` sub-resources for actions, write it down, and enforce it in review.',
+    misconceptions: [
+      {
+        claim: 'REST means JSON over HTTP with a URL per entity.',
+        correction: 'The style is defined by constraints: a uniform interface, statelessness, cacheability and layered intermediaries. JSON and nice URIs are habits, not the definition.',
+      },
+      {
+        claim: 'Every operation must map to create, read, update or delete.',
+        correction: 'Operations such as cancelling or approving are usually modelled as a sub-resource or a state transition. What matters is that the method has its HTTP meaning and the URI names a thing.',
+      },
+    ],
+    modelAnswer:
+      'The first three. Creating through POST on the collection, with 201 and a Location header, is the standard pattern. A nested collection with a filter query is a clean read. And cancellation as a POST to a sub-resource is a common way to model an action, with 409 when the order is no longer cancellable. The GET that cancels breaks safety, so prefetchers and crawlers could cancel orders. The getOrder endpoint is RPC over POST and loses caching. The selection endpoints rely on server memory between requests, which breaks statelessness. And replacing the whole collection to add one order is both wasteful and racy.',
+    followUps: [
+      {
+        prompt: 'A partner asks for "all orders from the last week plus the customer name of each in one call". How do you extend the API without breaking the resource model?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Keep resources as they are and add filter parameters on the collection',
+          'Offer an expansion parameter, an embedded representation or a purpose-built read resource, rather than a verb endpoint',
+          'Mention the trade-off with over-fetching, and GraphQL or a backend for the frontend as alternatives for consumers with very different needs',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP methods and status codes', 'Idempotency'],
+    versions: [],
+    references: [
+      {
+        title: 'Fielding, Architectural Styles and the Design of Network-based Software Architectures',
+        url: 'https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm',
+        kind: 'paper',
+        locator: 'Section 5.1.5, Uniform Interface',
+      },
+      {
+        title: 'RFC 9110: HTTP Semantics',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+        kind: 'spec',
+        locator: 'Section 9.2.1 (safe methods), Section 15.3.2 (201 Created)',
+      },
+    ],
+    hints: ['For each proposal ask: does the URI name a thing, is the method used with its HTTP meaning, and does the request depend on hidden server state?'],
+    estimatedSeconds: 110,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Claims read against RFC 9110 (safe methods 9.2.1, 201 Created 15.3.2) and Fielding 5.1.5. Whether an action sub-resource is the best style is a convention, labelled as such in the item. Not verified: caching and CDN remarks.', fingerprint: 'e4fbb1b1774921f3' },
+  },
+  {
+    id: 'networking-http-010',
+    tags: ['cookies', 'set-cookie', 'secure', 'httponly', 'samesite', 'domain', 'path', 'max-age'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'The Set-Cookie attribute for each requirement',
+    prompt:
+      'An application at `www.shop.example` sets its session cookie with a `Set-Cookie` header. Match each requirement with the attribute or attribute setting that meets it **most directly**. Two entries on the right are not used.',
+    left: [
+      { id: 'tls-only', text: 'The browser must not send the cookie over a plain `http://` connection.' },
+      { id: 'no-js', text: 'Scripts running in the page, for example injected by cross-site scripting, must not be able to read the cookie.' },
+      { id: 'cross-site', text: 'The browser must not attach the cookie to a cross-site `POST` that another website triggers.' },
+      { id: 'thirty-minutes', text: 'The cookie should be discarded 30 minutes after it is set, even if the browser stays open.' },
+      { id: 'subdomains', text: 'The cookie must also be sent to `api.shop.example`, not only to `www.shop.example`.' },
+      { id: 'one-path', text: 'The cookie should only be sent with requests whose path starts with `/checkout`.' },
+    ],
+    right: [
+      { id: 'secure', text: '`Secure`' },
+      { id: 'httponly', text: '`HttpOnly`' },
+      { id: 'samesite', text: '`SameSite=Lax` (or `Strict`)' },
+      { id: 'maxage', text: '`Max-Age=1800`' },
+      { id: 'domain', text: '`Domain=shop.example`' },
+      { id: 'path', text: '`Path=/checkout`' },
+      { id: 'samesite-none', text: '`SameSite=None`' },
+      { id: 'maxage-zero', text: '`Max-Age=0`' },
+    ],
+    pairs: {
+      'tls-only': 'secure',
+      'no-js': 'httponly',
+      'cross-site': 'samesite',
+      'thirty-minutes': 'maxage',
+      subdomains: 'domain',
+      'one-path': 'path',
+    },
+    explanation:
+      'A cookie is a name and value that the server sets with `Set-Cookie` and the browser returns in a `Cookie` header on matching requests (RFC 6265). Attributes control when it is sent and who can read it. **`Secure`** restricts it to secure transports such as HTTPS. **`HttpOnly`** hides it from scripts (`document.cookie`), which limits what an XSS flaw can steal but does not stop requests from being made. **`SameSite`** (`Strict`, `Lax` or `None`) controls whether the cookie is sent with cross-site requests; `Lax` sends the cookie on same-site requests and on cross-site top-level navigations that use a safe method such as `GET` (following a link), but not on cross-site subrequests or cross-site `POST` requests; `SameSite` is not defined in RFC 6265 and is documented by browser vendors (MDN). **`Max-Age`** gives a lifetime in seconds (and takes precedence over `Expires`); without either, the cookie is a session cookie that goes when the browser session ends. **`Domain`** widens the cookie to the named domain and its subdomains; without it, the cookie goes only to the host that set it. **`Path`** limits it to a path prefix. `SameSite=None` is the opposite of the requirement, and `Max-Age=0` deletes the cookie at once.',
+    productionImplications:
+      'Session cookies in production normally combine `Secure; HttpOnly; SameSite=Lax` with a `Path` of `/` and no `Domain`, so that only the issuing host receives them. A `Domain` attribute is a conscious widening: every subdomain, including a forgotten or compromised one, can then read and overwrite the cookie. `Path` is not a security boundary, because scripts on the same origin can reach other paths. Cookies are sent with every matching request, so large or numerous cookies add bytes to each call, including to static assets. Behind a TLS-terminating proxy, make sure the application knows the request was secure, or frameworks may omit the `Secure` attribute.',
+    misconceptions: [
+      {
+        claim: '`HttpOnly` protects the cookie from cross-site request forgery.',
+        correction: '`HttpOnly` only stops scripts from reading the cookie. The browser still attaches it to requests, so forged requests still carry it; `SameSite` and anti-CSRF tokens address that.',
+      },
+      {
+        claim: 'Without a `Domain` attribute the cookie is sent to all subdomains.',
+        correction: 'Without `Domain` the cookie is host-only and goes just to the host that set it. Setting `Domain` makes it available to that domain and its subdomains.',
+      },
+    ],
+    modelAnswer:
+      'Secure for HTTPS-only, HttpOnly to keep scripts away from the cookie, SameSite=Lax to keep it off cross-site POSTs, Max-Age=1800 for a thirty minute lifetime, Domain=shop.example to share it with api.shop.example, and Path=/checkout to restrict it to that path. SameSite=None is the opposite of what I need, and Max-Age=0 would delete the cookie. For a session cookie I would normally set Secure, HttpOnly and SameSite=Lax and leave Domain off so that only the issuing host gets it.',
+    followUps: [
+      {
+        prompt: 'Why is setting `Domain=shop.example` on a session cookie a decision that needs justification?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Every subdomain receives the cookie, including ones run by other teams or abandoned ones that can be taken over',
+          'A subdomain can also set or overwrite a cookie for the parent domain, which enables session fixation',
+          'Prefer host-only cookies, and share sessions through a token exchange when subdomains must cooperate',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP request and response headers'],
+    versions: [
+      { tech: 'Browsers', range: 'current', note: 'SameSite is documented by browser vendors; RFC 6265 does not define it, and some browsers treat a cookie without a SameSite attribute as Lax (MDN).' },
+    ],
+    references: [
+      {
+        title: 'RFC 6265: HTTP State Management Mechanism',
+        url: 'https://www.rfc-editor.org/rfc/rfc6265',
+        kind: 'spec',
+        locator: 'Section 4.1.2 (attributes) and Section 5.2.3 (Domain)',
+      },
+      {
+        title: 'MDN: Set-Cookie header',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie',
+        kind: 'official',
+      },
+    ],
+    hints: ['Which attribute is about who can read the cookie, which about when it is sent, and which about how long it lives?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Attributes read against RFC 6265 4.1.2 and 5.2.3 and MDN Set-Cookie (Lax, None needs Secure, Max-Age over Expires). Not verified: browser defaults for a missing SameSite attribute, which vary by version.', fingerprint: '7d0b526ab21c8c45' },
+  },
+  {
+    id: 'networking-http-011',
+    tags: ['sessions', 'cookies', 'session-store', 'sticky-sessions', 'statelessness'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Users randomly logged out behind a load balancer',
+    prompt:
+      'A web application authenticates users with a server-side session: after login the server creates a random session id, keeps the user id and the cart in the memory of the instance that handled the login, and sets the cookie `sid=<random id>`. The service was moved from one instance to three, behind a round-robin load balancer without session affinity. Since then, users report that they are logged in on one page and logged out on the next, and that their cart is empty at random. The cookie is present in every request.\n\nWhich explanation and fix are correct?',
+    options: [
+      {
+        id: 'shared-store',
+        text: 'The cookie holds only an id, and the data lives in the memory of the instance that created the session, so other instances find nothing. Keep sessions in a shared store such as Redis; affinity is only a stopgap.',
+        rationale:
+          'Correct. The browser sends the identifier to whichever instance the balancer picks, and only one instance holds the state behind it. A shared session store removes the dependency on a particular instance; affinity hides the problem and still loses sessions when that instance restarts.',
+      },
+      {
+        id: 'cookie-lifetime',
+        text: 'The cookie expires too early, because its lifetime is shorter than the length of a visit. Raise its `Max-Age` so that the browser keeps sending it on every later request.',
+        rationale:
+          'The cookie is present in every request, so expiry is not the cause. The identifier reaches the server; it just does not match any session held by that instance.',
+      },
+      {
+        id: 'secure-attribute',
+        text: 'The browser drops the cookie between requests, because it lacks protective attributes. Add the `Secure` and `SameSite` attributes so that the browser keeps it and sends it each time.',
+        rationale:
+          'Those attributes control when a cookie is sent, and the cookie is already being sent. Adding them would not change which instance holds the session.',
+      },
+      {
+        id: 'longer-ids',
+        text: 'The session ids collide between instances, because each instance generates its own and two users can get the same one. Use longer random identifiers so that collisions stop.',
+        rationale:
+          'A collision of identifiers drawn from a large random space is not plausible, and it would show up as users seeing someone else\'s data, not as a missing session. The identifier is fine; the state is in the wrong place.',
+      },
+    ],
+    answer: 'shared-store',
+    explanation:
+      'A **session** is server-side state that is linked to a client by an identifier. The cookie carries only the **session id**, an unguessable random value; the user id, cart and other data stay on the server, keyed by that id. With one instance this is invisible. With several instances behind a balancer, the instance that receives a request must be able to find the state for the id. If the state is in one instance\'s memory, only requests that reach that instance succeed, which looks like random logouts and empty carts. There are three ways out: put the state in a **shared store** (a cache such as Redis, or a database) so every instance can load it; use **sticky sessions** (affinity) so that the balancer sends a client to the same instance, which still loses the session if that instance restarts or is scaled in; or move the state into the **client**, as a signed token, which removes the server lookup but makes revocation and size harder.',
+    productionImplications:
+      'Session state in process memory ties users to one instance, so deployments, autoscaling and crashes log people out. A shared store makes instances interchangeable, and it becomes a dependency: size it, give it a timeout and decide what happens when it is down. Expire sessions with an idle timeout and an absolute timeout, and keep session payloads small, because every request loads them. When state is small and immutable, a signed token avoids the lookup, at the cost of harder revocation.',
+    misconceptions: [
+      {
+        claim: 'A session cookie contains the user\'s session data.',
+        correction: 'In server-side sessions the cookie holds only an identifier. The data stays on the server. (Cookie-based stateless sessions store the data in the cookie itself, signed, which is a different design.)',
+      },
+      {
+        claim: 'Sticky sessions make an application stateless.',
+        correction: 'Affinity only routes a client to the instance that holds its state. The application is still stateful, and the state is lost when the instance goes away.',
+      },
+    ],
+    modelAnswer:
+      'The cookie only carries an id, and the state behind it is in one instance\'s memory. With round robin, two thirds of the requests land on an instance that has never heard of the id, which looks like a logout or an empty cart. The proper fix is a shared session store such as Redis, so that every instance can load the session. Affinity at the balancer is a stopgap that still loses sessions on restarts and uneven load. I would also set idle and absolute timeouts and decide what happens if the store is unreachable.',
+    followUps: [
+      {
+        prompt: 'Your team proposes signed tokens stored in a cookie, with no server state. What do you gain and what do you lose?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Gain: no shared store and no lookup per request, so instances stay interchangeable',
+          'Lose: immediate revocation, because a valid token stays valid until it expires, and a hard limit on how much data fits in a cookie',
+          'Usual compromise: short-lived tokens plus a revocation list, or server-side sessions where revocation matters',
+        ],
+      },
+    ],
+    prerequisites: ['Cookies', 'Load balancing'],
+    versions: [],
+    references: [
+      {
+        title: 'RFC 6265: HTTP State Management Mechanism',
+        url: 'https://www.rfc-editor.org/rfc/rfc6265',
+        kind: 'spec',
+        locator: 'Section 8.4, Session Identifiers',
+      },
+      {
+        title: 'OWASP Session Management Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html',
+        kind: 'official',
+      },
+    ],
+    hints: ['Where does the data behind the id live, and which instance does the next request reach?'],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Session id as key, shared store versus affinity, read against RFC 6265 8.4 and the OWASP session cheat sheet. Not verified: Redis operational advice and the signed-token follow-up, which is judgement.', fingerprint: '7f033ae5d85f1507' },
+  },
 ])

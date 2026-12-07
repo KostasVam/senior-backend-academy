@@ -19,6 +19,7 @@ export default defineFoundations('databases', [
       ],
       note: 'Relations, tuples, keys and set semantics are assumed; the primer gives a paragraph on relational design and only the advanced EAV/JSONB case uses it.',
     },
+    concepts: ['relational-model'],
   },
   {
     id: 'tables-rows-and-columns',
@@ -28,6 +29,7 @@ export default defineFoundations('databases', [
       found: [],
       note: 'Data types, column definitions and what a row is are never assessed or explained; SQL exercises use tables but do not teach them.',
     },
+    concepts: ['relational-model'],
   },
   {
     id: 'primary-keys',
@@ -80,6 +82,7 @@ export default defineFoundations('databases', [
       found: [],
       note: 'Selection, projection, union, difference and join as algebra operators are absent.',
     },
+    concepts: ['relational-algebra'],
   },
   {
     id: 'select-insert-update-delete',
@@ -98,6 +101,7 @@ export default defineFoundations('databases', [
       ],
       note: 'SELECT clause order and several query exercises are covered, plus conditional UPDATE, DELETE and upsert exercises; basic INSERT/UPDATE/DELETE syntax and WHERE semantics are not assessed in questions.',
     },
+    concepts: ['sql-dml-basics'],
   },
   {
     id: 'joins',
@@ -117,6 +121,7 @@ export default defineFoundations('databases', [
       ],
       note: 'LEFT join with filters/NULLs and join algorithms are covered; inner versus cross join, self joins and join cardinality have no direct question.',
     },
+    concepts: ['sql-joins-subqueries'],
   },
   {
     id: 'aggregation',
@@ -134,6 +139,7 @@ export default defineFoundations('databases', [
       ],
       note: 'COUNT with outer joins, GROUP BY exercises and window aggregates are covered; HAVING, COUNT(*) versus COUNT(col) and DISTINCT are not directly assessed.',
     },
+    concepts: ['sql-aggregation-null'],
   },
   {
     id: 'null-semantics',
@@ -149,6 +155,7 @@ export default defineFoundations('databases', [
       ],
       note: 'Three-valued logic, NOT IN with NULL, NULLs in outer joins and Oracle empty-string behaviour are covered; NULL in aggregates and unique constraints are less direct.',
     },
+    concepts: ['sql-aggregation-null'],
   },
   {
     id: 'subqueries',
@@ -164,6 +171,7 @@ export default defineFoundations('databases', [
       ],
       note: 'NOT IN subquery pitfalls and CTE use are assessed; correlated subqueries, EXISTS versus IN and scalar subqueries lack a dedicated item.',
     },
+    concepts: ['sql-joins-subqueries'],
   },
   {
     id: 'normalization',
@@ -176,6 +184,7 @@ export default defineFoundations('databases', [
       ],
       note: 'Only an advanced EAV versus JSONB denormalization case; normal forms, update anomalies and functional dependencies are never directly assessed.',
     },
+    concepts: ['normalization'],
   },
   {
     id: 'indexes',
@@ -195,6 +204,7 @@ export default defineFoundations('databases', [
       ],
       note: 'Index use, composite order, expression and partial indexes, and index types are well covered; the primer explains write cost and selectivity, but basic what-is-an-index is mostly assumed.',
     },
+    concepts: ['database-indexes'],
   },
   {
     id: 'transactions',
@@ -266,6 +276,7 @@ export default defineFoundations('databases', [
       ],
       note: 'Logical clause order, reading EXPLAIN ANALYZE, scan types, statistics and join algorithms are covered; sort/aggregate operators and the parse-plan-execute pipeline are only implicit.',
     },
+    concepts: ['query-execution-plans'],
   },
   {
     id: 'data-integrity',

@@ -873,4 +873,646 @@ export default defineQuestions('python', 'functions-protocols', [
     estimatedSeconds: 110,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'python-functions-009',
+    tags: ['arguments', 'keyword-only', 'args-kwargs', 'defaults'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Positional, keyword-only and variadic parameters',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def charge(amount, currency="EUR", *tags, retries=3, **meta):
+              return amount, currency, tags, retries, meta
+
+
+          print(charge(10, "USD", "web", 5))
+          print(charge(10, retries=1, source="api"))
+          try:
+              charge(currency="USD")
+          except TypeError as exc:
+              print(type(exc).__name__)
+        `,
+        expectedOutput: '(10, \'USD\', (\'web\', 5), 3, {})\n(10, \'EUR\', (), 1, {\'source\': \'api\'})\nTypeError\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`(10, \'USD\', (\'web\', 5), 3, {})`, `(10, \'EUR\', (), 1, {\'source\': \'api\'})`, `TypeError`',
+        rationale:
+          'Correct. Extra positional arguments after `currency` are collected into the tuple `tags`; `retries` is keyword-only, so it keeps its default unless named; unknown keywords go into `meta`; omitting the required `amount` raises `TypeError`.',
+      },
+      {
+        id: 'b',
+        text: '`(10, \'USD\', (\'web\',), 5, {})`, `(10, \'EUR\', (), 1, {\'source\': \'api\'})`, `TypeError`',
+        rationale:
+          '`retries` comes after `*tags`, so it can only be given by keyword. A fourth positional value joins `tags`; it never reaches `retries`.',
+      },
+      {
+        id: 'c',
+        text: '`(10, \'USD\', (\'web\', 5), 3, {})`, `(10, \'EUR\', (), 1, {})`, `TypeError`',
+        rationale:
+          'Keyword arguments that match no named parameter are collected into the `**meta` dictionary; they are not discarded.',
+      },
+      {
+        id: 'd',
+        text: '`(10, \'USD\', (\'web\', 5), 3, {})`, `(10, \'EUR\', (), 1, {\'source\': \'api\'})`, `KeyError`',
+        rationale:
+          'Failing to supply a required parameter is a call-binding error, reported as `TypeError` (missing 1 required positional argument), not a `KeyError`.',
+      },
+      {
+        id: 'e',
+        text: '`(10, \'USD\', \'web\', 5, {})`, `(10, \'EUR\', (), 1, {\'source\': \'api\'})`, `TypeError`',
+        rationale:
+          '`*tags` always produces a tuple, and `5` would not stay a separate positional value or reach `retries`: every extra positional value goes into `tags`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Python binds a call to a signature in a fixed order.\n\n1. Positional arguments fill the positional parameters from left to right (`amount`, `currency`).\n2. Any extra positional arguments are collected into the tuple named after `*` (`tags`).\n3. Parameters after `*tags` are **keyword-only**: they can be supplied only by name, otherwise they use their default (`retries=3`).\n4. Keyword arguments that match no parameter are collected into the dictionary named after `**` (`meta`).\n5. A required parameter with no value (here `amount`) makes the call fail with `TypeError`.\n\nA bare `*` (as in `def f(a, *, b)`) makes later parameters keyword-only without collecting extra positionals, and a `/` makes earlier parameters positional-only (Python 3.8+).',
+    productionImplications:
+      'Keyword-only parameters make call sites readable and let you add options later without breaking callers: `retry(fn, attempts=3)` cannot be misread as a positional flag. `*args, **kwargs` is the standard way to forward arguments (in decorators and wrappers), but it hides the signature, so prefer explicit parameters in your own APIs. A `TypeError` from a bad call is raised before the function body runs, which is why such errors usually point at the caller.',
+    misconceptions: [
+      {
+        claim: 'A parameter written after *args can still be passed positionally.',
+        correction:
+          'Parameters after `*args` are keyword-only. Extra positional values always go into `args`.',
+      },
+      {
+        claim: '**kwargs silently drops unknown keyword arguments.',
+        correction:
+          'They are collected into a dictionary. Without `**kwargs`, an unknown keyword raises `TypeError`.',
+      },
+    ],
+    modelAnswer:
+      'Positional arguments fill amount and currency, and the remaining positional ones are collected into the tags tuple. Retries sits after the star, so it is keyword-only and keeps its default of three unless I name it, and unknown keywords such as source end up in the meta dictionary. Calling without the required amount raises a TypeError before the body runs.',
+    followUps: [
+      {
+        prompt: 'When would you make a parameter positional-only or keyword-only in a public function?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Keyword-only for options and flags so call sites stay readable and new options do not break callers',
+          'Positional-only (`/`) when the parameter name is not part of the API, for example to allow renaming',
+          'Both are enforced at call time with `TypeError`',
+        ],
+      },
+    ],
+    prerequisites: ['Functions', 'Names and objects'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Tutorial: More on defining functions', url: 'https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions', kind: 'official' },
+      { title: 'The Python Language Reference: Calls', url: 'https://docs.python.org/3/reference/expressions.html#calls', kind: 'spec' },
+    ],
+    hints: ['Which parameters can only be reached by name?'],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: 'c5a469ad5746e167', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-functions-010',
+    tags: ['scope', 'legb', 'global', 'nonlocal', 'unbound-local-error'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Assigning to a name that exists at module level',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          total = 0
+
+
+          def add(n):
+              total += n
+              return total
+
+
+          def read():
+              return total
+
+
+          try:
+              add(5)
+          except UnboundLocalError as exc:
+              print(type(exc).__name__)
+          print(read())
+
+
+          def make_counter():
+              count = 0
+
+              def inc():
+                  nonlocal count
+                  count += 1
+                  return count
+
+              return inc
+
+
+          c = make_counter()
+          c()
+          print(c())
+        `,
+        expectedOutput: 'UnboundLocalError\n0\n2\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`UnboundLocalError`, `0`, `2`',
+        rationale:
+          'Correct. Assigning to `total` inside `add` makes it local for the whole function, so reading it before assignment fails. `read` only reads, so it finds the global `0`. `nonlocal` lets `inc` rebind the enclosing `count`, so the second call returns 2.',
+      },
+      {
+        id: 'b',
+        text: '`5`, `2` (no error is raised)',
+        rationale:
+          'This assumes that `total += n` updates the global because a global of that name exists. Without a `global` declaration, any assignment in the function body makes the name local, so `add` raises.',
+      },
+      {
+        id: 'c',
+        text: '`UnboundLocalError`, `5`, `2`',
+        rationale:
+          'The error means `add` never completed, so the global `total` was not modified and `read()` still returns `0`.',
+      },
+      {
+        id: 'd',
+        text: '`UnboundLocalError`, `0`, `1`',
+        rationale:
+          '`c()` is called twice, and `nonlocal` makes both calls update the same enclosing `count`, so the printed second result is `2`. Without `nonlocal`, `count += 1` would itself raise `UnboundLocalError`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Python decides whether a name is local **when the function is compiled**: if the body assigns to it anywhere (including `+=`), it is local to that function for the whole body. Reading `total` in `add` before the assignment therefore finds an unbound local, not the global, and raises `UnboundLocalError` (a subclass of `NameError`).\n\nName lookup follows **LEGB**: Local, Enclosing function scopes, Global (module) and Built-in. `read` only reads `total`, so lookup falls through to the module global, which is still 0.\n\nTo rebind instead of read, declare the scope: `global total` in `add`, or `nonlocal count` in the nested function `inc`. `nonlocal` refers to a variable of an enclosing function, which is how a closure keeps state between calls.',
+    productionImplications:
+      'This error appears when someone adds an assignment to a function that used to only read a module variable. Prefer passing values in and returning results; module-level mutable state changed through `global` is hard to test and unsafe across threads. A closure with `nonlocal` is a lightweight way to keep a counter or a cache, though a small class is often clearer. Shadowing built-ins by accident (`list = [...]`, `id = 5`) is the same lookup rule at work.',
+    misconceptions: [
+      {
+        claim: 'A function can read a global and then modify it with += without any declaration.',
+        correction:
+          'Any assignment makes the name local for the whole function. Declare `global` or `nonlocal`, or avoid rebinding.',
+      },
+      {
+        claim: 'UnboundLocalError means the variable was never defined anywhere.',
+        correction:
+          'It means a local of that name exists in this function but had no value yet; a global with the same name does not help.',
+      },
+    ],
+    modelAnswer:
+      'Python decides scope at compile time. Because add assigns to total, total is local for the whole function and reading it first raises UnboundLocalError, so the global stays zero and read returns zero. Lookup goes local, enclosing, global, built-in. The counter uses nonlocal to rebind the enclosing count, so two calls give two.',
+    followUps: [
+      {
+        prompt: 'How would you avoid both `global` and `nonlocal` in this code, and why?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Pass the current value as an argument and return the new one, or keep state on an object',
+          'Explicit data flow is easier to test and does not depend on hidden module state',
+          'Use `global` only for deliberate module-level configuration set once at startup',
+        ],
+      },
+    ],
+    prerequisites: ['Functions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Tutorial: Python scopes and namespaces', url: 'https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces', kind: 'official' },
+      { title: 'The Python Language Reference: Naming and binding', url: 'https://docs.python.org/3/reference/executionmodel.html#naming-and-binding', kind: 'spec' },
+      { title: 'Python FAQ: Why am I getting an UnboundLocalError?', url: 'https://docs.python.org/3/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value', kind: 'official' },
+    ],
+    hints: ['Is `total` local or global inside `add`, and when is that decided?'],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '871710a0a178e0ff', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-functions-011',
+    tags: ['iteration', 'comprehensions', 'generator-expressions', 'zip', 'enumerate'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'List comprehension, generator expression, enumerate and zip',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          prices = [3, 8, 5, 12]
+          doubled = [p * 2 for p in prices]
+          lazy = (p * 2 for p in prices)
+          prices.append(20)
+          print(len(doubled), sum(lazy), sum(lazy))
+          for i, (a, b) in enumerate(zip(prices, "xyz"), start=1):
+              print(i, a, b)
+        `,
+        expectedOutput: '4 96 0\n1 3 x\n2 8 y\n3 5 z\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`4 96 0`, then `1 3 x`, `2 8 y`, `3 5 z`',
+        rationale:
+          'Correct. The list comprehension ran at once over four items. The generator expression runs only when consumed, so it sees the appended 20: 2 * (3 + 8 + 5 + 12 + 20) = 96. A second `sum` finds it exhausted. `zip` stops at the shortest input, and `enumerate(..., start=1)` numbers from 1.',
+      },
+      {
+        id: 'b',
+        text: '`5 96 0`, then `1 3 x`, `2 8 y`, `3 5 z`',
+        rationale:
+          'The list comprehension was evaluated before `prices.append(20)`, so `doubled` has four items. Only the lazy generator reflects the later change.',
+      },
+      {
+        id: 'c',
+        text: '`4 76 76`, then `1 3 x`, `2 8 y`, `3 5 z`',
+        rationale:
+          'This assumes the generator captured the four original values and can be summed repeatedly. It reads `prices` while it runs, so it sees 20, and it is single-use.',
+      },
+      {
+        id: 'd',
+        text: '`4 96 96`, then `1 3 x`, `2 8 y`, `3 5 z`',
+        rationale:
+          'A generator expression produces its values once. After the first `sum` it is exhausted, so a second `sum` returns 0 without an error.',
+      },
+      {
+        id: 'e',
+        text: '`4 96 0`, then `1 3 x`, `2 8 y`, `3 5 z`, `4 12 None`',
+        rationale:
+          '`zip` stops when the shortest iterable is exhausted (`"xyz"` has three characters); it does not pad with `None` (that is `itertools.zip_longest`).',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'A **list comprehension** builds the whole list immediately: `doubled` holds four doubled values before `append(20)` runs. A **generator expression** (parentheses) builds an iterator that computes values on demand. Its outermost iterable (`prices`) is evaluated when the expression is created, but the list is only read while the generator runs, so the appended 20 is included when `sum(lazy)` runs: 6 + 16 + 10 + 24 + 40 = 96.\n\nIterators are single-use. The first `sum` consumes the generator; the second `sum` finds it empty and returns 0, with no error.\n\n`enumerate(iterable, start=1)` yields `(index, item)` pairs, and `zip` pairs items until the shortest input ends, so only three lines are printed. Both are lazy: they create iterators, not lists.',
+    productionImplications:
+      'Generator expressions let you aggregate large inputs in constant memory (`sum(len(line) for line in f)`), but the single-use rule causes a classic bug: passing a generator to two consumers, or logging it and then using it. Comprehensions are the clearer choice when you need the data twice. `zip` silently truncating mismatched inputs can drop records; `zip(a, b, strict=True)` (Python 3.10+) raises `ValueError` on a length mismatch instead.',
+    misconceptions: [
+      {
+        claim: 'A generator expression holds a snapshot of the values it will produce.',
+        correction:
+          'It computes values when consumed, from whatever the underlying iterable holds at that time.',
+      },
+      {
+        claim: 'zip pads shorter inputs with None.',
+        correction:
+          'It stops at the shortest input. Use itertools.zip_longest for padding, or strict=True to detect mismatches.',
+      },
+    ],
+    modelAnswer:
+      'The list comprehension is evaluated immediately, so it has four doubled values. The generator expression is lazy and reads the list when summed, so it includes the appended twenty and gives ninety-six; once consumed it is exhausted, so the second sum is zero. Zip stops at the shortest input, so only three pairs print, numbered from one by enumerate.',
+    followUps: [
+      {
+        prompt: 'When is `zip(a, b, strict=True)` the right choice?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'When the two inputs must have equal length and a mismatch is a bug, such as parallel columns',
+          'It raises `ValueError` instead of silently dropping the extra items (Python 3.10+)',
+          'For unequal lengths on purpose use `itertools.zip_longest` with a fill value',
+        ],
+      },
+    ],
+    prerequisites: ['Built-in types', 'Functions'],
+    versions: [{ tech: 'Python', range: '3.10+ for zip(strict=True)' }],
+    references: [
+      { title: 'The Python Tutorial: List comprehensions', url: 'https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions', kind: 'official' },
+      { title: 'The Python Language Reference: Generator expressions', url: 'https://docs.python.org/3/reference/expressions.html#generator-expressions', kind: 'spec' },
+      { title: 'The Python Standard Library: zip', url: 'https://docs.python.org/3/library/functions.html#zip', kind: 'official' },
+    ],
+    hints: ['Which of the two is evaluated before `append`, and which one after?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '0b65b571fd2ee027', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-functions-012',
+    tags: ['exceptions', 'try-except', 'else', 'finally', 'control-flow'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Order of except, else and finally clauses',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          def parse(raw):
+              try:
+                  value = int(raw)
+              except ValueError:
+                  print("bad")
+                  return None
+              except Exception:
+                  print("other")
+              else:
+                  print("ok")
+                  return value
+              finally:
+                  print("done")
+
+
+          print(parse("7"))
+          print(parse("x"))
+          print(parse(None))
+        `,
+        expectedOutput: 'ok\ndone\n7\nbad\ndone\nNone\nother\ndone\nNone\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`ok`, `done`, `7`, `bad`, `done`, `None`, `other`, `done`, `None`',
+        rationale:
+          'Correct. `else` runs only when `try` raised nothing, and `finally` runs on every path, including before a `return` takes effect. `int(\'x\')` raises `ValueError`; `int(None)` raises `TypeError`, which only the second clause matches; that clause does not return, so the function returns `None`.',
+      },
+      {
+        id: 'b',
+        text: '`ok`, `7`, `done`, `bad`, `None`, `done`, `other`, `None`, `done`',
+        rationale:
+          '`finally` runs before the function actually returns, so `done` is printed before the caller prints the returned value, not after.',
+      },
+      {
+        id: 'c',
+        text: '`ok`, `done`, `7`, `bad`, `done`, `None`, `other`, `done`',
+        rationale:
+          'The last call still prints something: the function falls off its end and returns `None`, and `print(None)` outputs `None`.',
+      },
+      {
+        id: 'd',
+        text: '`done`, `ok`, `7`, `bad`, `done`, `None`, `done`, `other`, `None`',
+        rationale:
+          '`finally` runs last in the statement, after `else` or the matching `except`, not first.',
+      },
+      {
+        id: 'e',
+        text: '`ok`, `done`, `7`, `bad`, `done`, `None`, `bad`, `other`, `done`, `None`',
+        rationale:
+          'Only the first matching `except` clause runs, and a `TypeError` is not a `ValueError`, so the `bad` branch is skipped for `parse(None)`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'The clauses of a `try` statement run in a fixed order.\n\n- The `except` clauses are tried **top to bottom** and **only the first matching one** runs. `ValueError` and `TypeError` are both `Exception` subclasses, which is why specific clauses must come before general ones.\n- `else` runs only if the `try` block finished without raising. Code there is not covered by the `except` clauses, which keeps them narrow.\n- `finally` always runs, last, even when a clause executes `return`: the return value is computed, `finally` runs, and then the function returns.\n\nSo `parse("7")` prints `ok`, `done` and returns 7. `parse("x")` prints `bad`, `done` and returns `None`. `parse(None)` raises `TypeError` in `int(None)`; it matches `except Exception`, prints `other`, then `finally` prints `done`, and the function falls off the end and returns `None`.',
+    productionImplications:
+      'Keep `try` blocks small and the `except` clauses specific; catching `Exception` as in the second clause above turns programming errors into logged noise unless the clause logs or re-raises. Put the success path in `else` so exceptions raised there are not mistaken for the expected failure. Use `finally` (or a context manager) for cleanup, and never `return` inside it, which discards an in-flight exception.',
+    misconceptions: [
+      {
+        claim: 'All matching except clauses run, one after another.',
+        correction:
+          'Only the first matching clause runs; order them from specific to general.',
+      },
+      {
+        claim: 'finally runs only when an exception occurred.',
+        correction:
+          'It runs on every exit path from the try statement, with or without an exception, and also when return, break or continue leaves it.',
+      },
+    ],
+    modelAnswer:
+      'Except clauses are checked in order and only the first match runs. Else runs only when nothing was raised, and finally runs on every path, just before the function actually returns. So seven gives ok then done, x gives bad then done, and None raises a TypeError that the generic clause handles, after which the function returns None. I would keep try blocks narrow and put the success path in else.',
+    followUps: [
+      {
+        prompt: 'Why put code in `else` instead of at the end of the `try` block?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Exceptions raised in `else` are not caught by the preceding `except` clauses',
+          'It makes clear which statements are expected to fail',
+          'It keeps the `try` block to the minimum that can raise the handled exception',
+        ],
+      },
+    ],
+    prerequisites: ['Functions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Tutorial: Errors and exceptions', url: 'https://docs.python.org/3/tutorial/errors.html', kind: 'official' },
+      { title: 'The Python Language Reference: The try statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-try-statement', kind: 'spec' },
+    ],
+    hints: ['When does `else` run, and when does `finally` run relative to a `return`?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '0882816818ead66b', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-functions-013',
+    tags: ['context-managers', 'contextlib', 'generators', 'cleanup'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'A generator-based context manager when the body raises',
+    prompt:
+      'What does this program print on Python 3.11?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          from contextlib import contextmanager
+
+
+          @contextmanager
+          def span(name, log):
+              log.append("start " + name)
+              try:
+                  yield name.upper()
+              finally:
+                  log.append("end " + name)
+
+
+          log = []
+          try:
+              with span("load", log) as label:
+                  log.append("body " + label)
+                  raise RuntimeError("boom")
+          except RuntimeError as exc:
+              log.append("caught " + str(exc))
+          print(log)
+        `,
+        expectedOutput: '[\'start load\', \'body LOAD\', \'end load\', \'caught boom\']\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`[\'start load\', \'body LOAD\', \'caught boom\']`',
+        rationale:
+          'This is what would happen without the `try/finally` around `yield`. Here the `finally` block runs when `with` throws the exception into the generator, so the cleanup entry is present.',
+      },
+      {
+        id: 'b',
+        text: '`[\'start load\', \'body LOAD\', \'end load\', \'caught boom\']`',
+        rationale:
+          'Correct. The value yielded (`\'LOAD\'`) is bound to `label`. When the body raises, `with` calls `__exit__`, which throws the exception into the generator at the `yield`; `finally` appends `end load`, and the exception then propagates to the outer `try`.',
+      },
+      {
+        id: 'c',
+        text: '`[\'start load\', \'body LOAD\', \'end load\']`',
+        rationale:
+          'The `RuntimeError` is not suppressed by this context manager, so it propagates out of the `with` statement and the outer `except` runs, appending `caught boom`.',
+      },
+      {
+        id: 'd',
+        text: '`[\'start load\', \'body load\', \'end load\', \'caught boom\']`',
+        rationale:
+          'The `with ... as label` target is the value that was yielded, which is `name.upper()`, so the body logs `body LOAD`.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      '`@contextmanager` turns a generator function with a single `yield` into a context manager. `__enter__` runs the generator up to the `yield` and returns the yielded value (`\'LOAD\'`). When the `with` block ends, `__exit__` resumes the generator.\n\nIf the body raised, `__exit__` **throws the exception into the generator at the `yield`**. The `try/finally` therefore runs the cleanup (`end load`). Because the generator does not catch the exception, it propagates out of `with` and is caught by the outer `except`.\n\nThe cleanup must be written in `try/finally` (or an `except` that re-raises). Code placed after a bare `yield` is skipped when the body raises. To suppress an exception, the generator must catch it itself.',
+    productionImplications:
+      'Generator-based managers are the shortest way to guarantee release of locks, files, transactions and temporary state: `with transaction(conn):` commits or rolls back whatever the body does. The common defect is a missing `try/finally`, which leaks the resource only on error paths and survives code review because the happy path works. Remember to re-raise (or let the exception propagate) after rollback; swallowing it hides failures.',
+    misconceptions: [
+      {
+        claim: 'Code after the yield in a @contextmanager function always runs.',
+        correction:
+          'It runs only if the body finishes normally, unless the yield is inside try/finally.',
+      },
+      {
+        claim: 'The with-as target is the context manager object itself.',
+        correction:
+          'It is whatever `__enter__` returns, which for @contextmanager is the value yielded.',
+      },
+    ],
+    modelAnswer:
+      'The decorator turns the generator into a context manager. The yielded value becomes the as-target, so the body sees LOAD. When the body raises, the exception is thrown into the generator at the yield, the finally block appends the end entry, and because the generator does not catch it the exception propagates to the outer handler. Without try finally the cleanup would be skipped on errors.',
+    followUps: [
+      {
+        prompt: 'How would the generator change if it should swallow `KeyError` from the body?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Catch it around the `yield` with `except KeyError:` and do not re-raise',
+          'If the generator catches the exception and finishes normally, `with` treats it as handled',
+          'Keep the `finally` for cleanup; suppression should be narrow and documented, or use `contextlib.suppress`',
+        ],
+      },
+    ],
+    prerequisites: ['Functions', 'Exceptions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Standard Library: contextlib.contextmanager', url: 'https://docs.python.org/3/library/contextlib.html#contextlib.contextmanager', kind: 'official' },
+      { title: 'The Python Language Reference: The with statement', url: 'https://docs.python.org/3/reference/compound_stmts.html#the-with-statement', kind: 'spec' },
+    ],
+    hints: ['What does `with` do with the exception when the body raises?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '578b1cf347b05d3a', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Code run on Python 3.11.2 and the keyed output matches; key, distractors and claims checked against the cited docs.python.org pages. Production-implications text is editorial and was not checked against sources. Not run on 3.12 or later.' },
+  },
+  {
+    id: 'python-functions-014',
+    tags: ['pytest', 'fixtures', 'parametrize', 'test-isolation'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Fixture lifecycle with a parametrized pytest test',
+    prompt:
+      'Assume pytest 8 or later with default settings. The file below is run with `pytest -q -s test_fee.py`. What does `test_events_so_far` print?',
+    exhibits: [
+      {
+        id: 'test-file',
+        kind: 'code',
+        language: 'python',
+        title: 'test_fee.py',
+        code: code`
+          import pytest
+
+          events = []
+
+
+          def apply_fee(amount):
+              return max(amount - 5, 0)
+
+
+          @pytest.fixture
+          def conn():
+              events.append("open")
+              yield "conn"
+              events.append("close")
+
+
+          @pytest.mark.parametrize("amount, expected", [(100, 95), (0, 0), (-5, 0)])
+          def test_fee(conn, amount, expected):
+              events.append(f"test {amount}")
+              assert apply_fee(amount) == expected
+
+
+          def test_events_so_far():
+              print(events)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`[\'open\', \'open\', \'open\', \'test 100\', \'test 0\', \'test -5\', \'close\', \'close\', \'close\']`',
+        rationale:
+          'Setting up all three fixtures before any test would need a different design. By default a fixture is set up and torn down around each test, so every test is bracketed by its own open and close.',
+      },
+      {
+        id: 'b',
+        text: '`[\'open\', \'test 100\', \'close\', \'open\', \'test 0\', \'close\', \'open\', \'test -5\', \'close\']`',
+        rationale:
+          'Correct. The parametrized test generates three test items. Each requests `conn`, so pytest runs the code before `yield` (setup), then the test, then the code after `yield` (teardown), three times, in the order the parameters are listed.',
+      },
+      {
+        id: 'c',
+        text: '`[\'open\', \'test 100\', \'close\', \'open\', \'test 0\', \'close\', \'open\', \'test -5\']`',
+        rationale:
+          'Teardown for each test runs when that test finishes, before the next test starts, even if an assertion fails. By the time `test_events_so_far` begins, the third test\'s teardown has also run, so the last `close` is present.',
+      },
+      {
+        id: 'd',
+        text: '`[\'open\', \'test 100\', \'test 0\', \'test -5\', \'close\']`',
+        rationale:
+          'This is what one `module`-scoped fixture would produce. The default scope is `function`, so the fixture is created and finalized for each test item rather than once for the file.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      'pytest builds tests from plain functions and finds fixtures by **parameter name**. `test_fee` asks for `conn`, so pytest calls the fixture before the test. In a fixture that uses `yield`, the code before `yield` is setup, the yielded value is injected, and the code after `yield` is teardown, executed when the test finishes whether it passed or failed.\n\n`@pytest.mark.parametrize` expands one function into one test item per parameter tuple (three here), and fixtures are created per test item unless a wider `scope` is declared (`scope="module"` or `"session"`). So the log shows open, test, close, three times, and then `test_events_so_far` runs fourth and prints the list. A plain `assert` is enough: pytest rewrites assertions to show the compared values on failure.',
+    productionImplications:
+      'Function-scoped fixtures give each test a clean resource and make tests order-independent; widen the scope (module or session) only for expensive, read-only resources such as a database container, and keep test data isolated inside it. The shared module-level list `events` is used here only to show the lifecycle: in real suites, global mutable state between tests is a common cause of order-dependent failures. Parametrization replaces loops inside tests and reports each case separately.',
+    misconceptions: [
+      {
+        claim: 'A fixture runs once per test file unless told otherwise.',
+        correction:
+          'The default scope is function: once per test item. Use the scope argument to widen it.',
+      },
+      {
+        claim: 'The code after yield in a fixture is skipped when the test fails.',
+        correction:
+          'Teardown runs regardless of the test outcome; failures in the test do not prevent it.',
+      },
+    ],
+    modelAnswer:
+      'The fixture has function scope, so each of the three parametrized cases gets its own setup, test body and teardown: open, test one hundred, close, and so on for zero and minus five. The next test then prints the whole list of nine entries. Code after the yield is the teardown and runs even when the assertion fails.',
+    followUps: [
+      {
+        prompt: 'When would you use a `module` or `session` scoped fixture, and what is the risk?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'For expensive resources such as a started container or a database schema',
+          'Tests must not leave state behind, or later tests depend on earlier ones',
+          'Combine with a function-scoped fixture that resets state (for example a transaction rolled back per test)',
+        ],
+      },
+    ],
+    prerequisites: ['Functions', 'Generators', 'Context managers'],
+    versions: [{ tech: 'Python', range: 'pytest 8 and 9' }],
+    references: [
+      { title: 'pytest documentation: How to use fixtures', url: 'https://docs.pytest.org/en/stable/how-to/fixtures.html', kind: 'official' },
+      { title: 'pytest documentation: How to parametrize fixtures and test functions', url: 'https://docs.pytest.org/en/stable/how-to/parametrize.html', kind: 'official' },
+    ],
+    hints: ['How many test items does `parametrize` create, and how often is a function-scoped fixture created?'],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '2923b9d7b3dc89e0', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'], limitations: 'Run with pytest 9.2.0 and `-s`: output matches option b. Fixture and parametrize behaviour read in the pytest docs; pytest 8 was not run. Production advice is editorial and not checked.' },
+  },
 ])

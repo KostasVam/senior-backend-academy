@@ -525,4 +525,173 @@ export default defineKnowledge([
       fingerprint: 'bbaf7355dede480c',
     },
   },
+  {
+    id: 'network-layers-and-ethernet',
+    title: 'Network layers, Ethernet and ARP',
+    aliases: [
+      'OSI model',
+      'TCP/IP model',
+      'Internet model',
+      'encapsulation',
+      'MAC address',
+      'ARP',
+      'switch',
+      'Ethernet frame',
+    ],
+    domain: 'networking',
+    summary:
+      'Network software is organised in layers: link, internet (IP), transport (TCP, UDP) and application, each adding its own header and using its own kind of address. On one local network, Ethernet frames reach a neighbour by MAC address, which ARP resolves from an IP address; routers rebuild the frame at every hop.',
+    modules: [{ module: 'networking-api', subtopic: 'transport-protocols' }],
+    objectives: [
+      {
+        id: 'nl-layers',
+        level: 1,
+        text: 'Name the layers of the Internet model (link, internet, transport, application) and match each one with the identifier it uses (MAC address, IP address, port, HTTP Host header).',
+        relevance: 'expected',
+      },
+      {
+        id: 'nl-local-delivery',
+        level: 2,
+        text: 'Explain how a host reaches a neighbour on its own network (the MAC address is resolved from the IP address with ARP) and why the MAC addresses of a frame change at every router while the IP addresses do not.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: [],
+    related: ['ip-addressing-and-routing', 'tcp-connection', 'reverse-proxy'],
+    assessments: [
+      { kind: 'question', id: 'networking-transport-021', objective: 'nl-layers', dimensions: ['recognition'] },
+      {
+        kind: 'question',
+        id: 'networking-transport-022',
+        objective: 'nl-local-delivery',
+        dimensions: ['recognition', 'mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers',
+        url: 'https://www.rfc-editor.org/rfc/rfc1122',
+        kind: 'spec',
+        locator: 'Section 1.1.3, Internet Protocol Suite',
+      },
+      {
+        title: 'RFC 826: An Ethernet Address Resolution Protocol',
+        url: 'https://www.rfc-editor.org/rfc/rfc826',
+        kind: 'spec',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims read against RFC 1122 1.1.3 and RFC 826. Not verified: switch MAC learning is taught in the lesson but not assessed, and no objective claims it; OSI layer names.',
+      fingerprint: '5ae87b231d622fcb',
+    },
+  },
+  {
+    id: 'ip-addressing-and-routing',
+    title: 'IP addresses, subnets and routing',
+    aliases: [
+      'IPv4',
+      'IPv6',
+      'CIDR',
+      'subnet mask',
+      'private addresses',
+      'RFC 1918',
+      'default gateway',
+      'routing table',
+      'longest prefix match',
+      'loopback',
+    ],
+    domain: 'networking',
+    summary:
+      'An IP address names an interface on a network, and a prefix length (CIDR) splits it into a network part and a host part. Hosts send traffic to on-link destinations directly and to the default gateway otherwise, and routers forward each packet using their routing table, building a new Ethernet header for every link.',
+    modules: [
+      { module: 'networking-api', subtopic: 'transport-protocols' },
+      { module: 'infrastructure', subtopic: 'delivery-cloud' },
+    ],
+    objectives: [
+      {
+        id: 'ip-special',
+        level: 1,
+        text: 'Recognise the private (RFC 1918), loopback and link-local IPv4 ranges, including their exact bounds (for example 172.16.0.0/12 ends at 172.31.255.255), and what each means in practice.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ip-subnet',
+        level: 2,
+        text: 'Read CIDR notation: derive the size, the network address and the address range of a subnet from an address and a prefix length, and split a block into equal subnets.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ip-routing',
+        level: 2,
+        text: 'Describe how a host chooses between direct delivery and its default gateway by comparing the destination with its own prefix, and what a router changes (the Ethernet header, not the destination IP address) when it forwards a packet.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['network-layers-and-ethernet'],
+    related: ['nat', 'tcp-connection', 'reverse-proxy'],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'networking-transport-023',
+        objective: 'ip-special',
+        dimensions: ['recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'infra-delivery-006',
+        objective: 'ip-subnet',
+        dimensions: ['recognition', 'mechanism', 'application', 'transfer'],
+      },
+      {
+        kind: 'question',
+        id: 'networking-transport-022',
+        objective: 'ip-routing',
+        dimensions: ['recognition', 'mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'RFC 1918: Address Allocation for Private Internets',
+        url: 'https://www.rfc-editor.org/rfc/rfc1918',
+        kind: 'spec',
+        locator: 'Section 3, Private Address Space',
+      },
+      {
+        title: 'RFC 4632: Classless Inter-domain Routing (CIDR)',
+        url: 'https://www.rfc-editor.org/rfc/rfc4632',
+        kind: 'spec',
+        locator: 'Section 3.1 (prefix notation) and Section 5.1 (longest-match forwarding)',
+      },
+      {
+        title: 'RFC 1122: Requirements for Internet Hosts - Communication Layers',
+        url: 'https://www.rfc-editor.org/rfc/rfc1122',
+        kind: 'spec',
+        locator: 'Section 3.2.1.3 (loopback) and Section 3.3.1 (Routing Outbound Datagrams)',
+      },
+      {
+        title: 'RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses',
+        url: 'https://www.rfc-editor.org/rfc/rfc3927',
+        kind: 'spec',
+        locator: 'Section 1 (Introduction)',
+      },
+    ],
+    versions: [],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Claims read against RFC 1122, 1918 (not re-fetched), 3927, 4632 and checked with Python ipaddress. Not verified: IPv6 ranges; longest-prefix routing is taught in the lesson but not assessed, so the routing topic stays deferred.',
+      fingerprint: '949b791743481fc1',
+    },
+  },
 ])

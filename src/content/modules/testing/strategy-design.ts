@@ -735,4 +735,360 @@ export default defineQuestions('testing', 'strategy-design', [
       fingerprint: '6b89870a877792bc',
     },
   },
+  {
+    id: 'testing-strategy-009',
+    tags: ['test-structure', 'arrange-act-assert', 'test-naming', 'assertions'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Choosing the best-structured test of an order cancellation',
+    prompt:
+      "A team writes tests for `Order.cancel()`: an unpaid order becomes `CANCELLED` and no refund is requested. Four developers each submit one JUnit test for this rule.\n\nWhich test is best structured?",
+    options: [
+      {
+        id: 'focused',
+        text: '`cancelsUnpaidOrder_marksItCancelledWithoutRefund`: builds an unpaid order in the test, calls `cancel()` once, and asserts the status is `CANCELLED` and that no refund was requested.',
+        rationale:
+          'Correct. It arranges its own data, performs one action, asserts on the observable outcome, and its name states the behaviour, so a failure report says which rule broke.',
+      },
+      {
+        id: 'everything',
+        text: '`testCancel`: cancels one order, asserts, then pays and cancels a second order, asserts, then cancels the first order again and asserts that nothing changed.',
+        rationale:
+          'Wrong. It checks several behaviours, so it can fail for several reasons and a failure does not say which. If the first assertion fails, the later ones never run.',
+      },
+      {
+        id: 'no-assert',
+        text: '`orderTest1`: builds an unpaid order and calls `cancel()`; it passes as long as no exception is thrown.',
+        rationale:
+          'Wrong. With no assertion the test cannot fail for a wrong result, and the name says nothing about the behaviour.',
+      },
+      {
+        id: 'shared-state',
+        text: '`cancelWorks`: cancels the order stored in a static field that an earlier test created and paid, then asserts on its status.',
+        rationale:
+          'Wrong. It depends on another test having run and on leftover state, so its result depends on order. Each test should build what it needs.',
+      },
+    ],
+    answer: 'focused',
+    explanation:
+      "A well-structured test has three visible parts. **Arrange**: create the objects and data the test needs, inside the test or in a clearly shared fixture that no other test changes. **Act**: perform the one operation under test. **Assert**: check the observable outcome, here the resulting status and the absence of a refund.\n\nTwo more habits matter. A test should have one reason to fail, which means it checks one behaviour (several assertions on one behaviour are fine, several behaviours are not). And its name states the behaviour and the situation, so that a red test is already a bug report. Tests that share mutable state, or that pass without asserting, give false confidence or order-dependent failures.",
+    productionImplications:
+      "Tests are read far more often when they fail than when they are written. Clear structure and names shorten diagnosis, and independent tests let a suite run in parallel and in any order. Tests with several behaviours or hidden state are the ones teams end up deleting.",
+    misconceptions: [
+      {
+        claim: 'A test may contain only one assert statement.',
+        correction: 'The rule is one behaviour per test. Several assertions that describe the same outcome are fine.',
+      },
+      {
+        claim: 'A test that does not throw has passed something meaningful.',
+        correction: 'Without an assertion on the result, a wrong result still passes.',
+      },
+    ],
+    modelAnswer:
+      "The first one. It builds its own unpaid order, calls cancel once, and asserts the outcome: status cancelled and no refund. The name states the rule, so a failure tells me what broke. The others each break a habit: the second checks several behaviours so it fails for several reasons, the third has no assertion, and the fourth depends on state left behind by another test.",
+    followUps: [
+      {
+        prompt: 'The setup for these tests takes fifteen lines. Where do you put it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A test data builder or factory method with sensible defaults',
+          'Shared fixtures must be immutable or recreated for each test',
+          'Keep what matters for the case visible in the test itself',
+        ],
+      },
+    ],
+    prerequisites: ['Unit tests'],
+    versions: [],
+    references: [
+      { title: 'Software Engineering at Google (Winters, Manshreck, Wright)', kind: 'book', locator: 'Chapter 12, Unit Testing: Writing Clear Tests' },
+      { title: 'Martin Fowler: GivenWhenThen', url: 'https://martinfowler.com/bliki/GivenWhenThen.html', kind: 'article' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'claims'], limitations: 'Arrange-act-assert and given-when-then checked on the Fowler page. One reason to fail and behaviour-based naming are common practice; the Software Engineering at Google chapter 12 locator was not opened and the reference was left as is.', fingerprint: '0e6b40e7a29de97f' },
+  },
+  {
+    id: 'testing-strategy-010',
+    tags: ['equivalence-partitioning', 'test-design', 'input-classes'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Choosing one input per class for a shipping-fee rule',
+    prompt:
+      "A shipping-fee function takes an order total in euros. The rule is:\n\n- total below 50.00: fee 4.90\n- total from 50.00 up to and including 199.99: fee 2.90\n- total of 200.00 or more: fee 0.00\n- total of 0 or less: rejected with an error\n\nYou want the smallest set of inputs that exercises each equivalence class of the rule at least once. Which set is it?",
+    options: [
+      {
+        id: 'four-classes',
+        text: '10.00, 120.00, 350.00 and -5.00',
+        rationale:
+          'Correct. The rule divides inputs into four classes: below 50 (positive), 50 to 199.99, 200 or more, and zero or negative. One representative from each is enough to exercise each class, because inputs within a class are treated alike.',
+      },
+      {
+        id: 'one-class',
+        text: '1.00, 2.00, 3.00 and 4.00',
+        rationale:
+          'Wrong. Four inputs, but all in the class below 50. They add no new behaviour and the other three classes are never exercised.',
+      },
+      {
+        id: 'no-invalid',
+        text: '10.00, 120.00 and 350.00',
+        rationale:
+          'Wrong. Covers the three fee classes but not the class of invalid inputs, which has its own behaviour (an error).',
+      },
+      {
+        id: 'edges-only',
+        text: '50.00 and 200.00',
+        rationale:
+          'Wrong. These are values on the edges of classes; they sit in two of the classes and leave the lowest fee class and the invalid class unexercised. Edge values are chosen by boundary analysis, which complements partitioning rather than replacing it.',
+      },
+    ],
+    answer: 'four-classes',
+    explanation:
+      "**Equivalence partitioning** divides the input domain into classes whose members the program should treat the same way, then tests one representative of each class. The assumption is that if one value in a class exposes a bug, others in it would too, and that if one passes, the others probably pass. Invalid inputs form classes of their own: here, totals of zero or less.\n\nThe fee rule has four classes, so four tests cover them. This is the minimum, not the whole job: bugs concentrate where one class meets another, so partitioning is combined with boundary values, which test the values on either side of each edge.",
+    productionImplications:
+      "Partitioning keeps suites small and meaningful: instead of dozens of arbitrary examples, each test has a stated reason. Writing the classes down also exposes missing requirements, such as what the rule says for a total of exactly 0, or for a null.",
+    misconceptions: [
+      {
+        claim: 'More inputs always mean better coverage of the rule.',
+        correction: 'Inputs from the same class exercise the same behaviour. Add inputs only when they belong to a class or boundary not yet tested.',
+      },
+      {
+        claim: 'Invalid inputs do not need tests.',
+        correction: 'They are classes with their own expected behaviour, and they are where many production errors appear.',
+      },
+    ],
+    modelAnswer:
+      "I partition the input by how the rule treats it: positive below 50, 50 to 199.99, 200 and above, and zero or negative as invalid. That gives four classes, so 10.00, 120.00, 350.00 and minus 5.00 is the smallest set that exercises each one. Then I would add boundary values around 50, 200 and 0, because that is where bugs cluster.",
+    followUps: [
+      {
+        prompt: 'Which requirements question does writing the classes down raise about this rule?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'What happens for exactly zero, null, or a total with more than two decimals',
+          'Whether the invalid class has one error behaviour or several',
+          'Currency and rounding of the totals at the thresholds',
+        ],
+      },
+    ],
+    prerequisites: ['Unit tests'],
+    versions: [],
+    references: [
+      { title: 'ISTQB Certified Tester Foundation Level syllabus v4.0.1', url: 'https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf', kind: 'official', locator: 'Sections 4.2.1 Equivalence Partitioning and 4.2.2 Boundary Value Analysis' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Partition set and one-per-partition reasoning checked against ISTQB CTFL v4.0.1 4.2.1; the unique minimal set was verified by reading the rule. Treating invalid inputs as their own partition is ISTQB-consistent.', fingerprint: '8ca13a05b82c5128' },
+  },
+  {
+    id: 'testing-strategy-011',
+    tags: ['boundary-values', 'test-design', 'off-by-one'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Which inputs expose an off-by-one error in a threshold',
+    prompt:
+      "A shipping-fee function takes an order total in euros with two decimals. Totals of 0 or less are rejected, totals below 50.00 pay 4.90, totals from 50.00 up to and including 199.99 pay 2.90, and totals of 200.00 or more pay nothing.\n\nA developer wrote `if (total < 50.00)` correctly but wrote `if (total > 200.00)` for the free-shipping check. Which set of test inputs, chosen by boundary-value analysis, would expose this defect and also cover the other edges?",
+    options: [
+      {
+        id: 'around-edges',
+        text: '0.00, 0.01, 49.99, 50.00, 199.99, 200.00 and 200.01',
+        rationale:
+          'Correct. Boundary-value analysis tests each edge and its neighbours at the smallest step (0.01). The input 200.00 is the one that exposes the defect: the rule says 0.00 but the code charges 2.90. The values around 0 and 50 check the other edges.',
+      },
+      {
+        id: 'middles',
+        text: '25.00, 75.00, 125.00, 175.00, 250.00, 300.00 and 400.00',
+        rationale:
+          'Wrong. These are typical values inside each class, so they behave correctly with both the right and the wrong comparison. They cannot expose a mistake at an edge.',
+      },
+      {
+        id: 'round-numbers',
+        text: '1.00, 49.00, 51.00, 149.00, 199.00, 201.00 and 250.00',
+        rationale:
+          'Wrong. They are near the edges but not at the smallest step, so they never test 200.00 itself, and a wrong comparison at 200.00 passes unnoticed.',
+      },
+      {
+        id: 'edges-only',
+        text: '-1.00, 0.00, 50.00, 100.00, 200.00, 250.00 and 300.00',
+        rationale:
+          'Wrong. 200.00 does expose this defect, but nothing is tested just below the edges (49.99, 199.99), so a defect such as `total < 49.99` or `total <= 199.98` would pass, and the smallest positive total (0.01) is untested.',
+      },
+    ],
+    answer: 'around-edges',
+    explanation:
+      "**Boundary value analysis** picks inputs on and next to the edges between classes, because defects cluster there: an off-by-one error such as `<` instead of `<=`, an exclusive instead of inclusive limit, or a wrong threshold. For each edge, test the last value of one class and the first value of the next, using the smallest step the type allows. With cents, that step is 0.01.\n\nHere the edges are at 0 (invalid to valid), 50.00 and 200.00. The code `total > 200.00` treats exactly 200.00 as paying a fee; the test at 200.00 expects 0.00 and fails. Typical values from the middle of each class pass with both versions, which is why boundaries are tested in addition to representatives from each class.",
+    productionImplications:
+      "Threshold bugs often cost money or customers: a discount that starts a cent late, a limit one over. Write the boundary tests as a table (a parameterized test) so that the rule's edges are documented in the suite, and when the threshold changes the table shows what to change.",
+    misconceptions: [
+      {
+        claim: 'Testing the threshold value itself is enough.',
+        correction: 'Test both sides: the value just below tells you which side the threshold belongs to.',
+      },
+      {
+        claim: 'Values near the edge, such as one euro away, test the boundary.',
+        correction: 'Use the smallest step of the type; a larger step can skip over the case where the comparison is wrong.',
+      },
+    ],
+    modelAnswer:
+      "I would test each edge and both neighbours at the smallest step: 0.00 and 0.01, 49.99 and 50.00, 199.99 and 200.00, plus 200.01. The input 200.00 exposes the defect, because the rule says the fee is zero at exactly 200 and the code charges 2.90. Values in the middle of each class would pass with both versions of the comparison, so they would never find it.",
+    followUps: [
+      {
+        prompt: 'How would you write these boundary cases so the rule is easy to read and to change?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A parameterized test with a table of input and expected fee',
+          'Name the edge in each row',
+          'Derive the values from the threshold constants where it helps',
+        ],
+      },
+    ],
+    prerequisites: ['Equivalence partitioning'],
+    versions: [],
+    references: [
+      { title: 'ISTQB Certified Tester Foundation Level syllabus v4.0.1', url: 'https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf', kind: 'official', locator: 'Sections 4.2.1 Equivalence Partitioning and 4.2.2 Boundary Value Analysis' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Boundary analysis checked against ISTQB CTFL v4.0.1 4.2.2 (two-value and three-value). Distractor rationale for the edges-only option corrected in review. The defect at 200.00 verified by reading the code.', fingerprint: '3957c740bcddf0ab' },
+  },
+  {
+    id: 'testing-strategy-012',
+    tags: ['end-to-end-tests', 'test-pyramid', 'test-levels', 'flaky-tests'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What a few end-to-end tests are for',
+    prompt:
+      "A checkout service has fast unit tests for its pricing and discount rules and repository tests against a real PostgreSQL in a container. A teammate asks what end-to-end tests would add, and how many to write.\n\nWhich answer matches how end-to-end tests are best used?",
+    options: [
+      {
+        id: 'wiring',
+        text: 'A handful that drive the deployed system through the key journeys, such as signing in and placing an order, to show the assembled pieces work together.',
+        rationale:
+          'Correct. End-to-end tests are the only tests that exercise the whole deployed assembly, including configuration and wiring. They are also slow, flaky and hard to diagnose, so a few critical journeys is the right number.',
+      },
+      {
+        id: 'all-rules',
+        text: 'One for every discount rule and customer type, each driven through the browser, so that every rule is tested the way users actually meet it.',
+        rationale:
+          'Wrong. Rule logic is cheap to test at unit level in milliseconds with precise failures. Running every rule through the whole system multiplies runtime and flakiness for no extra information.',
+      },
+      {
+        id: 'sql',
+        text: 'Tests of every SQL query and mapping through the full deployment, because only the deployed system shows whether the queries are correct.',
+        rationale:
+          'Wrong. Repository tests against the real database already show that, in seconds and with the failing query in view.',
+      },
+      {
+        id: 'replace',
+        text: 'They replace the lower levels: if the journeys pass, the unit and repository tests are redundant and can be deleted.',
+        rationale:
+          'Wrong. A passing journey shows little about corner cases of each rule, and when it fails it does not say where. Removing the lower levels leaves a slow suite that diagnoses poorly.',
+      },
+    ],
+    answer: 'wiring',
+    explanation:
+      "Tests differ in what they exercise and what they cost. A **unit test** runs one unit in isolation in milliseconds, so many can run on every change and each failure points to a small area. An **integration test** runs real collaborators such as a database or a message broker, and finds mismatches that doubles hide. An **end-to-end test** drives the whole deployed system, usually through its public interface.\n\nMoving up the levels increases realism, and also runtime, flakiness (more moving parts, timing, shared environments) and the difficulty of finding the cause. The test pyramid is the heuristic that follows: many unit tests, fewer integration tests, very few end-to-end tests. The few at the top answer a question nothing below can: is the assembled, configured system working for the critical journeys?",
+    productionImplications:
+      "Keep the end-to-end set small, stable and running against an environment the test controls, and use it as a smoke check after deployment. When one fails, the usual fix is to add a lower-level test that would have caught the same problem sooner, not another end-to-end test.",
+    misconceptions: [
+      {
+        claim: 'End-to-end tests are the most valuable because they test the real system.',
+        correction: 'They are the only tests of the assembled system and the most expensive and least stable. Most risks can be tested at a lower level with real dependencies under the test\'s control.',
+      },
+      {
+        claim: 'A passing end-to-end test makes the lower-level tests redundant.',
+        correction: 'It covers few paths and does not localize failures. The levels answer different questions.',
+      },
+    ],
+    modelAnswer:
+      "A handful of them, covering the critical journeys through the deployed system: sign in, place an order, see the confirmation. They are the only tests that prove the assembled and configured pieces work together. But they are slow, flaky and hard to diagnose, so rules and queries are tested lower down, where failures are fast and precise. When a journey fails, I add a lower-level test for the cause.",
+    followUps: [
+      {
+        prompt: 'The end-to-end suite fails one run in five for unrelated reasons. What do you do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Treat flakiness as a defect: quarantine, find the cause (timing, shared state, environment) and fix it',
+          'Own the environment and data in the test run rather than sharing a staging environment',
+          'Push the checks that do not need the whole system down to lower levels',
+        ],
+      },
+    ],
+    prerequisites: ['Unit tests', 'Integration tests'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler (Ham Vocke): The Practical Test Pyramid', url: 'https://martinfowler.com/articles/practical-test-pyramid.html', kind: 'article' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against the Fowler Practical Test Pyramid (few end-to-end tests for key journeys, flaky and slow, push tests down). Level definitions are common usage.', fingerprint: 'c77d88c22fffec27' },
+  },
+  {
+    id: 'testing-strategy-013',
+    tags: ['regression-tests', 'bug-fix', 'test-first'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Protecting a bug fix against coming back',
+    prompt:
+      "A production bug: when an order is partly shipped, `RefundCalculator` refunds the shipping fee twice. You have found the cause. The team wants the bug fixed and kept from coming back.\n\nWhich sequence of work gives the best protection?",
+    options: [
+      {
+        id: 'reproduce-first',
+        text: 'Write a test with the failing order, watch it fail, fix the code, watch it pass, and keep the test.',
+        rationale:
+          'Correct. A test that has been seen to fail for the right reason, and pass after the fix, proves it detects this bug. Kept in the suite, it is a regression test that fails if the bug returns.',
+      },
+      {
+        id: 'manual',
+        text: 'Fix the code, verify the refund by hand in staging with a partly shipped order, and describe the check in the ticket for the record.',
+        rationale:
+          'Wrong. A manual check protects nothing once the ticket is closed; the next change can reintroduce the bug without anyone noticing.',
+      },
+      {
+        id: 'after',
+        text: 'Fix the code first, then write a test that covers the changed lines and passes.',
+        rationale:
+          'Wrong. A test written after the fix has never been seen to fail, so nothing shows that it would have caught the bug. It may only execute the lines without checking the amount refunded.',
+      },
+      {
+        id: 'comment',
+        text: 'Fix the code and add a comment above the changed lines explaining that shipping must be refunded once.',
+        rationale:
+          'Wrong. Comments are not executed. A later change can drop the rule while the comment stays, and nothing fails.',
+      },
+    ],
+    answer: 'reproduce-first',
+    explanation:
+      "A **regression test** pins behaviour that once broke so that the suite fails if it breaks again. The most reliable way to write one for a bug is to reproduce first: write the smallest test that exhibits the wrong result, run it, and see it fail for the reason you expect. Then fix the code and see it pass.\n\nThe red step matters. A test that was never red may be passing for the wrong reason, for example because it asserts on the wrong thing or never reaches the faulty branch. Keep the test at the lowest level that can show the bug: here a unit test of `RefundCalculator` with a partly shipped order, with the refunded amounts asserted.",
+    productionImplications:
+      "A bug seen once tends to return, especially in code that nobody fully understands. Making a failing test a required part of every bug fix grows the suite exactly where the system has been fragile, and shows reviewers that the fix works.",
+    misconceptions: [
+      {
+        claim: 'A test written after the fix is just as good.',
+        correction: 'It is useful, but without having seen it fail you do not know it detects the bug. Reproduce first when you can.',
+      },
+      {
+        claim: 'Regression tests belong only at the end-to-end level.',
+        correction: 'Put them at the lowest level that can show the failure; that is cheaper, faster and more precise.',
+      },
+    ],
+    modelAnswer:
+      "I would write a test with the partly shipped order that reproduces the double refund, run it and see it fail, then fix RefundCalculator and see it go green, and keep the test. Seeing it fail first shows the test really detects this bug, and keeping it means the suite fails if someone reintroduces it. A manual check, a comment, or a test written afterwards that has never failed leaves no proof.",
+    followUps: [
+      {
+        prompt: 'The bug was found in a large legacy class with no tests and you cannot reproduce it in a unit test. What now?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Find a seam: extract the calculation or inject the collaborator',
+          'Write a characterization test around the existing behaviour first',
+          'Fall back to a higher-level test if a seam is not yet possible, and note the debt',
+        ],
+      },
+    ],
+    prerequisites: ['Unit tests'],
+    versions: [],
+    references: [
+      { title: 'Martin Fowler: Self Testing Code', url: 'https://martinfowler.com/bliki/SelfTestingCode.html', kind: 'article' },
+    ],
+    estimatedSeconds: 60,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Test-first bug fix checked on Fowler Self Testing Code (write a test that exposes the bug) and the Practical Test Pyramid. The remark that a test written after the fix may pass for the wrong reason is reasoning.', fingerprint: '2d28c41589466cd1' },
+  },
 ])

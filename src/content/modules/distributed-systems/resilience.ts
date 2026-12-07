@@ -1137,4 +1137,140 @@ export default defineQuestions('distributed-systems', 'resilience', [
         'Checked against the Tomcat 10.1 HTTP connector documentation. The caller-runs distractor describes a generic thread pool. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'distsys-resilience-012',
+    tags: ['partial-failure', 'timeouts', 'unknown-outcome', 'network-unreliability', 'idempotency'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'A transfer request that times out with no response',
+    prompt:
+      'A mobile backend calls a payments service with `POST /transfers` for 50.00. The client has a 3-second timeout, and after 3 seconds it gets no response and no error from the server.\n\nWhat can the caller conclude from this alone?',
+    options: [
+      {
+        id: 'unknown',
+        text: 'Nothing definite: the request may have been lost, still be running, or have finished with only its reply lost.',
+        rationale:
+          'Correct. A caller cannot tell a lost request, a slow server and a lost reply apart. That is why a timeout is not a failure report, and why a retry must be safe to repeat or the state must be checked first.',
+      },
+      {
+        id: 'not-executed',
+        text: 'The transfer was not executed, so the client can safely send it again without any other precaution.',
+        rationale: 'The request may have been executed and only the response lost. Sending it again without an idempotency key could move the money twice.',
+      },
+      {
+        id: 'server-crashed',
+        text: 'The payments service has crashed, so the client should fail over to another instance at once.',
+        rationale: 'A crash is one possible cause among several. A slow dependency, a congested network or a lost packet produces the same silence.',
+      },
+      {
+        id: 'rolled-back',
+        text: 'The server will notice the client has given up and roll the transfer back.',
+        rationale: 'The server usually does not know that the client stopped waiting, and a committed transfer is not undone by a client timeout.',
+      },
+    ],
+    answer: 'unknown',
+    explanation:
+      'Processes in a distributed system communicate only by messages over a network that can delay, drop, duplicate or reorder them, and any process can be slow or stopped. From one side, a missing reply is the same observation in all of these cases: the request was lost, the server is down, the server is slow, or the reply was lost. Parts of the system can fail while the rest keeps running (a partial failure), so the caller is left with an unknown outcome.\n\nThe design consequences are standard. Put a timeout on every call so that the caller does not wait forever. After a timeout, do not assume failure: make the operation idempotent (for example with an idempotency key) so that a retry is safe, or query the state of the operation before acting again.',
+    productionImplications:
+      'Duplicate charges, double shipments and lost orders in production usually trace back to treating a timeout as proof of failure. Payment and booking APIs therefore accept idempotency keys, and callers store the key before the first attempt so that every retry reuses it. Reconciliation jobs exist to find the operations whose outcome stayed unknown.',
+    misconceptions: [
+      {
+        claim: 'If a call times out, the operation did not happen.',
+        correction: 'The operation may have succeeded with the response lost. Only the server side knows, which is why you need idempotency or a status query.',
+      },
+      {
+        claim: 'Timeouts tell you which component failed.',
+        correction: 'A timeout says only that no answer arrived in time. The cause can be the network, the server, or the reply path.',
+      },
+    ],
+    modelAnswer:
+      'Nothing definite. The request may have been lost, may still be running, or may have finished with the response lost, and from the client these look the same. So I would not treat the timeout as a failed transfer. I would retry only with an idempotency key so a repeat cannot move the money twice, or look up the transfer status first.',
+    followUps: [
+      {
+        prompt: 'What does the client need to store, and when, so a retry after a crash of the client itself is still safe?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Generate the idempotency key and persist it before sending the first request',
+          'Reuse the same key for every retry of the same logical operation',
+          'The server stores the key with the result for as long as retries can arrive',
+        ],
+      },
+    ],
+    prerequisites: ['Client and server', 'HTTP request and response'],
+    versions: [],
+    references: [
+      { title: 'AWS Builders\' Library: Timeouts, retries, and backoff with jitter', url: 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/', kind: 'article' },
+      { title: 'Designing Data-Intensive Applications (Kleppmann)', kind: 'book', locator: 'Chapter 8, The Trouble with Distributed Systems: Unreliable Networks' },
+      { title: 'Wikipedia: Fallacies of distributed computing', url: 'https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing', kind: 'article' },
+    ],
+    hints: ['List every way the client could see exactly this silence.'],
+    estimatedSeconds: 80,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'AWS Builders Library timeouts article fetched: a timeout does not mean side effects did not happen; APIs with side effects are not safe to retry without idempotency. The Wikipedia fallacies page and the Kleppmann chapter were not checked.',
+      fingerprint: '188631efe44c7b9e',
+    },
+  },
+  {
+    id: 'distsys-resilience-013',
+    tags: ['availability', 'serial-dependencies', 'downtime', 'slo', 'estimation'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Downtime of a checkout that needs three dependencies in a row',
+    prompt:
+      'Checkout calls `payments`, `inventory` and `tax` synchronously for every request. If any one call fails, checkout fails: there is no fallback and no retry. Each dependency is up **99.9%** of the time over a 30-day month (43,200 minutes), and their failures are independent. Assume that the checkout code itself never fails.\n\nHow many minutes in the 30 days is checkout unavailable, to the nearest minute?',
+    unit: 'minutes',
+    expected: 129.5,
+    fullWithinPct: 2,
+    partialWithinFactor: 2,
+    explanation:
+      'A request succeeds only if all three dependencies are up at the same time, so the availabilities multiply:\n\n`0.999 × 0.999 × 0.999 = 0.997003`\n\nThe downtime is the remainder: `43,200 × (1 − 0.997003) = 43,200 × 0.002997 ≈ 129.5 minutes`, that is about 2 hours 10 minutes per month. Each dependency alone would be down about 43.2 minutes, so three in series are down about three times as long, because for small failure rates the unavailabilities approximately add.\n\nThe lesson is that a chain of hard dependencies is less available than its weakest member. Redundancy works the other way: two independent replicas of a 99.9% service that can each serve every request give 1 − 0.001 × 0.001 = 99.9999%, provided failures are really independent (for example, in different failure domains).',
+    productionImplications:
+      'A 99.99% target for a service with ten synchronous hard dependencies at 99.9% is arithmetically out of reach: ten of them give about 99.0%. To meet the target you remove dependencies from the request path, make calls optional with fallbacks or caches, or add redundancy across independent failure domains. Correlated failures, such as a shared database or one region, make real availability lower than the independent calculation.',
+    misconceptions: [
+      {
+        claim: 'A service that depends on three 99.9% services is also 99.9% available.',
+        correction: 'It needs all three up at once, so it is about 99.7% available. Each hard dependency lowers the ceiling.',
+      },
+      {
+        claim: 'Adding a replica of a service always multiplies its availability.',
+        correction: 'Only if failures are independent and the replica can take over. A shared dependency or a shared failure domain removes the benefit.',
+      },
+    ],
+    modelAnswer:
+      'All three must be up for a request to succeed, so I multiply: 0.999 cubed is about 0.997, which is 99.7 percent. Of 43,200 minutes, 0.3 percent is about 129 minutes, over two hours, roughly three times the 43 minutes of one dependency. So hard dependencies in series lower availability, and to improve it I remove them from the request path or add independent redundancy.',
+    followUps: [
+      {
+        prompt: 'Tax becomes optional: on failure checkout uses the last known rate. What is the new downtime?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Only payments and inventory remain hard dependencies: 0.999 squared is about 99.8%',
+          'Downtime is about 86 minutes per month',
+          'The fallback has its own cost, stale or wrong tax, that needs a decision',
+        ],
+      },
+    ],
+    prerequisites: ['Percentages and probability of independent events'],
+    versions: [],
+    references: [
+      { title: 'Google SRE Book: Embracing Risk', url: 'https://sre.google/sre-book/embracing-risk/', kind: 'book', locator: 'Chapter 3' },
+    ],
+    hints: ['A request needs all three to be up at the same moment. What do you do with independent probabilities then?'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations: 'Arithmetic recomputed: 43200 x (1 - 0.999^3) = 129.47 minutes; ten dependencies give 0.99004. The series rule rests on independent probabilities; the cited SRE page does not discuss it, and independence is an assumption stated in the item.',
+      fingerprint: 'aec50c370297b705',
+    },
+  },
 ])

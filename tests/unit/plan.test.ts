@@ -256,7 +256,9 @@ describe('acting on the plan', () => {
 
   it('reports progress: settled activities are skipped over, and only done ones count as done', async () => {
     const { content, plan } = await setup()
-    const today = plan({ settings: { minutes: 60 }, goal: 'senior-backend' })
+    // A budget large enough for three activities whatever the lesson lengths are.
+    const today = plan({ settings: { minutes: 240 }, goal: 'senior-backend' })
+    expect(today.activities.length).toBeGreaterThanOrEqual(3)
     const [first, second] = today.activities
     expect(planProgress(today, { attempts: [], events: [] }, content.knowledgeById)).toMatchObject({
       done: 0,
@@ -275,7 +277,8 @@ describe('acting on the plan', () => {
 
   it('records a skip with its reason, and moves postponed work to the next day first', async () => {
     const { content, plan } = await setup()
-    const today = plan({ settings: { minutes: 60 }, goal: 'senior-backend' })
+    const today = plan({ settings: { minutes: 240 }, goal: 'senior-backend' })
+    expect(today.activities.length).toBeGreaterThanOrEqual(2)
     const second = today.activities[1]!
     const skipped = event('plan-activity-skipped', second.key, DAY_START + HOUR, 'Already covered at work')
     expect(activityStatus(second, { attempts: [], events: [skipped] }, content.knowledgeById)).toBe('skipped')
@@ -283,7 +286,7 @@ describe('acting on the plan', () => {
     const postponed = event('plan-activity-postponed', second.key, DAY_START + HOUR)
     expect(activityStatus(second, { attempts: [], events: [postponed] }, content.knowledgeById)).toBe('postponed')
     const tomorrow = plan({
-      settings: { minutes: 60 },
+      settings: { minutes: 240 },
       goal: 'senior-backend',
       events: [postponed],
       dayStart: DAY_START + DAY,

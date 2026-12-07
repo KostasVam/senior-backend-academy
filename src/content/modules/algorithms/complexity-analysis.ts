@@ -1277,4 +1277,196 @@ export default defineQuestions('algorithms', 'complexity-analysis', [
         'Cache lines and false sharing checked against the kernel documentation on false sharing. Latency ratios and the coherence rule are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'algorithms-complexity-015',
+    tags: ['recursion', 'iteration', 'explicit-stack', 'stack-overflow', 'tail-call'],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'single',
+    title: 'A recursive category walk that overflows the stack',
+    prompt:
+      'A catalogue service counts all categories below a root with the recursive method below. Categories are normally 4 to 6 levels deep, but a faulty import created one chain of 300,000 nested categories, and the method now fails with `StackOverflowError` on that chain. Which change fixes the problem for any depth, and keeps the result the same?',
+    exhibits: [
+      {
+        id: 'method',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          static int countCategories(Category c) {
+              int total = 1;
+              for (Category child : c.children()) {
+                  total += countCategories(child);
+              }
+              return total;
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'explicit-stack',
+        text: 'Replace the recursion with a loop that keeps the categories still to visit in an `ArrayDeque` used as a stack, counting each one as it is popped.',
+        rationale:
+          'Correct. The pending work moves from the call stack, whose size is small and fixed per thread, to a heap-allocated structure that grows as needed. The visits still happen in the same depth-first fashion and the count is identical.',
+      },
+      {
+        id: 'tail-call',
+        text: 'Rewrite the method with an accumulator so that the recursive call is the last statement, because the JVM then reuses the stack frame.',
+        rationale:
+          'HotSpot Java (JDK 17 was run) does not eliminate tail calls, so a recursive call in tail position still keeps its frame. The loop over several children is also not a single tail call. The rewrite changes nothing about the depth.',
+      },
+      {
+        id: 'memoize',
+        text: 'Cache the result for each category in a map, so that no category is counted twice and the recursion becomes shallower.',
+        rationale:
+          'Memoization removes repeated work on overlapping subproblems. A chain has none, since every category is reached once, so the recursion is exactly as deep as before.',
+      },
+      {
+        id: 'bigger-stack',
+        text: 'Run the walk in a thread created with a larger stack size, which removes the depth limit for good.',
+        rationale:
+          'A bigger stack moves the limit but does not remove it: the next import with a longer chain fails again, and every thread of that size reserves more memory. It can be a stopgap, not a fix for any depth.',
+      },
+    ],
+    answer: 'explicit-stack',
+    explanation:
+      '**Recursion** solves a problem by calling the same function on smaller subproblems, until a base case is reached. Each active call occupies a **stack frame** holding its parameters and local variables, so the memory used by the call stack is proportional to the **depth** of the recursion. For a tree walk the depth is the height of the tree: small for a balanced tree, but n for a chain. The call stack of a thread is limited (often around a megabyte on the JVM), so a depth of hundreds of thousands overflows it. HotSpot Java and CPython keep the frame of a call in tail position (a tail-recursive version of this kind of walk also overflowed when run on JDK 17.0.15 and Python 3.11.2, and Guido van Rossum explains why CPython does not eliminate tail calls), so rewriting into tail form does not help.\n\nAny recursion can be turned into a loop by managing the stack yourself: push the root; while the stack is not empty, pop a node, process it, and push its children. The pending nodes now live on the heap, where the limit is the available memory, and the traversal cost is still O(n). Order matters only if the output order does: pushing children in reverse order reproduces the recursive visiting order.\n\nThis was run on JDK 17.0.15 with a chain of 300,000 categories: the recursive version threw `StackOverflowError`, and the loop version returned 300,000.',
+    productionImplications:
+      'Recursion over data you do not control (nested JSON, directory trees, category or permission hierarchies, parser input) is a denial-of-service risk, because depth comes from the input. Either cap the depth and reject deeper input explicitly, or traverse iteratively with an explicit stack or queue. Recursion remains the clearest form for shallow, bounded structures, and for divide and conquer where the depth is logarithmic.',
+    misconceptions: [
+      {
+        claim: 'Making the recursive call the last statement lets the JVM run it in constant stack space.',
+        correction: 'HotSpot Java and CPython keep the frame of a tail-position call (observed by running a 10 million level tail-recursive method on JDK 17.0.15 and a 100,000 level one on Python 3.11.2). Each call keeps its frame whatever its position.',
+      },
+      {
+        claim: 'Recursion is always slower and should be avoided.',
+        correction: 'Its cost is the same order as the loop for a traversal. The risk is the depth limit of the call stack, which matters when depth depends on input.',
+      },
+    ],
+    modelAnswer:
+      'The recursion depth equals the height of the category tree, and the call stack has a fixed size, so a 300,000-deep chain overflows it. Tail-call rewriting does not help in Java, memoization does not help on a chain, and a bigger stack only moves the limit. The fix is an explicit stack: push the root, pop, count, and push the children. The pending work lives on the heap and the cost is still linear. I would also consider capping the allowed depth on import.',
+    followUps: [
+      {
+        prompt: 'The old code visited children in list order. How do you keep that order with an explicit stack?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A stack pops the last pushed item first, so push the children in reverse order',
+          'For a count the order does not matter, but for output or for side effects it does',
+          'For breadth-first order use a queue instead of a stack',
+        ],
+      },
+    ],
+    prerequisites: ['Recursion', 'Stacks', 'Trees'],
+    versions: [{ tech: 'Java', range: '17+', note: 'Executed on JDK 17.0.15 with the default thread stack size; the depth at which the overflow occurs depends on the JVM and its stack settings.' }],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: depth-first search', url: 'https://xlinux.nist.gov/dads/HTML/depthfirst.html', kind: 'article' },
+      { title: 'Guido van Rossum: Tail Recursion Elimination (2009)', url: 'https://neopythonic.blogspot.com/2009/04/tail-recursion-elimination.html', kind: 'article' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references', 'executed'],
+      limitations:
+        'Checked: StackOverflowError for a 300,000 chain and the loop result 300,000 on JDK 17.0.15; tail-form methods also overflow on JDK 17 and Python 3.11; Guido van Rossum post on Python. Not verified: no JLS or JVMS statement on tail calls; overflow depth depends on stack settings.',
+      fingerprint: '116ef50a065f0848',
+    },
+  },
+  {
+    id: 'algorithms-complexity-016',
+    tags: ['divide-and-conquer', 'recurrence', 'recursion', 'complexity'],
+    difficulty: 'intermediate',
+    format: 'complexity',
+    interaction: 'single',
+    title: 'The recurrence of a recursive maximum',
+    prompt:
+      'A report service finds the largest value in an array of n numbers with the recursive method below, which splits the range into two halves, recurses into both, and combines the answers with **one comparison**. Which recurrence describes its running time, and what does it solve to?',
+    exhibits: [
+      {
+        id: 'max-method',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          static int max(int[] a, int lo, int hi) {   // range [lo, hi), at least one element
+              if (hi - lo == 1) return a[lo];
+              int mid = (lo + hi) / 2;
+              return Math.max(max(a, lo, mid), max(a, mid, hi));
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'linear',
+        text: 'T(n) = 2T(n/2) + O(1), which solves to O(n): the calls form a tree with n leaves.',
+        rationale:
+          'Correct. Two recursive calls on halves, constant work to combine. Each level doubles the number of calls while the work per call stays constant, so the total is proportional to the number of calls: 2n - 1 (2,047 calls for n = 1,024, counted by running it).',
+      },
+      {
+        id: 'nlogn',
+        text: 'T(n) = 2T(n/2) + O(n), which solves to O(n log n), as in merge sort.',
+        rationale:
+          'The merge sort recurrence has a linear combine step at every level. Here the combine step is one comparison, so the work per level is the number of calls on that level, not n.',
+      },
+      {
+        id: 'log',
+        text: 'T(n) = T(n/2) + O(1), which solves to O(log n), as in binary search.',
+        rationale:
+          'Binary search recurses into one half, because the order lets it discard the other. This method recurses into both halves, because any element may be the maximum.',
+      },
+      {
+        id: 'exponential',
+        text: 'T(n) = 2T(n - 1) + O(1), which solves to O(2^n), because it makes two calls per level.',
+        rationale:
+          'The range halves in each call, not shrinks by one, so the depth is log2 n and the tree has about n leaves. Two calls per level only becomes exponential when the input shrinks slowly.',
+      },
+    ],
+    answer: 'linear',
+    explanation:
+      'A divide-and-conquer cost is a **recurrence**: the number of subproblems, their size, and the work to split and combine. Here there are two subproblems of size n/2 and constant work, so `T(n) = 2T(n/2) + O(1)`.\n\nCount by levels. The tree has log2 n levels. Level k has 2^k calls and each does constant work, so the total is 1 + 2 + 4 + ... + n = **2n - 1** calls, which is O(n). Running the method on 1,024 elements made 2,047 calls, and on 2^20 elements 2,097,151, both equal to 2n - 1.\n\nCompare the three common shapes. Halving and recursing into **one** half with constant work, `T(n/2) + O(1)`, is O(log n) (binary search). Two halves with constant combine is O(n). Two halves with a **linear** combine, `2T(n/2) + O(n)`, does n work on each of log2 n levels, which is O(n log n) (merge sort). Recursing into both halves does not by itself make an algorithm slower than a loop: this method does the same work as a plain scan, and its recursion depth is only log2 n.',
+    productionImplications:
+      'Recursive splitting appears in parallel reductions (fork/join sums and maxima), merge sort and tree-shaped aggregations. The recurrence tells you what parallelism buys: the work stays O(n) but the depth is O(log n), so many workers can help. It also tells you when a recursive design is safe from stack overflow: depth log2 n is tiny, unlike a recursion over a chain.',
+    misconceptions: [
+      {
+        claim: 'Any recursion that splits in half is O(n log n).',
+        correction: 'The log n factor comes from a linear combine step on every level. With constant combine work the total is O(n), and with one recursive call it is O(log n).',
+      },
+      {
+        claim: 'Two recursive calls per level means exponential time.',
+        correction: 'Only if the subproblem barely shrinks. When each call gets half the input, the number of leaves is n, not 2^n.',
+      },
+    ],
+    modelAnswer:
+      'It makes two calls on halves and combines in constant time, so T(n) = 2T(n/2) + O(1). The call tree has log2 n levels and level k has 2^k calls, so the total is 2n - 1 calls, O(n). It is not n log n, because that needs linear work to combine at each level, and it is not log n, because it recurses into both halves. The stack depth is only log2 n.',
+    followUps: [
+      {
+        prompt: 'Change the method to merge two sorted halves after the recursive calls, as merge sort does. What is the recurrence and the total cost?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'T(n) = 2T(n/2) + O(n): each level does O(n) work in total',
+          'There are log2 n levels, so the cost is O(n log n)',
+          'The merge needs O(n) extra space',
+        ],
+      },
+    ],
+    prerequisites: ['Recursion', 'Big-O notation', 'Summing a geometric series'],
+    versions: [],
+    references: [
+      { title: 'Jeff Erickson, Algorithms, Chapter 1: Recursion (recursion trees: equal levels give O(f(n) log n), levels growing geometrically give O(n^(log_c r)); Tower of Hanoi T(n) = 2T(n-1) + 1 = 2^n - 1)', url: 'https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf', kind: 'book', locator: 'Chapter 1, Recursion Trees' },
+    ],
+    hints: ['Count the calls level by level: how many calls are on level k, and what does each one do?'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references', 'executed'],
+      limitations:
+        'Checked: the method run in Java 17.0.15 (2,047 calls for 1,024 elements, 2,097,151 for 2^20, equal to 2n - 1); Erickson ch. 1 recursion trees (equal levels n log n, growing levels O(n^log_c r), Hanoi 2T(n-1)+1). Not verified: the 2T(n/2)+O(1) closed form is the geometric sum, not quoted from a source.',
+      fingerprint: '83ef59d9e010b61b',
+    },
+  },
 ])

@@ -22,6 +22,7 @@ export default defineFoundations('java', [
       ],
       note: 'JIT, class initialisation and warm-up are assessed; javac, bytecode and the interpreter-versus-JIT basics have no direct item.',
     },
+    concepts: ['java-compilation-and-class-loading'],
   },
   {
     id: 'primitive-and-reference-types',
@@ -36,6 +37,7 @@ export default defineFoundations('java', [
       ],
       note: 'Wrapper behaviour and memory footprint are assessed; primitive ranges, overflow and default values are not.',
     },
+    concepts: ['java-primitives-and-boxing'],
   },
   {
     id: 'boxing-and-unboxing',
@@ -50,6 +52,7 @@ export default defineFoundations('java', [
       ],
       note: 'Integer cache, boxed keys, overloads and memory cost are assessed.',
     },
+    concepts: ['java-primitives-and-boxing'],
   },
   {
     id: 'strings',
@@ -63,6 +66,7 @@ export default defineFoundations('java', [
       ],
       note: 'Only string concatenation cost appears; immutability, the pool, equals and StringBuilder are not assessed.',
     },
+    concepts: ['java-strings'],
   },
   {
     id: 'object-contracts',
@@ -90,6 +94,7 @@ export default defineFoundations('java', [
       found: [],
       note: 'No item or primer explains public, protected, package-private or private.',
     },
+    concepts: ['encapsulation-and-abstraction'],
   },
   {
     id: 'overloading-and-overriding',
@@ -105,6 +110,7 @@ export default defineFoundations('java', [
       ],
       note: 'Overload resolution and overload-versus-override of equals are assessed; override rules and covariance are not.',
     },
+    concepts: ['inheritance-polymorphism-composition'],
   },
   {
     id: 'abstract-classes-and-interfaces',
@@ -120,6 +126,7 @@ export default defineFoundations('java', [
       ],
       note: 'Default-method conflicts and template methods are assessed; abstract class versus interface choice is not.',
     },
+    concepts: ['interfaces-and-contracts'],
   },
   {
     id: 'exceptions',
@@ -136,6 +143,7 @@ export default defineFoundations('java', [
       ],
       note: 'finally, try-with-resources, translation and policy are assessed; checked versus unchecked is only a prerequisite.',
     },
+    concepts: ['java-exceptions'],
   },
   {
     id: 'java-collections',
@@ -170,6 +178,7 @@ export default defineFoundations('java', [
       ],
       note: 'Wildcards, PECS and erasure are assessed; bounded types and generic methods basics are thin.',
     },
+    concepts: ['java-generics'],
   },
   {
     id: 'streams',
@@ -188,6 +197,7 @@ export default defineFoundations('java', [
       ],
       note: 'Laziness, short-circuiting, reduce, parallel streams and collectors are assessed and explained.',
     },
+    concepts: ['java-streams'],
   },
   {
     id: 'lambdas',
@@ -200,6 +210,7 @@ export default defineFoundations('java', [
       ],
       note: 'The primer explains lambdas versus inner classes and a GC item covers lambda capture, but no foundational item assesses lambda syntax, functional interfaces or effectively final.',
     },
+    concepts: ['functional-programming-basics'],
   },
   {
     id: 'records',
@@ -215,6 +226,7 @@ export default defineFoundations('java', [
       ],
       note: 'Record equality, array and double components, and sealed hierarchies are assessed.',
     },
+    concepts: ['java-records-and-immutability'],
   },
   {
     id: 'immutability',
@@ -230,6 +242,7 @@ export default defineFoundations('java', [
       ],
       note: 'Defensive copies, unmodifiable views and shallowly immutable records are assessed.',
     },
+    concepts: ['java-records-and-immutability'],
   },
   {
     id: 'basic-jvm-architecture',

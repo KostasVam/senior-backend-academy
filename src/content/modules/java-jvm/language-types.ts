@@ -1266,4 +1266,235 @@ export default defineQuestions('java-jvm', 'language-types', [
         'Checked against JLS 4.2, 4.2.1 and 17.7, and -Integer.MIN_VALUE == Integer.MIN_VALUE was run on Java 21. The Math.abs and Math.absExact statements were not checked against the Javadoc. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'java-lang-012',
+    tags: ['bit-operations', 'hexadecimal', 'shift', 'mask', 'int'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Masks and shifts on a packed header',
+    prompt:
+      'A protocol header packs several flags into one `int`. The program below reads fields with a mask and shifts.\n\nWhat does it print? The four output lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Main {
+              public static void main(String[] args) {
+                  int header = 0b1011_0110;
+                  System.out.println(header & 0x0F);
+                  System.out.println(Integer.toHexString(header << 4));
+                  System.out.println(header >> 2);
+                  System.out.println(1 << 33);
+              }
+          }
+        `,
+        expectedOutput: '6\nb60\n45\n2\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '`6`, `b60`, `45`, `2`',
+        rationale:
+          'Correct. `0b1011_0110` is 0xB6 (182). The mask 0x0F keeps the low four bits, 0110 = 6. Shifting left by 4 appends four zero bits and gives 0xB60, printed in hex as `b60`. Shifting right by 2 gives floor(182 / 4) = 45. For an `int`, the shift distance 33 is reduced to its low five bits, 33 & 31 = 1, so `1 << 33` is 2.',
+      },
+      {
+        id: 'wide-shift',
+        text: '`6`, `b60`, `45`, `8589934592`',
+        rationale:
+          'The first three lines are right, but `1 << 33` is an `int` shift. The JLS uses only the low five bits of the distance for an `int`, so the result is 2, not 2^33. A `long` shift (`1L << 33`) would give 8589934592.',
+      },
+      {
+        id: 'high-nibble',
+        text: '`11`, `b60`, `45`, `2`',
+        rationale:
+          'The mask 0x0F keeps the low nibble, which is 0x6. The value 11 (0xB) is the high nibble, which would need `(header >> 4) & 0x0F`.',
+      },
+      {
+        id: 'decimal-hex',
+        text: '`6`, `2912`, `45`, `2`',
+        rationale:
+          '2912 is the correct decimal value of `header << 4`, but `Integer.toHexString` prints it in base 16, which is `b60`.',
+      },
+      {
+        id: 'shifted-out',
+        text: '`6`, `b60`, `182`, `0`',
+        rationale:
+          'A right shift by 2 divides by 4 (rounding down), so the third line is 45, not 182. And `1 << 33` does not shift every bit out: the distance wraps to 1, giving 2.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'Hexadecimal is shorthand for binary: each hex digit is four bits, so 0xB6 is 1011 0110. A mask with `&` keeps the bits where the mask has 1s (here the low four), `<<` appends zero bits (multiplying by 2^n while the value fits), and `>>` drops low bits (dividing by 2^n and rounding toward negative infinity). The JLS reduces the shift distance of an `int` to its low five bits and of a `long` to its low six, so `1 << 33` equals `1 << 1`.\n\nThe program was compiled and run on Java 17, and the output matches the key.',
+    productionImplications:
+      'Flags, permission bits, protocol headers, hash mixing and bitmap indexes all rely on masks and shifts. Two recurring defects are shifting an `int` by 32 or more, which silently wraps the distance, and printing a bit pattern in decimal when hex or binary would show the fields.',
+    misconceptions: [
+      {
+        claim: 'Shifting an int left by 33 clears all its bits, or turns it into a long.',
+        correction:
+          'The type stays `int` and only the low five bits of the distance are used, so the shift is by 1. Use a `long` operand for shifts of 32 to 63.',
+      },
+      {
+        claim: 'A mask with 0x0F reads the first hex digit of the number as written.',
+        correction: 'It keeps the lowest four bits, which is the last hex digit. The first digit needs a shift before masking.',
+      },
+    ],
+    modelAnswer:
+      'Each hex digit is four bits, so the header is 0xB6. Masking with 0x0F keeps the low nibble, which is 6. Shifting left by four gives 0xB60, which prints as b60. Shifting right by two divides by four, so 45. And for an int the shift distance is taken modulo 32, so shifting one left by 33 is the same as by one, which gives 2.',
+    followUps: [
+      {
+        prompt: 'How would you extract bits 4 to 6 of `header` as a number from 0 to 7?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Shift right to move the field to the bottom: header >> 4',
+          'Then mask with the field width: & 0b111 (0x7)',
+          'Mask first and shift second works too, with the mask already in place: (header & 0x70) >> 4',
+        ],
+      },
+    ],
+    prerequisites: ['Binary and hexadecimal notation', 'Two\'s complement integers'],
+    versions: [{ tech: 'Java', range: '17', note: 'Shift and mask semantics are fixed by JLS 15.19 and 15.22 and have not changed.' }],
+    references: [
+      {
+        title: 'The Java Language Specification, Java SE 17: 15.19 Shift Operators',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.19',
+        kind: 'spec',
+      },
+      {
+        title: 'The Java Language Specification, Java SE 17: 3.10.1 Integer Literals',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-3.html#jls-3.10.1',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Write the header in binary first, then apply each operator to the bit pattern.'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'compiled', 'executed', 'output'],
+      fingerprint: '277a93731be72e21',
+      limitations:
+        'Compiled and run on Java 17.0.15: the four output lines match the key; each distractor is a wrong value I reproduced or derived (1L<<33, high nibble, decimal 2912, 182/0). Not verified: JLS 15.19 text could not be read; the five-bit shift distance rests on the run.',
+    },
+  },
+  {
+    id: 'java-lang-013',
+    tags: ['sign-extension', 'byte', 'unsigned', 'shift', 'binary-protocol'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Reading an unsigned byte from a signed type',
+    prompt:
+      'A binary protocol sends a message-type code as one byte with the value 200 (0xC8). A parser stores it in a Java `byte` and then inspects it in several ways.\n\nWhat does the program print? The six output lines are shown in order, separated by commas.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Main {
+              public static void main(String[] args) {
+                  byte b = (byte) 0xC8;
+                  int widened = b;
+                  int unsigned = b & 0xFF;
+                  System.out.println(b);
+                  System.out.println(unsigned);
+                  System.out.println(Integer.toHexString(widened));
+                  System.out.println(widened >> 4);
+                  System.out.println(widened >>> 28);
+                  System.out.println(unsigned >> 4);
+              }
+          }
+        `,
+        expectedOutput: '-56\n200\nffffffc8\n-4\n15\n12\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '`-56`, `200`, `ffffffc8`, `-4`, `15`, `12`',
+        rationale:
+          'Correct. A `byte` is signed, so 0xC8 is -56. Widening to `int` sign-extends: the pattern becomes 0xFFFFFFC8. `& 0xFF` keeps only the low eight bits and gives 200. `>> 4` rounds toward negative infinity (-56 / 16 = -3.5 gives -4), `>>> 28` fills with zeros and leaves the top four bits, 0xF = 15, and 200 >> 4 is 12.',
+      },
+      {
+        id: 'unsigned-byte',
+        text: '`200`, `200`, `c8`, `12`, `12`, `12`',
+        rationale:
+          'Java has no unsigned `byte`. The cast keeps the bit pattern 0xC8, which a signed byte reads as -56, and widening sign-extends it to 0xFFFFFFC8.',
+      },
+      {
+        id: 'truncate',
+        text: '`-56`, `200`, `ffffffc8`, `-3`, `15`, `12`',
+        rationale:
+          'The fourth line rounds toward zero, as `/` does. `>>` rounds toward negative infinity: floor(-56 / 16) = floor(-3.5) = -4.',
+      },
+      {
+        id: 'logical-zero',
+        text: '`-56`, `200`, `ffffffc8`, `-4`, `0`, `12`',
+        rationale:
+          '`>>>` fills with zeros but acts on the whole 32-bit pattern 0xFFFFFFC8. Shifting it right by 28 leaves its top four bits, 0xF = 15, not 0.',
+      },
+      {
+        id: 'narrow-hex',
+        text: '`-56`, `200`, `c8`, `-4`, `15`, `12`',
+        rationale:
+          '`Integer.toHexString` receives the widened `int`, so it prints all eight hex digits, `ffffffc8`. A short `c8` would need the value masked with 0xFF first.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'The same eight bits mean 200 or -56 depending on how they are read. Java\'s `byte` is signed, so the compiler reads 0xC8 as -56. Widening to `int` copies the sign bit into the new high bits (sign extension), which preserves the value -56 and turns the pattern into 0xFFFFFFC8. To treat the byte as unsigned, mask off the extension with `& 0xFF`. Right shift `>>` keeps the sign and rounds down; `>>>` fills with zeros.\n\nThe program was compiled and run on Java 17, and the output matches the key. JLS 5.1.2 defines sign-extending widening and 5.1.3 defines narrowing as keeping the low-order bits.',
+    productionImplications:
+      'Reading bytes from sockets, files and hash digests without `& 0xFF` yields negative numbers that break comparisons, array indexes and hex formatting. In protocol and checksum code, mask after widening, or use `Byte.toUnsignedInt`. In Python this does not arise, because `int` has unlimited precision and `bytes` yields values from 0 to 255.',
+    misconceptions: [
+      {
+        claim: 'Casting 200 to byte keeps the value 200, which is within a byte\'s 8 bits.',
+        correction: 'The 8 bits are kept, but a Java byte reads them as -128 to 127, so the value becomes -56.',
+      },
+      {
+        claim: 'Widening a negative byte to int fills the new bits with zeros.',
+        correction: 'Widening copies the sign bit (sign extension), which is why the value stays -56 and `& 0xFF` is needed to recover 200.',
+      },
+    ],
+    modelAnswer:
+      'A Java byte is signed, so 0xC8 is minus 56. Widening to int sign-extends, so the int is 0xFFFFFFC8 and prints as ffffffc8. Masking with 0xFF keeps the low eight bits and gives 200. Arithmetic shift right by four rounds down, so minus 4, the unsigned shift by 28 leaves the top four bits, which is 15, and 200 shifted right by four is 12.',
+    followUps: [
+      {
+        prompt: 'What is the idiomatic way in Java 8 and later to read a byte as unsigned?',
+        difficulty: 'foundational',
+        keyPoints: ['Byte.toUnsignedInt(b), which is b & 0xFF', 'The result is an int from 0 to 255, since a byte cannot hold it'],
+      },
+    ],
+    prerequisites: ['Two\'s complement integers', 'Hexadecimal notation'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Byte.toUnsignedInt exists since Java 8; the conversions are fixed by JLS 5.1.2 and 5.1.3.' }],
+    references: [
+      {
+        title: 'The Java Language Specification, Java SE 17: 5.1.2 Widening Primitive Conversion',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html#jls-5.1.2',
+        kind: 'spec',
+      },
+      {
+        title: 'The Java Language Specification, Java SE 17: 15.19 Shift Operators',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.19',
+        kind: 'spec',
+      },
+    ],
+    hints: ['Write 0xC8 as eight bits and ask what a signed byte makes of the top bit.'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'compiled', 'executed', 'output'],
+      fingerprint: 'eeac5d7b4811eb79',
+      limitations:
+        'Compiled and run on Java 17.0.15: the six output lines match the key; JLS 5.1.2 fetched (widening sign-extends). Distractors reproduced by hand against the run. Not verified: JLS 15.19 text could not be read; the follow-up Byte.toUnsignedInt statement was checked by running it only.',
+    },
+  },
 ])

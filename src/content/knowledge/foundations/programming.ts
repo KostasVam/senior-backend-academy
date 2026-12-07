@@ -23,6 +23,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Wrapper types, overload resolution and type hints are assessed; static versus dynamic typing and basic type semantics are not.',
     },
+    concepts: ['variables-types-and-scope'],
   },
   {
     id: 'scope-and-lifetime',
@@ -37,6 +38,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Closure scope and object lifetime via refcounts are assessed; block scope, shadowing and Java variable lifetime are not.',
     },
+    concepts: ['variables-types-and-scope'],
   },
   {
     id: 'values-and-references',
@@ -54,6 +56,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Aliasing, shallow copies and mutation through references are covered well in Python, less in Java.',
     },
+    concepts: ['values-references-and-parameter-passing'],
   },
   {
     id: 'parameter-passing',
@@ -68,6 +71,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Python pass by assignment is assessed and explained; Java pass-by-value has no item.',
     },
+    concepts: ['values-references-and-parameter-passing'],
   },
   {
     id: 'functions-and-methods',
@@ -85,6 +89,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Overload resolution, closures and decorators are assessed; basic signatures, defaults and return values are assumed.',
     },
+    concepts: ['functions-and-control-flow'],
   },
   {
     id: 'mutability',
@@ -119,6 +124,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Only finally-return and pattern switch behaviour are assessed; loops, branching and early exits are assumed.',
     },
+    concepts: ['functions-and-control-flow'],
   },
   {
     id: 'error-handling',
@@ -140,6 +146,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Try-with-resources, finally, exception chaining and error policy are assessed in Java and Python.',
     },
+    concepts: ['java-exceptions', 'python-exceptions-and-context-managers'],
   },
   {
     id: 'encapsulation',
@@ -154,6 +161,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Aggregate invariants, facades and defensive copying are assessed; access control as such is not.',
     },
+    concepts: ['encapsulation-and-abstraction'],
   },
   {
     id: 'abstraction',
@@ -168,6 +176,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Abstraction appears as over-abstraction and SOLID matching; what abstraction is and how to choose a boundary is not assessed.',
     },
+    concepts: ['encapsulation-and-abstraction'],
   },
   {
     id: 'inheritance',
@@ -183,6 +192,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Fragile base class, Liskov and equals across subclasses are assessed; basic extends semantics and super calls are assumed.',
     },
+    concepts: ['inheritance-polymorphism-composition'],
   },
   {
     id: 'polymorphism',
@@ -198,6 +208,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Polymorphism is reached via Strategy, Liskov and dispatch quirks; no item directly tests dynamic dispatch.',
     },
+    concepts: ['inheritance-polymorphism-composition'],
   },
   {
     id: 'composition',
@@ -212,6 +223,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Composition over inheritance is assessed with a decorator example and an inheritance counter-example.',
     },
+    concepts: ['inheritance-polymorphism-composition'],
   },
   {
     id: 'interfaces',
@@ -226,6 +238,7 @@ export default defineFoundations('programming', [
       ],
       note: 'Default methods, interface segregation and Python protocols are assessed; interface as a contract and Java interface basics are not.',
     },
+    concepts: ['interfaces-and-contracts'],
   },
   {
     id: 'contracts',
@@ -242,6 +255,7 @@ export default defineFoundations('programming', [
       ],
       note: 'equals, hashCode, Comparable and design by contract in Liskov are assessed.',
     },
+    concepts: ['interfaces-and-contracts'],
   },
   {
     id: 'equality-and-identity',
@@ -277,6 +291,8 @@ export default defineFoundations('programming', [
       ],
       note: 'Dependency injection and inversion are assessed; build-tool dependency management, versions and transitive dependencies are absent.',
     },
+    deferred:
+      'Not covered: as a checklist item "dependency management" means managing third-party libraries (versions, transitive dependencies, lockfiles), which nothing teaches. Injection and inversion are design topics, kept as a concept but not credited to this topic.',
   },
   {
     id: 'functional-programming-fundamentals',
@@ -295,5 +311,6 @@ export default defineFoundations('programming', [
       ],
       note: 'Streams, laziness and closures are assessed; pure functions, higher-order functions and immutability as a paradigm are not.',
     },
+    concepts: ['functional-programming-basics'],
   },
 ])

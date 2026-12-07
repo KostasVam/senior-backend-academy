@@ -85,6 +85,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'REST appears in comparisons and status-code items; resource modelling, URI design and HATEOAS are not directly assessed.',
     },
+    concepts: ['rest-resource-design', 'http-semantics'],
   },
   {
     id: 'serialization',
@@ -98,6 +99,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Schema evolution and unsafe deserialization appear at advanced level; no basic item on serialization formats or trade-offs.',
     },
+    concepts: ['json-and-serialization', 'api-contracts-and-errors'],
   },
   {
     id: 'json',
@@ -110,6 +112,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'JSON is assumed as the wire format in compatibility items; nothing assesses JSON types, numbers or null handling.',
     },
+    concepts: ['json-and-serialization'],
   },
   {
     id: 'api-contracts',
@@ -126,6 +129,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Compatible changes and consumer-driven contracts are covered; OpenAPI-style specifications and error contracts are not.',
     },
+    concepts: ['api-contracts-and-errors'],
   },
   {
     id: 'cookies',
@@ -141,6 +145,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Session cookies, SameSite and CSRF are covered; cookie attributes (Secure, HttpOnly, Domain, Path, expiry) as a topic are not.',
     },
+    concepts: ['http-cookies'],
   },
   {
     id: 'sessions',
@@ -156,6 +161,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Session fixation, distributed session stores and session versus token trade-offs are covered.',
     },
+    concepts: ['http-sessions'],
   },
   {
     id: 'authentication',
@@ -173,6 +179,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Sessions, JWT, OAuth2/PKCE and service identity are covered; passwords and login flows are mostly in crypto items.',
     },
+    concepts: ['authentication-and-authorization', 'http-sessions', 'password-storage'],
   },
   {
     id: 'authorization',
@@ -189,6 +196,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'RBAC/ABAC, object-level authorization and URL-level rules are covered.',
     },
+    concepts: ['authentication-and-authorization'],
   },
   {
     id: 'pagination',
@@ -202,6 +210,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Offset versus cursor pagination and a keyset exercise exist; only one question.',
     },
+    concepts: ['api-pagination'],
   },
   {
     id: 'validation',
@@ -216,6 +225,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Input validation for security and validation chains appear; request body validation, constraint annotations and 400/422 responses are not assessed.',
     },
+    concepts: ['request-validation', 'injection-and-input-validation'],
   },
   {
     id: 'error-handling',
@@ -231,6 +241,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Exception design, translation and API error responses (problem details) are covered.',
     },
+    concepts: ['api-contracts-and-errors'],
   },
   {
     id: 'application-configuration',
@@ -245,6 +256,7 @@ export default defineFoundations('web-backend', [
       ],
       note: 'ConfigMaps, auto-configuration and secrets in config appear; environment-specific profiles and twelve-factor config are not assessed.',
     },
+    concepts: ['application-configuration'],
   },
   {
     id: 'logging',
@@ -260,5 +272,6 @@ export default defineFoundations('web-backend', [
       ],
       note: 'Signals, correlation ids and MDC, and PII in logs are covered in passing; log levels, structured logging and log design are not assessed directly.',
     },
+    concepts: ['application-logging'],
   },
 ])

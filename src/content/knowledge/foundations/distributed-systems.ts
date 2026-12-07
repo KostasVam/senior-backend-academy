@@ -22,6 +22,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Interaction patterns and network failure modes appear; no item on network fallacies, RPC semantics or unreliable links as a premise.',
     },
+    concepts: ['distributed-system-model'],
   },
   {
     id: 'synchronous-and-asynchronous-communication',
@@ -38,6 +39,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Async APIs with polling, messaging versus requests and the trade-offs are covered.',
     },
+    concepts: ['sync-async-communication'],
   },
   {
     id: 'latency-and-throughput',
@@ -54,6 +56,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: "Little's law, tail latency and batching trade-offs are covered; the definitions themselves are assumed.",
     },
+    concepts: ['latency-throughput'],
   },
   {
     id: 'partial-failures',
@@ -70,6 +73,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Cascading failure, failure modes of slow dependencies and degradation are covered; the primer states partial failure explicitly.',
     },
+    concepts: ['distributed-system-model'],
   },
   {
     id: 'timeouts',
@@ -181,6 +185,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Leader-follower, asynchronous lag and quorums are covered across Kafka, PostgreSQL and Redis.',
     },
+    concepts: ['replication'],
   },
   {
     id: 'partitioning',
@@ -218,6 +223,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Eventual consistency, session guarantees, read-your-writes and CAP/PACELC are covered.',
     },
+    concepts: ['consistency-models'],
   },
   {
     id: 'availability',
@@ -234,6 +240,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Availability targets, error budgets and zone failure are covered; the availability definition and redundancy math appear mainly in advanced items.',
     },
+    concepts: ['availability-redundancy'],
   },
   {
     id: 'basic-coordination',
@@ -251,5 +258,6 @@ export default defineFoundations('distributed-systems', [
       ],
       note: 'Quorums, logical clocks, locks and leases are covered; leader election is only at advanced level.',
     },
+    concepts: ['coordination-basics'],
   },
 ])

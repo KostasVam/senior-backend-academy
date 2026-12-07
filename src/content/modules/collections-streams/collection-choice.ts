@@ -806,4 +806,122 @@ export default defineQuestions('collections-streams', 'collection-choice', [
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'collections-choice-008',
+    tags: ['set', 'treeset', 'linkedhashset', 'hashset', 'uniqueness', 'comparator'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'What makes two elements the same in three kinds of set',
+    prompt: 'A user directory keeps names in different kinds of set. What does this program print? The four lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.HashSet;
+          import java.util.LinkedHashSet;
+          import java.util.List;
+          import java.util.Set;
+          import java.util.TreeSet;
+
+          public class Main {
+              public static void main(String[] args) {
+                  Set<String> ci = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+                  ci.add("Ada");
+                  ci.add("bob");
+                  ci.add("ada");
+                  ci.add("BOB");
+                  System.out.println(ci);
+
+                  Set<String> linked = new LinkedHashSet<>(List.of("z", "x", "y"));
+                  linked.add("x");
+                  linked.add("w");
+                  System.out.println(linked);
+
+                  Set<String> common = new TreeSet<>(linked);
+                  common.retainAll(Set.of("y", "w", "q"));
+                  System.out.println(common);
+
+                  System.out.println(ci.contains("ADA") + " " + new HashSet<>(ci).contains("ADA"));
+              }
+          }
+        `,
+        expectedOutput: '[Ada, bob]\n[z, x, y, w]\n[w, y]\ntrue false\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '`[Ada, bob]`, `[z, x, y, w]`, `[w, y]`, `true false`',
+        rationale:
+          'Correct. The case-insensitive `TreeSet` treats "ada" as the same element as "Ada" and keeps the first one added. The `LinkedHashSet` keeps insertion order and ignores the repeated "x". `retainAll` keeps the elements found in both sets, in the order of the sorted copy. Copying into a `HashSet` loses the comparator, so "ADA" no longer matches.',
+      },
+      {
+        id: 'replaces',
+        text: '`[ada, BOB]`, `[z, x, y, w]`, `[w, y]`, `true false`',
+        rationale:
+          'This assumes that adding an equal element replaces the stored one. `add` leaves the existing element in place and returns `false`, so the first spellings "Ada" and "bob" remain.',
+      },
+      {
+        id: 'sorted-linked',
+        text: '`[Ada, bob]`, `[w, x, y, z]`, `[w, y]`, `true false`',
+        rationale:
+          'A `LinkedHashSet` iterates in insertion order, not sorted order. The sorted order in the third line comes from the `TreeSet` copy.',
+      },
+      {
+        id: 'copy-keeps',
+        text: '`[Ada, bob]`, `[z, x, y, w]`, `[w, y]`, `true true`',
+        rationale:
+          'The `HashSet` created by the copy constructor uses `equals` and `hashCode`, not the comparator of the source. "ADA" is not equal to "Ada" as a string, so `contains` returns `false`.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'A **set** holds each element at most once, and the implementation decides what "the same element" means:\n\n- `HashSet` and `LinkedHashSet` use `equals` and `hashCode`. Expected cost of `add`, `contains` and `remove` is constant. `HashSet` makes no promise about iteration order; `LinkedHashSet` iterates in insertion order, and re-adding an element does not move it.\n- `TreeSet` uses its ordering, `compareTo` or the comparator, not `equals`. Two elements for which the comparator returns 0 are the same element, so with `CASE_INSENSITIVE_ORDER`, "Ada" and "ada" collide. Operations cost O(log n), and iteration is in sorted order.\n\nTrace. The `TreeSet` receives "Ada", "bob", then "ada" and "BOB" are duplicates by the comparator and are ignored (the original elements stay): `[Ada, bob]`. The `LinkedHashSet` holds z, x, y; adding "x" does nothing, adding "w" appends: `[z, x, y, w]`. The sorted copy `[w, x, y, z]` keeps the elements that also occur in `{y, w, q}`: `[w, y]`. The comparator-based set finds "ADA", but a `HashSet` copy of it compares with `equals` and does not.\n\nSet operations map to bulk methods: union is `addAll`, intersection is `retainAll`, difference is `removeAll`.',
+    productionImplications:
+      'Pick the set by what must be unique and what order is needed: `HashSet` for fast membership and de-duplication, `LinkedHashSet` when output must be stable (reports, API responses), `TreeSet` for sorted output, range views or a custom notion of equality. A comparator that disagrees with `equals` makes the set inconsistent with the `Set` contract, so mixing it with hash-based collections produces results like the last line. Elements must not change in a way that affects `hashCode` or ordering while they are in the set.',
+    misconceptions: [
+      {
+        claim: 'Every `Set` decides duplicates with `equals`.',
+        correction: 'A `TreeSet` decides with its comparator or `compareTo`. If that disagrees with `equals`, the set behaves differently from a `HashSet` holding the same elements.',
+      },
+      {
+        claim: 'Adding an element that is already present replaces the stored element.',
+        correction: '`add` leaves the existing element in place and returns `false`; the new object is discarded.',
+      },
+    ],
+    modelAnswer:
+      'The TreeSet decides sameness with its comparator, so Ada and ada are one element and the first stays: Ada, bob. The LinkedHashSet keeps insertion order and ignores the second x: z, x, y, w. Copying into a TreeSet sorts it and retainAll keeps w and y. For the last line the tree set finds ADA by comparator, but the HashSet copy uses equals and hashCode, so it is false.',
+    followUps: [
+      {
+        prompt: 'Which set would you choose to de-duplicate a stream of 10 million event ids and keep their first-seen order?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A `LinkedHashSet` keeps first-seen order with constant-time membership, at the cost of extra memory for the links',
+          'If order is not needed, a `HashSet` is lighter; the whole set must fit in memory',
+          'If it does not fit, partition by hash, use a Bloom filter for approximate answers, or de-duplicate in the database',
+        ],
+      },
+    ],
+    prerequisites: ['Hash tables', 'Binary search trees', 'Comparators'],
+    versions: [],
+    references: [
+      { title: 'TreeSet (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/TreeSet.html', kind: 'official' },
+      { title: 'HashSet (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashSet.html', kind: 'official' },
+      { title: 'LinkedHashSet (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/LinkedHashSet.html', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'executed'],
+      limitations:
+        'Checked: program output run on JDK 17.0.15; TreeSet Javadoc 17 (comparator decides equality, consistency with equals). Not verified: HashSet and LinkedHashSet Javadoc pages not fetched by the reviewer; retainAll as intersection is standard Collection behaviour.',
+      fingerprint: '7906e796bad885d2',
+    },
+  },
 ])

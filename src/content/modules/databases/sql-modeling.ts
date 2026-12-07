@@ -1258,4 +1258,585 @@ export default defineQuestions('databases', 'sql-modeling', [
         'Truth tables checked against the PostgreSQL 16 page on logical operators; the options were checked exhaustively in SQLite. De Morgan laws are standard mathematics. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'databases-sql-013',
+    tags: ['tables', 'rows', 'columns', 'data-types', 'duplicate-rows', 'relational-model'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What a table promises about its rows and columns',
+    prompt:
+      'PostgreSQL 16. A team creates the table below with no constraints and loads it from several services.\n\n`CREATE TABLE parcel (code text, weight_kg numeric, scanned_at timestamptz);`\n\nSelect **all** statements that are correct.',
+    options: [
+      {
+        id: 'duplicates',
+        text: 'Two rows with identical values in every column can be stored, because SQL gives rows no identity of their own and no key was declared.',
+        rationale:
+          'Correct. PostgreSQL documents that SQL does not assign unique identifiers to rows, so several completely identical rows are possible. A PRIMARY KEY or UNIQUE constraint is what forbids them.',
+      },
+      {
+        id: 'insertion-order',
+        text: 'A `SELECT * FROM parcel` without `ORDER BY` returns the rows in the order they were inserted, as long as no row has been updated.',
+        rationale:
+          'The documentation says that without a sort step the order is unspecified and must not be relied on. It depends on the plan and on the physical layout, which change with vacuuming, updates and different scan types.',
+      },
+      {
+        id: 'typed-column',
+        text: 'Every value stored in `weight_kg` is a numeric value or NULL, so inserting the text `heavy` into it is rejected.',
+        rationale:
+          'Correct. Each column has a data type that constrains its possible values; a numeric column does not accept arbitrary text. NULL is allowed because no NOT NULL constraint was declared.',
+      },
+      {
+        id: 'every-column-required',
+        text: 'Every row must supply a value in every column, so a row without `scanned_at` cannot be inserted.',
+        rationale:
+          'A column with no NOT NULL constraint accepts NULL, and an INSERT that omits the column stores NULL (or the column default, if one exists). Requiring a value is what NOT NULL is for.',
+      },
+      {
+        id: 'new-column-null',
+        text: 'After `ALTER TABLE parcel ADD COLUMN carrier text`, the existing rows have NULL in the new column.',
+        rationale:
+          'Correct. The new column is filled with its default value, and with NULL when no DEFAULT is given. The number and order of columns is fixed by the table definition; the number of rows varies.',
+      },
+      {
+        id: 'mixed-types',
+        text: 'A column may hold values of different types in different rows when the application needs it.',
+        rationale:
+          'In PostgreSQL a column has one declared type. SQLite is the well-known exception: it uses flexible typing, so it stored the text abc in an INTEGER column in the test run for this item. Do not carry that behaviour to PostgreSQL or Oracle.',
+      },
+    ],
+    answer: ['duplicates', 'typed-column', 'new-column-null'],
+    explanation:
+      'A table is a collection of rows that all have the same columns. The set of columns, their names and their order are part of the table definition, and every column has a data type that restricts its values. The number of rows changes with the data.\n\nTwo points surprise people who learned the relational model from theory. First, a SQL table is a bag, not a set: with no key, identical rows may repeat. Second, a table has no inherent row order, so an order exists only where a query asks for one with `ORDER BY`.\n\nNULL is a marker for a missing value that any column may hold unless `NOT NULL` forbids it. In this table nothing forbids it, which is why the sample statements about required values and duplicates need constraints, covered in the next concepts.\n\nChecked against the PostgreSQL 16 documentation on table basics, ordering rows and altering tables. In SQLite 3.39 the ADD COLUMN result (NULL), duplicate rows and the flexible typing were confirmed by running them.',
+    productionImplications:
+      'A table without a primary key or unique constraint will eventually hold duplicates after a retried job or a double submit, and pagination or deduplication then has no stable handle on a row. Code that depends on insertion order, such as taking the first row of an unordered query, works in testing and breaks after a vacuum, a new index or a parallel plan. Declare the key, the types and NOT NULL up front, and always order explicitly where order matters.',
+    misconceptions: [
+      {
+        claim: 'Rows come back in insertion order unless something reorders them.',
+        correction: 'The order is unspecified. A small test table often looks ordered because a sequential scan reads it in physical order, which is not a promise.',
+      },
+      {
+        claim: 'A table without a primary key rejects duplicate rows, because rows are unique by definition.',
+        correction: 'Uniqueness is a constraint you declare. The relational theory speaks of sets, but a SQL table keeps duplicates unless a key or DISTINCT removes them.',
+      },
+    ],
+    modelAnswer:
+      'A table has fixed, named, typed columns and a variable number of rows. SQL does not give rows an identity, so identical rows are allowed until I declare a key, and it does not promise any row order unless I write ORDER BY. A typed column rejects values of the wrong type, NULL is allowed unless the column is NOT NULL, and a new column starts as NULL for existing rows. SQLite is looser about types, so I would not generalise from it.',
+    followUps: [
+      {
+        prompt: 'What do you add to the table so that two services cannot record the same parcel twice, and what must you decide first?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Decide what identifies a parcel, for example the scan code, and whether it can legitimately repeat',
+          'Declare PRIMARY KEY or UNIQUE on that column; NOT NULL for a primary key',
+          'Expect the constraint to fail on existing duplicates, which must be cleaned first',
+        ],
+      },
+    ],
+    prerequisites: ['Rows and columns of a spreadsheet'],
+    versions: [{ tech: 'SQLite', range: '3.39', note: 'Uses flexible typing, so a text value is stored in an INTEGER column; PostgreSQL rejects it.' }],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Table Basics', url: 'https://www.postgresql.org/docs/16/ddl-basics.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Sorting Rows (ORDER BY)', url: 'https://www.postgresql.org/docs/16/queries-order.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Modifying Tables', url: 'https://www.postgresql.org/docs/16/ddl-alter.html', kind: 'official' },
+    ],
+    hints: ['Which of these would a PRIMARY KEY, a NOT NULL or an ORDER BY change?'],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'PostgreSQL 16 Table Basics, Sorting Rows and Modifying Tables fetched: no unique row identifiers, unspecified order, typed columns, ADD COLUMN gives NULL. SQLite behaviour run. Text rejected by a numeric column is the documented type rule; PostgreSQL itself was not run.',
+      fingerprint: '8383935a78a6b96f',
+    },
+  },
+  {
+    id: 'databases-sql-014',
+    tags: ['relational-algebra', 'selection', 'projection', 'join', 'set-semantics', 'sql'],
+    difficulty: 'intermediate',
+    format: 'sql-analysis',
+    interaction: 'single',
+    title: 'Writing a relational algebra expression as SQL',
+    prompt:
+      'In relational algebra a relation is a **set** of tuples, so it never contains duplicates. Selection is written σ, projection π, and a join with a condition ⋈. The tables are in the exhibit.\n\nWhich query returns exactly the relation defined by the expression below?\n\n`π name ( employee ⋈ employee.dept_id = dept.id  σ dname = \'Ops\' (dept) )`',
+    exhibits: [
+      {
+        id: 'tables',
+        kind: 'code',
+        language: 'sql',
+        title: 'Table contents',
+        code: code`
+          -- employee(id, name, dept_id)     dept(id, dname)
+          -- (1, 'Ana', 1)                   (1, 'Ops')
+          -- (2, 'Ana', 1)                   (2, 'Dev')
+          -- (3, 'Bo', 2)                    (3, 'HR')
+          -- (4, 'Cy', NULL)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'distinct-join',
+        text: "`SELECT DISTINCT e.name FROM employee e JOIN dept d ON d.id = e.dept_id WHERE d.dname = 'Ops'`",
+        rationale:
+          'Correct. The WHERE on dname is the selection (applied to dept before or after the inner join gives the same rows), the join pairs employees with their department, SELECT is the projection, and DISTINCT is needed because the algebra removes duplicates. The result is the single row Ana.',
+      },
+      {
+        id: 'no-distinct',
+        text: "`SELECT e.name FROM employee e JOIN dept d ON d.id = e.dept_id WHERE d.dname = 'Ops'`",
+        rationale:
+          'It returns Ana twice, because two different employees are called Ana and a SQL projection keeps duplicates. As a bag this is a different result from the algebra relation, which is a set.',
+      },
+      {
+        id: 'left-join-on',
+        text: "`SELECT DISTINCT e.name FROM employee e LEFT JOIN dept d ON d.id = e.dept_id AND d.dname = 'Ops'`",
+        rationale:
+          'A condition in the ON clause of a LEFT JOIN decides which rows match but never removes employees. Every employee name (Ana, Bo, Cy) is returned, so the selection on the department is lost.',
+      },
+      {
+        id: 'no-selection',
+        text: '`SELECT DISTINCT e.name FROM employee e JOIN dept d ON d.id = e.dept_id`',
+        rationale: 'The selection σ dname = Ops is missing, so Bo, who works in Dev, is included. The result is Ana and Bo.',
+      },
+      {
+        id: 'wrong-projection',
+        text: "`SELECT DISTINCT d.dname FROM employee e JOIN dept d ON d.id = e.dept_id WHERE d.dname = 'Ops'`",
+        rationale: 'It projects the department name instead of the employee name, so it returns the one row Ops, a different relation.',
+      },
+    ],
+    answer: 'distinct-join',
+    explanation:
+      'Read the expression from the inside out. σ dname = Ops (dept) keeps the department rows whose name is Ops. The join pairs each employee with the department row that has the same id as the employee dept_id. π name keeps only the name column and, because a relation is a set, collapses equal tuples.\n\nIn SQL the three operators map as follows: selection is the WHERE clause, projection is the SELECT list, and the join is JOIN ... ON. The one operator with no automatic counterpart is duplicate removal: SQL query results are bags, so the set semantics of the algebra require DISTINCT.\n\nThe five queries were run in SQLite 3.39 on the exhibit data: the first returns Ana; the second returns Ana twice; the third returns Ana, Bo and Cy; the fourth returns Ana and Bo; the fifth returns Ops. PostgreSQL gives the same results for these standard queries.',
+    productionImplications:
+      'Thinking in algebra helps to check a query: each clause is one operator, and you can reorder selections and joins without changing the result for inner joins. The set versus bag gap is the practical trap: a report written as a projection over a join counts people twice, and a DISTINCT added later to hide it can also hide a real data problem.',
+    misconceptions: [
+      {
+        claim: 'SELECT is the selection operator.',
+        correction: 'The SQL SELECT list is the projection π. The selection σ, which filters rows, is the WHERE clause.',
+      },
+      {
+        claim: 'A SQL query returns a relation, so duplicates are removed automatically.',
+        correction: 'A SQL result is a bag. DISTINCT, or UNION instead of UNION ALL, is what gives set behaviour.',
+      },
+    ],
+    modelAnswer:
+      'Selection becomes the WHERE clause on the department name, the join becomes an inner join on dept_id equal to the department id, and the projection is the select list with the employee name. Because an algebra relation is a set, I need DISTINCT, otherwise the two employees called Ana give two rows. A left join with the condition in ON would keep every employee, so that is wrong.',
+    followUps: [
+      {
+        prompt: 'Write the algebra for the employees who work in no department, and the SQL for it.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'π name (employee) minus the projection of employee joined with dept, using the set difference',
+          'In SQL, an anti-join: NOT EXISTS, or LEFT JOIN with WHERE d.id IS NULL',
+          'Cy has a NULL dept_id, so a plain join drops the row and NOT IN can misbehave with NULLs',
+        ],
+      },
+    ],
+    prerequisites: ['Sets and set operations', 'Basic SELECT with WHERE and JOIN'],
+    versions: [],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Table Expressions (joins)', url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Combining Queries (UNION, INTERSECT, EXCEPT)', url: 'https://www.postgresql.org/docs/16/queries-union.html', kind: 'official' },
+    ],
+    hints: ['Which operator removes duplicate tuples in the algebra, and which SQL keyword does that?', 'Where does the ON condition of a LEFT JOIN differ from WHERE?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'],
+      limitations: 'All five queries re-run in SQLite 3.39.4 on the exhibit data (Ana; Ana twice; Ana Bo Cy; Ana Bo; Ops). Algebra notation not checked against a textbook; PostgreSQL gives the same results for standard joins but was not run.',
+      fingerprint: '5f9b59d7080ba077',
+    },
+  },
+  {
+    id: 'databases-sql-015',
+    tags: ['insert', 'update', 'delete', 'where-clause', 'default-values', 'row-count', 'sql'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Four data-changing statements and the rows each one touches',
+    prompt:
+      'The script runs four statements in order and records how many rows each one affected. It uses SQLite through Python, but all four statements are standard SQL and behave the same in PostgreSQL.\n\nWhat does it print?',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'dml.py',
+        code: code`
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          cur = db.cursor()
+          cur.execute("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 0)")
+          counts = []
+          for sql in [
+              "INSERT INTO item (id, name) VALUES (1, 'a'), (2, 'b'), (3, 'c')",
+              "UPDATE item SET qty = qty + 5 WHERE id <= 2",
+              "DELETE FROM item WHERE qty = 0",
+              "UPDATE item SET qty = 1",
+          ]:
+              cur.execute(sql)
+              counts.append(cur.rowcount)
+          print(counts)
+          print(cur.execute("SELECT * FROM item ORDER BY id").fetchall())
+        `,
+        expectedOutput: "[3, 2, 1, 2]\n[(1, 'a', 1), (2, 'b', 1)]\n",
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: "`[3, 2, 1, 2]` then `[(1, 'a', 1), (2, 'b', 1)]`",
+        rationale:
+          'Correct. The INSERT omits qty, so the default 0 is stored in all three rows. The first UPDATE changes rows 1 and 2 to 5. The DELETE removes the one row still at 0 (id 3). The last UPDATE has no WHERE, so it changes every row that exists at that point, which is two, to 1.',
+      },
+      {
+        id: 'insert-one',
+        text: "`[1, 2, 1, 2]` then `[(1, 'a', 1), (2, 'b', 1)]`",
+        rationale: 'A multi-row INSERT counts every row it adds. One statement with three value lists inserts three rows, so the first count is 3.',
+      },
+      {
+        id: 'null-default',
+        text: "`[3, 2, 0, 3]` then `[(1, 'a', 1), (2, 'b', 1), (3, 'c', 1)]`",
+        rationale:
+          'This assumes an omitted column becomes NULL. Here the column has DEFAULT 0 and NOT NULL, so row 3 holds 0, the DELETE removes it, and the last UPDATE then touches two rows.',
+      },
+      {
+        id: 'no-where-noop',
+        text: "`[3, 2, 1, 0]` then `[(1, 'a', 5), (2, 'b', 5)]`",
+        rationale: 'An UPDATE without WHERE is legal and applies to all rows of the table. It does not wait for a condition, so it changes the two remaining rows to 1.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'Each data-changing statement works on the rows that exist when it runs, and a WHERE clause decides which of them it touches.\n\n1. `INSERT` adds three rows. Columns that are not listed receive their default, here 0 for qty.\n2. `UPDATE ... WHERE id <= 2` changes rows 1 and 2 only: qty becomes 5. Two rows affected.\n3. `DELETE ... WHERE qty = 0` removes the only row that still has qty 0, the row with id 3. One row affected.\n4. `UPDATE item SET qty = 1` has no WHERE clause, so it applies to all rows of the table. Only rows 1 and 2 remain, so two rows are affected and both end with qty 1.\n\nThe script was run on SQLite 3.39.4 and printed exactly the expected output. PostgreSQL reports the same counts in its command tags (INSERT 0 3, UPDATE 2, DELETE 1, UPDATE 2). The PostgreSQL documentation states that omitting WHERE in an UPDATE means all rows are updated.',
+    productionImplications:
+      'A missing WHERE in an UPDATE or DELETE is one of the classic production incidents, and the database will not stop you. Run data fixes inside a transaction, check the affected-row count before committing, and prefer matching on the primary key. Many teams run the same WHERE as a SELECT first.',
+    misconceptions: [
+      {
+        claim: 'An UPDATE or DELETE without WHERE is rejected by the database as unsafe.',
+        correction: 'It is valid SQL and applies to every row. Some clients and extensions add a guard, but the database itself does not.',
+      },
+      {
+        claim: 'An omitted column in an INSERT is always stored as NULL.',
+        correction: 'It receives the column default if there is one, and NULL only when there is no default. A NOT NULL column without default makes the INSERT fail.',
+      },
+    ],
+    modelAnswer:
+      'The insert adds three rows with qty defaulting to 0, so it reports 3. The first update touches ids 1 and 2 and reports 2. The delete removes the row that is still at 0, id 3, so 1. The last update has no where clause, so it hits every remaining row, two, and sets qty to 1. Output is 3, 2, 1, 2 and then ids 1 and 2 with qty 1.',
+    followUps: [
+      {
+        prompt: 'How do you make a data fix with a wrong WHERE recoverable?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Run it in an explicit transaction and inspect the row count and a sample before COMMIT',
+          'RETURNING (PostgreSQL) shows the changed rows',
+          'Preview with the same WHERE in a SELECT, and keep a backup of the affected rows',
+        ],
+      },
+    ],
+    prerequisites: ['Basic SQL syntax'],
+    versions: [{ tech: 'SQLite', range: '3.39', note: 'The script ran on SQLite; PostgreSQL gives the same counts through command tags.' }],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Updating Data', url: 'https://www.postgresql.org/docs/16/dml-update.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Inserting Data', url: 'https://www.postgresql.org/docs/16/dml-insert.html', kind: 'official' },
+    ],
+    hints: ['Track the table after every statement, not only at the end.'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'],
+      limitations: 'Script re-run (Python 3.11, SQLite 3.39.4): [3, 2, 1, 2] and the final rows. PostgreSQL Updating and Deleting pages fetched (no WHERE affects all rows). PostgreSQL command tags and the default-value rule on the INSERT page were not checked.',
+      fingerprint: 'bf7b7bb9b2a69495',
+    },
+  },
+  {
+    id: 'databases-sql-016',
+    tags: ['inner-join', 'left-join', 'cross-join', 'full-outer-join', 'join-cardinality', 'sql'],
+    difficulty: 'foundational',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'How many rows each kind of join returns',
+    prompt:
+      'Two tables each hold one column, and the second contains a repeated value. Their contents are in the exhibit.\n\nMatch each query with the number of rows it returns. Each count is used at most once, and one count is not used.',
+    exhibits: [
+      {
+        id: 'data',
+        kind: 'code',
+        language: 'sql',
+        title: 'Table contents',
+        code: code`
+          -- a.x: 1, 2, 3
+          -- b.y: 2, 3, 3, 4
+        `,
+      },
+    ],
+    left: [
+      { id: 'inner', text: '`SELECT * FROM a JOIN b ON a.x = b.y`' },
+      { id: 'left', text: '`SELECT * FROM a LEFT JOIN b ON a.x = b.y`' },
+      { id: 'cross', text: '`SELECT * FROM a CROSS JOIN b`' },
+      { id: 'full', text: '`SELECT * FROM a FULL JOIN b ON a.x = b.y`' },
+    ],
+    right: [
+      { id: 'three', text: '3 rows' },
+      { id: 'four', text: '4 rows' },
+      { id: 'five', text: '5 rows' },
+      { id: 'seven', text: '7 rows' },
+      { id: 'twelve', text: '12 rows' },
+    ],
+    pairs: { inner: 'three', left: 'four', cross: 'twelve', full: 'five' },
+    explanation:
+      'Start from the inner join, because every outer join is defined as an inner join plus the unmatched rows.\n\n- **Inner join**: one row per matching pair. The value 2 matches once, and 3 matches the two rows with 3 in b. That is 1 + 2 = 3 rows. The values 1 and 4 have no partner and disappear.\n- **Left join**: the 3 inner rows plus one row for each row of a without a match. The value 1 has no match, so it is kept with NULLs for b: 4 rows.\n- **Cross join**: every combination of a row of a with a row of b, 3 × 4 = 12 rows. It needs no condition.\n- **Full join**: the 3 inner rows, plus the unmatched row of a (1), plus the unmatched row of b (4): 5 rows.\n\nThe unused count 7 is a distractor, for example the result of stacking both tables with UNION ALL (3 + 4). All four queries were run in SQLite 3.39, which supports FULL JOIN since version 3.39, and returned 3, 4, 12 and 5. PostgreSQL defines the joins in the same way.',
+    productionImplications:
+      'The row count of a join is a sanity check that catches many bugs: a join on a column that is not unique multiplies rows, so a sum over the joined result is inflated; an inner join where an outer join was meant silently drops the rows without a partner. Before trusting a query, estimate the expected row count from the cardinality of the keys: one-to-one, one-to-many or many-to-many.',
+    misconceptions: [
+      {
+        claim: 'A join never returns more rows than the larger of its two inputs.',
+        correction: 'When the key repeats on both sides, matches multiply. The inner join here has 3 rows, but a cross join, the extreme case, returns the product of the row counts.',
+      },
+      {
+        claim: 'A LEFT JOIN returns exactly one row per row of the left table.',
+        correction: 'It returns at least one row for each left row. A left row with several matches appears once per match.',
+      },
+    ],
+    modelAnswer:
+      'I count matching pairs first: 2 matches once and 3 matches twice, so the inner join has three rows. The left join adds the unmatched row 1, so four. The cross join is three times four, twelve, with no condition. The full join adds both unmatched rows, 1 from a and 4 from b, to the three matches, so five.',
+    followUps: [
+      {
+        prompt: 'The left join is followed by WHERE b.y IS NULL. What does the query return, and what is it called?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'One row: the row of a without a match, the value 1',
+          'It is an anti-join, the rows of a with no partner in b',
+          'NOT EXISTS expresses the same intent and is safer when b.y can be NULL',
+        ],
+      },
+    ],
+    prerequisites: ['Basic SELECT', 'Tables, rows and columns'],
+    versions: [{ tech: 'SQLite', range: '3.39+', note: 'FULL JOIN and RIGHT JOIN are supported from SQLite 3.39.0.' }],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Joined Tables', url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html', kind: 'official' },
+    ],
+    hints: ['Count the matching pairs of the inner join first, then add the unmatched rows.'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'],
+      limitations: 'Counts 3, 4, 12, 5 and the UNION ALL count 7 re-run in SQLite 3.39.4. Join definitions are standard; the PostgreSQL Joined Tables page was not re-read and PostgreSQL was not run.',
+      fingerprint: '29a70bf8ad781d03',
+    },
+  },
+  {
+    id: 'databases-sql-017',
+    tags: ['aggregation', 'group-by', 'having', 'count', 'null-semantics', 'sql'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'COUNT, DISTINCT and SUM over a column with NULLs, with HAVING',
+    prompt:
+      'The script groups payments by customer and keeps only the groups with at least two rows. It uses SQLite through Python, but the query is standard SQL and returns the same values on PostgreSQL.\n\nWhat does it print? Python shows SQL NULL as `None`.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        title: 'aggregates.py',
+        code: code`
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          db.executescript("""
+              CREATE TABLE payment (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, amount INTEGER);
+              INSERT INTO payment (customer_id, amount)
+              VALUES (1, 10), (1, 10), (1, NULL), (2, NULL), (2, NULL), (3, 5);
+          """)
+          print(db.execute("""
+              SELECT customer_id, COUNT(*), COUNT(amount), COUNT(DISTINCT amount), SUM(amount)
+              FROM payment
+              GROUP BY customer_id
+              HAVING COUNT(*) >= 2
+              ORDER BY customer_id
+          """).fetchall())
+        `,
+        expectedOutput: '[(1, 3, 2, 1, 20), (2, 2, 0, 0, None)]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'correct',
+        text: '`[(1, 3, 2, 1, 20), (2, 2, 0, 0, None)]`',
+        rationale:
+          'Correct. COUNT(*) counts rows: 3 and 2. COUNT(amount) skips NULL: 2 and 0. COUNT(DISTINCT amount) counts distinct non-NULL values: 1 (the value 10) and 0. SUM skips NULL, and the sum of no non-NULL values is NULL, not 0. Customer 3 has only one row and is removed by HAVING.',
+      },
+      {
+        id: 'nulls-counted',
+        text: '`[(1, 3, 3, 1, 20), (2, 2, 2, 0, 0)]`',
+        rationale: 'COUNT(column) counts only non-NULL values, so it is 2 for customer 1 and 0 for customer 2. SUM of values that are all NULL is NULL, not 0.',
+      },
+      {
+        id: 'distinct-not-applied',
+        text: '`[(1, 3, 2, 2, 20), (2, 2, 0, 0, None)]`',
+        rationale: 'COUNT(DISTINCT amount) counts each distinct value once, so the two rows of value 10 count as 1.',
+      },
+      {
+        id: 'count-star-skips-null',
+        text: '`[(1, 2, 2, 1, 20)]`',
+        rationale:
+          'COUNT(*) counts rows whatever their values, so customer 1 has 3 and customer 2 has 2 and both pass `HAVING COUNT(*) >= 2`. Only COUNT(column) ignores NULLs.',
+      },
+      {
+        id: 'having-ignored',
+        text: '`[(1, 3, 2, 1, 20), (2, 2, 0, 0, None), (3, 1, 1, 1, 5)]`',
+        rationale: 'HAVING filters whole groups after aggregation. Customer 3 forms a group of one row, and 1 is not at least 2, so the group is removed.',
+      },
+    ],
+    answer: 'correct',
+    explanation:
+      'The query is evaluated in this order: FROM, then GROUP BY forms one group per customer, then the aggregates are computed per group, then HAVING removes the groups that fail its condition, and finally ORDER BY sorts.\n\nThe four aggregates differ only in what they look at:\n\n- `COUNT(*)` counts the rows of the group.\n- `COUNT(amount)` counts the rows whose amount is not NULL.\n- `COUNT(DISTINCT amount)` counts the different non-NULL values.\n- `SUM(amount)` adds the non-NULL values, and gives NULL when there are none.\n\nThe PostgreSQL documentation states these rules: count(*) computes the number of input rows, count of an expression the number of rows where it is not null, most aggregates skip nulls, and sum of no rows returns null. The script was run on SQLite 3.39.4 and printed the expected output. The documentation page for aggregate functions does not discuss DISTINCT; the DISTINCT result was confirmed by running.',
+    productionImplications:
+      'An average over a nullable column silently excludes the NULL rows, so a metric can look healthy while a third of the data is missing. Use COUNT(*) when you mean rows, COUNT(column) when you mean values, and COALESCE(SUM(x), 0) when an empty or all-NULL group must show zero. Put row filters in WHERE, which runs before grouping and lets the database discard rows early, and use HAVING only for conditions on aggregates.',
+    misconceptions: [
+      {
+        claim: 'COUNT(column) and COUNT(*) always return the same number.',
+        correction: 'They differ whenever the column contains NULL. COUNT(column) skips NULL values.',
+      },
+      {
+        claim: 'SUM over a group of NULLs is 0.',
+        correction: 'It is NULL. Use COALESCE to turn it into 0 where a number is needed.',
+      },
+    ],
+    modelAnswer:
+      'Group one has three rows, two non-NULL amounts, both 10, so count star is 3, count of amount is 2, count distinct is 1 and the sum is 20. Group two has two rows with NULL amounts, so 2, 0, 0, and the sum is NULL because there are no values to add. Customer three has one row and having removes it.',
+    followUps: [
+      {
+        prompt: 'When would you move the condition amount IS NOT NULL from HAVING to WHERE, and does the result change?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A condition on a single row belongs in WHERE: it filters before grouping',
+          'HAVING can only test group-level values or grouped columns',
+          'Moving it changes counts such as COUNT(*) because the NULL rows no longer enter the groups',
+        ],
+      },
+    ],
+    prerequisites: ['Basic SELECT', 'NULL as a missing value'],
+    versions: [{ tech: 'SQLite', range: '3.39', note: 'The script ran on SQLite; the aggregates are standard SQL.' }],
+    references: [
+      { title: 'PostgreSQL 16 documentation: Aggregate Functions', url: 'https://www.postgresql.org/docs/16/functions-aggregate.html', kind: 'official' },
+      { title: 'PostgreSQL 16 documentation: Grouping and HAVING', url: 'https://www.postgresql.org/docs/16/queries-table-expressions.html', kind: 'official' },
+    ],
+    hints: ['Compute the five values for each customer by hand, then apply HAVING to the groups.'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'],
+      limitations: 'Script re-run (Python 3.11, SQLite 3.39.4) and prints the keyed tuple. Aggregate and NULL rules as quoted from the PostgreSQL 16 aggregate page by the author, not re-fetched. PostgreSQL not run.',
+      fingerprint: '595c0e0bb6db734c',
+    },
+  },
+  {
+    id: 'databases-sql-018',
+    tags: ['normalization', 'update-anomaly', 'functional-dependency', 'second-normal-form', 'schema-design'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What goes wrong when one table mixes facts about students and courses',
+    prompt:
+      'A university stores enrolments in one table whose primary key is the pair (`student_id`, `course_id`):\n\n`enrollment(student_id, course_id, student_name, course_title, grade)`\n\nA student has one name and a course has one title, whatever the enrolments are. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'update',
+        text: 'Renaming a course means updating every enrolment row of that course; a missed row leaves the same course with two titles.',
+        rationale:
+          'Correct. The title is a fact about the course, but it is stored once per enrolment. This redundancy is the source of the update anomaly.',
+      },
+      {
+        id: 'insert',
+        text: 'A new course that nobody has enrolled in yet cannot be recorded without inventing a student, because both key columns must have a value.',
+        rationale: 'Correct. This is the insertion anomaly: a fact about a course can only be stored together with an enrolment.',
+      },
+      {
+        id: 'delete',
+        text: 'Deleting the last enrolment of a course also deletes the course title, so the fact that the course exists is lost.',
+        rationale: 'Correct. This is the deletion anomaly: removing one fact removes another that was stored in the same row.',
+      },
+      {
+        id: 'partial-dependency',
+        text: 'The cause is that `student_name` depends only on `student_id` and `course_title` only on `course_id`, each on part of the key, which breaks second normal form.',
+        rationale:
+          'Correct. A non-key column that depends on only part of a composite key is a partial dependency. Splitting into student, course and enrolment tables removes it: each fact is then stored once.',
+      },
+      {
+        id: 'index',
+        text: 'Adding an index on `course_id` removes the anomalies, because lookups of a course become unique.',
+        rationale: 'An index speeds up lookups. It does not change how many rows repeat the title, so the redundancy and the anomalies remain.',
+      },
+      {
+        id: 'first-normal-form',
+        text: 'The table is not in first normal form because it has five columns.',
+        rationale:
+          'First normal form concerns atomic values and no repeating groups, not the number of columns. The table has atomic values, so the problem is a dependency on part of the key, not first normal form.',
+      },
+    ],
+    answer: ['update', 'insert', 'delete', 'partial-dependency'],
+    explanation:
+      'Normalization starts from **functional dependencies**: a column A determines a column B when each value of A goes with exactly one value of B. Here `student_id` determines `student_name`, and `course_id` determines `course_title`, while only the pair determines `grade`.\n\nBecause the key is the pair, the name and the title are stored once for every enrolment. That redundancy is the cause of the three anomalies: **update** (change one copy, miss another), **insertion** (cannot store a course without an enrolment) and **deletion** (deleting an enrolment deletes the course fact).\n\nThe repair follows from the dependencies: `student(student_id, student_name)`, `course(course_id, course_title)` and `enrollment(student_id, course_id, grade)` with foreign keys. Each fact now lives in exactly one row. In normal-form terms, the original table violates second normal form, since non-key columns depend on part of the key. Third normal form addresses the related case where a non-key column depends on another non-key column.',
+    productionImplications:
+      'Redundant copies of a fact drift apart in production: addresses, prices and product names stored in many rows become inconsistent after a partial update or a failed batch. Finding the dependencies before designing the tables is cheaper than cleaning the data afterwards. Denormalization is still legitimate, for reads or reporting, but then you own the job of keeping copies in sync.',
+    misconceptions: [
+      {
+        claim: 'Normalization is about reducing the number of columns or making tables smaller.',
+        correction: 'It is about storing each fact once, driven by dependencies between columns. It usually produces more tables with fewer repeated values.',
+      },
+      {
+        claim: 'An index or a constraint on the repeated column fixes the redundancy.',
+        correction: 'Neither removes the duplicated values. A constraint can reject a contradiction, but only a design change removes the repetition.',
+      },
+    ],
+    modelAnswer:
+      'The name depends only on the student and the title only on the course, so they repeat on every enrolment. Renaming a course must touch many rows, a course without students cannot be stored, and deleting the last enrolment loses the course. That is a partial dependency on the composite key, a second normal form violation. I would split it into student, course and enrolment tables with foreign keys.',
+    followUps: [
+      {
+        prompt: 'The enrolment table also stores `advisor_name` and `advisor_room`, and the room depends on the advisor. What is that, and how do you fix it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A transitive dependency: non-key column advisor_room depends on another non-key column, advisor_name; third normal form',
+          'Move advisor facts to an advisor table keyed by advisor and reference it',
+          'Check what actually identifies an advisor before choosing the key',
+        ],
+      },
+    ],
+    prerequisites: ['Primary keys', 'Tables, rows and columns'],
+    versions: [],
+    references: [
+      {
+        title: 'Microsoft Learn: Database normalization description',
+        url: 'https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description',
+        kind: 'article',
+      },
+      { title: 'C. J. Date: An Introduction to Database Systems', kind: 'book', locator: 'Chapters on functional dependencies and further normalization' },
+    ],
+    hints: ['Which column or columns determine student_name? Which determine course_title?'],
+    estimatedSeconds: 150,
+    review: {
+      status: 'draft',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      limitations: 'Stays draft. Reasoned from functional dependencies; the Microsoft Learn page supports redundancy, insertion problems and 3NF but is informal about 2NF. The formal partial-dependency definition and the Date chapter were not checked against an authoritative source.',
+    },
+  },
 ])

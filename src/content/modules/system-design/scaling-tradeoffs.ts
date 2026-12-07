@@ -860,4 +860,221 @@ export default defineQuestions('system-design', 'scaling-tradeoffs', [
     estimatedSeconds: 720,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', checks: ['explanation', 'rubric', 'references', 'claims'], by: 'second-model', limitations: 'DR strategies, RTO and RPO, async and sync replication and failover caution were checked against AWS and PostgreSQL docs. Recovery times are not quoted. The recommendation and cost reasoning are judgement, read for balance.', fingerprint: '4c7a1077aab4e68c' },
   },
+  {
+    id: 'sysdesign-scaling-009',
+    tags: ['cpu-pipeline', 'throughput', 'latency', 'instruction-level-parallelism'],
+    difficulty: 'intermediate',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Cycles for a stream of instructions in a pipeline',
+    prompt:
+      'A simple processor has a **5-stage pipeline** (fetch, decode, execute, memory access, write back). Every stage takes one clock cycle, a new instruction enters the pipeline every cycle, and **nothing ever stalls**: the 1,000 instructions are independent, with no branches and no cache misses.\n\nHow many cycles pass from the start of the first instruction until the last of the 1,000 instructions has completed?',
+    unit: 'cycles',
+    expected: 1004,
+    fullWithinPct: 1,
+    explanation:
+      'The first instruction needs all 5 cycles to travel through the stages. After that, the pipeline is full and one instruction completes every cycle, so the remaining 999 complete in 999 more cycles: 5 + 999 = **1,004** cycles, or k + n - 1 for k stages and n instructions.\n\nWithout overlap each instruction would occupy the processor for 5 cycles, which gives 5,000 cycles for the same work. The speedup approaches the number of stages (here 4.98x). Pipelining raises **throughput**, the instructions completed per cycle. It does not shorten the **latency** of one instruction, which is still 5 cycles or slightly more.',
+    productionImplications:
+      'The ideal rate of about one instruction per cycle is the best case. Real programs fall below it whenever the pipeline stalls: on data that is not yet available, on mispredicted branches and on cache misses. That is why "the CPU is busy" says little about how much useful work is done, and why instructions per cycle is a more informative counter than CPU utilisation.',
+    misconceptions: [
+      {
+        claim: 'A 5-stage pipeline makes each instruction 5 times faster.',
+        correction: 'Each instruction still takes at least 5 cycles. The gain is that a new one completes every cycle, a throughput gain.',
+      },
+      {
+        claim: 'The answer is 5 x 1,000 = 5,000, since each instruction passes 5 stages.',
+        correction: 'Stages of different instructions overlap. Only the first instruction pays the full fill time of the pipeline.',
+      },
+    ],
+    modelAnswer:
+      'The first instruction takes five cycles to get through the stages. After that the pipeline is full, so one instruction finishes each cycle and the other 999 take 999 more cycles, which makes 1,004. Without pipelining it would be 5,000, so throughput improves nearly fivefold, while the latency of a single instruction stays at five cycles.',
+    followUps: [
+      {
+        prompt: 'Name three things that stop real code from reaching one instruction per cycle.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Data hazards: an instruction needs a result that an earlier one has not produced yet',
+          'Control hazards: a mispredicted branch discards the work fetched down the wrong path',
+          'Memory stalls: a cache miss leaves the instruction waiting for data',
+        ],
+      },
+    ],
+    prerequisites: ['Clock cycles', 'Throughput versus latency'],
+    versions: [],
+    references: [
+      {
+        title: 'Instruction pipelining: overlapping stages, hazards, stalls and flushes',
+        url: 'https://en.wikipedia.org/wiki/Instruction_pipelining',
+        kind: 'article',
+      },
+    ],
+    hints: ['How long until the first instruction completes, and what is the completion rate after that?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: '6d085b3ab7c0325a',
+      limitations:
+        '5 + 999 = 1,004 cycles (k + n - 1), 5,000 without overlap and the 4.98x speedup computed in Python 3.11; throughput versus latency and hazards checked against the fetched Wikipedia pipelining page. Not verified: Wikipedia does not state the k + n - 1 formula.',
+    },
+  },
+  {
+    id: 'sysdesign-scaling-010',
+    tags: ['branch-prediction', 'cpu-pipeline', 'performance', 'sorted-data'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Why the same loop runs faster on sorted data',
+    prompt:
+      'A service sums the `amount` of every record whose `amount` is at least 500 in an array of 10 million records, using a plain loop with an `if`. The records arrive in random order. A developer sorts the array by `amount` first (the sort is done outside the timed section). The filter loop, which performs exactly the same comparisons and additions on the same array, becomes about three times faster, and hardware counters show far fewer branch mispredictions.\n\nWhich explanation fits best?',
+    options: [
+      {
+        id: 'predictor',
+        text: 'On random data the `if` is unpredictable, so the processor often guesses wrong and discards speculative work. Sorted data gives long runs of one outcome, which the predictor gets right.',
+        rationale:
+          'Correct. A mispredicted branch flushes the pipeline, which costs on the order of 10 to 20 cycles. Sorting changes the data pattern, not the number of operations, so the predictor stops missing.',
+      },
+      {
+        id: 'cache',
+        text: 'Sorted values are stored closer together, so more of them fit in the CPU cache and the loop causes far fewer cache misses than it did on the random order.',
+        rationale:
+          'The loop still reads the same 10 million records in the same sequential order; sorting does not change how many cache lines are touched. Cache misses are not what the counters show.',
+      },
+      {
+        id: 'fewer-comparisons',
+        text: 'On sorted data the loop makes fewer comparisons, because once a value is below 500 all the following ones can be skipped by the loop.',
+        rationale:
+          'The loop in the question has no early exit: it still compares every record. The number of comparisons is identical, as the prompt states.',
+      },
+      {
+        id: 'memory-bandwidth',
+        text: 'Sorting moves the array into a faster level of memory, so the loop is limited by memory bandwidth much less often than before.',
+        rationale:
+          'Sorting rearranges values within the same memory. It does not move the array to a different level of the memory hierarchy.',
+      },
+    ],
+    answer: 'predictor',
+    explanation:
+      'A pipelined CPU starts later instructions before an earlier branch is resolved, so it must **predict** which way the branch goes. A correct guess costs nothing. A wrong guess means the speculative work is thrown away and the pipeline restarts from the correct path, a penalty of about 10 to 20 cycles on modern processors. For a branch whose outcome is random, about half the guesses are wrong; for a branch that goes the same way for long stretches, almost none are.\n\nSorting makes the comparison outcome a long run of "no" followed by a long run of "yes". Nothing else changes, which is the clue: same work, same memory, different speed. The effect can disappear if the compiler or JIT turns the `if` into a branch-free conditional move; it depends on the code generated, so measure rather than assume.',
+    productionImplications:
+      'Data-dependent branches in hot loops (filters, parsing, validation, comparators) can cost several times more on unpredictable data. Profiling counters such as branch-misses show it. Remedies are to restructure data so that branches become predictable (sorting, partitioning, bucketing), to use branch-free forms where the compiler allows, and to benchmark with realistic data, since a benchmark on sorted or constant input hides the cost.',
+    misconceptions: [
+      {
+        claim: 'If two loops do the same operations, they run at the same speed.',
+        correction: 'Speed also depends on how well the hardware can predict and overlap the work. The same instructions can run at very different rates on different data.',
+      },
+      {
+        claim: 'A faster loop on sorted data must come from the cache.',
+        correction: 'Cache effects come from the memory access pattern. Here the access pattern is the same; the branch pattern changed.',
+      },
+    ],
+    modelAnswer:
+      'It is branch prediction. The processor speculates past the if, and when it guesses wrong it flushes the pipeline, which costs on the order of ten to twenty cycles. With random amounts the branch is close to a coin flip, so it mispredicts often. Sorted, the outcomes come in two long runs, so the predictor is almost always right. The hardware counters showing fewer branch misses confirm it, and I would check that a conditional move is not hiding the effect.',
+    followUps: [
+      {
+        prompt: 'The array must stay in arrival order. How could you still avoid mispredictions in this loop?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Write the condition as arithmetic or a conditional move so there is no branch to predict, if the compiler or JIT supports it',
+          'Or partition once and reuse: sort or bucket a copy if the filter runs many times',
+          'Measure with realistic data and branch-miss counters before and after',
+        ],
+      },
+    ],
+    prerequisites: ['Instruction pipeline', 'Cache lines'],
+    versions: [],
+    references: [
+      {
+        title: 'Branch predictor: prediction, misprediction penalty and flushing',
+        url: 'https://en.wikipedia.org/wiki/Branch_predictor',
+        kind: 'article',
+      },
+      {
+        title: 'Instruction pipelining: control hazards and flushes',
+        url: 'https://en.wikipedia.org/wiki/Instruction_pipelining',
+        kind: 'article',
+      },
+    ],
+    hints: ['The array, the comparisons and the additions are all unchanged. What does change between the two runs?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: 'a427ec725b1b32bf',
+      limitations:
+        'Key checked: the 10 to 20 cycle misprediction delay and flush are on the fetched Wikipedia branch-predictor and pipelining pages; the loop is a scenario, the 3x speedup is not measured. Not verified: no benchmark was run, and the JIT conditional-move caveat was not checked.',
+    },
+  },
+  {
+    id: 'sysdesign-scaling-011',
+    tags: ['hdd', 'random-io', 'iops', 'storage', 'latency'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Random reads per second from one spinning disk',
+    prompt:
+      'A 7,200 rpm hard disk has an average **seek time of 9 ms** and an average **rotational latency of 4.17 ms** (half a revolution). After the head is positioned, the time to transfer one 4 KB block is negligible. Each read is at a random location.\n\nAt most how many random 4 KB reads per second can one disk perform?',
+    unit: 'reads per second',
+    expected: 76,
+    fullWithinPct: 5,
+    partialWithinFactor: 2,
+    explanation:
+      'Every random read pays the seek and the rotational wait before any data moves: 9 ms + 4.17 ms = 13.17 ms. One second holds 1,000 / 13.17 = about **76** such reads. The result is an upper bound for one request at a time, since transfer time was ignored.\n\nCompare an SSD, which has no moving parts: the SSD article gives random access times of roughly 0.05 to 0.2 ms for consumer NAND drives, so one request at a time reaches thousands of reads per second. Sequential access avoids most seeks, which is why disks suit append-only logs far better than scattered updates.\n\nThe average rotational latency of 4.17 ms at 7,200 rpm is half of 60 / 7,200 s; both the seek and the rotation figures are from the cited article, and the division was computed in Python 3.11.',
+    productionImplications:
+      'Random I/O on spinning disks caps database and index workloads at about a hundred operations per second per spindle, which is why older systems used many disks, large caches and sequential logs. On SSDs the cap is far higher but not unlimited, and cloud volumes add provisioned IOPS and throughput limits. Look at IOPS and latency, not only throughput, when sizing storage for a random-access workload.',
+    misconceptions: [
+      {
+        claim: 'A disk that reads 150 MB per second can do 150 MB / 4 KB, about 37,000 random reads per second.',
+        correction: 'The throughput figure applies to sequential reads. Random reads are limited by positioning time, so the same disk delivers a small fraction of that.',
+      },
+      {
+        claim: 'Rotational latency is the time of a full revolution.',
+        correction: 'On average the wanted sector is half a revolution away, so the average wait is half of 60 / rpm.',
+      },
+    ],
+    modelAnswer:
+      'Each random read costs a seek of about nine milliseconds plus on average half a revolution, 4.17 milliseconds at 7,200 rpm, so about 13 milliseconds. One second divided by 13.17 milliseconds is roughly 76 reads per second. An SSD has no moving parts and answers in tens to hundreds of microseconds, so it handles thousands of times more random reads, which is why random-access workloads moved to flash.',
+    followUps: [
+      {
+        prompt: 'A workload needs 3,800 random reads per second from spinning disks. Roughly how many disks does that need, and what else could you do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'About 3,800 / 76 = 50 disks, if the load spreads evenly',
+          'Cache the hot data in memory, use SSDs, or make the access pattern sequential (batching, log-structured storage)',
+        ],
+      },
+    ],
+    prerequisites: ['Latency versus throughput', 'Memory hierarchy'],
+    versions: [],
+    references: [
+      {
+        title: 'Hard disk drive performance characteristics: seek time and rotational latency',
+        url: 'https://en.wikipedia.org/wiki/Hard_disk_drive_performance_characteristics',
+        kind: 'article',
+      },
+      {
+        title: 'Solid-state drive: random access times compared with hard disks',
+        url: 'https://en.wikipedia.org/wiki/Solid-state_drive',
+        kind: 'article',
+      },
+    ],
+    hints: ['What must the disk do before it can read the block, and how long does that take on average?'],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      fingerprint: '63d8af1e8e24a139',
+      limitations:
+        '9 + 4.17 = 13.17 ms and 76 reads per second computed in Python 3.11; seek 9 ms (desktop) and rotational latency per rpm checked against the fetched Wikipedia HDD page; SSD 0.05 to 0.2 ms from a page summary. Not verified: the 3,800 reads follow-up divides to 50 only.',
+    },
+  },
 ])

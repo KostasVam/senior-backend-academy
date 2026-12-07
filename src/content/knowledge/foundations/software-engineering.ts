@@ -23,6 +23,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Non-functional requirements and clarifying vague requests are covered; functional requirement writing, acceptance criteria and traceability are not.',
     },
+    concepts: ['requirements-and-nfrs'],
   },
   {
     id: 'modularity',
@@ -38,6 +39,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Modular monolith versus microservices and module boundaries are assessed; information hiding, interfaces and package structure at code level are not.',
     },
+    concepts: ['modularity-coupling-cohesion'],
   },
   {
     id: 'coupling-and-cohesion',
@@ -54,6 +56,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'The primer defines both terms and items test coupling via duplication, change coupling and synchronous calls; cohesion itself is less directly tested.',
     },
+    concepts: ['modularity-coupling-cohesion'],
   },
   {
     id: 'separation-of-concerns',
@@ -70,6 +73,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Layering, hexagonal dependency direction and SRP are assessed; the principle itself and cross-cutting concerns in plain code are not stated as a topic.',
     },
+    concepts: ['modularity-coupling-cohesion'],
   },
   {
     id: 'solid',
@@ -88,6 +92,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'All five principles are matched, with LSP, DIP and composition explored in depth; the primer explains them and the cost of over-abstraction.',
     },
+    concepts: ['solid-principles'],
   },
   {
     id: 'design-patterns',
@@ -109,6 +114,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Creational, structural and behavioural patterns are widely covered including identification and misuse; two primers are still marked draft.',
     },
+    concepts: ['design-patterns-intent'],
   },
   {
     id: 'version-control',
@@ -121,6 +127,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Version history is only used to read change coupling and trunk-based development appears in a branch-by-abstraction item; branching models, merging and history are not taught.',
     },
+    concepts: ['git-version-control'],
   },
   {
     id: 'git-fundamentals',
@@ -130,6 +137,7 @@ export default defineFoundations('software-engineering', [
       found: [],
       note: 'Commits, branches, merge versus rebase, resetting and conflict resolution are not assessed or explained.',
     },
+    concepts: ['git-version-control'],
   },
   {
     id: 'code-reviews',
@@ -146,6 +154,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Review feedback is covered behaviourally and review-style bug-finding items exist; review process, size of changes and checklists are not.',
     },
+    concepts: ['code-review'],
   },
   {
     id: 'refactoring',
@@ -161,6 +170,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Small-step refactoring under characterization tests and branch by abstraction are covered; code smells and common refactoring moves are not.',
     },
+    concepts: ['refactoring-and-technical-debt'],
   },
   {
     id: 'technical-debt',
@@ -175,6 +185,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Debt classification, payback arithmetic and balancing debt against features are covered; identifying debt in code is not.',
     },
+    concepts: ['refactoring-and-technical-debt'],
   },
   {
     id: 'software-architecture-fundamentals',
@@ -194,6 +205,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'ADRs, hexagonal and layered styles, modular monolith and trade-offs are covered; quality attributes and architecture views are not.',
     },
+    concepts: ['architecture-basics'],
   },
   {
     id: 'dependency-management',
@@ -207,6 +219,8 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Dependency pinning and supply-chain risk appear in advanced CI items; semantic versioning, lockfiles, transitive conflicts and updates are not assessed.',
     },
+    deferred:
+      'Not covered: no foundational content exists (only advanced pinning and supply-chain items). Missing: semantic versioning, lockfiles, transitive conflicts, update policy. Kept out of this bounded batch; it needs a concept, a lesson and new questions.',
   },
   {
     id: 'build-systems',
@@ -220,6 +234,8 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Build-once artifact promotion and build secrets in images are advanced; Maven/Gradle, reproducible builds and build stages are not assessed.',
     },
+    deferred:
+      'Not covered: no foundational content exists (only advanced artifact-promotion and image-secret items). Missing: build stages, Maven/Gradle lifecycles, reproducible builds. Kept out of this bounded batch; it needs a concept, a lesson and new questions.',
   },
   {
     id: 'ci-cd-fundamentals',
@@ -237,5 +253,7 @@ export default defineFoundations('software-engineering', [
       ],
       note: 'Release strategies, rolling updates and pipeline design/security are covered; continuous integration basics (stages, fast feedback, trunk merges) have no foundational item.',
     },
+    deferred:
+      'Not covered: existing items teach release strategies and pipeline security, not CI itself. Missing: build and test stages, fast feedback, merging to trunk often. Kept out of this bounded batch; it needs a concept, a lesson and new questions.',
   },
 ])

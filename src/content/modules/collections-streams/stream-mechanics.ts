@@ -765,4 +765,111 @@ export default defineQuestions('collections-streams', 'stream-mechanics', [
       limitations: 'The Spring Data transaction check was read from source (3.2, 3.5, 4.0), not run. The Java sketch was not compiled. The cause of the already-closed errors is reasoned, not reproduced.',
     },
   },
+  {
+    id: 'collections-stream-008',
+    tags: ['pure-functions', 'side-effects', 'functional-programming', 'referential-transparency'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Which of these methods are pure functions',
+    prompt:
+      'A **pure function** returns a result that depends only on its arguments, and has no observable effect other than returning that result. Pure functions can be called twice, cached or reordered without changing the program. Select **all** methods in the exhibit that are pure.',
+    exhibits: [
+      {
+        id: 'methods',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          static int counter = 0;
+
+          static long feeMinor(long amountMinor) { return amountMinor / 100; }
+
+          static int nextId() { return ++counter; }
+
+          static List<Integer> sortedCopy(List<Integer> in) {
+              List<Integer> out = new ArrayList<>(in);
+              Collections.sort(out);
+              return out;
+          }
+
+          static void sortInPlace(List<Integer> in) { Collections.sort(in); }
+
+          static boolean expired(Instant deadline) { return deadline.isBefore(Instant.now()); }
+
+          static String label(Order o) {
+              log.info("labelling {}", o.id());
+              return "#" + o.id();
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'fee',
+        text: '`feeMinor`',
+        rationale: 'Correct. The result is a function of the argument only, and nothing outside the method is read or changed.',
+      },
+      {
+        id: 'sorted-copy',
+        text: '`sortedCopy`',
+        rationale:
+          'Correct. It mutates only a list it created itself, never the argument, and the result depends only on the contents of the argument. Local mutation that nobody can observe does not make a function impure.',
+      },
+      {
+        id: 'next-id',
+        text: '`nextId`',
+        rationale: 'Incorrect. It reads and changes a static variable, so two calls with the same (empty) arguments return different results.',
+      },
+      {
+        id: 'sort-in-place',
+        text: '`sortInPlace`',
+        rationale: 'Incorrect. It changes its argument, an effect that callers can observe, and it returns nothing: it exists only for the side effect.',
+      },
+      {
+        id: 'expired',
+        text: '`expired`',
+        rationale: 'Incorrect. It reads the clock, a hidden input. The same `deadline` gives `false` now and `true` later. Passing the current time as a parameter would make it pure.',
+      },
+      {
+        id: 'label',
+        text: '`label`',
+        rationale: 'Incorrect. The return value depends only on `o`, but logging is an observable effect. A call cannot be removed or repeated without changing what is logged.',
+      },
+    ],
+    answer: ['fee', 'sorted-copy'],
+    explanation:
+      'Purity is judged by two questions: does the result depend on anything other than the arguments (hidden inputs such as the clock, randomness, a static variable, a database), and does the call do anything beyond returning (writes to arguments, files, logs, global state)?\n\nPure functions are easy to test (no set-up, no mocks), safe to run in parallel, and can be memoised. The streams API expects its lambdas to be pure: the documentation requires that behavioural parameters be **non-interfering** and, for most operations, **stateless**, because a pipeline may evaluate elements lazily, in a different order, or in parallel.\n\nThe design technique that follows is to keep a **functional core**, which computes results from values, and a thin **imperative shell**, which reads the clock, the database and the network and performs the effects. `expired(deadline, now)` is the usual refactoring of the clock case.',
+    productionImplications:
+      'Side effects hidden inside `map`, `filter` or `peek` run in unpredictable numbers and orders with parallel or short-circuiting streams, and in retries. Isolating effects at the edges makes code deterministic enough to test without mocks, and makes it safe to retry or to run in parallel.',
+    misconceptions: [
+      {
+        claim: 'A method is impure if it mutates anything at all.',
+        correction: 'Mutation of a local object that never escapes cannot be observed by a caller, so it does not affect purity. Mutating an argument or shared state does.',
+      },
+      {
+        claim: 'A method that returns the same value each time is pure.',
+        correction: 'Purity is also about effects. `label` returns a value determined by its argument, but it logs, so it is not pure.',
+      },
+    ],
+    modelAnswer:
+      'feeMinor and sortedCopy are pure. feeMinor depends only on its argument, and sortedCopy only mutates a list it created, so nobody can observe the mutation. nextId changes a static counter, sortInPlace changes its argument, expired reads the clock, which is a hidden input, and label logs, which is an observable effect even though its result depends only on the order. I would keep the pure parts as the core and push the effects to the edges, for instance by passing the current time as a parameter.',
+    followUps: [
+      {
+        prompt: 'Why is a lambda with a side effect inside `stream().map(...)` risky?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Streams are lazy: the effect runs only when a terminal operation pulls elements, and may be skipped by short-circuiting',
+          'In a parallel stream the effects run in several threads and in no defined order, so shared state needs synchronisation',
+          'The documentation says behavioural parameters should be non-interfering and, where required, stateless',
+        ],
+      },
+    ],
+    prerequisites: ['Methods', 'Side effects'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      { title: 'java.util.stream package summary: Side-effects, Non-interference and Statelessness (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'compiled'], limitations: 'The exhibit methods compiled and run on JDK 17.0.15. The stream package summary (stateless, non-interfering, side effects) read. Not verified: the parallel, retry and functional-core remarks are judgement.', fingerprint: '64c238f3d1a90ffe' },
+  },
 ])

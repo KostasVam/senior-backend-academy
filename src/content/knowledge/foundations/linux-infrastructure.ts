@@ -12,6 +12,7 @@ export default defineFoundations('linux-infrastructure', [
     id: 'files-and-directories',
     title: 'Files and directories',
     audit: { coverage: 'none', found: [], note: 'Nothing covers filesystem navigation, paths or links.' },
+    concepts: ['files-and-directories'],
   },
   {
     id: 'permissions',
@@ -23,6 +24,7 @@ export default defineFoundations('linux-infrastructure', [
     id: 'shell-commands',
     title: 'Shell commands',
     audit: { coverage: 'none', found: [], note: 'No item covers shell usage.' },
+    concepts: ['shell-pipelines'],
   },
   {
     id: 'environment-variables',
@@ -36,6 +38,7 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'Env vars via ConfigMaps and Dockerfile ENV/ARG are assessed; shell semantics (export, inheritance, precedence) are not.',
     },
+    concepts: ['environment-variables'],
   },
   {
     id: 'processes',
@@ -50,6 +53,7 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'Only PID 1 and fork inheritance in advanced items; ps, process trees and job control are not covered.',
     },
+    concepts: ['process'],
   },
   {
     id: 'signals',
@@ -65,11 +69,13 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'SIGTERM/SIGQUIT in container and JVM contexts are covered; the kill command, signal list and trap handling are not.',
     },
+    concepts: ['unix-signals'],
   },
   {
     id: 'pipes-and-redirection',
     title: 'Pipes and redirection',
     audit: { coverage: 'none', found: [], note: 'Nothing covers stdin/stdout/stderr, pipes or redirects.' },
+    concepts: ['shell-pipelines'],
   },
   {
     id: 'networking-tools',
@@ -79,6 +85,7 @@ export default defineFoundations('linux-infrastructure', [
       found: [],
       note: 'No item covers curl, ss/netstat, dig, tcpdump or similar; networking items are conceptual.',
     },
+    concepts: ['network-diagnostic-tools'],
   },
   {
     id: 'resource-monitoring',
@@ -97,11 +104,13 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'Metrics-level observability, USE/RED and OOM diagnosis are covered; host tools (top, vmstat, iostat, free) and reading load average are not.',
     },
+    concepts: ['host-resource-monitoring'],
   },
   {
     id: 'package-management',
     title: 'Package management',
     audit: { coverage: 'none', found: [], note: 'Nothing covers apt/yum, repositories or package installation.' },
+    concepts: ['package-management'],
   },
   {
     id: 'containers',
@@ -122,6 +131,7 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'Images, layers, Dockerfile instructions, networking, multi-stage builds and shutdown are well covered; volumes/mounts and running as non-root get little attention.',
     },
+    concepts: ['container-images', 'container-isolation'],
   },
   {
     id: 'basic-deployments',
@@ -140,6 +150,7 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'Kubernetes controllers, rolling updates and release strategies are covered; plain-host deployment (copy artifact, restart service, rollback) is not.',
     },
+    concepts: ['deployment-strategies'],
   },
   {
     id: 'service-configuration',
@@ -157,5 +168,7 @@ export default defineFoundations('linux-infrastructure', [
       ],
       note: 'ConfigMaps, probes and IaC drift are covered; systemd units, config files, restart policies and log management on a Linux host are not.',
     },
+    deferred:
+      'Not covered in Part 4.1: systemd units, restart policies, journald and log rotation need new questions and fetched systemd documentation, and the batch question cap went to topics with no coverage. ConfigMaps, probes and environment variables are covered elsewhere.',
   },
 ])

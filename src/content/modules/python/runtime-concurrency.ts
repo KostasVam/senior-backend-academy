@@ -795,4 +795,232 @@ export default defineQuestions('python', 'runtime-concurrency', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', fingerprint: '7c9c77109be3d351', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Python multiprocessing documentation (start methods, 3.14 default change), os.fork 3.12 note, gc.freeze documentation, and the POSIX fork specification.' },
   },
+  {
+    id: 'python-runtime-009',
+    tags: ['modules', 'import', 'sys-modules', 'name-main', 'module-level-code'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Importing the same module twice and from-import binding',
+    prompt:
+      'The two files below are in the same directory, and the program is started with `python main.py`. What does it print?',
+    exhibits: [
+      {
+        id: 'config',
+        kind: 'code',
+        language: 'python',
+        title: 'config.py',
+        code: code`
+          print("loading config")
+          SETTINGS = {"retries": 3}
+
+
+          def reset():
+              global SETTINGS
+              SETTINGS = {"retries": 0}
+        `,
+      },
+      {
+        id: 'main',
+        kind: 'code',
+        language: 'python',
+        title: 'main.py',
+        code: code`
+          import config
+          import config
+          from config import SETTINGS, reset
+
+          reset()
+          print(config.SETTINGS["retries"], SETTINGS["retries"])
+
+          if __name__ == "__main__":
+              print("main")
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`loading config`, `loading config`, `0 0`, `main`',
+        rationale:
+          'The second `import config` finds the module in `sys.modules` and does not run it again, so the message is printed once. Also, `from config import SETTINGS` binds a separate name in `main`.',
+      },
+      {
+        id: 'b',
+        text: '`loading config`, `0 3`, `main`',
+        rationale:
+          'Correct. The module body runs once, on the first import; later imports reuse the cached module object. `reset()` rebinds `SETTINGS` inside the `config` module, so `config.SETTINGS` sees the new dictionary, but the name `SETTINGS` imported into `main` still refers to the old one. `__name__` is `"__main__"` for the script that was started.',
+      },
+      {
+        id: 'c',
+        text: '`loading config`, `0 0`, `main`',
+        rationale:
+          'This assumes the imported name follows the module attribute. `from config import SETTINGS` copies the reference at import time into `main`\'s namespace; `reset()` rebinds the name in `config` only.',
+      },
+      {
+        id: 'd',
+        text: '`loading config`, `0 3`',
+        rationale:
+          '`__name__` is `"__main__"` in the file run as a script, so the guarded block executes and `main` is printed.',
+      },
+      {
+        id: 'e',
+        text: '`loading config`, `3 3`, `main`',
+        rationale:
+          '`reset()` does run and rebinds `config.SETTINGS` to a new dictionary with `retries` set to 0. The module attribute therefore reads 0; only the separately imported name still shows 3.',
+      },
+    ],
+    answer: 'b',
+    explanation:
+      '`import config` looks for `config` in `sys.modules`. The first time it is absent, so Python finds the file, creates a module object, **executes the module body** (the `print` and the assignment) and stores the module in `sys.modules`. The second `import config` finds it there and does nothing, so the message appears once. Module-level code is therefore a one-time initialization, and anything with side effects in it (connecting to a database, reading configuration) happens at first import.\n\n`from config import SETTINGS` is an import followed by an assignment: it binds the *current object* behind `config.SETTINGS` to a new name in `main`. `reset()` executes `global SETTINGS` inside `config` and rebinds the module attribute to a different dictionary. `config.SETTINGS["retries"]` reads 0, while the earlier-imported name still points at the old dictionary with 3.\n\nFinally, `__name__` is `"__main__"` in the file passed to `python`, and the module\'s own name (`config`) when imported, so `if __name__ == "__main__":` guards code that should run only as a script.',
+    productionImplications:
+      'Import-time side effects are a frequent cause of slow startups, hard-to-test modules and circular-import failures; keep module bodies to definitions and cheap constants, and do real work in functions called from an entry point. Because `from x import name` copies a reference, code that expects to see later changes (or tests that patch the original) should access `module.name`, or the patch must target the name where it is used. Package-level `__init__.py` files run on first import of the package, with the same rules.',
+    misconceptions: [
+      {
+        claim: 'Every import statement re-runs the module\'s code.',
+        correction:
+          'The body runs once per interpreter, on first import; the module object is cached in sys.modules.',
+      },
+      {
+        claim: 'from module import name keeps name in sync with the module.',
+        correction:
+          'It binds the current object to a new name. Rebinding the name in the module later does not change the importer\'s copy.',
+      },
+    ],
+    modelAnswer:
+      'The module body runs only on the first import, because the module is cached in sys.modules, so loading config is printed once. From-import copies the reference into main, while reset rebinds the name inside config, so the module attribute shows zero and the imported name still shows three. Main prints because the script runs with the name main.',
+    followUps: [
+      {
+        prompt: 'How would you fix a circular import between two modules?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Move shared definitions into a third module that both import',
+          'Import inside the function that needs the name, or import the module (`import a`) instead of names from it',
+          'Redesign the dependency direction; circularity usually signals mixed responsibilities',
+        ],
+      },
+    ],
+    prerequisites: ['Names and objects', 'Functions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Tutorial: Modules', url: 'https://docs.python.org/3/tutorial/modules.html', kind: 'official' },
+      { title: 'The Python Language Reference: The import system', url: 'https://docs.python.org/3/reference/import.html', kind: 'spec' },
+      { title: 'The Python Standard Library: __main__, top-level code environment', url: 'https://docs.python.org/3/library/__main__.html', kind: 'official' },
+    ],
+    hints: ['How many times does Python execute `config.py`, and what does `from ... import` copy?'],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '4cdc3821a0ed2a15', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'], limitations: 'Both files run with python main.py on 3.11.2; output matches. Import and __main__ behaviour read in the import system and __main__ docs. Production advice is editorial and not checked.' },
+  },
+  {
+    id: 'python-runtime-010',
+    tags: ['cpython', 'bytecode', 'compilation', 'syntax-error', 'execution-model'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'When Python reports a syntax error and when a name error',
+    prompt:
+      'Two scripts are run separately with CPython 3.11 as `python script.py`. They differ in one line. Which statement describes their output?',
+    exhibits: [
+      {
+        id: 'script-a',
+        kind: 'code',
+        language: 'python',
+        title: 'script_a.py',
+        code: code`
+          print("starting")
+
+
+          def apply_rate(rate, amount):
+              return amount * rate
+
+
+          print(apply_rate(0.2, 100)
+          print("finished")
+        `,
+      },
+      {
+        id: 'script-b',
+        kind: 'code',
+        language: 'python',
+        title: 'script_b.py',
+        code: code`
+          print("starting")
+
+
+          def apply_rate(rate, amount):
+              return amount * rate
+
+
+          print(apply_rat(0.2, 100))
+          print("finished")
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: 'A prints nothing and raises `SyntaxError`; B prints `starting`, then raises `NameError`.',
+        rationale:
+          'Correct. CPython compiles the whole file to bytecode before running any of it, so the missing parenthesis stops script A before the first `print`. The misspelled name in B is a valid expression: it is looked up only when that line executes, after `starting` was printed.',
+      },
+      {
+        id: 'b',
+        text: 'Both print `starting` first, then A raises `SyntaxError` and B raises `NameError`.',
+        rationale:
+          'A syntax error is found while compiling the file, before execution begins, so nothing is printed by script A. Python does not execute statements one by one while parsing the rest.',
+      },
+      {
+        id: 'c',
+        text: 'Both print nothing: Python checks every name in the file before it starts running.',
+        rationale:
+          'Names are resolved at run time, not at compile time. A misspelled name is only detected when the line that uses it runs; only a static checker or linter finds it earlier.',
+      },
+      {
+        id: 'd',
+        text: 'A prints `starting` and `finished`; B prints `starting`, then raises `NameError`.',
+        rationale:
+          'An unclosed parenthesis is invalid syntax, so the file cannot be compiled and no statement of script A runs.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'CPython runs a file in two phases.\n\n1. **Compile.** The source is parsed and compiled to **bytecode**, a compact instruction format for the interpreter\'s virtual machine. Syntax errors are raised here, for the whole file, before any statement executes. For imported modules the bytecode is cached in `__pycache__/*.pyc`, so later imports skip this step; the script you run directly is compiled each time.\n2. **Execute.** The interpreter loop runs the bytecode instruction by instruction. `def` is itself a statement that creates a function object when it executes, and names are looked up at that moment, which is why `apply_rat` fails only when its line is reached, after `starting` was printed.\n\nThe standard `dis` module shows the bytecode (`dis.dis(apply_rate)`). Bytecode is an implementation detail of CPython and changes between versions.',
+    productionImplications:
+      'Knowing the two phases explains common behaviours: an import fails entirely on a syntax error in any module it loads; a typo in a rarely executed branch survives until that branch runs in production, which is why tests, linters (Ruff, flake8) and type checkers matter; and `.pyc` files in `__pycache__` are caches that can be deleted safely. Python containers often precompile (`python -m compileall`) or set `PYTHONDONTWRITEBYTECODE` for read-only filesystems.',
+    misconceptions: [
+      {
+        claim: 'Python is purely interpreted line by line, so code before a syntax error runs.',
+        correction:
+          'The whole file is compiled to bytecode first. A syntax error prevents any statement of that file from running.',
+      },
+      {
+        claim: 'Python checks that all names exist before running.',
+        correction:
+          'Name resolution happens at execution time. A misspelled name is a NameError only when that line runs.',
+      },
+    ],
+    modelAnswer:
+      'CPython first compiles the whole file to bytecode, so a syntax error such as the unclosed parenthesis stops script A before anything prints. Script B is syntactically valid; the misspelled name is looked up when that line executes, so it prints starting and then raises a NameError. Imported modules cache their bytecode in pycache.',
+    followUps: [
+      {
+        prompt: 'What does `def` do at run time, and why does that matter for default arguments?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          '`def` is an executable statement that creates a function object and binds its name when it runs',
+          'Default values are evaluated at that moment, once, which is why mutable defaults are shared',
+          'The function body is compiled earlier but runs only when the function is called',
+        ],
+      },
+    ],
+    prerequisites: ['Functions'],
+    versions: [{ tech: 'Python', range: '3.x' }],
+    references: [
+      { title: 'The Python Standard Library: dis, disassembler for Python bytecode', url: 'https://docs.python.org/3/library/dis.html', kind: 'official' },
+      { title: 'The Python Tutorial: Compiled Python files', url: 'https://docs.python.org/3/tutorial/modules.html#compiled-python-files', kind: 'official' },
+      { title: 'The Python Language Reference: Execution model, naming and binding', url: 'https://docs.python.org/3/reference/executionmodel.html#naming-and-binding', kind: 'spec' },
+    ],
+    hints: ['Is a syntax error found before or while the program runs?'],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', fingerprint: '33ba1e8cc083479f', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed'], limitations: 'Both scripts run on 3.11.2: A gives SyntaxError with no output, B prints starting then NameError. Compile-then-run behaviour read in the docs. Production advice (pycache, compileall) is editorial and not checked.' },
+  },
 ])

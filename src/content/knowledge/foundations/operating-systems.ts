@@ -22,6 +22,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'The shared host kernel and OOM killer appear inside container and JVM items; the kernel/user boundary and privilege modes are never taught.',
     },
+    concepts: ['kernel-user-space'],
   },
   {
     id: 'processes',
@@ -94,6 +95,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'Virtual-thread time sharing and cgroup CPU throttling are assessed; OS scheduler policies, time slices and priorities are not.',
     },
+    concepts: ['cpu-scheduling'],
   },
   {
     id: 'system-calls',
@@ -166,6 +168,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'Container layered filesystems, copy-on-write and persistent volumes are covered; inodes, directories, journaling and the page cache are not.',
     },
+    concepts: ['files-and-directories'],
   },
   {
     id: 'file-descriptors',
@@ -208,6 +211,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'SIGTERM graceful shutdown, PID 1 and SIGQUIT thread dumps are covered; signal handlers, SIGKILL/SIGINT semantics and masking are not.',
     },
+    concepts: ['unix-signals'],
   },
   {
     id: 'synchronization-primitives',
@@ -246,6 +250,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'Lock-ordering deadlocks, thread-starvation deadlocks and thread-dump diagnosis are covered; the four Coffman conditions and resource-allocation graphs are not named.',
     },
+    concepts: ['deadlock'],
   },
   {
     id: 'resource-management',
@@ -264,6 +269,7 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'CPU and memory requests/limits, OOM kills, pool and concurrency limits are assessed; OS-level quotas, ulimits and swap are not.',
     },
+    concepts: ['container-isolation', 'file-descriptor'],
   },
   {
     id: 'containers-as-os-isolation',
@@ -283,5 +289,6 @@ export default defineFoundations('operating-systems', [
       ],
       note: 'The primer explains namespaces and cgroups and items cover layers, networking, limits and PID 1; no item directly tests namespace types or cgroup mechanics, and security isolation is thin.',
     },
+    concepts: ['container-isolation'],
   },
 ])

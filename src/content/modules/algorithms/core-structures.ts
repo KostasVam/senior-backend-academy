@@ -1394,4 +1394,724 @@ export default defineQuestions('algorithms', 'core-structures', [
         'Checked against the TreeMap Javadoc and the PostgreSQL 16 pages on index types and the B-tree implementation. B-tree fan-out and the cost of floorKey and subMap are the standard model without a cited source. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'algorithms-structures-016',
+    tags: ['deque', 'stack', 'queue', 'arraydeque', 'lifo', 'fifo'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'One ArrayDeque used through its stack and queue methods',
+    prompt: 'A tokenizer buffer is an `ArrayDeque` that is used through both its stack methods and its queue methods. What does this program print? The five lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.ArrayDeque;
+          import java.util.Deque;
+
+          public class Main {
+              public static void main(String[] args) {
+                  Deque<String> d = new ArrayDeque<>();
+                  d.push("a");
+                  d.push("b");
+                  d.addLast("c");
+                  d.offer("d");
+                  System.out.println(d);
+                  System.out.println(d.pop());
+                  System.out.println(d.pollLast());
+                  System.out.println(d.peek());
+                  System.out.println(d);
+              }
+          }
+        `,
+        expectedOutput: '[b, a, c, d]\nb\nd\na\n[a, c]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'push-front',
+        text: '`[b, a, c, d]`, `b`, `d`, `a`, `[a, c]`',
+        rationale:
+          'Correct. `push` is `addFirst`, so "b" ends up in front of "a". `addLast` and `offer` append at the tail. `pop` removes the head ("b"), `pollLast` removes the tail ("d") and `peek` reads the head ("a").',
+      },
+      {
+        id: 'push-tail',
+        text: '`[a, b, c, d]`, `d`, `c`, `a`, `[a, b]`',
+        rationale:
+          'This treats `push` as an append at the tail, like `List.add`, and `pop` as removing the tail. A deque used as a stack works at the head: `push` is `addFirst` and `pop` is `removeFirst`.',
+      },
+      {
+        id: 'peek-tail',
+        text: '`[b, a, c, d]`, `b`, `d`, `c`, `[a, c]`',
+        rationale:
+          'The first three lines are right, but `peek` reads the head of the deque, the same end that `pop` uses. After the two removals the head is "a", not the tail "c".',
+      },
+      {
+        id: 'pop-oldest',
+        text: '`[b, a, c, d]`, `a`, `d`, `b`, `[b, c]`',
+        rationale:
+          'This reads `pop` as "remove the element pushed first". A stack removes the most recently pushed element, and because `push` inserts at the head, that element is "b", the first in the printed order.',
+      },
+    ],
+    answer: 'push-front',
+    explanation:
+      'A **deque** (double-ended queue) can be changed at both ends. `ArrayDeque` names the ends **first** (head) and **last** (tail), and `toString` prints from first to last. The stack methods work at the head: `push(x)` is `addFirst(x)` and `pop()` is `removeFirst()`, so the most recently pushed element is the first one. The queue methods add at the tail and remove at the head: `offer(x)` is `addLast(x)` and `poll()` is `pollFirst()`. `peek()` reads the head.\n\nTrace of the five lines. `push("a")` gives `[a]`. `push("b")` puts "b" in front: `[b, a]`. `addLast("c")` gives `[b, a, c]` and `offer("d")` gives `[b, a, c, d]`, which is the first line. `pop()` removes and prints the head "b", leaving `[a, c, d]`. `pollLast()` removes and prints the tail "d", leaving `[a, c]`. `peek()` prints the head "a" without removing it, and the last line is `[a, c]`.\n\nA stack is **last in, first out** and a queue is **first in, first out**; a deque implements both because it can add and remove at either end.',
+    productionImplications:
+      'Use `ArrayDeque` for stacks and queues in Java: its documentation says it is likely to be faster than `Stack` as a stack and faster than `LinkedList` as a queue, and most of its operations run in amortized constant time. Pick one set of methods per use and name the variable after the role (`Deque<Node> stack`), because mixing stack and queue methods on one object is how a breadth-first search silently becomes depth-first. `ArrayDeque` rejects `null` elements.',
+    misconceptions: [
+      {
+        claim: '`push` adds an element at the end of the collection, as `List.add` does.',
+        correction: 'On a `Deque`, `push` is `addFirst`. The printed order of an `ArrayDeque` runs from head to tail, so a pushed element appears first.',
+      },
+      {
+        claim: 'A stack and a queue need different classes.',
+        correction: 'Both are disciplines over the ends of a sequence. A deque supports both, and the choice of methods decides whether it behaves as LIFO or FIFO.',
+      },
+    ],
+    modelAnswer:
+      'I think in terms of the two ends. Push is add-first and pop is remove-first, so the stack lives at the head. Offer and addLast go to the tail, pollLast takes from the tail, and peek looks at the head. So the deque prints b, a, c, d. Pop gives b, pollLast gives d, peek gives a and what remains is a, c.',
+    followUps: [
+      {
+        prompt: 'A breadth-first search written with an `ArrayDeque` returns longer paths than it should. What is the first thing you check?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Whether elements are added at one end and removed from the other: `offer` with `poll`, not `push` with `poll` or `offer` with `pollLast`',
+          'Using the stack methods turns the frontier into a stack, which is depth-first search',
+          'The visited marking is then correct but the first path found is not the shortest',
+        ],
+      },
+    ],
+    prerequisites: ['Stacks', 'Queues', 'Arrays'],
+    versions: [],
+    references: [
+      { title: 'ArrayDeque (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayDeque.html', kind: 'official' },
+      { title: 'NIST Dictionary of Algorithms and Data Structures: deque', url: 'https://xlinux.nist.gov/dads/HTML/deque.html', kind: 'article' },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'executed'],
+      limitations:
+        'Checked: output of the program run on JDK 17.0.15; ArrayDeque method equivalences, null rejection and speed claims against the Java 17 Javadoc. Not verified: the BFS follow-up is judgement; NIST deque page not fetched.',
+      fingerprint: '8b4a47246d5e2919',
+    },
+  },
+  {
+    id: 'algorithms-structures-017',
+    tags: ['linked-list', 'pointer-manipulation', 'reversal', 'singly-linked-list'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Reversing a singly linked list in place',
+    prompt:
+      'A job chain is stored as a singly linked list of three nodes holding 1, 2 and 3, and `reverse` is meant to reverse it in place. What does this program print? The two lines are shown in order.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'python',
+        code: code`
+          class Node:
+              def __init__(self, value, next=None):
+                  self.value = value
+                  self.next = next
+
+
+          def build(values):
+              head = None
+              for v in reversed(values):
+                  head = Node(v, head)
+              return head
+
+
+          def to_list(head):
+              out = []
+              while head:
+                  out.append(head.value)
+                  head = head.next
+              return out
+
+
+          def reverse(head):
+              prev = None
+              node = head
+              while node:
+                  node.next = prev
+                  prev = node
+                  node = node.next
+              return prev
+
+
+          head = build([1, 2, 3])
+          print(to_list(reverse(head)))
+          print(to_list(head))
+        `,
+        expectedOutput: '[1]\n[1]\n',
+      },
+    ],
+    options: [
+      {
+        id: 'lost-nodes',
+        text: '`[1]` and then `[1]`',
+        rationale:
+          'Correct. `node.next = prev` overwrites the only link to the rest of the list before it was saved, so `node = node.next` moves back to `prev` (None) and the loop ends after one node. Nodes 2 and 3 are unreachable, and the old head, node 1, now points to nothing.',
+      },
+      {
+        id: 'reversed',
+        text: '`[3, 2, 1]` and then `[1]`',
+        rationale:
+          'This is what a correct reversal prints: the new head is the old tail, and the old head now ends the list. The code here does not do that, because it loses the rest of the list on the first iteration.',
+      },
+      {
+        id: 'untouched',
+        text: '`[3, 2, 1]` and then `[1, 2, 3]`',
+        rationale:
+          'The reversal changes the nodes themselves, not a copy. After `reverse`, `head` still refers to node 1, whose `next` has been rewritten, so the second line cannot be the original list.',
+      },
+      {
+        id: 'infinite',
+        text: 'It never finishes, because the loop keeps following links in a cycle',
+        rationale:
+          'No cycle is created. The first assignment sets the next link of node 1 to None, and the update `node = node.next` then gives None, which ends the loop.',
+      },
+    ],
+    answer: 'lost-nodes',
+    explanation:
+      'In a singly linked list each node holds a value and one reference to the next node, so the only way to reach the rest of the list is through that reference. Reversing in place means redirecting every `next` reference, and the order of the assignments matters: the old link must be saved **before** it is overwritten.\n\nIn the loop above, `node.next = prev` runs first, destroying the old link. `prev = node` then moves `prev` forward, and `node = node.next` reads the link just written, which is the previous node, `None` on the first iteration. The loop stops after one pass, returns node 1, and nodes 2 and 3 can no longer be reached from anywhere (they would be garbage collected).\n\nThe correct body saves first: `nxt = node.next`, then `node.next = prev`, `prev = node`, `node = nxt`. It does O(n) steps and O(1) extra memory, because it only rewires links. The same save-before-overwrite discipline applies to inserting and deleting a node, where updating one link too early loses the tail.',
+    productionImplications:
+      'Hand-written linked structures appear in LRU caches, free lists and queues. Their typical bugs are lost tails (a link overwritten before it was saved), a missing update of the `prev` link in a doubly linked list, and cycles that make a traversal loop forever. Cover them with tests on lists of length 0, 1 and 2, and prefer the standard library implementation (`LinkedHashMap`, `ArrayDeque`) over a hand-written list when one exists.',
+    misconceptions: [
+      {
+        claim: 'Reversing a linked list needs a second list or an array to copy the values into.',
+        correction: 'Three references (`prev`, `node` and a saved next) are enough: it rewires the links in O(n) time and O(1) extra memory.',
+      },
+      {
+        claim: 'A node that is no longer referenced from the list is still reachable through its neighbours.',
+        correction: 'A singly linked node knows only its successor. Once the link that pointed to it is overwritten, nothing refers to it and it is lost.',
+      },
+    ],
+    modelAnswer:
+      'It prints one-element lists twice. The loop overwrites node.next with prev before saving the old next, so when it then reads node.next it gets prev, which is None at first, and the loop stops after one node. Nodes two and three become unreachable and node one now points to nothing. The fix is to save the next node first, then rewire. A correct reversal is linear time and constant memory.',
+    followUps: [
+      {
+        prompt: 'How would you detect that a linked list contains a cycle without extra memory?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Two references moving at different speeds: a slow one step at a time and a fast one two steps (Floyd cycle detection)',
+          'If there is a cycle the fast reference eventually meets the slow one; otherwise it reaches the end',
+          'O(n) time and O(1) memory, against O(n) memory for a hash set of visited nodes',
+        ],
+      },
+    ],
+    prerequisites: ['Linked lists', 'Python classes'],
+    versions: [{ tech: 'Python', range: '3.x', note: 'Executed on Python 3.11.2.' }],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: linked list', url: 'https://xlinux.nist.gov/dads/HTML/linkedList.html', kind: 'article' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 10, Elementary Data Structures: linked lists' },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'executed'],
+      limitations:
+        'Checked: both printed lines run on Python 3.11.2, the corrected body also run. Not verified: the Floyd cycle follow-up and the CLRS locator were not fetched.',
+      fingerprint: 'f98368a85e2da057',
+    },
+  },
+  {
+    id: 'algorithms-structures-018',
+    tags: ['graph', 'adjacency-list', 'adjacency-matrix', 'representation', 'sparse-graph'],
+    difficulty: 'foundational',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Storing a service dependency graph',
+    prompt:
+      'A platform team models 100,000 services and about 400,000 "calls" relationships between them as a directed graph. The main operations are listing the services that one service calls, and running a breadth-first search from one service. Memory is limited. Which representation fits, and what does it cost?',
+    options: [
+      {
+        id: 'list',
+        text: 'An adjacency list (a map from each service to the list of services it calls): O(V + E) memory, and listing the neighbours of a service costs the size of that list.',
+        rationale:
+          'Correct. The graph is sparse: 400,000 edges against 10 billion possible pairs. A list stores only the edges that exist, and a breadth-first search touches each service and each edge once, O(V + E).',
+      },
+      {
+        id: 'matrix',
+        text: 'An adjacency matrix with a row and a column per service: one cell per pair makes both "is there an edge" and "list the neighbours" constant time.',
+        rationale:
+          'The matrix has V squared cells, 10 billion here, and almost all are empty. Edge existence is O(1), but listing the neighbours means scanning a whole row of 100,000 cells, so a BFS costs O(V squared).',
+      },
+      {
+        id: 'edge-list',
+        text: 'A single flat list of (from, to) pairs: O(E) memory, and the neighbours of a service are found with a binary search.',
+        rationale:
+          'A flat list is compact, but the pairs are not sorted by source, so finding the neighbours of one service means scanning all 400,000 pairs. It is a fine format for storage and transport, not for traversal.',
+      },
+      {
+        id: 'no-difference',
+        text: 'Either one: a graph has the same cost in both forms, so the choice is a matter of code style.',
+        rationale:
+          'The costs differ by orders of magnitude here. A matrix needs O(V squared) memory regardless of the number of edges, and a list needs O(V + E).',
+      },
+    ],
+    answer: 'list',
+    explanation:
+      'A **graph** is a set of vertices and a set of edges between them. Two standard representations store it:\n\n- **Adjacency list:** for each vertex, a list of its neighbours (and weights, if any). Memory is O(V + E). Listing the neighbours of a vertex costs the length of its list, and a check for one particular edge costs up to the same.\n- **Adjacency matrix:** a V by V table with one cell per ordered pair. Memory is O(V squared) however few edges exist. An edge check is O(1), but listing the neighbours costs O(V).\n\nHere V is 100,000 and E is 400,000, so the graph is sparse: on average each service calls four others. A matrix would need 10^10 cells, roughly 10 GB even at one byte per cell, to store 400,000 facts, and a breadth-first search would scan a full row per visited vertex. With adjacency lists a BFS visits each vertex once and each edge once, O(V + E), here about half a million steps. A matrix pays off for **dense** graphs (E close to V squared) or when constant-time edge checks dominate.',
+    productionImplications:
+      'Almost every graph in backend work is sparse: service calls, dependencies between jobs, followers, foreign-key relations. A map from id to a list or set of neighbours is the default, in memory or as an indexed edge table in a database. Choose a set of neighbours instead of a list when you need fast edge checks, and keep a reverse index when you also need incoming edges.',
+    misconceptions: [
+      {
+        claim: 'An adjacency matrix is always faster, because an edge check is constant time.',
+        correction: 'It makes one operation constant time at the price of O(V squared) memory and O(V) neighbour listing. Traversals need the neighbours, which a list gives in proportion to their number.',
+      },
+      {
+        claim: 'The cost of a graph algorithm depends only on the number of vertices.',
+        correction: 'Traversals are O(V + E) with lists. Both counts matter, and with a matrix the cost jumps to O(V squared).',
+      },
+    ],
+    modelAnswer:
+      'It is a sparse graph, four edges per vertex on average, so I would use adjacency lists: a map from service to the services it calls. Memory is V plus E, and a breadth-first search is V plus E too. A matrix would need ten billion cells for four hundred thousand edges and would scan a whole row per vertex. I would only choose a matrix for a dense graph or if I needed constant-time edge checks above all.',
+    followUps: [
+      {
+        prompt: 'You also need to answer "who calls this service?" quickly. What do you add?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A second adjacency structure of reversed edges, built at the same time, costing another O(E) memory',
+          'Without it the answer means scanning every list, O(V + E)',
+          'In a database: an index on the target column of the edge table',
+        ],
+      },
+    ],
+    prerequisites: ['Big O notation', 'Arrays', 'Hash tables'],
+    versions: [],
+    references: [
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Elementary Graph Algorithms: representations of graphs (Chapter 22 in the 3rd edition, 20 in the 4th)' },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations:
+        'Checked: arithmetic by hand (10^10 cells, 400,000 edges, V+E steps) and the cost of each representation. Not verified: textbook locator (CLRS) not fetched; nothing executed.',
+      fingerprint: 'a26d19e93feb32eb',
+    },
+  },
+  {
+    id: 'algorithms-structures-019',
+    tags: ['balanced-tree', 'rotation', 'avl-tree', 'red-black-tree', 'tree-height'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'What a self-balancing search tree does on insert',
+    prompt:
+      'A plain binary search tree is replaced by a self-balancing one (AVL or red-black, as in Java `TreeMap`) in an index that receives keys in increasing order. Which statement about how it stays balanced and what that costs is correct?',
+    options: [
+      {
+        id: 'rotations',
+        text: 'After an insert it rotates a few nodes along the insertion path. A rotation changes a constant number of links and keeps the in-order key order, so insert, delete and lookup stay O(log n) in the worst case.',
+        rationale:
+          'Correct. A rotation lifts one node above its parent and moves one subtree across, which lowers the taller side without changing the order of the keys. Only O(log n) nodes on one path need checking, so the guarantee is worst case, not average.',
+      },
+      {
+        id: 'resort',
+        text: 'After an insert it re-sorts the affected keys and relinks the nodes, an O(n) step that is paid rarely, so inserts are O(log n) on average but O(n) in the worst case.',
+        rationale:
+          'The keys are already in order, and a rotation does not re-sort anything. The balancing work per insert is bounded by the height, so the worst case is logarithmic as well.',
+      },
+      {
+        id: 'perfect',
+        text: 'It keeps every leaf at exactly the same depth, which is why lookups take at most log2 of the number of keys comparisons.',
+        rationale:
+          'Perfect balance is too costly to maintain. AVL and red-black trees allow some slack, for example subtree heights that differ by one in an AVL tree, so the height stays within a constant factor of log2 n, not equal to it. (B-trees, by contrast, do keep all leaves at one depth.)',
+      },
+      {
+        id: 'hash',
+        text: 'It turns lookups into O(1) by hashing the key to a node, and uses the tree only to keep the keys sorted for iteration.',
+        rationale:
+          'A tree map does not hash. Lookup follows one root-to-node path, which is logarithmic in a balanced tree. Constant time belongs to hash tables, which give up the ordering.',
+      },
+    ],
+    answer: 'rotations',
+    explanation:
+      'A binary search tree is only fast when it is **balanced**: its height is about log2 n. Sorted inserts into a plain tree build a chain of height n. A **self-balancing** tree restores balance during every insert and delete. Different families use different rules:\n\n- **AVL tree:** the heights of the two subtrees of every node differ by at most one. After an insert, the nodes on the path back to the root are checked, and a node that is out of balance is fixed with one or two rotations.\n- **Red-black tree:** nodes carry a colour, and the colouring rules guarantee that no leaf is more than twice as far from the root as any other. Java `TreeMap` uses it.\n\nA **rotation** is a local change of a constant number of links: the node moves up, its former parent becomes its child, and one subtree changes parent. Because the in-order sequence of keys is unchanged, the search-tree invariant still holds. Each insert walks down one path (O(log n)) and fixes at most a few nodes on the way back, so the guaranteed cost of insert, delete and lookup is O(log n) in the worst case, at the price of extra bookkeeping per node (a height or a colour) and more complex code.\n\nFor 1,023 keys inserted in increasing order, a plain tree has height 1,023, while an AVL tree has height 10.',
+    productionImplications:
+      'Use the library sorted map (`TreeMap`, `TreeSet`, or `ConcurrentSkipListMap` for concurrency) instead of writing a tree: its documentation guarantees log(n) cost. Expect a sorted map to be slower than a hash map for exact lookups, with more allocation and worse cache behaviour, and choose it for what a hash cannot do: ordered iteration, range queries and nearest-key lookups.',
+    misconceptions: [
+      {
+        claim: 'Self-balancing trees keep the tree perfectly balanced.',
+        correction: 'They keep the height within a constant factor of log2 n. A red-black tree guarantees that no leaf is more than twice as far from the root as any other.',
+      },
+      {
+        claim: 'Rotations change the order of the keys.',
+        correction: 'A rotation changes parent and child relationships only. The in-order sequence is the same before and after, which is why the structure remains a valid search tree.',
+      },
+    ],
+    modelAnswer:
+      'Self-balancing trees repair the shape on every insert and delete. After inserting, they walk back up the path and use rotations, which change a few links, keep the key order, and reduce the height of the heavier side. An AVL tree keeps sibling heights within one, a red-black tree uses colours so that no path is more than twice another, as in TreeMap. Each insert touches one path, so the worst case is logarithmic, and I pay with extra bits per node and more complex code.',
+    followUps: [
+      {
+        prompt: 'When would you pick a B-tree rather than an AVL or red-black tree?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'When nodes live on disk or in pages: a wide node holds many keys, so the tree has few levels and few page reads',
+          'In memory a binary balanced tree has fewer wasted slots; on disk the cost is the number of page reads',
+          'Database indexes and file systems use B-trees or variants for this reason',
+        ],
+      },
+    ],
+    prerequisites: ['Binary search trees', 'Big O notation'],
+    versions: [],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: AVL tree', url: 'https://xlinux.nist.gov/dads/HTML/avltree.html', kind: 'article' },
+      { title: 'NIST Dictionary of Algorithms and Data Structures: red-black tree', url: 'https://xlinux.nist.gov/dads/HTML/redblack.html', kind: 'article' },
+      { title: 'TreeMap (Java SE 21 API): red-black tree and log(n) cost of get, put and remove', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html', kind: 'official' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references'],
+      limitations:
+        'Checked: NIST AVL and red-black entries and TreeMap Javadoc; AVL implementation run (height 10 for 1,023 sorted keys, in-order preserved). Not verified: the one or two rotations per AVL insert and rotation mechanics are textbook, not fetched.',
+      fingerprint: '0e8b54375b4ee6f4',
+    },
+  },
+  {
+    id: 'algorithms-structures-020',
+    tags: ['b-tree', 'node-split', 'fan-out', 'tree-height', 'database-index'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Inserting into a full page of a B-tree index',
+    prompt:
+      'A B-tree index stores keys in pages. Each page has up to 400 children (the order, m = 400), and every page except the root has at least 200. A new key belongs in a leaf page that is already full. Which statement about what happens and about the height of the tree is correct?',
+    options: [
+      {
+        id: 'split-up',
+        text: 'The page splits in two and the middle key moves up into the parent, which may split too. Only a root split adds a level, so a billion keys need at most four levels.',
+        rationale:
+          'Correct. Splits spread upward and the tree grows at the top, so all leaves stay at the same depth. With at least 200 children per page, a fifth level appears only above about three billion keys, so a billion keys fit in at most four.',
+      },
+      {
+        id: 'grow-down',
+        text: 'A new child page is chained below the full leaf, so the tree grows at the bottom and some leaves become deeper than others.',
+        rationale:
+          'A B-tree never lets one branch grow deeper than the rest. Overflow is handled by splitting, which pushes a key up, and the height changes only when the root splits.',
+      },
+      {
+        id: 'rebuild',
+        text: 'The whole index is rebuilt in sorted order, an O(n) step, because the pages can no longer be kept balanced.',
+        rationale:
+          'Rebuilding is not needed. A split touches the full page, a new sibling and the parent, a constant number of pages per level.',
+      },
+      {
+        id: 'binary-depth',
+        text: 'The page splits as above, but a billion keys still need about 30 levels, because every search compares one key per level, as in a binary tree.',
+        rationale:
+          'A page holds hundreds of sorted keys, so one page read narrows the search by a factor of up to 400 (the search inside the page is cheap compared with a read). The number of levels is about log base 200 to 400 of n, not log base 2.',
+      },
+    ],
+    answer: 'split-up',
+    explanation:
+      'A **B-tree** of order m is a balanced search tree in which every node (page) has between about m/2 and m children (the root may have as few as two) and all leaves are at the same depth. A node holds sorted keys, and the key ranges between them select a child. The design suits data on disk: each node is one page, so the number of pages read per lookup is the height, which stays small when m is large.\n\n**Insert.** Descend from the root to the leaf and insert the key there. If the leaf overflows, **split** it into two pages with about half the keys each, and move the middle key into the parent as a separator. If the parent overflows, it splits in the same way. If the root splits, a new root with one key and two children is created and the height grows by one. This is why the tree stays balanced, and why growth happens at the top.\n\n**Height.** With at least 200 children per page, each level below the root has at least 200 times as many pages as the one above it, so a tree with n keys has about log base 200 of n levels at most. For 10^9 keys that is log base 200 of 5 x 10^8, about 3.8, which gives at most four levels (a fifth level would need at least about 3.2 x 10^9 keys), against about 30 for a balanced binary tree. A real index keeps the top levels in memory, so a lookup often costs one or two disk reads.',
+    productionImplications:
+      'This is why database indexes are B-trees (PostgreSQL B-tree indexes, InnoDB): a lookup in a table of a billion rows reads a handful of pages. It also explains behaviours seen in practice: wide keys mean fewer keys per page and a taller tree; random keys such as UUIDs land on random leaves and split pages all over the index, while increasing keys split only the rightmost page; and every index adds work to writes, because inserts may split pages.',
+    misconceptions: [
+      {
+        claim: 'A B-tree is just a binary search tree with bigger nodes that grows downward like any tree.',
+        correction: 'A B-tree grows upward: pages split, a key moves up, and only a root split adds a level. That keeps every leaf at the same depth.',
+      },
+      {
+        claim: 'The depth of a database index grows noticeably as the table grows from millions to billions of rows.',
+        correction: 'The height is logarithmic with a very large base (the fan-out), so it goes from perhaps three to four levels over that range.',
+      },
+    ],
+    modelAnswer:
+      'A full leaf splits into two half-full pages and the middle key goes up into the parent. If the parent is full it splits too, and only when the root splits does the tree get one level taller, so all leaves stay at the same depth. With hundreds of children per page the height is log base a few hundred of n: at most four levels for a billion keys, instead of thirty for a binary tree, and that is the number of page reads per lookup.',
+    followUps: [
+      {
+        prompt: 'Why do UUID primary keys tend to hurt insert performance on a B-tree compared with sequential ids?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Random keys land on random leaf pages, so inserts touch many different pages and split them throughout the index',
+          'Sequential keys always append at the rightmost leaf, which stays hot in cache and splits predictably',
+          'Wider keys also reduce the fan-out, increasing the height and index size',
+          'Time-ordered identifiers keep the uniqueness and restore locality',
+        ],
+      },
+    ],
+    prerequisites: ['Binary search trees', 'Database indexes'],
+    versions: [],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: B-tree', url: 'https://xlinux.nist.gov/dads/HTML/btree.html', kind: 'article' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapter 18 (3rd edition) or 18 (4th edition), B-Trees: height bound and insertion with splits' },
+    ],
+    estimatedSeconds: 100,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations:
+        'Checked: B-tree with min degree 3 run on 5,000 keys (equal leaf depth, height grows only at root splits, height under the bound); arithmetic of 200 and 400 children, four levels and 3.2 x 10^9 keys by hand. Not verified: NIST gives only the definition; CLRS and the UUID follow-up not fetched.',
+      fingerprint: 'd05d9a7a816ffd9d',
+    },
+  },
+  {
+    id: 'algorithms-structures-021',
+    tags: ['trie', 'prefix-tree', 'shared-prefix', 'node-count'],
+    difficulty: 'foundational',
+    format: 'complexity',
+    interaction: 'numeric',
+    title: 'Nodes in a prefix tree of six words',
+    prompt:
+      'A router stores the words `car`, `card`, `care`, `cart`, `cat` and `dog` in a trie: a tree with one node per letter, where a word is the path of letters from the root and a flag on its last node marks it as a word. The root represents the empty prefix and has no letter.\n\nHow many nodes does the trie have, not counting the root?',
+    unit: 'nodes',
+    expected: 10,
+    fullWithinPct: 0,
+    partialWithinFactor: 2.2,
+    explanation:
+      'A trie stores a string as a path from the root, one letter per edge, so words that share a prefix share the nodes of that prefix. Count only the nodes that no earlier word already created:\n\n- `car` creates c, a, r: 3 nodes.\n- `card` reuses c, a, r and adds d: 1 node, total 4.\n- `care` adds e: 1 node, total 5.\n- `cart` adds t: 1 node, total 6.\n- `cat` reuses c and a, and adds a new t under a: 1 node, total 7.\n- `dog` shares nothing and adds d, o, g: 3 nodes, total 10.\n\nThe words have 21 letters in total, but the trie needs only 10 nodes, because the prefix `car` is stored once for four words. Note that `car` is both a word and a prefix of three others, so the flag on its last node is needed: without end-of-word flags the trie could not tell that `car` was stored while `ca` was not. Lookup follows one path whose length is the length of the word (O(L)), no matter how many words are stored.',
+    productionImplications:
+      'Tries appear in autocomplete, routing tables (URL path matching and longest-prefix match for IP routing) and spell-checkers, because the cost of a lookup depends on the key length and not on the number of keys, and every key with a given prefix lies in one subtree. The cost is memory: each node carries a children structure (an array or a map), so a trie of unrelated words can be larger than a hash set of them. Compressed variants (radix trees) merge chains of single-child nodes.',
+    misconceptions: [
+      {
+        claim: 'A trie needs one node for each letter of each word.',
+        correction: 'Words with a common prefix share its nodes, so the node count is at most the total number of letters and usually much less.',
+      },
+      {
+        claim: 'If `car` is stored, then every path that ends at the node for `car` or beyond it is a stored word.',
+        correction: 'Only nodes flagged as the end of a word mark stored words. `ca` is a path in the trie but not a stored word.',
+      },
+    ],
+    modelAnswer:
+      'Ten. Each word is a path of letters from the root and words share prefixes. car makes three nodes; card, care and cart each add one more under car; cat adds a new t under a, one node; dog adds three. That is three, plus three, plus one, plus three, which is ten, against twenty-one letters in total. And I need an end-of-word flag, because car is a word and also a prefix of the others.',
+    followUps: [
+      {
+        prompt: 'What does a lookup cost in a trie compared with a hash set, and what do you pay for it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Trie lookup is O(L) for a key of length L, independent of the number of keys; a hash lookup is expected O(L) too, since hashing reads the whole key',
+          'A trie additionally answers prefix queries and enumeration of all keys with a prefix',
+          'It pays with memory per node and pointer-chasing, unless a compressed or array-packed form is used',
+        ],
+      },
+    ],
+    prerequisites: ['Trees', 'Strings'],
+    versions: [],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: trie', url: 'https://xlinux.nist.gov/dads/HTML/trie.html', kind: 'article' },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'references'],
+      limitations:
+        'Checked: node count 10 against 21 letters run in Python 3.11; NIST trie definition (which stores strings in extra leaf nodes, a variant of the end-flag form). Not verified: O(L) lookup cost and the follow-up on expected hash cost are reasoning.',
+      fingerprint: '75f86771dd9d5ae6',
+    },
+  },
+  {
+    id: 'algorithms-structures-022',
+    tags: ['trie', 'longest-prefix-match', 'routing', 'hash-map', 'sorted-array'],
+    difficulty: 'intermediate',
+    format: 'compare-approaches',
+    interaction: 'multi',
+    title: 'Finding the longest registered prefix of a request path',
+    prompt:
+      'An API gateway has 40,000 registered path prefixes such as `/api/orders` and `/api/orders/export`. For every request it must find the **longest** registered prefix of the request path (paths are at most 200 characters). Let N be the number of prefixes and L the length of the path. **Select all statements that are correct.**',
+    options: [
+      {
+        id: 'trie-walk',
+        text: 'A trie over the path segments finds it in one walk from the root, remembering the last node that ends a registered prefix, in time proportional to the path length and independent of N.',
+        rationale:
+          'Correct. The walk follows the request path down the trie and stops where no child matches. The deepest end-of-prefix node passed is the longest match.',
+      },
+      {
+        id: 'hash-shorten',
+        text: 'A hash set of the prefixes works too: test the whole path, then shorter and shorter prefixes, until one is registered. That costs up to L lookups, each hashing up to L characters.',
+        rationale:
+          'Correct. It is simple and often fast enough for short paths, but it does L separate lookups and a hash of each candidate, so it does more work than a single walk.',
+      },
+      {
+        id: 'scan',
+        text: 'Scanning a list of all prefixes with `startsWith` and keeping the longest hit is correct, but costs O(N times L) per request.',
+        rationale:
+          'Correct. It needs no special structure, but every request touches all 40,000 prefixes, which is the cost that the other two approaches avoid.',
+      },
+      {
+        id: 'floor',
+        text: 'Keep the prefixes in a sorted array and take the greatest entry that is less than or equal to the path (a floor lookup). That entry is always the longest registered prefix.',
+        rationale:
+          'The floor entry is the closest smaller string, not necessarily a prefix. With prefixes `/a` and `/ab` and the path `/ac`, the floor is `/ab`, which is not a prefix, while the right answer is `/a`.',
+      },
+      {
+        id: 'slower',
+        text: 'A trie lookup gets slower as more prefixes are registered, because the walk has to pass through more nodes.',
+        rationale:
+          'The walk depends on the length of the path, not on the number of stored keys. More prefixes widen the nodes and add memory, but do not lengthen the walk.',
+      },
+      {
+        id: 'smaller',
+        text: 'A trie always uses less memory than a hash set holding the same prefixes, because shared leading characters are stored once.',
+        rationale:
+          'Sharing helps only when many keys share long prefixes. Each trie node also carries a child table and pointers, so a trie can be larger than the hash set. It depends on the data and on the node layout.',
+      },
+    ],
+    answer: ['trie-walk', 'hash-shorten', 'scan'],
+    explanation:
+      'A **trie** (prefix tree) stores keys as paths of characters (or path segments, as here), so one root-to-node walk visits exactly the prefixes of the request path. That makes **longest-prefix match** natural: walk down while a child matches, remember the last node that is flagged as a registered prefix, and return it when the walk ends. The cost is O(L) whatever the number of stored prefixes N is.\n\nOther structures answer the same question at different costs. A hash set needs one lookup per candidate length, up to L lookups of strings up to L characters (O(L squared) character work in the worst case), which is acceptable for short paths. A plain scan is O(N times L). A sorted array does **not** solve it with a single floor lookup, because the nearest smaller string need not be a prefix of the path; a sorted structure does answer prefix queries ("all keys starting with p" form one contiguous range), but longest-prefix match needs more than one probe.\n\nThe trade-off against a hash set is memory and locality: trie nodes carry pointers and child tables. Compressed forms (radix trees) and array-packed nodes reduce that cost.',
+    productionImplications:
+      'Routers, API gateways and IP lookup tables use trie variants for longest-prefix matching, and autocomplete services use them for prefix enumeration. Measure before choosing: with a few hundred prefixes a hash set of shortened candidates or a plain list is simpler and fast enough, and the trie pays off at tens of thousands of entries or on hot paths. Segment-based tries (split on `/`) keep nodes small compared with character-based ones.',
+    misconceptions: [
+      {
+        claim: 'A sorted array or TreeMap floor lookup finds the longest prefix.',
+        correction: 'Floor finds the closest smaller key, which need not be a prefix. Sorted structures answer "all keys with this prefix" as a range, not "the longest key that is a prefix of this string".',
+      },
+      {
+        claim: 'A trie is always the most memory-efficient way to store a set of strings.',
+        correction: 'It saves memory only with heavy prefix sharing. Per-node overhead makes it larger than a hash set for unrelated strings.',
+      },
+    ],
+    modelAnswer:
+      'The natural structure is a trie over path segments: walk down the request path, remember the last node that ends a registered prefix, and stop when there is no matching child. The cost depends on the path length, not on the forty thousand prefixes. A hash set of shortened candidates also works with up to L lookups, and a scan of all prefixes works at N times L per request. A floor lookup in a sorted array does not, because the nearest smaller string can fail to be a prefix. And a trie is not automatically smaller than a hash set: it depends on how much the prefixes overlap.',
+    followUps: [
+      {
+        prompt: 'The route table is updated while requests are being served. How would you update the trie safely?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Build a new immutable trie off to the side and swap one reference atomically (copy-on-write), so readers never see a half-updated structure',
+          'Alternatively use a read-write lock or a persistent (path-copying) structure',
+          'Updates are rare compared with lookups, so the cost of rebuilding is acceptable',
+        ],
+      },
+    ],
+    prerequisites: ['Trees', 'Hash tables', 'Strings'],
+    versions: [],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: trie', url: 'https://xlinux.nist.gov/dads/HTML/trie.html', kind: 'article' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations:
+        'Checked: longest-prefix walks and the floor counterexample (/a, /ab, /ac) run in Python 3.11; costs of trie, hash shortening and scan by reasoning. Not verified: memory comparison and the copy-on-write update follow-up are judgement; no source fetched for gateway practice.',
+      fingerprint: '1f90b056e0b4af43',
+    },
+  },
+  {
+    id: 'algorithms-structures-023',
+    tags: ['sorting', 'merge-sort', 'quicksort', 'lower-bound', 'worst-case', 'stability'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Properties of the standard sorting algorithms',
+    prompt:
+      'A team reviews a design document that makes claims about sorting algorithms for in-memory data. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'merge',
+        text: 'Merge sort takes O(n log n) time in the worst case, and the usual array implementation needs O(n) extra space and can be made stable.',
+        rationale:
+          'Correct. The recursion has log n levels and each level merges n elements. The merge step needs a temporary buffer, and taking from the left half on ties keeps equal elements in order.',
+      },
+      {
+        id: 'lower-bound',
+        text: 'No sort that works only by comparing pairs of elements can use fewer than about n log n comparisons in the worst case.',
+        rationale:
+          'Correct. There are n! possible orders, and each comparison has two outcomes, so distinguishing them takes at least log2(n!) comparisons, which grows like n log n.',
+      },
+      {
+        id: 'quick-worst',
+        text: 'A quicksort that picks the last element as the pivot makes about n squared over 2 comparisons on an input that is already sorted, though it is O(n log n) on average.',
+        rationale:
+          'Correct. On sorted input the pivot is the largest element, so every partition peels off one element and the recursion has depth n. Random or median-based pivots avoid this in practice.',
+      },
+      {
+        id: 'counting',
+        text: 'Counting sort contradicts the n log n lower bound, so the bound is wrong for integers.',
+        rationale:
+          'It does not contradict it. Counting sort never compares elements: it counts occurrences of keys in a range of size k, running in O(n + k). The lower bound covers only comparison sorts.',
+      },
+      {
+        id: 'quick-best',
+        text: 'Quicksort is O(n log n) on average, so it is the safe choice whenever worst-case running time matters.',
+        rationale:
+          'The average case is not a guarantee. Adversarial or already-ordered input can cause the quadratic worst case unless the pivot choice is protected. Merge sort or heap sort give n log n in the worst case.',
+      },
+      {
+        id: 'stable-slower',
+        text: 'A stable sort is always slower than an unstable one, which is why the standard library offers both.',
+        rationale:
+          'Stability is a property of the output order of equal keys, not a fixed cost. The library chooses by element type: equal primitives are indistinguishable, so stability is irrelevant for them.',
+      },
+    ],
+    answer: ['merge', 'lower-bound', 'quick-worst'],
+    explanation:
+      'Three ideas organise sorting:\n\n- **Cost:** comparison sorts need Omega(n log n) comparisons in the worst case. **Merge sort** reaches it always (Theta(n log n)): split in halves, sort each, merge. Its merge step needs extra space, O(n) for the textbook array version. **Quicksort** partitions around a pivot and is O(n log n) on average and typically fast, but its worst case is O(n squared), for example with a fixed pivot on sorted input. Running the last-element-pivot version on 2,000 sorted keys makes 1,999,000 comparisons, which is exactly n(n-1)/2.\n- **Beyond comparisons:** counting and radix sorts use the keys themselves, giving O(n + k) for small integer ranges, and are outside the lower bound.\n- **Stability:** a stable sort keeps equal keys in their original order. Java sorts objects with a stable, merge-based sort (TimSort) and primitives with a dual-pivot quicksort; Python sorts are stable.\n\nWhen you quote a complexity, say which case it is: worst, average or best.',
+    productionImplications:
+      'In production you rarely write a sort; you choose between library calls. Sort objects with the stable library sort. Be cautious about writing your own quicksort for untrusted input. When only the top K are needed, a heap or a selection algorithm does less work than a full sort, and when keys are small integers a counting approach can beat n log n.',
+    misconceptions: [
+      {
+        claim: 'Quicksort is the fastest sort in every case, so its average complexity is its complexity.',
+        correction: 'Its average is O(n log n), but a poor pivot choice makes it O(n squared). Complexity claims must name the case.',
+      },
+      {
+        claim: 'Counting sort shows that comparison sorts are not really limited to n log n.',
+        correction: 'The limit applies to algorithms that learn about the order only by comparing elements. Counting sort uses extra information (a bounded integer key) and is not a comparison sort.',
+      },
+    ],
+    modelAnswer:
+      'Merge sort is n log n in the worst case, needs a buffer of order n, and is stable if ties take from the left half. Any comparison sort needs at least log of n factorial comparisons, which is n log n. Quicksort with a fixed pivot on sorted input degrades to n squared, about n squared over two comparisons. Counting sort is not a counterexample to the bound, since it does not compare, and quicksort being n log n on average does not make it safe when I need the worst case.',
+    followUps: [
+      {
+        prompt: 'Why is the standard library sort for objects a merge-based sort and for primitives a quicksort?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Objects with equal keys can be distinguished, so callers may rely on stability, which merge-based TimSort provides',
+          'Equal primitives are identical, so stability does not matter and the faster in-place dual-pivot quicksort is used',
+          'TimSort also exploits existing runs, giving near-linear time on partly sorted input',
+        ],
+      },
+    ],
+    prerequisites: ['Big O notation', 'Recursion', 'Arrays'],
+    versions: [],
+    references: [
+      { title: 'NIST Dictionary of Algorithms and Data Structures: quicksort', url: 'https://xlinux.nist.gov/dads/HTML/quicksort.html', kind: 'article' },
+      { title: 'NIST Dictionary of Algorithms and Data Structures: merge sort', url: 'https://xlinux.nist.gov/dads/HTML/mergesort.html', kind: 'article' },
+      { title: 'Arrays (Java SE 17 API): sort', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Arrays.html', kind: 'official' },
+      { title: 'Introduction to Algorithms (Cormen, Leiserson, Rivest, Stein)', kind: 'book', locator: 'Chapters 2, 7 and 8: merge sort, quicksort, lower bounds for sorting and counting sort' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations:
+        'Checked: NIST quicksort (typically O(n log n), Theta(n^2) worst), Java 17 Arrays.sort (dual-pivot quicksort for int[], stable mergesort for Object[]); quicksort 1,999,000 comparisons run. Not verified: NIST merge sort page, CLRS lower-bound argument, the TimSort follow-up.',
+      fingerprint: '440c058db16086f8',
+    },
+  },
 ])

@@ -24,6 +24,7 @@ export default defineFoundations('python', [
       ],
       note: 'Name binding, aliasing, argument rebinding and is versus == are assessed from foundational level; id()/interning and del are not covered.',
     },
+    concepts: ['python-names-and-mutability'],
   },
   {
     id: 'built-in-types',
@@ -39,6 +40,7 @@ export default defineFoundations('python', [
       ],
       note: 'Only tuples, list and set cost incidentally appear; no item on int/float/str/bytes/None, truthiness or string handling.',
     },
+    concepts: ['python-built-in-types'],
   },
   {
     id: 'mutable-and-immutable-objects',
@@ -57,6 +59,7 @@ export default defineFoundations('python', [
       ],
       note: 'Mutable defaults, shallow versus deep copy, tuple containing a list and hashability are covered; hashing of mutable keys in Python dicts is only touched via dataclasses.',
     },
+    concepts: ['python-names-and-mutability'],
   },
   {
     id: 'lists-tuples-dictionaries-and-sets',
@@ -74,6 +77,7 @@ export default defineFoundations('python', [
       ],
       note: 'List versus set membership cost and tuple mutability are assessed; dict operations (get/setdefault, ordering, views), set algebra and slicing have no direct item.',
     },
+    concepts: ['python-built-in-types'],
   },
   {
     id: 'functions',
@@ -91,6 +95,7 @@ export default defineFoundations('python', [
       ],
       note: 'First-class functions, closures, decorators and default-argument semantics are covered; lambda, return values and docstrings basics are not asked directly.',
     },
+    concepts: ['python-functions-and-scope'],
   },
   {
     id: 'scope',
@@ -103,6 +108,7 @@ export default defineFoundations('python', [
       ],
       note: 'Late binding in closures is assessed and the primer explains nonlocal; LEGB lookup, global and local-assignment UnboundLocalError have no item.',
     },
+    concepts: ['python-functions-and-scope'],
   },
   {
     id: 'arguments',
@@ -120,6 +126,7 @@ export default defineFoundations('python', [
       ],
       note: 'Pass-by-object-reference and mutable defaults are assessed; keyword-only, positional-only and *args/**kwargs unpacking are only a prerequisite of a decorator question.',
     },
+    concepts: ['python-functions-and-scope'],
   },
   {
     id: 'iteration',
@@ -134,6 +141,7 @@ export default defineFoundations('python', [
       ],
       note: 'Iterator protocol and mutation during iteration appear; for-loop basics, comprehensions, enumerate/zip and itertools are not assessed.',
     },
+    concepts: ['python-iteration-and-generators'],
   },
   {
     id: 'generators',
@@ -147,6 +155,7 @@ export default defineFoundations('python', [
       ],
       note: 'One advanced next/send question and one intermediate lazy-batching exercise; generator expressions, yield from and exhaustion at foundational level are missing.',
     },
+    concepts: ['python-iteration-and-generators'],
   },
   {
     id: 'exceptions',
@@ -164,6 +173,7 @@ export default defineFoundations('python', [
       ],
       note: 'try/finally, chaining, exception groups and library error design are covered; basic except ordering, else clause and custom exception classes lack their own item.',
     },
+    concepts: ['python-exceptions-and-context-managers'],
   },
   {
     id: 'classes',
@@ -178,6 +188,7 @@ export default defineFoundations('python', [
       ],
       note: 'Attribute lookup, ABC-based substitutability and equality in Python are assessed; __init__, instance versus class attributes, inheritance/super, properties and dunder methods are not.',
     },
+    concepts: ['python-classes-and-dataclasses'],
   },
   {
     id: 'dataclasses',
@@ -194,6 +205,7 @@ export default defineFoundations('python', [
       ],
       note: 'Generated eq/hash, frozen, default_factory and value-object use are covered; field ordering, post_init and slots are not.',
     },
+    concepts: ['python-classes-and-dataclasses'],
   },
   {
     id: 'context-managers',
@@ -208,6 +220,7 @@ export default defineFoundations('python', [
       ],
       note: '__enter__/__exit__ ordering and exception suppression plus a commit/rollback exercise; contextlib.contextmanager is not directly assessed.',
     },
+    concepts: ['python-exceptions-and-context-managers'],
   },
   {
     id: 'modules-and-packages',
@@ -217,6 +230,7 @@ export default defineFoundations('python', [
       found: [],
       note: 'Imports, packages, __init__.py, circular imports and module-level execution are not assessed or explained (only testing-strategy-005 touches import-by-name when patching).',
     },
+    concepts: ['python-modules-and-execution'],
   },
   {
     id: 'type-hints',
@@ -229,6 +243,7 @@ export default defineFoundations('python', [
       ],
       note: 'One question on what hints do at runtime (protocols, TypedDict); generics, Optional/unions and static checkers are not covered.',
     },
+    concepts: ['python-type-hints'],
   },
   {
     id: 'basic-cpython-execution',
@@ -244,6 +259,7 @@ export default defineFoundations('python', [
       ],
       note: 'Reference counting, cycle collection and the GIL are covered; compilation to bytecode, the interpreter loop and the import/execution model are missing.',
     },
+    concepts: ['python-modules-and-execution'],
   },
   {
     id: 'basic-concurrency',
@@ -261,6 +277,7 @@ export default defineFoundations('python', [
       ],
       note: 'Threads versus asyncio versus processes, blocking calls and the GIL are covered with a primer; plain threading (Lock, Queue, ThreadPoolExecutor) basics have little direct assessment.',
     },
+    concepts: ['python-concurrency-models'],
   },
   {
     id: 'testing',
@@ -274,5 +291,6 @@ export default defineFoundations('python', [
       ],
       note: 'Only unittest.mock patching of an imported name is Python-specific; pytest fixtures, parametrization and assert style are absent.',
     },
+    concepts: ['python-pytest-basics'],
   },
 ])

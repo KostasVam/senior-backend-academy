@@ -37,8 +37,9 @@ export function conceptSubstance(
   questionIds?: ReadonlySet<string>,
 ): ConceptSubstance {
   const reviewed = concept.review.status !== 'draft'
+  // A draft lesson is shown to learners but does not yet count as instruction.
   const instruction =
-    lessons.some((l) => l.objectives.some((o) => o.concept === concept.id)) ||
+    lessons.some((l) => l.review.status !== 'draft' && l.objectives.some((o) => o.concept === concept.id)) ||
     concept.resources.some((r) => TEACHING_KINDS.has(r.kind))
   const assessed = new Set(concept.assessments.map((a) => a.objective))
   const assessedObjectives = concept.objectives.filter((o) => assessed.has(o.id)).length

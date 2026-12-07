@@ -961,4 +961,571 @@ export default defineKnowledge([
       fingerprint: '57beb12d1e001354',
     },
   },
+  {
+    id: 'java-compilation-and-class-loading',
+    title: 'Java compilation, bytecode, class loading and the JIT',
+    aliases: [
+      'javac',
+      'bytecode',
+      'class file version',
+      'JDK versus JRE',
+      'class initialization',
+      'static initializer',
+      'JIT warm-up',
+    ],
+    domain: 'java',
+    summary:
+      'javac compiles source to bytecode in class files stamped with a format version; the JVM loads, verifies and initialises classes on demand and runs bytecode first interpreted, then JIT-compiled. The JDK adds the development tools to a runtime.',
+    modules: [{ module: 'java-jvm', subtopic: 'jvm-runtime' }],
+    objectives: [
+      {
+        id: 'jc-pipeline',
+        level: 1,
+        text: 'Describe how source becomes running behaviour (javac, class file and its version, JVM, interpreter and JIT), what the JDK and a runtime each contain, and why a class file can be rejected by an older JVM.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jc-initialization',
+        level: 2,
+        text: 'Predict when a class is loaded and initialised and the order of static initialisers, superclass constructor, field initialisers and subclass constructor, including constants that do not trigger initialisation.',
+        relevance: 'expected',
+      },
+      {
+        id: 'jc-jit',
+        level: 3,
+        text: 'Explain tiered JIT compilation and why a fresh JVM is slower for its first minutes, and what that means for benchmarks and rolling deployments.',
+        relevance: 'expected',
+      },
+    ],
+    related: [
+      'jvm-memory-areas',
+      'garbage-collection',
+      'inheritance-polymorphism-composition',
+      'python-modules-and-execution',
+    ],
+    resources: [{ kind: 'primer', id: 'java-jvm/jvm-runtime' }],
+    assessments: [
+      { kind: 'question', id: 'java-runtime-018', objective: 'jc-pipeline', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'java-runtime-004', objective: 'jc-initialization', dimensions: ['mechanism'] },
+      { kind: 'question', id: 'java-runtime-003', objective: 'jc-jit', dimensions: ['communication', 'mechanism'] },
+    ],
+    readings: [
+      {
+        title: 'The Java Virtual Machine Specification, SE 17, section 4.1: The ClassFile Structure',
+        url: 'https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-4.html',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 12.4: Initialization of Classes and Interfaces',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4',
+        kind: 'spec',
+      },
+      {
+        title: 'The javac command (JDK 17)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/specs/man/javac.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      { tech: 'Java', range: '11 to 17', note: 'Class file major versions: 55 for Java SE 11, 61 for Java SE 17.' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'versions'],
+      limitations:
+        'Checked: JVMS 17 table 4.1-A (55 is Java 11, 61 is Java 17), JLS 12.4.1, 12.4.2 and 12.5, javac --release and the UnsupportedClassVersionError API; programs run on JDK 17.0.15. Not verified: tiered JIT and warm-up follow the reviewed jvm-runtime primer, HotSpot docs not re-read; jc-jit is taught only by that primer.',
+      fingerprint: 'a0fd5fbcc9c6c057',
+    },
+  },
+  {
+    id: 'java-primitives-and-boxing',
+    title: 'Java primitive and reference types, boxing and overload resolution',
+    aliases: [
+      'int versus Integer',
+      'autoboxing',
+      'unboxing NullPointerException',
+      'Integer cache',
+      'widening',
+      'wrapper classes',
+    ],
+    domain: 'java',
+    summary:
+      'Java has eight primitive types whose variables hold the value itself (never null) and reference types whose variables hold a reference to an object. Wrapper classes box primitives for generics and collections, with identity traps, null unboxing and extra memory.',
+    modules: [{ module: 'java-jvm', subtopic: 'language-types' }],
+    objectives: [
+      {
+        id: 'jp-types',
+        level: 1,
+        text: 'Distinguish primitive from reference variables (value held directly, default values, no null, fixed ranges that wrap on overflow) and say why collections need wrapper types.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jp-boxing',
+        level: 2,
+        text: 'Predict autoboxing behaviour: the Integer cache and == on wrappers, unboxing a null, and equals between different wrapper types such as Integer and Long map keys.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jp-overloads',
+        level: 2,
+        text: 'Predict which overload the compiler selects when widening, boxing and varargs compete, from the static argument types.',
+        relevance: 'expected',
+      },
+      {
+        id: 'jp-memory',
+        level: 2,
+        text: 'Estimate the memory cost of boxed values compared with primitive arrays, using object headers and references.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['variables-types-and-scope'],
+    related: [
+      'binary-representation',
+      'object-equality-hashing',
+      'values-references-and-parameter-passing',
+      'jvm-memory-areas',
+    ],
+    assessments: [
+      { kind: 'question', id: 'java-lang-011', objective: 'jp-types', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'java-lang-005', objective: 'jp-boxing', dimensions: ['mechanism', 'recognition'] },
+      { kind: 'question', id: 'java-lang-006', objective: 'jp-overloads', dimensions: ['mechanism'] },
+      { kind: 'question', id: 'java-runtime-010', objective: 'jp-memory', dimensions: ['application', 'mechanism'] },
+    ],
+    readings: [
+      {
+        title: 'Java Language Specification, section 4.2: Primitive Types and Values',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.2',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 5.1.7: Boxing Conversion',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html#jls-5.1.7',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 15.12.2: Compile-Time Step 2: Determine Method Signature',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.2',
+        kind: 'spec',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked: JLS 4.2, 5.1.7 (identity guaranteed for -128 to 127), 15.12.2 and the Integer API (equals needs an Integer); boxing, overload and wrap examples run on JDK 17.0.15. Not verified: the memory estimate follows java-runtime-010 (header and padding assumptions, not measured with JOL). Taught by the lesson only.',
+      fingerprint: '76eba484ef840685',
+    },
+  },
+  {
+    id: 'java-strings',
+    title: 'Java strings: immutability, the pool and building strings',
+    aliases: [
+      'String immutability',
+      'string pool',
+      'intern',
+      'string equality',
+      'StringBuilder',
+      'string concatenation in a loop',
+    ],
+    domain: 'java',
+    summary:
+      'A Java String never changes: its methods return new strings. Literals and constant expressions share pooled instances, so == compares identity and equals compares content. Immutability makes repeated concatenation copy the text each time, so loops use StringBuilder or join.',
+    modules: [
+      { module: 'java-jvm', subtopic: 'object-contracts' },
+      { module: 'collections-streams', subtopic: 'stream-mechanics' },
+    ],
+    objectives: [
+      {
+        id: 'str-immutable',
+        level: 1,
+        text: 'Explain that String is immutable (methods return new strings), how literals and constant expressions are pooled, and why strings are compared with equals and not ==.',
+        relevance: 'essential',
+      },
+      {
+        id: 'str-building',
+        level: 2,
+        text: 'Choose StringBuilder, String.join or a collector over repeated concatenation or reduce when building a string, from the copying cost of immutable strings.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['java-primitives-and-boxing'],
+    related: ['object-equality-hashing', 'big-o-notation', 'python-built-in-types'],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'java-contracts-018',
+        objective: 'str-immutable',
+        dimensions: ['mechanism', 'recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'collections-stream-003',
+        objective: 'str-building',
+        dimensions: ['mechanism', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Java Language Specification, section 3.10.5: String Literals',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-3.html#jls-3.10.5',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 15.29: Constant Expressions',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.29',
+        kind: 'spec',
+      },
+      {
+        title: 'String (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html',
+        kind: 'official',
+      },
+      {
+        title: 'StringBuilder (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/StringBuilder.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'executed',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked: JLS 3.10.5, 15.29 and 12.5 (non-constant concatenation creates a new String) and the String API (constant, intern); pool example run on JDK 17.0.15. Not verified: the cost of repeated concatenation is arithmetic (n(n+1)/2 characters), not measured.',
+      fingerprint: '7e74eea9ec1eb33a',
+    },
+  },
+  {
+    id: 'java-exceptions',
+    title: 'Java exceptions: checked and unchecked, finally, try-with-resources and policy',
+    aliases: [
+      'checked exceptions',
+      'unchecked exceptions',
+      'try-with-resources',
+      'suppressed exceptions',
+      'exception translation',
+      'exception chaining',
+      'finally',
+    ],
+    domain: 'java',
+    summary:
+      'Java exceptions are checked (declared or caught), unchecked (RuntimeException and Error) or errors. Finally and try-with-resources run cleanup on every path, with defined rules for exceptions thrown by close and by finally. A service needs a policy for where to translate, log and handle each kind of failure.',
+    modules: [{ module: 'java-jvm', subtopic: 'object-contracts' }],
+    objectives: [
+      {
+        id: 'jx-flow',
+        level: 2,
+        text: 'Predict what runs and what propagates through try, catch, finally and try-with-resources, including reverse-order closing, suppressed exceptions and a finally that returns.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jx-translate',
+        level: 2,
+        text: 'Translate a low-level exception into one that fits the layer while keeping the original as the cause, and avoid swallowing, double logging and losing the stack trace.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jx-policy',
+        level: 3,
+        text: 'Classify failures (expected outcome, invalid input, transient or permanent infrastructure failure, programming error), choose checked or unchecked for each, and set where to catch, translate, log and retry.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['functions-and-control-flow'],
+    related: ['python-exceptions-and-context-managers', 'api-contracts-and-errors', 'retries-backoff', 'timeouts'],
+    resources: [{ kind: 'flashcard', id: 'concept-java-finally-return' }],
+    assessments: [
+      { kind: 'question', id: 'java-contracts-004', objective: 'jx-flow', dimensions: ['mechanism'] },
+      { kind: 'question', id: 'java-contracts-003', objective: 'jx-flow', dimensions: ['mechanism'] },
+      {
+        kind: 'question',
+        id: 'java-contracts-006',
+        objective: 'jx-translate',
+        dimensions: ['troubleshooting', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'java-contracts-009',
+        objective: 'jx-policy',
+        dimensions: ['communication', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Java Language Specification, chapter 11: Exceptions',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.1.1',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 14.20.3: try-with-resources',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.3',
+        kind: 'spec',
+      },
+      {
+        title: 'AutoCloseable (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/AutoCloseable.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked: JLS 11.1.1 (checked and unchecked), 14.20.2 and 14.20.3 (finally replaces, reverse-order close, suppressed) and the AutoCloseable API. Not verified: jx-policy (classify, translate, log, retry) is judgement. No lesson or primer teaches it (the object-contracts primer lacks jx-policy): needs instruction.',
+      fingerprint: '923e8a49d5853edf',
+    },
+  },
+  {
+    id: 'java-generics',
+    title: 'Java generics: type safety, erasure and wildcards',
+    aliases: [
+      'type erasure',
+      'PECS',
+      'bounded wildcards',
+      'invariance',
+      'raw types',
+      'heap pollution',
+      'generic methods',
+    ],
+    domain: 'java',
+    summary:
+      'Generics give compile-time type safety for containers and methods, and the compiler then erases the type arguments, so List<String> and List<Integer> are one class at run time. Wildcards let an API accept families of types: producer extends, consumer super.',
+    modules: [{ module: 'java-jvm', subtopic: 'language-types' }],
+    objectives: [
+      {
+        id: 'jg-erasure',
+        level: 2,
+        text: 'Explain what generics guarantee at compile time and what erasure removes at run time (no new T(), no instanceof List<String>, unchecked casts failing later), and that signatures keep their generic types for reflection.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jg-wildcards',
+        level: 2,
+        text: 'Write method signatures with bounded wildcards by the producer-extends, consumer-super rule, and explain why generic types are invariant while arrays are covariant.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['interfaces-and-contracts'],
+    related: ['java-streams', 'java-primitives-and-boxing'],
+    resources: [{ kind: 'flashcard', id: 'concept-java-type-erasure' }],
+    assessments: [
+      { kind: 'question', id: 'java-lang-007', objective: 'jg-erasure', dimensions: ['mechanism', 'recognition'] },
+      { kind: 'question', id: 'java-lang-002', objective: 'jg-wildcards', dimensions: ['application', 'mechanism'] },
+    ],
+    readings: [
+      {
+        title: 'Java Language Specification, section 4.6: Type Erasure',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.6',
+        kind: 'spec',
+      },
+      {
+        title: 'Java Language Specification, section 4.5: Parameterized Types',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.5',
+        kind: 'spec',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked: JLS 4.5 and 4.6 (erasure removes parameterized types). The Signature-attribute reflection claim rests on reviewed java-lang-007; JVMS not re-read. PECS is a convention, not in the JLS. No instruction: the language-types primer lacks the reflection point and any worked example; needs instruction.',
+      fingerprint: '5e22e7f590131929',
+    },
+  },
+  {
+    id: 'java-streams',
+    title: 'Java streams: lazy pipelines, collecting, Optional and parallelism',
+    aliases: [
+      'Stream API',
+      'intermediate and terminal operations',
+      'collect',
+      'Collectors',
+      'Optional',
+      'parallel streams',
+      'reduce',
+    ],
+    domain: 'java',
+    summary:
+      'A stream is a lazy pipeline description: a source, intermediate operations and one terminal operation that triggers a single pass. Results are gathered with collect or reduce, Optional models a possibly absent result, and parallel streams pay off only for CPU-bound work on splittable data.',
+    modules: [
+      { module: 'collections-streams', subtopic: 'stream-mechanics' },
+      { module: 'collections-streams', subtopic: 'aggregation' },
+    ],
+    objectives: [
+      {
+        id: 'js-pipeline',
+        level: 2,
+        text: 'Describe a stream as a lazy pipeline with one terminal operation, and predict the order in which elements pass the stages and when short-circuiting stops the work.',
+        relevance: 'essential',
+      },
+      {
+        id: 'js-collect',
+        level: 2,
+        text: 'Aggregate with collect and Collectors (groupingBy, toMap, joining) and explain why reduce is wrong for mutable accumulation and expensive for string building.',
+        relevance: 'essential',
+      },
+      {
+        id: 'js-optional',
+        level: 1,
+        text: 'Use Optional as a return type and predict when orElse evaluates its argument and orElseGet does not.',
+        relevance: 'expected',
+      },
+      {
+        id: 'js-parallel',
+        level: 3,
+        text: 'Decide whether a parallel stream helps from the size, the source and whether the work blocks, and name the shared-state hazards of side effects in it.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['functional-programming-basics'],
+    related: ['hash-aggregation', 'java-strings', 'thread', 'shared-mutable-state'],
+    resources: [{ kind: 'flashcard', id: 'concept-collections-map-vs-flatmap' }],
+    assessments: [
+      { kind: 'question', id: 'collections-stream-001', objective: 'js-pipeline', dimensions: ['mechanism'] },
+      {
+        kind: 'question',
+        id: 'collections-aggregation-003',
+        objective: 'js-collect',
+        dimensions: ['application', 'mechanism'],
+      },
+      { kind: 'question', id: 'collections-stream-003', objective: 'js-collect', dimensions: ['mechanism'] },
+      {
+        kind: 'question',
+        id: 'collections-stream-004',
+        objective: 'js-optional',
+        dimensions: ['mechanism', 'recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'collections-stream-006',
+        objective: 'js-parallel',
+        dimensions: ['recognition', 'mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'collections-stream-002',
+        objective: 'js-parallel',
+        dimensions: ['communication', 'application'],
+      },
+    ],
+    readings: [
+      {
+        title: 'java.util.stream package summary (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/package-summary.html',
+        kind: 'official',
+      },
+      {
+        title: 'Optional (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked: stream package summary (laziness, stateless, non-interference, side effects) and the Optional API (orElse takes a value, orElseGet a supplier). Not verified: when parallel streams pay off is judgement. No instruction: the primers lack why orElse is eager, joining and the string cost of reduce; needs instruction.',
+      fingerprint: '1a78511c692c7cf0',
+    },
+  },
+  {
+    id: 'java-records-and-immutability',
+    title: 'Java records and immutable classes',
+    aliases: ['record', 'compact constructor', 'defensive copy', 'immutable class', 'sealed types', 'value object'],
+    domain: 'java',
+    summary:
+      'A record is a transparent final carrier whose constructor, accessors, equals, hashCode and toString derive from its components; it is only shallowly immutable. A truly immutable class needs final fields, no overridable methods and defensive copies of mutable inputs and outputs.',
+    modules: [
+      { module: 'java-jvm', subtopic: 'language-types' },
+      { module: 'java-jvm', subtopic: 'object-contracts' },
+    ],
+    objectives: [
+      {
+        id: 'jr-records',
+        level: 2,
+        text: 'State what a record generates and what it leaves out: component-based equals, shallow immutability, array and mutable-collection components, and validation or copying in a compact constructor.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jr-immutable',
+        level: 2,
+        text: 'List what an immutable class needs (final class or fields, no escaping this, defensive copies in and out) and find the holes in a class claimed to be immutable.',
+        relevance: 'essential',
+      },
+      {
+        id: 'jr-modelling',
+        level: 3,
+        text: 'Compare modelling a closed set of outcomes with records and a sealed hierarchy against a class with a type code, in terms of exhaustiveness and change.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['values-references-and-parameter-passing'],
+    related: [
+      'object-equality-hashing',
+      'shared-mutable-state',
+      'encapsulation-and-abstraction',
+      'python-classes-and-dataclasses',
+    ],
+    assessments: [
+      { kind: 'question', id: 'java-contracts-005', objective: 'jr-records', dimensions: ['recognition', 'mechanism'] },
+      {
+        kind: 'question',
+        id: 'java-contracts-002',
+        objective: 'jr-immutable',
+        dimensions: ['troubleshooting', 'recognition'],
+      },
+      {
+        kind: 'question',
+        id: 'java-lang-009',
+        objective: 'jr-modelling',
+        dimensions: ['communication', 'application'],
+      },
+    ],
+    versions: [
+      {
+        tech: 'Java',
+        range: '16 to 21',
+        note: 'Records are final in Java 16 and sealed types in Java 17; exhaustive pattern switch over a sealed hierarchy is final only in Java 21 (preview in 17).',
+      },
+    ],
+    readings: [
+      {
+        title: 'Java Language Specification, section 8.10: Record Classes',
+        url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.10',
+        kind: 'spec',
+      },
+      {
+        title: 'Record (Java SE 17 API)',
+        url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Record.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-07',
+      by: 'second-model',
+      checks: ['claims', 'references', 'versions'],
+      limitations:
+        'Checked: JLS 8.10 (implicitly final, component fields, accessors) and the Record API (shallowly immutable, transparent carrier). Not verified: the immutable-class recipe and record versus sealed comparison are judgement. No instruction: the primers lack the comparison with a type code (jr-modelling); needs instruction.',
+      fingerprint: 'e5d279c4c2ef8d3b',
+    },
+  },
 ])

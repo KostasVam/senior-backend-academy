@@ -1201,4 +1201,844 @@ export default defineQuestions('java-jvm', 'object-contracts', [
     estimatedSeconds: 100,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'java-contracts-011',
+    tags: ['scope', 'shadowing', 'local-variables', 'parameters'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Which variable does each name refer to',
+    prompt: 'What does this program print? Think about which declaration each name in `run` resolves to at each point.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Scopes {
+              static int count = 10;
+              int total = 100;
+
+              void run(int total) {
+                  total = total + 1;
+                  this.total = this.total + total;
+                  int count = 5;
+                  {
+                      int inner = count * 3;
+                      count = inner;
+                  }
+                  System.out.println(count + " " + Scopes.count + " " + total + " " + this.total);
+              }
+
+              public static void main(String[] args) {
+                  new Scopes().run(7);
+              }
+          }
+        `,
+        expectedOutput: '15 10 8 108\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`15 10 8 108`',
+        rationale:
+          'Correct. The parameter `total` shadows the field, so `total = total + 1` makes the parameter 8 and `this.total` becomes 100 + 8. The local `count` shadows the static field, which stays 10. The block assigns to the enclosing local `count`, which is still in scope there, so it ends as 15.',
+      },
+      {
+        id: 'b',
+        text: '`5 10 8 108`',
+        rationale:
+          'This treats the braces as a scope for `count` too. Only `inner` ends at the closing brace. `count = inner` assigns to the local declared before the block, so the change stays.',
+      },
+      {
+        id: 'c',
+        text: '`15 15 8 108`',
+        rationale:
+          'The local `int count` is a new variable that hides the static field inside `run`. Assigning to it never touches `Scopes.count`.',
+      },
+      {
+        id: 'd',
+        text: '`15 10 108 108`',
+        rationale:
+          'An unqualified name resolves to the innermost declaration in scope. In `run` that is the parameter, not the field, so the last `total` printed is the parameter 8, not the field.',
+      },
+      {
+        id: 'e',
+        text: '`15 10 8 107`',
+        rationale:
+          'A parameter is an ordinary local variable of the method, so `total = total + 1` changes it before the next statement reads it. The field receives 100 + 8, not 100 + 7.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Scope is the part of the program in which a name refers to a declaration (JLS 6.3). A declaration of a local variable or parameter **shadows** a field with the same name for the rest of its scope (JLS 6.4.1), and a name written without a qualifier always means the innermost declaration in scope.\n\nTrace `run(7)`:\n\n1. `total` is the parameter: 7 becomes 8.\n2. `this.total` names the field explicitly: 100 + 8 = 108.\n3. `int count = 5` declares a local that hides the static field for the rest of the method body. The static `Scopes.count` is untouched and still 10.\n4. Inside the block, `inner` is 5 * 3 = 15, and `count = inner` assigns to the local `count`. `inner` goes out of scope at the closing brace; the local `count` lives until the method returns.\n5. The line prints local `count` (15), the static (10), the parameter (8) and the field (108).\n\nScope is about *names*, lifetime about *variables*: each variable here lives from its declaration until its scope ends, while the object that `this` refers to outlives the call.',
+    productionImplications:
+      'Shadowing is a frequent source of silent bugs: a constructor parameter named like a field, assigned without `this.`, leaves the field at its default value and compiles without error. IDE inspections and static analysers can flag it. Name parameters distinctively or always qualify fields, and keep methods short enough that a reader can see every declaration in scope.',
+    misconceptions: [
+      {
+        claim: 'Curly braces always create a separate copy of every variable used inside them.',
+        correction:
+          'Braces limit the scope of variables *declared* inside them. A variable declared outside the block is the same variable inside it, and assignments to it persist after the block.',
+      },
+      {
+        claim: 'A local variable with the same name as a field replaces the field.',
+        correction: 'It only hides the name within its scope. The field still exists and can be reached with `this.name` or `ClassName.name`.',
+      },
+    ],
+    modelAnswer:
+      'It prints 15 10 8 108. The parameter total hides the field, so the increment applies to the parameter and the field gets 100 plus 8 through this.total. The local count hides the static field, so the static stays 10, while the block just assigns to the local, which is still in scope there, so it ends at 15. The general rule is that an unqualified name means the innermost declaration, and braces only end the scope of what was declared inside them.',
+    followUps: [
+      {
+        prompt: 'A constructor `Account(String id) { id = id; }` compiles. What happens, and how do you prevent it?',
+        difficulty: 'foundational',
+        keyPoints: [
+          'Both sides refer to the parameter, so the field is never assigned and keeps its default (null)',
+          'Qualify the field with `this.id`, or give the parameter another name',
+          'Declare the field `final`: the compiler then reports that it may not have been initialised',
+        ],
+      },
+      {
+        prompt: 'How does scope differ from lifetime for a local variable captured by a lambda?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The name is in scope only inside the method, but the lambda keeps the captured value after the method returns',
+          'Java captures the value, so the variable must be effectively final',
+          'The object that the captured reference points to stays reachable as long as the lambda is',
+        ],
+      },
+    ],
+    prerequisites: ['Local variables', 'Fields and parameters'],
+    versions: [{ tech: 'Java', range: '1.0+' }],
+    references: [
+      { title: 'Java Language Specification, section 6.3: Scope of a Declaration', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-6.html#jls-6.3', kind: 'spec' },
+      { title: 'Java Language Specification, section 6.4.1: Shadowing', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-6.html#jls-6.4.1', kind: 'spec' },
+    ],
+    hints: ['Which declaration does `total` mean on the first line of `run`?', 'Does the closing brace end the scope of `count`?'],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Output reproduced on JDK 17.0.15 (snippet check). JLS 6.3, 6.4 and 6.4.1 read: scope, shadowing and the rule against redeclaring a parameter are as stated. Not verified: the IDE and static-analyser remark in productionImplications.', fingerprint: 'ddb5befbd6ce3b4e' },
+  },
+  {
+    id: 'java-contracts-012',
+    tags: ['static-typing', 'compile-time', 'conversions', 'types'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What the compiler decides from declared types',
+    prompt:
+      'Java is statically typed: the compiler checks every expression against the **declared** type of the variables involved. Assume Java 17 and that each statement is the body of `main`. Select **all** statements that are correct.',
+    options: [
+      {
+        id: 'object-length',
+        text: 'With `Object o = "abc";` the call `o.length()` does not compile, even though `o` refers to a `String` at run time.',
+        rationale:
+          'Correct. Member access is checked against the static type, `Object`, which has no `length()` method. A cast, `((String) o).length()`, is needed.',
+      },
+      {
+        id: 'int-literal',
+        text: '`int x = 3_000_000_000;` does not compile, because the literal does not fit the type `int`.',
+        rationale: 'Correct. An `int` literal must be in the range of `int` (JLS 3.10.1). `3_000_000_000L` would be a `long` literal.',
+      },
+      {
+        id: 'int-overflow',
+        text: '`long big = Integer.MAX_VALUE + 1;` compiles and stores -2147483648, because the addition is done in `int` before the result is widened.',
+        rationale:
+          'Correct. Both operands are `int`, so the sum is computed in 32 bits and wraps. Only afterwards is the result converted to `long`. Writing `Integer.MAX_VALUE + 1L` gives 2147483648.',
+      },
+      {
+        id: 'object-plus',
+        text: '`Object o = 5; int n = o + 1;` compiles, because `o` holds an `Integer` at run time and `Integer` unboxes to `int`.',
+        rationale: 'Incorrect. The operator `+` is checked against the static type `Object`, for which it is not defined, so the compiler reports bad operand types.',
+      },
+      {
+        id: 'list-invariance',
+        text: '`List<Object> l = new ArrayList<String>();` compiles, because every `String` is an `Object`.',
+        rationale:
+          'Incorrect. Generic types are invariant: `ArrayList<String>` is not a subtype of `List<Object>`. Otherwise `l.add(42)` would put an `Integer` in a list of strings.',
+      },
+      {
+        id: 'cast-unchecked',
+        text: 'A cast such as `(String) o` is verified only by the compiler, so a wrong cast never fails when the program runs.',
+        rationale: 'Incorrect. For a reference cast the compiler checks that it is plausible; the JVM checks the actual object and throws `ClassCastException` if it is not a `String`.',
+      },
+    ],
+    answer: ['object-length', 'int-literal', 'int-overflow'],
+    explanation:
+      'A **type** says which values a variable may hold and which operations are allowed on them. In a statically typed language the compiler decides this from declarations, before the program runs:\n\n- **Member access** uses the declared type. `Object o` only exposes `Object` members, whatever it refers to. The *run-time* class matters later, when an overridable method is called, but not for deciding whether the code compiles.\n- **Literals and arithmetic** are typed. A literal that does not fit its type is an error; an expression of two `int`s is an `int` and wraps on overflow, with no warning, even if it is assigned to a `long`.\n- **Generic types are invariant**, so `ArrayList<String>` cannot be assigned to `List<Object>`.\n- **Casts** have a compile-time check (is the cast possible?) and a run-time check (is the object an instance?). The second is what raises `ClassCastException`.\n\nCompare with a dynamically typed language such as Python, where the same `o.length()` is looked up on the actual object when it runs and fails then, not before.',
+    productionImplications:
+      'Static types remove a class of failures before deployment, but they do not remove overflow or wrong casts. Arithmetic on money, counters and timestamps should be done in a wide enough type from the first operand (`1000L * seconds`), or with `Math.addExact` and friends where overflow must fail loudly. Heavy use of `Object` and casts gives away the compiler help and moves failures to run time.',
+    misconceptions: [
+      {
+        claim: 'The compiler looks at the object a variable refers to, so a String stored in an Object variable can use String methods.',
+        correction: 'Only the declared type counts for compile-time checks. The object is consulted at run time, for overridden method dispatch and cast checks.',
+      },
+      {
+        claim: 'Assigning an int expression to a long variable avoids overflow.',
+        correction: 'The expression is evaluated first, in its own type. Widening happens afterwards and cannot restore bits that were lost.',
+      },
+    ],
+    modelAnswer:
+      'Three are correct. The compiler checks member access against the declared type, so o.length() on an Object variable does not compile. An int literal has to fit int, so three billion is rejected. And Integer.MAX_VALUE plus 1 is computed in int, wraps to minus 2147483648, and only then widens to long. The Object plus 1 case does not compile because the operator is checked against Object, generics are invariant so the List of Object assignment is rejected, and a wrong cast does fail at run time with ClassCastException.',
+    followUps: [
+      {
+        prompt: 'How would you make a time calculation `days * 86_400_000` safe for large `days`?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'If `days` is an `int`, the product is computed in `int` and overflows after about 24 days',
+          'Make one operand `long`, for example `86_400_000L`, so the multiplication is done in 64 bits',
+          '`Math.multiplyExact` throws `ArithmeticException` on overflow instead of wrapping',
+        ],
+      },
+    ],
+    prerequisites: ['Primitive types', 'Static versus dynamic typing'],
+    versions: [{ tech: 'Java', range: '8+' }],
+    references: [
+      { title: 'Java Language Specification, chapter 4: Types, Values, and Variables', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html', kind: 'spec' },
+      { title: 'Java Language Specification, section 3.10.1: Integer Literals', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-3.html#jls-3.10.1', kind: 'spec' },
+      { title: 'Java Language Specification, section 4.2.2: Integer Operations', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.2.2', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Each statement compiled or run on JDK 17.0.15 (javac messages for o.length(), 3_000_000_000, o + 1 and List<Object>; wrap to -2147483648; ClassCastException). JLS 3.10.1 read. Not verified: the Math.addExact advice and the Python comparison, which are general knowledge.', fingerprint: '7eee6125c68af1ab' },
+  },
+  {
+    id: 'java-contracts-013',
+    tags: ['pass-by-value', 'references', 'parameters', 'immutability'],
+    difficulty: 'foundational',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'What a caller sees after calling methods that change their parameters',
+    prompt: 'What does this program print? The three values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class PassBy {
+              static class Account {
+                  String owner;
+                  Account(String owner) { this.owner = owner; }
+              }
+
+              static void rename(Account a) {
+                  a.owner = "Bob";
+                  a = new Account("Carol");
+                  a.owner = "Dave";
+              }
+
+              static void bump(int n) {
+                  n++;
+              }
+
+              static void shout(String s) {
+                  s = s.toUpperCase();
+              }
+
+              public static void main(String[] args) {
+                  Account acc = new Account("Ann");
+                  int n = 1;
+                  String s = "x";
+                  rename(acc);
+                  bump(n);
+                  shout(s);
+                  System.out.println(acc.owner);
+                  System.out.println(n);
+                  System.out.println(s);
+              }
+          }
+        `,
+        expectedOutput: 'Bob\n1\nx\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`Bob`, `1`, `x`',
+        rationale:
+          'Correct. Java passes a copy of each argument value. For `acc` that value is a reference, so `a.owner = "Bob"` changes the shared object, while `a = new Account(...)` only changes the method-local copy of the reference. `n` and `s` cannot be changed through their copies.',
+      },
+      {
+        id: 'b',
+        text: '`Dave`, `2`, `X`',
+        rationale:
+          'This is pass by reference for everything: the method would act on the caller variables themselves. Java never does that; the parameters are separate variables initialised from the arguments.',
+      },
+      {
+        id: 'c',
+        text: '`Ann`, `1`, `x`',
+        rationale:
+          'This assumes the object is copied when it is passed. Only the reference is copied, so both the caller and the method reach the same `Account` and the first assignment is visible.',
+      },
+      {
+        id: 'd',
+        text: '`Dave`, `1`, `x`',
+        rationale:
+          'This assumes that assigning to the parameter `a` rebinds the caller variable `acc`. The assignment changes only the local copy of the reference, so the new `Account("Carol")` and its owner `Dave` are invisible to the caller.',
+      },
+      {
+        id: 'e',
+        text: '`Bob`, `1`, `X`',
+        rationale:
+          '`toUpperCase` returns a new `String` and a `String` can never be modified in place. The result is assigned to the local parameter `s` and is lost when the method returns.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Java is **pass by value**, always (JLS 8.4.1 and 15.12.4.5: the parameter variables are initialised with the values of the argument expressions). What differs is what the *value* is:\n\n- for a primitive such as `int`, the value is the number, so `bump` increments its own copy;\n- for an object, the value is a **reference**. The copy and the original reference point to the same object, so a change made *through* the reference (`a.owner = "Bob"`) is visible to the caller, but *reassigning* the parameter (`a = new Account(...)`) only redirects the copy.\n\nThe string case combines the two: the reference is copied, but `String` has no way to change its content, so the only thing `shout` can do is build a new string and bind it to its own variable.\n\nA method therefore communicates results to its caller through its return value, through mutation of an object that the caller supplied, or through an exception, never by reassigning a parameter.',
+    productionImplications:
+      'Methods that mutate a collection or entity passed to them are a source of hard-to-trace changes, because the caller sees them without any sign in its code. Prefer returning a new value, document mutation in the method name or contract, and copy defensively where a method stores an argument. Code that "swaps" two arguments or tries to return results by assigning to parameters does nothing in Java.',
+    misconceptions: [
+      {
+        claim: 'Java passes primitives by value and objects by reference.',
+        correction: 'Java passes everything by value. For an object the value copied is the reference, which is why mutation is visible but reassignment is not.',
+      },
+      {
+        claim: 'Strings are passed differently from other objects.',
+        correction: 'They are passed like any other reference. They only seem to behave differently because a `String` has no mutating methods.',
+      },
+    ],
+    modelAnswer:
+      'It prints Bob, 1 and x. Java always passes a copy of the argument value. For the Account that value is a reference, so setting the owner to Bob changes the shared object, but reassigning the parameter only changes the method local copy, so Carol and Dave are lost. The int is copied, so the increment is lost, and a String cannot be modified, so uppercasing just creates another string that is thrown away.',
+    followUps: [
+      {
+        prompt: 'A colleague says Java uses pass by reference for objects. Give a short experiment that shows otherwise.',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Write a `swap(Account a, Account b)` that exchanges the two parameters and show that the caller variables are unchanged',
+          'With real pass by reference the swap would be visible to the caller',
+          'What *is* shared is the object the two references point to, which is why mutation is visible',
+        ],
+      },
+    ],
+    prerequisites: ['Variables', 'Methods and parameters'],
+    versions: [{ tech: 'Java', range: '1.0+' }],
+    references: [
+      { title: 'Java Language Specification, section 8.4.1: Formal Parameters', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.1', kind: 'spec' },
+      { title: 'Java Language Specification, section 4.3.1: Objects', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-4.html#jls-4.3.1', kind: 'spec' },
+    ],
+    hints: ['What exactly is copied into the parameter `a` when `rename(acc)` is called?'],
+    estimatedSeconds: 75,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Output reproduced on JDK 17.0.15. JLS 8.4.1 and 15.12.4.5 read: argument values initialise the parameter variables (the explanation cited 15.12.4.2, corrected to 15.12.4.5). Not verified: the defensive-copy advice in productionImplications is judgement.', fingerprint: '7e10408587b62b25' },
+  },
+  {
+    id: 'java-contracts-014',
+    tags: ['control-flow', 'short-circuit', 'switch-fallthrough', 'labeled-break'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Counting evaluations, falling through and leaving nested loops',
+    prompt: 'What does this program print? The three values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Flow {
+              static int calls = 0;
+
+              static boolean check(boolean result) {
+                  calls++;
+                  return result;
+              }
+
+              public static void main(String[] args) {
+                  boolean a = check(false) && check(true);
+                  boolean b = check(true) || check(false);
+                  boolean c = check(false) & check(true);
+                  System.out.println(calls);
+
+                  int level = 2;
+                  StringBuilder sb = new StringBuilder();
+                  switch (level) {
+                      case 1: sb.append("A");
+                      case 2: sb.append("B");
+                      case 3: sb.append("C"); break;
+                      default: sb.append("D");
+                  }
+                  System.out.println(sb);
+
+                  int i = 0;
+                  outer:
+                  for (; i < 5; i++) {
+                      for (int j = 0; j < 3; j++) {
+                          if (j == 1) continue;
+                          if (i == 2) break outer;
+                      }
+                  }
+                  System.out.println(i);
+              }
+          }
+        `,
+        expectedOutput: '4\nBC\n2\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`4`, `BC`, `2`',
+        rationale:
+          'Correct. `&&` skips its right side after `false` (1 call) and `||` skips it after `true` (1 call), while the non-short-circuit `&` evaluates both sides (2 calls). The switch enters at `case 2` and falls through `case 3` until `break`. `break outer` leaves both loops without running `i++`.',
+      },
+      {
+        id: 'b',
+        text: '`3`, `BC`, `2`',
+        rationale:
+          'This treats `&` like `&&`. On booleans `&` is a logical operator that always evaluates both operands, so `check(true)` runs in the third statement.',
+      },
+      {
+        id: 'c',
+        text: '`4`, `B`, `2`',
+        rationale:
+          'A `switch` with old-style `case x:` labels does not stop at the end of a case. Execution continues into the next case until a `break`, so `C` is appended as well.',
+      },
+      {
+        id: 'd',
+        text: '`5`, `BC`, `2`',
+        rationale: 'This counts the right operand of `||` as evaluated. When the left side of `||` is `true` the result is already known and the right side is skipped.',
+      },
+      {
+        id: 'e',
+        text: '`4`, `BC`, `5`',
+        rationale:
+          'This assumes `break outer` only ends the inner loop. A labelled `break` leaves the labelled statement, here the outer loop, and the update `i++` is not executed, so `i` stays 2.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Three rules of control flow are tested.\n\n**Short-circuit operators (JLS 15.23, 15.24).** `a && b` evaluates `b` only if `a` is true, and `a || b` only if `a` is false. This is not just an optimisation: it lets `x != null && x.isEmpty()` be safe. The single-character `&` and `|` on booleans always evaluate both operands. Calls: `check(false) && ...` 1, `check(true) || ...` 1, `check(false) & check(true)` 2, total 4.\n\n**Switch fall-through (JLS 14.11).** With `case x:` labels, execution enters at the matching label and continues through the following statements until a `break` or the end of the switch. Level 2 appends `B`, falls into `case 3` and appends `C`, then `break` leaves. The arrow form (`case 2 ->`) never falls through.\n\n**Labelled break and continue (JLS 14.15, 14.16).** `continue` ends only the current iteration of the innermost loop. `break outer` terminates the labelled outer loop immediately. For `i = 2` the first iteration of the inner loop (`j = 0`) reaches the `break`, so the loop is left with `i == 2`.',
+    productionImplications:
+      'Side effects in the right operand of `&&`, `||` or `?:` run conditionally, so metrics, logging or state changes placed there appear and disappear with the data. Accidental fall-through is a classic defect (compilers can warn with `-Xlint:fallthrough`), and the arrow-form `switch` of recent Java versions avoids it. Labelled breaks are rarely needed: extracting the loop into a method and using `return` is usually clearer.',
+    misconceptions: [
+      {
+        claim: '`&` and `&&` are the same for booleans.',
+        correction: 'They give the same result, but `&` evaluates both operands, which matters when the right operand has a side effect or can throw.',
+      },
+      {
+        claim: 'A switch executes only the matching case.',
+        correction: 'With colon-style cases it continues into the following cases until it meets `break`. Arrow-style cases do not fall through.',
+      },
+    ],
+    modelAnswer:
+      'It prints 4, BC and 2. And and or short-circuit, so the first two statements make one call each, but the single ampersand evaluates both operands, which makes four calls in total. The switch jumps to case 2, appends B, falls through into case 3, appends C and breaks, so the output is BC. The labelled break leaves the outer loop on the first inner iteration for i equal to 2, before the increment, so i is 2.',
+    followUps: [
+      {
+        prompt: 'Why is `if (user != null && user.isActive())` safe but `if (user != null & user.isActive())` is not?',
+        difficulty: 'foundational',
+        keyPoints: [
+          'The short-circuit `&&` does not evaluate `user.isActive()` when `user` is null',
+          'The non-short-circuit `&` evaluates both sides, so a null `user` throws NullPointerException',
+        ],
+      },
+    ],
+    prerequisites: ['Boolean operators', 'Loops and switch'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Arrow-form switch (no fall-through) is final since Java 14.' }],
+    references: [
+      { title: 'Java Language Specification, section 15.23: Conditional-And Operator &&', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.23', kind: 'spec' },
+      { title: 'Java Language Specification, section 14.11: The switch Statement', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.11', kind: 'spec' },
+      { title: 'Java Language Specification, section 14.15: The break Statement', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.15', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Output reproduced on JDK 17.0.15; javac -Xlint:fallthrough warning reproduced. JLS 15.23, 15.24, 14.11 and 14.15 read. Not verified: the arrow-form switch version note (Java 14) rests on the JEP, not re-read.', fingerprint: '1414c2eb984871df' },
+  },
+  {
+    id: 'java-contracts-015',
+    tags: ['access-modifiers', 'encapsulation', 'protected', 'packages'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Who may touch a private, package-private or protected member',
+    prompt:
+      'The classes in the exhibit are compiled together. `Same` is in the package of `Ledger`; `SubLedger` is in another package and extends `Ledger`. Select **all** statements that are correct.',
+    exhibits: [
+      {
+        id: 'classes',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          package com.shop.pay;
+
+          public class Ledger {
+              private long balance;
+              long peek() { return balance; }
+              protected void audit() { }
+              public void post() { }
+              public boolean sameBalance(Ledger other) { return balance == other.balance; }
+          }
+
+          class Same {
+              void f(Ledger l) { l.peek(); l.audit(); l.post(); }
+          }
+
+          package com.shop.other;
+
+          import com.shop.pay.Ledger;
+
+          public class SubLedger extends Ledger {
+              void ok() { audit(); this.audit(); new SubLedger().audit(); }
+              void bad(Ledger l) { l.audit(); }
+          }
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'package-private',
+        text: '`Same` may call `peek()`, which has no modifier, but `SubLedger` may not: package-private members are visible only inside their own package, even to subclasses.',
+        rationale: 'Correct. Default (package-private) access is a package boundary. Inheritance does not cross it for such members; `SubLedger` does not even inherit `peek()`.',
+      },
+      {
+        id: 'protected-rule',
+        text: 'In `SubLedger`, `audit()` can be called on `this` and on other `SubLedger` references, but `l.audit()` on a plain `Ledger` reference does not compile.',
+        rationale:
+          'Correct. Outside the package, a protected member is accessible only through a reference whose type is the subclass (or a subclass of it), which is why `bad` is rejected (JLS 6.6.2.1).',
+      },
+      {
+        id: 'per-class',
+        text: '`sameBalance` can read `other.balance` although `balance` is private, because private restricts access to the class body, not to the instance.',
+        rationale: 'Correct. Any code inside `Ledger` (including nested classes) may use the private members of any `Ledger` instance.',
+      },
+      {
+        id: 'private-enough',
+        text: 'Declaring a field `private` guarantees that no other code can change the object that the field refers to.',
+        rationale:
+          'Incorrect. `private` protects the *variable*. If a public method returns the object, for example a mutable list, callers can modify it freely. Encapsulation also needs defensive copies or immutable types.',
+      },
+      {
+        id: 'default-subclass',
+        text: 'A member without a modifier is visible to subclasses in other packages in the same way as a `protected` member.',
+        rationale: 'Incorrect. Package-private is narrower than protected: `protected` adds access for subclasses in other packages, package-private does not.',
+      },
+      {
+        id: 'protected-anywhere',
+        text: 'A `protected` member can be used by any class that imports the declaring class, whatever the package.',
+        rationale: 'Incorrect. An import only lets a class use a name. Access to a protected member needs the same package or a subclass relationship, as the `bad` method shows.',
+      },
+    ],
+    answer: ['package-private', 'protected-rule', 'per-class'],
+    explanation:
+      'Java has four access levels (JLS 6.6): `private` (the declaring top-level class body, including nested classes), package-private (no modifier: the same package), `protected` (the same package, plus subclasses, with the extra rule that outside the package access must go through the subclass type) and `public` (everywhere, subject to module exports).\n\nAccess is checked per **class**, not per object, so a method of `Ledger` can read `other.balance`. Access modifiers are what an interface to a class is made of: they decide which members are part of the contract that other code may rely on and which can change freely.\n\nAccess modifiers do not make an object immutable or safe. They control who can *name* a member, not what a returned reference allows.',
+    productionImplications:
+      'Keep members as private as the design allows: every public or protected member is a promise that outside code, including subclasses written by others, will depend on. Package-private is useful for testing and for splitting a module into collaborating classes without widening its public API. Since Java 9, modules add another level: a public class in a package that its module does not export is not accessible from other modules.',
+    misconceptions: [
+      {
+        claim: 'Private means private to the object.',
+        correction: 'It means private to the class. Two instances of the same class can read each other private fields.',
+      },
+      {
+        claim: 'A private field makes a class encapsulated.',
+        correction: 'Encapsulation means the class controls every way its state can change. A getter returning the internal mutable list defeats a private field.',
+      },
+    ],
+    modelAnswer:
+      'Three statements are right. Package-private members are visible only in the same package, so Same can call peek but the subclass in the other package cannot. Protected members outside the package can only be used through a reference of the subclass type, so audit works on this but not on a plain Ledger. And private is per class, so sameBalance can read other.balance. Private does not guarantee that the referenced object cannot change, package-private is not like protected, and importing a class gives no access to its protected members.',
+    followUps: [
+      {
+        prompt: 'Which access level would you choose for a helper that only the classes of one package should call, and why not public?',
+        difficulty: 'foundational',
+        keyPoints: [
+          'Package-private: it limits the dependency to the package that owns the helper',
+          'Public would make it part of the API that other modules can depend on and that cannot change freely',
+          'Tests in the same package can still reach it',
+        ],
+      },
+    ],
+    prerequisites: ['Classes and packages'],
+    versions: [{ tech: 'Java', range: '9+', note: 'Module exports add a further limit on public types.' }],
+    references: [
+      { title: 'Java Language Specification, section 6.6: Access Control', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-6.html#jls-6.6', kind: 'spec' },
+      { title: 'Java Language Specification, section 6.6.2.1: Access to a protected Member', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-6.html#jls-6.6.2.1', kind: 'spec' },
+    ],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'compiled'], limitations: 'Cross-package rules compiled with javac 17 in two packages (audit() on a plain Ledger rejected, peek() not inherited, protected via this and subclass type accepted). JLS 6.6.1 and 6.6.2.1 read. Not verified: the module-export remark in productionImplications (no module experiment).', fingerprint: 'b988c52e72606450' },
+  },
+  {
+    id: 'java-contracts-016',
+    tags: ['polymorphism', 'dynamic-dispatch', 'overloading', 'field-hiding'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Which method, field and overload a superclass-typed variable reaches',
+    prompt: 'What does this program print? The four values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Dispatch {
+              static class Shape {
+                  String name = "shape";
+                  String describe() { return "Shape"; }
+                  static String kind() { return "S"; }
+                  String show(Shape s) { return "Shape.show(Shape)"; }
+              }
+
+              static class Circle extends Shape {
+                  String name = "circle";
+                  @Override String describe() { return "Circle"; }
+                  static String kind() { return "C"; }
+                  String show(Circle c) { return "Circle.show(Circle)"; }
+                  @Override String show(Shape s) { return "Circle.show(Shape)"; }
+              }
+
+              public static void main(String[] args) {
+                  Shape s = new Circle();
+                  System.out.println(s.describe());
+                  System.out.println(s.name);
+                  System.out.println(s.kind());
+                  System.out.println(s.show(new Circle()));
+              }
+          }
+        `,
+        expectedOutput: 'Circle\nshape\nS\nCircle.show(Shape)\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`Circle`, `shape`, `S`, `Circle.show(Shape)`',
+        rationale:
+          'Correct. Only instance methods are chosen by the run-time class. Fields and static methods use the declared type `Shape`. For `show`, the compiler selects the signature from the static types (`show(Shape)`), and at run time the `Circle` override of that signature runs.',
+      },
+      {
+        id: 'b',
+        text: '`Circle`, `circle`, `C`, `Circle.show(Circle)`',
+        rationale: 'This lets the run-time class decide everything. Only overridden instance methods dispatch on it; fields and static methods are resolved from the declared type, and overloads from the static argument types.',
+      },
+      {
+        id: 'c',
+        text: '`Shape`, `shape`, `S`, `Shape.show(Shape)`',
+        rationale: 'This lets the declared type decide everything. An overridden instance method runs the overriding version, `Circle.describe`, whatever the variable type is.',
+      },
+      {
+        id: 'd',
+        text: '`Circle`, `circle`, `S`, `Circle.show(Shape)`',
+        rationale: 'Fields are not polymorphic. `Circle` declares a second field also called `name` that *hides* the one in `Shape`; the expression `s.name` uses the declared type `Shape`.',
+      },
+      {
+        id: 'e',
+        text: '`Circle`, `shape`, `S`, `Circle.show(Circle)`',
+        rationale: 'The overload is chosen at compile time from the static type of the argument expression and the receiver. `Shape` has no `show(Circle)`, so only `show(Shape)` is a candidate, even though the object is a `Circle`.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'A call `s.m(arg)` is resolved in two steps (JLS 15.12):\n\n1. **At compile time** the compiler looks in the declared type of `s`, `Shape`, for the applicable method signatures and picks the most specific one using the *static* types of the arguments. Here `new Circle()` has static type `Circle`, but `Shape` only has `show(Shape)`.\n2. **At run time**, for an instance method, the JVM runs the version of that signature found in the actual class of the object (**dynamic dispatch**, or overriding). `Circle` overrides `show(Shape)`, so its version runs.\n\n`Circle.show(Circle)` is an **overload**, a different method that `Shape` references cannot see. Fields and static methods do not take part in dispatch at all (JLS 8.3, 8.4.8): they are looked up from the declared type, which is why `s.name` and `s.kind()` give the `Shape` values. Calling a static method through an instance expression is legal but misleading.\n\nPolymorphism is the practical use of step 2: code written against `Shape` works with every subclass, and behaviour is added by new subclasses instead of by editing a `switch`.',
+    productionImplications:
+      'Dynamic dispatch is what makes strategy-style designs and frameworks work, and `@Override` is what keeps an intended override from silently becoming an unrelated overload. Hidden fields and statics called through instances are traps in code review; avoid redeclaring a superclass field and call statics through the class name. Dispatch also has a cost profile: calls with one implementation at run time are inlined by the JIT, calls with many are slower.',
+    misconceptions: [
+      {
+        claim: 'The object decides which overload of a method runs.',
+        correction: 'Overloads are chosen at compile time from the static types. Only the choice among overriding versions of the chosen signature happens at run time.',
+      },
+      {
+        claim: 'Fields are overridden like methods.',
+        correction: 'A field with the same name in a subclass hides the superclass field. Which one an expression uses depends on the declared type of the expression.',
+      },
+    ],
+    modelAnswer:
+      'It prints Circle, shape, S and Circle.show(Shape). The describe call dispatches on the run-time class, so Circle runs. Fields and static methods are resolved from the declared type Shape, so I get shape and S. For show, the compiler picks the signature from the static types, and Shape only has show of Shape, so the Circle override of that signature runs, not the Circle overload that takes a Circle.',
+    followUps: [
+      {
+        prompt: 'Why can a call to an overridable method inside a constructor surprise you?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Dispatch uses the run-time class even while the superclass constructor is running',
+          'The subclass override can run before the subclass fields are initialised and see default values',
+          'Keep constructors free of calls to overridable methods, or make those methods private or final',
+        ],
+      },
+    ],
+    prerequisites: ['Classes and inheritance', 'Method overriding'],
+    versions: [{ tech: 'Java', range: '1.0+' }],
+    references: [
+      { title: 'Java Language Specification, section 15.12.4: Run-Time Evaluation of Method Invocation', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.4', kind: 'spec' },
+      { title: 'Java Language Specification, section 15.12.2: Compile-Time Step 2: Determine Method Signature', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.12.2', kind: 'spec' },
+      { title: 'Java Language Specification, section 8.4.8: Inheritance, Overriding, and Hiding', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.8', kind: 'spec' },
+    ],
+    hints: ['Which of the four results depend on the declared type of `s`, and which on the object?'],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Output reproduced on JDK 17.0.15. JLS 8.3 (field hiding), 8.4.8 and 15.12.4 read; reference title corrected to 15.12.4 and 15.12.2 added. Not verified: the JIT inlining remark in productionImplications.', fingerprint: 'd76788b6a7aefb5f' },
+  },
+  {
+    id: 'java-contracts-017',
+    tags: ['interfaces', 'abstract-classes', 'default-methods', 'contracts'],
+    difficulty: 'foundational',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Interface or abstract class: what each can hold',
+    prompt: 'Assume Java 17. Select **all** statements about interfaces and abstract classes that are correct.',
+    options: [
+      {
+        id: 'many-interfaces',
+        text: 'A class can implement any number of interfaces but extend only one class, so interfaces are how one type can have several supertypes.',
+        rationale: 'Correct. Java has single inheritance of classes and multiple inheritance of types through interfaces.',
+      },
+      {
+        id: 'state',
+        text: 'An abstract class can declare instance fields and constructors that its subclasses build on; an interface can declare only constants and no per-instance state.',
+        rationale: 'Correct. Interface fields are implicitly `public static final`. Instance state and constructor chaining are what an abstract class adds.',
+      },
+      {
+        id: 'default-compat',
+        text: 'Adding a default method to a published interface does not by itself force existing implementing classes to change, while adding an abstract method does.',
+        rationale: 'Correct. A default method supplies an implementation, so existing classes still compile and link. An added abstract method leaves them with an unimplemented method.',
+      },
+      {
+        id: 'no-bodies',
+        text: 'An interface cannot contain method bodies, so code shared by implementations must live in an abstract class.',
+        rationale: 'Incorrect. Since Java 8 an interface can have `default` and `static` methods with bodies, and since Java 9 `private` ones.',
+      },
+      {
+        id: 'no-ctor',
+        text: 'An abstract class cannot have a constructor, because it cannot be instantiated.',
+        rationale: 'Incorrect. Its constructors run when a subclass is constructed, and they are how it initialises its own fields.',
+      },
+      {
+        id: 'package-private',
+        text: 'An interface method declared without an access modifier is package-private, like a method of a class.',
+        rationale: 'Incorrect. Interface methods are implicitly `public`, which is why an implementing class must declare its implementation `public`.',
+      },
+    ],
+    answer: ['many-interfaces', 'state', 'default-compat'],
+    explanation:
+      'An **interface** states what a type can do (a contract of signatures and their documented behaviour) without fixing how, and a class may promise several contracts at once. An **abstract class** is a partial implementation: it may carry state, constructors and protected helpers, but a class can extend only one.\n\nFrom Java 8 an interface can also carry behaviour (JLS 9.4.3 default methods, static methods; Java 9 private methods). Default methods exist so that interfaces can evolve: a library can add a method without breaking every implementer. They still cannot hold instance state.\n\nA practical rule: define the contract as an interface, and offer an abstract base class only when implementations genuinely share state or a template of steps. Callers depend on the interface.',
+    productionImplications:
+      'Interfaces are the seams for testing and substitution: code that depends on an interface can be given a fake, a decorator or another implementation. Publishing an interface is a commitment; add methods as `default` methods, or implementers in other teams break. An abstract class locks all subclasses into one hierarchy, so choose it deliberately.',
+    misconceptions: [
+      {
+        claim: 'Interfaces cannot have any implementation, only signatures.',
+        correction: 'Default, static and private methods have bodies. What they cannot have is instance state.',
+      },
+      {
+        claim: 'Abstract classes are only for things that have no constructor logic.',
+        correction: 'Abstract classes have constructors and often hold shared state that the constructor initialises.',
+      },
+    ],
+    modelAnswer:
+      'Three are correct. A class extends one class but implements many interfaces. An abstract class can have fields and constructors, an interface only constants. And adding a default method to an interface does not break existing implementers, whereas adding an abstract method does. Interfaces can have method bodies since Java 8, abstract classes do have constructors, and interface methods are public by default.',
+    followUps: [
+      {
+        prompt: 'A class inherits the same default method from two interfaces. What does the compiler do?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'It reports a conflict unless the class overrides the method',
+          'The class can pick one with `InterfaceName.super.method()`',
+          'A method inherited from a class always wins over an interface default',
+        ],
+      },
+    ],
+    prerequisites: ['Classes', 'Inheritance'],
+    versions: [{ tech: 'Java', range: '8+', note: 'Default and static interface methods since 8, private interface methods since 9.' }],
+    references: [
+      { title: 'Java Language Specification, chapter 9: Interfaces', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-9.html#jls-9.1.1', kind: 'spec' },
+      { title: 'Java Language Specification, section 8.1.1.1: abstract Classes', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.1.1.1', kind: 'spec' },
+      { title: 'Java Language Specification, section 13.5.7: Interface Method Declarations (adding a default method)', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-13.html#jls-13.5.7', kind: 'spec' },
+    ],
+    estimatedSeconds: 90,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Checked against JLS 9.3 (constant fields), 9.4.3 (default, static, private bodies), 8.1.1.1 (abstract class constructors run) and 13.5.7 (adding a default method is binary compatible). Not run as code. The Java 8 and 9 introduction versions are release history, not a JEP read here.', fingerprint: 'c066f99e4ccf4d86' },
+  },
+  {
+    id: 'java-contracts-018',
+    tags: ['strings', 'string-pool', 'intern', 'immutability'],
+    difficulty: 'intermediate',
+    format: 'predict-output',
+    interaction: 'single',
+    title: 'Comparing strings built in different ways',
+    prompt: 'What does this program print on Java 17? The six values appear one per line in the real output.',
+    exhibits: [
+      {
+        id: 'program',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          public class Pool {
+              public static void main(String[] args) {
+                  String a = "ledger";
+                  String b = "led" + "ger";
+                  String part = "led";
+                  String c = part + "ger";
+                  String d = new String("ledger");
+                  String e = c.intern();
+                  System.out.println(a == b);
+                  System.out.println(a == c);
+                  System.out.println(a == d);
+                  System.out.println(a == e);
+                  System.out.println(a.equals(c));
+                  String s = "x";
+                  s.concat("y");
+                  System.out.println(s);
+              }
+          }
+        `,
+        expectedOutput: 'true\nfalse\nfalse\ntrue\ntrue\nx\n',
+      },
+    ],
+    options: [
+      {
+        id: 'a',
+        text: '`true`, `false`, `false`, `true`, `true`, `x`',
+        rationale:
+          'Correct. Literals and constant expressions such as `"led" + "ger"` are interned, so `a` and `b` are the same object. `c` is built at run time (`part` is not a constant variable), `new String` always creates a new object, and `intern()` returns the pooled instance. `concat` returns a new string and leaves `s` unchanged.',
+      },
+      {
+        id: 'b',
+        text: '`true`, `true`, `true`, `true`, `true`, `x`',
+        rationale: 'This assumes equal strings are always one shared object. Only literals, constant expressions and interned strings are pooled; run-time concatenation and `new String` create new objects.',
+      },
+      {
+        id: 'c',
+        text: '`false`, `false`, `false`, `true`, `true`, `x`',
+        rationale: 'The compiler folds `"led" + "ger"` into the constant `"ledger"` (JLS 15.29), so `b` is the pooled literal and `a == b` is true.',
+      },
+      {
+        id: 'd',
+        text: '`true`, `false`, `false`, `true`, `true`, `xy`',
+        rationale: '`String` is immutable. `s.concat("y")` creates a new string and returns it; the result was discarded, and `s` still refers to `"x"`.',
+      },
+      {
+        id: 'e',
+        text: '`true`, `false`, `false`, `false`, `true`, `x`',
+        rationale: '`intern()` returns the canonical instance from the string pool, which is the same object as the literal `a`. It does not make a copy.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'Two properties of `String` explain the output.\n\n**Immutability.** A `String` object never changes (String API). Methods such as `concat`, `toUpperCase` or `replace` return new strings, so ignoring the return value does nothing. Immutability is what makes it safe to share strings between threads, cache their hash code and use them as map keys, and it is why the JVM can share one object for equal literals.\n\n**The string pool.** Literals and compile-time constant expressions (JLS 3.10.5, 15.29) are interned: the same object is used wherever the same sequence appears. A string built at run time is a separate object, and `intern()` returns the pooled one, adding it if absent.\n\nHence `==` on strings compares *identity* and gives results that depend on how each string was made. `equals` compares content. Use `equals` for strings and treat `intern()` as a memory-saving device for rare cases, never as a correctness tool.',
+    productionImplications:
+      'Comparing strings with `==` passes tests when the values are literals and fails in production when they come from a request, a file or a concatenation. Static analysis flags it. Because strings are immutable, building one in a loop with `+` copies the content on every step: use `StringBuilder` or `String.join` for repeated concatenation. Interning large numbers of dynamic strings is rarely worth it.',
+    misconceptions: [
+      {
+        claim: 'Two strings with the same content are the same object.',
+        correction: 'Only when both come from the pool. Equal content from different sources is usually in different objects, so `==` is false while `equals` is true.',
+      },
+      {
+        claim: '`s.concat("y")` or `s.toUpperCase()` modifies `s`.',
+        correction: 'They return a new string. The original is unchanged because `String` is immutable.',
+      },
+    ],
+    modelAnswer:
+      'It prints true, false, false, true, true and x. The literal and the constant expression of two literals are the same pooled object. The concatenation with a variable is done at run time and makes a new object, new String always makes a new one, and intern returns the pooled one, so that comparison is true. equals compares content, so it is true. And concat returns a new string, so s is still x. The takeaway is to compare strings with equals.',
+    followUps: [
+      {
+        prompt: 'What does making `part` a `final` local variable with a constant initialiser change for the `c` line?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A final variable initialised with a constant expression is a constant variable',
+          'Then `part + "ger"` is a constant expression and is interned, so `a == c` becomes true',
+          'This shows the result depends on compile-time details, which is why `==` on strings is unreliable',
+        ],
+      },
+    ],
+    prerequisites: ['Strings', 'Object identity'],
+    versions: [{ tech: 'Java', range: '1.0+' }],
+    references: [
+      { title: 'Java Language Specification, section 3.10.5: String Literals', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-3.html#jls-3.10.5', kind: 'spec' },
+      { title: 'Java Language Specification, section 15.29: Constant Expressions', url: 'https://docs.oracle.com/javase/specs/jls/se17/html/jls-15.html#jls-15.29', kind: 'spec' },
+      { title: 'String (Java SE 17 API)', url: 'https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html', kind: 'official' },
+    ],
+    estimatedSeconds: 100,
+    review: { status: 'reviewed', method: 'executed', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'executed', 'output'], limitations: 'Output reproduced on JDK 17.0.15. JLS 3.10.5 (constant expressions interned), 12.5 (non-constant concatenation makes a new String) and the String API (constant, intern) read. Not verified: the hash-caching and thread-safety remarks and the interning memory advice (general knowledge, judgement).', fingerprint: 'a0c6e6bd5500eb8a' },
+  },
 ])

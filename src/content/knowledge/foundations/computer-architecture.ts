@@ -76,16 +76,22 @@ export default defineFoundations('computer-architecture', [
       found: [],
       note: 'Nothing covers instruction sets, fetch-decode-execute or machine code.',
     },
+    deferred:
+      'Instruction sets and the fetch-decode-execute cycle are rarely needed by backend engineers beyond the pipeline view in cpu-pipelines; a full treatment (machine code, assembly) is out of scope for this batch.',
   },
   {
     id: 'registers',
     title: 'Registers',
     audit: { coverage: 'none', found: [], note: 'Nothing covers CPU registers.' },
+    deferred:
+      'Register-level detail is hidden by compilers and the JVM and almost never asked in backend interviews; the memory hierarchy lesson places registers at the top of the latency order, which covers the practical point.',
   },
   {
     id: 'arithmetic-logic-units',
     title: 'Arithmetic logic units',
     audit: { coverage: 'none', found: [], note: 'Nothing covers ALUs.' },
+    deferred:
+      'ALU internals (adders, gates, carry chains) have no backend application beyond the integer behaviour taught in the binary-representation lesson; deferred as low value for this audience.',
   },
   {
     id: 'memory-hierarchy',
@@ -134,6 +140,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'JVM memory areas, object footprint and native vs heap memory are assessed; RAM as hardware, latency, bandwidth and NUMA are missing.',
     },
+    concepts: ['memory-hierarchy'],
   },
   {
     id: 'persistent-storage',
@@ -149,6 +156,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'fsync, WAL and appendfsync durability trade-offs are covered; disk vs SSD, block devices, IOPS and the OS page cache are not.',
     },
+    concepts: ['storage-and-durability'],
   },
   {
     id: 'basic-processor-pipelines',
@@ -158,6 +166,7 @@ export default defineFoundations('computer-architecture', [
       found: [],
       note: 'Nothing covers pipelining, branch prediction or instruction-level parallelism.',
     },
+    concepts: ['cpu-pipelines'],
   },
   {
     id: 'multicore-processors',
@@ -173,6 +182,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'Amdahl-style limits, the GIL, cores seen by a JVM and cache-line contention appear only in advanced/expert items; no item explains cores, shared caches or hardware threads.',
     },
+    concepts: ['multicore-memory-ordering'],
   },
   {
     id: 'memory-barriers-conceptual',
@@ -190,6 +200,7 @@ export default defineFoundations('computer-architecture', [
       ],
       note: 'Visibility, reordering and happens-before are covered at the Java Memory Model level; hardware reordering, store buffers and fences are not explained.',
     },
+    concepts: ['multicore-memory-ordering'],
   },
   {
     id: 'hardware-vs-software-abstractions',
@@ -199,5 +210,7 @@ export default defineFoundations('computer-architecture', [
       found: [],
       note: 'No item contrasts what hardware provides with what OS, VM or language layers add.',
     },
+    deferred:
+      'This topic is a survey of layers (hardware, OS, VM, language) with no single assessable idea; the pieces are taught as the system-call, virtual-memory and memory-model concepts in other domains.',
   },
 ])
