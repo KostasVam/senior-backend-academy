@@ -110,6 +110,7 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
     '/projects/lru-cache?stage=concurrency',
     '/projects/lru-cache?view=acceptance',
     '/projects/rest-api?stage=persistence',
+    '/projects/rate-limiter?stage=concurrency',
   ]) {
     test(`${hash} reflows without horizontal page scrolling`, async ({ page }) => {
       await open(page, hash)

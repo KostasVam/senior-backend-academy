@@ -35,7 +35,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | done        |
 | P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | done        |
 | P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | done        |
-| P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | not started |
+| P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | done        |
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | not started |
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | not started |
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | not started |
@@ -307,6 +307,93 @@ P6.3 because the pilot needs them.
   The review prompted new or stronger tests: problem types on every 400, ETags, an unknown
   category on update, oversized and partly invalid batches, concurrent retirements, and five
   responses checked for leaks. The fixes were not re-reviewed.
+
+## P6.6: Distributed rate limiter
+
+- **Registry.** New concept `rate-limiting` (distributed systems), with two objectives:
+  - algorithms (L2): mapped to four existing questions (`redis-locks-003`, `redis-locks-004`,
+    `algorithms-patterns-006`, `redis-data-004`), which had no rate-limiting concept before;
+  - shared state (L3): mapped to the existing `design-rate-limiter` scenario.
+
+  Review status: draft until reviewed.
+- **Specification** `src/content/projects/rate-limiter.ts`:
+  - level 2, 10 to 18 hours;
+  - seven stages: an optional background, the bucket in one script, exact refill and the clock,
+    expiry, many instances, failure, and operating two instances with a review;
+  - eight acceptance criteria;
+  - three experiments: splitting the script into read and write, stopping Redis under two
+    instances, and two instances sharing one limit;
+  - three challenges and six interview prompts.
+- **Artifacts** `projects/rate-limiter/`:
+  - Java 21, Jedis 8.1.0, Redis 8.2.3 in Testcontainers 2.0.5, and JUnit 5.11.4.
+  - The core is one Lua script that does the whole decision in integer units: one token is
+    `period` units, and each millisecond adds `rate` units. Boundaries are exact to the
+    millisecond, partial refill is kept, and a clock behind the stored time refills nothing.
+  - State expires when the bucket would be full again.
+  - `RedisTokenBucket` turns connection errors and timeouts into degraded decisions under a
+    fail-open or fail-closed policy, lets script errors through, answers `NOSCRIPT` with
+    `EVAL`, and counts its decisions.
+  - A demo HTTP server (429/503 with `Retry-After`) and a bounded load client serve the
+    experiments.
+  - The starter has the contract classes and the demo complete; the script and `tryAcquire`
+    are left to write.
+- **Tests** (24):
+  - The refill and time tests run on a manual clock, with periods of a minute or more, because
+    expiry runs on Redis's real clock.
+  - Atomicity is forced, not hoped for: `CLIENT PAUSE WRITE` lets ten requests read but holds
+    every write back, so a read-decide-write limiter admits all ten, every run, where the
+    script admits three. A stress test with four instances adds contention.
+  - The failure tests use a closed port, `CLIENT PAUSE ALL` with a 300 ms read timeout, and
+    `SCRIPT FLUSH`.
+- **Incorrect implementations** (9):
+  - read-decide-write;
+  - no expiry;
+  - fixed window;
+  - whole tokens only (partial refill lost);
+  - stored time follows a lagging clock;
+  - one bucket for all clients;
+  - no failure policy;
+  - always fail open;
+  - script never reloaded.
+- **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
+  (`projects/rate-limiter/verification.json`):
+  - reference 24 of 24 passed;
+  - starter compiled, 24 failed;
+  - each incorrect implementation failed at least the tests the specification names;
+  - before the run, `read-decide-write` failed the forced-overlap test in 3 of 3 separate runs.
+
+  The archive allow-list now includes `.lua`.
+- **Experiments run by the author** (one run, quoted in the specification as such):
+  - Two demo servers shared one limit: each of two clients was admitted 6 times in 332 ms
+    across both servers (a burst of 5 plus about 1.7 tokens).
+  - With Redis stopped, fail-open admitted all requests, each counted as degraded.
+  - After a restart, limits applied again without restarting the servers, and the lost script
+    cache was handled.
+  - The first load-client version sent each client to only one server; that was fixed before
+    these numbers.
+- **Second-model review** (a separate model reading the specification, artifacts and concept;
+  not a human review). It found no errors in the script, the expected numbers or the incorrect
+  implementations, and these inaccuracies, all fixed:
+  - Real-time expiry under a manual clock: tests with periods of a second or less could see a
+    drained bucket expire on a slow run (the worst was a 10 ms period). Every manual-clock test
+    now uses periods of a minute or more, with the same exact arithmetic.
+  - Only `JedisConnectionException` reached the failure policy. The reference now also treats
+    `BUSY`, `LOADING`, `READONLY`, `MASTERDOWN` and an exhausted pool as unavailability (untested,
+    and said so). The demo server bounds the pool wait.
+  - The bounded-wait requirement ignored the pool wait and the second call after `NOSCRIPT`.
+  - Claims about expiry needed the clock assumption, and the atomicity test's determinism claim
+    was too strong.
+  - One experiment quoted a per-server figure that did not match the shared bucket.
+  - `redis-data-004` (a TTL-refreshed counter) moved from the algorithms objective to the
+    shared-state one.
+  - The Java incorrect implementations were rebased so that each differs from the reference
+    only in its mistake. Contradicting comments were removed from two Lua variants.
+- **A side effect found by the unit tests.** The new concept made one plan test fail: with
+  `foundations: 'include'` and the 'theory' balance, foundation activities are ordered after
+  every new concept, so for the distributed-systems goal (now seven new concepts for four
+  activities and three extras) none fit. The test now marks foundations as preferred, so it no
+  longer depends on content volume. The planner is unchanged; whether 'include' should reserve a
+  place for foundations is left as a question for the learning integration (P6.12).
 
 ## Limitations recorded at the start
 

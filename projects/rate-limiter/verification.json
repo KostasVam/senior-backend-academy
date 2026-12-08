@@ -1,0 +1,1209 @@
+{
+  "format": "sba-project-verification",
+  "project": "rate-limiter",
+  "specRev": 1,
+  "ranAt": "2026-12-08T11:41:16.635Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "java": "21.0.5",
+    "maven": "3.9.10"
+  },
+  "runner": "maven",
+  "starter": {
+    "fingerprint": "7c072483fc7e9ba10a505bb01bc0a0a5347d819c282eeee38bac046b33177adc",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+        "outcome": "failed"
+      },
+      {
+        "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+        "outcome": "failed"
+      },
+      {
+        "name": "CapacityTest.countsItsDecisions",
+        "outcome": "failed"
+      },
+      {
+        "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+        "outcome": "failed"
+      },
+      {
+        "name": "CapacityTest.severalPermitsAreAllOrNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+        "outcome": "failed"
+      },
+      {
+        "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+        "outcome": "failed"
+      },
+      {
+        "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+        "outcome": "failed"
+      },
+      {
+        "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+        "outcome": "failed"
+      },
+      {
+        "name": "FailureTest.survivesTheLossOfTheScriptCache",
+        "outcome": "failed"
+      },
+      {
+        "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+        "outcome": "failed"
+      },
+      {
+        "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+        "outcome": "failed"
+      },
+      {
+        "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+        "outcome": "failed"
+      },
+      {
+        "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+        "outcome": "failed"
+      },
+      {
+        "name": "RefillTest.keepsPartialRefillBetweenRequests",
+        "outcome": "failed"
+      },
+      {
+        "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+        "outcome": "failed"
+      },
+      {
+        "name": "RefillTest.retryAfterShrinksAsTimePasses",
+        "outcome": "failed"
+      },
+      {
+        "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+        "outcome": "failed"
+      },
+      {
+        "name": "TimeSourceTest.theServerClockServesEveryInstance",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "785551fc9b556713762fa82226e293f79c30f9ae396ac2559ae9f17c2f927871",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+        "outcome": "passed"
+      },
+      {
+        "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+        "outcome": "passed"
+      },
+      {
+        "name": "CapacityTest.countsItsDecisions",
+        "outcome": "passed"
+      },
+      {
+        "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+        "outcome": "passed"
+      },
+      {
+        "name": "CapacityTest.severalPermitsAreAllOrNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+        "outcome": "passed"
+      },
+      {
+        "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+        "outcome": "passed"
+      },
+      {
+        "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+        "outcome": "passed"
+      },
+      {
+        "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+        "outcome": "passed"
+      },
+      {
+        "name": "FailureTest.survivesTheLossOfTheScriptCache",
+        "outcome": "passed"
+      },
+      {
+        "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+        "outcome": "passed"
+      },
+      {
+        "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+        "outcome": "passed"
+      },
+      {
+        "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+        "outcome": "passed"
+      },
+      {
+        "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+        "outcome": "passed"
+      },
+      {
+        "name": "RefillTest.keepsPartialRefillBetweenRequests",
+        "outcome": "passed"
+      },
+      {
+        "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+        "outcome": "passed"
+      },
+      {
+        "name": "RefillTest.retryAfterShrinksAsTimePasses",
+        "outcome": "passed"
+      },
+      {
+        "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+        "outcome": "passed"
+      },
+      {
+        "name": "TimeSourceTest.theServerClockServesEveryInstance",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "always-fail-open",
+      "fingerprint": "3d04bdbc2da225001a02c2bb73299a8613c9232436e94ff24f6af15b911c34a4",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "fixed-window",
+      "fingerprint": "4d62f315600b86dcd9c4554c31cd53245c4b00ca0ec0cb9e2d6e2dec95b00e0e",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "failed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "failed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "failed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "lagging-clock-refills",
+      "fingerprint": "5adb1c6fcaadbaeafc66397867d45ae68483d99e2686ce394bc7118364e243f7",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "failed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-expiry",
+      "fingerprint": "66ffc961ddee3a0ae71b70d874e9f6baec2c9ca538b5a32e2d3d49b8f5e6dd64",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-failure-policy",
+      "fingerprint": "f4f752be13364cfa189e18956fcf8256ccb672f18149f1d6b94c857c57b234c4",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-script-reload",
+      "fingerprint": "8313fae2926d5f21332b2398d6d2d58a818af468ba8b5d475f97173f5a861953",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "failed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "one-bucket-for-all",
+      "fingerprint": "babba5d67cfa8130437382e0d75f0dcd4ea6d31799d616b440c8df867bb8acc7",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "failed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "failed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "read-decide-write",
+      "fingerprint": "c410b79267a1f287bb059848ddcd7a39d65684abedaa84cb61a660f33a506045",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "failed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "failed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "whole-tokens",
+      "fingerprint": "baeec9fe1fdc6676d51bee9277125ea7d3cd2761fa9723f25d74d6749b6792f8",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "AtomicityTest.concurrentRequestsFromManyInstancesNeverExceedTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "AtomicityTest.requestsHeldBackTogetherStillAdmitOnlyTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.anEmptyBucketRejectsAndSaysWhenToRetry",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.aNewClientStartsWithAFullBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.countsItsDecisions",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.rejectsRequestsThatCouldNeverBeAdmitted",
+          "outcome": "passed"
+        },
+        {
+          "name": "CapacityTest.severalPermitsAreAllOrNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.anExpiredBucketStartsFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.aRejectedRequestKeepsTheExpiry",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpirationTest.everyBucketExpiresWhenItWouldBeFullAgain",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.aSlowRedisIsBoundedByTheTimeoutAndTheLimiterRecovers",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failClosedRejectsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.failOpenAdmitsWhenRedisIsUnreachable",
+          "outcome": "passed"
+        },
+        {
+          "name": "FailureTest.survivesTheLossOfTheScriptCache",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.eachKeyHasItsOwnBucket",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.limitersWithDifferentPrefixesDoNotShareBuckets",
+          "outcome": "passed"
+        },
+        {
+          "name": "KeyIsolationTest.storesEachBucketUnderThePrefixAndTheKey",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.handlesRatesThatAreNotWholeMilliseconds",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.keepsPartialRefillBetweenRequests",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.neverHoldsMoreThanItsCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "RefillTest.refillsContinuouslyAtTheConfiguredRate",
+          "outcome": "failed"
+        },
+        {
+          "name": "RefillTest.retryAfterShrinksAsTimePasses",
+          "outcome": "failed"
+        },
+        {
+          "name": "TimeSourceTest.aLaggingClockAddsNoTokens",
+          "outcome": "passed"
+        },
+        {
+          "name": "TimeSourceTest.theServerClockServesEveryInstance",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

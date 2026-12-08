@@ -1,0 +1,8 @@
+# Redis for the experiments (`docker compose up -d`; stop with `docker compose down`). It listens
+# on 127.0.0.1 only and keeps no volume: rate-limit state is allowed to be lost, and one of the
+# experiments asks what that means. The tests do not use this file: they start their own container.
+services:
+  redis:
+    image: redis:8.2.3
+    ports:
+      - "127.0.0.1:6379:6379"

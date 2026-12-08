@@ -30,7 +30,7 @@ export const LIMITS = {
 }
 
 const ALLOWED_NAME =
-  /(\.(java|py|md|xml|toml|txt|yml|yaml|json|properties|sql|cfg|ini|csv)|^\.gitignore|^\.editorconfig|^Dockerfile|^LICENSE|^NOTICE|^Makefile)$/
+  /(\.(java|py|lua|md|xml|toml|txt|yml|yaml|json|properties|sql|cfg|ini|csv)|^\.gitignore|^\.editorconfig|^Dockerfile|^LICENSE|^NOTICE|^Makefile)$/
 const FORBIDDEN_PART =
   /^(target|build|out|node_modules|\.git|\.idea|\.vscode|\.venv|venv|__pycache__|\.pytest_cache|\.mvn|\.gradle|\.DS_Store)$/
 const FORBIDDEN_NAME =

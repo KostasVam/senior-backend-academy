@@ -2550,4 +2550,107 @@ export default defineKnowledge([
       fingerprint: '053f885147f076d8',
     },
   },
+  {
+    id: 'rate-limiting',
+    title: 'Rate limiting',
+    aliases: ['token bucket', 'leaky bucket', 'fixed window', 'sliding window', 'sliding log', 'throttling', '429 Too Many Requests'],
+    domain: 'distributed-systems',
+    summary:
+      'A rate limiter admits a set amount of work per client or scope over time and rejects or delays the rest. Fixed windows, sliding logs, sliding-window counters and token buckets differ in how they treat bursts and window edges. A limit shared by several instances needs atomic updates, expiry, an agreed clock and an explicit choice for when its store is down.',
+    modules: [
+      {
+        module: 'redis-caching',
+        subtopic: 'locks-limits-idempotency',
+      },
+      {
+        module: 'distributed-systems',
+        subtopic: 'resilience',
+      },
+    ],
+    objectives: [
+      {
+        id: 'rl-algorithms',
+        level: 2,
+        text: 'Compare fixed-window, sliding-log, sliding-window and token-bucket limiters by bursts, window edges and memory, and work out what each admits for a given sequence of requests.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rl-shared-state',
+        level: 3,
+        text: 'Design a limiter shared by several instances with atomic updates, expiry, an agreed clock and an explicit failure policy, and state which guarantees it gives and which it does not.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['shared-mutable-state'],
+    related: ['cascading-failure', 'hot-partitions', 'timeouts', 'idempotency'],
+    resources: [
+      {
+        kind: 'primer',
+        id: 'redis-caching/locks-limits-idempotency',
+      },
+      {
+        kind: 'project',
+        id: 'rate-limiter',
+      },
+    ],
+    assessments: [
+      {
+        kind: 'question',
+        id: 'redis-locks-003',
+        objective: 'rl-algorithms',
+        dimensions: ['mechanism', 'application'],
+      },
+      {
+        kind: 'question',
+        id: 'redis-locks-004',
+        objective: 'rl-algorithms',
+        dimensions: ['mechanism'],
+      },
+      {
+        kind: 'question',
+        id: 'algorithms-patterns-006',
+        objective: 'rl-algorithms',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'redis-data-004',
+        objective: 'rl-shared-state',
+        dimensions: ['troubleshooting'],
+      },
+      {
+        kind: 'design',
+        id: 'design-rate-limiter',
+        objective: 'rl-shared-state',
+        dimensions: ['application', 'communication'],
+      },
+    ],
+    readings: [
+      {
+        title: 'Stripe engineering blog: Scaling your API with rate limiters (2017)',
+        url: 'https://stripe.com/blog/rate-limiters',
+        kind: 'article',
+      },
+      {
+        title: 'Cloudflare blog: How we built rate limiting capable of scaling to millions of domains (2017)',
+        url: 'https://blog.cloudflare.com/counting-things-a-lot-of-different-things/',
+        kind: 'article',
+      },
+      {
+        title: 'Redis documentation: Scripting with Lua',
+        url: 'https://redis.io/docs/latest/develop/programmability/eval-intro/',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'reasoning',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'A second model judged each question and design mapping against its objective; one question moved from the algorithms to the shared-state objective. Stripe, Cloudflare and Redis Lua pages fetched when the readings were added. No human review.',
+      fingerprint: 'a751abb2f420e349',
+    },
+  },
 ])

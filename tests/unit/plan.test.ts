@@ -118,8 +118,10 @@ describe('what the plan puts first', () => {
     const all = (p: DailyPlan) => [...p.activities, ...p.extra]
     const asNeeded = plan({ settings: { minutes: 120 }, goal: 'senior-backend' })
     expect(all(asNeeded).some((a) => isFoundation(a.conceptId))).toBe(false)
+    // Preferred, so the check does not depend on how many new concepts the goal has: with
+    // 'theory', foundations otherwise come after all of them and fall out of a full plan.
     const included = plan({
-      settings: { minutes: 120, foundations: 'include', balance: 'theory' },
+      settings: { minutes: 120, foundations: 'include', balance: 'theory', preferred: ['foundations'] },
       goal: 'distributed-systems',
     })
     const refresh = all(included).filter((a) => a.kind === 'foundations')

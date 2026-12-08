@@ -79,6 +79,9 @@ const ROUTES = [
   '/projects/rest-api',
   '/projects/rest-api?stage=update-and-retire',
   '/projects/rest-api?view=setup',
+  '/projects/rate-limiter',
+  '/projects/rate-limiter?stage=failure',
+  '/projects/rate-limiter?view=acceptance',
 ]
 
 async function loadFixture(page: Page) {
