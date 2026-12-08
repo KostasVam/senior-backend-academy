@@ -201,6 +201,12 @@ All verification metadata, fingerprints and regression tests stay in place.
   - CI and deploy succeeded, and the live site was probed.
 - **Inventory:** 674 items (648 questions, 16 designs, 10 incidents), 29 Code Lab exercises, 77 primers and 126 flashcard concepts. Two primers are draft.
 
+## Release baseline: v2.0.0 (2026-12-08)
+
+The second stable baseline, after Parts 4, 5 and 5.1. What it contains, how it was verified
+and what remains are in `docs/PART5_1_REPORT.md`; the organised backlog is in
+`docs/BACKLOG.md`, and preparation for Part 6 in `docs/PART6_READINESS.md`.
+
 ## Superseded Part 3 backlog
 
 The Part 4 and Part 5 specifications replace the order of the unfinished Part 3 backlog. Each feature below now belongs to exactly one part, so that nothing is built twice.

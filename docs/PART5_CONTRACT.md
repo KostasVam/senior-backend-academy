@@ -9,18 +9,18 @@ evidence model. Specification section 31; built in P4.3, completed in P4.10.
 Anything a learner can open is referenced as `{ kind, id }` (`ResourceRef`,
 `src/domain/content/knowledge.ts`).
 
-| Kind           | Id form                      | Route                                 | Produces evidence | Assessment | Completion                               |
-| -------------- | ---------------------------- | ------------------------------------- | ----------------- | ---------- | ---------------------------------------- |
-| primer         | `module/subtopic`            | `/modules/<module>`                   | no                | none       | None: reading is study activity          |
-| lesson         | `lesson` or `lesson/segment` | `/lessons/<lesson>?segment=<segment>` | no                | none       | An attempt on every checkpoint step      |
-| worked-example | `lesson/segment`             | the lesson step                       | no                | none       | None: studying an example is an event    |
-| diagram        | any                          | none yet                              | no                | none       | None                                     |
-| visualizer     | any                          | **none yet (Part 5)**                 | no                | none       | None                                     |
-| question       | item id                      | `/question/<id>`                      | yes               | mixed      | An attempt                               |
-| flashcard      | card id                      | `/flashcards`                         | no                | self       | A review; schedules only, never evidence |
-| exercise       | exercise id                  | `/code/<id>`                          | yes               | mixed      | A submitted attempt                      |
-| design         | scenario id                  | `/lab/<id>`                           | yes               | mixed      | A submitted design attempt               |
-| incident       | scenario id                  | `/incidents/<id>`                     | yes               | mixed      | A finished investigation                 |
+| Kind           | Id form                      | Route                                 | Produces evidence | Assessment | Completion                                 |
+| -------------- | ---------------------------- | ------------------------------------- | ----------------- | ---------- | ------------------------------------------ |
+| primer         | `module/subtopic`            | `/modules/<module>`                   | no                | none       | None: reading is study activity            |
+| lesson         | `lesson` or `lesson/segment` | `/lessons/<lesson>?segment=<segment>` | no                | none       | An attempt on every checkpoint step        |
+| worked-example | `lesson/segment`             | the lesson step                       | no                | none       | None: studying an example is an event      |
+| diagram        | any                          | none yet                              | no                | none       | None                                       |
+| visualizer     | visualizer id                | `/visualizers/<id>`                   | no                | none       | None: scenarios and predictions are events |
+| question       | item id                      | `/question/<id>`                      | yes               | mixed      | An attempt                                 |
+| flashcard      | card id                      | `/flashcards`                         | no                | self       | A review; schedules only, never evidence   |
+| exercise       | exercise id                  | `/code/<id>`                          | yes               | mixed      | A submitted attempt                        |
+| design         | scenario id                  | `/lab/<id>`                           | yes               | mixed      | A submitted design attempt                 |
+| incident       | scenario id                  | `/incidents/<id>`                     | yes               | mixed      | A finished investigation                   |
 
 The descriptors are `RESOURCE_DESCRIPTORS` in `src/domain/content/resources.ts`. A test checks
 that every kind has one and that only assessable kinds produce evidence.
@@ -77,7 +77,9 @@ To add a visualizer, or any new kind of study material:
 To add something that assesses (for example a System Design Studio exercise):
 
 1. It must write ordinary attempts through the existing attempt pipeline, with an item id, a
-   grading record and the confidence chosen before feedback.
+   grading record and the confidence chosen before feedback. (Design and incident attempts,
+   which predate this rule, store `uncertain` as a constant; Code Lab attempts derive it from
+   the result. Noted in Part 5.1; not changed, because it would alter replayed scores.)
 2. Concepts map it in `assessments` with an objective and the dimensions it really exercises.
    Validation checks that recall is not claimed for items that cannot test it.
 3. A new item type needs a schema change, a data migration with a golden export, and a review
@@ -87,6 +89,7 @@ To add something that assesses (for example a System Design Studio exercise):
 
 - The concept registry and its validation, concept evidence by dimension, concept states,
   delayed retention, Test Out and the recommendation rules.
-- Data version 2: attempts, sessions, item state, designs, settings and learning events. Any new
-  stored record needs a migration step and a golden export.
+- Data version 2 at the time of this contract, now 4 (version 3 added visualizer events,
+  version 4 the optional Studio record): attempts, sessions, item state, designs, settings and
+  learning events. Any new stored record needs a migration step and a golden export.
 - Browser-only storage: no backend, no accounts, no tracking.

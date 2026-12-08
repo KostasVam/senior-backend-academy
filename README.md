@@ -37,11 +37,10 @@ It includes:
 - **Lessons:** step-by-step lessons on connected concepts: explanations at up to four
   depths, diagrams, worked examples and guided practice, then recall, application and
   transfer on your own. Steps your answers already cover are marked optional, and any
-  step can be skipped; reading and skipping never count as evidence. Six lessons cover
-  the pilot families: hash tables and HashMap; processes, threads and JVM memory;
-  transactions and concurrency control; the life of a request; messaging and Kafka;
-  and money in software. Each records how it was reviewed: all were written or reviewed
-  by models, and none has had a human review.
+  step can be skipped; reading and skipping never count as evidence. There are 43 lessons,
+  from hash tables and JVM memory to circuit breakers, thread pools and hot partitions. Each
+  records how it was reviewed: all were written or reviewed by models, and none has had a
+  human review.
 - **Concepts and Test Out:** a page per concept with its objectives, prerequisites, the
   evidence your answers give by kind, and a suggested next step with its reason. Test Out
   checks a concept, a lesson or a whole domain in a few questions; its result describes
@@ -97,13 +96,27 @@ It includes:
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.
-- **System Design Lab:** scenarios with 15 sections each, a visual architecture
+- **Concept Explorer:** 174 registry concepts, each with views from refresher to interview,
+  a connections view with a text outline, a glossary, faceted search, 14 comparison pages
+  (for example TCP and UDP) and 10 knowledge paths that cross domains, such as "from a DNS
+  lookup to a resilient remote call". A path page says where to start or continue.
+- **Interactive visualizers:** 12 step-by-step simulations (Kafka consumer groups and
+  delivery semantics, PostgreSQL isolation and deadlocks, Java thread interleaving, the
+  transactional outbox, floating point, hash tables, search trees, process memory, graph
+  traversal, the request lifecycle). Each asks for a prediction before showing the outcome,
+  explains every step, and states what it models and simplifies. Five were compared with
+  running systems (`experiments/`); a simulation is not the real system.
+- **System Design Lab and Studio:** scenarios with 15 sections each, a visual architecture
   editor and a keyboard outline editor, capacity exercises, structural checks, failure
   injections, alternative designs with trade-offs, and a reference that stays hidden
-  until you commit.
-- **Incident Simulator:** production incidents. You spend a time budget on
-  diagnostic steps that reveal evidence, write your own hypothesis before you see any
-  candidates, then choose a root cause, a mitigation and a fix.
+  until you commit. The Studio adds an 18-stage workflow: a requirements register, a
+  capacity workbench, critical workflows, decision records, failure reasoning, a design
+  review and a Markdown export. Four scenarios are fully enriched.
+- **Production Incident Lab:** production incidents. You spend a time budget on
+  diagnostic steps that reveal evidence (metrics, logs, traces, simulated command output), keep a
+  hypothesis notebook, write your own hypothesis before you see any candidates, choose a
+  root cause, a mitigation and a fix, verify recovery and write a blameless postmortem.
+  Four incidents are fully enriched.
 - **Analytics:** confidence-aware mastery, calibration, weekly trends and a
   spaced-repetition schedule. All formulas are documented in
   [docs/ALGORITHMS.md](docs/ALGORITHMS.md) and on the in-app "How scores work" page.
@@ -194,20 +207,20 @@ npm ci
 npm run dev          # http://localhost:5173
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server with hot reload |
-| `npm run build` | Type check, then production build into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm run typecheck` | TypeScript, strict mode |
-| `npm run lint` | oxlint |
-| `npm test` | Unit and integration tests (Vitest, jsdom, fake IndexedDB) |
-| `npm run e2e` | Playwright smoke tests against the production build |
-| `npm run content:validate` | Validate the whole content bank (`-- --only kafka` for part of it) |
-| `npm run content:report` | Validate, then regenerate [docs/COVERAGE.md](docs/COVERAGE.md) |
+| Command                    | What it does                                                           |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`              | Development server with hot reload                                     |
+| `npm run build`            | Type check, then production build into `dist/`                         |
+| `npm run preview`          | Serve the production build                                             |
+| `npm run typecheck`        | TypeScript, strict mode                                                |
+| `npm run lint`             | oxlint                                                                 |
+| `npm test`                 | Unit and integration tests (Vitest, jsdom, fake IndexedDB)             |
+| `npm run e2e`              | Playwright smoke tests against the production build                    |
+| `npm run content:validate` | Validate the whole content bank (`-- --only kafka` for part of it)     |
+| `npm run content:report`   | Validate, then regenerate [docs/COVERAGE.md](docs/COVERAGE.md)         |
 | `npm run content:snippets` | Run every code exhibit that declares an expected output and compare it |
-| `npm run content:links` | Check every reference URL |
-| `npm run check` | typecheck, lint, test, content validation and build, in that order |
+| `npm run content:links`    | Check every reference URL                                              |
+| `npm run check`            | typecheck, lint, test, content validation and build, in that order     |
 
 Playwright uses an installed browser: Edge by default on Windows (`PW_CHANNEL=chrome` to
 switch). Elsewhere, run `npx playwright install chromium` and set `PW_CHANNEL=` to an
@@ -234,15 +247,21 @@ src/
     replay.ts     derives schedules, mastery, history and weaknesses from raw attempts
     sessions/     diagnostic, exam, practice, weakness, mock and flashcard builders, recommendation
     lab/          structural checks and lab scoring
-    incident/     incident scoring
+    incident/     incident scoring and the Incident Lab's notebook and verification
+    sim/          the visualizers' pure simulation models
+    studio/       System Design Studio stages, register, capacity and decision records
+    concepts/     concept evidence, states, Test Out, paths and integration
     persistence/  IndexedDB and memory adapters, migrations, export and import
   features/       one folder per page
   ui/             primitives, charts (accessible SVG with table alternatives), answer renderers, exhibits
-scripts/          content CLI, snippet verification, link checker
+scripts/          content CLI, snippet verification, link checker, start-up measurement
+build/            the offline service worker template and license texts
+experiments/      real-system experiments behind five visualizers (not part of the site)
 tests/            unit/, integration/, e2e/, fixtures/exports/ (a golden export per data version)
 docs/             ALGORITHMS.md, CONTENT_GUIDE.md, COVERAGE.md and FOUNDATIONS.md (generated),
-                  LEARNING_SCIENCE.md, ACCESSIBILITY.md, PART4_PLAN.md, PART4_REPORT.md, PART4_1_PLAN.md,
-                  PART5_CONTRACT.md, PART5_PLAN.md
+                  LEARNING_SCIENCE.md, ACCESSIBILITY.md, PERFORMANCE.md, USABILITY_INSPECTION.md,
+                  PART4_PLAN.md, PART4_REPORT.md, PART4_1_PLAN.md, PART5_CONTRACT.md, PART5_PLAN.md,
+                  PART5_REPORT.md, PART5_1_PLAN.md, PART5_1_REPORT.md, PART6_READINESS.md, BACKLOG.md
 ```
 
 Key decisions:
@@ -306,15 +325,21 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - scoring, SRS, and mastery, including the "repeat one easy question" and "new content
     added" cases
   - session builders with fixed seeds, and mock plans fitting their duration
-  - persistence against a golden v1 export, round-trip and merge
+  - persistence against golden exports of every data version (1 to 4), round trip and
+    merge, and the same derived progress from start-up metadata as from the full content
+  - the offline service worker against an in-memory cache and network
+  - every visualizer scenario replayed, with invariants checked after each step
   - structural checks: every reference design passes its own checks
   - incident scoring: every incident's ideal run scores at least 90
   - graph editing
 - **Integration tests:** every navigation entry renders, a full practice session, a
   diagnostic run, persistence across a reload with IndexedDB, and keyboard-only
   diagram editing.
-- **Playwright:** connecting components on the canvas and submitting a design, a
-  complete incident, and export then import of progress.
+- **Playwright** (against the production build): connecting components on the canvas
+  and submitting a design, a complete incident, export then import of progress, Code Lab
+  isolation, offline use, reflow at 320 pixels, keyboard-only answering, page titles,
+  axe-core checks in both themes, the Content Security Policy, and no requests to other
+  origins.
 
 ## Known limitations
 

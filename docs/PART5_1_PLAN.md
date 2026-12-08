@@ -26,15 +26,15 @@ The figures match the Part 5 report and the generated README statistics.
 
 ## Work packages
 
-| Package | Scope                                                                                            | Status      |
-| ------- | ------------------------------------------------------------------------------------------------ | ----------- |
-| P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done        |
-| P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done        |
-| P5.1.3  | Journeys and resource integration                                                                | done        |
-| P5.1.4  | Usability inspection and accessibility                                                           | done        |
-| P5.1.5  | Visualizer fidelity and feedback                                                                 | done        |
-| P5.1.6  | Persistence, offline and security regression                                                     | done        |
-| P5.1.7  | Documentation, release, Part 6 readiness                                                         | not started |
+| Package | Scope                                                                                            | Status |
+| ------- | ------------------------------------------------------------------------------------------------ | ------ |
+| P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done   |
+| P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done   |
+| P5.1.3  | Journeys and resource integration                                                                | done   |
+| P5.1.4  | Usability inspection and accessibility                                                           | done   |
+| P5.1.5  | Visualizer fidelity and feedback                                                                 | done   |
+| P5.1.6  | Persistence, offline and security regression                                                     | done   |
+| P5.1.7  | Documentation, release, Part 6 readiness                                                         | done   |
 
 ## P5.1.1: Start-up performance and content loading
 
@@ -370,3 +370,23 @@ and pass: network and storage isolation with the service worker blocked and allo
 **Not tested:** a real update between two deployed builds in a browser (the worker logic is
 tested in isolation), browsers other than Edge, storage eviction under quota pressure, and
 headers GitHub Pages cannot send (`frame-ancestors`, reporting).
+
+## P5.1.7: Release baseline and Part 6 readiness
+
+- **Backlog.** `docs/BACKLOG.md` collects every deferred item (content enrichment, foundations
+  gaps, the further visualizers, untested Kafka and network behaviour, assistive-technology
+  testing, cosmetic usability findings, per-module content loading, other browsers) with its
+  educational value, priority and dependencies, and separates what the constraints exclude
+  (projects, tracks, cloud environments, Java in the browser, external AI grading, backend
+  services). Nothing in it is a release requirement.
+- **Part 6 readiness.** `docs/PART6_READINESS.md`, drafted by one model and checked against the
+  code by another, which corrected three statements. Writing it found three stale statements in
+  `docs/PART5_CONTRACT.md`: two were corrected (data version, visualizer route); the third, that
+  design and incident attempts store a constant confidence, is recorded as a Part 6 decision,
+  because changing it would alter replayed scores.
+- **Report.** `docs/PART5_1_REPORT.md`, with before-and-after measurements under the same
+  conditions, including a re-measurement of the release build (`docs/perf/release-local.json`).
+- **Documentation.** README (Part 5 features, which it did not describe; architecture; tests;
+  offline), performance, accessibility, security, the implementation plan and this plan.
+- **Release.** `v2.0.0`, the next major version after `v1.0.0`; `package.json` and Settings now
+  say 2.0.0.

@@ -7,7 +7,7 @@ import { formatDate, formatDateTime } from '@/ui/labels'
 import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented, Select } from '@/ui/primitives'
 import { OfflineCard } from './OfflineCard'
 
-const APP_VERSION = '0.1.0'
+const APP_VERSION = '2.0.0'
 
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))

@@ -1,0 +1,65 @@
+# Backlog
+
+Work that is known and deliberately not done, collected at the end of Part 5.1 (2026-12-08).
+None of it is a release requirement. An item enters a part only when that part's specification
+selects it; this list does not schedule anything. Priorities are editorial judgements:
+
+- **High:** fixes a known gap in what the Academy already claims to teach or check.
+- **Medium:** broadens coverage or removes friction that the usability inspection found.
+- **Low:** polish, or large work whose value depends on a decision not yet taken.
+
+## Content
+
+| Item                                                                                                                   | Educational value                                                                                       | Priority | Depends on                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
+| Enrich the other 12 design scenarios (Studio register, capacity, workflows, decisions, failure reasoning, review)      | The four enriched pilots teach requirement and trade-off reasoning that the other 12 only prompt for    | Medium   | Studio contract (unchanged); a separate review per scenario               |
+| Enrich the other 6 incidents (evidence workbench, notebook, verification, postmortem)                                  | Same as above for diagnosis and recovery                                                                | Medium   | Incident Lab contract (unchanged)                                         |
+| Foundations gaps: 15 of 269 topics are not yet taught and assessed, and 12 are marked deferred (`docs/FOUNDATIONS.md`) | Completes the foundations map; the largest groups are in computer architecture and software engineering | Medium   | None; each topic needs a concept, a lesson or primer and mapped questions |
+| Map more items to concepts: 583 of 850 assessable items are mapped                                                     | More concept evidence from existing practice, without new questions                                     | Medium   | Registry review; mapping must name the real objective and dimensions      |
+| New question banks                                                                                                     | More practice; the bank is already above its 640-item target (821)                                      | Low      | Coverage analysis by concept rather than by module                        |
+| Human review of content                                                                                                | The only way to move items beyond `reviewed`; every review so far was by models                         | High     | A reviewer; a process for recording `by: human`                           |
+
+## Visualizers
+
+| Item                                                                                                                                 | Educational value                                                          | Priority | Depends on                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------- |
+| The 16 further visualizer candidates in the Part 5 specification                                                                     | Each would show one more mechanism step by step                            | Low      | The visualizer contract (unchanged); one at a time, each with experiments where feasible |
+| Kafka: transactions and `read_committed`, cooperative rebalancing, static membership (not modelled or not run, `experiments/kafka/`) | Closes the gap between the delivery visualizer and exactly-once processing | Medium   | A Kafka experiment environment (as in `experiments/kafka/`)                              |
+| Outbox: the dual-write scenarios against a real broker                                                                               | Shows the failure the outbox prevents on real software                     | Low      | A broker in the experiment environment                                                   |
+| Process memory: Linux RSS and container limits, JIT liveness                                                                         | Removes the Windows-only measurement caveat                                | Low      | A Linux machine or container with a JDK                                                  |
+| Request lifecycle: TCP handshake, DNS and pool timing measured, HTTP/2                                                               | Measures the parts now taken from RFCs                                     | Low      | A network emulator (`tc netem`)                                                          |
+
+## Usability and accessibility
+
+| Item                                                                                                  | Educational value                                                         | Priority | Depends on                                                     |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| A screen-reader pass (NVDA or VoiceOver) over the main journeys                                       | Verifies what axe-core cannot; required for a credible WCAG claim         | High     | A person with assistive technology; not available to Part 5.1  |
+| Real Windows high-contrast themes, real browser zoom and touch devices                                | Same; forced colours were only emulated                                   | High     | Real devices                                                   |
+| Ten cosmetic findings (U2, U4, U7, U8, U9, U11, U12, U14, U19, U22 in `docs/USABILITY_INSPECTION.md`) | Small reductions in friction                                              | Low      | None                                                           |
+| One wording pass over navigation labels and headings (sentence case, one name per page)               | Consistency (U19)                                                         | Low      | None                                                           |
+| A lighter first visit to Today than the eight-field setup                                             | Lowers the cost of starting a plan                                        | Medium   | Daily plan rules (`docs/ALGORITHMS.md`, section 16)            |
+| A study with learners                                                                                 | The inspection was by a model; only learners can show where they struggle | Medium   | Participants and consent; no tracking may be added to the site |
+
+## Platform and performance
+
+| Item                                                                                                                             | Educational value                                                                        | Priority | Depends on                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| Load full content per module, so an item opened in the first seconds on a slow connection does not wait for all of it            | Faster first question on slow networks (the remaining P5.1.1 trade-off)                  | Medium   | Content repository split; most pages read one index (`docs/PART5_1_PLAN.md`, P5.1.1 decisions) |
+| A test of a real update between two deployed builds in a browser                                                                 | Confirms the offline worker's update behaviour end to end; it is tested in isolation now | Medium   | Two deployable builds in CI                                                                    |
+| Other browsers (Firefox, Safari) in the automated suite                                                                          | Coverage beyond Chromium                                                                 | Medium   | Playwright browsers in CI                                                                      |
+| Design and incident attempts record `uncertain` as their confidence; the contract asks for the confidence chosen before feedback | Calibration for labs                                                                     | Low      | A decision, because it changes replayed scores (`docs/PART6_READINESS.md`)                     |
+| Classify files under `public/` in `LICENSE-CONTENT.md`                                                                           | Licensing clarity                                                                        | Low      | Owner decision                                                                                 |
+
+## Out of scope for the Academy as it stands
+
+These are excluded by the current constraints, not merely deferred. Each would need an explicit
+decision and its own specification.
+
+| Item                             | Why it is out of scope                                                                 | Depends on                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| New engineering projects         | Part 6 (`docs/PART6_READINESS.md`)                                                     | Part 6 specification                                   |
+| Specialisation tracks            | Part 6                                                                                 | Part 6 specification                                   |
+| Cloud development environments   | No backend or paid services                                                            | A change of constraints                                |
+| Java execution in the browser    | Not provided; Java snippets are verified outside the site (`npm run content:snippets`) | A change of constraints; a JVM in WebAssembly is large |
+| External AI grading              | No external AI dependency; "Copy for AI review" leaves the choice to the learner       | A change of constraints                                |
+| Backend services, accounts, sync | Static, browser-only site                                                              | A change of constraints                                |
