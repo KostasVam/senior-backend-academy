@@ -1,0 +1,658 @@
+{
+  "format": "sba-project-verification",
+  "project": "lru-cache",
+  "specRev": 1,
+  "ranAt": "2026-12-08T10:20:42.863Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "java": "21.0.5",
+    "maven": "3.9.10"
+  },
+  "runner": "maven",
+  "starter": {
+    "fingerprint": "c79a11eed9ca204c965ee9ae6e897bc57979e4e86a2a6b8e0ca581c0d0c7dfa1",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+        "outcome": "failed"
+      },
+      {
+        "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.countsHitsMissesAndEvictions",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.evictsLeastRecentlyUsed",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.getMakesEntryMostRecent",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.missingKeyIsEmpty",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.rejectsCapacityBelowOne",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.rejectsNullKeysAndValues",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.removeDeletesEntry",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.returnsStoredValue",
+        "outcome": "failed"
+      },
+      {
+        "name": "LruCacheTest.sizeNeverExceedsCapacity",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "55e8080dca9387dac31c8950636a0331f60cab43c95070ffa7c95dc84371ef6a",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+        "outcome": "passed"
+      },
+      {
+        "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.countsHitsMissesAndEvictions",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.evictsLeastRecentlyUsed",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.getMakesEntryMostRecent",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.missingKeyIsEmpty",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.rejectsCapacityBelowOne",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.rejectsNullKeysAndValues",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.removeDeletesEntry",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.returnsStoredValue",
+        "outcome": "passed"
+      },
+      {
+        "name": "LruCacheTest.sizeNeverExceedsCapacity",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "evicts-most-recent",
+      "fingerprint": "51494e543aba081d0bd67b06100b4b18ea5482f4cc183837d2f5f304689ae091",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "passed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "get-does-not-refresh",
+      "fingerprint": "4ab6c8a900acfdd82760b9b956261752ded2ca3fafb000522c5690bd945e18a8",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "passed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "holds-one-too-few",
+      "fingerprint": "447c8d283568cf2ad805bded58f580870dacd7dd575202aad1a47cfddb23e6ca",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "passed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "linked-hash-map",
+      "fingerprint": "e659a59eb70057359ba04ff6ce636113c49e281ee492303e47491230e625b6df",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "passed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "remove-leaves-node",
+      "fingerprint": "9874ec024da0af47a6e07c54e244ffa2555885f2fd548f1aecae095bf5789857",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "failed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "update-adds-duplicate",
+      "fingerprint": "934585084f2aa47300f0d2cc3ae43eed82771ea5bc088aaa841f20ac5c6ad639",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent",
+          "outcome": "failed"
+        },
+        {
+          "name": "DesignRulesTest.doesNotUseLinkedHashMap",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.capacityOneKeepsOnlyLatest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.countsHitsMissesAndEvictions",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.evictsLeastRecentlyUsed",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.getMakesEntryMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.indexAndListAgreeAfterRandomOperations",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.missingKeyIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putOfExistingKeyMakesItMostRecent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.putReplacesValueWithoutGrowing",
+          "outcome": "failed"
+        },
+        {
+          "name": "LruCacheTest.rejectsCapacityBelowOne",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.rejectsNullKeysAndValues",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeDeletesEntry",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.removeOfMissingKeyIsFalse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.returnsStoredValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "LruCacheTest.sizeNeverExceedsCapacity",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

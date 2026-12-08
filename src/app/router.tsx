@@ -49,6 +49,8 @@ const Paths = page(() => import('@/features/explorer/PathPages'), 'PathsPage')
 const PathDetail = page(() => import('@/features/explorer/PathPages'), 'PathPage')
 const Visualizers = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizersPage')
 const VisualizerDetail = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizerPage')
+const Projects = page(() => import('@/features/projects/ProjectsPage'), 'ProjectsPage')
+const ProjectDetail = page(() => import('@/features/projects/ProjectPage'), 'ProjectPage')
 
 /** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
 const full = (element: ReactNode) => <WithContent>{element}</WithContent>
@@ -103,6 +105,8 @@ export const routes = [
           { path: 'paths/:id', element: <PathDetail /> },
           { path: 'visualizers', element: <Visualizers /> },
           { path: 'visualizers/:id', element: <VisualizerDetail /> },
+          { path: 'projects', element: <Projects /> },
+          { path: 'projects/:id', element: full(<ProjectDetail />) },
           { path: '*', element: <NotFound /> },
         ],
       },

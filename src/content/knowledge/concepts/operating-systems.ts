@@ -1015,6 +1015,10 @@ export default defineKnowledge([
       { kind: 'question', id: 'concurrency-locks-007', objective: 'sync-condition-wait', dimensions: ['recognition', 'mechanism'] },
       { kind: 'question', id: 'concurrency-locks-008', objective: 'sync-boundaries', dimensions: ['application'] },
       { kind: 'question', id: 'concurrency-coordination-002', objective: 'sync-boundaries', dimensions: ['recognition', 'troubleshooting'] },
+      // Part 6: the LRU question was not mapped. One of its blanks chooses how to make an
+      // access-ordered map safe for many threads: one lock around every operation, because a get
+      // relinks the entry (its other blanks are about the map itself).
+      { kind: 'question', id: 'algorithms-patterns-001', objective: 'sync-lock-tools', dimensions: ['application', 'mechanism'] },
     ],
     readings: [
       {
@@ -1062,8 +1066,8 @@ export default defineKnowledge([
       by: 'second-model',
       checks: ['claims', 'references'],
       limitations:
-        'Checked against the Java SE 21 Condition and Semaphore docs, JLS 17, OSTEP and JEP 491 as fetched. Mapped items were read for fit, not re-run. No human expert review; fairness and JMM formal details not covered.',
-      fingerprint: 'e015e0ac4125c99e',
+        'Checked against the Java SE 21 Condition and Semaphore docs, JLS 17, OSTEP and JEP 491 as fetched. Mapped items were read for fit, not re-run. The mapping of algorithms-patterns-001 was added later the same day by the coordinator, read for fit only. No human expert review; fairness and JMM formal details not covered.',
+      fingerprint: '4897a7f4ee86c7d7',
     },
   },
 ])

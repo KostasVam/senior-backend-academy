@@ -51,7 +51,7 @@ export const COMMON_DECISIONS: readonly string[] = [
 export class DecisionError extends Error {}
 
 /** Validates a draft and copies only its draft fields, so a full record passed as a draft cannot carry its id or phase. */
-function check(d: DecisionDraft): DecisionDraft {
+export function checkDecisionDraft(d: DecisionDraft): DecisionDraft {
   if (!d.title.trim()) throw new DecisionError('A decision needs a title.')
   if (!d.chosen.trim()) throw new DecisionError('Say which approach was chosen.')
   const fields = Object.fromEntries(DECISION_FIELDS.map((f) => [f, d[f]])) as Pick<DecisionRecord, DecisionField>
@@ -80,7 +80,7 @@ export function addDecision(
   if (ws.phase === 'revealed') throw new DecisionError('The reference has been revealed; the design is closed.')
   const record: DecisionRecord = {
     id,
-    ...check(draft),
+    ...checkDecisionDraft(draft),
     phase: phaseFor(ws),
     ...(injectionId ? { injectionId } : {}),
     createdAt: at,
@@ -102,7 +102,7 @@ export function updateDecision(
     throw new DecisionError('This decision is part of a locked design. Supersede it with a revision instead.')
   return {
     ...studio,
-    decisions: studio.decisions.map((d) => (d.id === id ? { ...d, ...check(draft), updatedAt: at } : d)),
+    decisions: studio.decisions.map((d) => (d.id === id ? { ...d, ...checkDecisionDraft(draft), updatedAt: at } : d)),
   }
 }
 

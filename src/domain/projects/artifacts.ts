@@ -2,7 +2,7 @@
  * What the app knows about a project's downloadable archives: the manifest the build writes for
  * each (build/projects.ts), exposed through `virtual:project-artifacts`. The shape is repeated
  * here because application code cannot import the build's Node modules;
- * tests/unit/projectArtifacts.test.ts checks that the two agree.
+ * tests/node/projectArtifacts.test.ts checks that the two agree.
  */
 export interface ArtifactManifest {
   format: 'sba-project-artifact'

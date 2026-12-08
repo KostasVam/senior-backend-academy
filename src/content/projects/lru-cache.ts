@@ -1,0 +1,447 @@
+import { defineProject } from '@/domain/content/project'
+
+/**
+ * Part 6 pilot (P6.4): an LRU cache in Java 21. The artifacts are in projects/lru-cache/; every
+ * test named below is in both the starter and the reference, and the verification record
+ * (projects/lru-cache/verification.json) is written by `npm run content:projects -- --run`.
+ */
+export default defineProject({
+  id: 'lru-cache',
+  rev: 1,
+  title: 'LRU cache with constant-time operations',
+  summary:
+    'Build a least-recently-used cache in Java 21 from a hash map and a doubly linked list, make it safe for concurrent use, and measure what constant time means on real hardware.',
+  purpose:
+    'An LRU cache is small enough to finish in a few sittings and deep enough to discuss for an hour. Building it yourself shows how two structures are kept in step by invariants, why every read in an LRU cache is also a write, what a test can and cannot prove about concurrent code, and why "O(1)" does not mean "the same speed at every size". These are the points an interviewer probes after "implement an LRU cache".',
+  domain: 'foundations',
+  level: 1,
+  language: 'java',
+  technologies: ['Java 21', 'Maven', 'JUnit 5'],
+  hours: { min: 6, max: 13 },
+  prerequisites: ['object-equality-hashing', 'thread'],
+  objectives: [
+    { concept: 'hash-table', objective: 'ht-cost' },
+    { concept: 'linear-structures', objective: 'ls-linked-list' },
+    { concept: 'big-o-notation', objective: 'bo-analyse' },
+    { concept: 'synchronization', objective: 'sync-lock-tools' },
+    { concept: 'memory-hierarchy', objective: 'memhier-locality' },
+    { concept: 'test-case-design', objective: 'tcd-partitions-boundaries' },
+    { concept: 'deterministic-tests', objective: 'det-control' },
+  ],
+  toolchain: [
+    { tool: 'JDK (Eclipse Temurin)', version: '21.0.5' },
+    { tool: 'Maven', version: '3.9.10' },
+    { tool: 'JUnit Jupiter', version: '5.11.4' },
+    { tool: 'maven-surefire-plugin', version: '3.5.2' },
+    { tool: 'maven-compiler-plugin', version: '3.13.0' },
+  ],
+  environments: {
+    tested: ['Windows 11 Pro 10.0.22000, JDK 21.0.5, Maven 3.9.10'],
+    expected: ['Linux and macOS with JDK 21 and Maven 3.9 or newer'],
+    resources: 'About 1 GB of free memory and 200 MB of disk for Maven downloads. No database, container or network service.',
+  },
+  requirements: {
+    functional: [
+      { id: 'fr-get', text: '`get` returns the value stored for a key, or empty when there is none. A hit makes the entry the most recently used.' },
+      { id: 'fr-put', text: '`put` inserts a new entry or replaces the value of a present key; either way the entry becomes the most recently used. Replacing does not change the size.' },
+      { id: 'fr-evict', text: 'Inserting a new key into a full cache first evicts the least recently used entry.' },
+      { id: 'fr-remove', text: '`remove` deletes the entry for a key and reports whether there was one.' },
+      { id: 'fr-capacity', text: 'The capacity is fixed at construction and must be at least 1.' },
+      { id: 'fr-nulls', text: 'Null keys and values are rejected with `NullPointerException`, before anything changes.' },
+      { id: 'fr-stats', text: '`stats()` reports hits, misses and evictions since the cache was created.' },
+      { id: 'fr-thread-safe', text: '`ConcurrentLruCache` offers the same operations safely to many threads at once.' },
+    ],
+    nonFunctional: [
+      { id: 'nfr-constant-time', text: '`get`, `put` and `remove` take constant time on average: no operation scans the entries.' },
+      { id: 'nfr-own-structure', text: 'The recency order is kept in the learner\'s own structure; `LinkedHashMap` is not the main implementation.' },
+    ],
+    exclusions: [
+      'Expiry by time (TTL), loading on a miss, weights per entry and eviction listeners.',
+      'Persistence and distribution: the cache lives in one process.',
+      'Eviction policies other than LRU, which the discussion covers.',
+    ],
+  },
+  invariants: [
+    { id: 'inv-size', text: 'The number of entries never exceeds the capacity.' },
+    { id: 'inv-index', text: 'Every entry in the recency list is in the index under its own key, and every indexed entry is in the list exactly once.' },
+    { id: 'inv-order', text: 'The list runs from the most recently used entry to the least recently used.' },
+  ],
+  assumptions: [
+    'Keys implement `equals` and `hashCode` consistently and are not changed while in the cache.',
+    'Constant time means expected constant time of a hash table with a reasonable hash function.',
+  ],
+  acceptance: [
+    {
+      id: 'ac-contract',
+      kind: 'boundary',
+      covers: ['fr-capacity', 'fr-nulls'],
+      text: 'The constructor rejects a capacity below 1, and every method rejects null keys and values without changing the cache.',
+      tests: ['LruCacheTest.rejectsCapacityBelowOne', 'LruCacheTest.rejectsNullKeysAndValues'],
+      expected: 'IllegalArgumentException for capacity 0 and −5; NullPointerException for each null; size still 0.',
+      method: 'Unit tests.',
+    },
+    {
+      id: 'ac-get-put',
+      kind: 'functional',
+      covers: ['fr-get', 'fr-put'],
+      text: 'Stored values are returned, absent keys give empty, and replacing a value keeps one entry.',
+      tests: ['LruCacheTest.returnsStoredValue', 'LruCacheTest.missingKeyIsEmpty', 'LruCacheTest.putReplacesValueWithoutGrowing'],
+      expected: 'The latest value for each key; size 1 after three puts of the same key.',
+      method: 'Unit tests.',
+    },
+    {
+      id: 'ac-recency',
+      kind: 'functional',
+      covers: ['inv-order'],
+      text: 'A hit and a replacement both make the entry the most recently used.',
+      tests: ['LruCacheTest.getMakesEntryMostRecent', 'LruCacheTest.putOfExistingKeyMakesItMostRecent'],
+      expected: 'keysFromMostRecent is [a, c, b] after a, b, c are inserted and a is read or replaced.',
+      method: 'Unit tests.',
+    },
+    {
+      id: 'ac-eviction',
+      kind: 'boundary',
+      covers: ['fr-evict', 'inv-size'],
+      text: 'A full cache evicts the least recently used entry, including at capacity 1, and never holds more than its capacity.',
+      tests: ['LruCacheTest.evictsLeastRecentlyUsed', 'LruCacheTest.capacityOneKeepsOnlyLatest', 'LruCacheTest.sizeNeverExceedsCapacity'],
+      expected: 'The oldest unused key is gone; the size is the capacity after many inserts.',
+      method: 'Unit tests.',
+    },
+    {
+      id: 'ac-remove',
+      kind: 'functional',
+      covers: ['fr-remove', 'inv-index'],
+      text: 'Removal deletes the entry from both structures, and the index and the list agree after any sequence of operations.',
+      tests: ['LruCacheTest.removeDeletesEntry', 'LruCacheTest.removeOfMissingKeyIsFalse', 'LruCacheTest.indexAndListAgreeAfterRandomOperations'],
+      expected: 'Ten thousand random operations with a fixed seed give the same results and order as a simple list model.',
+      method: 'Unit tests, one comparing with a model under random operations (seed fixed, so failures reproduce).',
+    },
+    {
+      id: 'ac-structure',
+      kind: 'functional',
+      covers: ['nfr-own-structure'],
+      text: 'The cache does not extend or hold a `LinkedHashMap`.',
+      tests: ['DesignRulesTest.doesNotUseLinkedHashMap'],
+      expected: 'No superclass, declared field or field value of type LinkedHashMap.',
+      method: 'A reflection test of the class and of a new instance.',
+      limitations: 'It checks the design rule, not the speed. A list kept in another library class would pass it.',
+    },
+    {
+      id: 'ac-concurrency',
+      kind: 'concurrency',
+      covers: ['fr-thread-safe'],
+      text: 'Eight threads using the cache at once never push it over capacity, never duplicate a key in the list, never lose a hit or miss count and never store a value under another key.',
+      tests: ['ConcurrentLruCacheTest.concurrentPutsNeverExceedCapacity', 'ConcurrentLruCacheTest.concurrentReadersAndWritersKeepIndexConsistent'],
+      expected: 'Both tests pass within their 60-second timeouts.',
+      method: 'Stress tests with eight threads started together.',
+      limitations: 'A stress test can show a race but cannot prove there is none: an unsafe cache may pass one run and fail the next.',
+    },
+    {
+      id: 'ac-stats',
+      kind: 'functional',
+      covers: ['fr-stats'],
+      text: 'Hits, misses and evictions are counted exactly, and a replacement is not an eviction.',
+      tests: ['LruCacheTest.countsHitsMissesAndEvictions'],
+      expected: 'CacheStats(1, 2, 1) and a hit rate of one third for the scripted sequence.',
+      method: 'Unit test.',
+    },
+    {
+      id: 'ac-performance',
+      kind: 'performance',
+      covers: ['nfr-constant-time'],
+      text: 'The time per operation grows by a small factor, not in proportion, from 1,000 to 1,000,000 entries.',
+      tests: [],
+      expected: 'A rise of a few times over a thousandfold increase in size; a scanning cache would slow down about a thousandfold.',
+      method: 'The performance experiment of the metrics stage (RecencyBench), recorded in the project workspace.',
+      limitations: 'A manual experiment on one machine without a benchmark harness. Its numbers depend on the processor, the JIT and the garbage collector.',
+    },
+  ],
+  challenges: [
+    { id: 'ch-segments', text: 'Add a segmented cache: N independently locked LRU caches chosen by key hash. Measure throughput with 8 threads against ConcurrentLruCache and explain what happens to global LRU order.' },
+    { id: 'ch-ttl', text: 'Add an optional time to live per entry with an injectable clock, and test expiry without sleeping.' },
+    { id: 'ch-no-node-allocation', text: 'Reuse evicted nodes instead of allocating new ones, and measure whether allocation rate or latency changes.' },
+  ],
+  setup: {
+    prerequisites:
+      'Install a JDK 21 (for example Eclipse Temurin 21) and Maven 3.9 or newer. Any editor works; an IDE that runs JUnit tests helps. Download the starter archive below and unpack it into a new folder or repository of your own.',
+    check: 'In the unpacked folder:\n\n```\njava -version\nmvn -v\n```\n\nBoth must report Java 21 or newer. If `mvn -v` shows an older Java, set `JAVA_HOME` to the JDK 21 folder.',
+    run: '```\nmvn test\n```\n\nThe first run downloads JUnit and the Maven plugins. All acceptance tests fail at first with `UnsupportedOperationException`. One test class: `mvn test -Dtest=LruCacheTest`.',
+    cleanup: '`mvn clean` removes the `target` folder. Nothing else is installed or started.',
+    troubleshooting:
+      '- **"This project needs JDK 21 or newer"** from the enforcer: Maven runs on an older JDK. Point `JAVA_HOME` at JDK 21 and open a new terminal.\n- **Downloads fail** behind a proxy: configure the proxy in `~/.m2/settings.xml` (Maven documentation, "Configuring a proxy").\n- **A concurrency test times out**: your list probably has a cycle after a race; see the concurrency stage.\n- **Tests pass in the IDE but not with Maven**: check that the IDE uses JDK 21 for the project.',
+  },
+  stages: [
+    {
+      id: 'background',
+      title: 'Background: hash maps and linked lists',
+      hours: { min: 1, max: 2 },
+      optional: true,
+      goal: 'Refresh the two structures the cache combines, if they are not fresh. Skip this stage if you can explain how a hash map finds a key and how a node is unlinked from a doubly linked list.',
+      tasks: [
+        { id: 'hash', text: 'Work through the hash table lesson or visualizer until you can explain bucket lookup and why it is constant time on average.' },
+        { id: 'list', text: 'Draw a doubly linked list of three nodes and the pointer changes that unlink the middle one and insert it at the front.' },
+      ],
+      deliverables: ['A drawing or note of the pointer changes for unlink and insert-at-front.'],
+      resources: [
+        { ref: { kind: 'lesson', id: 'hash-tables-and-hashmap' }, why: 'How a hash table finds a key in expected constant time.' },
+        { ref: { kind: 'visualizer', id: 'hash-tables' }, why: 'See buckets, collisions and resizing step by step.' },
+      ],
+      completion: 'You can explain both operations without notes.',
+    },
+    {
+      id: 'contract',
+      title: 'Contract and invariants',
+      hours: { min: 0.5, max: 1 },
+      goal: 'Decide what the cache promises before writing it: the behaviour of each method, the invalid inputs, and the invariants your fields will keep after every public method.',
+      objectives: [{ concept: 'test-case-design', objective: 'tcd-partitions-boundaries' }],
+      tasks: [
+        { id: 'read-tests', text: 'Read `Cache.java` and the tests in `LruCacheTest`. List the input classes and boundaries they cover (empty cache, full cache, capacity 1, present and absent keys, nulls).' },
+        { id: 'invariants', text: 'Write the three invariants (size, index and list agree, recency order) as a comment in `LruCache`, in terms of the fields you plan.' },
+        { id: 'constructor', text: 'Declare the index field. Implement the constructor (rejecting a capacity below 1), `capacity()` and `size()`.' },
+        { id: 'null-checks', text: 'Start `get`, `put` and `remove` with their null checks. The rest of each method can still throw `UnsupportedOperationException` until its stage.' },
+      ],
+      deliverables: ['The invariants as a class comment.', 'The constructor, `capacity()`, `size()` and the argument checks.'],
+      acceptance: ['ac-contract'],
+      hints: [
+        { id: 'boundaries', text: 'Capacity 1 is the boundary where "the least recently used" and "the most recently used" are the same entry. Keep it in mind for eviction.' },
+        { id: 'fail-early', text: 'Check every argument before changing any field, so that a rejected call leaves the cache as it was.' },
+      ],
+      guidance:
+        'Start from the tests: they are the specification. For each method, write one sentence of what it promises, then the invariants. A good invariant is something you could assert at the end of every public method; for example "the map has exactly as many entries as the list has nodes between the sentinels".',
+      mistakes: ['Writing invariants about the intended behaviour ("evicts the right entry") rather than about the fields, which cannot be checked mechanically.'],
+      questions: ['testing-strategy-010'],
+      completion: 'Both contract tests pass and the invariants are written down.',
+    },
+    {
+      id: 'core-structure',
+      title: 'Index and recency list',
+      hours: { min: 2, max: 3 },
+      dependsOn: ['contract'],
+      goal: 'Keep a hash map from each key to its node and a doubly linked list of the nodes in recency order, so that lookup and reordering are both constant time.',
+      objectives: [
+        { concept: 'hash-table', objective: 'ht-cost' },
+        { concept: 'linear-structures', objective: 'ls-linked-list' },
+      ],
+      tasks: [
+        { id: 'node', text: 'Define a private node class with key, value, previous and next.' },
+        { id: 'link', text: 'Write two private helpers: unlink a node, and link a node at the front. Each must change a fixed number of pointers.' },
+        { id: 'get-put', text: 'Implement `get`, `put` (without eviction yet), `size` and `keysFromMostRecent`.' },
+      ],
+      deliverables: ['`get`, `put`, `size` and `keysFromMostRecent` passing their tests.'],
+      acceptance: ['ac-get-put', 'ac-recency'],
+      hints: [
+        { id: 'why-key', text: 'Store the key in the node as well as in the map. Eviction starts from the list, and you will need the key to remove the entry from the map.' },
+        { id: 'sentinels', text: 'Two permanent sentinel nodes, head and tail, make the list never empty, so linking and unlinking never test for null.' },
+        { id: 'order', text: 'Moving to the front is unlink followed by link-at-front. Use it for a hit and for a replacement.' },
+      ],
+      guidance:
+        '1. Fields: `Map<K, Node<K, V>> index` and two sentinels whose next and previous point at each other.\n2. `linkFirst(node)`: four pointer assignments.\n3. `unlink(node)`: two assignments on the neighbours, then clear the node\'s own pointers.\n4. `get`: look up, move to front on a hit.\n5. `put`: on a present key replace the value and move to front; otherwise create a node, index it and link it first.\n6. `keysFromMostRecent`: walk from head.next to tail.',
+      mistakes: [
+        'Forgetting to move the entry on a hit, which turns the cache into first-in-first-out (FIFO).',
+        'Replacing a value by inserting a second node: the index then points to one node and the list holds two.',
+      ],
+      questions: ['algorithms-structures-013', 'collections-choice-001'],
+      completion: 'The get, put and recency tests pass.',
+    },
+    {
+      id: 'eviction',
+      title: 'Eviction and removal',
+      hours: { min: 1, max: 2 },
+      dependsOn: ['core-structure'],
+      goal: 'Evict the least recently used entry when a new key arrives at a full cache, support removal, and keep the index and the list in step under any sequence of operations.',
+      objectives: [{ concept: 'deterministic-tests', objective: 'det-control' }],
+      tasks: [
+        { id: 'evict', text: 'In `put`, when the cache is full and the key is new, remove the node before the tail sentinel from the list and from the index.' },
+        { id: 'remove', text: 'Implement `remove` so that it updates both structures.' },
+        { id: 'model', text: 'Read `indexAndListAgreeAfterRandomOperations` and `ModelLru`: what does comparing with a slow but obvious model catch that example tests miss, and why is the seed fixed?' },
+      ],
+      deliverables: ['Eviction and `remove` passing their tests, including the random model test and the design rule.'],
+      acceptance: ['ac-eviction', 'ac-remove', 'ac-structure'],
+      hints: [
+        { id: 'when', text: 'Evict before inserting, and only for a new key: replacing a value in a full cache must not evict.' },
+        { id: 'both', text: 'Every change to the list needs the matching change to the index, and the other way round. A failing random test usually prints the first step where they disagree.' },
+      ],
+      mistakes: [
+        'Evicting after the insert with the wrong comparison, so the cache holds one entry too few or too many.',
+        'Removing from the index but leaving the node in the list.',
+        'Evicting the node after the head sentinel (the most recent) instead of the one before the tail.',
+      ],
+      completion: 'All LruCacheTest tests except `countsHitsMissesAndEvictions` pass, and DesignRulesTest passes.',
+    },
+    {
+      id: 'concurrency',
+      title: 'Safe for concurrent use',
+      hours: { min: 1.5, max: 3 },
+      dependsOn: ['eviction'],
+      goal: 'Offer the cache to many threads at once, and find out what the concurrency tests can and cannot tell you.',
+      objectives: [{ concept: 'synchronization', objective: 'sync-lock-tools' }],
+      tasks: [
+        { id: 'design', text: 'Decide what must be atomic. Is `get` a read? Write the answer as a comment in `ConcurrentLruCache`.' },
+        { id: 'implement', text: 'Implement `ConcurrentLruCache` around your `LruCache`.' },
+        { id: 'experiment', text: 'Run the failure experiment below and record what you observe in the workspace.' },
+      ],
+      deliverables: ['`ConcurrentLruCache` passing its tests.', 'A failure observation from the experiment.'],
+      acceptance: ['ac-concurrency'],
+      hints: [
+        { id: 'get-writes', text: 'A hit moves the node to the front: it changes the list. So in this design every operation writes, and a plain read-write lock would let two "readers" relink nodes at the same time.' },
+        { id: 'finally', text: 'Release a `ReentrantLock` in a `finally` block, or use `synchronized`, so that an exception cannot leave the lock held.' },
+      ],
+      mistakes: [
+        'Using a read-write lock and taking the read lock in `get`.',
+        'Locking each structure separately, so another thread sees the index changed and the list not yet.',
+        'Trusting one green run of a concurrency test.',
+      ],
+      experiments: [
+        {
+          id: 'remove-the-lock',
+          kind: 'failure',
+          title: 'Remove the lock and run the stress tests',
+          setup: 'A working `ConcurrentLruCache` whose tests pass. Commit it first so you can restore it.',
+          hypothesis: 'Without the lock the tests will fail, but not necessarily on every run, and not always in the same way.',
+          steps: [
+            'Remove the locking from `get` and `put` only (keep it elsewhere).',
+            'Run `mvn -q test -Dtest=ConcurrentLruCacheTest` ten times and note for each run whether it passed and, if not, the failure message.',
+            'Classify the failures: size over capacity, a duplicate key, lost counts, an exception from the list, or a timeout.',
+          ],
+          expected:
+            'Often some runs fail and some pass, though ten runs can all pass on some machines. Failures, when they come, differ between runs: for example counts lost, a key twice in the list, a NullPointerException while unlinking, or a timeout when a race leaves a cycle in the list. A run that passes proves nothing about the unsafe version.',
+          cleanup: 'Restore the committed version and run the tests again.',
+        },
+      ],
+      questions: ['algorithms-patterns-001', 'concurrency-locks-005'],
+      completion: 'Both concurrency tests pass on several runs, and the experiment is recorded.',
+    },
+    {
+      id: 'metrics',
+      title: 'Statistics and measured cost',
+      hours: { min: 1, max: 2 },
+      dependsOn: ['eviction'],
+      goal: 'Count hits, misses and evictions, and measure how the cost per operation changes with the size of the cache.',
+      objectives: [
+        { concept: 'big-o-notation', objective: 'bo-analyse' },
+        { concept: 'memory-hierarchy', objective: 'memhier-locality' },
+      ],
+      tasks: [
+        { id: 'stats', text: 'Implement `stats()`. Decide which events count as a hit, a miss and an eviction; a replacement is not an eviction.' },
+        { id: 'measure', text: 'Run the performance experiment and record the table in the workspace.' },
+        { id: 'explain', text: 'Explain the numbers: what is constant per operation, and what is not.' },
+      ],
+      deliverables: ['`stats()` passing its test.', 'A performance observation with your numbers and explanation.'],
+      acceptance: ['ac-stats', 'ac-performance'],
+      hints: [
+        { id: 'snapshot', text: 'Return a new `CacheStats` record each time; callers must not see later changes.' },
+        { id: 'why-slower', text: 'At a million entries the nodes and buckets no longer fit in the processor caches, so each step is more likely to wait for main memory. The number of steps stays fixed.' },
+      ],
+      experiments: [
+        {
+          id: 'cost-by-size',
+          kind: 'performance',
+          title: 'Time per operation from 1,000 to 1,000,000 entries',
+          setup: 'All LruCacheTest tests pass. Close other heavy programs.',
+          hypothesis: 'If every operation is constant time, the time per operation stays within a small factor while the size grows a thousandfold.',
+          steps: [
+            'Run `mvn -q test-compile`.',
+            'Run `java -cp target/classes:target/test-classes academy.lru.RecencyBench` (on Windows use `;` instead of `:` and quotes around the class path).',
+            'Run it twice more and note the spread between runs.',
+          ],
+          expected:
+            'The time rises by a few times between 1,000 and 1,000,000 entries (in one run on the machine the project was tested on, about 55 ns to 200 ns), far less than the thousandfold rise of a scan. The number of steps per operation does not grow. The most likely main cause of the rise is cache misses in the memory hierarchy; allocation, garbage collection and TLB misses also grow with the heap, and this experiment does not separate them.',
+          cleanup: 'Nothing to clean up.',
+        },
+      ],
+      questions: ['algorithms-complexity-014'],
+      completion: 'The statistics test passes and the measurement is recorded with an explanation.',
+    },
+  ],
+  starter: { version: '1.0.0', source: 'starter', build: 'mvn -q test-compile', test: 'mvn test' },
+  reference: { version: '1.0.0', source: 'reference', build: 'mvn -q test-compile', test: 'mvn test' },
+  runner: 'maven',
+  incorrect: [
+    { id: 'evicts-most-recent', mistake: 'Evicts the most recently used entry instead of the least.', rejectedBy: ['LruCacheTest.evictsLeastRecentlyUsed'] },
+    { id: 'get-does-not-refresh', mistake: 'A hit does not move the entry to the front, so the cache is FIFO.', rejectedBy: ['LruCacheTest.getMakesEntryMostRecent'] },
+    { id: 'update-adds-duplicate', mistake: 'Replacing a value adds a second node for the key.', rejectedBy: ['LruCacheTest.putReplacesValueWithoutGrowing', 'LruCacheTest.indexAndListAgreeAfterRandomOperations'] },
+    { id: 'holds-one-too-few', mistake: 'An off-by-one evicts before the cache is full.', rejectedBy: ['LruCacheTest.evictsLeastRecentlyUsed', 'LruCacheTest.sizeNeverExceedsCapacity'] },
+    { id: 'remove-leaves-node', mistake: 'Removal leaves the node in the recency list.', rejectedBy: ['LruCacheTest.removeDeletesEntry', 'LruCacheTest.indexAndListAgreeAfterRandomOperations'] },
+    { id: 'linked-hash-map', mistake: 'Correct behaviour, but delegates recency to LinkedHashMap, against the design rule.', rejectedBy: ['DesignRulesTest.doesNotUseLinkedHashMap'] },
+  ],
+  resources: [
+    { ref: { kind: 'lesson', id: 'concurrency-synchronization-and-thread-pools' }, why: 'Critical sections, locks and why reads that change state need the same protection as writes.' },
+    { ref: { kind: 'visualizer', id: 'java-thread-interleaving' }, why: 'Watch how two unsynchronised threads interleave and lose an update.' },
+    { ref: { kind: 'lesson', id: 'testing-test-case-design' }, why: 'Partitions and boundaries behind the contract tests.' },
+    { ref: { kind: 'exercise', id: 'exercise-py-lru-cache' }, why: 'The same cache in Python in the browser, as a short warm-up.' },
+  ],
+  selfReview: [
+    { dimension: 'correctness', prompts: ['Does every public method leave the three invariants true, including when it throws?', 'Is a replacement in a full cache handled without eviction?'] },
+    { dimension: 'invariants', prompts: ['Could you add an assertion of the invariants at the end of each method? Would it pass the random test?'] },
+    { dimension: 'testing', prompts: ['Which test would fail first for each of the common mistakes listed in the stages?', 'What would you add to the random test to make it find more?'] },
+    { dimension: 'concurrency', prompts: ['What exactly does the lock protect, and is any field read outside it?', 'What did the failure experiment show that the green tests did not?'] },
+    { dimension: 'performance', prompts: ['Does any path allocate more than one node or scan the list?', 'How did you explain the rise in time at large sizes?'] },
+    { dimension: 'readability', prompts: ['Would a reviewer understand the pointer updates without drawing them?'] },
+  ],
+  interview: [
+    {
+      id: 'why-two-structures',
+      prompt: 'Why does an LRU cache need both a hash map and a doubly linked list?',
+      considerations: ['The map finds the entry in expected constant time.', 'The list keeps recency order and lets a known node move or leave in constant time.', 'A singly linked list needs the predecessor to unlink a node, and finding it is a scan.'],
+    },
+    {
+      id: 'why-not-linkedhashmap',
+      prompt: 'In production, would you write this yourself or use LinkedHashMap or a library?',
+      considerations: ['LinkedHashMap in access order, with removeEldestEntry overridden to bound the size, is a correct single-threaded LRU.', 'For concurrent hot paths a library such as Caffeine avoids taking a lock on every read (it buffers accesses and applies them in batches) and uses a better policy.', 'Writing it yourself is for learning or for very specific needs.'],
+    },
+    {
+      id: 'read-is-write',
+      prompt: 'Why is a plain read-write lock unsafe for this LRU cache?',
+      considerations: ['A get moves the entry, so it modifies the list.', 'Two readers holding the read lock would relink nodes concurrently and corrupt the list.', 'A read-write lock works only if recency updates leave the read path: buffered, or under a separate lock.', 'Alternatives: one lock, segments, or buffering recency updates.'],
+    },
+    {
+      id: 'scale-contention',
+      prompt: 'Your cache is the bottleneck under 32 threads. What do you do?',
+      considerations: ['Measure first: lock contention versus the work inside the lock.', 'Segment by key hash and accept approximate global LRU.', 'Record accesses in buffers and apply them in batches, as Caffeine does.'],
+    },
+    {
+      id: 'lru-limits',
+      prompt: 'When is LRU a bad eviction policy?',
+      considerations: ['A one-off scan pushes out the whole working set.', 'Frequency matters for skewed workloads: LFU, TinyLFU admission.', 'Measure hit rate on real traces before choosing.'],
+    },
+  ],
+  discussion: [
+    {
+      topic: 'What the tests prove',
+      points:
+        'The example tests prove the cases they name. The random model test explores many sequences and reproduces failures because its seed is fixed, but it covers only the operations and sizes it generates. The concurrency tests can reveal races but cannot prove their absence. The design rule test checks a structural choice, not quality.',
+    },
+    {
+      topic: 'Constant time on real hardware',
+      points:
+        'Big-O counts steps, not nanoseconds. A hash map and a linked list both scatter nodes in memory, so each step can be a cache miss once the cache outgrows the processor caches. Designs that keep entries in arrays trade simplicity for locality.',
+    },
+    {
+      topic: 'Concurrency design',
+      points:
+        'One lock is simple and correct. Its cost is contention: every thread waits for every other thread, even for reads. Segmenting divides contention but makes LRU order per segment. Production libraries decouple the read path from the recency bookkeeping.',
+    },
+  ],
+  references: [
+    { title: 'LinkedHashMap (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html', kind: 'official' },
+    { title: 'HashMap (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html', kind: 'official' },
+    { title: 'ReentrantLock (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html', kind: 'official' },
+    { title: 'Caffeine wiki: Design', url: 'https://github.com/ben-manes/caffeine/wiki/Design', kind: 'official' },
+    { title: 'Einziger, Friedman and Manes: TinyLFU, a highly efficient cache admission policy', url: 'https://arxiv.org/abs/1512.00727', kind: 'paper' },
+  ],
+  limitations: [
+    'The Academy cannot see or run your code. Your test results and notes are your own report; nothing here verifies your implementation.',
+    'The concurrency tests can show races but cannot prove their absence.',
+    'The performance experiment is a rough measurement on one machine, not a benchmark.',
+  ],
+  review: {
+    status: 'reviewed',
+    method: 'reasoning',
+    on: '2026-12-08',
+    by: 'second-model',
+    checks: ['claims', 'references', 'executed'],
+    limitations:
+      'A second model read the specification, templates and run record; the coordinator fixed its findings, re-ran the artifacts and checked the stage fixes by running partial solutions, without a re-review. Caffeine wiki and arXiv fetched; Oracle Javadoc not. No human review.',
+    fingerprint: '1c2ffca81911d870',
+  },
+})

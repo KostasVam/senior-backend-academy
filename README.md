@@ -31,6 +31,14 @@ It includes:
   WebAssembly builds served from this site. Each runs in its own Web Worker that is
   stopped after ten seconds, cannot reach other origins, and cannot open the site's
   storage; see "Code Lab isolation" below for exactly what is enforced.
+- **Engineering Projects:** complete systems you build in your own development environment,
+  in stages: download a starter with acceptance tests, implement, run the tests yourself,
+  and record your progress, test runs, decisions, experiments and self-review in a
+  workspace on your device. The Academy never sees your code or contacts your repository;
+  what you record is your own report, not graded or verified, and not evidence of
+  knowledge. The starter and reference archives are built reproducibly, and their tests
+  are run by the Academy (see `docs/PROJECTS_ARCHITECTURE.md`). The first project is an
+  LRU cache in Java 21.
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.

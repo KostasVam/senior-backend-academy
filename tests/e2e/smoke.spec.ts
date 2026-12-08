@@ -653,3 +653,54 @@ test('Visualizers: guided playback stops for a prediction and reveals the outcom
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
 })
+
+test('Engineering Projects: start the LRU cache, record progress and a test run, and download the starter', async ({ page, request }) => {
+  await open(page, '/projects')
+  await page.getByRole('link', { name: 'LRU cache with constant-time operations' }).click()
+  // The first page that needs the full content loads it; under many parallel workers that can take over 5 s.
+  await expect(page.getByRole('heading', { level: 1, name: 'LRU cache with constant-time operations' })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Start the project' }).click()
+
+  // Setup: the starter link points at an archive the build served, outside the app's routes.
+  const link = page.getByRole('link', { name: /Download the starter/ })
+  await expect(link).toBeVisible()
+  const href = (await link.getAttribute('href'))!
+  expect(href).toBe('projects/lru-cache/lru-cache-starter-1.0.0.zip')
+  const zip = await request.get(href)
+  expect(zip.status()).toBe(200)
+  expect((await zip.body()).subarray(0, 4).toString('hex')).toBe('504b0304')
+  await expect(page.getByText(/The Academy ran this archive’s tests on/).first()).toBeVisible()
+
+  // A stage: ticking a task starts it, a hint is revealed on request.
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Stages' }).click()
+  await page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Index and recency list/ }).click()
+  await page.getByRole('checkbox', { name: /private node class/ }).check()
+  await expect(page.getByRole('combobox', { name: 'Your status for this stage' })).toHaveValue('in-progress')
+  await page.getByRole('button', { name: 'Reveal hint 1' }).click()
+  await expect(page.getByText(/Store the key in the node/)).toBeVisible()
+
+  // A test run, pasted as text: the totals are read from it and shown as reported.
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Test runs and records' }).click()
+  await page.getByLabel('Output or summary').fill('[ERROR] Tests run: 17, Failures: 3, Errors: 0, Skipped: 0\n<img src=x onerror=alert(1)>')
+  await page.getByRole('button', { name: 'Record the test run' }).click()
+  await expect(page.getByText('14 passed, 3 failed (reported)')).toBeVisible()
+  await page.getByText('Output', { exact: true }).click()
+  await expect(page.getByText('<img src=x onerror=alert(1)>')).toBeVisible()
+  expect(await page.locator('img[src="x"]').count()).toBe(0)
+
+  // Everything survives a reload, and the activity is stored as events, never as attempts.
+  await page.reload()
+  await expect(page.getByText('14 passed, 3 failed (reported)')).toBeVisible()
+  const stored = await page.evaluate<{ events: string[]; attempts: number }>(`new Promise((resolve) => {
+    const req = indexedDB.open('senior-backend-academy');
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction(['events', 'attempts']);
+      const ev = tx.objectStore('events').getAll();
+      const at = tx.objectStore('attempts').getAll();
+      tx.oncomplete = () => resolve({ events: ev.result.filter((e) => e.projectId === 'lru-cache').map((e) => e.type).sort(), attempts: at.result.length });
+    };
+  })`)
+  expect(stored.events).toEqual(['project-hint-viewed', 'project-stage-started', 'project-started', 'project-test-report-recorded'])
+  expect(stored.attempts).toBe(0)
+})

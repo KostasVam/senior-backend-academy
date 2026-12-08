@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
  * Automated checks find only part of the accessibility problems a page can have; keyboard use,
  * reading order and screen reader output still need a manual pass (docs/ACCESSIBILITY.md).
  */
-const FIXTURE = fileURLToPath(new URL('../fixtures/exports/v4.json', import.meta.url))
+const FIXTURE = fileURLToPath(new URL('../fixtures/exports/v5.json', import.meta.url))
 
 const ROUTES = [
   '/',
@@ -68,6 +68,14 @@ const ROUTES = [
   '/question/distsys-resilience-014',
   '/interviews',
   '/code',
+  // Part 6: engineering projects (the fixture holds an LRU cache workspace).
+  '/projects',
+  '/projects/lru-cache',
+  '/projects/lru-cache?view=setup',
+  '/projects/lru-cache?stage=concurrency',
+  '/projects/lru-cache?view=acceptance',
+  '/projects/lru-cache?view=records',
+  '/projects/lru-cache?view=review',
 ]
 
 async function loadFixture(page: Page) {

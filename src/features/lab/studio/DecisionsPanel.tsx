@@ -20,7 +20,7 @@ import { DECISION_FIELD_LABEL } from './labels'
 
 type Update = (studio: StudioWork) => void
 
-function DecisionForm({
+export function DecisionForm({
   initial,
   submitLabel,
   onSubmit,

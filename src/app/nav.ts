@@ -49,6 +49,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/incidents', label: 'Production Incident Lab', icon: 'incident', key: 'i' },
       { to: '/visualizers', label: 'Interactive Visualizers', icon: 'play', key: 'g' },
       { to: '/drills', label: 'Skill Drills', icon: 'drill', key: 'k' },
+      { to: '/projects', label: 'Engineering Projects', icon: 'project', key: 'j' },
     ],
   },
   {

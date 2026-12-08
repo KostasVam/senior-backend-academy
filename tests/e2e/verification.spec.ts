@@ -106,6 +106,9 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
     '/compare/tcp-vs-udp',
     '/concepts/deadlock',
     '/lessons/hash-tables-and-hashmap',
+    '/projects',
+    '/projects/lru-cache?stage=concurrency',
+    '/projects/lru-cache?view=acceptance',
   ]) {
     test(`${hash} reflows without horizontal page scrolling`, async ({ page }) => {
       await open(page, hash)

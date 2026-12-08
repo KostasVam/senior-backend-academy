@@ -22,6 +22,7 @@ export const SEARCH_KINDS = [
   'comparison',
   'path',
   'visualizer',
+  'project',
   'lesson',
   'primer',
   'design',
@@ -39,6 +40,7 @@ export const SEARCH_KIND_LABEL: Record<SearchKind, string> = {
   comparison: 'Comparison',
   path: 'Path',
   visualizer: 'Visualizer',
+  project: 'Project',
   lesson: 'Lesson',
   primer: 'Primer',
   design: 'Design',
@@ -90,6 +92,7 @@ const KIND_RANK: Record<SearchKind, number> = {
   comparison: 2,
   path: 2,
   visualizer: 2,
+  project: 2,
   lesson: 2,
   primer: 2,
   design: 3,
@@ -291,6 +294,27 @@ export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null)
         }),
       },
       `${stripMarkdown(v.summary)} ${cs.map((x) => `${x.title} ${x.aliases.join(' ')}`).join(' ')}`,
+    )
+  }
+
+  for (const p of content.projects) {
+    const cs = p.objectives.map((o) => content.knowledgeById.get(o.concept)).filter((x): x is Concept => Boolean(x))
+    add(
+      {
+        id: `project:${p.id}`,
+        kind: 'project',
+        title: p.title,
+        subtitle: `Engineering project · ${p.technologies.join(', ')}`,
+        to: `/projects/${p.id}`,
+        facets: noFacets({
+          domains: [...new Set(cs.map((x) => x.domain))],
+          modules: [...new Set(cs.flatMap((x) => x.modules.map((m) => m.module)))],
+          levels: [p.level],
+          review: p.review.status,
+          practical: true,
+        }),
+      },
+      `${stripMarkdown(p.summary)} ${p.technologies.join(' ')} ${p.stages.map((s) => s.title).join(' ')} ${cs.map((x) => `${x.title} ${x.aliases.join(' ')}`).join(' ')}`,
     )
   }
 

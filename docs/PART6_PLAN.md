@@ -32,8 +32,8 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.0    | Audit, the nine decisions, confidence correction design, this plan                                        | done        |
 | P6.1    | Project and stage schema, registry, resource kind, events, workspace, data version 5, confidence capture  | done        |
 | P6.2    | Deterministic archives, manifests, fingerprints, licensing, `content:projects`, CI job, offline exclusion | done        |
-| P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | not started |
-| P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | not started |
+| P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | done        |
+| P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | done        |
 | P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | not started |
 | P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | not started |
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | not started |
@@ -146,6 +146,87 @@ P6.3 because the pilot needs them.
 - **Tests.** `tests/node/archive.test.ts` (determinism, round trip, CRLF, traversal and
   absolute entries, forbidden files, secrets, binary and oversized content) and two service
   worker tests.
+
+## P6.3: Project pages and workspace
+
+- **Routes.** `/projects` (catalogue, in the Engineering Labs group, shortcut `g j`) and
+  `/projects/<id>` with sections by query: overview, `?view=setup`, `?stage=<id>`,
+  `?view=acceptance`, `?view=records`, `?view=review`. The catalogue uses the start-up
+  metadata; the project page loads the full content like the other labs. Search indexes
+  projects.
+- **Workspace** (`src/domain/projects/workspace.ts`, pure). Starting records the specification
+  revision, the starter version and the assistance level (guided opens the step-by-step
+  guidance; independent and challenge fold it away). Stage status is set by the learner;
+  ticking the first task starts a stage. Hints are revealed one at a time. Acceptance criteria
+  are reported as met, not met, not applicable or unchecked, with a note. Test runs are pasted
+  as text and shown only as text; Maven and pytest totals are read from the output to prefill
+  the numbers, which stay "reported". Failure and performance observations, decision records
+  (the Studio's record and validation; a revision supersedes and both stay), self-review
+  findings without a score, and interview notes. A repository address is kept as text: http(s)
+  only, refused with a user name, password or token, never fetched. Pasted text that looks like
+  a key or password raises a warning. A project can be finished with what is left unresolved,
+  and reopened. Deleting a workspace keeps its events.
+- **Progress** shows, apart from each other: stages reported implemented, acceptance reports,
+  requirements and invariants not yet covered by reports met or not applicable, and the records.
+  Every figure is labelled as the learner's report. A changed specification revision is flagged.
+- **Events.** Starting the project and a stage, reporting a stage implemented, an acceptance
+  report, a test run, a self-review finding, a hint, downloading the reference and finishing
+  are recorded as learning events. No attempt is written.
+- **Downloads.** Starter and reference links come from the build's manifests with size,
+  version, file list, SHA-256 and licences, and the Academy's own verification line ("ran on
+  …: n passed, m failed", or stale or not run), which states that it describes the supplied
+  files. The reference is folded away with a note to compare after one's own attempt.
+- **Writes.** A discrete action is stored at once; typing in notes is coalesced, as in the
+  Studio. (The e2e test found that a test run recorded just before a reload could be lost
+  while all project writes were coalesced.)
+- **Tests.** `tests/unit/projectWorkspace.test.ts` (stages, hints, progress and unresolved
+  requirements, test summary parsing, limits, credentials refused, decisions superseded,
+  finishing, events); `tests/node/projectArtifacts.test.ts` (build and app manifest shapes
+  agree; an unrun template is `not-run`); the route test; a Playwright test (start, download
+  the starter archive and check it is a ZIP, tick a task, reveal a hint, paste a test run with
+  markup and check it is shown as text, reload, and check that only events and no attempts
+  were stored); the project pages in the accessibility scan (both themes) and the 320-pixel
+  reflow test.
+
+## P6.4: Pilot, LRU cache
+
+- **Specification** `src/content/projects/lru-cache.ts`: six stages (an optional background,
+  contract, index and recency list, eviction and removal, concurrency, statistics and measured
+  cost), nine acceptance criteria covering every functional requirement and invariant and both
+  non-functional requirements, two experiments (remove the lock; time per operation by size),
+  self-review prompts, five interview prompts, references. Review questions are existing bank
+  items; the unmapped `algorithms-patterns-001` (LRU on `LinkedHashMap`) is now mapped to
+  `synchronization/sync-lock-tools`.
+- **Artifacts** `projects/lru-cache/`: Maven project pinned to JDK 21, JUnit 5.11.4 and fixed
+  plugin versions, with an enforcer rule for Java 21 and Maven 3.9. 17 acceptance tests: 14 for
+  `LruCache` (including a seeded comparison with a list model over 10,000 random operations), 2
+  stress tests for `ConcurrentLruCache` and a design rule test that rejects `LinkedHashMap`.
+  The starter has the same tests and skeletons that throw; the reference is a hash map with a
+  sentinel-bounded doubly linked list and one `ReentrantLock` for the concurrent cache.
+  `RecencyBench` is the performance experiment, not a test.
+- **Incorrect implementations** (6): evicts the most recent, a hit does not refresh, an update
+  adds a duplicate node, holds one too few, removal leaves the node, and a correct cache built
+  on `LinkedHashMap`. Concurrency mistakes are not included: a race is found only by chance, so
+  a test that must reject them would be flaky.
+- **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5 and Maven 3.9.10
+  (`projects/lru-cache/verification.json`): reference 17 of 17 passed; starter compiled, 17
+  failed; each incorrect implementation failed at least the tests the specification names. CI
+  re-executes on Ubuntu when the project changes.
+- **Review.** A second model (not independent human review) read the specification, the
+  templates and the run record. It found two errors: the contract and eviction stages could not
+  pass their own tests in the starter, because `rejectsNullKeysAndValues` needed `size()` and
+  `removeDeletesEntry` needed `stats()`. The contract stage now includes `size()` and the null
+  checks, and the removal test checks the recency list instead of the eviction count. Running
+  two partial solutions confirmed both fixes: contract only passes both contract tests, and
+  everything but `stats()` fails only `countsHitsMissesAndEvictions`. The review also found
+  overstatements, which were corrected: Caffeine does not avoid locks altogether, segments are
+  Guava's design, a read-write lock is unsafe only when reads relink, the failure experiment
+  may not fail in ten runs, `LinkedHashMap` needs `removeEldestEntry`, and the performance rise
+  is most likely, not shown to be, caused by cache misses. The artifacts were then run again.
+  The fixes were not re-reviewed.
+- **Measured** (one run of `RecencyBench` on the same machine, not a benchmark): about 55, 68,
+  99 and 198 ns per operation at 1,000, 10,000, 100,000 and 1,000,000 entries. The
+  specification's expected outcome quotes these as an example, not a target.
 
 ## Limitations recorded at the start
 
