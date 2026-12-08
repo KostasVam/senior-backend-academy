@@ -19,7 +19,7 @@ import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
 import { derive, type Derived } from '@/domain/replay'
 import { timedAsync } from '@/domain/perf'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type ProjectWorkspace, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
 
 export interface AppState {
   status: 'loading' | 'ready' | 'error'
@@ -41,6 +41,8 @@ export interface AppState {
   stories: Story[]
   /** Study activity that is never evidence: lessons opened, segments read, skips. */
   events: LearningEvent[]
+  /** Engineering project workspaces: reported by the learner, never evidence. */
+  projects: Record<string, ProjectWorkspace>
   settings: Settings
 }
 
@@ -58,6 +60,7 @@ export const useApp = create<AppState>(() => ({
   designs: {},
   stories: [],
   events: [],
+  projects: {},
   settings: { ...DEFAULT_SETTINGS },
 }))
 
@@ -77,6 +80,7 @@ function applySnapshot(snapshot: Snapshot): void {
     designs: Object.fromEntries(snapshot.designs.map((d) => [d.id, d])),
     stories: snapshot.stories,
     events: snapshot.events,
+    projects: Object.fromEntries(snapshot.projects.map((p) => [p.id, p])),
     settings: { ...DEFAULT_SETTINGS, ...snapshot.settings },
   })
 }
@@ -91,6 +95,7 @@ export function currentSnapshot(): Snapshot {
     designs: Object.values(s.designs),
     stories: s.stories,
     events: s.events,
+    projects: Object.values(s.projects),
     settings: s.settings,
   }
 }
@@ -292,6 +297,30 @@ export function deleteDesign(id: string): void {
   persist(adapter.deleteDesign(id))
 }
 
+export function saveProject(workspace: ProjectWorkspace): ProjectWorkspace {
+  const next = { ...workspace, updatedAt: now() }
+  useApp.setState((s) => ({ projects: { ...s.projects, [next.id]: next } }))
+  schedule(`project:${next.id}`, () => {
+    const latest = useApp.getState().projects[next.id]
+    if (latest) persist(adapter.putProject(latest))
+  })
+  return next
+}
+
+/** Removes a project workspace. Its learning events stay: raw history is never discarded. */
+export function deleteProject(id: string): void {
+  useApp.setState((s) => {
+    const { [id]: _removed, ...rest } = s.projects
+    return { projects: rest }
+  })
+  const pending = pendingWrites.get(`project:${id}`)
+  if (pending) {
+    clearTimeout(pending.timer)
+    pendingWrites.delete(`project:${id}`)
+  }
+  persist(adapter.deleteProject(id))
+}
+
 /** Creates or replaces a story. */
 export function saveStory(story: Story): Story {
   const next = { ...story, updatedAt: now() }
@@ -325,7 +354,7 @@ export async function replaceAllData(snapshot: Snapshot): Promise<void> {
 }
 
 export function emptySnapshot(): Snapshot {
-  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], settings: { ...DEFAULT_SETTINGS } }
+  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], projects: [], settings: { ...DEFAULT_SETTINGS } }
 }
 
 // --- hooks -----------------------------------------------------------------

@@ -318,6 +318,102 @@ export interface DesignWorkspace {
   revealedAt?: number
   /** System Design Studio work (data version 4). Absent until the learner records any. */
   studio?: StudioWork
+  /**
+   * Confidence chosen before the reference was revealed (data version 5). Absent for
+   * workspaces revealed before it was asked; their attempts keep `uncertain`, as recorded.
+   */
+  confidence?: Confidence
+}
+
+/**
+ * Engineering projects (data version 5). Everything here is reported by the learner about
+ * work done in their own environment, which the Academy cannot see. None of it is evidence;
+ * see docs/PROJECTS_ARCHITECTURE.md.
+ */
+export const PROJECT_STAGE_STATUSES = ['not-started', 'in-progress', 'implementation-reported', 'self-review-recorded', 'finished'] as const
+export type ProjectStageStatus = (typeof PROJECT_STAGE_STATUSES)[number]
+export const ACCEPTANCE_REPORTS = ['unchecked', 'reported-met', 'reported-unmet', 'not-applicable'] as const
+export type AcceptanceReport = (typeof ACCEPTANCE_REPORTS)[number]
+
+export interface ProjectStageState {
+  status: ProjectStageStatus
+  /** Task ids the learner ticked. */
+  tasks: string[]
+  /** Hint ids revealed, in order. */
+  hints: string[]
+  note: string
+  updatedAt: number
+}
+
+export interface ProjectAcceptanceState {
+  report: AcceptanceReport
+  note: string
+  at: number
+}
+
+/** A test run the learner pasted or summarised. Plain text, never rendered as HTML. */
+export interface ProjectTestReport {
+  id: string
+  stageId?: string
+  command: string
+  passed?: number
+  failed?: number
+  skipped?: number
+  /** The pasted output or a summary. */
+  output: string
+  at: number
+}
+
+export interface ProjectObservation {
+  id: string
+  kind: 'failure' | 'performance'
+  /** The specification's experiment, when the observation follows one. */
+  experimentId?: string
+  stageId?: string
+  title: string
+  expected: string
+  observed: string
+  explanation: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface ProjectReviewFinding {
+  id: string
+  dimension: string
+  severity: 'note' | 'minor' | 'major'
+  text: string
+  resolution: string
+  status: 'open' | 'resolved' | 'accepted'
+  createdAt: number
+  updatedAt: number
+}
+
+export interface ProjectWorkspace {
+  /** Equal to the project id: one workspace per project. */
+  id: string
+  projectId: string
+  /** The specification revision and the starter version the learner began with. */
+  projectRev: number
+  templateVersion: string
+  assistance: 'guided' | 'independent' | 'challenge'
+  stages: Record<string, ProjectStageState>
+  acceptance: Record<string, ProjectAcceptanceState>
+  testReports: ProjectTestReport[]
+  /** The Studio's decision record, unchanged. */
+  decisions: DecisionRecord[]
+  observations: ProjectObservation[]
+  review: ProjectReviewFinding[]
+  /** Notes per interview prompt id. */
+  interview: Record<string, string>
+  /** The learner's own repository. Stored as text; opened only when the learner follows it. */
+  repositoryUrl?: string
+  referenceViewedAt?: number
+  startedAt: number
+  updatedAt: number
+  /** When the learner declared the project finished, with what they left unresolved. */
+  finishedAt?: number
+  limitations?: string
 }
 
 /**
@@ -341,6 +437,17 @@ export type LearningEventType =
   | 'plan-activity-completed'
   | 'visualizer-scenario-completed'
   | 'visualizer-prediction'
+  // Engineering projects (data version 5): activity reported by the learner, never evidence.
+  | 'project-started'
+  | 'project-stage-started'
+  | 'project-stage-implemented'
+  | 'project-acceptance-reviewed'
+  | 'project-test-report-recorded'
+  | 'project-review-recorded'
+  | 'project-hint-viewed'
+  | 'project-reference-viewed'
+  | 'project-finished'
+  | 'project-session'
 
 export interface LearningEvent {
   id: string
@@ -362,6 +469,11 @@ export interface LearningEvent {
   predictionId?: string
   /** For a prediction: whether it matched what the simulation then did. */
   correct?: boolean
+  /** For project events (data version 5). */
+  projectId?: string
+  stageId?: string
+  /** For a planned project session: its length in minutes. */
+  minutes?: number
 }
 
 export type Theme = 'light' | 'dark' | 'system'

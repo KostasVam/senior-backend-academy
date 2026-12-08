@@ -325,7 +325,7 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - scoring, SRS, and mastery, including the "repeat one easy question" and "new content
     added" cases
   - session builders with fixed seeds, and mock plans fitting their duration
-  - persistence against golden exports of every data version (1 to 4), round trip and
+  - persistence against golden exports of every data version (1 to 5), round trip and
     merge, and the same derived progress from start-up metadata as from the full content
   - the offline service worker against an in-memory cache and network
   - every visualizer scenario replayed, with invariants checked after each step

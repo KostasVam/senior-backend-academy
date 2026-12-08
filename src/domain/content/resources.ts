@@ -41,6 +41,11 @@ function primerRoute(id: string): string {
   return `/modules/${module}`
 }
 
+function projectRoute(id: string): string {
+  const [project = id, stage] = id.split('/')
+  return stage ? `/projects/${project}?stage=${stage}` : `/projects/${project}`
+}
+
 function lessonSegmentRoute(id: string): string {
   const [lesson = id, segment] = id.split('/')
   return segment ? `/lessons/${lesson}?segment=${segment}` : `/lessons/${lesson}`
@@ -120,6 +125,15 @@ export const RESOURCE_DESCRIPTORS: Record<ResourceKind, ResourceDescriptor> = {
     producesEvidence: true,
     assessment: 'mixed',
     completion: 'A finished investigation.',
+  },
+  project: {
+    kind: 'project',
+    label: 'Engineering project',
+    route: projectRoute,
+    producesEvidence: false,
+    assessment: 'none',
+    completion:
+      'Reported by the learner. The work is done in their own environment, which the Academy cannot see; its review questions are ordinary items.',
   },
 }
 

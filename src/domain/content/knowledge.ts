@@ -110,6 +110,8 @@ export const RESOURCE_KINDS = [
   'exercise',
   'design',
   'incident',
+  /** Part 6: an engineering project, `project` or `project/stage`. Never evidence. */
+  'project',
 ] as const
 export type ResourceKind = (typeof RESOURCE_KINDS)[number]
 export const ResourceRefSchema = z.strictObject({ kind: z.enum(RESOURCE_KINDS), id: z.string().min(1) })

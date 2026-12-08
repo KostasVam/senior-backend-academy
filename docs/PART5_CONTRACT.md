@@ -89,7 +89,7 @@ To add something that assesses (for example a System Design Studio exercise):
 
 - The concept registry and its validation, concept evidence by dimension, concept states,
   delayed retention, Test Out and the recommendation rules.
-- Data version 2 at the time of this contract, now 4 (version 3 added visualizer events,
-  version 4 the optional Studio record): attempts, sessions, item state, designs, settings and
-  learning events. Any new stored record needs a migration step and a golden export.
+- Data version 2 at the time of this contract, now 5 (version 3 added visualizer events,
+  version 4 the optional Studio record, version 5 project workspaces and lab confidence):
+  attempts, sessions, item state, designs, settings, learning events and project workspaces. Any new stored record needs a migration step and a golden export.
 - Browser-only storage: no backend, no accounts, no tracking.

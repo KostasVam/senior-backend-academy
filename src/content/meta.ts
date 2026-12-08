@@ -12,6 +12,7 @@ import type { IncidentScenario, Question, SystemDesignScenario } from '@/domain/
 import type { Exercise } from '@/domain/content/exercise'
 import type { Lesson } from '@/domain/content/lesson'
 import type { Primer } from '@/domain/content/primer'
+import type { Project } from '@/domain/content/project'
 
 type Review = Question['review']
 /** Review status only: the full record, with its checks and limitations, is shown with the full item. */
@@ -35,6 +36,11 @@ export type LessonMeta = Pick<Lesson, 'id' | 'title' | 'objectives' | 'level' | 
   review: ReviewMeta
 }
 export type PrimerMeta = Pick<Primer, 'module' | 'subtopic'> & { review: ReviewMeta }
+/** What the catalogue, search, paths and the daily plan need; the specification loads on demand. */
+export type ProjectMeta = Pick<Project, 'id' | 'rev' | 'title' | 'summary' | 'domain' | 'level' | 'language' | 'technologies' | 'hours' | 'prerequisites' | 'objectives'> & {
+  stages: Pick<Project['stages'][number], 'id' | 'title' | 'hours' | 'dependsOn' | 'optional'>[]
+  review: ReviewMeta
+}
 
 export interface ContentMeta {
   questions: QuestionMeta[]
@@ -43,6 +49,7 @@ export interface ContentMeta {
   exercises: ExerciseMeta[]
   lessons: LessonMeta[]
   primers: PrimerMeta[]
+  projects: ProjectMeta[]
 }
 
 /** The large kinds, as the repository loads them in full. */
@@ -53,6 +60,8 @@ export interface LargeContent {
   exercises: Exercise[]
   lessons: Lesson[]
   primers: Primer[]
+  /** Engineering projects (Part 6). */
+  projects: Project[]
 }
 
 const review = (r: Review): ReviewMeta => ({ status: r.status })
@@ -88,5 +97,10 @@ export function projectMeta(full: LargeContent): ContentMeta {
       review: review(l.review),
     })),
     primers: full.primers.map((p) => ({ ...pick(p, ['module', 'subtopic']), review: review(p.review) })),
+    projects: full.projects.map((p) => ({
+      ...pick(p, ['id', 'rev', 'title', 'summary', 'domain', 'level', 'language', 'technologies', 'hours', 'prerequisites', 'objectives']),
+      stages: p.stages.map((s) => pick(s, ['id', 'title', 'hours', 'dependsOn', 'optional'])),
+      review: review(p.review),
+    })),
   }
 }

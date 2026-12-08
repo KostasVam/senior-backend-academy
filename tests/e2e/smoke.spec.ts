@@ -54,9 +54,19 @@ test('System Design Studio: place and connect components on the canvas, then sub
   await expect(page.locator('.react-flow__edge')).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Lock baseline design' }).last().click()
+  await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Sure', { exact: true }).click()
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
   await page.getByRole('button', { name: 'Save this result' }).click()
   await expect(page.getByText(/^Saved .* at \d+%\.$/)).toBeVisible()
+  // The confidence chosen before the reveal is the one recorded (data version 5).
+  const designConfidence = `new Promise((resolve) => {
+    const open = indexedDB.open('senior-backend-academy')
+    open.onsuccess = () => {
+      const all = open.result.transaction('attempts').objectStore('attempts').getAll()
+      all.onsuccess = () => resolve(all.result.filter((a) => a.itemKind === 'design').map((a) => a.confidence))
+    }
+  })`
+  await expect.poll(() => page.evaluate(designConfidence)).toEqual(['knew'])
 })
 
 test('System Design Studio: record and revise an assumption, challenge a given, and work in interview mode', async ({
@@ -174,6 +184,7 @@ test('System Design Studio: a decision is recorded, locked with the baseline, re
     .getByRole('button', { name: 'Failure scenarios' })
     .click()
   await page.getByLabel('Mitigation now').first().fill('Shed load at the edge')
+  await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Sure', { exact: true }).click()
   await page.getByRole('button', { name: 'Reveal the reference' }).last().click()
 
   await expect(page.getByRole('heading', { name: 'Architectural judgment' })).toBeVisible()
@@ -248,6 +259,7 @@ test('Incident Lab: notebook, investigation, mitigation with recovery verificati
   await page.getByRole('group', { name: 'Has service recovered?' }).getByLabel('Partly').check()
   await page.getByRole('group', { name: 'Is the root cause eliminated?' }).getByLabel('No', { exact: true }).check()
   await page.getByRole('checkbox').last().check()
+  await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Uncertain', { exact: true }).click()
   await page.getByRole('button', { name: 'Submit and see the debrief' }).click()
   await expect(page.getByRole('heading', { name: 'Debrief' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible()
@@ -316,6 +328,7 @@ test('Incident Lab: an enriched incident offers starting hypotheses, filterable 
   await page.getByRole('group', { name: 'Has service recovered?' }).getByLabel('Yes').check()
   await page.getByRole('group', { name: 'Is the root cause eliminated?' }).getByLabel('No', { exact: true }).check()
   await page.getByRole('checkbox').last().check()
+  await page.getByRole('group', { name: /^How sure are you of your/ }).getByText('Uncertain', { exact: true }).click()
   await page.getByRole('button', { name: 'Submit and see the debrief' }).click()
   await expect(page.getByRole('heading', { name: 'Evidence that pointed the wrong way' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Signals that verify recovery' })).toBeVisible()

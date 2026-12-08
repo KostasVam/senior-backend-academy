@@ -30,7 +30,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | Package | Scope                                                                                                     | Status      |
 | ------- | --------------------------------------------------------------------------------------------------------- | ----------- |
 | P6.0    | Audit, the nine decisions, confidence correction design, this plan                                        | done        |
-| P6.1    | Project and stage schema, registry, resource kind, events, workspace, data version 5, confidence capture  | not started |
+| P6.1    | Project and stage schema, registry, resource kind, events, workspace, data version 5, confidence capture  | done        |
 | P6.2    | Deterministic archives, manifests, fingerprints, licensing, `content:projects`, CI job, offline exclusion | not started |
 | P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | not started |
 | P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | not started |
@@ -76,6 +76,40 @@ P6.3 because the pilot needs them.
   intervals of future strong lab and incident attempts. Historical attempts stay as recorded.
 - **Specializations** will be a new content type over the shared registry rather than an
   extension of the accelerated track's schema, whose stages are modules and subtopics.
+
+## P6.1: Project domain, persistence and data version 5
+
+- **Content type.** `src/domain/content/project.ts`: projects with stages, requirements,
+  invariants, acceptance criteria that name the tests deciding them, experiments, hints,
+  guided-mode guidance, self-review dimensions, interview prompts, toolchain and tested
+  environments, and the review record of the specification. Projects are a large content kind
+  (`src/content/projects/*.ts`, loaded on demand); start-up carries only `ProjectMeta` (title,
+  summary, level, language, technologies, domain, hours, concepts and stage outline).
+- **Resource kind and paths.** `project` (`project` or `project/stage`) with
+  `producesEvidence: false`; knowledge paths accept project steps, shown as "Built in your
+  environment, not evidence".
+- **Validator** (`src/content-tools/projects.ts`): schema; concepts, objectives and
+  prerequisites exist; every functional requirement and invariant is covered by an acceptance
+  criterion; every criterion names a test or is a manual experiment with stated limitations,
+  and is decided in exactly one stage; stage dependencies resolve and have no cycle; optional
+  stages decide nothing; review questions exist and are mapped in the registry to a concept
+  the project practises; every resource reference resolves.
+- **Events.** Ten `project-*` learning event types with `projectId`, `stageId` and, for a
+  planned session, `minutes`. Never evidence.
+- **Persistence.** Data version 5, database structure version 3 with a `projects` store; the
+  memory adapter, `replaceAll`, export, import preview, merge (newer copy wins as a whole) and
+  deletion (events kept) cover it. Migration 4 → 5 adds an empty list and changes nothing
+  else. Golden export `tests/fixtures/exports/v5.json`.
+- **Confidence.** The lab asks for confidence before the reveal (both reveal buttons stay
+  disabled until it is chosen) and the incident before the debrief; the attempt records it.
+  `docs/ALGORITHMS.md` section 4 states the effect.
+- **Tests.** `tests/unit/projects.test.ts` (validator rules, stage order, resource kind,
+  project work leaving attempts and derived progress unchanged, confidence leaving score and
+  calibration unchanged and changing only the review grade of a strong result);
+  `tests/unit/persistence.test.ts` (4 → 5 migration with nothing inferred, v5 import, a
+  forbidden status and an oversized report rejected, conflicting workspaces merged, both
+  adapters, upgrade of a structure-version-2 database); `goldenDerived` includes v5; the
+  Playwright Studio test checks that the chosen confidence is the one stored.
 
 ## Limitations recorded at the start
 

@@ -1,11 +1,11 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type ProjectWorkspace, type SessionRecord, type Settings, type Story } from '@/domain/types'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
 
 const DB_NAME = 'senior-backend-academy'
 /** Structure version: changes only when object stores or indexes change. Data shape changes use DATA_VERSION. */
-const DB_STRUCTURE_VERSION = 2
-const STORES = ['attempts', 'sessions', 'itemState', 'designs', 'events', 'kv', 'backups'] as const
+const DB_STRUCTURE_VERSION = 3
+const STORES = ['attempts', 'sessions', 'itemState', 'designs', 'events', 'projects', 'kv', 'backups'] as const
 
 export class IndexedDbAdapter implements PersistenceAdapter {
   readonly kind = 'indexeddb' as const
@@ -29,6 +29,8 @@ export class IndexedDbAdapter implements PersistenceAdapter {
         if (!db.objectStoreNames.contains('designs')) db.createObjectStore('designs', { keyPath: 'id' })
         // Structure version 2: learning events.
         if (!db.objectStoreNames.contains('events')) db.createObjectStore('events', { keyPath: 'id' })
+        // Structure version 3: engineering project workspaces.
+        if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' })
         if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv')
         if (!db.objectStoreNames.contains('backups')) db.createObjectStore('backups', { autoIncrement: true })
       },
@@ -43,7 +45,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
   }
 
   async load(): Promise<Snapshot> {
-    const [attempts, sessions, itemState, designs, settings, dataVersion, stories, events] = await Promise.all([
+    const [attempts, sessions, itemState, designs, settings, dataVersion, stories, events, projects] = await Promise.all([
       this.db.getAll('attempts') as Promise<Attempt[]>,
       this.db.getAll('sessions') as Promise<SessionRecord[]>,
       this.db.getAll('itemState') as Promise<ItemState[]>,
@@ -52,6 +54,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       this.db.get('kv', 'dataVersion') as Promise<number | undefined>,
       this.db.get('kv', 'stories') as Promise<Story[] | undefined>,
       this.db.getAll('events') as Promise<LearningEvent[]>,
+      this.db.getAll('projects') as Promise<ProjectWorkspace[]>,
     ])
     return {
       dataVersion: dataVersion ?? DATA_VERSION,
@@ -61,6 +64,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       designs,
       stories: stories ?? [],
       events,
+      projects,
       settings: { ...DEFAULT_SETTINGS, ...settings },
     }
   }
@@ -92,6 +96,12 @@ export class IndexedDbAdapter implements PersistenceAdapter {
   async deleteDesign(id: string) {
     await this.db.delete('designs', id)
   }
+  async putProject(workspace: ProjectWorkspace) {
+    await this.db.put('projects', workspace)
+  }
+  async deleteProject(id: string) {
+    await this.db.delete('projects', id)
+  }
   async putStories(stories: readonly Story[]) {
     await this.db.put('kv', [...stories], 'stories')
   }
@@ -101,7 +111,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
 
   async replaceAll(snapshot: Snapshot) {
     const tx = this.db.transaction([...STORES].filter((s) => s !== 'backups'), 'readwrite')
-    for (const store of ['attempts', 'sessions', 'itemState', 'designs', 'events'] as const) {
+    for (const store of ['attempts', 'sessions', 'itemState', 'designs', 'events', 'projects'] as const) {
       void tx.objectStore(store).clear()
       for (const record of snapshot[store]) void tx.objectStore(store).put(record)
     }

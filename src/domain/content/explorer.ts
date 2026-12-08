@@ -68,6 +68,8 @@ export const PATH_STEP_KINDS = [
   'exercise',
   'design',
   'incident',
+  /** Part 6: a project or a stage, `project` or `project/stage`. Study, never evidence. */
+  'project',
 ] as const
 export type PathStepKind = (typeof PATH_STEP_KINDS)[number]
 

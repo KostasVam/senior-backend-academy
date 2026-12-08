@@ -17,6 +17,7 @@ const KIND_LABEL: Record<PathStepKind, string> = {
   exercise: 'Code Lab',
   design: 'Design',
   incident: 'Incident',
+  project: 'Project',
 }
 
 const STATUS_LABEL: Record<StepStatus, string> = {
@@ -26,7 +27,11 @@ const STATUS_LABEL: Record<StepStatus, string> = {
   reading: 'Reading, not evidence',
 }
 const readingLabel = (kind: PathStepKind) =>
-  kind === 'visualizer' ? 'Guided practice, not evidence' : 'Reading, not evidence'
+  kind === 'visualizer'
+    ? 'Guided practice, not evidence'
+    : kind === 'project'
+      ? 'Built in your environment, not evidence'
+      : 'Reading, not evidence'
 const STATUS_TONE: Record<StepStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral', reading: 'neutral' }
 
 function stepTarget(step: PathStep, content: MetaIndex): { to: string; title: string } {
@@ -53,6 +58,8 @@ function stepTarget(step: PathStep, content: MetaIndex): { to: string; title: st
       return { to: `/lab/${step.ref}`, title: content.designById.get(step.ref)?.title ?? step.ref }
     case 'incident':
       return { to: `/incidents/${step.ref}`, title: content.incidentById.get(step.ref)?.title ?? step.ref }
+    case 'project':
+      return { to: `/projects/${step.ref}`, title: content.projectById.get(step.ref)?.title ?? step.ref }
   }
 }
 
@@ -64,6 +71,7 @@ function pathActivities(steps: readonly PathStep[]): string {
     [count('question') + count('exercise'), 'practice item'],
     [count('design'), 'design scenario'],
     [count('incident'), 'incident'],
+    [count('project'), 'project'],
   ]
   return parts
     .filter(([n]) => n > 0)

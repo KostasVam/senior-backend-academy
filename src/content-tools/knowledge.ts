@@ -62,6 +62,8 @@ interface Lookup {
   flashcards: Set<string>
   primers: Set<string>
   visualizers: Set<string>
+  /** Project ids and `project/stage` ids. */
+  projects: Set<string>
 }
 
 function lookup(raw: RawContent): Lookup {
@@ -73,6 +75,9 @@ function lookup(raw: RawContent): Lookup {
     flashcards: new Set(raw.concepts.map((c) => c.id)),
     primers: new Set(raw.primers.map((p) => `${p.module}/${p.subtopic}`)),
     visualizers: new Set(raw.visualizers.map((v) => v.id)),
+    projects: new Set(
+      raw.projects.flatMap((p) => [p.id, ...(Array.isArray(p.stages) ? p.stages.map((s) => `${p.id}/${s.id}`) : [])]),
+    ),
   }
 }
 
@@ -94,6 +99,8 @@ function unresolved(ref: ResourceRef, l: Lookup): string | undefined {
         return l.flashcards.has(ref.id)
       case 'visualizer':
         return l.visualizers.has(ref.id)
+      case 'project':
+        return l.projects.has(ref.id)
       default:
         return false
     }

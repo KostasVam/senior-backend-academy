@@ -28,6 +28,10 @@ export const MIGRATIONS: Record<number, Migration> = {
   // capacity calculations, annotations, workflows, decision records, failure analysis).
   // Existing workspaces are unchanged and read as Studio workspaces with nothing recorded.
   3: (snapshot) => snapshot,
+  // 4 -> 5: engineering project workspaces (a new store, empty), project learning events, and
+  // an optional confidence on design workspaces. Existing records are unchanged: attempts keep
+  // the confidence they were saved with, and none is inferred.
+  4: (snapshot) => ({ ...snapshot, projects: Array.isArray(snapshot.projects) ? snapshot.projects : [] }),
 }
 
 export class MigrationError extends Error {}

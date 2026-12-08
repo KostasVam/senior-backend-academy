@@ -14,7 +14,7 @@ import {
   type IncidentRun,
 } from '@/domain/incident/score'
 import { createRng } from '@/domain/rng'
-import type { Attempt, SessionRecord } from '@/domain/types'
+import type { Attempt, Confidence, SessionRecord } from '@/domain/types'
 import { ArchDiagram } from '@/ui/ArchDiagram'
 import { cn } from '@/ui/cn'
 import { Exhibit } from '@/ui/exhibits/Exhibit'
@@ -34,6 +34,7 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { References, RubricChecklist } from '@/ui/question/Feedback'
+import { ConfidencePicker } from '@/ui/question/ConfidencePicker'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { RichText } from '@/ui/RichText'
 import { useStopwatch } from '@/ui/useStopwatch'
@@ -61,6 +62,8 @@ interface IncidentState {
   verification?: string
   recovered?: 'yes' | 'partly' | 'no' | 'unsure'
   rootCauseGone?: 'yes' | 'no' | 'unsure'
+  /** How sure the learner is of the diagnosis, chosen before the debrief (data version 5). */
+  confidence?: Confidence
   startersShownAt?: number
   appliedAt?: number
   judgment?: ReviewState['judgment']
@@ -311,7 +314,9 @@ function Run({
         startersShown: st.startersShownAt !== undefined,
       },
       grading: { kind: 'blended', raw: score.total / 100, correct: score.verdict === 'root' },
-      confidence: 'uncertain',
+      // Chosen before the debrief (data version 5). A session that reached this point before it
+      // was asked records `uncertain`, as before; nothing is inferred.
+      confidence: st.confidence ?? 'uncertain',
       hintsUsed: 0,
       revealed: false,
     }
@@ -584,7 +589,7 @@ function Run({
 
   if (st.phase === 'recover') {
     const chosen = scenario.mitigations.filter((m) => st.mitigationIds.includes(m.id))
-    const ready = st.fixIds.length > 0 && Boolean(st.recovered) && Boolean(st.rootCauseGone)
+    const ready = st.fixIds.length > 0 && Boolean(st.recovered) && Boolean(st.rootCauseGone) && Boolean(st.confidence)
     return (
       <div className="space-y-5">
         <Card className="p-5">
@@ -687,13 +692,24 @@ function Run({
             <Textarea rows={6} value={st.notes} onChange={(e) => set({ notes: e.target.value })} />
           </label>
         </Card>
+        <Card className="p-5">
+          <ConfidencePicker
+            legend="How sure are you of your diagnosis, before you see the debrief?"
+            value={st.confidence}
+            onChange={(confidence) => set({ confidence })}
+            shortcuts={false}
+          />
+          <p className="mt-2 text-xs text-muted">
+            Recorded with the attempt. It changes only when the incident comes up for review again, not its score.
+          </p>
+        </Card>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" disabled={!ready} onClick={submit}>
             Submit and see the debrief
           </Button>
           {!ready && (
             <span className="self-center text-[13px] text-muted">
-              Answer both recovery questions and choose at least one fix.
+              Answer both recovery questions, choose at least one fix and say how sure you are.
             </span>
           )}
         </div>

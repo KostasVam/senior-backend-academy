@@ -40,6 +40,7 @@ function raw(knowledge: ConceptInput[], foundations: FoundationTopic[] = []): Ra
     comparisons: [],
     paths: [],
     visualizers: [],
+    projects: [],
     sources: {},
   }
 }

@@ -130,6 +130,15 @@ The interval follows a few more rules:
 
 Flashcard grades affect only scheduling, never mastery.
 
+**Design and incident attempts** are graded as "self-assessed" in this table (their blended
+score is the rubric value). Until data version 5 they always recorded confidence "uncertain",
+so a strong result got grade 4. From data version 5 the lab asks how sure you are before the
+reference is revealed, and the incident before the debrief, and a strong result given as
+"sure" gets grade 5. The score itself does not use confidence (section 1), and calibration
+(section 15) counts only automatically graded answers, so confidence on a lab changes only when
+it comes up for review. Attempts saved before the change keep "uncertain"; nothing is inferred
+for them.
+
 ## 5. Session builders
 
 All builders are seeded, so a session can be reproduced from its seed.

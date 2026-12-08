@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story } from '@/domain/types'
+import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type ProjectWorkspace, type SessionRecord, type Settings, type Story } from '@/domain/types'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from './adapter'
 
 /** Keeps everything in memory. Used in tests and as a fallback when IndexedDB is unavailable. */
@@ -8,6 +8,7 @@ export class MemoryAdapter implements PersistenceAdapter {
   private sessions = new Map<string, SessionRecord>()
   private itemState = new Map<string, ItemState>()
   private designs = new Map<string, DesignWorkspace>()
+  private projects = new Map<string, ProjectWorkspace>()
   private stories: Story[] = []
   private events = new Map<string, LearningEvent>()
   private settings: Settings = { ...DEFAULT_SETTINGS }
@@ -15,7 +16,7 @@ export class MemoryAdapter implements PersistenceAdapter {
   backups: unknown[] = []
 
   constructor(initial?: Partial<Snapshot>) {
-    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
+    if (initial) this.assign({ dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], projects: [], settings: { ...DEFAULT_SETTINGS }, ...initial })
   }
 
   private assign(snapshot: Snapshot) {
@@ -26,6 +27,7 @@ export class MemoryAdapter implements PersistenceAdapter {
     this.designs = new Map(snapshot.designs.map((d) => [d.id, d]))
     this.stories = [...snapshot.stories]
     this.events = new Map((snapshot.events ?? []).map((e) => [e.id, e]))
+    this.projects = new Map((snapshot.projects ?? []).map((p) => [p.id, p]))
     this.settings = { ...snapshot.settings }
   }
 
@@ -38,6 +40,7 @@ export class MemoryAdapter implements PersistenceAdapter {
       designs: [...this.designs.values()],
       stories: this.stories,
       events: [...this.events.values()],
+      projects: [...this.projects.values()],
       settings: this.settings,
     })
   }
@@ -61,6 +64,12 @@ export class MemoryAdapter implements PersistenceAdapter {
   }
   async deleteDesign(id: string) {
     this.designs.delete(id)
+  }
+  async putProject(workspace: ProjectWorkspace) {
+    this.projects.set(workspace.id, structuredClone(workspace))
+  }
+  async deleteProject(id: string) {
+    this.projects.delete(id)
   }
   async putStories(stories: readonly Story[]) {
     this.stories = structuredClone([...stories])

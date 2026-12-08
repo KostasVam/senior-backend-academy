@@ -88,6 +88,7 @@ export function validateExplorer(
     exercise: (id) => raw.exercises.some((e) => e.id === id),
     design: (id) => raw.designs.some((d) => d.id === id),
     incident: (id) => raw.incidents.some((i) => i.id === id),
+    project: (id) => raw.projects.some((p) => (p as { id?: string }).id === id),
   }
   const paths = parseAll<KnowledgePath>(raw.paths, KnowledgePathSchema, 'path', add)
   duplicateIds(paths, 'path', add)

@@ -26,6 +26,7 @@ import type { HandbookEntry } from '@/domain/content/handbook'
 import type { GlossaryTerm } from '@/domain/content/glossary'
 import type { Comparison, KnowledgePath } from '@/domain/content/explorer'
 import type { Visualizer } from '@/domain/content/visualizer'
+import type { Project } from '@/domain/content/project'
 import { subtopicKey } from './curriculum'
 import type { ContentMeta, LargeContent } from './meta'
 
@@ -46,6 +47,7 @@ const glossaryFiles = import.meta.glob('./knowledge/glossary.ts') as Record<stri
 const comparisonFiles = import.meta.glob('./knowledge/comparisons/*.ts') as Record<string, Loader<Comparison[]>>
 const pathFiles = import.meta.glob('./paths/*.ts') as Record<string, Loader<KnowledgePath[]>>
 const visualizerFiles = import.meta.glob('./visualizers/*.ts') as Record<string, Loader<Visualizer>>
+const projectFiles = import.meta.glob('./projects/*.ts') as Record<string, Loader<Project>>
 
 /** Content kinds small enough to load whole at start-up. */
 export interface SmallContent {
@@ -77,6 +79,8 @@ export interface RawContent extends SmallContent, LargeContent {
   primers: Primer[]
   /** Lessons over registry concepts. */
   lessons: Lesson[]
+  /** Engineering projects (Part 6). */
+  projects: Project[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
@@ -98,14 +102,14 @@ export function loadRawContent(only?: string): Promise<RawContent> {
 
 /** The small kinds only, for start-up. */
 export async function loadSmallContent(): Promise<SmallContent> {
-  const { questions: _q, designs: _d, incidents: _i, exercises: _e, primers: _p, lessons: _l, sources: _s, ...small } = await load(undefined, true)
+  const { questions: _q, designs: _d, incidents: _i, exercises: _e, primers: _p, lessons: _l, projects: _pr, sources: _s, ...small } = await load(undefined, true)
   return small
 }
 
 async function load(only: string | undefined, smallOnly: boolean): Promise<RawContent> {
   // The large kinds are skipped at start-up; their metadata comes from virtual:content-meta.
   const large = <T,>(files: Record<string, Loader<T>>) => (smallOnly ? {} : files)
-  const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth, vis] = await Promise.all([
+  const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth, vis, prj] = await Promise.all([
     loadAll(large(questionFiles), only),
     loadAll(conceptFiles, only),
     loadAll(large(designFiles), only),
@@ -121,6 +125,7 @@ async function load(only: string | undefined, smallOnly: boolean): Promise<RawCo
     loadAll(comparisonFiles, only),
     loadAll(pathFiles, only),
     loadAll(visualizerFiles, only),
+    loadAll(large(projectFiles), only),
   ])
   const sources: Record<string, string> = {}
   const flat = <T extends { id: string }>(pairs: [string, T[] | T][]): T[] =>
@@ -160,6 +165,10 @@ async function load(only: string | undefined, smallOnly: boolean): Promise<RawCo
       for (const x of list) sources[`path:${x.id}`] ??= path
       return list
     }),
+    projects: prj.map(([path, x]) => {
+      sources[`project:${x.id}`] ??= path
+      return x
+    }),
     sources,
   }
 }
@@ -177,6 +186,7 @@ export type Indexed<C extends StartupContent> = C & {
   primerBySubtopic: Map<string, Item<C, 'primers'>>
   knowledgeById: Map<string, Concept>
   lessonById: Map<string, Item<C, 'lessons'>>
+  projectById: Map<string, Item<C, 'projects'>>
   questionsByModule: Map<ModuleId, Item<C, 'questions'>[]>
   /** Keyed by `module/subtopic`. */
   questionsBySubtopic: Map<string, Item<C, 'questions'>[]>
@@ -210,6 +220,7 @@ export function buildIndex<C extends StartupContent>(raw: C): Indexed<C> {
     primerBySubtopic: new Map(raw.primers.map((p) => [subtopicKey(p.module, p.subtopic), p])),
     knowledgeById: new Map(raw.knowledge.map((c) => [c.id, c])),
     lessonById: new Map(raw.lessons.map((l) => [l.id, l])),
+    projectById: new Map(raw.projects.map((p) => [p.id, p])),
     questionsByModule,
     questionsBySubtopic,
   }

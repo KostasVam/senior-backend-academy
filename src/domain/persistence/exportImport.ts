@@ -24,7 +24,7 @@ export interface ImportPreview {
   exportedAt: string
   appVersion: string
   fromDataVersion: number
-  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number; stories: number; events: number }
+  counts: { attempts: number; sessions: number; bookmarks: number; notes: number; designs: number; stories: number; events: number; projects: number }
   firstAttemptAt: number | undefined
   lastAttemptAt: number | undefined
 }
@@ -61,6 +61,7 @@ export function parseImport(text: string): ImportPreview {
       designs: snapshot.designs.length,
       stories: snapshot.stories.length,
       events: snapshot.events.length,
+      projects: snapshot.projects.length,
     },
     firstAttemptAt: times.length ? Math.min(...times) : undefined,
     lastAttemptAt: times.length ? Math.max(...times) : undefined,
@@ -70,8 +71,9 @@ export function parseImport(text: string): ImportPreview {
 /**
  * Merges imported data into the current data.
  * Attempts and learning events are immutable facts, so they are united by id. For records that can
- * be edited (sessions, bookmarks and notes, design workspaces, stories) the most
- * recently updated copy wins. Current settings are kept.
+ * be edited (sessions, bookmarks and notes, design workspaces, stories, project workspaces) the
+ * most recently updated copy wins as a whole: a project workspace's test reports, decisions and
+ * observations are not merged record by record. Current settings are kept.
  */
 export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot {
   const attempts = new Map(current.attempts.map((a) => [a.id, a]))
@@ -95,6 +97,7 @@ export function mergeSnapshots(current: Snapshot, incoming: Snapshot): Snapshot 
     designs: latest(current.designs, incoming.designs, (d) => d.id),
     stories: latest(current.stories, incoming.stories, (s) => s.id),
     events: [...events.values()],
+    projects: latest(current.projects, incoming.projects, (p) => p.id),
     settings: current.settings,
   }
 }

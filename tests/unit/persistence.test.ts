@@ -10,20 +10,21 @@ import golden from '../fixtures/exports/v1.json'
 import goldenV2 from '../fixtures/exports/v2.json'
 import goldenV3 from '../fixtures/exports/v3.json'
 import goldenV4 from '../fixtures/exports/v4.json'
+import goldenV5 from '../fixtures/exports/v5.json'
 
 const goldenText = JSON.stringify(golden)
 
 describe('golden exports', () => {
   it('has a golden export for every data version up to the current one', () => {
     // When DATA_VERSION goes up, add tests/fixtures/exports/v<N>.json and a migration from N-1.
-    expect(DATA_VERSION).toBe(4)
+    expect(DATA_VERSION).toBe(5)
     for (let v = 1; v < DATA_VERSION; v++) expect(MIGRATIONS[v]).toBeTypeOf('function')
   })
 
   it('imports the version 1 export without loss', () => {
     const preview = parseImport(goldenText)
     expect(preview.fromDataVersion).toBe(1)
-    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1, stories: 0, events: 0 })
+    expect(preview.counts).toEqual({ attempts: 2, sessions: 1, bookmarks: 1, notes: 1, designs: 1, stories: 0, events: 0, projects: 0 })
     expect(preview.snapshot.settings.interviewDate).toBe('2026-04-15')
     expect(preview.snapshot.attempts[0]!.response).toEqual({ interaction: 'single', choice: 'b' })
     expect(preview.firstAttemptAt).toBe(1772442090000)
@@ -85,6 +86,41 @@ describe('golden exports', () => {
     expect(studio.challenges['given-1']!.note).toMatch(/business accounts/)
     expect(studio.decisions[0]!.phase).toBe('baseline')
     expect(preview.snapshot.designs[1]!.injections['duplicate-requests-and-confirmations']!.analysis!.mitigation).toMatch(/standby/)
+  })
+
+  it('migrates version 4 to 5 without changing anything that existed', () => {
+    const preview = parseImport(JSON.stringify(goldenV4))
+    expect(preview.snapshot.projects).toEqual([])
+    expect(preview.snapshot.attempts).toEqual(goldenV4.data.attempts)
+    expect(preview.snapshot.events).toEqual(goldenV4.data.events)
+    // No confidence is inferred for workspaces revealed before it was asked.
+    expect(preview.snapshot.designs.every((d) => d.confidence === undefined)).toBe(true)
+    expect(preview.counts.projects).toBe(0)
+  })
+
+  it('imports the version 5 export with project workspaces and design confidence intact', () => {
+    const preview = parseImport(JSON.stringify(goldenV5))
+    expect(preview.fromDataVersion).toBe(5)
+    expect(preview.counts.projects).toBe(1)
+    expect(preview.snapshot.projects).toEqual(goldenV5.data.projects)
+    expect(preview.snapshot.events.filter((e) => e.type.startsWith('project-'))).toHaveLength(6)
+    expect(preview.snapshot.designs.find((d) => d.id === 'design-bank-transfer')!.confidence).toBe('knew')
+    expect(preview.snapshot.attempts.find((a) => a.id === 'att-design-1')!.confidence).toBe('knew')
+    // Historical attempts keep what they recorded.
+    for (const a of goldenV4.data.attempts)
+      expect(preview.snapshot.attempts.find((x) => x.id === a.id)!.confidence).toBe(a.confidence)
+  })
+
+  it('rejects a project workspace with a stage status that claims verification', () => {
+    const bad = structuredClone(goldenV5) as { data: { projects: { stages: Record<string, { status: string }> }[] } }
+    bad.data.projects[0]!.stages['core-structure']!.status = 'verified'
+    expect(() => parseImport(JSON.stringify(bad))).toThrow(ImportError)
+  })
+
+  it('rejects a pasted test report beyond the size limit', () => {
+    const bad = structuredClone(goldenV5) as { data: { projects: { testReports: { output: string }[] }[] } }
+    bad.data.projects[0]!.testReports[0]!.output = 'x'.repeat(100_001)
+    expect(() => parseImport(JSON.stringify(bad))).toThrow(/projects\.0\.testReports\.0\.output/)
   })
 
   it('rejects a version 4 workspace whose Studio record has an unknown register kind', () => {
@@ -162,6 +198,28 @@ describe('export and merge', () => {
     expect(mergeSnapshots(merged, incoming).attempts).toHaveLength(3)
   })
 
+  it('keeps the more recently updated copy of a conflicting project workspace as a whole', () => {
+    const v5 = parseImport(JSON.stringify(goldenV5)).snapshot
+    const mine = v5.projects[0]!
+    const theirs = {
+      ...mine,
+      updatedAt: mine.updatedAt + 1000,
+      testReports: [],
+      stages: { ...mine.stages, eviction: { ...mine.stages['eviction']!, status: 'implementation-reported' as const } },
+    }
+    const merged = mergeSnapshots(v5, { ...v5, projects: [theirs] })
+    expect(merged.projects).toHaveLength(1)
+    expect(merged.projects[0]!.stages['eviction']!.status).toBe('implementation-reported')
+    // Whole-record rule: the newer copy's empty report list wins; records are not united.
+    expect(merged.projects[0]!.testReports).toEqual([])
+    // An older incoming copy changes nothing.
+    const older = mergeSnapshots(v5, { ...v5, projects: [{ ...theirs, updatedAt: mine.updatedAt - 1 }] })
+    expect(older.projects[0]).toEqual(mine)
+    // A workspace that exists only on one side is kept.
+    const other = { ...mine, id: 'rate-limiter', projectId: 'rate-limiter' }
+    expect(mergeSnapshots(v5, { ...v5, projects: [other] }).projects.map((p) => p.id).sort()).toEqual(['lru-cache', 'rate-limiter'])
+  })
+
   it('unites learning events by id', () => {
     const v2 = parseImport(JSON.stringify(goldenV2)).snapshot
     const merged = mergeSnapshots(snapshot, v2)
@@ -191,6 +249,69 @@ describe.each([
     const after = await adapter.load()
     expect(after.sessions).toHaveLength(0)
     expect(after.itemState).toHaveLength(2)
+  })
+
+  it('stores, reloads, replaces and deletes project workspaces', async () => {
+    const v5 = parseImport(JSON.stringify(goldenV5)).snapshot
+    const adapter = await open()
+    await adapter.replaceAll(v5)
+    expect((await adapter.load()).projects).toEqual(v5.projects)
+    const changed = { ...v5.projects[0]!, assistance: 'challenge' as const, updatedAt: 9 }
+    await adapter.putProject(changed)
+    expect((await adapter.load()).projects).toEqual([changed])
+    await adapter.deleteProject('lru-cache')
+    const after = await adapter.load()
+    expect(after.projects).toEqual([])
+    // Deleting a workspace never removes its learning events.
+    expect(after.events.filter((e) => e.projectId === 'lru-cache')).toHaveLength(6)
+  })
+
+  it('keeps a backup of the data before a migration', async () => {
+    const adapter = await open()
+    await adapter.backup(goldenV4)
+    if (adapter instanceof MemoryAdapter) expect(adapter.backups).toHaveLength(1)
+  })
+})
+
+describe('upgrading a structure version 2 browser database (data version 4)', () => {
+  it('adds the projects store and keeps every record', async () => {
+    const name = `upgrade-v4-${Math.random()}`
+    const v4 = parseImport(JSON.stringify(goldenV4)).snapshot
+    const old = await openDB(name, 2, {
+      upgrade(db) {
+        const attempts = db.createObjectStore('attempts', { keyPath: 'id' })
+        attempts.createIndex('byItem', ['itemId', 'answeredAt'])
+        attempts.createIndex('bySession', 'sessionId')
+        for (const s of ['sessions', 'designs', 'events']) db.createObjectStore(s, { keyPath: 'id' })
+        db.createObjectStore('itemState', { keyPath: 'itemId' })
+        db.createObjectStore('kv')
+        db.createObjectStore('backups', { autoIncrement: true })
+      },
+    })
+    for (const a of v4.attempts) await old.put('attempts', a)
+    for (const d of v4.designs) await old.put('designs', d)
+    for (const e of v4.events) await old.put('events', e)
+    await old.put('kv', v4.settings, 'settings')
+    await old.put('kv', 4, 'dataVersion')
+    old.close()
+
+    const adapter = await IndexedDbAdapter.open(name)
+    const stored = await adapter.load()
+    expect(stored.dataVersion).toBe(4)
+    expect(stored.projects).toEqual([])
+    const migrated = migrateSnapshot(stored)
+    expect(migrated.dataVersion).toBe(5)
+    expect(migrated.attempts).toEqual(v4.attempts)
+    const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+    expect([...migrated.designs].sort(byId)).toEqual([...v4.designs].sort(byId))
+    await adapter.replaceAll(migrated)
+    const v5 = parseImport(JSON.stringify(goldenV5)).snapshot
+    await adapter.putProject(v5.projects[0]!)
+    const after = await adapter.load()
+    expect(after.dataVersion).toBe(5)
+    expect(after.projects).toHaveLength(1)
+    expect(after.events).toEqual(v4.events)
+    adapter.close()
   })
 })
 

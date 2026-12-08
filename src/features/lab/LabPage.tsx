@@ -43,6 +43,7 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { FollowUps, References, RubricChecklist } from '@/ui/question/Feedback'
+import { ConfidencePicker } from '@/ui/question/ConfidencePicker'
 import { ItemTools } from '@/ui/question/ItemTools'
 import { labConnections } from '@/domain/concepts/integration'
 import { LabConnections } from '@/features/explorer/LabConnections'
@@ -291,9 +292,21 @@ export function LabPage() {
               </p>
             )}
             {ws.phase === 'baseline-locked' && (
-              <Button variant="primary" size="sm" className="w-full" onClick={reveal}>
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full"
+                onClick={reveal}
+                disabled={!ws.confidence}
+                aria-describedby={ws.confidence ? undefined : 'reveal-needs'}
+              >
                 Reveal the reference
               </Button>
+            )}
+            {ws.phase === 'baseline-locked' && !ws.confidence && (
+              <p id="reveal-needs" className="text-xs text-muted">
+                Say how sure you are of the design, below the stage, before you reveal the reference.
+              </p>
             )}
           </div>
         </nav>
@@ -320,6 +333,20 @@ export function LabPage() {
             <CopyForAi label="Copy my design for AI review" build={() => designPrompt(scenario, ws, SECTION_LABEL)} />
           )}
 
+          {ws.phase === 'baseline-locked' && (
+            <Card className="p-4">
+              <ConfidencePicker
+                legend="How sure are you of your design, before you see the reference?"
+                value={ws.confidence}
+                onChange={(confidence) => update({ confidence })}
+                shortcuts={false}
+              />
+              <p className="mt-2 text-xs text-muted">
+                Recorded with the attempt. It changes only when the design comes up for review again, not its
+                score.
+              </p>
+            </Card>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
             <Button variant="ghost" disabled={position <= 0} onClick={() => setView(views[position - 1]!)}>
               ← Previous
@@ -337,7 +364,12 @@ export function LabPage() {
                 </Button>
               )}
               {ws.phase === 'baseline-locked' && (
-                <Button variant="primary" onClick={reveal}>
+                <Button
+                  variant="primary"
+                  onClick={reveal}
+                  disabled={!ws.confidence}
+                  title={ws.confidence ? undefined : 'Say how sure you are first'}
+                >
                   Reveal the reference
                 </Button>
               )}
@@ -944,7 +976,9 @@ function ResultsView({
         decisions: studio.decisions.length,
       },
       grading: { kind: 'blended', raw: score.score, correct: false },
-      confidence: 'uncertain',
+      // Chosen before the reveal (data version 5). A workspace revealed before it was asked
+      // keeps `uncertain`, as attempts always recorded; nothing is inferred.
+      confidence: ws.confidence ?? 'uncertain',
       hintsUsed: 0,
       revealed: false,
     }

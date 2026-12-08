@@ -146,7 +146,7 @@ export function SettingsPage() {
                 </li>
                 <li>
                   {preview.counts.attempts} attempts
-                  {preview.firstAttemptAt && preview.lastAttemptAt ? ` from ${formatDate(preview.firstAttemptAt)} to ${formatDate(preview.lastAttemptAt)}` : ''}, {preview.counts.sessions} sessions, {preview.counts.bookmarks} bookmarks, {preview.counts.notes} notes, {preview.counts.designs} design workspaces, {preview.counts.stories} stories, {preview.counts.events} learning events.
+                  {preview.firstAttemptAt && preview.lastAttemptAt ? ` from ${formatDate(preview.firstAttemptAt)} to ${formatDate(preview.lastAttemptAt)}` : ''}, {preview.counts.sessions} sessions, {preview.counts.bookmarks} bookmarks, {preview.counts.notes} notes, {preview.counts.designs} design workspaces, {preview.counts.stories} stories, {preview.counts.events} learning events, {preview.counts.projects} project workspaces.
                 </li>
               </ul>
               <p className="mt-2">

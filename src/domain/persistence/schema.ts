@@ -1,7 +1,7 @@
 /** Zod schemas for persisted data. Used when importing a file and after a migration. */
 import { z } from 'zod'
 import { ArchGraphSchema, DifficultySchema, ModuleIdSchema, REGISTER_CATEGORIES, REGISTER_KINDS } from '@/domain/content/schema'
-import { GROUP_KINDS, WORKFLOW_STEP_KINDS } from '@/domain/types'
+import { ACCEPTANCE_REPORTS, GROUP_KINDS, PROJECT_STAGE_STATUSES, WORKFLOW_STEP_KINDS } from '@/domain/types'
 
 const ConfidenceSchema = z.enum(['knew', 'uncertain', 'guessed', 'did-not-know'])
 const ModeSchema = z.enum(['diagnostic', 'practice', 'weakness', 'mock', 'exam', 'flashcards', 'lab', 'incident', 'code', 'test-out'])
@@ -97,6 +97,27 @@ const LooseGraphSchema = z.object({
 void ArchGraphSchema
 
 const Text = z.string()
+/** The Studio's decision record; project workspaces reuse it unchanged. */
+const DecisionSchema = z.object({
+  id: z.string().min(1),
+  title: Text,
+  status: z.enum(['proposed', 'accepted', 'superseded']),
+  context: Text,
+  problem: Text,
+  constraints: Text,
+  chosen: Text,
+  alternatives: Text,
+  reasoning: Text,
+  consequences: Text,
+  risks: Text,
+  openQuestions: Text,
+  revisitWhen: Text,
+  phase: z.enum(['baseline', 'revision']),
+  injectionId: z.string().optional(),
+  supersedes: z.string().optional(),
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
+})
 const StudioSchema = z.object({
   mode: z.enum(['guided', 'interview']),
   interviewStartedAt: Timestamp.optional(),
@@ -146,28 +167,7 @@ const StudioSchema = z.object({
       updatedAt: Timestamp,
     }),
   ),
-  decisions: z.array(
-    z.object({
-      id: z.string().min(1),
-      title: Text,
-      status: z.enum(['proposed', 'accepted', 'superseded']),
-      context: Text,
-      problem: Text,
-      constraints: Text,
-      chosen: Text,
-      alternatives: Text,
-      reasoning: Text,
-      consequences: Text,
-      risks: Text,
-      openQuestions: Text,
-      revisitWhen: Text,
-      phase: z.enum(['baseline', 'revision']),
-      injectionId: z.string().optional(),
-      supersedes: z.string().optional(),
-      createdAt: Timestamp,
-      updatedAt: Timestamp,
-    }),
-  ),
+  decisions: z.array(DecisionSchema),
   assessor: z.enum(['self', 'interviewer']).optional(),
 })
 
@@ -197,6 +197,85 @@ export const DesignWorkspaceSchema = z.object({
   attemptId: z.string().optional(),
   revealedAt: Timestamp.optional(),
   studio: StudioSchema.optional(),
+  confidence: ConfidenceSchema.optional(),
+})
+
+/**
+ * Project workspaces (data version 5). Text only, with limits: no source code, repository or
+ * binary is stored. The limits are generous for notes and a pasted test summary.
+ */
+const Note = z.string().max(20_000)
+const Short = z.string().max(500)
+const Count = z.number().int().nonnegative().optional()
+export const ProjectWorkspaceSchema = z.object({
+  id: z.string().min(1),
+  projectId: z.string().min(1),
+  projectRev: z.number().int().positive(),
+  templateVersion: z.string().max(40),
+  assistance: z.enum(['guided', 'independent', 'challenge']),
+  stages: z.record(
+    z.string(),
+    z.object({
+      status: z.enum(PROJECT_STAGE_STATUSES),
+      tasks: z.array(z.string().max(80)),
+      hints: z.array(z.string().max(80)),
+      note: Note,
+      updatedAt: Timestamp,
+    }),
+  ),
+  acceptance: z.record(z.string(), z.object({ report: z.enum(ACCEPTANCE_REPORTS), note: Note, at: Timestamp })),
+  testReports: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        stageId: z.string().optional(),
+        command: Short,
+        passed: Count,
+        failed: Count,
+        skipped: Count,
+        output: z.string().max(100_000),
+        at: Timestamp,
+      }),
+    )
+    .max(500),
+  decisions: z.array(DecisionSchema).max(200),
+  observations: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        kind: z.enum(['failure', 'performance']),
+        experimentId: z.string().optional(),
+        stageId: z.string().optional(),
+        title: Short,
+        expected: Note,
+        observed: Note,
+        explanation: Note,
+        createdAt: Timestamp,
+        updatedAt: Timestamp,
+      }),
+    )
+    .max(500),
+  review: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        dimension: z.string().max(40),
+        severity: z.enum(['note', 'minor', 'major']),
+        text: Note,
+        resolution: Note,
+        status: z.enum(['open', 'resolved', 'accepted']),
+        createdAt: Timestamp,
+        updatedAt: Timestamp,
+      }),
+    )
+    .max(500),
+  interview: z.record(z.string(), Note),
+  repositoryUrl: z.string().max(500).optional(),
+  referenceViewedAt: Timestamp.optional(),
+  startedAt: Timestamp,
+  updatedAt: Timestamp,
+  finishedAt: Timestamp.optional(),
+  limitations: Note.optional(),
 })
 
 export const StorySchema = z.object({
@@ -231,6 +310,16 @@ export const LearningEventSchema = z.object({
     'plan-activity-completed',
     'visualizer-scenario-completed',
     'visualizer-prediction',
+    'project-started',
+    'project-stage-started',
+    'project-stage-implemented',
+    'project-acceptance-reviewed',
+    'project-test-report-recorded',
+    'project-review-recorded',
+    'project-hint-viewed',
+    'project-reference-viewed',
+    'project-finished',
+    'project-session',
   ]),
   at: Timestamp,
   lessonId: z.string().optional(),
@@ -246,6 +335,9 @@ export const LearningEventSchema = z.object({
   scenarioId: z.string().max(80).optional(),
   predictionId: z.string().max(80).optional(),
   correct: z.boolean().optional(),
+  projectId: z.string().max(80).optional(),
+  stageId: z.string().max(80).optional(),
+  minutes: z.number().int().positive().max(600).optional(),
 })
 
 export const SettingsSchema = z.object({
@@ -290,6 +382,8 @@ export const SnapshotSchema = z.object({
   designs: z.array(DesignWorkspaceSchema),
   stories: z.array(StorySchema).default([]),
   events: z.array(LearningEventSchema).default([]),
+  /** Engineering project workspaces. Added in data version 5. */
+  projects: z.array(ProjectWorkspaceSchema).default([]),
   settings: SettingsSchema,
 })
 
