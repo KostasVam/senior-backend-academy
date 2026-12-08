@@ -269,15 +269,17 @@ P6.3 because the pilot needs them.
   - Hibernate owning the schema;
   - retirement that loses a race with itself.
 
-  The last one is caught by a concurrent test. It failed 3 of 3 runs before it was included,
-  and the specification says it could pass by luck.
+  The last one is caught by a concurrent test. Its first version relied on the requests
+  overlapping by chance: it failed the variant in 3 of 3 local runs, but the variant passed it
+  on the Ubuntu CI runner (commit `cc4eea0`). The test now holds a SHARE lock on the table, so
+  reads pass and writes wait, until all eight requests are waiting in PostgreSQL. That makes
+  the overlap certain: the variant failed 3 of 3 runs again, and the reference passed.
 - **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
   (`projects/rest-api/verification.json`): reference 33 of 33 passed; starter compiled, 33
   failed; each incorrect implementation failed at least the tests the specification names
   (from 1 failing test for `missing-is-server-error` to 23 for `hibernate-owns-schema`).
   Testcontainers removed its containers afterwards; no other container was touched. CI
-  re-executes everything on Ubuntu when a project changes; `retire-loses-race` depends on a
-  race and could pass there by luck, which would fail that job.
+  re-executes everything on Ubuntu when a project changes.
 - **Review.** A second model, not an independent human, read the specification, the templates
   and the incorrect variants. It found three errors:
   - Malformed JSON, ids and parameters answered 400 with the default `about:blank` type, and

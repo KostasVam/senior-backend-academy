@@ -183,8 +183,7 @@ export default defineProject({
       text: 'DELETE retires the item, keeps the record, can be repeated, also by eight clients at the same moment, and the retired tag stays taken.',
       tests: ['UpdateAndRetireTest.deleteRetiresAndIsIdempotent', 'UpdateAndRetireTest.concurrentRetirementsAllSucceed', 'UpdateAndRetireTest.aRetiredAssetTagStaysTaken'],
       expected: '204 for every DELETE, status RETIRED, version 1, one row; 409 when the tag is reused.',
-      method: 'HTTP integration tests, one of them with eight concurrent clients.',
-      limitations: 'The concurrent test can pass by luck if no two requests overlap; in the verification runs the unsafe variant failed it.',
+      method: 'HTTP integration tests. In the concurrent one, the test holds a SHARE lock on the table (reads pass, writes wait) until all eight requests are waiting, so they overlap on every run.',
     },
     {
       id: 'ac-batch',
@@ -505,7 +504,7 @@ export default defineProject({
     {
       topic: 'What the tests prove',
       points:
-        'The tests drive the application only through HTTP and JDBC, against real PostgreSQL. They prove the contracts they exercise: status codes, problem types, field names, ordering, constraint enforcement, rollback and restart. They do not prove good internal design, performance at scale, or security, and the 503 that the reference returns for an unreachable database is not tested at all. The two concurrency tests can pass by luck; the stale-version test cannot.',
+        'The tests drive the application only through HTTP and JDBC, against real PostgreSQL. They prove the contracts they exercise: status codes, problem types, field names, ordering, constraint enforcement, rollback and restart. They do not prove good internal design, performance at scale, or security, and the 503 that the reference returns for an unreachable database is not tested at all. The concurrent-increment stress test can pass by luck; the stale-version test and the concurrent-retirement test, which forces its overlap with a table lock, cannot.',
     },
     {
       topic: 'Offset versus keyset pagination',
@@ -529,7 +528,7 @@ export default defineProject({
   limitations: [
     'The Academy cannot see or run your code. Your test results and notes are your own report; nothing here verifies your implementation.',
     'The tests fix the API and schema contracts. They do not judge internal design, which the self-review covers.',
-    'The two concurrency tests can pass for an unsafe implementation on a lucky run.',
+    'The concurrent-increment stress test can pass for an unsafe implementation on a lucky run; the concurrent-retirement test forces its overlap with a table lock and does not depend on luck.',
     'Running the tests needs Docker; the archive does not include or install it.',
   ],
   review: {
@@ -539,7 +538,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, templates and incorrect variants without running them; the coordinator fixed its findings, added tests, and re-ran all artifacts, without a re-review. Spring Boot and Testcontainers pages fetched; RFCs and PostgreSQL pages not. No human review.',
-    fingerprint: '2ecdfbaa859cdf77',
+      'A second model read the specification, templates and incorrect variants without running them; the coordinator fixed its findings, added tests and re-ran all artifacts. A later fix made the concurrent-retirement test deterministic (CI showed it could pass by luck). Fixes not re-reviewed. Spring Boot and Testcontainers pages fetched; RFCs and PostgreSQL pages not. No human review.',
+    fingerprint: '352479285d9cc3bd',
   },
 })

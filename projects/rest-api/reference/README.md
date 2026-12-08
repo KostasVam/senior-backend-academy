@@ -28,7 +28,7 @@ starter's README.
   that pass the comparison at the same moment.
 - **Retirement.** `DELETE` runs one conditional `update ... where status <> 'RETIRED'`. Loading
   the entity and changing it would make the second of two simultaneous DELETEs fail its
-  `@Version` check with 409 (`incorrect/retire-loses-race` shows this); the conditional statement
+  `@Version` check with 409 (the test `concurrentRetirementsAllSucceed` forces that case); the conditional statement
   makes it match nothing instead.
 - **Batch.** `createAll` inserts every item in one transaction and flushes before returning, so a
   violation on the last item rolls back the first ones.

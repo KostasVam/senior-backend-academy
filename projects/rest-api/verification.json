@@ -2,7 +2,7 @@
   "format": "sba-project-verification",
   "project": "rest-api",
   "specRev": 1,
-  "ranAt": "2026-12-08T11:04:11.342Z",
+  "ranAt": "2026-12-08T11:22:42.232Z",
   "environment": {
     "os": "Windows_NT 10.0.22000",
     "node": "24.14.0",
@@ -11,7 +11,7 @@
   },
   "runner": "maven",
   "starter": {
-    "fingerprint": "a3025de5e2d28de49fcc76b1153dcd962525337ddf19daa29cd57fe5a402981a",
+    "fingerprint": "acefdecb8708dac855f72eaf4c813516ed94a13f71c9b9ab4143ab8ddbd6c390",
     "checks": [
       "compiled",
       "tested"
@@ -153,7 +153,7 @@
     ]
   },
   "reference": {
-    "fingerprint": "32a7f4353982d24c966fa23323174f5c582fb49bc9c94ab9f4fc9997bbc52d89",
+    "fingerprint": "41157d5b0de13c5838849b48e34419f2f7d3d0d323240130889040b1b7117d59",
     "checks": [
       "compiled",
       "tested",
@@ -1168,7 +1168,7 @@
     },
     {
       "id": "retire-loses-race",
-      "fingerprint": "769bf992d5729543e45612678276002065989d7a5e630d5335bfe061018e42a4",
+      "fingerprint": "8f22305d62c5ca6d9c76ca84be1226aabf98f72b76e251153f785cf94694e7bf",
       "checks": [
         "compiled",
         "tested",

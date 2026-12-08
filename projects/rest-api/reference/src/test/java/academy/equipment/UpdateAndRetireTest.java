@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import tools.jackson.databind.JsonNode;
@@ -129,25 +132,32 @@ class UpdateAndRetireTest extends ApiTestSupport {
     }
 
     /**
-     * Eight clients retire the same item at the same moment, as a client retrying after a
-     * timeout might. Every one gets 204, and the item was retired once.
+     * Eight clients retire the same item at the same moment, as clients retrying after a timeout
+     * might. Every one gets 204, and the item is retired once.
+     *
+     * <p>To make the requests overlap on every run rather than by luck, the test holds a SHARE
+     * lock on the table: reads still work, but every write waits. It releases the lock only when
+     * all eight requests are waiting in PostgreSQL, so each one has done whatever it reads first.
      */
     @Test
     @Timeout(value = 60, unit = TimeUnit.SECONDS)
     void concurrentRetirementsAllSucceed() throws Exception {
         String url = base + "/" + created("LAP-0007").path("id").asString();
-        int threads = 8;
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
-        CountDownLatch start = new CountDownLatch(1);
+        int clients = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(clients);
         List<Future<Integer>> results = new ArrayList<>();
-        try {
-            for (int t = 0; t < threads; t++) {
-                results.add(pool.submit(() -> {
-                    start.await();
-                    return send("DELETE", url, null).status();
-                }));
+        try (Connection lock = app.getBean(DataSource.class).getConnection()) {
+            lock.setAutoCommit(false);
+            try (Statement st = lock.createStatement()) {
+                st.execute("lock table equipment in share mode");
             }
-            start.countDown();
+            for (int t = 0; t < clients; t++) {
+                results.add(pool.submit(() -> send("DELETE", url, null).status()));
+            }
+            waitUntilBlocked(clients);
+            lock.commit();
+        }
+        try {
             for (Future<Integer> f : results) {
                 assertEquals(204, f.get(), "every DELETE succeeds");
             }
@@ -157,6 +167,19 @@ class UpdateAndRetireTest extends ApiTestSupport {
         JsonNode after = send("GET", url, null).body();
         assertEquals("RETIRED", after.path("status").asString());
         assertEquals(1, after.path("version").asLong(), "retired once");
+    }
+
+    /** Waits (at most 10 s) until this many sessions wait for a lock. */
+    private static void waitUntilBlocked(int sessions) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            Integer waiting = jdbc.queryForObject(
+                    "select count(*) from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'", Integer.class);
+            if (waiting != null && waiting >= sessions) {
+                return;
+            }
+            Thread.sleep(20);
+        }
     }
 
     @Test
