@@ -1,0 +1,1605 @@
+{
+  "format": "sba-project-verification",
+  "project": "rest-api",
+  "specRev": 1,
+  "ranAt": "2026-12-08T11:04:11.342Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "java": "21.0.5",
+    "maven": "3.9.10"
+  },
+  "runner": "maven",
+  "starter": {
+    "fingerprint": "a3025de5e2d28de49fcc76b1153dcd962525337ddf19daa29cd57fe5a402981a",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.malformedIdIsBadRequest",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsMalformedJson",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsMissingFields",
+        "outcome": "failed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsUnknownCategory",
+        "outcome": "failed"
+      },
+      {
+        "name": "PaginationTest.defaultsAndLimitsThePageSize",
+        "outcome": "failed"
+      },
+      {
+        "name": "PaginationTest.filtersByCategoryAndStatus",
+        "outcome": "failed"
+      },
+      {
+        "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+        "outcome": "failed"
+      },
+      {
+        "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.databaseAcceptsAValidRow",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+        "outcome": "failed"
+      },
+      {
+        "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.createsAWholeBatch",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+        "outcome": "failed"
+      },
+      {
+        "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+        "outcome": "failed"
+      },
+      {
+        "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "32a7f4353982d24c966fa23323174f5c582fb49bc9c94ab9f4fc9997bbc52d89",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.malformedIdIsBadRequest",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsMalformedJson",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsMissingFields",
+        "outcome": "passed"
+      },
+      {
+        "name": "CreateAndReadTest.rejectsUnknownCategory",
+        "outcome": "passed"
+      },
+      {
+        "name": "PaginationTest.defaultsAndLimitsThePageSize",
+        "outcome": "passed"
+      },
+      {
+        "name": "PaginationTest.filtersByCategoryAndStatus",
+        "outcome": "passed"
+      },
+      {
+        "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+        "outcome": "passed"
+      },
+      {
+        "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.databaseAcceptsAValidRow",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+        "outcome": "passed"
+      },
+      {
+        "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.createsAWholeBatch",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+        "outcome": "passed"
+      },
+      {
+        "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+        "outcome": "passed"
+      },
+      {
+        "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "batch-not-atomic",
+      "fingerprint": "c73442613967acdfe52d0096af8ecb04ed8e5fc76bccc56abfba8658bc4160b4",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "duplicate-is-server-error",
+      "fingerprint": "9873c52e390c97c7ee5f69f54d997bd072e3589fae9f5d6f67dd698465cc1a1c",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "hibernate-owns-schema",
+      "fingerprint": "558f01775e2a86b73d305677a0525c2d22ccd6f6d6d7d7189f0ddbd44b2c9f91",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "failed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "failed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "failed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "last-write-wins",
+      "fingerprint": "0849e365ffe5922b2b5f44fe9cf2e463e41e35b1dd44bec326028be59174d04c",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "missing-is-server-error",
+      "fingerprint": "67e4176bce72abc2884519279a277b438dc5ef0ff7b161e4a74925860c777111",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-input-validation",
+      "fingerprint": "88c770ed6863b845ef3eaf02df1546c9e2d4f1f40f3fc41dd88a1511dd1dc0dc",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "failed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "retire-loses-race",
+      "fingerprint": "769bf992d5729543e45612678276002065989d7a5e630d5335bfe061018e42a4",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "failed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "unbounded-page-size",
+      "fingerprint": "1ead0382e388f3027784fc6098d32822dd2931e843aad7d33c68fed04d813552",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "failed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "validation-only-in-application",
+      "fingerprint": "cff042b98d2840c56a4fd6582399ab7f3d1a76af807415495f0dee57dbee1886",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "CreateAndReadTest.createsEquipmentAndReadsItBack",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.errorsDoNotLeakInternals",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.malformedIdIsBadRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.missingEquipmentIsNotFound",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsDuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsInvalidFieldsAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMalformedJson",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsMissingFields",
+          "outcome": "passed"
+        },
+        {
+          "name": "CreateAndReadTest.rejectsUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.defaultsAndLimitsThePageSize",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.filtersByCategoryAndStatus",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pageBeyondTheEndIsEmpty",
+          "outcome": "passed"
+        },
+        {
+          "name": "PaginationTest.pagesCoverEveryItemOnceInAssetTagOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseAcceptsAValidRow",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsADuplicateAssetTag",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsANegativeQuantity",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.databaseRejectsAnUnknownStatus",
+          "outcome": "failed"
+        },
+        {
+          "name": "PersistenceTest.dataSurvivesARestartOfTheApplication",
+          "outcome": "passed"
+        },
+        {
+          "name": "PersistenceTest.schemaIsCreatedByVersionedMigrations",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.createsAWholeBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnEmptyOrOversizedBatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsAnUnknownCategoryInABatch",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rejectsInvalidItemsBeforeStoringAny",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackTheWholeBatchWhenTheDatabaseRejectsOneItem",
+          "outcome": "passed"
+        },
+        {
+          "name": "TransactionTest.rollsBackWhenAnItemCollidesWithStoredData",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.aRetiredAssetTagStaysTaken",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentIncrementsAreNotLost",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.concurrentRetirementsAllSucceed",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.deleteRetiresAndIsIdempotent",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsAStaleVersionAndKeepsTheNewerValue",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.rejectsInvalidUpdate",
+          "outcome": "passed"
+        },
+        {
+          "name": "UpdateAndRetireTest.updatesWithTheCurrentVersion",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

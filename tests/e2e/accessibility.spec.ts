@@ -76,6 +76,9 @@ const ROUTES = [
   '/projects/lru-cache?view=acceptance',
   '/projects/lru-cache?view=records',
   '/projects/lru-cache?view=review',
+  '/projects/rest-api',
+  '/projects/rest-api?stage=update-and-retire',
+  '/projects/rest-api?view=setup',
 ]
 
 async function loadFixture(page: Page) {

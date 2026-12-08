@@ -1,0 +1,17 @@
+# PostgreSQL for running the API locally (`docker compose up -d`; stop with `docker compose down`,
+# which keeps the data volume; `docker compose down -v` also deletes this project's volume).
+# The tests do not use this file: they start their own container.
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: equipment
+      POSTGRES_USER: equipment
+      POSTGRES_PASSWORD: equipment
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - equipment-data:/var/lib/postgresql/data
+
+volumes:
+  equipment-data:

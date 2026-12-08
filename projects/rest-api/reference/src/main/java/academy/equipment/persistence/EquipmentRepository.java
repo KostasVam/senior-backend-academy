@@ -1,0 +1,40 @@
+package academy.equipment.persistence;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface EquipmentRepository extends JpaRepository<Equipment, UUID> {
+
+    /** Loads the category in the same query, so a page of n items is one query, not n + 1. */
+    @EntityGraph(attributePaths = "category")
+    @Query("""
+            select e from Equipment e
+            where (:category is null or e.category.code = :category)
+              and (:status is null or e.status = :status)
+            """)
+    Page<Equipment> search(@Param("category") String category, @Param("status") EquipmentStatus status, Pageable pageable);
+
+    @EntityGraph(attributePaths = "category")
+    Optional<Equipment> findWithCategoryById(UUID id);
+
+    /**
+     * Retires an item that is not retired yet, in one conditional statement. Two concurrent
+     * calls cannot conflict: PostgreSQL makes the second wait for the first, then re-checks the
+     * condition, which no longer matches. Returns the number of rows changed (0 or 1).
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+            update Equipment e
+            set e.status = :retired, e.version = e.version + 1, e.updatedAt = :now
+            where e.id = :id and e.status <> :retired
+            """)
+    int retire(@Param("id") UUID id, @Param("retired") EquipmentStatus retired, @Param("now") Instant now);
+}

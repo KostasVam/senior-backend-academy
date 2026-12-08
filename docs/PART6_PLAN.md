@@ -34,7 +34,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.2    | Deterministic archives, manifests, fingerprints, licensing, `content:projects`, CI job, offline exclusion | done        |
 | P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | done        |
 | P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | done        |
-| P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | not started |
+| P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | done        |
 | P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | not started |
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | not started |
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | not started |
@@ -227,6 +227,84 @@ P6.3 because the pilot needs them.
 - **Measured** (one run of `RecencyBench` on the same machine, not a benchmark): about 55, 68,
   99 and 198 ns per operation at 1,000, 10,000, 100,000 and 1,000,000 entries. The
   specification's expected outcome quotes these as an example, not a target.
+
+## P6.5: REST API
+
+- **Specification** `src/content/projects/rest-api.ts`: an equipment-management API, level 2,
+  8 to 15 hours. Six stages: an optional background; schema and migrations; create, read and
+  errors; lists and pagination; updates, optimistic locking and retirement; an all-or-nothing
+  batch; restart, failure and review. 12 acceptance criteria covering the 10 functional and
+  3 non-functional requirements and the 3 invariants. Two experiments: stopping PostgreSQL
+  under a running API, and counting the queries of one page. Three challenges: keyset
+  pagination, `If-Match`, and a two-step V2/V3 migration. Six interview prompts. Review
+  questions are existing bank items mapped to the ten objectives (HTTP, REST, errors,
+  validation, integrity, pagination, indexes, optimistic locking, transaction boundaries,
+  dependency injection).
+- **Artifacts** `projects/rest-api/`:
+  - A Maven project on Spring Boot 4.2.0 (the parent pins Hibernate 7.4, Flyway 12.11, Jackson
+    3.1, JUnit 6.1 and Testcontainers 2.0.5), PostgreSQL 17.6 in a container, and an enforcer
+    rule for Java 21 and Maven 3.9.
+  - The acceptance tests are black-box. `ApiTestSupport` starts one PostgreSQL container per
+    run and the application once per test class, on a random port. The tests talk to it over
+    HTTP, and to the database over JDBC for the constraint tests. The README therefore fixes an
+    API contract and a schema contract, not an internal design.
+  - The starter has the same tests, `EquipmentApplication`, the configuration, `compose.yaml`,
+    and a `package-info.java` per layer saying what belongs there.
+  - The reference layers its code as web → service → persistence. Services return DTO
+    records, and `open-in-view` is off.
+  - Errors are RFC 9457 problem documents with stable types. A database that cannot be reached
+    gives 503 with `Retry-After`.
+  - Optimistic locking uses an explicit version comparison plus `@Version`. DELETE is a
+    conditional retirement update. The batch runs in one transaction, flushed.
+  - The clock ticks in microseconds. The first run of the tests caught a mismatch between
+    100 ns Windows timestamps and PostgreSQL's microseconds.
+- **Incorrect implementations** (9):
+  - rules only in the application;
+  - duplicate as 500;
+  - missing item as 500;
+  - unbounded page size;
+  - non-atomic batch;
+  - last write wins;
+  - no input validation;
+  - Hibernate owning the schema;
+  - retirement that loses a race with itself.
+
+  The last one is caught by a concurrent test. It failed 3 of 3 runs before it was included,
+  and the specification says it could pass by luck.
+- **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
+  (`projects/rest-api/verification.json`): reference 33 of 33 passed; starter compiled, 33
+  failed; each incorrect implementation failed at least the tests the specification names
+  (from 1 failing test for `missing-is-server-error` to 23 for `hibernate-owns-schema`).
+  Testcontainers removed its containers afterwards; no other container was touched. CI
+  re-executes everything on Ubuntu when a project changes; `retire-loses-race` depends on a
+  race and could pass there by luck, which would fail that job.
+- **Review.** A second model, not an independent human, read the specification, the templates
+  and the incorrect variants. It found three errors:
+  - Malformed JSON, ids and parameters answered 400 with the default `about:blank` type, and
+    messages that named Java types. The tests did not check the type.
+  - The N+1 experiment predicted n + 2 queries, while its own expected outcome said one query
+    per distinct category.
+  - The exact comparison of timestamps was an unhinted trap for correct designs.
+
+  It also found inaccuracies:
+  - batch errors reported only the first field, and an unknown category was not named by item;
+  - "every error" claims while an unexpected 500 was Spring's plain JSON;
+  - DELETE answered 409 under concurrent calls;
+  - an overbroad hint about repository transactions;
+  - a wrong reason why `hibernate-owns-schema` fails;
+  - an unspecified batch body and PUT on retired items.
+
+  All were fixed:
+  - the 400 handlers were overridden;
+  - a 503 handler and a catch-all were added;
+  - batch errors now list every field;
+  - DELETE became a conditional update;
+  - the hints and texts were corrected;
+  - the contract was completed.
+
+  The review prompted new or stronger tests: problem types on every 400, ETags, an unknown
+  category on update, oversized and partly invalid batches, concurrent retirements, and five
+  responses checked for leaks. The fixes were not re-reviewed.
 
 ## Limitations recorded at the start
 
