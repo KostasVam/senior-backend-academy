@@ -195,6 +195,15 @@ export const ProjectSchema = z.strictObject({
   stages: z.array(ProjectStageSchema).min(1),
   starter: ArtifactSchema,
   reference: ArtifactSchema,
+  /** How `npm run content:projects -- --run` builds and tests the artifacts; reports are JUnit XML. */
+  runner: z.enum(['maven', 'pytest']),
+  /**
+   * Known incorrect implementations (projects/<id>/incorrect/<id>/, files laid over the
+   * reference). The verification run confirms that the named tests reject each one.
+   */
+  incorrect: z
+    .array(z.strictObject({ id: LocalId, mistake: ShortText.max(300), rejectedBy: z.array(TestName).min(1) }))
+    .min(1),
   /** Existing resources the project builds on. */
   resources: z.array(Linked).default([]),
   /** Self-review: the dimensions that apply and what to look for in each. Guidance, never a score. */

@@ -79,6 +79,8 @@ function project(patch: Partial<ProjectInput> = {}): ProjectInput {
     ],
     starter: { version: '1.0.0', source: 'starter', build: 'mvn -q compile', test: 'mvn -q test' },
     reference: { version: '1.0.0', source: 'reference', build: 'mvn -q compile', test: 'mvn -q test' },
+    runner: 'maven',
+    incorrect: [{ id: 'off-by-one', mistake: 'Evicts one entry too late.', rejectedBy: ['ToyTest.works'] }],
     selfReview: [{ dimension: 'correctness', prompts: ['Is it right?'] }],
     interview: [
       { id: 'i1', prompt: 'Why?', considerations: ['Because.'] },
@@ -140,7 +142,9 @@ describe('project specifications', () => {
     p.acceptance[0]!.tests = []
     expect(errors([p]).join()).toMatch(/names no test/)
     p.acceptance[0]!.limitations = 'Run by hand; timing depends on the machine.'
-    expect(errors([p])).toEqual([])
+    expect(errors([p]).join()).not.toMatch(/names no test/)
+    // A known incorrect implementation must be rejected by a test some criterion names.
+    expect(errors([p]).join()).toMatch(/rejected by "ToyTest.works", which no acceptance criterion names/)
   })
 
   it('checks stage dependencies, cycles and where criteria are decided', () => {

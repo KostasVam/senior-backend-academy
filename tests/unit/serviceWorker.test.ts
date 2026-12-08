@@ -158,4 +158,20 @@ describe('offline worker', () => {
     expect(await sw.request('https://elsewhere.test/a.js')).toBeUndefined()
     expect(await sw.request(at('assets/index-old.js'), { method: 'POST' })).toBeUndefined()
   })
+
+  it('leaves project archives to the network: never stored, never answered with the cached page', async () => {
+    const sw = worker(network())
+    await sw.lifecycle('install')
+    const archive = at('projects/lru-cache/lru-cache-starter-1.0.0.zip')
+    expect(await sw.request(archive)).toBeUndefined()
+    // A download is a navigation; offline it must fail rather than save the page as the archive.
+    sw.setOnline(false)
+    expect(await sw.request(archive, { mode: 'navigate' })).toBeUndefined()
+    expect([...sw.stores.values()].some((s) => [...s.entries.keys()].some((k) => k.includes('/projects/')))).toBe(false)
+  })
+
+  it('agrees with the build on which files are project artifacts', () => {
+    const pattern = /export const PROJECT_ARTIFACT = \/(.+)\/$/m.exec(config)![1]!
+    expect(workerSource).toContain(`const PROJECT_ARTIFACT = /${pattern}/`)
+  })
 })

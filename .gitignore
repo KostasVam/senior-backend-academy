@@ -27,3 +27,8 @@ dist-ssr
 /coverage
 playwright-report
 test-results
+
+# Build output of project templates built locally (the archives refuse these directories)
+projects/**/target/
+projects/**/__pycache__/
+projects/**/.pytest_cache/

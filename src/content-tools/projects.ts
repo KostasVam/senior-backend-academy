@@ -110,6 +110,11 @@ export function validateProjects(raw: RawContent, add: (f: Finding) => void): Pr
     if ('cycle' in order) error(`stage dependencies form a cycle: ${order.cycle.join(' → ')}`)
 
     for (const r of p.resources) checkRef(r.ref, 'resource')
+    for (const id of dupes(p.incorrect.map((x) => x.id))) error(`incorrect implementation "${id}" is listed twice`)
+    const named = new Set(p.acceptance.flatMap((a) => a.tests))
+    for (const x of p.incorrect)
+      for (const t of x.rejectedBy)
+        if (!named.has(t)) error(`incorrect implementation "${x.id}" is rejected by "${t}", which no acceptance criterion names`)
     if (p.starter.source !== 'starter') error('starter artifact must use the "starter" source')
     if (p.reference.source !== 'reference') error('reference artifact must use the "reference" source')
 

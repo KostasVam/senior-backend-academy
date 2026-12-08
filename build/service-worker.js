@@ -53,8 +53,14 @@ async function asset(request) {
   return response
 }
 
+// Project archives and manifests (vite.config.ts, PROJECT_ARTIFACT) go straight to the network:
+// they are never stored, and offline a download fails rather than receiving the cached page.
+const PROJECT_ARTIFACT = /^projects\//
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
+  const path = new URL(request.url).pathname.slice(new URL(self.registration.scope).pathname.length)
+  if (PROJECT_ARTIFACT.test(path)) return
   event.respondWith(request.mode === 'navigate' ? page(request) : asset(request))
 })

@@ -31,7 +31,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | ------- | --------------------------------------------------------------------------------------------------------- | ----------- |
 | P6.0    | Audit, the nine decisions, confidence correction design, this plan                                        | done        |
 | P6.1    | Project and stage schema, registry, resource kind, events, workspace, data version 5, confidence capture  | done        |
-| P6.2    | Deterministic archives, manifests, fingerprints, licensing, `content:projects`, CI job, offline exclusion | not started |
+| P6.2    | Deterministic archives, manifests, fingerprints, licensing, `content:projects`, CI job, offline exclusion | done        |
 | P6.3    | Project catalogue, detail page, stages, progress recording, downloads                                     | not started |
 | P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | not started |
 | P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | not started |
@@ -110,6 +110,42 @@ P6.3 because the pilot needs them.
   forbidden status and an oversized report rejected, conflicting workspaces merged, both
   adapters, upgrade of a structure-version-2 database); `goldenDerived` includes v5; the
   Playwright Studio test checks that the chosen confidence is the one stored.
+
+## P6.2: Artifact infrastructure
+
+- **Layout.** `projects/<id>/starter/`, `reference/`, `incorrect/<mistake>/` (files laid over the
+  reference, with a `MISTAKE.md`) and `verification.json`.
+- **Archives** (`build/archive.ts`): files must be UTF-8 text with an allowed name; build
+  output, tool and dependency directories, binaries, wrapper scripts and JARs, environment and
+  key files, secrets, absolute home paths and e-mail addresses outside example domains are
+  refused; CRLF is read as LF. The ZIP writer sorts entries and fixes timestamps and
+  permissions, so the same files give the same bytes. Built archives are checked again for
+  path traversal, absolute paths and repeated entries. Limits: 256 KiB a file, 1 MiB an
+  archive, 10 MiB for all archives.
+- **Manifests** (`build/projects.ts`): project, specification revision, template version,
+  toolchain, tested and expected environments, licences with the list of educational files,
+  every file with size and SHA-256, the fingerprint, the archive checksum, and the
+  verification status: `executed` (with what ran and the test counts) only while the record's
+  fingerprints match the files, otherwise `stale` or `not-run`. Each archive gets the MIT
+  `LICENSE` and a generated `NOTICE.md`.
+- **Build.** The `project-artifacts` plugin emits archives and manifests under `projects/`
+  and fails the build on any problem or over budget; `virtual:project-artifacts` gives the app
+  the manifests. The service worker neither precaches nor handles anything under `projects/`,
+  so a download offline fails instead of saving the cached page.
+- **`npm run content:projects`.** Without arguments: file and archive checks, acceptance tests
+  present in starter and reference, and the verification record matching the files, with
+  every named test passing on the reference, the starter's suite failing, and each incorrect
+  implementation rejected by its listed tests. With `--run`: builds and tests each file set in
+  a temporary directory (Maven with JDK 21 at `JAVA21_HOME`, or pytest), reads the JUnit XML
+  reports and writes the record. It runs no Docker commands of its own.
+- **CI.** The check job runs the static check on every push. A `projects` job re-executes the
+  artifacts on Ubuntu when a project or the artifact tooling changed, and on manual runs;
+  deployment waits for it.
+- **Licensing.** `LICENSE-CONTENT.md` classifies `projects/` (code, build files and tests MIT;
+  Markdown CC BY-NC-SA 4.0; the record MIT) and `public/` (MIT).
+- **Tests.** `tests/node/archive.test.ts` (determinism, round trip, CRLF, traversal and
+  absolute entries, forbidden files, secrets, binary and oversized content) and two service
+  worker tests.
 
 ## Limitations recorded at the start
 
