@@ -126,6 +126,7 @@ test('every page is titled after its main heading', async ({ page }) => {
 
 /** Presses Tab until the focused element's label or text matches, as a keyboard user would. */
 async function tabTo(page: Page, name: RegExp) {
+  const seen: string[] = []
   for (let i = 0; i < 80; i++) {
     await page.keyboard.press('Tab')
     const focused = await page.evaluate<string>(`(() => {
@@ -134,8 +135,9 @@ async function tabTo(page: Page, name: RegExp) {
       return (el.getAttribute('aria-label') || el.closest('label')?.textContent || el.textContent || '').replace(/\\s+/g, ' ').trim();
     })()`)
     if (name.test(focused)) return focused
+    seen.push(focused.slice(0, 40))
   }
-  throw new Error(`Tab never reached ${name}`)
+  throw new Error(`Tab never reached ${name}; focus went through: ${[...new Set(seen)].join(' | ')}`)
 }
 
 test('a question is answered from start to feedback with the keyboard alone', async ({ page }) => {
@@ -144,11 +146,18 @@ test('a question is answered from start to feedback with the keyboard alone', as
   await page.keyboard.press('Enter')
   await expect(page.getByRole('radiogroup', { name: 'Select one answer' })).toBeVisible()
   // Into the options, then the arrow keys choose one, as in any radio group.
-  await tabTo(page, /minimumNumberOfCalls|failureRateThreshold|waitDurationInOpenState|slow-call/)
+  // An option's label starts with its letter. The configuration table above can take focus too
+  // (a scrollable region, when it overflows) and mentions the same settings, so match the label.
+  await tabTo(page, /^[A-D](Set|Lower|Shorten) /)
+  // Each key waits for the choice to show, as a person would before pressing the next one.
+  const chosen = page.getByRole('radiogroup', { name: 'Select one answer' }).getByRole('radio', { checked: true })
   await page.keyboard.press('ArrowDown')
+  await expect(chosen).toHaveCount(1)
   await page.keyboard.press('ArrowUp')
+  await expect(chosen).toHaveCount(1)
   await tabTo(page, /sure|uncertain|guess/i)
   await page.keyboard.press('Space')
+  await expect(page.getByRole('group', { name: 'How sure are you?' }).getByRole('radio', { checked: true })).toHaveCount(1)
   await tabTo(page, /^Check answer$/)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: /Finish session|Next question/ })).toBeVisible()
