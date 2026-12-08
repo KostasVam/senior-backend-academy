@@ -73,7 +73,9 @@ describe('comparison and path validation', () => {
 
   it('requires a path to cross foundation domains, end in practice and point at things that exist', async () => {
     const content = await testContent()
-    const question = content.knowledgeById.get('mvcc')!.assessments.find((a) => a.kind === 'question')!.id
+    const practice = (concept: string) =>
+      content.knowledgeById.get(concept)!.assessments.find((a) => a.kind === 'question')!.id
+    const question = practice('mvcc')
     const path = (steps: KnowledgePathInput['steps']): KnowledgePathInput => ({
       id: 'fixture-path',
       title: 'Fixture path',
@@ -92,6 +94,8 @@ describe('comparison and path validation', () => {
             { kind: 'concept', ref: 'transaction-acid', why },
             { kind: 'concept', ref: 'mvcc', why },
             { kind: 'question', ref: question, why },
+            { kind: 'question', ref: practice('storage-and-durability'), why },
+            { kind: 'question', ref: practice('transaction-acid'), why },
           ]),
         ],
       ),
@@ -111,6 +115,22 @@ describe('comparison and path validation', () => {
     expect(bad.some((f) => f.includes('unknown lesson'))).toBe(true)
     expect(bad.some((f) => f.includes('must cross foundation domains'))).toBe(true)
     expect(bad.some((f) => f.includes('must include practice'))).toBe(true)
+
+    // A question practised with support in a lesson of the path is not an independent check after it.
+    const lesson = content.lessons.find((l) => l.segments.some((g) => g.type === 'guided'))!
+    const guided = lesson.segments.flatMap((g) => (g.type === 'guided' ? [g.item.id] : []))[0]!
+    const repeat = await findings(
+      [],
+      [
+        path([
+          { kind: 'concept', ref: 'storage-and-durability', why },
+          { kind: 'concept', ref: 'mvcc', why },
+          { kind: 'lesson', ref: lesson.id, why },
+          { kind: 'question', ref: guided, why },
+        ]),
+      ],
+    )
+    expect(repeat.some((f) => f.includes('practised with support'))).toBe(true)
   })
 })
 

@@ -8,6 +8,7 @@ export default defineVisualizer({
     'Step two Java threads one small step at a time over shared fields. See how count++ loses an update, how synchronized and compareAndSet prevent it, why check-then-act constructs twice, and how two monitors in opposite order deadlock for good.',
   objectives: [
     { concept: 'shared-mutable-state', objective: 'shared-state-race-recognition' },
+    { concept: 'synchronization', objective: 'sync-critical-sections' },
     { concept: 'deadlock', objective: 'dl-conditions' },
     { concept: 'deadlock', objective: 'dl-diagnose' },
     { concept: 'thread', objective: 'thread-dump-states' },
@@ -155,8 +156,8 @@ export default defineVisualizer({
     on: '2026-12-08',
     by: 'second-model',
     checks: ['claims', 'references'],
-    fingerprint: '40e31a976607eaf9',
+    fingerprint: '9b359e6c8c411dda',
     limitations:
-      "2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against JLS SE 21 chapter 17, the Java Tutorials, the AtomicInteger and ThreadMXBean javadocs, and a recorded OpenJDK 17.0.15 experiment; the model's sequentially consistent execution is a stated simplification, and memory-model outcomes beyond it were not tested.",
+      "2026-12-08: the transfer applications and the added sync-critical-sections objective were checked by a second model against the linked content. 2026-12-07: Checked against JLS SE 21 chapter 17, the Java Tutorials, javadocs and a recorded OpenJDK 17.0.15 experiment; the sequentially consistent model is a stated simplification; memory-model outcomes beyond it were not tested.",
   },
 })

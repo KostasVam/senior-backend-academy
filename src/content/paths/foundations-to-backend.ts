@@ -13,16 +13,6 @@ const exercise = step('exercise')
 const design = step('design')
 const incident = step('incident')
 
-const reviewed = (fingerprint: string): KnowledgePathInput['review'] => ({
-  status: 'reviewed',
-  on: '2026-12-07',
-  by: 'second-model',
-  checks: ['claims'],
-  fingerprint,
-  limitations:
-    'Order, step accuracy and practice fit were checked by a second model against the repository content; the referenced items were not re-reviewed.',
-})
-
 const reviewedAgain = (fingerprint: string, limitations: string): KnowledgePathInput['review'] => ({
   status: 'reviewed',
   on: '2026-12-08',
@@ -139,28 +129,28 @@ export default definePaths([
         'kafka-consumer-groups',
         'Add and remove group members and predict which partitions move, where lag builds up and which records are read again after a rebalance.',
       ),
+      concept(
+        'hot-partitions',
+        'Shows where even hashing stops helping: one key, or one tenant, carries so much traffic that its partition is overloaded while the others idle, and more consumers cannot help.',
+      ),
+      lesson(
+        'distributed-hot-partitions',
+        'Works through a hot partition in numbers, reads per-partition lag to find it, and weighs the fixes (key redesign, salting, more partitions) against what each costs in ordering.',
+      ),
       comparison('replication-vs-partitioning', 'Separates splitting data from copying it, which people often mix up.'),
       question('collections-map-002', 'Tests what happens when a key is changed after it was put into a HashMap.'),
       question(
-        'algorithms-complexity-001',
-        'Tests choosing the data structure that turns a quadratic nightly job into a linear one.',
+        'algorithms-complexity-002',
+        'Tests the amortized cost in numbers: the total copying a doubling array does, which is why HashMap resizing stays cheap on average.',
       ),
       question('distsys-scaling-004', 'Tests where the keys of a removed node go on a hash ring.'),
       question(
         'kafka-producers-005',
-        'Foundational check of which ordering a keyed topic gives, before the harder partition-count and hot-key cases.',
+        'Foundational check of which ordering a keyed topic gives, before the harder partition-count case.',
       ),
       question(
         'kafka-producers-004',
         'Tests how a key-based partitioner maps keys before and after a partition increase.',
-      ),
-      question(
-        'kafka-operations-002',
-        'Open-ended and expert level, so expect it to be hard: why adding partitions does not fix one hot key, and what it does to key ordering. No concept here is dedicated to hot partitions; it builds on the two Kafka concepts above.',
-      ),
-      question(
-        'sysdesign-modeling-001',
-        'Tests a hot partition in numbers: one tenant with a large share of writes overloads the node that owns it. Hot partitions have no concept of their own in the registry; this question is where the path makes them concrete.',
       ),
       design(
         'design-vessel-tracking',
@@ -168,8 +158,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      '527aa3801f89732d',
-      'Order and steps checked by a second model against repository content; hot partitions have no dedicated concept, and the expert Kafka question is hard for the audience. Referenced items not re-reviewed.',
+      '1c17a24b4d291399',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
     ),
   },
   {
@@ -214,6 +204,19 @@ export default definePaths([
         'locks-deadlocks',
         'Lock rows from two or three transactions in different orders, predict who waits and who is aborted, then fix the order and see the cycle disappear.',
       ),
+      question('concurrency-jmm-009', 'Foundational check of how a thread starts: run, start, and start called twice.'),
+      question(
+        'concurrency-jmm-005',
+        'Tests visibility when two threads use different monitors, and why caches make it fail.',
+      ),
+      question(
+        'concurrency-jmm-007',
+        'Tests a check-then-put on a concurrent map: each call is atomic, the sequence is not.',
+      ),
+      question(
+        'concurrency-locks-001',
+        'Tests two transfers that block each other forever, and the lock order that prevents it.',
+      ),
       question('databases-tx-011', 'Tests spotting and preventing a lost update.'),
       question('databases-tx-013', 'Tests optimistic locking in a concrete scenario.'),
       design(
@@ -223,8 +226,8 @@ export default definePaths([
       incident('incident-postgres-deadlocks', 'Diagnoses real deadlocks from logs and chooses the fix.'),
     ],
     review: reviewedAgain(
-      '04b9b1ba86057867',
-      'Order, step accuracy and practice fit checked by a second model against the repository content, including the added visualizer steps; referenced items not re-reviewed.',
+      '5770388289794cc4',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
     ),
   },
   {
@@ -253,6 +256,10 @@ export default definePaths([
       concept('http-sessions', 'Adds state to a stateless protocol: cookies and server-side sessions.'),
       comparison('sessions-vs-tokens', 'Weighs server-held sessions against self-contained tokens.'),
       concept('authentication-and-authorization', 'Finishes with who the caller is and what they may do.'),
+      question(
+        'networking-transport-006',
+        'Foundational check that TCP delivers a byte stream, not messages: two writes may arrive as one read.',
+      ),
       question('networking-transport-014', 'Tests handshake failures and where TLS terminates.'),
       question(
         'networking-http-011',
@@ -263,7 +270,10 @@ export default definePaths([
         'Tests the status code for a valid token without permission, which is authentication versus authorization.',
       ),
     ],
-    review: reviewed('e5dbea9f9a2201ed'),
+    review: reviewedAgain(
+      '18013b4c2ab4b593',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
+    ),
   },
   {
     id: 'log-to-effectively-once',
@@ -296,7 +306,6 @@ export default definePaths([
       concept('kafka-partitions-ordering', 'Moves to the log: how it is split for scale and where ordering survives.'),
       concept('consumer-groups-offsets', 'Explains how consumers share partitions and record progress.'),
       concept('delivery-guarantees', 'Derives at-most-once and at-least-once from when the offset is committed.'),
-      comparison('delivery-guarantees-compared', 'Sets at-most-once, at-least-once and effectively-once side by side.'),
       visualizer(
         'kafka-delivery-semantics',
         'Lose an acknowledgement and crash the consumer before and after its commit; predict where a duplicate or a loss appears and which fix removes it.',
@@ -322,6 +331,10 @@ export default definePaths([
         'databases-tx-004',
         'Tests MVCC at READ COMMITTED: what a reader sees of a row another session is updating.',
       ),
+      question(
+        'databases-sql-009',
+        'Tests which constraint rejects each of five bad rows: the integrity the database enforces for you.',
+      ),
       question('distsys-txmsg-006', 'Tests idempotent handling against the outbox pattern.'),
       design('design-idempotency-service', 'Designs a service that makes retried requests safe.'),
       incident(
@@ -330,8 +343,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      '113f4a39e61f10c7',
-      'Reworked path checked by a second model for order, step accuracy and practice fit against repository content; some prerequisites (hash partitioning, message queue) lie outside the path; referenced items not re-reviewed.',
+      '71cf714c61b1b5b4',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed. Some prerequisites (hash partitioning, message queue) lie outside the path.',
     ),
   },
   {
@@ -357,6 +370,10 @@ export default definePaths([
       concept('database-indexes', 'Applies the tree to table rows: what an index stores and what it costs on write.'),
       comparison('btree-vs-hash-index', 'Shows which lookups a B-tree serves that a hash index cannot.'),
       concept('query-execution-plans', 'Lets you see whether the database used the index, and why.'),
+      question(
+        'algorithms-structures-020',
+        'Tests what happens when a full B-tree page receives one more key: the split that keeps the tree balanced.',
+      ),
       question('databases-plans-013', 'Tests what an index on a lookup column changes and what it costs.'),
       question('databases-plans-004', 'Tests choosing an index type for five access patterns.'),
       question('databases-plans-001', 'Tests why a lookup ignores the index on its column.'),
@@ -366,8 +383,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      'a9d3be67f105979c',
-      'Order, step accuracy and practice fit checked by a second model against the repository content, including the added visualizer step; referenced items not re-reviewed.',
+      '9ad8ca7b1cabe552',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
     ),
   },
   {
@@ -404,12 +421,17 @@ export default definePaths([
         'Push and pop frames, let objects outlive their method and predict what the collector can reclaim; note why resident memory differs from live data.',
       ),
       question(
-        'java-runtime-006',
-        'Tests placing each kind of data in the right JVM memory area, now that you have watched stack and heap behave.',
+        'sysdesign-scaling-010',
+        'Tests why the same loop runs faster on sorted data: branch prediction in the pipeline.',
       ),
       question(
-        'java-gc-005',
-        'Tests choosing a reference type for each retention need, which depends on how reachability decides reclamation.',
+        'java-runtime-011',
+        'Tests what starting the same program twice gives: two processes with separate memory.',
+      ),
+      question('java-runtime-013', 'Tests why the virtual size of a JVM can be twenty times its resident size.'),
+      question(
+        'java-runtime-006',
+        'Tests placing each kind of data in the right JVM memory area, now that you have watched stack and heap behave.',
       ),
       question('java-gc-014', 'Tests defining a managed memory leak and why the collector keeps the memory.'),
       incident(
@@ -422,8 +444,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      '517356457796d31c',
-      'Order, step accuracy and incident fit checked by a second model against repository content; the thread prerequisite of stack-and-heap is outside the path; referenced items not re-reviewed.',
+      '24424f2baf466216',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed. The thread prerequisite of stack-and-heap is outside the path.',
     ),
   },
   {
@@ -454,13 +476,29 @@ export default definePaths([
       concept('timeouts', 'Bounds each stage: connect, read, pool acquisition and the overall deadline.'),
       concept(
         'retries-backoff',
-        'Recovers from transient failures with bounded, jittered retries, but only when repeating the call is safe. Its objectives also introduce retry budgets, circuit breakers and load shedding; there is no dedicated circuit-breaker or cascading-failure concept.',
+        'Recovers from transient failures with bounded, jittered retries, but only when repeating the call is safe, and within a budget so that retries do not multiply the load.',
       ),
       concept(
         'server-thread-pool',
         'Shows what a slow dependency does to the caller: bounded threads fill up and the caller becomes slow too.',
       ),
+      concept(
+        'cascading-failure',
+        'Follows the slowdown upstream: exhausted threads, growing queues and retries at every tier turn one slow dependency into an outage of the callers, and recovery can stall.',
+      ),
+      concept(
+        'circuit-breakers',
+        'Adds the protection that stops calling a dependency that is failing: closed, open and half-open states, and how a breaker composes with timeouts and retries.',
+      ),
+      lesson(
+        'resilience-circuit-breakers-and-cascading-failure',
+        'Traces a breaker through its states and a cascade in numbers, with practice on thread exhaustion, retry amplification and load shedding.',
+      ),
       question('networking-transport-011', 'Tests the order of events in a name lookup with nothing cached.'),
+      question(
+        'networking-transport-006',
+        'Foundational check that TCP delivers a byte stream, not messages: two writes may arrive as one read.',
+      ),
       question(
         'networking-transport-013',
         'Foundational check of what a completed TLS handshake does and does not give a client.',
@@ -471,18 +509,6 @@ export default definePaths([
         'Tests which HTTP methods are safe and idempotent, which decides what a client may repeat.',
       ),
       question('distsys-resilience-010', 'Tests which failures to retry and which calls may be repeated.'),
-      question(
-        'distsys-resilience-007',
-        'Tests how a slow dependency exhausts the threads of a caller that has no protection.',
-      ),
-      question(
-        'distsys-resilience-002',
-        'Tests how retries at several layers multiply the load on the dependency that is already struggling.',
-      ),
-      question(
-        'distsys-resilience-001',
-        'Tests matching each failure dynamic to its mechanism: jitter, bulkhead, circuit breaker and load shedding. This is where circuit breakers are first named in the path as a question topic.',
-      ),
       exercise(
         'exercise-py-retry-backoff',
         'Implements retry with capped exponential backoff and jitter for transient errors only.',
@@ -493,8 +519,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      '764aac0f0cc13bd7',
-      'Order, step accuracy and practice fit checked by a second model against repository content; circuit breakers and cascading failure have no dedicated concept and appear only within retries-backoff and questions. Referenced items not re-reviewed.',
+      '28b410822883504e',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
     ),
   },
   {
@@ -510,9 +536,10 @@ export default definePaths([
         'processes-threads-async',
         'Contrasts processes, threads and asynchronous code by what they share and cost.',
       ),
+      concept('shared-mutable-state', 'Names the hazard created by sharing: races, lost updates and stale reads.'),
       concept(
-        'shared-mutable-state',
-        'Names the hazard created by sharing: races, lost updates and stale reads, and the tools that prevent them (monitors, volatile, atomics, immutability). Synchronization has no concept of its own; it is covered here and in the visualizer.',
+        'synchronization',
+        'Adds the tools that make sharing safe: critical sections, locks, monitors, semaphores and condition variables, and where to draw the boundary of a lock.',
       ),
       concept(
         'deadlock',
@@ -523,8 +550,16 @@ export default definePaths([
         'Step two threads over shared fields and predict when count++ loses an update, how synchronized and compareAndSet prevent it, and how two monitors deadlock.',
       ),
       concept(
+        'executors-thread-pools',
+        'Separates tasks from threads: a pool reuses a bounded set of threads fed by a queue, with a rejection policy, and is sized differently for CPU-bound and I/O-bound work.',
+      ),
+      lesson(
+        'concurrency-synchronization-and-thread-pools',
+        'Works through a lost update and its fix, then sizes a pool and finds the limit a connection pool puts on it, with practice on locks, semaphores, starvation and shutdown.',
+      ),
+      concept(
         'server-thread-pool',
-        'Bounds the threads of a server: core and maximum size, queue and rejection policy of an executor, and what happens when all threads are busy or waiting. There is no separate executors concept.',
+        'Applies the executor model to a server: request threads, their queue, and what happens when all of them are busy or waiting.',
       ),
       concept(
         'db-connection-pool',
@@ -534,16 +569,12 @@ export default definePaths([
         'the-life-of-a-request',
         'Puts both pools in one request path, so you can see where a request queues when one is exhausted.',
       ),
+      question('java-runtime-011', 'Tests what starting the same program twice gives: two processes, nothing shared.'),
       question('java-runtime-012', 'Tests what the threads of one process share and what each has of its own.'),
-      question('concurrency-jmm-002', 'Tests locating the unsynchronised update that loses counts under load.'),
       question('concurrency-locks-001', 'Tests reading a thread dump with two blocked threads and removing the cycle.'),
       question(
         'concurrency-executors-002',
         'Tests how a slow downstream call fills a fixed pool and starves unrelated requests.',
-      ),
-      question(
-        'spring-web-004',
-        'Tests what the eleventh request experiences when all ten pooled connections are in use.',
       ),
       question('databases-ops-005', 'Tests sizing the pool from request rate and connection hold time.'),
       incident(
@@ -552,8 +583,8 @@ export default definePaths([
       ),
     ],
     review: reviewedAgain(
-      '0295af8e70118f1b',
-      'Order, step accuracy and incident fit checked by a second model against repository content; synchronization and executors are covered only inside other concepts and a visualizer. Referenced items not re-reviewed.',
+      '073de5c144405477',
+      'Order, step accuracy and practice fit checked by a second model against repository content after the Part 5.1 changes; referenced items not re-reviewed.',
     ),
   },
   {

@@ -111,6 +111,35 @@ export function validateExplorer(
           if (c) domains.add(c.domain)
         }
     }
+    // An item a lesson of the path practises with support is not an independent check afterwards.
+    const assisted = new Set(
+      p.steps
+        .filter((s) => s.kind === 'lesson')
+        .flatMap((s) => lessons.get(s.ref)?.segments ?? [])
+        .flatMap((g) => (g.type === 'guided' ? [g.item.id] : [])),
+    )
+    // Every concept on the path should be assessed by practice the path offers, directly or in its lessons.
+    const offered = new Set(
+      p.steps.flatMap((s) =>
+        PRACTICE.has(s.kind)
+          ? [s.ref]
+          : s.kind === 'lesson'
+            ? (lessons.get(s.ref)?.segments ?? []).flatMap((g) =>
+                'item' in g ? [g.item.id] : 'items' in g ? g.items.map((i) => i.id) : [],
+              )
+            : [],
+      ),
+    )
+    for (const s of p.steps) {
+      const c = s.kind === 'concept' ? concepts.get(s.ref) : undefined
+      if (c && !c.assessments.some((a) => offered.has(a.id)))
+        add({ level: 'warning', where, message: `concept ${s.ref} has no practice on this path that is mapped to it` })
+    }
+    for (const s of p.steps)
+      if (PRACTICE.has(s.kind) && assisted.has(s.ref))
+        error(
+          `step ${s.kind}:${s.ref} is practised with support in a lesson of this path, so it cannot check independently here`,
+        )
     if (domains.size < 2) error(`a knowledge path must cross foundation domains; it touches ${domains.size}`)
     if (!p.steps.some((s) => PRACTICE.has(s.kind)))
       error('a knowledge path must include practice that produces evidence (a question, exercise, design or incident)')

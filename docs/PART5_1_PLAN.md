@@ -30,7 +30,7 @@ The figures match the Part 5 report and the generated README statistics.
 | ------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done        |
 | P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done        |
-| P5.1.3  | Journeys and resource integration                                                                | not started |
+| P5.1.3  | Journeys and resource integration                                                                | done        |
 | P5.1.4  | Usability inspection and accessibility                                                           | not started |
 | P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
 | P5.1.6  | Persistence, offline and security regression                                                     | not started |
@@ -183,3 +183,67 @@ mappings that did not exercise their objective. Status is `reviewed` by `second-
 none is marked verified, and no person has reviewed this content. The lesson's Java lock
 example was compiled and run with JDK 17 (eight threads, 800,000 increments, none lost); the
 other code shown is not executed.
+
+## P5.1.3: Journeys and resource integration
+
+### Journeys 3, 4 and 6
+
+| Journey                                     | Path                                   | Added                                                                         | Removed                                                                           |
+| ------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Data structures to distributed partitioning | `hash-function-to-partitioned-cluster` | `hot-partitions`, its lesson, a question on amortized cost                    | two hot-key questions now inside the lesson; one question to stay within 20 steps |
+| Networking to production resilience         | `dns-to-resilient-call`                | `cascading-failure`, `circuit-breakers`, their lesson, a TCP question         | three questions now inside the lesson                                             |
+| Concurrency to resource management          | `process-to-saturated-pool`            | `synchronization`, `executors-thread-pools`, their lesson, a process question | two questions now inside the lesson, one of them practised there with support     |
+
+The notes saying that these steps had no concept of their own were removed from the steps
+and the review records.
+
+### Audit of all paths
+
+Every path was checked with the content index for three properties. Before this package:
+
+- 15 concept steps in 8 of the 10 paths had no practice on the path that is mapped to them
+  (counting the items in the path's lessons); `thread-to-safe-update` alone had five.
+- Two practice steps were not mapped to any concept of their path
+  (`design-vessel-tracking`, `distsys-resilience-001`).
+- Two practice steps repeated an item that a lesson of the same path practises with support
+  (`java-gc-005`, `spring-web-004`), so the path offered as a check an item the learner had
+  just been guided through.
+
+Each gap was closed with an existing question already mapped to that concept in the
+registry, chosen at the level of the path's audience; the two assisted repeats were removed.
+`distsys-resilience-001` is now mapped through the new resilience concepts. Mapping the
+vessel-tracking design to `hot-partitions` was proposed and rejected in review: the design
+partitions by vessel id, which hashes evenly, and its hot cells are in the spatial index, not
+in a partition; it stays on the path as the application of partitioning by key, without
+evidence for a path concept. Paths stay within the 20-step limit by removing steps that the new lessons
+cover. Eight other repeats are left: those items appear in an independent stage of a lesson
+on the path (quick check, recall, application, transfer), so a later attempt after a delay
+is legitimate retrieval practice.
+
+Two validation rules keep this true: a path step that a lesson of the same path practises
+with support is an error; a concept step without mapped practice on its path is a warning.
+`npm run content:validate` now reports neither.
+
+### Discoverability
+
+Checked against the existing pages rather than new features:
+
+- **Concept to practice:** a concept page lists the lessons that teach it, its mapped items,
+  the visualizers that teach it and Test Out. The five new concepts each have a lesson and at least two questions.
+- **Incident to prerequisites:** incident and design pages show the concepts they exercise
+  and "Assumes you know" from those concepts' prerequisites (`LabConnections`); the new
+  concepts now appear there for the incidents mapped to them.
+- **Visualizer to assessment:** every visualizer's three "Check yourself" questions are
+  mapped in the registry to a concept the visualizer teaches (12 of 12). The thread
+  interleaving visualizer now also teaches `synchronization` (critical sections), so it is
+  offered from that concept's page.
+
+### Assessment integrity
+
+- An item appears in at most one step of a lesson; the validator does not check worked
+  examples' `next`, and the reviewer removed two `next` references that repeated a practice
+  item in the same lesson.
+- Mappings were reviewed for the dimensions they claim; in P5.1.2 the reviewers removed two
+  mappings as stretched, moved one to a better objective and corrected the dimensions of two.
+- The path changes, the new mapping and the visualizer objective were reviewed by a separate
+  model instance (not a person).
