@@ -37,10 +37,14 @@ export function DashboardPage() {
   const dueWeek = [...reviews.values()].filter((r) => r.dueAt > t && r.dueAt < t + 7 * 86_400_000 && content.questionById.has(r.itemId)).length
   const modules = CURRICULUM.map((m) => ({ m, mm: mastery.modules.get(m.id) })).filter((r): r is { m: (typeof CURRICULUM)[number]; mm: NonNullable<typeof r.mm> } => Boolean(r.mm))
   const tested = modules.filter((r) => r.mm.itemsAttempted > 0)
-  const strongest = [...tested].sort((a, b) => b.mm.mastery - a.mm.mastery).slice(0, 3)
   const weakest = [...tested]
     .filter((r) => r.mm.state !== 'strong')
     .sort((a, b) => a.mm.mastery - b.mm.mastery)
+    .slice(0, 3)
+  // A module is never listed as both strongest and needing work, and nothing at 0% is "strong".
+  const strongest = [...tested]
+    .filter((r) => r.mm.mastery > 0 && !weakest.includes(r))
+    .sort((a, b) => b.mm.mastery - a.mm.mastery)
     .slice(0, 3)
   const recentMistakes = [...history.values()]
     .filter((h) => !h.lastCorrect && h.last.itemKind === 'question')
@@ -95,9 +99,16 @@ export function DashboardPage() {
                 </>
               )}
             </div>
-            <ButtonLink variant="primary" icon="play" to="/plan">
-              {today.next ? 'Open today’s plan' : 'See the plan'}
-            </ButtonLink>
+            {today.next ? (
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink variant="primary" icon="play" to={`/plan?start=${encodeURIComponent(today.next.key)}`}>
+                  Start
+                </ButtonLink>
+                <ButtonLink to="/plan">See today’s plan</ButtonLink>
+              </div>
+            ) : (
+              <ButtonLink to="/plan">See the plan</ButtonLink>
+            )}
           </div>
         </Card>
       ) : (
@@ -261,7 +272,7 @@ export function DashboardPage() {
             <Card>
               <CardHeader title="Strongest and weakest" description="Among tested modules only" />
               <div className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                <ModuleList title="Strongest" rows={strongest} empty="" />
+                <ModuleList title="Strongest" rows={strongest} empty="No module stands out yet." />
                 <ModuleList title="Needs work" rows={weakest} empty="Every tested module is strong." />
               </div>
             </Card>

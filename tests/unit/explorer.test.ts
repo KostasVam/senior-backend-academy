@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { validateExplorer } from '@/content-tools/explorer'
 import type { ComparisonInput, KnowledgePathInput, KnowledgePath } from '@/domain/content/explorer'
-import { comparisonsOf, pathProgress, pathsThrough } from '@/domain/concepts/paths'
+import { comparisonsOf, nextPathStep, pathProgress, pathsThrough } from '@/domain/concepts/paths'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import { testContent } from '../helpers'
 
@@ -169,5 +169,15 @@ describe('path progress', () => {
     const concept = lesson.objectives[0]!.concept
     const viaLesson: KnowledgePath = { ...path, steps: [{ kind: 'lesson', ref: lesson.id, why: 'w' }] }
     expect(pathsThrough(concept, [viaLesson], content.lessons)).toHaveLength(1)
+  })
+})
+
+describe('where to continue a path (usability finding U13)', () => {
+  it('starts at the beginning, then continues at the study steps before the first step not yet shown', () => {
+    expect(nextPathStep(['none', 'reading', 'none'])).toBe(0)
+    expect(nextPathStep(['reading', 'none'])).toBe(0)
+    expect(nextPathStep(['shown', 'reading', 'reading', 'tried', 'none'])).toBe(1)
+    expect(nextPathStep(['shown', 'shown', 'none'])).toBe(2)
+    expect(nextPathStep(['shown', 'reading', 'shown'])).toBeUndefined()
   })
 })

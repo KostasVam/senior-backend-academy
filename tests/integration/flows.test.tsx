@@ -323,6 +323,9 @@ describe('concepts and Test Out', () => {
     expect(session.itemIds.length).toBeGreaterThanOrEqual(2)
 
     await user.click(await screen.findByRole('button', { name: 'End session' }, { timeout: 5000 }))
+    // Ending with questions unanswered asks first.
+    expect(await screen.findByText('End this session?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'End and see the report' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/session/${session.id}/report`))
     expect(await screen.findByText('Test Out results')).toBeInTheDocument()
     expect(screen.getByText('Not assessed')).toBeInTheDocument()

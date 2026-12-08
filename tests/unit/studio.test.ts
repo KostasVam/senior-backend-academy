@@ -16,6 +16,7 @@ import {
   STAGE_BY_ID,
   STAGES,
   stageOfSection,
+  stageHasInput,
   stageTouched,
   switchMode,
 } from '@/domain/studio/stages'
@@ -83,6 +84,14 @@ describe('Studio workflow stages', () => {
     // A withdrawn entry no longer counts.
     const withdrawn = setEntryStatus(withConstraint, 'c1', 'withdrawn', 6)
     expect(stageTouched(scenario, workspace(scenario.id, { studio: withdrawn }), constraints)).toBe(false)
+  })
+
+  it('does not count a stage that is only read as written (usability finding U15)', () => {
+    const problem = STAGE_BY_ID.get('problem')!
+    const readOnly = content.designs.find((d) => d.sections.problem.prompts.length === 0)!
+    expect(stageHasInput(readOnly, problem)).toBe(false)
+    expect(stageTouched(readOnly, workspace(readOnly.id), problem)).toBe(false)
+    expect(stageHasInput(readOnly, STAGE_BY_ID.get('functional')!)).toBe(true)
   })
 })
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useMeta } from '@/app/store'
 import { now } from '@/domain/clock'
 import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPreview } from '@/domain/persistence/exportImport'
@@ -27,6 +27,13 @@ export function SettingsPage() {
   const attempts = useApp((s) => s.attempts.length)
   const fileInput = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
+  // The choice opens below the fold: bring it into view and move focus to it.
+  const previewRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!preview) return
+    previewRef.current?.scrollIntoView?.({ block: 'center' })
+    previewRef.current?.focus({ preventScroll: true })
+  }, [preview])
   const [message, setMessage] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState('')
 
@@ -130,6 +137,7 @@ export function SettingsPage() {
           </div>
 
           {preview && (
+            <div ref={previewRef} tabIndex={-1} className="outline-none">
             <Callout tone="info" title="Import this file?">
               <ul className="mt-1 list-disc space-y-0.5 pl-5">
                 <li>
@@ -154,6 +162,7 @@ export function SettingsPage() {
                 <Button onClick={() => setPreview(null)}>Cancel</Button>
               </div>
             </Callout>
+            </div>
           )}
 
           <div className="border-t border-line pt-4">

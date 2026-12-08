@@ -24,7 +24,7 @@ describe('route smoke test', () => {
     renderAt(to)
     const heading = await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
     expect(heading).toBeInTheDocument()
-    expect(screen.queryByText(/Something went wrong on this page/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Something went wrong on this page|This page could not be loaded/)).not.toBeInTheDocument()
     // Every navigation entry is reachable from the shell.
     expect(screen.getAllByRole('link', { name: new RegExp(NAV[0]!.label) }).length).toBeGreaterThan(0)
   })
@@ -32,7 +32,7 @@ describe('route smoke test', () => {
   it.each(['/modules/kafka', '/lab/design-url-shortener', '/incidents/incident-redis-cache-stampede', '/question/concurrency-jmm-001'])('%s renders a detail page', async (to) => {
     renderAt(to)
     expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByText(/Something went wrong on this page/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Something went wrong on this page|This page could not be loaded/)).not.toBeInTheDocument()
   })
 
   it('shows a not-found page for unknown paths', async () => {

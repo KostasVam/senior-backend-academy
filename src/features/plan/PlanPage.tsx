@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { recordEvents, updateSettings, useApp, useMeta } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
 import { GOAL_BY_ID, GOALS } from '@/content/goals'
@@ -323,6 +323,19 @@ export function PlanPage() {
     events: events.filter((e) => e.at >= dayStart),
   }
 
+  // The dashboard's "Start" links here with the activity to start, so one click begins it.
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('start')
+  const autoStart = useStartActivity()
+  useEffect(() => {
+    if (!requested || !daily) return
+    setParams({}, { replace: true })
+    const activity = [...daily.activities, ...daily.extra].find((a) => a.key === requested)
+    if (activity) autoStart.start(activity)
+    // Runs once per request; autoStart is a new object on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requested, daily])
+
   if (!plan) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
@@ -360,6 +373,11 @@ export function PlanPage() {
           </>
         }
       />
+      {autoStart.error && (
+        <Callout tone="warn" title="That activity could not be started">
+          {autoStart.error}
+        </Callout>
+      )}
       {editing && (
         <Card>
           <PlanSettingsForm settings={plan} onChange={save} />

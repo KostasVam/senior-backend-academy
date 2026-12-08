@@ -50,7 +50,7 @@ export const STAGES: readonly Stage[] = [
     sections: ['problem'],
     panels: [],
     guidance:
-      'Restate the problem in your own words and name who uses the system. In an interview, this is where you ask what matters most before designing anything.',
+      'Read the problem, then say it back in your own words and name who uses the system; the next stages are where you write. In an interview, this is where you ask what matters most before designing anything.',
   },
   {
     id: 'functional',
@@ -242,10 +242,23 @@ export function sectionDone(scenario: SystemDesignScenario, ws: DesignWorkspace,
   return Boolean(ws.sectionAnswers[k]?.trim()) || scenario.sections[k].prompts.length === 0
 }
 
+/** Lab sections of a stage that ask for input: a section without prompts is only read. */
+function writableSections(scenario: SystemDesignScenario, stage: Stage): SectionKey[] {
+  return stage.sections.filter((k) => k === 'capacity' || k === 'architecture' || scenario.sections[k].prompts.length > 0)
+}
+
+/** Whether a stage has anything to write for this scenario; a stage that is only read is not counted. */
+export function stageHasInput(scenario: SystemDesignScenario, stage: Stage): boolean {
+  return stage.sections.length === 0 || writableSections(scenario, stage).length > 0
+}
+
 /** Whether anything has been written for a stage. Progress only: it carries no credit. */
 export function stageTouched(scenario: SystemDesignScenario, ws: DesignWorkspace, stage: Stage): boolean {
   // A stage with lab sections follows them; the others count once any of their panels has content.
-  if (stage.sections.length > 0) return stage.sections.every((k) => sectionDone(scenario, ws, k))
+  if (stage.sections.length > 0) {
+    const writable = writableSections(scenario, stage)
+    return writable.length > 0 && writable.every((k) => sectionDone(scenario, ws, k))
+  }
   const studio = studioOf(ws)
   const view = stage.register
   return (

@@ -376,6 +376,11 @@ export function LessonPage() {
       </aside>
 
       <div className="order-1 min-w-0 lg:order-2">
+        {/* On narrow screens the outline, with the title, follows the step; name the lesson above it.
+            Screen readers already met the title as the page heading, so this line is hidden from them. */}
+        <p aria-hidden="true" className="mb-2 truncate text-sm font-semibold lg:hidden">
+          {lesson.title}
+        </p>
         <Card className="p-4 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <Badge>{TYPE_LABEL[segment.type]}</Badge>

@@ -55,6 +55,18 @@ export function pathProgress(path: KnowledgePath, evidence: PathEvidence): PathP
 }
 
 /**
+ * Where to continue a path: the first concept or practice step without a correct answer, preceded
+ * by the study steps (lessons, comparisons, simulations) placed just before it. Undefined when
+ * every countable step has been answered correctly.
+ */
+export function nextPathStep(statuses: readonly StepStatus[]): number | undefined {
+  let i = statuses.findIndex((s) => s !== 'reading' && s !== 'shown')
+  if (i < 0) return undefined
+  while (i > 0 && statuses[i - 1] === 'reading') i--
+  return i
+}
+
+/**
  * Delayed retrieval for a path: which of its practice items the spaced-repetition schedule
  * (replayed from attempts) will bring back, and when. Nothing is scheduled by the path itself.
  */

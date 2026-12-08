@@ -47,6 +47,14 @@ export function ReportPage() {
     const a = attemptByItem.get(q.id)
     return !a || !isCorrect(a) || a.confidence === 'guessed'
   })
+  // The label says what the list holds: unanswered questions are not "missed".
+  const answeredMissed = missed.length - unanswered.length
+  const practiseLabel =
+    unanswered.length === 0
+      ? `Practise the ${missed.length} missed or guessed`
+      : answeredMissed === 0
+        ? `Practise the ${missed.length} unanswered`
+        : `Practise the ${missed.length} missed, guessed or unanswered`
 
   // Per-module breakdown (all modes); diagnostic adds its own domain view.
   const modules = CURRICULUM.filter((m) => questions.some((q) => q.module === m.id))
@@ -81,7 +89,7 @@ export function ReportPage() {
           <>
             {missed.length > 0 && session.mode !== 'diagnostic' && (
               <Button variant="primary" onClick={practiseMissed}>
-                Practise the {missed.length} missed or guessed
+                {practiseLabel}
               </Button>
             )}
             {session.mode === 'diagnostic' && (

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useMeta, useDerived } from '@/app/store'
 import type { MetaIndex } from '@/content/repository'
 import type { PathStep, PathStepKind } from '@/domain/content/explorer'
-import { pathProgress, pathReviews, type StepStatus } from '@/domain/concepts/paths'
+import { nextPathStep, pathProgress, pathReviews, type StepStatus } from '@/domain/concepts/paths'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
 import { RichText } from '@/ui/RichText'
 import { Badge, ButtonLink, Card, EmptyState, PageHeader, type Tone } from '@/ui/primitives'
@@ -133,6 +133,7 @@ export function PathPage() {
   if (!path) return <EmptyState title="Path not found" action={<ButtonLink to="/paths">All paths</ButtonLink>} />
   const progress = pathProgress(path, derived)
   const later = pathReviews(path, derived.reviews, derived.computedAt)
+  const next = nextPathStep(progress.statuses)
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
@@ -156,6 +157,17 @@ export function PathPage() {
           {progress.tried ? `, not yet correct on ${progress.tried}` : ''}. Lessons, comparisons and simulations are
           study and are not counted.
         </p>
+        {next !== undefined && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <p>
+              <span className="font-medium">{progress.shown || progress.tried ? 'Next in order: ' : 'Start here: '}</span>
+              step {next + 1}, {stepTarget(path.steps[next]!, content).title}
+            </p>
+            <ButtonLink variant="primary" icon="play" to={stepTarget(path.steps[next]!, content).to}>
+              {progress.shown || progress.tried ? 'Continue' : 'Start'}
+            </ButtonLink>
+          </div>
+        )}
       </Card>
       <Card>
         <ol className="divide-y divide-line">

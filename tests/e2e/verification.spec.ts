@@ -115,6 +115,45 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
   }
 })
 
+test('every page is titled after its main heading', async ({ page }) => {
+  // Part 5.1: the document title used to be the same on every page (WCAG 2.4.2).
+  for (const hash of ['/', '/today', '/concepts/circuit-breakers', '/question/distsys-resilience-014', '/paths/dns-to-resilient-call']) {
+    await open(page, hash)
+    const heading = (await page.getByRole('heading', { level: 1 }).first().textContent())!.trim()
+    await expect(page).toHaveTitle(`${heading} · Senior Backend Academy`)
+  }
+})
+
+/** Presses Tab until the focused element's label or text matches, as a keyboard user would. */
+async function tabTo(page: Page, name: RegExp) {
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press('Tab')
+    const focused = await page.evaluate<string>(`(() => {
+      const el = document.activeElement;
+      if (!el) return '';
+      return (el.getAttribute('aria-label') || el.closest('label')?.textContent || el.textContent || '').replace(/\\s+/g, ' ').trim();
+    })()`)
+    if (name.test(focused)) return focused
+  }
+  throw new Error(`Tab never reached ${name}`)
+}
+
+test('a question is answered from start to feedback with the keyboard alone', async ({ page }) => {
+  await open(page, '/question/distsys-resilience-014')
+  await tabTo(page, /^Answer this question$/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('radiogroup', { name: 'Select one answer' })).toBeVisible()
+  // Into the options, then the arrow keys choose one, as in any radio group.
+  await tabTo(page, /minimumNumberOfCalls|failureRateThreshold|waitDurationInOpenState|slow-call/)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await tabTo(page, /sure|uncertain|guess/i)
+  await page.keyboard.press('Space')
+  await tabTo(page, /^Check answer$/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: /Finish session|Next question/ })).toBeVisible()
+})
+
 test('visualizer controls work by keyboard under forced colours and reduced motion', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
   await open(page, '/visualizers/locks-deadlocks')

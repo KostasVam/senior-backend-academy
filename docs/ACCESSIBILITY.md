@@ -81,6 +81,27 @@ with Edge's emulation of one dark palette only, and the Studio canvas remains po
 (its outline panel and keyboard-driven connections graph are the alternatives). Axe passing is
 not a manual verification.
 
+## Part 5.1 (P5.1.4)
+
+- **Page titles (WCAG 2.4.2, level A).** Every page had the same document title. The title now
+  follows the page's main heading ("Circuit breakers · Senior Backend Academy"), including
+  headings that appear after content loads (`src/app/pageTitle.ts`; unit test and a browser
+  test over five pages).
+- **Keyboard.** A browser test answers a question from its page to feedback with Tab, arrow
+  keys, Space and Enter only, without the app's shortcuts.
+- **Errors.** A page whose code cannot be downloaded is reported inside the shell, so the
+  navigation stays reachable, with a reload button and the technical message collapsed.
+- **Focus.** Choosing a progress file moves focus to the import choice. A disabled "Lock
+  baseline design" button is described by the reason it is disabled (`aria-describedby`).
+- **Automated checks** now also cover two new concept pages, the three new lessons at their
+  diagram steps, a reworked path, a question with a table exhibit, mock interviews and the
+  Code Lab list, in both themes: no violations.
+
+Still not available in this environment: a screen reader, real browser zoom, Windows
+high-contrast themes and touch devices. The usability inspection
+(`docs/USABILITY_INSPECTION.md`) was an expert inspection by a model, not a study with
+learners or with assistive technology users.
+
 ## Still to check by hand
 
 - A full pass with a screen reader (NVDA or VoiceOver) through a lesson, a practice session and

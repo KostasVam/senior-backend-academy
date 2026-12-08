@@ -378,7 +378,7 @@ export function SessionPage() {
             </Button>
           )}
           {immediate && (
-            <Button variant="ghost" onClick={finish}>
+            <Button variant="ghost" onClick={() => (unanswered > 0 ? setConfirming(true) : finish())}>
               End session
             </Button>
           )}
@@ -386,7 +386,7 @@ export function SessionPage() {
       </div>
 
       {confirming && (
-        <Callout tone={unanswered ? 'warn' : 'info'} title="Submit this session?" className="mt-4">
+        <Callout tone={unanswered ? 'warn' : 'info'} title={immediate ? 'End this session?' : 'Submit this session?'} className="mt-4">
           <p>
             {unanswered ? `${unanswered} of ${questions.length} questions are unanswered and will be reported as not attempted. ` : 'Every question has an answer. '}
             {withoutConfidence > 0 && `${withoutConfidence} answer${withoutConfidence > 1 ? 's have' : ' has'} no confidence level and will be recorded as uncertain. `}
@@ -394,7 +394,7 @@ export function SessionPage() {
           </p>
           <div className="mt-3 flex gap-2">
             <Button variant="primary" onClick={finish}>
-              Submit and see the report
+              {immediate ? 'End and see the report' : 'Submit and see the report'}
             </Button>
             <Button onClick={() => setConfirming(false)}>Keep working</Button>
           </div>

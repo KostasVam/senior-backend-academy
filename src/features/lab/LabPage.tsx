@@ -13,6 +13,7 @@ import {
   recordedMode,
   STAGE_BY_ID,
   STAGES,
+  stageHasInput,
   stageTouched,
   studioOf,
   switchMode,
@@ -118,7 +119,8 @@ export function LabPage() {
   const stageIndex = stage ? STAGES.indexOf(stage) : -1
   const views: View[] = [...STAGES.map((s) => s.id), 'injections', 'results']
   const position = views.indexOf(view)
-  const done = STAGES.filter((s) => stageTouched(scenario, ws, s)).length
+  const writable = STAGES.filter((s) => stageHasInput(scenario, s))
+  const done = writable.filter((s) => stageTouched(scenario, ws, s)).length
 
   const lockBaseline = () => {
     const t = now()
@@ -268,7 +270,7 @@ export function LabPage() {
           </ol>
           <div className="mt-4 space-y-2 max-lg:hidden">
             <p className="text-xs text-muted">
-              {done} of {STAGES.length} stages written
+              {done} of {writable.length} stages written
             </p>
             {!locked && (
               <Button
@@ -278,9 +280,15 @@ export function LabPage() {
                 icon="lock"
                 onClick={lockBaseline}
                 disabled={!ws.graph.nodes.length}
+                aria-describedby={ws.graph.nodes.length ? undefined : 'lock-needs'}
               >
                 Lock baseline design
               </Button>
+            )}
+            {!locked && !ws.graph.nodes.length && (
+              <p id="lock-needs" className="text-xs text-muted">
+                Draw at least one component in the architecture stage to lock the design.
+              </p>
             )}
             {ws.phase === 'baseline-locked' && (
               <Button variant="primary" size="sm" className="w-full" onClick={reveal}>

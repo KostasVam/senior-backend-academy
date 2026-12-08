@@ -58,6 +58,16 @@ const ROUTES = [
   '/bookmarks',
   '/question/collections-map-001',
   '/settings',
+  // Part 5.1: the new concepts, their lessons and journeys, and pages not covered before.
+  '/concepts/circuit-breakers',
+  '/concepts/hot-partitions',
+  '/lessons/resilience-circuit-breakers-and-cascading-failure?segment=breaker-states-diagram',
+  '/lessons/concurrency-synchronization-and-thread-pools?segment=pool-submission-table',
+  '/lessons/distributed-hot-partitions?segment=partition-load-picture',
+  '/paths/process-to-saturated-pool',
+  '/question/distsys-resilience-014',
+  '/interviews',
+  '/code',
 ]
 
 async function loadFixture(page: Page) {

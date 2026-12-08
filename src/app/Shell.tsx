@@ -7,6 +7,7 @@ import { useHotkeys } from '@/ui/useHotkeys'
 import { startBackgroundWork } from './background'
 import { CommandPalette } from './CommandPalette'
 import { NAV, NAV_GROUPS, SECONDARY_NAV, type NavEntry } from './nav'
+import { syncTitleWithHeading } from './pageTitle'
 import { updateSettings, useApp } from './store'
 
 function NavItem({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => void }) {
@@ -76,6 +77,9 @@ export function Shell() {
     setMenuFor(location.pathname)
     setMenuOpen(false)
   }
+
+  // Each page is titled after its main heading (index.html holds the application's name).
+  useEffect(() => (main.current ? syncTitleWithHeading(main.current, 'Senior Backend Academy') : undefined), [])
 
   // Move focus to the page on navigation so screen-reader users hear the new page.
   useEffect(() => {
@@ -148,6 +152,8 @@ export function Shell() {
             </li>
           ))}
         </ul>
+        {/* A fade at the bottom shows that the list continues below the fold (Settings, More). */}
+        <div aria-hidden="true" className="pointer-events-none sticky bottom-0 -mb-3 h-8 bg-linear-to-t from-surface to-transparent" />
       </nav>
       <div className="border-t border-line px-3 py-2">
         <ThemeToggle />

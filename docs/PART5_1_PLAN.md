@@ -31,7 +31,7 @@ The figures match the Part 5 report and the generated README statistics.
 | P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done        |
 | P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done        |
 | P5.1.3  | Journeys and resource integration                                                                | done        |
-| P5.1.4  | Usability inspection and accessibility                                                           | not started |
+| P5.1.4  | Usability inspection and accessibility                                                           | done        |
 | P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
 | P5.1.6  | Persistence, offline and security regression                                                     | not started |
 | P5.1.7  | Documentation, release, Part 6 readiness                                                         | not started |
@@ -247,3 +247,32 @@ Checked against the existing pages rather than new features:
   mappings as stretched, moved one to a better objective and corrected the dimensions of two.
 - The path changes, the new mapping and the visualizer objective were reviewed by a separate
   model instance (not a person).
+
+## P5.1.4: Usability inspection and accessibility
+
+**Inspection.** An expert inspection of ten journeys (first visit, daily study, practice,
+a lesson, search and Test Out, a path, an incident, a design scenario, the Code Lab, progress
+and export), by one evaluator, a model, with Nielsen's heuristics and a cognitive walkthrough,
+in Edge at 1280 × 800 and 390 × 844, with an empty profile and with the v4 fixture. It is not a
+study with learners: there are no success rates or timings. Some journeys were walked only in
+part; the report says which. Findings, evidence and severities are in
+`docs/USABILITY_INSPECTION.md`: 21 findings, none of severity 3 or 4, nine of severity 2.
+
+**Changes.** All nine severity 2 findings and two of severity 1 were changed, each as small as
+possible (see the response table in the inspection report). Among them:
+
+- **Dashboard and Today focus:** the plan card's main button now starts the next activity
+  instead of opening the plan page, which kept the next step one click further away.
+- **Navigation consistency:** an error inside a page no longer removes the navigation; a path
+  page says where to start or continue; the sidebar shows that it continues below the fold.
+- Two display errors: the session report's practice button counted unanswered questions as
+  "missed", and the dashboard could list the same module as strongest and weakest.
+
+**Accessibility.** One level A failure was found and fixed: every page had the same document
+title (WCAG 2.4.2). Keyboard-only answering is now tested in the browser, and the automated
+WCAG checks cover the new pages. See `docs/ACCESSIBILITY.md` for what was checked and what this
+environment cannot check (screen readers, real zoom, high-contrast themes, touch devices).
+
+**Backlog:** the ten cosmetic findings left (U2, U4, U7, U8, U9, U11, U12, U14, U19, U22), the
+eight-field first visit to Today, and one wording pass over navigation labels and headings
+(sentence case, one name per page).
