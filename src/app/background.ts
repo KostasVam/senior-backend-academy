@@ -5,7 +5,8 @@
  *    immediate. Skipped when the browser asks to save data; pages then load it when opened.
  * 2. Then register the service worker. It stores every file for offline use; registering it
  *    after step 1 lets it take most files from the HTTP cache instead of downloading them a
- *    second time while the first page is still loading.
+ *    second time while the first page is still loading. When the browser asks to save data,
+ *    this download (about 4 MiB compressed) waits until the learner asks for it in Settings.
  */
 import { ensureContent } from './store'
 
@@ -19,14 +20,25 @@ function whenIdle(run: () => void): void {
 export function startBackgroundWork(): void {
   if (started || typeof window === 'undefined') return
   started = true
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+  if (saveDataRequested()) return
   whenIdle(() => {
-    void (saveData ? Promise.resolve(null) : ensureContent()).finally(registerServiceWorker)
+    void ensureContent().finally(registerServiceWorker)
   })
 }
 
-function registerServiceWorker(): void {
-  // Offline support, in production builds only. If registration fails the app simply stays online-only.
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
-  navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+/** The browser asks sites to use less data (the Save-Data preference). */
+export function saveDataRequested(): boolean {
+  return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+}
+
+/**
+ * Offline support, in production builds only. If registration fails the app simply stays
+ * online-only. Settings calls this when the learner asks to store the app despite Save-Data.
+ */
+export function registerServiceWorker(): Promise<boolean> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return Promise.resolve(false)
+  return navigator.serviceWorker.register('./sw.js').then(
+    () => true,
+    () => false,
+  )
 }

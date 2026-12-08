@@ -96,3 +96,26 @@ test('no page in the navigation requests another origin', async ({ page, baseURL
   for (const hash of NAVIGATION) await open(page, hash)
   expect(external).toEqual([])
 })
+
+test('links to other sites open only when followed, in a new tab, without a referrer', async ({ page, baseURL }) => {
+  const appOrigin = new URL(baseURL!).origin
+  let checked = 0
+  for (const hash of [
+    '/settings',
+    '/concepts/circuit-breakers',
+    '/visualizers/kafka-consumer-groups',
+    '/lessons/resilience-circuit-breakers-and-cascading-failure',
+  ]) {
+    await open(page, hash)
+    const links = await page.evaluate<{ href: string; target: string | null; rel: string | null }[]>(`(() =>
+      [...document.querySelectorAll('a[href]')].map((a) => ({ href: a.href, target: a.getAttribute('target'), rel: a.getAttribute('rel') }))
+    )()`)
+    const external = links.filter((l) => l.href.startsWith('http') && new URL(l.href).origin !== appOrigin)
+    for (const l of external) {
+      expect(l.target, l.href).toBe('_blank')
+      expect(l.rel ?? '', l.href).toContain('noreferrer')
+    }
+    checked += external.length
+  }
+  expect(checked).toBeGreaterThan(3)
+})

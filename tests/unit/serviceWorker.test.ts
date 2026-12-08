@@ -21,17 +21,21 @@ class FakeCache {
   constructor(net: (url: string) => Promise<Response>) {
     this.net = net
   }
+  /** Like the real one, all or nothing: one failed download stores nothing. */
   async addAll(urls: string[]) {
-    for (const u of urls) this.entries.set(new URL(u, SCOPE).href, await this.net(new URL(u, SCOPE).href))
+    const got = await Promise.all(
+      urls.map(async (u) => [new URL(u, SCOPE).href, await this.net(new URL(u, SCOPE).href)] as const),
+    )
+    if (got.some(([, r]) => !r.ok)) throw new TypeError('Request failed')
+    for (const [url, r] of got) this.entries.set(url, r)
   }
   async put(request: Request | string, response: Response) {
     this.entries.set(typeof request === 'string' ? request : request.url, response)
   }
 }
 
-function worker(network: Map<string, string>) {
+function worker(network: Map<string, string>, version = 'build-1', stores = new Map<string, FakeCache>()) {
   const handlers = new Map<string, Handler>()
-  const stores = new Map<string, FakeCache>()
   let online = true
   const fetchFn = async (input: Request | string) => {
     const url = typeof input === 'string' ? input : input.url
@@ -59,7 +63,7 @@ function worker(network: Map<string, string>) {
     addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
   }
   const source = workerSource
-    .replace('__VERSION__', 'build-1')
+    .replace('__VERSION__', version)
     .replace('__ENGINES__', 'engines-1')
     .replace('__FILES__', JSON.stringify(FILES))
     .replace('__ENGINE_PATTERN__', JSON.stringify(ENGINE_FILE.source))
@@ -131,6 +135,21 @@ describe('offline worker', () => {
     await sw.lifecycle('install')
     await sw.lifecycle('activate')
     expect([...sw.stores.keys()].sort()).toEqual(['sba-app-build-1', 'someone-else'])
+  })
+
+  it('a failed update leaves the working installation alone', async () => {
+    const net = network()
+    const sw = worker(net)
+    await sw.lifecycle('install')
+    // The next build cannot download one of its files: its install fails, so the browser
+    // discards that worker (it never activates) and the installed build keeps serving.
+    const broken = new Map([...net].filter(([url]) => !url.endsWith('LessonsPage-old.js')))
+    const next = worker(broken, 'build-2', sw.stores)
+    await expect(next.lifecycle('install')).rejects.toThrow()
+    expect(sw.stores.get('sba-app-build-1')!.entries.size).toBe(FILES.length)
+    sw.setOnline(false)
+    expect(await (await sw.request(at(''), { mode: 'navigate' }))!.text()).toBe('page of build 1')
+    expect(await (await sw.request(at('assets/LessonsPage-old.js')))!.text()).toBe('lessons 1')
   })
 
   it('does not handle requests to other origins or that change data', async () => {

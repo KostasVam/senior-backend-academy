@@ -284,7 +284,9 @@ eight-field first visit to Today, and one wording pass over navigation labels an
 `tests/unit/goldenDerived.test.ts`: each version gives the same derived progress (catalogue,
 history, reviews, mastery, summary, weaknesses, concept evidence) when replayed against the
 start-up metadata as against the full content, which is the property P5.1.1 relies on, and
-keeps its raw attempts, events, sessions and designs through an export and import round trip.
+keeps every store (attempts, sessions, events, bookmarks and notes, designs with Studio
+requirements and decision records, stories, settings) unchanged through an export and import
+round trip.
 
 **Offline and updates.** Reading the offline worker found one incoherence. A navigation
 online stored the network's page over the installed one, and files fetched through the
@@ -297,11 +299,22 @@ and network (`tests/unit/serviceWorker.test.ts`): install, offline after a newer
 engine files, removal of old builds, and other origins. The offline test failed against the
 previous worker. The browser test of offline use after one visit still passes.
 
+**Failed updates and Save-Data.** A further test shows that a new build whose install fails
+(one file cannot be downloaded) leaves the installed build's cache whole and serving. Under
+Save-Data, start-up skipped the background content load but still registered the worker,
+which downloaded the whole build (about 3.9 MiB compressed) regardless. Now nothing is
+downloaded for offline use under Save-Data until the learner chooses "Store for offline use"
+in Settings (`tests/integration/offlineSaveData.test.tsx`). Offline storage costs are in
+`docs/PERFORMANCE.md`.
+
 **Security.** `tests/e2e/security.spec.ts` checks the built page's Content Security Policy
 directive by directive, that the browser refuses an injected inline script and a `fetch` to
 another origin (with `securitypolicyviolation` events), and that none of the 25 navigation
-pages, nor the newest content pages, requests another origin. Learner code was already
-checked (`smoke.spec.ts`).
+pages, nor the newest content pages, requests another origin, and that links to other sites
+open only when followed, in a new tab, without a referrer. The existing Code Lab tests were re-run
+and pass: network and storage isolation with the service worker blocked and allowed
+(`smoke.spec.ts`), and time limits, output caps and grading isolation (`engine.test.ts`,
+`pythonHarness.test.ts`, `sqlEngine.test.ts`).
 
 **Not tested:** a real update between two deployed builds in a browser (the worker logic is
 tested in isolation), browsers other than Edge, storage eviction under quota pressure, and

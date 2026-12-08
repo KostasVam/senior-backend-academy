@@ -14,8 +14,9 @@ from loading every content file to loading compact metadata; the details of that
 2. Stored progress is read from IndexedDB and replayed against the metadata. The metadata is
    complete for every item, so progress is never computed from a partial state.
 3. The first page renders. Afterwards, in idle time, the full content loads in the
-   background (skipped when the browser asks to save data), and then the service worker is
-   registered and stores every file for offline use.
+   background, and then the service worker is registered and stores every file for offline
+   use. When the browser asks to save data, both are skipped; Settings offers "Store for
+   offline use".
 4. A page that shows item bodies before the full content has arrived shows "Loading the
    content…" and renders when it is in; a failed load offers "Try again" and "Reload".
 
@@ -100,6 +101,25 @@ start-up. The metadata and the full content are both kept; that is about 2 MiB, 
   21 s instead of 23 s. Loading per module would remove the wait; it is not done because
   most pages read one index (see the plan's decisions).
 - Replay and mastery cost the same as before: they always ran on the same fields.
+
+## Offline storage and start-up
+
+Start-up and offline storage are separate downloads. Start-up needs about 548 KiB of
+compressed JavaScript. The service worker then stores every file of the build except the
+code engines: 377 files, 11.5 MiB uncompressed, 3.9 MiB with gzip (computed from `dist/sw.js`
+and the built files on 2026-12-08; GitHub Pages compresses similarly, but the transfer was
+not measured separately). It starts after the full content has loaded in idle time, so most
+files come from the HTTP cache, and it never delays the first page. The engines (9 files,
+28.7 MiB) are stored when first used.
+
+| Kind of file                                                 | Offline after one visit | How                               |
+| ------------------------------------------------------------ | ----------------------- | --------------------------------- |
+| Application shell, start-up metadata                         | Yes                     | Precached at install              |
+| Full content, search, visualizer, Studio and incident chunks | Yes                     | Precached at install              |
+| SQL and Python engines (WASM, data, workers)                 | After first use         | Runtime cache, kept across builds |
+
+Not done: an option to store only part of the content for offline use. Every build is about
+4 MiB compressed, so a partial download was not worth a second caching scheme.
 
 ## Results: deployed site
 

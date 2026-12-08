@@ -365,9 +365,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - There is no sync between devices; use export and import.
   - The site can be installed and works offline once a service worker has stored it
     (see Settings). The worker is registered a few seconds after the first visit's first
-    page, once the content has loaded, and then stores every page and all content. Each
-    Code Lab engine is stored the first time it is used. A new version takes over after
-    all tabs of the old one are closed.
+    page, once the content has loaded, and then stores every page and all content (about
+    4 MB compressed). Each Code Lab engine is stored the first time it is used. When the
+    browser asks sites to save data, nothing is stored until you choose "Store for offline
+    use" in Settings. A new version takes over after all tabs of the old one are closed;
+    until then, offline, the stored version is served whole.
   - Start-up loads compact metadata, not the full content: progress, planning, lists and
     search by title are available at once, and item bodies load in the background. On a
     slow connection, opening a question in the first seconds can wait for that load.

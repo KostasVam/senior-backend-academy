@@ -51,9 +51,9 @@ describe('golden exports after the start-up change', async () => {
   it.each(Object.entries(GOLDEN))('version %s keeps its raw history through export and import', (_v, file) => {
     const first = parseImport(JSON.stringify(file)).snapshot
     const again = parseImport(JSON.stringify(buildExport(first, 'test', new Date('2026-12-08T00:00:00Z')))).snapshot
-    expect(again.attempts).toEqual(first.attempts)
-    expect(again.events).toEqual(first.events)
-    expect(again.sessions).toEqual(first.sessions)
-    expect(again.designs).toEqual(first.designs)
+    // Every store: attempts and sessions (incident investigations included), learning events,
+    // item state (bookmarks and notes), designs (Studio requirements and decision records),
+    // stories and settings.
+    expect(again).toEqual(first)
   })
 })
