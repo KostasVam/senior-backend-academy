@@ -15,10 +15,10 @@ Flashcard concepts are listed separately and are not counted as items.
 | 4 | Spring Boot and Hibernate | 44 |  | 2 | 46 | 40 | 115% | 4 of 4 | 6 |
 | 5 | Python | 45 |  |  | 45 | 30 | 150% | 4 of 4 | 6 |
 | 6 | Databases, SQL, PostgreSQL and Oracle | 61 |  | 1 | 62 | 40 | 155% | 5 of 5 | 6 |
-| 7 | Apache Kafka | 40 |  | 2 | 42 | 40 | 105% | 5 of 5 | 8 |
+| 7 | Apache Kafka | 41 |  | 2 | 43 | 40 | 108% | 5 of 5 | 8 |
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
-| 10 | Distributed Systems | 44 |  | 2 | 46 | 40 | 115% | 5 of 5 | 7 |
+| 10 | Distributed Systems | 45 |  | 2 | 47 | 40 | 118% | 5 of 5 | 7 |
 | 11 | System Design | 35 | 16 |  | 51 | 40 | 127% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 41 |  |  | 41 | 35 | 117% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
@@ -30,7 +30,7 @@ Flashcard concepts are listed separately and are not counted as items.
 | 19 | Algorithms and Data Structures | 53 |  |  | 53 | 30 | 177% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **793** | **16** | **10** | **819** | **640** | **128%** | | **126** |
+| | **Total** | **795** | **16** | **10** | **821** | **640** | **128%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -40,7 +40,7 @@ Incidents are counted under the module whose knowledge they exercise.
 |---|---|---|
 | foundational | 146 | 18% |
 | intermediate | 331 | 42% |
-| advanced | 242 | 31% |
+| advanced | 244 | 31% |
 | expert | 74 | 9% |
 
 ## Formats (questions)
@@ -54,7 +54,7 @@ Incidents are counted under the module whose knowledge they exercise.
 | match-concepts | 62 |
 | open-ended | 58 |
 | case-study | 52 |
-| logs-metrics | 46 |
+| logs-metrics | 48 |
 | order-steps | 43 |
 | estimation | 39 |
 | true-false | 36 |
@@ -69,7 +69,7 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Interaction | Count |
 |---|---|
-| single | 289 |
+| single | 291 |
 | open | 117 |
 | multi | 96 |
 | matching | 68 |
@@ -79,7 +79,7 @@ Incidents are counted under the module whose knowledge they exercise.
 | boolean | 36 |
 | fill-blanks | 35 |
 
-Automatically graded questions: 676 of 793. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 678 of 795. The rest are open-ended and self-assessed against a rubric.
 
 
 ## Answer cues
@@ -92,7 +92,7 @@ Cues that let a test-wise reader pick the answer without knowing the subject. Lo
 - **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 1.00. 1.00 is neutral.
 - **Multiple choice, longest option is correct:** 49 of 96 questions; about 48 would be expected if length carried no information.
 - **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 23% of wrong options and 22% of correct ones. A large gap teaches "absolute means wrong".
-- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 240, position 2: 24, position 3: 18, position 4: 7.
+- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 242, position 2: 24, position 3: 18, position 4: 7.
 - **Option texts repeated in three or more questions:** none.
 
 How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.

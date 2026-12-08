@@ -720,4 +720,104 @@ export default defineQuestions('kafka', 'consumers', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07' },
   },
+  {
+    id: 'kafka-consumers-008',
+    tags: ['consumer-lag', 'hot-partition', 'key-skew', 'partitions', 'diagnosis'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'One partition far behind, seven keeping up',
+    prompt:
+      'Topic `payment-events` has 8 partitions and is keyed by `merchantId`. Group `ledger-writer` runs 8 instances, one per partition, and each instance can process about 500 records per second. Producers write about 2,800 records per second in total. An hour ago the lag was zero everywhere; the table shows the situation now.\n\nWhat does the output show, and what is the right next step?',
+    exhibits: [
+      {
+        id: 'per-partition',
+        kind: 'table',
+        title: 'Per-partition rates and lag of group ledger-writer, one hour after the lag started',
+        columns: ['PARTITION', 'RECORDS-IN/s', 'CONSUMED/s', 'LAG'],
+        rows: [
+          [0, 200, 200, 0],
+          [1, 200, 200, 40],
+          [2, 200, 200, 0],
+          [3, 200, 200, 120],
+          [4, 200, 200, 0],
+          [5, 1400, 500, 3240000],
+          [6, 200, 200, 15],
+          [7, 200, 200, 0],
+        ],
+        caption: 'RECORDS-IN is the rate at which records are appended to the partition; CONSUMED is the rate at which its single group member processes them.',
+      },
+    ],
+    options: [
+      {
+        id: 'skew',
+        text: 'Key skew: partition 5 takes 7 times the traffic of the others, probably from one large merchant. Sample its keys, then change the key or isolate it.',
+        rationale:
+          'Correct. Partition 5 takes in 1,400 records per second against 500 that its owner can process, so its lag grows by 900 per second (3,240,000 after an hour), while the other seven receive 200 and keep up. The 2,800 per second in total is well below the 4,000 the group could process, which is why the group total looks healthy.',
+      },
+      {
+        id: 'capacity',
+        text: 'The group as a whole is too slow. Scale `ledger-writer` from 8 to 16 instances, so that every partition gets more processing power and the backlog drains.',
+        rationale:
+          'Seven partitions are already caught up, and in a consumer group each partition has exactly one owner, so the eight extra instances would receive no partition and partition 5 would stay at 500 records per second.',
+      },
+      {
+        id: 'poison',
+        text: 'A poison record is blocking partition 5. Find the offending record, skip it and restart the consumer of that partition so that it resumes.',
+        rationale:
+          'A blocked partition would show a consumed rate near zero. Here the owner processes 500 records per second, its maximum; the lag grows because the input is 1,400 per second.',
+      },
+      {
+        id: 'partitions',
+        text: 'Increase the topic to 16 partitions and run 16 instances, so that the load of partition 5 spreads over more consumers.',
+        rationale:
+          'A key always maps to one partition, so a merchant that produces most of partition 5\'s traffic still lands on a single partition after the change. The change also remaps keys for new records and breaks per-key order across it, and existing records are not moved.',
+      },
+      {
+        id: 'broker',
+        text: 'The broker that leads partition 5 is unhealthy and slows its consumer. Restart it so that leadership moves to another broker.',
+        rationale:
+          'Nothing shows a broker problem: the consumer reads 500 records per second from partition 5. The difference lies in the input rate, which comes from the keys, not from where the leader runs.',
+      },
+    ],
+    answer: 'skew',
+    explanation:
+      'Read the table per partition, never as a group total. Seven partitions take in 200 records per second and their owners consume 200: lag is near zero. Partition 5 takes in 1,400 and its owner consumes 500, its ceiling, so lag grows by 1,400 - 500 = 900 per second, which is 900 × 3,600 = 3,240,000 records in an hour.\n\nThe pattern separates three causes that look alike on a group dashboard. **Uniform capacity shortage** raises lag on every partition at a similar rate (compare the earlier question with six equal partitions). A **stuck record** shows one partition with a consumed rate near zero. **Key skew** shows one partition with an input rate far above the others and a consumer running at its maximum, as here.\n\nBecause one member owns the partition and the other seven are busy only 40 percent of the time (200 of 500 per second), more instances cannot help. The remedy has to change how records are spread: a finer key, a bounded suffix for the hot merchant, or a separate topic for it, each with a price in ordering or read complexity.',
+    productionImplications:
+      'Alert on the **maximum** lag over partitions and on per-partition input rate, not on group totals or averages. Keep a periodic sample of the top keys by share, so that the first large merchant is noticed before it saturates a consumer. Express lag in time as well as in records: 3,240,000 records at 500 per second is about 1.8 hours of processing for this partition alone.',
+    misconceptions: [
+      {
+        claim: 'If total consumption exceeds total production, the group will keep up.',
+        correction: 'Each partition is processed by one member, so the busiest partition must be below one member\'s throughput on its own.',
+      },
+      {
+        claim: 'High lag on one partition means that consumer is broken.',
+        correction: 'Compare its consumed rate with its input rate first. A consumer running at its maximum behind an overloaded partition is healthy and simply outnumbered by its input.',
+      },
+    ],
+    modelAnswer:
+      'I read it per partition. Seven partitions take two hundred a second and keep up. Partition five takes fourteen hundred, and its consumer does five hundred, which is its limit, so it falls behind by nine hundred a second, about three million records an hour. That is key skew, a hot partition, not a stuck record, because the consumer is running flat out, and not a capacity shortage, because the other consumers are well under their limit. More instances would sit idle, and more partitions would not split one merchant. I would sample the keys of partition five to confirm the big merchant, then look at what ordering we really need: key by order, or add a bounded suffix for that merchant, or give it its own topic.',
+    followUps: [
+      {
+        prompt: 'You confirm that one merchant produces 1,200 of the 1,400 records per second in partition 5. Name two options and what each costs.',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Key by a finer entity such as order id, if per-merchant order is not required',
+          'A bounded suffix for that merchant only spreads writes but gives up or must rebuild per-merchant order',
+          'A dedicated topic or consumer group isolates it at the price of another pipeline and routing',
+          'Concurrency inside the consumer, serialised per key, raises the ceiling of one partition without changing the key',
+        ],
+      },
+    ],
+    prerequisites: ['Consumer groups', 'Kafka partitions and keys'],
+    versions: [
+      { tech: 'Apache Kafka', range: 'all versions', note: 'In a consumer group each partition is consumed by exactly one member at a time. Share groups (preview in 4.1, announced production-ready in 4.2) are a different group type and are not bound by this limit.' },
+    ],
+    references: [
+      { title: 'Apache Kafka documentation: Design, The Consumer and Message Delivery', url: 'https://kafka.apache.org/42/design/design/', kind: 'official' },
+    ],
+    hints: ['Compare RECORDS-IN with CONSUMED for each partition.', 'Which cause would show a consumed rate of zero?'],
+    estimatedSeconds: 120,
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'claims', 'references', 'versions'], fingerprint: '9177b8c1bad3c69c', limitations: 'All numbers recomputed by hand; claims checked against the Kafka 4.2 design and operations pages and release announcements. No human expert review; no real cluster output compared.' },
+  },
 ])

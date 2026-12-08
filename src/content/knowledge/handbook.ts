@@ -14,6 +14,14 @@ const handbook: HandbookEntry[] = [
     ],
   },
   {
+    concept: 'synchronization',
+    segments: ['concurrency-synchronization-and-thread-pools/synchronization-explained', 'concurrency-synchronization-and-thread-pools/interleaving-timeline', 'concurrency-synchronization-and-thread-pools/worked-lost-update'],
+  },
+  {
+    concept: 'executors-thread-pools',
+    segments: ['concurrency-synchronization-and-thread-pools/pools-explained', 'concurrency-synchronization-and-thread-pools/pool-submission-table', 'concurrency-synchronization-and-thread-pools/worked-pool-sizing'],
+  },
+  {
     concept: 'database-indexes',
     segments: [
       'data-normalization-indexes-and-plans/indexes-explained',
@@ -491,6 +499,22 @@ const handbook: HandbookEntry[] = [
     ],
   },
   { concept: 'application-logging', segments: ['web-state-configuration-and-logging/logging-explained'] },
+  {
+    concept: 'circuit-breakers',
+    segments: [
+      'resilience-circuit-breakers-and-cascading-failure/breaker-explained',
+      'resilience-circuit-breakers-and-cascading-failure/breaker-states-diagram',
+      'resilience-circuit-breakers-and-cascading-failure/worked-breaker-trace',
+    ],
+  },
+  {
+    concept: 'cascading-failure',
+    segments: [
+      'resilience-circuit-breakers-and-cascading-failure/cascade-explained',
+      'resilience-circuit-breakers-and-cascading-failure/cascade-queue-diagram',
+      'resilience-circuit-breakers-and-cascading-failure/worked-cascade-numbers',
+    ],
+  },
 ]
 
 export default handbook

@@ -29,7 +29,7 @@ The figures match the Part 5 report and the generated README statistics.
 | Package | Scope                                                                                            | Status      |
 | ------- | ------------------------------------------------------------------------------------------------ | ----------- |
 | P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done        |
-| P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | not started |
+| P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done        |
 | P5.1.3  | Journeys and resource integration                                                                | not started |
 | P5.1.4  | Usability inspection and accessibility                                                           | not started |
 | P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
@@ -141,3 +141,45 @@ Local production build, median of five runs:
   within the first seconds waits for the background load.
 - **No derived cache was introduced.** Replay of 2,400 answers takes about 20 ms on the test
   machine and about 130 ms with 4× CPU slowdown, so persisting derived progress is not needed.
+
+## P5.1.2: The five missing concepts
+
+The Part 5 report listed five steps of the engineering journeys that used the nearest
+concept because the registry had none. Each is now a registry concept with objectives,
+prerequisites, assessments mapped from existing items, readings and a review record, and
+each is taught by a lesson. No existing concept was duplicated; the new ones link to the
+neighbours they build on.
+
+| Concept                  | Builds on (prerequisites)                                                   | Kept distinct from                              | Lesson                                              |
+| ------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| `circuit-breakers`       | `timeouts`, `retries-backoff`                                               | retries, rate limiting, bulkheads, timeouts     | `resilience-circuit-breakers-and-cascading-failure` |
+| `cascading-failure`      | `retries-backoff`, `server-thread-pool`, `latency-throughput`               | a single dependency's outage                    | the same lesson                                     |
+| `synchronization`        | `thread`, `shared-mutable-state`                                            | `shared-mutable-state` (the hazard), `deadlock` | `concurrency-synchronization-and-thread-pools`      |
+| `executors-thread-pools` | `thread`, `synchronization`                                                 | `server-thread-pool` (request threads)          | the same lesson                                     |
+| `hot-partitions`         | `hash-partitioning`, `kafka-partitions-ordering`, `consumer-groups-offsets` | `hash-partitioning` (the mechanism)             | `distributed-hot-partitions`                        |
+
+Each lesson has prerequisites, a quick check, an explanation per concept at four depths
+(quick refresher to production application) with stated simplifications, a diagram with a
+text alternative, a worked example per concept whose numbers were checked by hand, an
+incorrect approach and why it fails, guided practice, recall, application and transfer on
+existing items, and a summary. Misconceptions and failure modes are in the production depth
+and the summaries.
+
+**Assessments.** 37 mappings (35 to existing questions and incidents, 2 to new questions), with the dimensions each
+really exercises. Two new questions were written where an objective had no item:
+`kafka-consumers-008` (reading per-partition lag to find a hot partition) and
+`distsys-resilience-014` (a breaker whose minimum number of calls is never reached at
+night). Every objective has at least one item and every concept at least two questions, so
+Test Out can demonstrate it; a unit test checks this (`tests/unit/part51Concepts.test.ts`).
+
+**Review.** Written by one model and reviewed by separate model instances against official
+documentation (Java SE 21 API, JLS 17, JEP 444 and 491, Kafka 4.1 and 4.2 documentation and
+release announcements, DynamoDB developer guide, Resilience4j, Google SRE book). The reviews
+corrected, among others: the version of Kafka share groups (preview in 4.1, production-ready
+in 4.2), a window that "fills in 17 minutes" (100 seconds), the claim that a breaker without
+a timeout never sees slow calls (it sees calls that end slowly, not calls that never end),
+the extent of JDK 24's pinning change, the behaviour of `ExecutorService.close()`, and three
+mappings that did not exercise their objective. Status is `reviewed` by `second-model`;
+none is marked verified, and no person has reviewed this content. The lesson's Java lock
+example was compiled and run with JDK 17 (eight threads, 800,000 increments, none lost); the
+other code shown is not executed.

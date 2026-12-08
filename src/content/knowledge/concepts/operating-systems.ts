@@ -961,4 +961,109 @@ export default defineKnowledge([
       fingerprint: 'f547451613168554',
     },
   },
+  {
+    id: 'synchronization',
+    title: 'Synchronization: locks, monitors, semaphores and condition waits',
+    aliases: ['mutual exclusion', 'critical section', 'monitor', 'mutex', 'semaphore', 'condition variable', 'synchronized', 'ReentrantLock', 'lock granularity'],
+    domain: 'operating-systems',
+    summary:
+      'Synchronization makes threads take turns or wait for each other so that shared state stays consistent: mutual exclusion around critical sections, semaphores to count permits, and condition waits to sleep until a predicate holds. Java provides monitors (synchronized), java.util.concurrent.locks and semaphores.',
+    modules: [
+      { module: 'concurrency', subtopic: 'locks-atomics' },
+      { module: 'concurrency', subtopic: 'memory-model' },
+      { module: 'concurrency', subtopic: 'coordination-virtual-threads' },
+    ],
+    objectives: [
+      {
+        id: 'sync-critical-sections',
+        level: 1,
+        text: 'Explain race conditions, critical sections, mutual exclusion and atomicity, and show why every access to one piece of shared state must use the same lock and why volatile alone does not make a compound update atomic.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sync-lock-tools',
+        level: 2,
+        text: 'Choose and use synchronized, ReentrantLock, a read-write lock or a semaphore for a situation, following their rules: release in finally, no read-to-write upgrade, release a permit only after a successful acquire.',
+        relevance: 'essential',
+      },
+      {
+        id: 'sync-condition-wait',
+        level: 2,
+        text: 'Write a correct condition wait: hold the lock, test the predicate in a loop because of spurious wakeups and competing threads, and choose between signal and signalAll.',
+        relevance: 'expected',
+      },
+      {
+        id: 'sync-boundaries',
+        level: 3,
+        text: 'Choose synchronization boundaries: keep critical sections short, never hold a lock across I/O or a remote call, split locks only where the lock is the bottleneck, and acquire several locks in one global order.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['thread', 'shared-mutable-state'],
+    related: ['deadlock', 'concurrent-hash-map', 'executors-thread-pools', 'server-thread-pool', 'row-locking'],
+    resources: [
+      { kind: 'primer', id: 'concurrency/locks-atomics' },
+      { kind: 'primer', id: 'concurrency/memory-model' },
+      { kind: 'primer', id: 'concurrency/coordination-virtual-threads' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'concurrency-locks-005', objective: 'sync-critical-sections', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-jmm-002', objective: 'sync-critical-sections', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-locks-004', objective: 'sync-lock-tools', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-coordination-005', objective: 'sync-lock-tools', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-locks-006', objective: 'sync-condition-wait', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-locks-007', objective: 'sync-condition-wait', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-locks-008', objective: 'sync-boundaries', dimensions: ['application'] },
+      { kind: 'question', id: 'concurrency-coordination-002', objective: 'sync-boundaries', dimensions: ['recognition', 'troubleshooting'] },
+    ],
+    readings: [
+      {
+        title: 'Operating Systems: Three Easy Pieces, Locks',
+        url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf',
+        kind: 'book',
+      },
+      {
+        title: 'Operating Systems: Three Easy Pieces, Condition Variables',
+        url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf',
+        kind: 'book',
+      },
+      {
+        title: 'Operating Systems: Three Easy Pieces, Semaphores',
+        url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf',
+        kind: 'book',
+      },
+      {
+        title: 'Java Language Specification, Java SE 21, chapter 17: Threads and Locks (17.1 Synchronization, 17.2 Wait Sets and Notification)',
+        url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html',
+        kind: 'spec',
+      },
+      {
+        title: 'Condition (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html',
+        kind: 'official',
+      },
+      {
+        title: 'Semaphore (Java SE 21 API)',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html',
+        kind: 'official',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Java',
+        range: '21 to 23',
+        note: 'A virtual thread that blocks inside a synchronized block pins its carrier thread; JDK 24 changed this (JEP 491).',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked against the Java SE 21 Condition and Semaphore docs, JLS 17, OSTEP and JEP 491 as fetched. Mapped items were read for fit, not re-run. No human expert review; fairness and JMM formal details not covered.',
+      fingerprint: 'e015e0ac4125c99e',
+    },
+  },
 ])

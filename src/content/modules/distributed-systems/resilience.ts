@@ -1273,4 +1273,105 @@ export default defineQuestions('distributed-systems', 'resilience', [
       fingerprint: 'aec50c370297b705',
     },
   },
+  {
+    id: 'distsys-resilience-014',
+    tags: ['circuit-breaker', 'configuration', 'sliding-window', 'minimum-calls', 'low-traffic'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A circuit breaker that never opens at night',
+    prompt:
+      '`statement-service` calls a partner API through a Resilience4j circuit breaker configured as in the table. In the daytime it makes about 600 calls a minute to the partner; at night about 30.\n\nOne night the partner failed for 25 minutes. Every call returned `503` within 50 ms, and `503` is recorded as a failure. The breaker stayed `CLOSED` for the whole outage and every call went to the partner. A similar failure in the afternoon a week earlier opened the breaker about 30 seconds after it began.\n\nWhich change makes the breaker open during a night-time outage like this one?',
+    exhibits: [
+      {
+        id: 'config',
+        kind: 'table',
+        title: 'Breaker configuration',
+        columns: ['Setting', 'Value'],
+        rows: [
+          ['slidingWindowType', 'TIME_BASED'],
+          ['slidingWindowSize', '60 (seconds)'],
+          ['minimumNumberOfCalls', '100'],
+          ['failureRateThreshold', '50 (%)'],
+          ['waitDurationInOpenState', '60 s'],
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'minimum',
+        text: 'Lower `minimumNumberOfCalls` to a value that night traffic reaches in one window, such as 10.',
+        rationale:
+          'Correct. The breaker calculates a failure rate only once the window holds at least `minimumNumberOfCalls` calls. A 60-second window at night holds about 30 calls, fewer than 100, so the rate is never calculated and the breaker cannot open, even with every call failing. With a minimum of 10 the rate is calculated at night too.',
+      },
+      {
+        id: 'threshold',
+        text: 'Lower `failureRateThreshold` from 50% to 20%, so that fewer failures are needed to open it, even at night.',
+        rationale:
+          'The failure rate during the outage was 100% of the new calls, far above either threshold. The threshold was never compared at all, because the window never held the minimum number of calls.',
+      },
+      {
+        id: 'wait',
+        text: 'Shorten `waitDurationInOpenState` from 60 s to 10 s, so that the breaker reacts sooner to a failing partner.',
+        rationale:
+          'This setting controls how long the breaker stays open before it lets probes through. It has no effect on a breaker that never opens.',
+      },
+      {
+        id: 'slow',
+        text: 'Set `slowCallDurationThreshold` to 2 s, so that slow calls also count against the partner as failures do.',
+        rationale:
+          'The calls failed in 50 ms, so none of them was slow. The slow-call rate is also calculated only once the minimum number of calls is reached, so it would not have helped either.',
+      },
+    ],
+    answer: 'minimum',
+    explanation:
+      'A breaker judges a dependency by a rate, and a rate over very few calls is meaningless, so the breaker waits for `minimumNumberOfCalls` before it calculates one. With a time-based window that minimum must be reached **within one window**.\n\n- Daytime: 600 calls a minute fill a 60-second window with about 600 calls, above the minimum of 100. As failures replace successes in the window, the failure rate reaches 50% when half the window is failures, about 30 seconds into the outage, and the breaker opens.\n- Night: 30 calls a minute put about 30 calls in the window. That is below 100 at every moment, so the rate is never calculated, and the breaker stays closed whatever happens.\n\nThe settings were tuned for daytime traffic. Lowering the minimum to 10 lets the breaker judge the night traffic: in a night outage the window still holds the successes of the last minute, so the rate reaches 50% after about 30 seconds, as in the daytime. The cost is that a rate over about 30 calls is much noisier than one over 600: in the daytime about 300 failures in a minute are needed to reach 50%, at night only about 15, so a short burst of errors in a quiet minute is enough to open the breaker. A longer window, or a count-based window, are alternatives with their own trade-offs; no value suits every dependency and traffic pattern, so the settings are checked against the lowest traffic the service sees, not only the peak.',
+    productionImplications:
+      'Breaker settings are usually chosen once, under daytime load, and never checked at night, at weekends or after traffic moves elsewhere. Test the configuration against the lowest real traffic, export the breaker state and the number of calls in its window, and alert when a dependency fails while its breaker stays closed. For a dependency that is called rarely, a breaker may be the wrong tool: a short timeout and an error budget alert can be simpler.',
+    misconceptions: [
+      {
+        claim: 'A breaker with a 50% failure threshold always opens when every call fails.',
+        correction: 'Only once the window holds the minimum number of calls. Below it no rate is calculated, and the breaker stays closed.',
+      },
+      {
+        claim: 'Breaker settings that work at peak traffic also work at low traffic.',
+        correction: 'A time-based window holds fewer calls when traffic falls, so a minimum chosen for the peak may never be reached.',
+      },
+    ],
+    modelAnswer:
+      'The breaker only calculates a failure rate once its sixty-second window holds a hundred calls. At night there are about thirty calls a minute, so the window never holds a hundred and the rate is never calculated: the breaker cannot open however many calls fail. In the daytime there are six hundred calls in the window, so it worked then. I would lower the minimum to a number the night traffic reaches, say ten, and accept noisier decisions at low volume, or reconsider whether a breaker is the right tool for such a rarely called dependency.',
+    followUps: [
+      {
+        prompt: 'With the minimum lowered to 10, what new risk appears at night, and how would you limit it?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A rate over about 30 calls a minute is noisy: about 15 failures in the window (5 of 10 calls) reach 50% and open the breaker',
+          'A longer window holds more calls at night but makes the breaker slower to react',
+          'Count only failures that indicate the partner is unhealthy, not client errors',
+          'Watch how often the breaker opens and check the openings against the partner\'s real availability',
+        ],
+      },
+    ],
+    prerequisites: ['Circuit breaker states', 'Failure rates over a sliding window'],
+    versions: [],
+    references: [
+      {
+        title: 'Resilience4j documentation: CircuitBreaker',
+        url: 'https://resilience4j.readme.io/docs/circuitbreaker',
+        kind: 'official',
+        locator: 'Create and configure a CircuitBreaker: minimumNumberOfCalls, slidingWindowType',
+      },
+    ],
+    hints: ['How many calls are in a 60-second window at night, and what does the breaker need before it calculates a rate?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'rubric', 'references', 'claims'],
+      fingerprint: '8fb420816ba29120',
+      limitations: 'Checked against the Resilience4j CircuitBreaker page (minimumNumberOfCalls, window types, wait and slow-call settings); window counts are arithmetic on stated traffic, not a run. No human expert review.',
+    },
+  },
 ])

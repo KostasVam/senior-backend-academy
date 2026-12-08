@@ -174,6 +174,106 @@ export default defineKnowledge([
     },
   },
   {
+    id: 'hot-partitions',
+    title: 'Hot partitions and key skew',
+    aliases: ['hot key', 'hot shard', 'data skew', 'partition skew', 'key salting'],
+    domain: 'distributed-systems',
+    summary:
+      'A hot partition is a partition that receives far more traffic than the others because a few keys dominate the key distribution. Its single owner (one consumer, one leader, one node) saturates while the rest sit idle, and adding consumers or partitions does not split one key. Remedies are key redesign, salting or isolation, each with a cost in ordering or read complexity.',
+    modules: [
+      { module: 'kafka', subtopic: 'consumers' },
+      { module: 'kafka', subtopic: 'ecosystem-operations' },
+      { module: 'distributed-systems', subtopic: 'scaling-topology' },
+      { module: 'system-design', subtopic: 'data-api-modeling' },
+    ],
+    objectives: [
+      {
+        id: 'hot-skew',
+        level: 2,
+        text: 'Explain how a skewed key distribution (a few dominant keys or tenants) overloads one partition while average utilisation looks healthy, and compute the load on the busiest partition.',
+        relevance: 'essential',
+      },
+      {
+        id: 'hot-limits',
+        level: 2,
+        text: 'Explain why the single owner of a partition (one consumer in a group, one leader) caps its throughput, so that extra consumers beyond the partition count do not add parallelism and do not fix a hot partition.',
+        relevance: 'essential',
+      },
+      {
+        id: 'hot-diagnose',
+        level: 3,
+        text: 'Diagnose a hot partition from per-partition input rate, consumed rate and lag, and tell it apart from a uniform capacity shortage and from a stuck record.',
+        relevance: 'expected',
+      },
+      {
+        id: 'hot-mitigate',
+        level: 4,
+        text: 'Evaluate remedies for a hot key: repartitioning, key redesign, salting with bounded buckets and dedicated isolation, including their cost in per-key ordering, read fan-out and migration risk.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['hash-partitioning', 'kafka-partitions-ordering', 'consumer-groups-offsets'],
+    related: ['replication', 'latency-throughput', 'hash-table'],
+    resources: [
+      { kind: 'primer', id: 'distributed-systems/scaling-topology' },
+      { kind: 'primer', id: 'kafka/consumers' },
+      { kind: 'flashcard', id: 'concept-sysdesign-partition-key' },
+      { kind: 'flashcard', id: 'concept-kafka-partition-count-and-keys' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'sysdesign-modeling-001', objective: 'hot-skew', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'kafka-consumers-004', objective: 'hot-limits', dimensions: ['mechanism', 'troubleshooting'] },
+      { kind: 'question', id: 'kafka-consumers-008', objective: 'hot-diagnose', dimensions: ['troubleshooting', 'application'] },
+      { kind: 'question', id: 'kafka-operations-002', objective: 'hot-mitigate', dimensions: ['mechanism', 'application', 'communication'] },
+      { kind: 'question', id: 'distsys-scaling-006', objective: 'hot-mitigate', dimensions: ['application', 'transfer', 'communication'] },
+    ],
+    readings: [
+      {
+        title: 'Apache Kafka documentation: basic operations, modifying topics (adding partitions)',
+        url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/',
+        kind: 'official',
+      },
+      {
+        title: 'Apache Kafka documentation: design (producer partitioning by key; one consumer per partition in a group)',
+        url: 'https://kafka.apache.org/42/design/design/',
+        kind: 'official',
+      },
+      {
+        title: 'Amazon DynamoDB Developer Guide: best practices for designing and using partition keys',
+        url: 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html',
+        kind: 'official',
+      },
+      {
+        title: 'Amazon DynamoDB Developer Guide: using write sharding to distribute workloads evenly',
+        url: 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html',
+        kind: 'official',
+      },
+      {
+        title: 'Designing Data-Intensive Applications (Kleppmann)',
+        kind: 'book',
+        locator: 'Chapter 6, Partitioning: Skewed Workloads and Relieving Hot Spots',
+      },
+    ],
+    versions: [
+      {
+        tech: 'Apache Kafka',
+        range: 'all versions',
+        note: 'Partitions can be added to a topic but not reduced. Existing data is not redistributed, and the hash(key) mod partition count mapping of keys can change for new records.',
+      },
+      {
+        tech: 'Apache Kafka',
+        range: '4.2+',
+        note: 'Share groups (KIP-932) were a preview in 4.1 and announced as production-ready in 4.2. They are a separate group type in which several consumers can read the same partition. This concept describes ordinary consumer groups.',
+      },
+      {
+        tech: 'Amazon DynamoDB',
+        range: 'current documentation',
+        note: 'Each partition is designed for at most 3,000 read units and 1,000 write units per second; write sharding adds a random or calculated suffix to the partition key and requires queries over all suffixes.',
+      },
+    ],
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references', 'versions'], fingerprint: '98ee0a7e9fee0624', limitations: 'Checked against the Kafka 4.2 design and operations pages, the two DynamoDB pages and the Kafka 4.1 and 4.2 release announcements. No human expert review; the DDIA locator and the content of the mapped items was not re-verified.' },
+  },
+  {
     id: 'reconciliation',
     title: 'Reconciliation between ledgers and external systems',
     aliases: ['bank reconciliation', 'breaks', 'control totals', 'statement matching', 'settlement reconciliation'],
@@ -550,6 +650,154 @@ export default defineKnowledge([
         'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: retry topics and dead-letter destinations for asynchronous consumers.',
       fingerprint: 'b6d3a3e6da908727',
     },
+  },
+  {
+    id: 'circuit-breakers',
+    title: 'Circuit breakers',
+    aliases: ['circuit breaker', 'fail fast', 'closed open half-open', 'Resilience4j circuit breaker', 'Hystrix-style breaker'],
+    domain: 'distributed-systems',
+    summary:
+      'A circuit breaker watches the outcomes of calls to one dependency and, once failures or slow calls pass a threshold, rejects calls immediately instead of making them. It then lets a few trial calls through (half-open) to detect recovery, so a failing dependency stops consuming caller resources.',
+    modules: [
+      { module: 'distributed-systems', subtopic: 'resilience' },
+      { module: 'concurrency', subtopic: 'executors-async' },
+      { module: 'spring-hibernate', subtopic: 'web-cloud' },
+      { module: 'rabbitmq', subtopic: 'reliability' },
+    ],
+    objectives: [
+      {
+        id: 'cb-states',
+        level: 2,
+        text: 'Trace a breaker through its closed, open and half-open states for a sequence of calls, and explain why half-open admits only a few probes.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cb-config',
+        level: 3,
+        text: 'Choose and critique breaker settings (failure-rate and slow-call thresholds, count-based or time-based window, minimum number of calls, wait in open state, which errors count) and explain why no universal values exist.',
+        relevance: 'expected',
+      },
+      {
+        id: 'cb-composition',
+        level: 3,
+        text: 'Compose a breaker with timeouts, retries and bulkheads in a sound order, and explain why a breaker without a timeout never sees a call that hangs.',
+        relevance: 'expected',
+      },
+      {
+        id: 'cb-scope',
+        level: 3,
+        text: 'Decide when a breaker is the right tool compared with retries, rate limiters, bulkheads and timeouts, scope one breaker per dependency, and apply the idea outside synchronous calls.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['timeouts', 'retries-backoff'],
+    related: ['cascading-failure', 'server-thread-pool', 'latency-throughput'],
+    resources: [
+      { kind: 'primer', id: 'distributed-systems/resilience' },
+      { kind: 'incident', id: 'incident-retry-storm-cascade' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'distsys-resilience-006', objective: 'cb-states', dimensions: ['mechanism', 'troubleshooting'] },
+      { kind: 'question', id: 'distsys-resilience-014', objective: 'cb-config', dimensions: ['application', 'troubleshooting'] },
+      { kind: 'question', id: 'spring-web-003', objective: 'cb-composition', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'patterns-creational-010', objective: 'cb-composition', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'distsys-resilience-001', objective: 'cb-scope', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'rabbitmq-reliability-007', objective: 'cb-scope', dimensions: ['transfer', 'communication'] },
+    ],
+    readings: [
+      { title: 'Martin Fowler: CircuitBreaker', url: 'https://martinfowler.com/bliki/CircuitBreaker.html', kind: 'article' },
+      { title: 'Resilience4j documentation: CircuitBreaker', url: 'https://resilience4j.readme.io/docs/circuitbreaker', kind: 'official' },
+    ],
+    versions: [
+      {
+        tech: 'Resilience4j',
+        range: 'defaults as listed in its CircuitBreaker documentation (the page names no version)',
+        note: 'Defaults listed there: sliding window COUNT_BASED of 100 calls, failureRateThreshold 50, slowCallRateThreshold 100, slowCallDurationThreshold 60 s, minimumNumberOfCalls 100, waitDurationInOpenState 60 s, permittedNumberOfCallsInHalfOpenState 10. Other libraries differ.',
+      },
+    ],
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references', 'versions'], fingerprint: 'cd00376ad438629f', limitations: 'Second-model docs review; no human expert review. Remapping of distsys-resilience-014 to cb-config and spring-web-003 to cb-composition reviewed. Resilience4j defaults checked against its documentation page only; other libraries and versions not checked.' },
+  },
+  {
+    id: 'cascading-failure',
+    title: 'Cascading failures and overload',
+    aliases: ['cascading failure', 'retry storm', 'metastable failure', 'overload', 'load shedding', 'backpressure', 'bulkhead'],
+    domain: 'distributed-systems',
+    summary:
+      'A cascading failure is a failure that grows through positive feedback: one component slowing or failing raises the load or resource use of others until they fail too. Typical drivers are resource exhaustion, retry amplification, growing queues and recovery surges; bounded queues, shedding, backpressure and bulkheads break the loop.',
+    modules: [
+      { module: 'distributed-systems', subtopic: 'resilience' },
+      { module: 'concurrency', subtopic: 'executors-async' },
+      { module: 'spring-hibernate', subtopic: 'web-cloud' },
+      { module: 'system-design', subtopic: 'requirements-estimation' },
+    ],
+    objectives: [
+      {
+        id: 'cf-resources',
+        level: 2,
+        text: 'Explain how a slow or failed dependency exhausts threads, connections or memory in its callers, and size the effect with Little\'s law (concurrency = arrival rate x time in system).',
+        relevance: 'essential',
+      },
+      {
+        id: 'cf-amplification',
+        level: 3,
+        text: 'Calculate retry amplification across tiers and identify the feedback loops, including work for callers that have already given up, that keep a system overloaded after the trigger has passed.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cf-load-control',
+        level: 3,
+        text: 'Choose bounded queues, load shedding, backpressure and bulkheads for a given overload, and explain why adding retries or capacity can make some incidents worse.',
+        relevance: 'advanced',
+      },
+      {
+        id: 'cf-recovery',
+        level: 4,
+        text: 'Plan recovery from a cascade: break the feedback loop first, ramp traffic back in steps, and account for thundering herds, cold caches and metastable states.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['retries-backoff', 'server-thread-pool', 'latency-throughput'],
+    related: ['circuit-breakers', 'timeouts', 'db-connection-pool', 'sync-async-communication'],
+    resources: [
+      { kind: 'primer', id: 'distributed-systems/resilience' },
+      { kind: 'incident', id: 'incident-retry-storm-cascade' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'distsys-resilience-007', objective: 'cf-resources', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'sysdesign-estimation-006', objective: 'cf-resources', dimensions: ['application'] },
+      { kind: 'question', id: 'kafka-producers-007', objective: 'cf-resources', dimensions: ['recognition', 'troubleshooting'] },
+      { kind: 'incident', id: 'incident-hikari-pool-exhaustion', objective: 'cf-resources', dimensions: ['troubleshooting'] },
+      { kind: 'question', id: 'distsys-resilience-002', objective: 'cf-amplification', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'distsys-resilience-003', objective: 'cf-amplification', dimensions: ['mechanism', 'troubleshooting'] },
+      { kind: 'question', id: 'distsys-resilience-001', objective: 'cf-load-control', dimensions: ['recognition'] },
+      { kind: 'question', id: 'concurrency-executors-002', objective: 'cf-load-control', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'distsys-resilience-008', objective: 'cf-load-control', dimensions: ['application', 'transfer', 'communication'] },
+      { kind: 'incident', id: 'incident-retry-storm-cascade', objective: 'cf-recovery', dimensions: ['recognition', 'troubleshooting'] },
+    ],
+    readings: [
+      {
+        title: 'Site Reliability Engineering, chapter 22: Addressing Cascading Failures',
+        url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+        kind: 'book',
+        locator: 'Queue Management; Load Shedding and Graceful Degradation; Retries; Slow Startup and Cold Caching',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 21: Handling Overload',
+        url: 'https://sre.google/sre-book/handling-overload/',
+        kind: 'book',
+      },
+      {
+        title: "AWS Builders' Library: Using load shedding to avoid overload",
+        url: 'https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/',
+        kind: 'article',
+      },
+      {
+        title: 'Metastable Failures in Distributed Systems (Bronson, Aghayev, Charapko, Zhu; HotOS 2021)',
+        url: 'https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf',
+        kind: 'paper',
+      },
+    ],
+    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references'], fingerprint: '487b82cf291236cc', limitations: 'Second-model docs review; no human expert review. The metastable-failure paper was only confirmed to exist, its body text was not read; item mappings judged from item text.' },
   },
   {
     id: 'message-queue',

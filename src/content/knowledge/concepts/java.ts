@@ -640,6 +640,86 @@ export default defineKnowledge([
     },
   },
   {
+    id: 'executors-thread-pools',
+    title: 'Executors and thread pools: queues, sizing, saturation and shutdown',
+    aliases: ['ExecutorService', 'ThreadPoolExecutor', 'thread pool sizing', 'rejection policy', 'backpressure', 'thread starvation', 'virtual-thread executor', 'bounded queue'],
+    domain: 'java',
+    summary:
+      'An executor runs tasks on reusable threads taken from a pool, with a work queue in front. Core size, maximum size, queue bound and rejection policy decide how a burst is absorbed, delayed or refused; sizing depends on whether work is CPU-bound or waits on I/O and on limited downstream resources.',
+    modules: [
+      { module: 'concurrency', subtopic: 'executors-async' },
+      { module: 'concurrency', subtopic: 'coordination-virtual-threads' },
+    ],
+    objectives: [
+      {
+        id: 'ex-pool-mechanics',
+        level: 2,
+        text: 'Predict how a ThreadPoolExecutor creates threads, queues tasks and rejects them from its core size, maximum size and queue, and say what each rejection policy does.',
+        relevance: 'essential',
+      },
+      {
+        id: 'ex-sizing-virtual',
+        level: 3,
+        text: 'Derive a measured starting size for a pool from CPU-bound versus I/O-bound work, cap it by downstream limits such as connection pools, and explain what virtual threads change and what they do not.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ex-saturation-starvation',
+        level: 3,
+        text: 'Diagnose pool saturation and thread starvation, including tasks that wait for tasks in the same pool, and choose bounds, rejection, timeouts or separate pools as the fix.',
+        relevance: 'expected',
+      },
+      {
+        id: 'ex-shutdown-cancel',
+        level: 2,
+        text: 'Shut an executor down correctly with shutdown, shutdownNow and awaitTermination, and explain cooperative cancellation by interruption and why a pool must have an owner that stops it.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['thread', 'synchronization'],
+    related: ['server-thread-pool', 'db-connection-pool', 'deadlock', 'concurrent-hash-map', 'python-concurrency-models'],
+    resources: [
+      { kind: 'primer', id: 'concurrency/executors-async' },
+      { kind: 'primer', id: 'concurrency/coordination-virtual-threads' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'concurrency-executors-001', objective: 'ex-pool-mechanics', dimensions: ['recognition', 'mechanism', 'application'] },
+      { kind: 'question', id: 'concurrency-coordination-006', objective: 'ex-sizing-virtual', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'spring-web-007', objective: 'ex-sizing-virtual', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-executors-008', objective: 'ex-sizing-virtual', dimensions: ['application', 'communication', 'transfer'] },
+      { kind: 'question', id: 'concurrency-executors-002', objective: 'ex-saturation-starvation', dimensions: ['communication', 'troubleshooting'] },
+      { kind: 'question', id: 'concurrency-executors-007', objective: 'ex-saturation-starvation', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-executors-005', objective: 'ex-shutdown-cancel', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-executors-040', objective: 'ex-shutdown-cancel', dimensions: ['troubleshooting'] },
+    ],
+    readings: [
+      {
+        title: 'ThreadPoolExecutor (Java SE 21 API): Core and maximum pool sizes, Queuing, Rejected tasks',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html',
+        kind: 'official',
+      },
+      {
+        title: 'ExecutorService (Java SE 21 API): shutdown, shutdownNow, awaitTermination, close',
+        url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html',
+        kind: 'official',
+      },
+      { title: 'JEP 444: Virtual Threads', url: 'https://openjdk.org/jeps/444', kind: 'spec' },
+    ],
+    versions: [
+      { tech: 'Java', range: '21+', note: 'Virtual threads are final in Java 21 (JEP 444); ExecutorService is AutoCloseable since Java 19.' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-08',
+      by: 'second-model',
+      checks: ['claims', 'references', 'versions'],
+      limitations:
+        'Checked against the Java SE 21 ThreadPoolExecutor and ExecutorService docs and JEPs 444 and 491 as fetched. Mapped items were read for fit, not re-run. No human expert review; ForkJoinPool and scheduled executors not covered.',
+      fingerprint: 'd509063552e85fbf',
+    },
+  },
+  {
     id: 'managed-memory-leak',
     title: 'Memory leaks in garbage-collected languages',
     aliases: ['heap leak', 'unintentional retention', 'lapsed listener', 'classloader leak'],
