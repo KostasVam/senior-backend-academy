@@ -57,3 +57,11 @@ sandboxed cross-origin frame. Changing the host is the owner's decision.
 - The site has no login and no access control, and does not claim to have any. A GitHub
   Pages site is public.
 - Exported progress files are validated before import (`src/domain/persistence`).
+- The whole site runs under the same Content Security Policy as the Code Lab: scripts only
+  from this site, no inline scripts, no `eval`, requests only to this site. Browser tests
+  check that the policy is in the built page, that the browser refuses an injected inline
+  script and a request to another origin, and that no page in the navigation requests
+  another origin (`tests/e2e/security.spec.ts`).
+- Progress stays in the browser (IndexedDB). The offline worker handles only this site's
+  `GET` requests and stores only this site's files (`build/service-worker.js`,
+  `tests/unit/serviceWorker.test.ts`).

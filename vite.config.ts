@@ -107,6 +107,9 @@ function thirdPartyNotices(): Plugin {
   }
 }
 
+/** Files of the two code engines (and source maps): not precached; the worker stores engine files when first used. */
+export const ENGINE_FILE = /^pyodide\/|\.(wasm|data|tar\.gz|map)$|\.worker-/
+
 /**
  * Writes sw.js with the list of files to keep for offline use: everything the build
  * emits except the two code engines, which are stored when first used.
@@ -119,7 +122,7 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       if (this.environment?.name !== 'client') return
-      const engine = /^pyodide\/|\.(wasm|data|tar\.gz|map)$|\.worker-/
+      const engine = ENGINE_FILE
       const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && file !== 'index.html')
       const copied = readdirSync(fileURLToPath(new URL('./public/', import.meta.url)))
       const files = ['index.html', ...copied, ...emitted].sort()
@@ -128,6 +131,7 @@ function serviceWorker(): Plugin {
         .replace('__VERSION__', digest)
         .replace('__ENGINES__', `${version('@electric-sql/pglite')}-${version('pyodide')}`)
         .replace('__FILES__', JSON.stringify(files))
+        .replace('__ENGINE_PATTERN__', JSON.stringify(ENGINE_FILE.source))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
     },
   }

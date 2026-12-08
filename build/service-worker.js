@@ -1,14 +1,18 @@
 /*
- * Offline support. The build replaces the three placeholders below.
+ * Offline support. The build replaces the four placeholders below.
  *
  * - The application shell and all content are stored when the worker installs.
- * - The two code engines are large, so they are stored the first time they are used.
+ * - The two code engines are large, so they are stored the first time they are used. Only
+ *   their files go to the runtime cache: files of a newer build fetched through this worker
+ *   are not kept, so caches never accumulate builds (the newer worker stores its own).
  * - A new version takes over only after every tab of the old one is closed, so a
- *   running page never mixes files from two builds.
+ *   running page never mixes files from two builds, and offline the cache always serves one
+ *   complete build.
  */
 const VERSION = '__VERSION__'
 const ENGINES = '__ENGINES__'
 const FILES = __FILES__
+const ENGINE_FILE = new RegExp(__ENGINE_PATTERN__)
 
 const PRECACHE = `sba-app-${VERSION}`
 const RUNTIME = `sba-engines-${ENGINES}`
@@ -31,9 +35,9 @@ self.addEventListener('activate', (event) => {
 async function page(request) {
   const index = new URL('index.html', self.registration.scope).href
   try {
-    const response = await fetch(request)
-    if (response.ok) (await caches.open(PRECACHE)).put(index, response.clone())
-    return response
+    // The cached page is the one installed with this worker's files. A newer page from the
+    // network is not stored over it: offline, it would ask for files this cache does not hold.
+    return await fetch(request)
   } catch {
     return (await caches.match(index, { ignoreVary: true })) ?? Response.error()
   }
@@ -44,7 +48,8 @@ async function asset(request) {
   const hit = await caches.match(request, { ignoreVary: true })
   if (hit) return hit
   const response = await fetch(request)
-  if (response.status === 200) (await caches.open(RUNTIME)).put(request, response.clone())
+  const path = new URL(request.url).pathname.slice(new URL(self.registration.scope).pathname.length)
+  if (response.status === 200 && ENGINE_FILE.test(path)) (await caches.open(RUNTIME)).put(request, response.clone())
   return response
 }
 

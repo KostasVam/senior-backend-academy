@@ -33,7 +33,7 @@ The figures match the Part 5 report and the generated README statistics.
 | P5.1.3  | Journeys and resource integration                                                                | done        |
 | P5.1.4  | Usability inspection and accessibility                                                           | done        |
 | P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
-| P5.1.6  | Persistence, offline and security regression                                                     | not started |
+| P5.1.6  | Persistence, offline and security regression                                                     | done        |
 | P5.1.7  | Documentation, release, Part 6 readiness                                                         | not started |
 
 ## P5.1.1: Start-up performance and content loading
@@ -276,3 +276,33 @@ environment cannot check (screen readers, real zoom, high-contrast themes, touch
 **Backlog:** the ten cosmetic findings left (U2, U4, U7, U8, U9, U11, U12, U14, U19, U22), the
 eight-field first visit to Today, and one wording pass over navigation labels and headings
 (sentence case, one name per page).
+
+## P5.1.6: Persistence, offline and security regression
+
+**Golden exports.** There is a golden export for every data version (v1 to v4, in
+`tests/fixtures/exports/`). The existing tests import and migrate each one. New in
+`tests/unit/goldenDerived.test.ts`: each version gives the same derived progress (catalogue,
+history, reviews, mastery, summary, weaknesses, concept evidence) when replayed against the
+start-up metadata as against the full content, which is the property P5.1.1 relies on, and
+keeps its raw attempts, events, sessions and designs through an export and import round trip.
+
+**Offline and updates.** Reading the offline worker found one incoherence. A navigation
+online stored the network's page over the installed one, and files fetched through the
+worker were kept in the engine cache, whatever build they came from. After a new release,
+the cached page could belong to the new build while the cache held the old build's files:
+offline, that page would ask for files the cache did not hold, and the engine cache grew with
+every release. Now the cached page is always the one installed with the worker, and only the
+code engines' files go to the runtime cache. The worker is tested against an in-memory cache
+and network (`tests/unit/serviceWorker.test.ts`): install, offline after a newer page was seen,
+engine files, removal of old builds, and other origins. The offline test failed against the
+previous worker. The browser test of offline use after one visit still passes.
+
+**Security.** `tests/e2e/security.spec.ts` checks the built page's Content Security Policy
+directive by directive, that the browser refuses an injected inline script and a `fetch` to
+another origin (with `securitypolicyviolation` events), and that none of the 25 navigation
+pages, nor the newest content pages, requests another origin. Learner code was already
+checked (`smoke.spec.ts`).
+
+**Not tested:** a real update between two deployed builds in a browser (the worker logic is
+tested in isolation), browsers other than Edge, storage eviction under quota pressure, and
+headers GitHub Pages cannot send (`frame-ancestors`, reporting).
