@@ -36,7 +36,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.4    | Pilot: LRU cache (Java 21), end to end                                                                    | done        |
 | P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | done        |
 | P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | done        |
-| P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | not started |
+| P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | done        |
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | not started |
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | not started |
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | not started |
@@ -394,6 +394,91 @@ P6.3 because the pilot needs them.
   activities and three extras) none fit. The test now marks foundations as preferred, so it no
   longer depends on content volume. The planner is unchanged; whether 'include' should reserve a
   place for foundations is left as a question for the learning integration (P6.12).
+
+## P6.7: Reliable event pipeline
+
+- **Registry.** No new concept: the project practises existing ones, namely the transactional
+  outbox, Spring transaction boundaries, delivery guarantees, idempotency, consumer groups and
+  offsets, and Kafka partition ordering.
+- **Specification** `src/content/projects/event-pipeline.ts`:
+  - level 3, 15 to 25 hours;
+  - seven stages: an optional background, the outbox, the relay, the idempotent consumer,
+    order with crashes and redelivery, poison messages, and operating an outage with a review;
+  - eight acceptance criteria;
+  - three experiments: a dual write, killing the application under load, and stopping Kafka
+    while orders keep coming;
+  - four challenges, among them change data capture and partitioned relays;
+  - links to both Kafka visualizers, the outbox visualizer, the idempotency design and two
+    incidents (duplicate processing and a stuck outbox).
+- **Artifacts** `projects/event-pipeline/`:
+  - Spring Boot 4.2.0 with Spring Kafka 4.2.0 and the Kafka 4.4.0 client, PostgreSQL 17.6 and
+    `apache/kafka:4.4.0` (KRaft), in Testcontainers 2.0.5.
+  - The outbox row is appended with `MANDATORY` propagation.
+  - The relay holds a transaction-scoped advisory lock (one relay at a time), publishes in `id`
+    order, marks each row after the acknowledgement, and stops at the first failure. It waits
+    out retriable failures and parks a row as `FAILED` after `maxAttempts` permanent ones.
+  - The consumer deduplicates on the event id (`on conflict do nothing`) in the same
+    transaction as its effect.
+  - Poison messages go to `orders.dlt`.
+  - A status endpoint reports the backlog and its age.
+  - The starter leaves five places to write; the schema, the event format, the publisher, the
+    listener, the status and the configuration are given.
+- **Tests** (23). Each failure is forced at an exact point:
+  - a rollback stands for a crash before the commit;
+  - an `Error` thrown after the real send stands for a crash before marking;
+  - pausing the Kafka container stands for an unavailable broker;
+  - a plain consumer in the group applies a record and closes without committing, so the
+    listener gets it again;
+  - each event is published twice to produce duplicates;
+  - a malformed record with the same key is sent ahead of a valid event.
+
+  The two-relay test holds relay A inside its first publication with a latch while the order is
+  cancelled and relay B runs.
+- **Incorrect implementations** (10): dual write, outbox in its own transaction, mark before
+  send, skip a failed event, retry forever, park during an outage, parallel relays with
+  `SKIP LOCKED`, a consumer that is not idempotent, dedupe by order id, poison retried forever.
+- **Found by the broker-outage experiment.** The first reference counted every failure towards
+  the retry limit. During a 40-second Kafka outage it parked two valid events, and two
+  customers ended up 10 points short.
+
+  The fix classifies failures: Kafka's `RetriableException`s become a retriable
+  `PublishException` and never park a row. The second run still parked events, because
+  `KafkaTemplate.send` threw "Send failed" synchronously instead of failing the future; the
+  publisher now classifies that path too. The third run parked nothing and delivered
+  everything.
+
+  This became a test (`neverParksAnEventWhileTheBrokerIsUnavailable`), a stricter outage test
+  (maxAttempts 2, three paused rounds) and the incorrect implementation `parks-during-outage`.
+- **Experiments run by the author** (one run each, quoted in the specification as such):
+  - Broker outage: 30 orders were accepted during a 44 s outage, the backlog reached 40 events
+    aged 43 s, and the first event made 12 attempts. The outbox drained 5 s after the restart;
+    the consumer resumed about 45 s later.
+  - Hard kill after 54 of 200 orders: 8 events were pending; after the restart 3 records were
+    redelivered and skipped as duplicates, and all points matched the orders table.
+  - Port 5432 was taken by a local PostgreSQL, so `compose.yaml` takes `POSTGRES_PORT`.
+- **Second-model review** (a separate model reading the specification and artifacts; not a
+  human review). Fixed:
+  - `mark-before-send` is rejected only by the crash test: a failed send resets the row to
+    `PENDING`.
+  - The consumer stage needs the relay, because `StatusTest` runs relay rounds.
+  - The consumer's short retry (two retries, half a second apart) dead-letters valid events
+    during a database outage longer than a second; this is now stated as a limitation.
+  - A publisher comment was wrong about which errors `send` throws synchronously.
+  - A discussion text overstated how the timeouts bound the relay's transaction.
+  - "Commit order" became outbox order, serialised per order by the row lock.
+  - The 45 s consumer resume is now described as consistent with the session timeout, not
+    explained by it.
+  - The stages ask for parts the tests do not enforce (`MANDATORY`, one transaction in the
+    consumer); these are now named as self-review items.
+- **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
+  (`projects/event-pipeline/verification.json`):
+  - reference 23 of 23 passed;
+  - starter compiled, 23 failed;
+  - every incorrect implementation failed at least the tests the specification names.
+
+  By hand, the `dual-write` variant failed the rollback test with "nothing reached Kafka for an
+  order that was never committed ==> expected: <0> but was: <1>", which is what the specification's
+  dual-write experiment quotes.
 
 ## Limitations recorded at the start
 

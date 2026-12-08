@@ -82,6 +82,8 @@ const ROUTES = [
   '/projects/rate-limiter',
   '/projects/rate-limiter?stage=failure',
   '/projects/rate-limiter?view=acceptance',
+  '/projects/event-pipeline',
+  '/projects/event-pipeline?stage=failures',
 ]
 
 async function loadFixture(page: Page) {

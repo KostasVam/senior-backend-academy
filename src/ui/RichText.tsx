@@ -90,7 +90,7 @@ function renderInline(text: string, keyPrefix = ''): ReactNode[] {
     const key = `${keyPrefix}${n++}`
     if (match[1]) {
       out.push(
-        <code key={key} className="rounded bg-surface-2 px-1 py-0.5 text-[0.9em]">
+        <code key={key} className="rounded bg-surface-2 px-1 py-0.5 text-[0.9em] [overflow-wrap:anywhere]">
           {token.slice(1, -1)}
         </code>,
       )

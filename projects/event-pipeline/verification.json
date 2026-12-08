@@ -1,0 +1,1270 @@
+{
+  "format": "sba-project-verification",
+  "project": "event-pipeline",
+  "specRev": 1,
+  "ranAt": "2026-12-08T13:17:54.511Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "java": "21.0.5",
+    "maven": "3.9.10"
+  },
+  "runner": "maven",
+  "starter": {
+    "fingerprint": "f5bd2cb7271def548f58ec12166f7e8b34065f4806a896282eda1c95666dbfa0",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ConsumerTest.appliesAPlacedOrder",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConsumerTest.ignoresADuplicateEvent",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+        "outcome": "failed"
+      },
+      {
+        "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+        "outcome": "failed"
+      },
+      {
+        "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+        "outcome": "failed"
+      },
+      {
+        "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+        "outcome": "failed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+        "outcome": "failed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+        "outcome": "failed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+        "outcome": "failed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.publishesPendingEventsAndMarksThem",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+        "outcome": "failed"
+      },
+      {
+        "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+        "outcome": "failed"
+      },
+      {
+        "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+        "outcome": "failed"
+      },
+      {
+        "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "84694d71c4ba642348268e071031b9eed717ee904af1e0c7927bb4d6286ac457",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ConsumerTest.appliesAPlacedOrder",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConsumerTest.ignoresADuplicateEvent",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+        "outcome": "passed"
+      },
+      {
+        "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+        "outcome": "passed"
+      },
+      {
+        "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+        "outcome": "passed"
+      },
+      {
+        "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+        "outcome": "passed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+        "outcome": "passed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+        "outcome": "passed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+        "outcome": "passed"
+      },
+      {
+        "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.publishesPendingEventsAndMarksThem",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+        "outcome": "passed"
+      },
+      {
+        "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+        "outcome": "passed"
+      },
+      {
+        "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+        "outcome": "passed"
+      },
+      {
+        "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "dedupe-by-order",
+      "fingerprint": "74744a49cd6aded505c8210c6927ebbd6cccb9e2d95ad7ee0a07804bf7c18668",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "dual-write",
+      "fingerprint": "be5d0241347bd38112ef7b1cf08718c954994bcb50604778386215dc701bbe23",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "mark-before-send",
+      "fingerprint": "107d6e76810a603fb0b9a47b1859907f4e6acd8fbe7714ea7277303dd17e6d80",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "not-idempotent",
+      "fingerprint": "6019f55c9920351d269d85add4820e5ff0e4e46caeb21ea40acc4152edbd6677",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "failed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "outbox-own-transaction",
+      "fingerprint": "b8a98e82a951c2719dbc4d8ec84b454aba0ea246657d63988cb68fba21b154b2",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "parallel-relays",
+      "fingerprint": "65545b11d6d417514d5e090b01307c6a072485d74d2dd071c685832856a51281",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "failed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "parks-during-outage",
+      "fingerprint": "cbadd33cba3e5576b1e816d0a53affc137b8775e0c82e80d2a96f90d21dba865",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "poison-retried-forever",
+      "fingerprint": "f258dc30ec38fa7d0c970782a831415f750e042caad73252e786bf88461eeb61",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "failed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "failed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "retry-forever",
+      "fingerprint": "8b0d3ba3830b5e3db876f763af016f9eb2c465e9e9c201469932da77c644132e",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "skip-failed-event",
+      "fingerprint": "72dd27925315c3d2ed9a4d1bd24e8ff3b20bcdddf3f2c548127c1e48dbae0246",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "failed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

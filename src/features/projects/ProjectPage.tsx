@@ -128,7 +128,7 @@ function ProjectBody({ project }: { project: Project }) {
       {view === 'overview' && <Overview project={project} ws={ws} apply={apply} go={go} />}
       {view === 'setup' && <SetupView project={project} ws={ws} apply={apply} />}
       {view === 'stages' && (
-        <div className="grid gap-4 md:grid-cols-[14rem_1fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
           <nav aria-label="Stages">
             <ol className="space-y-1">
               {order.map((s, i) => {

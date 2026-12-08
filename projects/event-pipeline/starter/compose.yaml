@@ -1,0 +1,19 @@
+# PostgreSQL and a single Kafka broker (KRaft, no ZooKeeper) for running the pipeline locally and
+# for the experiments: `docker compose up -d`; stop with `docker compose down`, which removes this
+# project's containers (there are no volumes, so the data goes too). The tests do not use this
+# file: they start their own containers. If port 5432 is taken (a local PostgreSQL), run
+# `POSTGRES_PORT=5433 docker compose up -d` and start the application with
+# SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/pipeline.
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: pipeline
+      POSTGRES_USER: pipeline
+      POSTGRES_PASSWORD: pipeline
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+  kafka:
+    image: apache/kafka:4.4.0
+    ports:
+      - "127.0.0.1:9092:9092"

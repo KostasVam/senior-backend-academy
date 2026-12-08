@@ -1,0 +1,58 @@
+package academy.pipeline.outbox;
+
+import academy.pipeline.PipelineProperties;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import org.apache.kafka.common.errors.RetriableException;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+
+/**
+ * Publishes to the orders topic, keyed by order id, and waits for the acknowledgement. The
+ * producer settings (acks=all, idempotence, max.block.ms, delivery.timeout.ms) are in
+ * application.properties; the wait here is only a safety net above them.
+ */
+@Component
+public class KafkaEventPublisher implements EventPublisher {
+
+    private final KafkaTemplate<String, String> kafka;
+    private final String topic;
+
+    public KafkaEventPublisher(KafkaTemplate<String, String> kafka, PipelineProperties properties) {
+        this.kafka = kafka;
+        this.topic = properties.topic();
+    }
+
+    @Override
+    public void publish(OutboxRow row) {
+        try {
+            kafka.send(topic, row.key(), row.payload()).get(15, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new PublishException("interrupted while publishing event " + row.eventId(), e, true);
+        } catch (ExecutionException | TimeoutException e) {
+            Throwable cause = e instanceof ExecutionException ? e.getCause() : e;
+            throw new PublishException("could not publish event " + row.eventId() + ": " + cause, cause, retriable(cause));
+        } catch (RuntimeException e) {
+            // send() can also throw at once instead of failing the future. In the author's
+            // broker-outage experiment it did: KafkaTemplate reported "Send failed" synchronously
+            // while the broker was down. Classify it the same way.
+            throw new PublishException("could not publish event " + row.eventId() + ": " + e + " (cause: " + e.getCause() + ")", e, retriable(e));
+        }
+    }
+
+    /**
+     * Kafka marks the errors that can go away by themselves (timeouts, a leader not available,
+     * not enough replicas, network errors) as RetriableException. Spring wraps them, so look along the
+     * causes.
+     */
+    static boolean retriable(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof RetriableException || t instanceof TimeoutException) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
