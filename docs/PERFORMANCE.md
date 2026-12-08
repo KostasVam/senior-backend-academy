@@ -103,4 +103,20 @@ start-up. The metadata and the full content are both kept; that is about 2 MiB, 
 
 ## Results: deployed site
 
-To be completed after deployment.
+https://kostasvam.github.io/senior-backend-academy/, measured from the same machine over a home
+connection, five runs each: before at `e518fa5` (`baseline-deployed*.json`), after at
+`847252b` (`after-deployed.json`). The build before P5.1.1 records no `sba:` timings, so the
+like-for-like measure is the moment the dashboard's heading appears. Network variation between
+runs is larger than locally; the ranges are in the raw files.
+
+| Metric (median)                        | cold-empty  | cold-history | warm       | cold-question | slow-mobile    |
+| -------------------------------------- | ----------- | ------------ | ---------- | ------------- | -------------- |
+| Dashboard (or page) heading shown (ms) | 927 → 677   | 981 → 721    | 788 → 646  | 965 → 954     | 19,264 → 5,210 |
+| Requests before it                     | 251 → 95    | 251 → 95     | 251 → 95   | 251 → 251     | 251 → 94       |
+| JS transferred before it (KiB, gzip)   | 3,277 → 555 | 3,269 → 555  | from cache | 3,282 → 3,299 | 3,019 → 555    |
+| Blocking time before it (ms)           | 32 → 0      | 38 → 0       | 45 → 0     | 29 → 57       | 956 → 661      |
+| Then open a question (ms)              | 57 → 59     | 59 → 61      | 48 → 50    | –             | 583 → 13,075   |
+
+The deployed site shows the same pattern as the local build: 83% less JavaScript before the
+dashboard, a start-up about 3.7 times faster under slow mobile conditions, and the same
+trade-off for an item opened in the first seconds on a slow connection.
