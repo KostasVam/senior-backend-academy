@@ -168,6 +168,26 @@ describe('locks model reproduces the PostgreSQL experiments', () => {
     expect(status(s)).toEqual({ T1: 'failed', T2: 'waiting', T3: 'active' })
   })
 
+  it('a long waiter outside the cycle does not stop the check: the first waiter in the cycle is aborted', () => {
+    const s = run(
+      ['T1', 'T2', 'T3'],
+      ['b', 'c'],
+      [
+        { type: 'begin', tx: 'T1' },
+        { type: 'begin', tx: 'T2' },
+        { type: 'begin', tx: 'T3' },
+        { type: 'lock', tx: 'T2', row: 'b', mode: 'update' },
+        { type: 'lock', tx: 'T3', row: 'c', mode: 'update' },
+        { type: 'lock', tx: 'T1', row: 'b', mode: 'update' },
+        { type: 'lock', tx: 'T2', row: 'c', mode: 'update' },
+        { type: 'lock', tx: 'T3', row: 'b', mode: 'update' },
+        { type: 'deadlock-timeout' },
+      ],
+    )
+    expect(status(s).T2).toBe('failed')
+    expect(status(s).T1).toBe('active')
+  })
+
   it('D3: two share locks that both upgrade deadlock; D4: a plain wait ends when the holder commits', () => {
     const d3 = run(
       ['T1', 'T2'],

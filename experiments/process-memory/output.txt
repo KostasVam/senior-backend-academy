@@ -1,0 +1,27 @@
+OpenJDK 64-Bit Server VM 17.0.15+6 [-Xms64m, -Xmx1g, -XX:+UseG1GC, -XX:NativeMemoryTracking=summary]
+0 start                            heap used=   2 MiB committed=  64 MiB | OS working set=  37 MiB | probe -
+1 after frame returned, no GC      heap used= 401 MiB committed= 669 MiB | OS working set= 266 MiB | probe alive
+2 after System.gc() (unreachable)  heap used=   1 MiB committed=  64 MiB | OS working set=  74 MiB | probe collected
+3 200 MiB held by static list      heap used= 401 MiB committed= 405 MiB | OS working set= 277 MiB | probe collected
+4 after System.gc() (reachable)    heap used= 401 MiB committed= 670 MiB | OS working set= 284 MiB | probe collected
+   NMT: ? ; Total: reserved=2543695KB, committed=785459KB
+5 static list cleared + GC         heap used=   1 MiB committed=  64 MiB | OS working set= 104 MiB | probe collected
+   NMT: ? ; Total: reserved=2543665KB, committed=141857KB
+OpenJDK 64-Bit Server VM 17.0.15+6 [-Xms64m, -Xmx1g, -XX:+UseSerialGC, -XX:NativeMemoryTracking=summary]
+0 start                            heap used=   2 MiB committed=  61 MiB | OS working set=  36 MiB | probe -
+1 after frame returned, no GC      heap used= 201 MiB committed= 241 MiB | OS working set= 268 MiB | probe alive
+2 after System.gc() (unreachable)  heap used=   2 MiB committed= 241 MiB | OS working set= 268 MiB | probe collected
+3 200 MiB held by static list      heap used= 203 MiB committed= 461 MiB | OS working set= 309 MiB | probe collected
+4 after System.gc() (reachable)    heap used= 203 MiB committed= 486 MiB | OS working set= 319 MiB | probe collected
+   NMT: ? ; Total: reserved=2449240KB, committed=542440KB
+5 static list cleared + GC         heap used=   3 MiB committed= 486 MiB | OS working set= 320 MiB | probe collected
+   NMT: ? ; Total: reserved=2449252KB, committed=542452KB
+OpenJDK 64-Bit Server VM 17.0.15+6 [-Xms64m, -Xmx1g, -XX:+UseParallelGC, -XX:NativeMemoryTracking=summary]
+0 start                            heap used=   1 MiB committed=  61 MiB | OS working set=  36 MiB | probe -
+1 after frame returned, no GC      heap used= 201 MiB committed= 211 MiB | OS working set= 246 MiB | probe alive
+2 after System.gc() (unreachable)  heap used=   2 MiB committed= 119 MiB | OS working set= 137 MiB | probe collected
+3 200 MiB held by static list      heap used= 202 MiB committed= 284 MiB | OS working set= 304 MiB | probe collected
+4 after System.gc() (reachable)    heap used= 201 MiB committed= 285 MiB | OS working set= 312 MiB | probe collected
+   NMT: ? ; Total: reserved=2512730KB, committed=426490KB
+5 static list cleared + GC         heap used=   2 MiB committed= 330 MiB | OS working set= 313 MiB | probe collected
+   NMT: ? ; Total: reserved=2512749KB, committed=427533KB

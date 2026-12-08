@@ -33,7 +33,7 @@ export default defineVisualizer({
     'Addresses are chosen for readability.',
     'A StackOverflowError pops every frame above main and main catches it; real programs unwind to whichever handler catches it.',
     'Every object is allocated on the heap; a real JIT compiler can sometimes avoid that through escape analysis.',
-    'Roots other than stack locals (static fields, other threads) are not modelled.',
+    'Roots other than stack locals (static fields, other threads) are not modelled, and a JIT-compiled method may let an object become unreachable before its frame is popped.',
     'Real JVMs differ in when, and whether, they return freed heap to the operating system. The model only shows that freeing objects does not by itself shrink resident memory.',
   ],
   scenarios: ['frames-and-objects', 'object-escapes', 'stack-overflow', 'virtual-vs-resident'],
@@ -50,7 +50,7 @@ export default defineVisualizer({
       ],
       answer: 'until-gc',
       explanation:
-        'Popping the frame removes the local order, but the object lives on the heap. Nothing refers to it any more, so it is garbage, yet it is only freed when the collector next runs.',
+        'Popping the frame removes the local order, but the object lives on the heap. Nothing refers to it any more, so it is garbage, yet it is only freed when the collector next runs. The misconception behind "gone": thinking a garbage-collected language frees memory when a scope ends, as stack variables are; only the reference vanishes with the frame, not the object. Measured on JDK 17: after the method returned, about 200 MiB stayed in use until System.gc() (G1 reports 401 because of humongous regions).',
     },
     {
       id: 'escaped-gc',
@@ -64,7 +64,7 @@ export default defineVisualizer({
       ],
       answer: 'kept',
       explanation:
-        'Reachability, not the creating method, decides whether an object survives. A frame in main still holds a reference, so the collector keeps the object.',
+        'Reachability, not the creating method, decides whether an object survives. A frame in main still holds a reference, so the collector keeps the object. The misconception behind "freed": tying an object’s lifetime to the method that created it. That is true of the frame’s locals, not of heap objects. The same rule explains leaks: a static collection is a reference that never goes away.',
     },
     {
       id: 'overflow-call',
@@ -78,7 +78,7 @@ export default defineVisualizer({
       ],
       answer: 'stack-overflow',
       explanation:
-        'Frames live on the stack, not the heap. When the stack is full the call fails, and free heap does not help.',
+        'Frames live on the stack, not the heap. When the stack is full the call fails, and free heap does not help. The misconception behind "fits": treating memory as one pool. The stack has its own fixed size (on the JVM set by -Xss), so deep or unbounded recursion fails while heap is free (510 MiB in the JDK 17 test); with -Xint, 1 MiB of stack allowed about 11,000 simple frames.',
     },
     {
       id: 'resident-after-gc',
@@ -92,7 +92,7 @@ export default defineVisualizer({
       ],
       answer: 'stays',
       explanation:
-        'In this model the collector reuses freed pages and does not return them. Live data shrinks while resident memory does not. Real JVMs differ: whether and when they release heap to the operating system depends on the collector and its settings.',
+        'In this model the collector reuses freed pages and does not return them, so live data shrinks while resident memory does not. "Drops" is not guaranteed: equating the heap figure the program sees with what the operating system has resident. Real JVMs differ by collector: in a JDK 17 test, SerialGC kept its committed heap and Windows working set after a full collection, ParallelGC shrank partly, and G1 (the JDK 17 default) released most of it (266 to 74 MiB working set). Either way, free heap inside the JVM and memory returned to the OS are separate things.',
     },
   ],
   checks: ['java-runtime-006', 'java-runtime-008', 'java-runtime-013'],
@@ -128,11 +128,12 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
+    method: 'docs',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: 'c2b2d0909bfea31e',
+    checks: ['claims', 'references', 'explanation', 'versions'],
+    fingerprint: '7ec680cc81ea742e',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims against the JVMS chapter 2 and StackOverflowError pages and traced the scenarios; real JVM behaviour on returning heap memory was not measured and is stated as varying. Not checked: the OSTEP chapters were matched by title only.',
+      'Partly compared with Temurin JDK 17.0.15 on Windows 11 in local experiments (experiments/process-memory): reachability (WeakReference), static-root leak and stack depth vs -Xss matched; heap release depends on collector (Serial kept pages, G1 released), as the entry says. Windows working set is not Linux RSS. Not tested: JIT liveness, Linux, containers, NMT detail. No human review.',
   },
 })

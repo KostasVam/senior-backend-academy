@@ -58,7 +58,7 @@ export default defineVisualizer({
       ],
       answer: '1',
       explanation:
-        'B computed its value from the 0 it read before A wrote, so it writes 1 over A’s 1. Two increments ran and one was lost. Under load this happens often enough to see: in one test run, two threads doing five million increments each ended at 9,998,207 instead of 10,000,000.',
+        'B computed its value from the 0 it read before A wrote, so it writes 1 over A’s 1. Two increments ran and one was lost; the answer 2 would need B to read A’s write, which it did not. Under load this happens often enough to see: in one test run, two threads doing five million increments each ended at 9,998,207 instead of 10,000,000.',
     },
     {
       id: 'blocked-or-not',
@@ -72,7 +72,7 @@ export default defineVisualizer({
       ],
       answer: 'blocked',
       explanation:
-        'Only one thread at a time holds a monitor, whatever it does inside. B stays BLOCKED, and a thread dump would show it waiting to lock the monitor A owns.',
+        'Only one thread at a time holds a monitor, whatever it does inside. B stays BLOCKED, and a thread dump would show it waiting to lock the monitor A owns. A monitor is exclusive, not a read-write lock: it does not matter that A has only read so far.',
     },
     {
       id: 'cas-outcome',
@@ -85,7 +85,7 @@ export default defineVisualizer({
       ],
       answer: 'fails',
       explanation:
-        'compareAndSet writes only if the field still holds the expected value, as one indivisible step. B’s read is stale, so the write is refused and the loop retries with the current value.',
+        'compareAndSet writes only if the field still holds the expected value, as one indivisible step. B’s read is stale, so the write is refused and the loop retries with the current value. Succeeding would be a lost update: count would become 1 again and A’s increment would vanish. The compare is what makes it safe, not the write itself.',
     },
     {
       id: 'helpers-made',
@@ -99,7 +99,7 @@ export default defineVisualizer({
       ],
       answer: '2',
       explanation:
-        'B checked before A assigned the field, and does not check again. The check and the act must be one atomic unit, for example under one monitor, or replaced by a holder class or an enum singleton.',
+        'B checked before A assigned the field, and does not check again, so it cannot see A’s Helper: its null is stale. The check and the act must be one atomic unit, for example under one monitor, or replaced by a holder class or an enum singleton.',
     },
     {
       id: 'deadlock-outcome',
@@ -113,7 +113,7 @@ export default defineVisualizer({
       ],
       answer: 'stuck',
       explanation:
-        'Unlike a database, the JVM does not abort a thread to break a monitor deadlock. Tools can report it (a thread dump prints "Found one Java-level deadlock", and ThreadMXBean.findDeadlockedThreads returns the threads), and the threads stay stuck unless something outside them intervenes, usually a restart. Prevent it with a global lock order.',
+        'Unlike a database, which aborts a victim, the JVM does not throw an exception or interrupt a thread to break a monitor deadlock, and a BLOCKED thread waits without a timeout. Tools can report it (a thread dump prints "Found one Java-level deadlock", and ThreadMXBean.findDeadlockedThreads returns the threads), and the threads stay stuck unless something outside them intervenes, usually a restart. Prevent it with a global lock order.',
     },
   ],
   checks: ['concurrency-jmm-002', 'concurrency-locks-005', 'concurrency-locks-001'],
@@ -155,9 +155,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: '9b359e6c8c411dda',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: 'c5810316076c6b9e',
     limitations:
-      "2026-12-08: the transfer applications and the added sync-critical-sections objective were checked by a second model against the linked content. 2026-12-07: Checked against JLS SE 21 chapter 17, the Java Tutorials, javadocs and a recorded OpenJDK 17.0.15 experiment; the sequentially consistent model is a stated simplification; memory-model outcomes beyond it were not tested.",
+      "2026-12-08: the transfer applications and the added sync-critical-sections objective were revised and checked by a separate model review; no human review. 2026-12-07: checked against JLS SE 21 chapter 17, the Java Tutorials, javadocs and a recorded OpenJDK 17.0.15 experiment; memory-model outcomes beyond the sequentially consistent model were not tested.",
   },
 })

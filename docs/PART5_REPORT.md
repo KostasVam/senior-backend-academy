@@ -104,6 +104,10 @@ assumptions, simplifications and references.
 | `process-memory`           | stack, heap, reachability, collection, page faults                | model choices, stated as such; not compared with a running JVM       |
 | `request-lifecycle`        | DNS, TCP, TLS 1.2 and 1.3, keep-alive, a database pool            | round-trip counts from RFC 9293, 8446 and 5246; latencies are inputs |
 
+Part 5.1 compared five of these with running systems (Kafka 4.1.0, PostgreSQL 17.2, JDK 17,
+nginx with curl); the results and what was not compared are in `docs/PART5_1_PLAN.md`
+(P5.1.5) and `experiments/`. The table above describes Part 5.
+
 `tests/unit/visualizers.test.ts` replays every scenario, checks invariants after every step and
 confirms that each prediction's answer key is what the model does next. Passing these tests
 shows that the models behave as designed; it does not show that they reproduce Kafka,

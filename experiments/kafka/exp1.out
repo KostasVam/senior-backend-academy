@@ -1,0 +1,25 @@
+=== after c1 joined ===
+CONSUMER-ID TARGET-ASSIGNMENT GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT  
+c1 - g-scale         c1-b5466496-58d8-4ef0-ab49-2eb4d2a93dbf /127.0.0.1      c1              4               -               orders-a:0,1,2,3     -               -       
+=== after c2 joined ===
+CONSUMER-ID TARGET-ASSIGNMENT GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT  
+c1 - g-scale         c1-b5466496-58d8-4ef0-ab49-2eb4d2a93dbf /127.0.0.1      c1              2               -               orders-a:0,1         -               -       
+c2 - g-scale         c2-676524b7-d659-4455-9997-5a43fc3aa31f /127.0.0.1      c2              2               -               orders-a:2,3         -               -       
+=== after c3 joined ===
+CONSUMER-ID TARGET-ASSIGNMENT GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT  
+c1 - g-scale         c1-b5466496-58d8-4ef0-ab49-2eb4d2a93dbf /127.0.0.1      c1              2               -               orders-a:0,1         -               -       
+c2 - g-scale         c2-676524b7-d659-4455-9997-5a43fc3aa31f /127.0.0.1      c2              1               -               orders-a:2           -               -       
+c3 - g-scale         c3-19400334-95a2-49e6-99c4-83de7dd17212 /127.0.0.1      c3              1               -               orders-a:3           -               -       
+=== after c4 joined ===
+CONSUMER-ID TARGET-ASSIGNMENT GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT  
+c1 - g-scale         c1-b5466496-58d8-4ef0-ab49-2eb4d2a93dbf /127.0.0.1      c1              1               -               orders-a:0           -               -       
+c2 - g-scale         c2-676524b7-d659-4455-9997-5a43fc3aa31f /127.0.0.1      c2              1               -               orders-a:1           -               -       
+c4 - g-scale         c4-2ae9b48f-f89f-4141-8f35-81ffef1d55b6 /127.0.0.1      c4              1               -               orders-a:3           -               -       
+c3 - g-scale         c3-19400334-95a2-49e6-99c4-83de7dd17212 /127.0.0.1      c3              1               -               orders-a:2           -               -       
+=== after c5 joined ===
+CONSUMER-ID TARGET-ASSIGNMENT GROUP           CONSUMER-ID                             HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT  
+c1 - g-scale         c1-b5466496-58d8-4ef0-ab49-2eb4d2a93dbf /127.0.0.1      c1              1               -               orders-a:0           -               -       
+c2 - g-scale         c2-676524b7-d659-4455-9997-5a43fc3aa31f /127.0.0.1      c2              1               -               orders-a:1           -               -       
+c5 - g-scale         c5-ffc906a6-fd6c-4ea3-8c4c-b22f87d91a51 /127.0.0.1      c5              0               -               -                    -               -       
+c4 - g-scale         c4-2ae9b48f-f89f-4141-8f35-81ffef1d55b6 /127.0.0.1      c4              1               -               orders-a:3           -               -       
+c3 - g-scale         c3-19400334-95a2-49e6-99c4-83de7dd17212 /127.0.0.1      c3              1               -               orders-a:2           -               -       

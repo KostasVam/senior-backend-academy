@@ -32,7 +32,7 @@ The figures match the Part 5 report and the generated README statistics.
 | P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | done        |
 | P5.1.3  | Journeys and resource integration                                                                | done        |
 | P5.1.4  | Usability inspection and accessibility                                                           | done        |
-| P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
+| P5.1.5  | Visualizer fidelity and feedback                                                                 | done        |
 | P5.1.6  | Persistence, offline and security regression                                                     | done        |
 | P5.1.7  | Documentation, release, Part 6 readiness                                                         | not started |
 
@@ -276,6 +276,57 @@ environment cannot check (screen readers, real zoom, high-contrast themes, touch
 **Backlog:** the ten cosmetic findings left (U2, U4, U7, U8, U9, U11, U12, U14, U19, U22), the
 eight-field first visit to Today, and one wording pass over navigation labels and headings
 (sentence case, one name per page).
+
+## P5.1.5: Visualizer fidelity and feedback
+
+**Inspection.** For the five priority visualizers, each engine's header (what is modelled and
+what is simplified), every scenario, prediction and explanation, and the entry's claims,
+version notes and references were read and compared with official documentation. Before this
+package, the two Kafka visualizers and the process-memory visualizer had not been compared
+with running systems (`docs/PART5_REPORT.md`).
+
+**Real-system experiments** (`experiments/`, with versions, commands and captured output):
+
+| Visualizer                 | Compared with                                | Result                                                                                                                                                                                                                                                                   |
+| -------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kafka-consumer-groups`    | Kafka 4.1.0, single-node KRaft in Docker     | Every scenario matched in outcome: range assignment for one to five members, an idle fifth member, a crashed member's partitions stalling until the session timeout, uncommitted work read again, a graceful leave handing over at once, lag as log end minus committed. |
+| `kafka-delivery-semantics` | Kafka 4.1.0                                  | Every scenario matched: a lost acknowledgement duplicates without idempotence and not with it; commit-first loses a record after a crash; process-first repeats it; an idempotent consumer applies it once (application logic, not a Kafka feature).                     |
+| `transactional-outbox`     | PostgreSQL 17.2, a file as the broker        | Atomic commit, republish after a relay crash, idempotent consumer and `SKIP LOCKED` matched. The dual-write scenarios need a broker and were not run.                                                                                                                    |
+| `process-memory`           | Temurin JDK 17.0.15, G1, Serial and Parallel | Reachability, a static root as a leak and stack depth matched. Resident memory after a collection depends on the collector: Serial kept it, as the model does; Parallel shrank partly; G1, the default, returned most of it. The explanation now says so.                |
+| `request-lifecycle`        | nginx 1.26.3, OpenSSL 3.3.7, curl 8.14.1     | One round trip for a TLS 1.3 handshake and two for TLS 1.2, and connection reuse, matched with 40 ms added delay. The TCP handshake, DNS and the pool arithmetic were not measured.                                                                                      |
+
+The Kafka records now use `method: 'executed'`; the other three stay `docs`, because not every
+scenario was reproduced. All remain `reviewed` by a second model; none is `verified`.
+
+**Problems found and fixed.**
+
+- `locks-deadlocks`: in the sandbox, the deadlock check always ran for the longest waiter. With
+  three transactions, where the longest waiter only waited for a member of a cycle, it reported
+  "no cycle" on every attempt and the learner could never resolve the deadlock. PostgreSQL runs
+  each waiter's own check, so a member of the cycle finds it. The engine now does the same
+  (new unit test; scenario keys unchanged).
+- Kafka: the version notes now state the 4.1 client defaults exactly (classic protocol; the
+  default assignor list resolves to eager range; `auto.offset.reset=latest`, so the replay
+  from offset 0 assumes `earliest`), and that the lost-acknowledgement scenario needs
+  idempotence turned off explicitly.
+- Smaller factual corrections from the review below (the byte range, exact integers in
+  floating point, collision handling in open addressing, which transaction a serialization
+  failure hits).
+
+**Educational feedback audit** (all 12 visualizers). The player shows one explanation per
+prediction. Every explanation said why the keyed answer is right, but none said why the other
+options are wrong. Each now also names the misconception behind the wrong options (for
+example "a monitor is a read-write lock", "the database knows the application's rule").
+All 35 predictions of the seven other visualizers were traced against their engines: keys and
+timing were correct.
+
+**Review.** A separate model reviewed every changed explanation, the experiments and the
+engine fix. It found four errors (among them an explanation that contradicted itself about a
+committed offset) and thirteen smaller issues; all were fixed before the commit.
+
+**Not tested:** Kafka transactions and `read_committed` (not modelled), cooperative rebalancing,
+static membership, a real outbox relay with a broker, JIT liveness and Linux RSS, DNS, HTTP/2
+and packet loss. Timings are from one machine.
 
 ## P5.1.6: Persistence, offline and security regression
 

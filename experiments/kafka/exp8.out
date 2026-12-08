@@ -1,0 +1,6 @@
+--- c1
+100691 c1 ASSIGNED [orders-d-0, orders-d-1, orders-d-2, orders-d-3]
+103679 c1 REVOKED [orders-d-0, orders-d-1, orders-d-2, orders-d-3]
+103714 c1 ASSIGNED [orders-d-0, orders-d-1]
+--- c2
+103721 c2 ASSIGNED [orders-d-2, orders-d-3]

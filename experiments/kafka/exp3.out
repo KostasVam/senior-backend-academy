@@ -1,0 +1,42 @@
+##### c1 mode=normal: c1 processed P0 0-3 (commits), then SIGTERM
+--- c1 ---
+356081 c1 ASSIGNED [orders-leave-normal-0, orders-leave-normal-1]
+358013 c1 REVOKED [orders-leave-normal-0, orders-leave-normal-1]
+358025 c1 ASSIGNED [orders-leave-normal-0]
+366976 c1 APPLY orders-leave-normal-0@0 rec-0
+366985 c1 COMMITTED after processing
+366986 c1 APPLY orders-leave-normal-0@1 rec-1
+366993 c1 COMMITTED after processing
+366994 c1 APPLY orders-leave-normal-0@2 rec-2
+367002 c1 COMMITTED after processing
+367003 c1 APPLY orders-leave-normal-0@3 rec-3
+367011 c1 COMMITTED after processing
+371231 c1 REVOKED [orders-leave-normal-0]
+371536 c1 LEFT group (close)
+--- c2 (after c1 left) ---
+358032 c2 ASSIGNED [orders-leave-normal-1]
+372029 c2 REVOKED [orders-leave-normal-1]
+372045 c2 ASSIGNED [orders-leave-normal-0, orders-leave-normal-1]
+377047 c2 APPLY orders-leave-normal-0@4 rec-4
+377062 c2 APPLY orders-leave-normal-0@5 rec-5
+##### c1 mode=noCommit: c1 processed P0 0-3 (no commit), then SIGTERM
+--- c1 ---
+387446 c1 ASSIGNED [orders-leave-noCommit-0, orders-leave-noCommit-1]
+390408 c1 REVOKED [orders-leave-noCommit-0, orders-leave-noCommit-1]
+390420 c1 ASSIGNED [orders-leave-noCommit-0]
+398461 c1 APPLY orders-leave-noCommit-0@0 rec-0
+398462 c1 APPLY orders-leave-noCommit-0@1 rec-1
+398469 c1 APPLY orders-leave-noCommit-0@2 rec-2
+398476 c1 APPLY orders-leave-noCommit-0@3 rec-3
+402855 c1 REVOKED [orders-leave-noCommit-0]
+403001 c1 LEFT group (close)
+--- c2 (after c1 left) ---
+390428 c2 ASSIGNED [orders-leave-noCommit-1]
+403426 c2 REVOKED [orders-leave-noCommit-1]
+403442 c2 ASSIGNED [orders-leave-noCommit-0, orders-leave-noCommit-1]
+403873 c2 APPLY orders-leave-noCommit-0@0 rec-0
+403883 c2 APPLY orders-leave-noCommit-0@1 rec-1
+403883 c2 APPLY orders-leave-noCommit-0@2 rec-2
+403884 c2 APPLY orders-leave-noCommit-0@3 rec-3
+408181 c2 APPLY orders-leave-noCommit-0@4 rec-4
+408198 c2 APPLY orders-leave-noCommit-0@5 rec-5

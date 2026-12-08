@@ -48,7 +48,7 @@ export default defineVisualizer({
       ],
       answer: 'same',
       explanation:
-        'The bucket depends only on the hash code and the capacity, so equal hash codes give the same bucket. The table keeps both entries in a chain and uses equals to tell the keys apart.',
+        'The bucket depends only on the hash code and the capacity, so equal hash codes give the same bucket. The table keeps both entries in a chain and uses equals to tell the keys apart. A chained table like HashMap does not avoid collisions when keys outnumber buckets, and a collision does not move a key to another bucket there.',
     },
     {
       id: 'replace-size',
@@ -62,7 +62,7 @@ export default defineVisualizer({
       ],
       answer: '2',
       explanation:
-        'The put finds user:42 in its bucket by hash and equals, so it replaces the value. A map holds each key once.',
+        'The put finds user:42 in its bucket by hash and equals, so it replaces the value. A map holds each key once; a second entry for the same key would make a get ambiguous.',
     },
     {
       id: 'thirteenth-put',
@@ -76,7 +76,7 @@ export default defineVisualizer({
       ],
       answer: 'resize',
       explanation:
-        'The trigger is the size, not the number of used buckets. Once the size exceeds capacity × load factor the table doubles and every entry is placed again by the new mask.',
+        'The trigger is the size, not the number of used buckets. Once the size exceeds capacity × load factor the table doubles and every entry is placed again by the new mask. Waiting until every bucket is used would let chains grow long first, because collisions leave some buckets empty while others fill.',
     },
     {
       id: 'chain-cost',
@@ -91,7 +91,7 @@ export default defineVisualizer({
       ],
       answer: '4',
       explanation:
-        'The hash only picks the bucket. Inside it the lookup walks the chain in order, and BBBB is last. Cost grows with the chain length, not the table size, which is why a good hash function spreads keys out.',
+        'The hash only picks the bucket. Inside it the lookup walks the chain in order, and BBBB is last. A chain is a linked list, not an index, so the lookup neither jumps to the entry (1) nor halves the chain (2). Cost grows with the chain length, not the table size, which is why a good hash function spreads keys out.',
     },
   ],
   checks: ['collections-map-007', 'algorithms-structures-013', 'algorithms-structures-012'],
@@ -133,9 +133,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: 'cac9b48f71718d3f',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: '4f98ad29f7673838',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the HashMap and String javadocs, OpenJDK 17 HashMap source and recorded OpenJDK 17 output for hash codes, indices and the resize point; treeification is described but not simulated.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. Sources beyond those cited were not re-opened.',
   },
 })

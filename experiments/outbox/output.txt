@@ -1,0 +1,41 @@
+== 1. business row + outbox row commit together
+orders=1 outbox=1
+== 1b. second statement fails (CHECK) -> both roll back
+ERROR:  new row for relation "orders" violates check constraint "orders_total_check"
+orders=1 outbox=1
+== 1c. backend killed after both INSERTs, before COMMIT
+FATAL lines seen by client: 1
+orders=1 outbox=1 (o3 absent from both)
+== 2. relay publishes (file append), crashes before marking, restarts -> second copy
+relay-1 published o1-created, now crashes before UPDATE
+relay-1 o1-created
+relay-2 o1-created
+== 2b. consumer: processed_events id + effect in ONE transaction, ON CONFLICT DO NOTHING
+copies delivered=2, effects=1
+== 3. two relays, FOR UPDATE SKIP LOCKED, 4 rows, each takes 2 and holds locks 2s
+
+
+
+
+A e1;A e2;B e3;B e4;
+distinct events: 4 of 4 published
+== 4. ordering for ONE aggregate (4 events of order o7), two relays, batch 1
+
+
+
+
+
+
+
+
+B o7-v2;B o7-v3;B o7-v4;A o7-v1;
+== 5. single relay, ORDER BY seq: global order by outbox sequence
+
+
+
+
+
+
+
+
+C o7-v1;C o7-v2;C o7-v3;C o7-v4;

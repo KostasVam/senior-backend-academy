@@ -20,6 +20,27 @@ describe('Kafka consumer group model', () => {
     expect(g.observe(last).lag[0]).toBe(5)
   })
 
+  it('matches the Kafka 4.1.0 runs: range split for 1 to 5 members over four partitions, eager revoke, replay only without a commit', () => {
+    const owners = (n: number) => rangeAssign(4, ['c1', 'c2', 'c3', 'c4', 'c5'].slice(0, n) as never)
+    expect(owners(2)).toEqual(['c1', 'c1', 'c2', 'c2'])
+    expect(owners(3)).toEqual(['c1', 'c1', 'c2', 'c3'])
+    expect(owners(5)).toEqual(['c1', 'c2', 'c3', 'c4'])
+    const run = (commit: boolean) => {
+      const out = replay(g, {
+        config: { partitions: 2, maxPollRecords: 4, initialMembers: ['c1', 'c2'], initialRecords: 4 },
+        actions: [
+          { type: 'poll', member: 'c1' },
+          ...(commit ? [{ type: 'commit', member: 'c1' } as const] : []),
+          { type: 'leave', member: 'c1' },
+          { type: 'poll', member: 'c2' },
+        ],
+      })
+      return g.observe(out.frames.at(-1)!.state).duplicates[0]
+    }
+    expect(run(true)).toBe(0)
+    expect(run(false)).toBe(4)
+  })
+
   it('rejects impossible actions instead of inventing behaviour', () => {
     const s = g.init({ partitions: 1, maxPollRecords: 1, initialMembers: ['c1', 'c2'], initialRecords: 1 })
     expect(g.apply(s, { type: 'poll', member: 'c2' })).toMatchObject({ ok: false })

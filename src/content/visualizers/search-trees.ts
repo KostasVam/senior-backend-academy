@@ -47,7 +47,7 @@ export default defineVisualizer({
       ],
       answer: '3',
       explanation:
-        'Each comparison discards one subtree. In a tree of height 3 a search visits at most three nodes: 60 is larger than 50, smaller than 70, then found.',
+        'Each comparison discards one subtree. In a tree of height 3 a search visits at most three nodes: 60 is larger than 50, smaller than 70, then found. A tree is not a hash table, so it does not jump straight to the key (1), and ordering is what lets it skip subtrees instead of checking every node (7).',
     },
     {
       id: 'sorted-height',
@@ -62,7 +62,7 @@ export default defineVisualizer({
       ],
       answer: '7',
       explanation:
-        'Every new key is larger than all earlier ones, so it goes right at every level. Without rebalancing the tree becomes a list with one key per level, and a search can visit every node.',
+        'Every new key is larger than all earlier ones, so it goes right at every level; a plain binary search tree does not rebalance itself, so neither 3 nor log₂ of the key count (option 4) is what it gives. Without rebalancing the tree becomes a list with one key per level, and a search can visit every node.',
     },
     {
       id: 'full-leaf',
@@ -75,7 +75,7 @@ export default defineVisualizer({
       ],
       answer: 'split',
       explanation:
-        'A node holds at most three keys. The overflowing node splits into [10 20] and [40], and the third key, 30, moves up into a new root.',
+        'A node holds at most three keys. The overflowing node splits into [10 20] and [40], and the third key, 30, moves up into a new root. A node never grows past its limit (a page has a fixed size), and the tree grows at the top, not the bottom, which keeps every leaf at the same depth.',
     },
     {
       id: 'btree-height',
@@ -90,7 +90,7 @@ export default defineVisualizer({
       ],
       answer: '3',
       explanation:
-        'The leaf splits and moves 120 up, which overflows the root. The root splits and 90 becomes a new root, so the tree grows one level at the top. All leaves stay at the same depth, and 13 keys need only three levels.',
+        'The leaf splits and moves 120 up, which overflows the root. The root splits and 90 becomes a new root, so the tree grows one level at the top. All leaves stay at the same depth, and 13 keys need only three levels. The height does change, but only when the root splits (2 is the old height); sorted input makes a list only in a tree that never splits (13).',
     },
   ],
   checks: ['algorithms-structures-014', 'algorithms-structures-019', 'algorithms-structures-020'],
@@ -118,9 +118,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: '3b1c4b9a9cb8c0b1',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: 'ca9200790703a350',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims, predictions and model narration by tracing the scenarios, and the locators against the CLRS and Knuth tables of contents from memory. Not checked: the books themselves were not opened, and no program was run.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. Sources beyond those cited were not re-opened.',
   },
 })

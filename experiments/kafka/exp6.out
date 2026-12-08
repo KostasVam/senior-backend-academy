@@ -1,0 +1,15 @@
+##### (a) group.protocol=consumer, server assignor range: c1 alone, then c2 joins
+--- c1
+430187 c1 ASSIGNED [orders-n-0, orders-n-1, orders-n-2, orders-n-3]
+440215 c1 REVOKED [orders-n-0, orders-n-1]
+440418 c1 ASSIGNED []
+--- c2
+436121 c2 ASSIGNED []
+441311 c2 ASSIGNED [orders-n-0, orders-n-1]
+GROUP           CONSUMER-ID            HOST            CLIENT-ID       #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASS
+g-848           5_L57SkKTcidHFucO5uB4A /127.0.0.1      c2              2               2               orders-n:0,1         2               orders-n:0
+g-848           WR4Bz7IRSZqEK41ItJmdNA /127.0.0.1      c1              2               2               orders-n:2,3         2               orders-n:2
+
+##### (b) lag: consumer commits through offset 6 (position 6), then 3 more records arrive
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                  
+g-lag           orders-lag      0          6               9               3               c1-e6181752-1b8e-4517-b736-2f

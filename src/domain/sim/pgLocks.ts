@@ -8,7 +8,7 @@
  * - a waiting transaction is not an error, and a wait without a cycle ends when the holder ends;
  * - a deadlock is not detected when the cycle forms. After `deadlock_timeout` (1 s by default) a
  *   waiting transaction checks for a cycle; if it is in one, it fails with "deadlock detected"
- *   and its locks are released. In the experiments, the transaction that had waited longest
+ *   and its locks are released. In the experiments, the transaction in the cycle that had waited longest
  *   (whose timeout expired first) was the one aborted. PostgreSQL does not promise which one.
  *
  * Simplified: only row locks in two modes (no FOR NO KEY UPDATE or FOR KEY SHARE, no table
@@ -146,9 +146,10 @@ export const locksModel: SimModel<LocksConfig, LocksState, LocksAction, LocksObs
       const waiting = txs(s)
         .filter(([, t]) => t.status === 'waiting')
         .sort(([, x], [, y]) => x.waiting!.since - y.waiting!.since)
-      const first = waiting[0]
-      if (!first) return { ok: false, reason: 'Nobody is waiting, so no deadlock check runs.' }
-      const [n] = first
+      if (!waiting[0]) return { ok: false, reason: 'Nobody is waiting, so no deadlock check runs.' }
+      // Every waiter has its own timer. The first whose check finds itself in a cycle aborts; a longer
+      // waiter that is not in the cycle (it only waits for a member) finds nothing and keeps waiting.
+      const [n] = waiting.find(([m]) => cycleThrough(s, m).length) ?? waiting[0]
       const cycle = cycleThrough(s, n)
       if (!cycle.length)
         return {
@@ -163,7 +164,7 @@ export const locksModel: SimModel<LocksConfig, LocksState, LocksAction, LocksObs
         ok: true,
         state: out.state,
         events: [
-          `${n} has waited longest, so its deadlock_timeout expires first. It checks and finds the cycle ${[...cycle, cycle[0]].join(' → ')}.`,
+          `${n} is the longest waiter in the cycle, so its deadlock_timeout expires first. It checks and finds the cycle ${[...cycle, cycle[0]].join(' → ')}.`,
           `${n} fails with ${DEADLOCK}; its locks are released.`,
           ...out.events,
         ],

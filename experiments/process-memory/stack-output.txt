@@ -1,0 +1,9 @@
+-Xss256k
+StackOverflowError at depth 2422 (heap free: 510 MiB)
+caught and recovered; main continues; second run depth 2422
+-Xss512k
+StackOverflowError at depth 5421 (heap free: 510 MiB)
+caught and recovered; main continues; second run depth 5421
+-Xss1m
+StackOverflowError at depth 11373 (heap free: 510 MiB)
+caught and recovered; main continues; second run depth 11373

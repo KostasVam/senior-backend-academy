@@ -45,7 +45,7 @@ export default defineVisualizer({
       ],
       answer: 'b',
       explanation:
-        'BFS takes from the front of the queue, so nodes are finished in the order they were discovered. It ignores edge weights, so B comes before C even though the edge A–C is lighter.',
+        'BFS takes from the front of the queue, so nodes are finished in the order they were discovered. It ignores edge weights, so B comes before C even though the edge A–C is lighter (choosing the nearest by weight is Dijkstra, not BFS). D is not even in the queue yet; going deeper first is what DFS does.',
     },
     {
       id: 'g-hops',
@@ -60,7 +60,7 @@ export default defineVisualizer({
       ],
       answer: '3',
       explanation:
-        'E is 2 hops from A, so a node first discovered from E is 3 hops away. G is not adjacent to anything closer, so 3 is the fewest hops.',
+        'E is 2 hops from A, so a node first discovered from E is 3 hops away. G is not adjacent to anything closer, so 3 is the fewest hops. The answer 2 forgets the hop from E to G, and 4 would count a longer route (such as A–B–D–F–G), which BFS never reports because it reaches G first through E.',
     },
     {
       id: 'dfs-after-b',
@@ -74,7 +74,7 @@ export default defineVisualizer({
       ],
       answer: 'c',
       explanation:
-        'DFS goes to the first unvisited neighbour of the newest node on the stack, and neighbours are taken alphabetically. It only backtracks when the newest node has none left.',
+        'DFS goes to the first unvisited neighbour of the newest node on the stack, and neighbours are taken alphabetically. It only backtracks when the newest node has none left; B still has C and D, so it does not go back to A. Edge weights play no part, so the heavier edge to D is not preferred.',
     },
     {
       id: 'b-distance',
@@ -89,7 +89,7 @@ export default defineVisualizer({
       ],
       answer: '3',
       explanation:
-        'Going through C costs 1 + 2 = 3, which beats 4, so B improves. The direct edge is not always the shortest path.',
+        'Going through C costs 1 + 2 = 3, which beats 4, so B improves. The direct edge is not always the shortest path. A distance is the sum of the whole path (the last edge alone, 2, is not it), and a known distance is replaced whenever a shorter path appears before the node is settled.',
     },
     {
       id: 'g-distance',
@@ -104,7 +104,7 @@ export default defineVisualizer({
       ],
       answer: '12',
       explanation:
-        'The first distance found for a node may be improved until the node is settled. Through F it costs 10 + 2 = 12, which beats 16. G is settled last, at 12.',
+        'The first distance found for a node may be improved until the node is settled. Through F it costs 10 + 2 = 12, which beats 16. G is settled last, at 12. The distance to G is the total along the path (F alone is 10), and the first distance found is only provisional.',
     },
   ],
   checks: ['algorithms-structures-018', 'algorithms-structures-008', 'algorithms-structures-003'],
@@ -131,9 +131,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: 'dd0cd053705da676',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: 'ff49155a614bddf7',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked the claims and traced all three algorithms on the fixed graph by hand against the predictions and narration; the Dijkstra paper DOI resolves to the cited title. Not checked: the CLRS locator was not opened, and no program was run.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. Sources beyond those cited were not re-opened.',
   },
 })

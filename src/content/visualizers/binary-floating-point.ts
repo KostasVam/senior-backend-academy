@@ -51,7 +51,7 @@ export default defineVisualizer({
       ],
       answer: 'minus-128',
       explanation:
-        'The byte is 0111 1111. Adding 1 gives 1000 0000, and in two’s complement the top bit is worth −128, so that pattern is −128. Fixed-width integers do not fail on overflow; the bits wrap.',
+        'The byte is 0111 1111. Adding 1 gives 1000 0000, and in two’s complement the top bit is worth −128, so that pattern is −128. Fixed-width integers do not fail on overflow; the bits wrap. A signed byte holds −128 to 127, so 128 does not fit, and Java does not ignore or reject the addition either.',
     },
     {
       id: 'minus-one-bits',
@@ -64,7 +64,7 @@ export default defineVisualizer({
       ],
       answer: 'all-ones',
       explanation:
-        'In two’s complement the top bit is worth −128 and the others are worth 64, 32, 16, 8, 4, 2 and 1. All ones is −128 + 127 = −1. This is why adding 1 to −1 carries through every bit and gives 0.',
+        'In two’s complement the top bit is worth −128 and the others are worth 64, 32, 16, 8, 4, 2 and 1. All ones is −128 + 127 = −1. This is why adding 1 to −1 carries through every bit and gives 0. A sign bit plus magnitude (1000 0001) is a different encoding, sign-magnitude, which two’s complement replaced so that one adder works for both signs.',
     },
     {
       id: 'point-one-exact',
@@ -77,7 +77,7 @@ export default defineVisualizer({
       ],
       answer: 'nearest',
       explanation:
-        '0.5 is 2⁻¹, a power of two, so it is exact. 0.1 has no finite expansion in binary (like 1/3 in decimal), so the float stores the nearest value it can, which is slightly above 0.1.',
+        '0.5 is 2⁻¹, a power of two, so it is exact. 0.1 has no finite expansion in binary (like 1/3 in decimal), so the float stores the nearest value it can, which is slightly above 0.1. Few decimal digits do not mean few binary digits: only fractions whose denominator, in lowest terms, is a power of two are exact.',
     },
     {
       id: 'ten-tenths',
@@ -90,7 +90,7 @@ export default defineVisualizer({
       ],
       answer: 'not-one',
       explanation:
-        'The stored 0.1 is already slightly off, and each addition rounds again. The errors do not cancel, so the total stops just short of 1. Compare floating-point numbers with a tolerance, and use BigDecimal or integer cents for money.',
+        'The stored 0.1 is already slightly off, and each addition rounds again. The errors do not cancel, so the total stops just short of 1; decimal arithmetic, where ten tenths is exactly 1, is not what the hardware does. Compare floating-point numbers with a tolerance, and use BigDecimal or integer cents for money.',
     },
     {
       id: 'gap-add',
@@ -103,7 +103,7 @@ export default defineVisualizer({
       ],
       answer: 'unchanged',
       explanation:
-        'A float has 24 significant bits. Above 2²⁴ neighbouring floats are 2 apart, so 16,777,217 lies exactly halfway between two floats, and round-to-nearest-even goes back to 16,777,216. The 1 is lost.',
+        'A float has 24 significant bits. Above 2²⁴ neighbouring floats are 2 apart, so 16,777,217 lies exactly halfway between two floats, and round-to-nearest-even goes back to 16,777,216. The 1 is lost. 16,777,217 is a whole number but not a float; not every whole number above 2²⁴ is a float.',
     },
     {
       id: 'float-overflow',
@@ -118,7 +118,7 @@ export default defineVisualizer({
       ],
       answer: 'infinity',
       explanation:
-        'IEEE 754 reserves an exponent pattern for Infinity. A result too large to round to the largest finite value becomes Infinity instead, so floating-point overflow does not wrap the way integer overflow does.',
+        'IEEE 754 reserves an exponent pattern for Infinity. A result too large to round to the largest finite value becomes Infinity instead, so floating-point overflow does not wrap the way integer overflow does (a float has a sign bit and an exponent, not a two’s complement value) and is not capped at the largest float either.',
     },
   ],
   checks: ['java-lang-011', 'java-lang-012', 'financial-precision-004'],
@@ -161,9 +161,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: '0f42ac382a888301',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: '2bf2d7ec3cbd1418',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the JLS SE 21, the Double javadoc and recorded OpenJDK 17 output for every scenario value; a model-text error about rounding ties was found and corrected by the coordinator. IEEE 754 itself was not consulted.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. Sources beyond those cited were not re-opened.',
   },
 })

@@ -1,0 +1,36 @@
+##### commit first (at most once): crash after commitSync, before APPLY
+383344 w1 ASSIGNED [deliv-a-0]
+383439 w1 COMMITTED before processing; crashing
+-- restart (normal mode: apply, then commit)
+389459 w2 ASSIGNED [deliv-a-0]
+389520 w2 APPLY deliv-a-0@1 rec-2
+389529 w2 COMMITTED after processing
+
+##### process first (at least once): crash after APPLY, before commit
+398054 w1 ASSIGNED [deliv-b-0]
+398157 w1 APPLY deliv-b-0@0 rec-1
+398157 w1 crashing before commit
+-- restart
+404078 w2 ASSIGNED [deliv-b-0]
+404144 w2 APPLY deliv-b-0@0 rec-1
+404153 w2 COMMITTED after processing
+404154 w2 APPLY deliv-b-0@1 rec-2
+404161 w2 COMMITTED after processing
+-- committed offsets / lag at the end
+Consumer group 'g-first' has no active members.
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST         
+g-first         deliv-a         0          2               2               0               -               -            
+Consumer group 'g-then' has no active members.
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST         
+g-then          deliv-b         0          2               2               0               -               -            
+
+##### process first + idempotent consumer (applied ids kept in /tmp/applied.txt, standing for a DB table)
+418619 w1 ASSIGNED [deliv-c-0]
+418690 w1 APPLY deliv-c-0@0 rec-1
+418691 w1 crashing before commit
+-- restart
+424658 w2 ASSIGNED [deliv-c-0]
+424727 w2 SKIP rec-1 already applied
+424735 w2 COMMITTED after processing
+424743 w2 APPLY deliv-c-0@1 rec-2
+424751 w2 COMMITTED after processing

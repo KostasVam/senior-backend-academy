@@ -30,7 +30,7 @@ export default defineVisualizer({
     'Two row-lock modes only: FOR SHARE, and FOR UPDATE, which stands in for any UPDATE (PostgreSQL’s UPDATE takes FOR NO KEY UPDATE or FOR UPDATE depending on the columns it changes). FOR NO KEY UPDATE, FOR KEY SHARE and table locks are left out.',
     'The expiry of deadlock_timeout is an explicit step, not a clock.',
     'Waiters are granted in arrival order; PostgreSQL’s lock queue has further rules this ignores.',
-    'The victim is the transaction that has waited longest, because its timer expires first and it runs the check. This matched every experiment, but PostgreSQL does not promise it: with other timings a different member of the cycle can be aborted.',
+    'The victim is the transaction in the cycle that has waited longest, because its timer expires first and it runs the check. This matched every experiment, but PostgreSQL does not promise it: with other timings a different member of the cycle can be aborted.',
   ],
   versions: 'Behaviour observed on PostgreSQL 17.2 with default settings.',
   scenarios: ['opposite-order', 'same-order', 'three-way', 'share-upgrade'],
@@ -47,7 +47,7 @@ export default defineVisualizer({
       ],
       answer: 'waits',
       explanation:
-        'A lock request that conflicts simply waits. PostgreSQL does not look for cycles on every wait; it checks only after a transaction has waited for deadlock_timeout.',
+        'A lock request that conflicts simply waits. PostgreSQL does not look for cycles on every wait; it checks only after a transaction has waited for deadlock_timeout, so there is no immediate error. T2 is not granted row a either: T1 is waiting but still holds row a until it ends.',
     },
     {
       id: 'who-aborts',
@@ -62,7 +62,7 @@ export default defineVisualizer({
       ],
       answer: 't1',
       explanation:
-        'The transaction whose timer expires first runs the deadlock check, finds the cycle and aborts itself. One victim is enough to break the cycle. In the experiments this was always the longest waiter, but PostgreSQL does not guarantee which member is chosen.',
+        'The transaction whose timer expires first runs the deadlock check, finds the cycle and aborts itself. One victim is enough to break the cycle. In the experiments this was always the longest waiter, but PostgreSQL does not guarantee which member is chosen. The last request to close the cycle is not automatically the victim (it is not checked when it arrives), one victim is enough so not both abort, and the wait does not go on: the check runs after deadlock_timeout (1 s default), normally well before a statement_timeout, which is off by default.',
     },
     {
       id: 'same-order-deadlock',
@@ -75,7 +75,7 @@ export default defineVisualizer({
       ],
       answer: 'no',
       explanation:
-        'With one global lock order, a transaction only ever waits for a lock that comes after every lock it holds, so the waits cannot form a loop.',
+        'With one global lock order, a transaction only ever waits for a lock that comes after every lock it holds, so the waits cannot form a loop. T2 does wait, but a wait is not a deadlock: T2 holds nothing T1 needs, so T1 can finish and release a.',
     },
     {
       id: 'after-three-way',
@@ -88,7 +88,7 @@ export default defineVisualizer({
       ],
       answer: 'still-waiting',
       explanation:
-        'Aborting T1 releases a, so T3 can proceed. T2 waits for c, held by T3; it gets it only when T3 ends. The cycle is broken, so the remaining waits end as the holders finish.',
+        'Aborting T1 releases a, so T3 can proceed. T2 waits for c, held by T3; it gets it only when T3 ends, not when T1 aborts, because c was never T1’s. The cycle is broken, so the remaining waits end as the holders finish.',
     },
     {
       id: 'upgrade-conflict',
@@ -101,7 +101,7 @@ export default defineVisualizer({
       ],
       answer: 'waits',
       explanation:
-        'An update lock conflicts with every other lock on the row, including another transaction’s share lock. If T2 then also updates, both wait for each other.',
+        'An update lock conflicts with every other lock on the row, including another transaction’s share lock, so T1 cannot simply upgrade while T2 still holds its share lock. If T2 then also updates, both wait for each other.',
     },
   ],
   checks: ['databases-tx-010', 'databases-tx-006', 'concurrency-locks-001'],
@@ -138,9 +138,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: 'fa7cbd9770e76faf',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: 'd6e1b3155dc76ce0',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. The sandbox deadlock check was fixed and a unit test added. Sources beyond those cited were not re-opened.',
   },
 })

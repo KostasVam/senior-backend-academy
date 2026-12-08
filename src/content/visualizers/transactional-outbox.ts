@@ -54,7 +54,7 @@ export default defineVisualizer({
       ],
       answer: 'never',
       explanation:
-        'The obligation to publish existed only in the memory of the crashed process. The database says o2 exists and the broker has never heard of it, and nothing in this pattern reconciles them.',
+        'The obligation to publish existed only in the memory of the crashed process. The database says o2 exists and the broker has never heard of it, and nothing in this pattern reconciles them. The misconception behind "it retries": a restarted process has no memory of what it was in the middle of, so there is nothing to retry from.',
     },
     {
       id: 'phantom-consume',
@@ -67,7 +67,7 @@ export default defineVisualizer({
       ],
       answer: 'acts-anyway',
       explanation:
-        'The broker is not part of the database transaction, so a rollback cannot recall a published event. Reversing the order of a dual write moves the failure; it does not remove it.',
+        'The broker is not part of the database transaction, so a rollback cannot recall a published event. Reversing the order of a dual write moves the failure; it does not remove it. The misconception behind "ignored": thinking a rollback undoes everything the request did, when it only undoes writes made inside that database transaction.',
     },
     {
       id: 'crash-after-commit',
@@ -80,7 +80,7 @@ export default defineVisualizer({
       ],
       answer: 'survives',
       explanation:
-        'The event is now data in the same database as the order. Whoever publishes it, the relay here, can do so after any crash of the service.',
+        'The event is now data in the same database as the order. Whoever publishes it, the relay here, can do so after any crash of the service. The misconception behind "lost": carrying over the dual-write failure, where the obligation lived in process memory; here it is a committed row that survives the crash.',
     },
     {
       id: 'restart-republish',
@@ -94,7 +94,7 @@ export default defineVisualizer({
       ],
       answer: '2',
       explanation:
-        'The relay cannot publish and mark in one atomic step, because they are writes to two different systems. After a crash between them it publishes again: the outbox gives at least once.',
+        'The relay cannot publish and mark in one atomic step, because they are writes to two different systems. After a crash between them it publishes again: the outbox gives at least once. The misconception behind "one": believing the outbox makes delivery exactly once; it removes lost events, not duplicates.',
     },
     {
       id: 'second-copy-effect',
@@ -108,7 +108,7 @@ export default defineVisualizer({
       ],
       answer: '1',
       explanation:
-        'Because the consumer records the id in the same transaction as its effect, a duplicate finds the id and does nothing. The outbox and an idempotent consumer together give one effect per event, provided the effect and the id are recorded together.',
+        'Because the consumer records the id in the same transaction as its effect, a duplicate finds the id and does nothing. The outbox and an idempotent consumer together give one effect per event, provided the effect and the id are recorded together. The misconception behind "twice": assuming duplicates cannot be avoided; they cannot be prevented on the broker side here, but the consumer can make them harmless. If the id were recorded in a separate step from the effect, a crash between them would bring the duplicate back.',
     },
   ],
   checks: ['distsys-txmsg-002', 'distsys-txmsg-005', 'arch-tactical-005'],
@@ -143,11 +143,12 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
+    method: 'docs',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: '47d3f9b1a7984ba9',
+    checks: ['claims', 'references', 'explanation', 'versions'],
+    fingerprint: '845703b92082372d',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked by a second model against the microservices.io outbox pattern page and the Debezium Outbox Event Router documentation. Not compared with a running database, relay or broker; change data capture behaviour was not checked.',
+      'Partly compared with PostgreSQL 17.2 in local experiments (experiments/outbox): atomic commit/rollback of order+outbox rows, relay crash republish, SKIP LOCKED with two relays, idempotent consumer, multi-relay reordering all matched. Dual-write scenarios not run (no broker); no real relay process, CDC or broker tested. No human review.',
   },
 })

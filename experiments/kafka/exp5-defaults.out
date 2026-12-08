@@ -1,0 +1,12 @@
+group.protocol = classic
+partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+session.timeout.ms = 45000
+heartbeat.interval.ms = 3000
+max.poll.interval.ms = 300000
+enable.auto.commit = true
+auto.offset.reset = latest
+producer enable.idempotence = true
+producer acks = all
+producer retries = 2147483647
+producer delivery.timeout.ms = 120000
+producer max.in.flight.requests.per.connection = 5

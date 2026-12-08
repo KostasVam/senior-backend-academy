@@ -31,7 +31,7 @@ export default defineVisualizer({
   ],
   simplifications: [
     'Two transactions only, and single-row reads and writes: no predicate (range) reads, no inserts, no SELECT FOR UPDATE.',
-    'The serializable check is reduced to its core case: two concurrent transactions that each read a row the other wrote, where the second to commit fails. PostgreSQL tracks more dependencies, can fail at a different statement, and can report false positives.',
+    'The serializable check is reduced to its core case: two concurrent transactions that each read a row the other wrote, where one of them must fail. PostgreSQL tracks more dependencies, can fail at a different statement, and can report false positives.',
     'Read-only transaction optimisations and the deferrable mode are not modelled.',
     'A failed statement immediately discards the transaction’s changes and releases its locks, as observed on PostgreSQL 17.2; the transaction stays aborted until the client ends it with ROLLBACK.',
   ],
@@ -60,7 +60,7 @@ export default defineVisualizer({
       ],
       answer: 'overwrite',
       explanation:
-        'The database only sees `UPDATE … SET x = 90`. At read committed nothing checks that the value T2 computed from is stale, so the last writer wins.',
+        'The database only sees `UPDATE … SET x = 90`. At read committed nothing checks that the value T2 computed from is stale, so the last writer wins. There is no serialization error at this level, and T2 does not re-read: a waiting UPDATE re-reads the row only to re-evaluate its own expression (as in the increment scenario), and here the application already fixed the value 90.',
     },
     {
       id: 'lost-update-rr',
@@ -74,7 +74,7 @@ export default defineVisualizer({
       ],
       answer: 'error',
       explanation:
-        'At repeatable read PostgreSQL refuses to update a row whose latest version is newer than the transaction’s snapshot: `could not serialize access due to concurrent update`. The application retries and reads 110.',
+        'At repeatable read PostgreSQL refuses to update a row whose latest version is newer than the transaction’s snapshot: `could not serialize access due to concurrent update`. The application retries and reads 110. T2 does not wait, because T1 has already committed and holds no lock. It cannot simply overwrite, as it did at read committed: its snapshot is older than the latest row version, so it gets the error.',
     },
     {
       id: 'increment-rc',
@@ -89,7 +89,7 @@ export default defineVisualizer({
       ],
       answer: 'reread',
       explanation:
-        'A read committed UPDATE that waited for a row re-evaluates against the newly committed version, so both increments count.',
+        'A read committed UPDATE that waited for a row re-evaluates against the newly committed version, so both increments count. Writing 105 from the old 100 would lose T1’s change, and read committed does not raise a serialization error here: that failure belongs to the higher levels.',
     },
     {
       id: 'increment-rr',
@@ -103,7 +103,7 @@ export default defineVisualizer({
       ],
       answer: 'fail',
       explanation:
-        'At repeatable read the transaction may not see a version newer than its snapshot, and overwriting it from the snapshot would lose T1’s change, so the UPDATE fails and the transaction must be retried.',
+        'At repeatable read the transaction may not see a version newer than its snapshot, and overwriting it from the snapshot would lose T1’s change, so the UPDATE fails and the transaction must be retried. Re-reading and writing 115 is the read committed behaviour; repeatable read never lets a transaction act on a version newer than its snapshot.',
     },
     {
       id: 'reread-rc',
@@ -116,7 +116,7 @@ export default defineVisualizer({
       ],
       answer: 'new',
       explanation:
-        'Each read committed statement takes a fresh snapshot, so it sees everything committed before it started.',
+        'Each read committed statement takes a fresh snapshot, so it sees everything committed before it started. Seeing 100 again would need a snapshot held for the whole transaction, which only repeatable read and serializable do.',
     },
     {
       id: 'reread-rr',
@@ -128,7 +128,8 @@ export default defineVisualizer({
         { id: 'new', text: '150' },
       ],
       answer: 'old',
-      explanation: 'The snapshot taken by T1’s first statement is used for the whole transaction.',
+      explanation:
+        'The snapshot taken by T1’s first statement is used for the whole transaction, so T2’s committed change stays invisible to it. Seeing 150 would be the read committed behaviour, where each statement takes a new snapshot.',
     },
     {
       id: 'skew-rr',
@@ -142,7 +143,7 @@ export default defineVisualizer({
       ],
       answer: 'commits',
       explanation:
-        'Repeatable read only stops two writers of the same row. Each transaction checked a rule against rows the other changed, which it cannot detect: write skew.',
+        'Repeatable read only stops two writers of the same row. Each transaction checked a rule against rows the other changed, which it cannot detect: write skew. The database does not know the rule (at least one on call) unless a constraint or lock expresses it, and different rows mean no write conflict, so nothing fails.',
     },
     {
       id: 'skew-serializable',
@@ -155,7 +156,7 @@ export default defineVisualizer({
       ],
       answer: 'fails',
       explanation:
-        'Serializable tracks what each transaction read. T1 read bob, which T2 wrote, and T2 read alice, which T1 wrote; no serial order explains both, so the second to commit fails.',
+        'Serializable tracks what each transaction read. T1 read bob, which T2 wrote, and T2 read alice, which T1 wrote; no serial order explains both, so one of them must fail (here the second to commit). Different rows are not enough to be safe here: serializable looks at reads as well as writes. The application must retry the failed transaction.',
     },
   ],
   checks: ['databases-tx-005', 'databases-tx-011', 'databases-tx-001'],
@@ -197,9 +198,9 @@ export default defineVisualizer({
     status: 'reviewed',
     on: '2026-12-08',
     by: 'second-model',
-    checks: ['claims', 'references'],
-    fingerprint: 'cb17f9427bf0bfb4',
+    checks: ['claims', 'references', 'explanation'],
+    fingerprint: '0c048f4f315ce657',
     limitations:
-      '2026-12-08: the transfer applications were checked by a second model against the linked content. 2026-12-07: Checked against the PostgreSQL 17 documentation pages cited here and the recorded PostgreSQL 17.2 experiments (concurrent psql sessions). Did not check other PostgreSQL versions, the SSI paper contents beyond its URL resolving to an SSI paper, or behaviour under real timing and load.',
+      '2026-12-08: explanations revised in a feedback audit, checked by a separate model review (claims, references, explanation); no human review. Earlier 2026-12-07 source checks stand. Sources beyond those cited were not re-opened.',
   },
 })
