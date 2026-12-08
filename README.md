@@ -221,7 +221,9 @@ override.
 src/
   app/            shell, routing (hash router, one lazy chunk per page), Zustand store, navigation
   content/        curriculum (21 modules and their subtopics), question files per module and subtopic,
-                  design scenarios, incidents, flashcard concepts, tracks, and the repository that loads them
+                  design scenarios, incidents, flashcard concepts, tracks, and the repository that loads them;
+                  meta.ts defines the start-up metadata that the build generates from the content
+                  (docs/PERFORMANCE.md)
   content-tools/  validators and the coverage report
   domain/         pure TypeScript, no React or DOM:
     content/      Zod schema for all content (the single source of types)
@@ -362,8 +364,14 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
 - **Platform:**
   - There is no sync between devices; use export and import.
   - The site can be installed and works offline once a service worker has stored it
-    (see Settings). Each Code Lab engine is stored the first time it is used. A new
-    version takes over after all tabs of the old one are closed.
+    (see Settings). The worker is registered a few seconds after the first visit's first
+    page, once the content has loaded, and then stores every page and all content. Each
+    Code Lab engine is stored the first time it is used. A new version takes over after
+    all tabs of the old one are closed.
+  - Start-up loads compact metadata, not the full content: progress, planning, lists and
+    search by title are available at once, and item bodies load in the background. On a
+    slow connection, opening a question in the first seconds can wait for that load.
+    Measurements are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Licensing
 

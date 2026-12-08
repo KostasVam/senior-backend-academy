@@ -1,5 +1,6 @@
 import { DAY_MS } from '@/domain/constants'
-import { DIFFICULTIES, type Difficulty, type Question } from '@/domain/content/schema'
+import { DIFFICULTIES, type Difficulty } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import type { Rng } from '@/domain/rng'
 
@@ -60,8 +61,8 @@ export function apportion<K extends string>(
  * Picks `count` questions from a pool: spread over subtopics, steered toward a
  * difficulty mix, preferring items never attempted and avoiding recent ones.
  */
-export function pickSpread(
-  pool: readonly Question[],
+export function pickSpread<Q extends QuestionMeta>(
+  pool: readonly Q[],
   count: number,
   options: {
     rng: Rng
@@ -71,17 +72,17 @@ export function pickSpread(
     avoidRecentDays: number
     exclude?: ReadonlySet<string>
   },
-): Question[] {
+): Q[] {
   const { rng, history, now, difficultyMix, avoidRecentDays, exclude } = options
   const candidates = rng.shuffle(pool.filter((q) => !exclude?.has(q.id)))
   const fallback = rng.shuffle(pool.filter((q) => exclude?.has(q.id)))
-  const picked: Question[] = []
+  const picked: Q[] = []
   const pickedByDifficulty: Record<Difficulty, number> = { foundational: 0, intermediate: 0, advanced: 0, expert: 0 }
   const subtopics = rng.shuffle([...new Set(pool.map((q) => q.subtopic))])
   const remaining = new Set(candidates.map((q) => q.id))
   let turn = 0
 
-  const score = (q: Question): number => {
+  const score = (q: Q): number => {
     const h = history.get(q.id)
     const recent = h && now - h.last.answeredAt < avoidRecentDays * DAY_MS
     const target = (difficultyMix[DIFFICULTIES.indexOf(q.difficulty)] ?? 0) * count

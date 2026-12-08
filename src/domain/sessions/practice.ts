@@ -1,5 +1,6 @@
 import type { ItemHistory } from '@/domain/analytics/selectors'
-import type { Difficulty, ModuleId, Question } from '@/domain/content/schema'
+import type { Difficulty, ModuleId } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from '@/domain/rng'
 
 export interface PracticeOptions {
@@ -12,7 +13,7 @@ export interface PracticeOptions {
   includeOpen: boolean
 }
 
-export function practicePool(questions: readonly Question[], options: Omit<PracticeOptions, 'count'>): Question[] {
+export function practicePool(questions: readonly QuestionMeta[], options: Omit<PracticeOptions, 'count'>): QuestionMeta[] {
   return questions.filter(
     (q) =>
       (!options.module || q.module === options.module) &&
@@ -25,7 +26,7 @@ export function practicePool(questions: readonly Question[], options: Omit<Pract
 
 /** Unattempted questions first, then the ones seen longest ago. */
 export function buildPractice(
-  questions: readonly Question[],
+  questions: readonly QuestionMeta[],
   history: ReadonlyMap<string, ItemHistory>,
   options: PracticeOptions,
   rng: Rng,

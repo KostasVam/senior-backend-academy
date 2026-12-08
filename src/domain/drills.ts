@@ -3,19 +3,19 @@
  * rather than by topic. A drill is a filter, so new content joins automatically.
  */
 import type { ItemHistory } from './analytics/selectors'
-import type { Question } from './content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from './rng'
 
 export interface DrillDef {
   id: string
   title: string
   text: string
-  match(q: Question): boolean
+  match(q: QuestionMeta): boolean
 }
 
 const formats =
-  (...list: Question['format'][]) =>
-  (q: Question) =>
+  (...list: QuestionMeta['format'][]) =>
+  (q: QuestionMeta) =>
     list.includes(q.format)
 
 export const DRILLS: DrillDef[] = [
@@ -36,7 +36,7 @@ export interface DrillStatus {
   correct: number
 }
 
-export function drillStatus(questions: readonly Question[], history: ReadonlyMap<string, ItemHistory>): DrillStatus[] {
+export function drillStatus(questions: readonly QuestionMeta[], history: ReadonlyMap<string, ItemHistory>): DrillStatus[] {
   return DRILLS.map((drill) => {
     const members = questions.filter((q) => drill.match(q))
     const seen = members.map((q) => history.get(q.id)).filter((h) => h !== undefined)
@@ -45,9 +45,9 @@ export function drillStatus(questions: readonly Question[], history: ReadonlyMap
 }
 
 /** Picks questions for one sitting: never attempted first, then last answered wrong, then the ones not seen for longest. */
-export function pickDrillQuestions(drill: DrillDef, questions: readonly Question[], history: ReadonlyMap<string, ItemHistory>, count: number, rng: Rng): string[] {
+export function pickDrillQuestions(drill: DrillDef, questions: readonly QuestionMeta[], history: ReadonlyMap<string, ItemHistory>, count: number, rng: Rng): string[] {
   const members = rng.shuffle(questions.filter((q) => drill.match(q)))
-  const rank = (q: Question): number => {
+  const rank = (q: QuestionMeta): number => {
     const h = history.get(q.id)
     return !h ? 0 : h.lastCorrect ? 2 : 1
   }

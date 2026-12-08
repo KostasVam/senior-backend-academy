@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
 import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
 import {
@@ -55,7 +55,7 @@ function useKnowledge(): (id: string) => Knowledge {
 }
 
 function useGraphIndex(): GraphIndex {
-  const content = useContent()
+  const content = useMeta()
   return useMemo(() => buildGraphIndex(content.knowledge, content.comparisons.map((c) => c.concepts)), [content])
 }
 
@@ -84,7 +84,7 @@ function Legend() {
 }
 
 export function ConceptGraph({ concept }: { concept: Concept }) {
-  const content = useContent()
+  const content = useMeta()
   const index = useGraphIndex()
   const knowledge = useKnowledge()
   const navigate = useNavigate()

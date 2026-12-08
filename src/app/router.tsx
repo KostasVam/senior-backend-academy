@@ -1,7 +1,8 @@
-import { lazy, type ComponentType } from 'react'
+import { lazy, type ComponentType, type ReactNode } from 'react'
 import { createHashRouter } from 'react-router'
 import { NotFound, RouteError } from './RouteFallbacks'
 import { Shell } from './Shell'
+import { WithContent } from './WithContent'
 
 /** Each page is its own chunk, loaded on first visit. */
 function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
@@ -49,6 +50,9 @@ const PathDetail = page(() => import('@/features/explorer/PathPages'), 'PathPage
 const Visualizers = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizersPage')
 const VisualizerDetail = page(() => import('@/features/visualizers/VisualizerPages'), 'VisualizerPage')
 
+/** Pages that show item bodies: they render once the full content is loaded (see WithContent). */
+const full = (element: ReactNode) => <WithContent>{element}</WithContent>
+
 export const routes = [
   {
     path: '/',
@@ -59,33 +63,33 @@ export const routes = [
       { path: 'diagnostic', element: <Diagnostic /> },
       { path: 'modules', element: <Modules /> },
       { path: 'modules/:moduleId', element: <ModuleDetail /> },
-      { path: 'question/:id', element: <QuestionPage /> },
-      { path: 'session/:id', element: <Session /> },
-      { path: 'session/:id/report', element: <SessionReport /> },
+      { path: 'question/:id', element: full(<QuestionPage />) },
+      { path: 'session/:id', element: full(<Session />) },
+      { path: 'session/:id/report', element: full(<SessionReport />) },
       { path: 'exam', element: <Exam /> },
       { path: 'trainer', element: <Trainer /> },
-      { path: 'flashcards', element: <Flashcards /> },
+      { path: 'flashcards', element: full(<Flashcards />) },
       { path: 'bookmarks', element: <Bookmarks /> },
       { path: 'analytics', element: <Analytics /> },
       { path: 'analytics/scoring', element: <Scoring /> },
       { path: 'settings', element: <Settings /> },
       { path: 'lab', element: <Labs /> },
-      { path: 'lab/:id', element: <Lab /> },
+      { path: 'lab/:id', element: full(<Lab />) },
       { path: 'incidents', element: <Incidents /> },
-      { path: 'incidents/:id', element: <Incident /> },
-      { path: 'interviews', element: <Interviews /> },
-      { path: 'interviews/:id', element: <Interview /> },
+      { path: 'incidents/:id', element: full(<Incident />) },
+      { path: 'interviews', element: full(<Interviews />) },
+      { path: 'interviews/:id', element: full(<Interview />) },
       { path: 'track', element: <Track /> },
-      { path: 'roadmap', element: <Roadmap /> },
+      { path: 'roadmap', element: full(<Roadmap />) },
       { path: 'code', element: <CodeLab /> },
       { path: 'drills', element: <Drills /> },
       { path: 'stories', element: <Stories /> },
-      { path: 'code/:id', element: <ExercisePage /> },
-      { path: 'coverage', element: <Coverage /> },
-      { path: 'lessons', element: <Lessons /> },
-      { path: 'lessons/:id', element: <Lesson /> },
+      { path: 'code/:id', element: full(<ExercisePage />) },
+      { path: 'coverage', element: full(<Coverage />) },
+      { path: 'lessons', element: full(<Lessons />) },
+      { path: 'lessons/:id', element: full(<Lesson />) },
       { path: 'concepts', element: <Concepts /> },
-      { path: 'concepts/:id', element: <Concept /> },
+      { path: 'concepts/:id', element: full(<Concept />) },
       { path: 'plan', element: <Plan /> },
       { path: 'foundations', element: <Foundations /> },
       { path: 'search', element: <Search /> },

@@ -5,13 +5,7 @@ import '@xyflow/react/dist/style.css'
 import './index.css'
 import { App } from './app/App'
 
-// Offline support, in production builds only. If registration fails the app simply stays online-only.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => undefined)
-  })
-}
-
+// The service worker is registered after the first page has rendered: see app/background.ts.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

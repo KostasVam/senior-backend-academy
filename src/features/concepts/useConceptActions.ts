@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { recordEvents, useApp, useContent, useDerived } from '@/app/store'
+import { recordEvents, useApp, useMeta, useDerived } from '@/app/store'
 import { newId, now } from '@/domain/clock'
 import type { Concept } from '@/domain/content/knowledge'
 import { resourceRoute } from '@/domain/content/resources'
@@ -34,7 +34,7 @@ export const DIMENSION_STATE_TONE: Record<DimensionState, Tone> = {
 
 /** The context the concept rules need, from the store. */
 export function useConceptContext(): ConceptContext {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)

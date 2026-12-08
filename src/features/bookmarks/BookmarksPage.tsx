@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { toggleBookmark, useApp, useContent } from '@/app/store'
+import { toggleBookmark, useApp, useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { formatDate } from '@/ui/labels'
 import { Badge, Button, EmptyState, Input, PageHeader, Segmented, Textarea } from '@/ui/primitives'
 import { startCustomPractice } from '../session/create'
 
 export function BookmarksPage() {
-  const content = useContent()
+  const content = useMeta()
   const itemState = useApp((s) => s.itemState)
   const navigate = useNavigate()
   const [filter, setFilter] = useState<'all' | 'bookmarks' | 'notes' | 'reports'>('all')

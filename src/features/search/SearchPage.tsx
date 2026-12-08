@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useContent } from '@/app/store'
+import { ensureContent, useContentIfLoaded, useMeta } from '@/app/store'
 import {
   buildSearchIndex,
   search,
@@ -12,6 +12,7 @@ import {
 import { CURRICULUM } from '@/content/curriculum'
 import { FOUNDATION_DOMAINS, LEVEL_LABEL, LEVELS, RELEVANCE, RELEVANCE_LABEL } from '@/domain/content/knowledge'
 import { Badge, Card, Field, Input, PageHeader, Select } from '@/ui/primitives'
+import { timed } from '@/domain/perf'
 
 const REVIEW = ['reviewed', 'verified', 'draft'] as const
 
@@ -31,8 +32,13 @@ function parseFilters(params: URLSearchParams): SearchFilters {
 
 /** Every search result with filters. The state lives in the URL so a search can be linked. */
 export function SearchPage() {
-  const content = useContent()
-  const index = useMemo(() => buildSearchIndex(content), [content])
+  const content = useMeta()
+  const full = useContentIfLoaded()
+  // Item text joins the index once the full content is in; start loading it now.
+  useEffect(() => {
+    void ensureContent()
+  }, [])
+  const index = useMemo(() => timed('search-index', () => buildSearchIndex(content, full)), [content, full])
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const results = useMemo(() => search(index, q, 200, parseFilters(params)), [index, q, params])

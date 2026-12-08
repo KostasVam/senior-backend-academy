@@ -34,7 +34,7 @@
  */
 import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import type { LearningEvent } from '@/domain/types'
 import type { ConceptEvidence, DimensionEvidence, TimelineEntry } from './evidence'
 import { RETENTION_GAP_MS } from './testOut'
@@ -113,7 +113,7 @@ export interface ConceptStateResult {
 
 export interface StateContext {
   events: readonly LearningEvent[]
-  lessons: readonly Lesson[]
+  lessons: readonly LessonMeta[]
   now: number
 }
 

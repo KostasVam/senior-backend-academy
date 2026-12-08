@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { EVALUATION_PHASES, learningEvaluation, PHASE_LABEL } from '@/domain/analytics/evaluation'
 import { now } from '@/domain/clock'
 import { DataTable } from '@/ui/charts/ChartFrame'
@@ -16,7 +16,7 @@ const LIMITATIONS = [
 
 /** Results before and after instruction (specification section 33). Local and descriptive only. */
 export function EvaluationCard() {
-  const content = useContent()
+  const content = useMeta()
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)
   const evaluation = useMemo(

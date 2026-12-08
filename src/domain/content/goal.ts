@@ -16,7 +16,8 @@ import {
   type FoundationDomainId,
   type Relevance,
 } from './knowledge'
-import { ModuleIdSchema, type ModuleId, type Question } from './schema'
+import { ModuleIdSchema, type ModuleId } from './schema'
+import type { QuestionMeta } from '@/content/meta'
 
 export const TARGET_ROLES = ['junior', 'mid', 'senior', 'lead', 'staff'] as const
 export type TargetRole = (typeof TARGET_ROLES)[number]
@@ -71,7 +72,7 @@ export function conceptRelevance(concept: Concept, goal: Goal | undefined): Rele
 }
 
 /** The modules a concept is assessed in, through the questions mapped to it. */
-export function conceptModules(concept: Concept, questions: ReadonlyMap<string, Question>): Set<ModuleId> {
+export function conceptModules(concept: Concept, questions: ReadonlyMap<string, QuestionMeta>): Set<ModuleId> {
   const out = new Set<ModuleId>()
   for (const m of concept.assessments) {
     const q = m.kind === 'question' ? questions.get(m.id) : undefined
@@ -88,7 +89,7 @@ export function conceptModules(concept: Concept, questions: ReadonlyMap<string, 
 export function inGoalScope(
   concept: Concept,
   goal: Goal | undefined,
-  questions: ReadonlyMap<string, Question>,
+  questions: ReadonlyMap<string, QuestionMeta>,
   priorities: readonly ModuleId[] = [],
 ): boolean {
   if (!goal) return true

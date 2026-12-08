@@ -4,7 +4,7 @@
  * than inside the lesson page.
  */
 import { useState } from 'react'
-import { recordEvents, useContent } from '@/app/store'
+import { recordEvents, useMeta } from '@/app/store'
 import { DEPTH_LABEL, DEPTHS, type Depth, type Lesson, type Segment } from '@/domain/content/lesson'
 import { CodeBlock } from '@/ui/CodeBlock'
 import { Exhibits } from '@/ui/exhibits/Exhibit'
@@ -19,7 +19,7 @@ export function WorkedExample({
   lesson: Lesson
   segment: Extract<Segment, { type: 'worked-example' }>
 }) {
-  const content = useContent()
+  const content = useMeta()
   const [shown, setShown] = useState(0)
   const [drafts, setDrafts] = useState<Record<number, string>>({})
   const reveal = () => {

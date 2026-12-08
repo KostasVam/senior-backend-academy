@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { GOAL_BY_ID } from '@/content/goals'
 import { now } from '@/domain/clock'
 import { planForDay, planProgress, type PlanProgress } from '@/domain/plan/daily'
@@ -7,7 +7,7 @@ import { studyDayStart } from '@/domain/srs'
 
 /** Where today's plan stands, or undefined when there is no plan or it is paused. */
 export function useTodayProgress(): PlanProgress | undefined {
-  const content = useContent()
+  const content = useMeta()
   const settings = useApp((s) => s.settings)
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)

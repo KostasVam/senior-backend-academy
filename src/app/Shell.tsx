@@ -4,6 +4,7 @@ import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { Button, Kbd } from '@/ui/primitives'
 import { useHotkeys } from '@/ui/useHotkeys'
+import { startBackgroundWork } from './background'
 import { CommandPalette } from './CommandPalette'
 import { NAV, NAV_GROUPS, SECONDARY_NAV, type NavEntry } from './nav'
 import { updateSettings, useApp } from './store'
@@ -183,10 +184,17 @@ export function Shell() {
         <main id="main" ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
             <Outlet />
+            <AfterFirstPage />
           </Suspense>
         </main>
       </div>
       {searchOpen && <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </div>
   )
+}
+
+/** Rendered with the page inside the same Suspense boundary, so its effect runs once the first page is shown. */
+function AfterFirstPage() {
+  useEffect(() => startBackgroundWork(), [])
+  return null
 }

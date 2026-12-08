@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { recordEvents, updateSettings, useApp, useContent } from '@/app/store'
+import { recordEvents, updateSettings, useApp, useMeta } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
 import { GOAL_BY_ID, GOALS } from '@/content/goals'
 import { newId, now } from '@/domain/clock'
@@ -290,7 +290,7 @@ function PlanSettingsForm({ settings, onChange }: { settings: PlanSettings; onCh
 }
 
 export function PlanPage() {
-  const content = useContent()
+  const content = useMeta()
   const settings = useApp((s) => s.settings)
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)

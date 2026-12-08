@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { DIFFICULTIES, type Difficulty, type ModuleId } from '@/domain/content/schema'
 import { practicePool } from '@/domain/sessions/practice'
@@ -10,7 +10,7 @@ import { startPractice } from '../session/create'
 
 /** Topic practice setup: scope, difficulty, size and feedback timing. */
 export function StartPractice({ module, subtopic: initialSubtopic }: { module?: ModuleId; subtopic?: string }) {
-  const content = useContent()
+  const content = useMeta()
   const navigate = useNavigate()
   const [subtopic, setSubtopic] = useState(initialSubtopic ?? '')
   const [difficulties, setDifficulties] = useState<Difficulty[]>([])

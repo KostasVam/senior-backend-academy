@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, DOMAINS } from '@/content/curriculum'
 import { percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { Meter, PageHeader } from '@/ui/primitives'
 
 export function ModulesPage() {
-  const content = useContent()
+  const content = useMeta()
   const { mastery } = useDerived()
   return (
     <div>

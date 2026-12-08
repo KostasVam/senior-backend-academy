@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { TEST_OUT_OUTCOME_LABEL, testOutOutcome, type TestOutOutcome } from '@/domain/concepts/testOut'
 import type { SessionRecord } from '@/domain/types'
 import { Badge, Card, CardHeader, type Tone } from '@/ui/primitives'
@@ -15,7 +15,7 @@ const TONE: Record<TestOutOutcome, Tone> = {
 
 /** Per-concept outcomes of a Test Out session. */
 export function TestOutReport({ session }: { session: SessionRecord }) {
-  const content = useContent()
+  const content = useMeta()
   const history = useApp((s) => s.attempts)
   const ids = (session.config.params.testOut as string[] | undefined) ?? []
   const tooFew = new Set((session.config.params.tooFewItems as string[] | undefined) ?? [])

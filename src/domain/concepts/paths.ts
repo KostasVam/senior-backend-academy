@@ -9,7 +9,7 @@
  * Pure.
  */
 import type { KnowledgePath, PathStep, PathStepKind, Comparison } from '@/domain/content/explorer'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import type { ReviewState } from '@/domain/srs'
 import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
@@ -84,7 +84,7 @@ export function comparisonsOf(conceptId: string, comparisons: readonly Compariso
 export function pathsThrough(
   conceptId: string,
   paths: readonly KnowledgePath[],
-  lessons: readonly Lesson[],
+  lessons: readonly LessonMeta[],
 ): KnowledgePath[] {
   const teaching = new Set(lessons.filter((l) => l.objectives.some((o) => o.concept === conceptId)).map((l) => l.id))
   return paths.filter((p) =>

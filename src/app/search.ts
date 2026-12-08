@@ -9,7 +9,7 @@
  *   review status, whether it is hands-on) so results can be filtered.
  */
 import { CURRICULUM } from '@/content/curriculum'
-import type { ContentIndex } from '@/content/repository'
+import type { ContentIndex, MetaIndex } from '@/content/repository'
 import { FOUNDATION_DOMAINS, type Concept } from '@/domain/content/knowledge'
 import { stripMarkdown } from '@/ui/stripMarkdown'
 import { NAV, SECONDARY_NAV } from './nav'
@@ -120,7 +120,16 @@ function conceptFacets(c: Concept): SearchFacets {
   }
 }
 
-export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
+function fullPrimerText(p: ContentIndex['primers'][number] | undefined): string {
+  return p ? `${stripMarkdown(p.summary)} ${p.keyPoints.map(stripMarkdown).join(' ')}` : ''
+}
+
+/**
+ * Titles, ids, tags, concepts, aliases and glossary terms are searchable from start-up. Item
+ * text (question prompts, primers, incident alerts, exercise prompts) is added when the full
+ * content is given; until then `fullText` is false and the search page says so.
+ */
+export function buildSearchIndex(content: MetaIndex, full?: ContentIndex | null): SearchEntry[] {
   const entries: SearchEntry[] = []
   const add = (e: Omit<SearchEntry, 'title_lc' | 'body_lc' | 'exact'> & { exact?: string[] }, body: string) =>
     entries.push({
@@ -327,7 +336,7 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         to: `/modules/${p.module}`,
         facets: noFacets({ modules: [p.module], review: p.review.status }),
       },
-      `${stripMarkdown(p.summary)} ${p.keyPoints.map(stripMarkdown).join(' ')}`,
+      fullPrimerText(full?.primerBySubtopic.get(`${p.module}/${p.subtopic}`)),
     )
   }
 
@@ -341,7 +350,7 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         to: `/question/${q.id}`,
         facets: itemFacets(q.id, q.module, q.review.status, false),
       },
-      `${q.id} ${q.tags.join(' ')} ${stripMarkdown(q.prompt)}`,
+      `${q.id} ${q.tags.join(' ')} ${stripMarkdown(full?.questionById.get(q.id)?.prompt ?? '')}`,
     )
   }
   for (const d of content.designs) {
@@ -370,7 +379,7 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         to: `/incidents/${i.id}`,
         facets: itemFacets(i.id, i.module, i.review.status, true),
       },
-      `${i.tags.join(' ')} ${stripMarkdown(i.alert)}`,
+      `${i.tags.join(' ')} ${stripMarkdown(full?.incidentById.get(i.id)?.alert ?? '')}`,
     )
   for (const e of content.exercises)
     add(
@@ -382,7 +391,7 @@ export function buildSearchIndex(content: ContentIndex): SearchEntry[] {
         to: `/code/${e.id}`,
         facets: itemFacets(e.id, e.module, undefined, true),
       },
-      `${e.tags.join(' ')} ${stripMarkdown(e.prompt)}`,
+      `${e.tags.join(' ')} ${stripMarkdown(full?.exerciseById.get(e.id)?.prompt ?? '')}`,
     )
   for (const f of content.concepts)
     add(

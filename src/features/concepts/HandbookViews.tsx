@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import type { ConceptHandbook, HandbookView } from '@/domain/concepts/handbook'
 import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
 import { LEVEL_LABEL, RELEVANCE_LABEL, type Concept } from '@/domain/content/knowledge'
@@ -155,7 +155,7 @@ function Practice({ book }: { book: ConceptHandbook }) {
 }
 
 function Prerequisites({ concept }: { concept: Concept }) {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   if (!concept.prerequisites.length) return null
   return (

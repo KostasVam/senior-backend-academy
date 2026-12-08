@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { DIAGNOSTIC } from '@/domain/constants'
 import { isDiagnosticEligible, type DiagnosticSize } from '@/domain/sessions/diagnostic'
 import { Button, Callout, Card, PageHeader, Segmented } from '@/ui/primitives'
@@ -8,7 +8,7 @@ import { startDiagnostic } from '../session/create'
 import { SessionHistory } from '../session/SessionHistory'
 
 export function DiagnosticPage() {
-  const content = useContent()
+  const content = useMeta()
   const navigate = useNavigate()
   const sessions = useApp((s) => s.sessions)
   const [size, setSize] = useState<DiagnosticSize>(40)

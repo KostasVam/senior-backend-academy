@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import type { Comparison } from '@/domain/content/explorer'
 import { RichText } from '@/ui/RichText'
 import { References } from '@/ui/question/Feedback'
@@ -21,7 +21,7 @@ export function ReviewLine({ review }: { review: Comparison['review'] }) {
 }
 
 export function ComparisonsPage() {
-  const content = useContent()
+  const content = useMeta()
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
@@ -98,7 +98,7 @@ function ComparisonTable({ comparison }: { comparison: Comparison }) {
 
 export function ComparisonPage() {
   const { id } = useParams()
-  const content = useContent()
+  const content = useMeta()
   const comparison = content.comparisons.find((c) => c.id === id)
   if (!comparison)
     return <EmptyState title="Comparison not found" action={<ButtonLink to="/compare">All comparisons</ButtonLink>} />

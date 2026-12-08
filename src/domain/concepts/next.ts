@@ -25,7 +25,7 @@
  */
 import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import type { Attempt, LearningEvent } from '@/domain/types'
 import { hasIndependentEvidence, hasIndependentSuccess, type ConceptEvidence } from './evidence'
 import { conceptState } from './states'
@@ -66,7 +66,7 @@ const BEYOND_RECOGNITION: readonly DeclarableDimension[] = [
 export interface ConceptContext {
   concepts: ReadonlyMap<string, Concept>
   evidence: ReadonlyMap<string, ConceptEvidence>
-  lessons: readonly Lesson[]
+  lessons: readonly LessonMeta[]
   /** Question ids that exist, for picking practice and judging whether Test Out can work. */
   questionIds: ReadonlySet<string>
   attempts: readonly Attempt[]
@@ -74,7 +74,7 @@ export interface ConceptContext {
   now: number
 }
 
-export function lessonsTeaching(conceptId: string, lessons: readonly Lesson[]): Lesson[] {
+export function lessonsTeaching<L extends LessonMeta>(conceptId: string, lessons: readonly L[]): L[] {
   return lessons.filter((l) => l.objectives.some((o) => o.concept === conceptId))
 }
 

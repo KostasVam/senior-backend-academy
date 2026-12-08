@@ -14,8 +14,9 @@ import { startSession } from './engine'
 
 export type StartResult = { ok: true; session: SessionRecord } | { ok: false; reason: string }
 
+/** Sessions are built from the start-up metadata: ids, classification and flags are all they need. */
 function content() {
-  const c = useApp.getState().content
+  const c = useApp.getState().meta
   if (!c) throw new Error('Content is not loaded yet')
   return c
 }

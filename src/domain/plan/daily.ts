@@ -33,7 +33,7 @@
  *     10 minutes) because its progress is kept. What does not fit is offered as optional.
  */
 import { moduleDef, subtopicDef } from '@/content/curriculum'
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import type { Concept } from '@/domain/content/knowledge'
 import {
   conceptRelevance,
@@ -43,8 +43,8 @@ import {
   ROLE_MAX_LEVEL,
   type Goal,
 } from '@/domain/content/goal'
-import type { Lesson } from '@/domain/content/lesson'
-import { MODULE_IDS, type ModuleId, type Question } from '@/domain/content/schema'
+import type { LessonMeta, QuestionMeta } from '@/content/meta'
+import { MODULE_IDS, type ModuleId } from '@/domain/content/schema'
 import type { ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
 import { conceptState } from '@/domain/concepts/states'
@@ -121,8 +121,8 @@ export interface PlanInput {
   interviewAt?: number
   concepts: readonly Concept[]
   conceptsById: ReadonlyMap<string, Concept>
-  questions: ReadonlyMap<string, Question>
-  lessons: readonly Lesson[]
+  questions: ReadonlyMap<string, QuestionMeta>
+  lessons: readonly LessonMeta[]
   /** Evidence as of the start of the day. */
   evidence: ReadonlyMap<string, ConceptEvidence>
   /** Attempts before the start of the day. */
@@ -596,7 +596,7 @@ export function planProgress(
  * later today do not change it. `interviewDate` is the settings' ISO date.
  */
 export function planForDay(input: {
-  content: ContentIndex
+  content: MetaIndex
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
   settings: PlanSettings

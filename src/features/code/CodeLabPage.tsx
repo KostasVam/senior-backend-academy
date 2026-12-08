@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import type { Exercise } from '@/domain/content/exercise'
 import { DIFFICULTY_LABEL, formatDate } from '@/ui/labels'
@@ -13,7 +13,7 @@ const SECTIONS: { kind: Exercise['kind']; title: string; text: string }[] = [
 ]
 
 export function CodeLabPage() {
-  const content = useContent()
+  const content = useMeta()
   const attempts = useApp((s) => s.attempts)
   const last = useMemo(() => {
     const m = new Map<string, { solved: boolean; at: number }>()

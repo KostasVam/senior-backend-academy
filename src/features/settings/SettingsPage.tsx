@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useContent } from '@/app/store'
+import { currentSnapshot, emptySnapshot, flushWrites, replaceAllData, updateSettings, useApp, useMeta } from '@/app/store'
 import { now } from '@/domain/clock'
 import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPreview } from '@/domain/persistence/exportImport'
 import type { Theme } from '@/domain/types'
@@ -21,7 +21,7 @@ function download(filename: string, text: string) {
 }
 
 export function SettingsPage() {
-  const content = useContent()
+  const content = useMeta()
   const settings = useApp((s) => s.settings)
   const storage = useApp((s) => s.storage)
   const attempts = useApp((s) => s.attempts.length)

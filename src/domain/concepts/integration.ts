@@ -12,7 +12,7 @@
  */
 import type { KnowledgePath } from '@/domain/content/explorer'
 import type { Concept } from '@/domain/content/knowledge'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import type { Visualizer } from '@/domain/content/visualizer'
 
 export type ApplicationKind = 'design' | 'incident' | 'exercise'
@@ -30,7 +30,7 @@ export const visualizersOf = (conceptId: string, visualizers: readonly Visualize
   visualizers.filter((v) => v.objectives.some((o) => o.concept === conceptId))
 
 /** Lessons with an objective on any concept the visualizer illustrates. */
-export function lessonsFor(v: Visualizer, lessons: readonly Lesson[]): Lesson[] {
+export function lessonsFor<L extends LessonMeta>(v: Visualizer, lessons: readonly L[]): L[] {
   const concepts = new Set(visualizerConcepts(v))
   return lessons.filter((l) => l.objectives.some((o) => concepts.has(o.concept)))
 }

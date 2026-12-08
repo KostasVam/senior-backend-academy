@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { now } from '@/domain/clock'
 import { drillStatus, pickDrillQuestions, type DrillStatus } from '@/domain/drills'
 import { generateEstimation, gradeEstimate, human, parseEstimate, type EstimateGrade, type EstimationProblem } from '@/domain/estimation'
@@ -12,7 +12,7 @@ import { startCustomPractice } from '../session/create'
 const SIZES = [5, 10] as const
 
 export function DrillsPage() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
-import type { ContentIndex } from '@/content/repository'
+import { useMeta, useDerived } from '@/app/store'
+import type { MetaIndex } from '@/content/repository'
 import type { PathStep, PathStepKind } from '@/domain/content/explorer'
 import { pathProgress, pathReviews, type StepStatus } from '@/domain/concepts/paths'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
@@ -29,7 +29,7 @@ const readingLabel = (kind: PathStepKind) =>
   kind === 'visualizer' ? 'Guided practice, not evidence' : 'Reading, not evidence'
 const STATUS_TONE: Record<StepStatus, Tone> = { shown: 'ok', tried: 'warn', none: 'neutral', reading: 'neutral' }
 
-function stepTarget(step: PathStep, content: ContentIndex): { to: string; title: string } {
+function stepTarget(step: PathStep, content: MetaIndex): { to: string; title: string } {
   switch (step.kind) {
     case 'concept':
       return { to: `/concepts/${step.ref}`, title: content.knowledgeById.get(step.ref)?.title ?? step.ref }
@@ -71,7 +71,7 @@ function pathActivities(steps: readonly PathStep[]): string {
     .join(' · ')
 }
 
-function pathDomains(steps: readonly PathStep[], content: ContentIndex): string[] {
+function pathDomains(steps: readonly PathStep[], content: MetaIndex): string[] {
   const ids = new Set<string>()
   for (const s of steps) {
     if (s.kind === 'concept') {
@@ -83,7 +83,7 @@ function pathDomains(steps: readonly PathStep[], content: ContentIndex): string[
 }
 
 export function PathsPage() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -127,7 +127,7 @@ export function PathsPage() {
 
 export function PathPage() {
   const { id } = useParams()
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const path = content.paths.find((p) => p.id === id)
   if (!path) return <EmptyState title="Path not found" action={<ButtonLink to="/paths">All paths</ButtonLink>} />

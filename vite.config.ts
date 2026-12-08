@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import type { Plugin } from 'vite'
+import { createServer, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 /**
@@ -171,11 +171,64 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/**
+ * `virtual:content-meta`: the start-up metadata of the large content kinds (src/content/meta.ts),
+ * generated from the content repository itself, so there is no second catalogue to keep in step.
+ * The content is evaluated by a separate Vite server, exactly as the content tools do. In
+ * development the module is regenerated when a content file changes.
+ */
+function contentMeta(): Plugin {
+  const ID = 'virtual:content-meta'
+  const RESOLVED = `\0${ID}`
+  let pending: Promise<string> | undefined
+  async function generate(): Promise<string> {
+    const server = await createServer({
+      configFile: false,
+      root: fileURLToPath(new URL('.', import.meta.url)),
+      resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+      server: { middlewareMode: true, hmr: false, watch: null },
+      appType: 'custom',
+      logLevel: 'error',
+      optimizeDeps: { noDiscovery: true, include: [] },
+    })
+    try {
+      await server.ssrLoadModule('/src/zodConfig.ts')
+      const repository = (await server.ssrLoadModule('/src/content/repository.ts')) as { loadRawContent(): Promise<unknown> }
+      const meta = (await server.ssrLoadModule('/src/content/meta.ts')) as { projectMeta(raw: unknown): unknown }
+      const json = JSON.stringify(meta.projectMeta(await repository.loadRawContent()))
+      // JSON.parse of a string literal is parsed faster than the same data as an object literal.
+      return `export default JSON.parse(${JSON.stringify(json)})\n`
+    } finally {
+      await server.close()
+    }
+  }
+  return {
+    name: 'content-meta',
+    resolveId: (id) => (id === ID ? RESOLVED : undefined),
+    load(id) {
+      if (id !== RESOLVED) return undefined
+      pending ??= generate()
+      pending.catch(() => {
+        pending = undefined
+      })
+      return pending
+    },
+    configureServer(server) {
+      server.watcher.on('change', (file) => {
+        if (!/[\\/]src[\\/](content|domain)[\\/]/.test(file)) return
+        pending = undefined
+        const module = server.moduleGraph.getModuleById(RESOLVED)
+        if (module) server.moduleGraph.invalidateModule(module)
+      })
+    },
+  }
+}
+
 // A relative base keeps the hash-routed build working under any GitHub Pages
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentMeta(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicy()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

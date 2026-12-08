@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { LEVEL_LABEL } from '@/domain/content/knowledge'
 import { foundationsOverview, type FoundationConcept } from '@/domain/concepts/foundations'
@@ -37,7 +37,7 @@ function StateBadge({ item }: { item: FoundationConcept }) {
 }
 
 export function FoundationsPage() {
-  const content = useContent()
+  const content = useMeta()
   const ctx = useConceptContext()
   const { run, error } = useRunTarget()
   const overview = useMemo(() => foundationsOverview(content.knowledge, content.foundations, ctx), [content, ctx])

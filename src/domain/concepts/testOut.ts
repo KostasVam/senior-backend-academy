@@ -18,7 +18,7 @@
  */
 import { INDEPENDENCE_WINDOW_MS } from '@/domain/constants'
 import type { Concept, DeclarableDimension } from '@/domain/content/knowledge'
-import type { Question } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from '@/domain/rng'
 import { attemptScore, classifyAttempts, effectiveConfidence } from '@/domain/scoring'
 import type { Attempt } from '@/domain/types'
@@ -47,7 +47,7 @@ const APPLICATION: readonly DeclarableDimension[] = ['application', 'troubleshoo
 
 export function buildTestOut(
   concepts: readonly Concept[],
-  questions: ReadonlyMap<string, Question>,
+  questions: ReadonlyMap<string, QuestionMeta>,
   attempts: readonly Attempt[],
   now: number,
   rng: Rng,

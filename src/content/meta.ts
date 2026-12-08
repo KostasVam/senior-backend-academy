@@ -1,0 +1,92 @@
+/**
+ * Start-up metadata: the fields of the large content kinds that the app needs before any
+ * full item is opened (progress replay, mastery, planning, lists, search by title).
+ *
+ * The metadata is not written by hand. `projectMeta` derives it from the canonical content;
+ * the build runs it on the content repository (vite.config.ts, `virtual:content-meta`), and
+ * tests check that the generated module equals the projection of the content as it is now.
+ * Small content kinds (the concept registry, paths, glossary, visualizer entries and others)
+ * are loaded whole at start-up from their own files and need no metadata.
+ */
+import type { IncidentScenario, Question, SystemDesignScenario } from '@/domain/content/schema'
+import type { Exercise } from '@/domain/content/exercise'
+import type { Lesson } from '@/domain/content/lesson'
+import type { Primer } from '@/domain/content/primer'
+
+type Review = Question['review']
+/** Review status only: the full record, with its checks and limitations, is shown with the full item. */
+type ReviewMeta = Pick<Review, 'status'>
+
+export type QuestionMeta = Pick<Question, 'id' | 'rev' | 'module' | 'subtopic' | 'tags' | 'difficulty' | 'format' | 'interaction' | 'title' | 'estimatedSeconds' | 'flags'> & { review: ReviewMeta }
+/**
+ * `studio` and `lab` are present, as empty objects, when the full item is enriched, so that a
+ * test such as `d.studio && …` gives the same answer for metadata and for the full item.
+ */
+export type DesignMeta = Pick<SystemDesignScenario, 'id' | 'rev' | 'title' | 'summary' | 'difficulty' | 'tags' | 'relatedModules' | 'estimatedMinutes'> & {
+  review: ReviewMeta
+  studio?: object | undefined
+  /** Ids only, for counts in lists. */
+  injections: Pick<SystemDesignScenario['injections'][number], 'id'>[]
+}
+export type IncidentMeta = Pick<IncidentScenario, 'id' | 'rev' | 'title' | 'module' | 'subtopic' | 'difficulty' | 'tags' | 'budgetMinutes'> & { review: ReviewMeta; lab?: object | undefined }
+export type ExerciseMeta = Pick<Exercise, 'id' | 'rev' | 'module' | 'subtopic' | 'tags' | 'difficulty' | 'title' | 'estimatedMinutes' | 'kind'> & { review: ReviewMeta }
+export type LessonMeta = Pick<Lesson, 'id' | 'title' | 'objectives' | 'level' | 'prerequisites' | 'minutes' | 'completion' | 'resources'> & {
+  segments: Pick<Lesson['segments'][number], 'id' | 'title' | 'type'>[]
+  review: ReviewMeta
+}
+export type PrimerMeta = Pick<Primer, 'module' | 'subtopic'> & { review: ReviewMeta }
+
+export interface ContentMeta {
+  questions: QuestionMeta[]
+  designs: DesignMeta[]
+  incidents: IncidentMeta[]
+  exercises: ExerciseMeta[]
+  lessons: LessonMeta[]
+  primers: PrimerMeta[]
+}
+
+/** The large kinds, as the repository loads them in full. */
+export interface LargeContent {
+  questions: Question[]
+  designs: SystemDesignScenario[]
+  incidents: IncidentScenario[]
+  exercises: Exercise[]
+  lessons: Lesson[]
+  primers: Primer[]
+}
+
+const review = (r: Review): ReviewMeta => ({ status: r.status })
+
+/** Copies the listed keys that are present, so optional fields stay absent rather than undefined. */
+function pick<T extends object, K extends keyof T>(item: T, keys: readonly K[]): Pick<T, K> {
+  const out = {} as Pick<T, K>
+  for (const key of keys) if (item[key] !== undefined) out[key] = item[key]
+  return out
+}
+
+export function projectMeta(full: LargeContent): ContentMeta {
+  return {
+    questions: full.questions.map((q) => ({
+      ...pick(q, ['id', 'rev', 'module', 'subtopic', 'tags', 'difficulty', 'format', 'interaction', 'title', 'estimatedSeconds', 'flags']),
+      review: review(q.review),
+    })),
+    designs: full.designs.map((d) => ({
+      ...pick(d, ['id', 'rev', 'title', 'summary', 'difficulty', 'tags', 'relatedModules', 'estimatedMinutes']),
+      review: review(d.review),
+      injections: d.injections.map((x) => ({ id: x.id })),
+      ...(d.studio && { studio: {} }),
+    })),
+    incidents: full.incidents.map((i) => ({
+      ...pick(i, ['id', 'rev', 'title', 'module', 'subtopic', 'difficulty', 'tags', 'budgetMinutes']),
+      review: review(i.review),
+      ...(i.lab && { lab: {} }),
+    })),
+    exercises: full.exercises.map((e) => ({ ...pick(e, ['id', 'rev', 'module', 'subtopic', 'tags', 'difficulty', 'title', 'estimatedMinutes', 'kind']), review: review(e.review) })),
+    lessons: full.lessons.map((l) => ({
+      ...pick(l, ['id', 'title', 'objectives', 'level', 'prerequisites', 'minutes', 'completion', 'resources']),
+      segments: l.segments.map((s) => ({ id: s.id, title: s.title, type: s.type })),
+      review: review(l.review),
+    })),
+    primers: full.primers.map((p) => ({ ...pick(p, ['module', 'subtopic']), review: review(p.review) })),
+  }
+}

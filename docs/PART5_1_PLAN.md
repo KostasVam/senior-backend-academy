@@ -1,0 +1,143 @@
+# Part 5.1: Performance, curriculum integration and release hardening
+
+A bounded closing phase before Part 6: faster start-up, the five missing concepts, complete
+journeys, everyday usability, accessibility where the environment allows, simulation
+fidelity, and a stable release. It is not a feature expansion: no new visualizers, projects or
+tracks. All decisions of Parts 1 to 5 stand unless this file says otherwise.
+
+## Baseline (commit `e518fa5`, recalculated)
+
+| Measure                                  | Count                                    |
+| ---------------------------------------- | ---------------------------------------- |
+| Questions                                | 793 (676 automatically graded, 117 open) |
+| Registry concepts                        | 169                                      |
+| Lessons                                  | 40, in 37 files                          |
+| Primers                                  | 77 (2 drafts)                            |
+| Flashcard concepts                       | 126                                      |
+| Interactive visualizers                  | 12                                       |
+| System design scenarios / incidents      | 16 / 10                                  |
+| Code Lab exercises                       | 29 (16 SQL, 13 Python)                   |
+| Comparisons / knowledge paths / glossary | 14 / 10 / 112                            |
+| Unit and integration tests               | 1,311 in 55 files                        |
+| Playwright tests                         | 50                                       |
+| Persisted data version                   | 4                                        |
+
+The figures match the Part 5 report and the generated README statistics.
+
+## Work packages
+
+| Package | Scope                                                                                            | Status      |
+| ------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| P5.1.1  | Start-up measurement, dependency audit, compact metadata                                         | done        |
+| P5.1.2  | Circuit breakers, cascading failure, synchronization, executors and thread pools, hot partitions | not started |
+| P5.1.3  | Journeys and resource integration                                                                | not started |
+| P5.1.4  | Usability inspection and accessibility                                                           | not started |
+| P5.1.5  | Visualizer fidelity and feedback                                                                 | not started |
+| P5.1.6  | Persistence, offline and security regression                                                     | not started |
+| P5.1.7  | Documentation, release, Part 6 readiness                                                         | not started |
+
+## P5.1.1: Start-up performance and content loading
+
+### How it was measured
+
+`npm run perf:startup` (`scripts/measure-startup.ts`) drives the production build in Edge with
+Playwright. The local build is served by a small static server that compresses with gzip, as
+GitHub Pages does; `--url` measures the deployed site instead. Each run has a fresh browser
+context. Learner history is synthetic (2,400 answers to 480 questions over 120 days, 200 study
+events), generated with a fixed seed from the content's own ids. Five runs per scenario;
+the tables give the median and the range. Timings come from the browser's performance
+timeline, including `sba:` entries the app records (`src/domain/perf.ts`; nothing is sent
+anywhere). Scenarios:
+
+- cold load with empty storage, and with the synthetic history;
+- warm load (service worker installed) and offline load;
+- cold load straight into a question page;
+- mobile viewport (390 × 844), and the same with 4× CPU slowdown, 1.6 Mbit/s and 150 ms
+  latency.
+
+"Usable" is the moment the dashboard has rendered with the learner's progress (or, for a
+deep link, the page heading). Raw results are in `docs/perf/`. One machine, one browser:
+the absolute numbers are specific to it; the comparisons are like for like.
+
+### What start-up needed, by inspection
+
+Start-up waited for every content file (249 chunks, 3.2 MiB compressed, 9.7 MiB of
+JavaScript) before showing anything, because one in-memory index served every page.
+Inspecting the consumers, with the compiler as the check:
+
+| Needed for                                                   | Fields actually used                                                                                                                                                                                                                        |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastery, replay, spaced repetition, weaknesses               | item id, revision, kind, module, subtopic, difficulty                                                                                                                                                                                       |
+| Concept evidence, Test Out eligibility, coverage of concepts | the concept registry's assessment mappings and objectives; question ids                                                                                                                                                                     |
+| Daily plan, recommendations, roadmap of the dashboard        | the above, lesson objectives, prerequisites and segment ids, paths, goals                                                                                                                                                                   |
+| Lists, filters and search by title                           | titles, tags, formats, answer types, review status, minutes, enrichment flags                                                                                                                                                               |
+| Not needed until an item is opened                           | question prompts, options, explanations, rationales, model answers, follow-ups, exhibits; lesson segment bodies; design sections, variants, checks and Studio blocks; incident evidence and lab blocks; exercise code and data; primer text |
+
+The small kinds (concept registry, foundations checklist, paths, comparisons, glossary,
+handbook index, visualizer entries, tracks, flashcards: about 260 KiB compressed together)
+are needed whole by the Concept Explorer and progress pages and are kept as they are.
+
+### What changed
+
+- **Two levels of content, one source.** `src/content/meta.ts` defines the start-up metadata
+  of the six large kinds and `projectMeta`, which derives it. The build generates
+  `virtual:content-meta` by running `projectMeta` on the content repository
+  (`vite.config.ts`); nothing is written by hand. A unit test checks that the generated
+  module equals the projection of the content as it is now, and that ids, revisions and
+  classification agree.
+- **Start-up** loads the metadata (one 70 KiB chunk, gzip) and the small kinds. Progress is
+  derived from the metadata only, which is complete for every item; tests check that replay,
+  mastery, reviews, weaknesses, concept evidence, the recommendation and the daily plan are
+  identical whether derived from the metadata or from the full content.
+- **Full content** loads when a page needs item bodies (`<WithContent>`: questions, sessions
+  and reports, lessons, labs, incidents, exercises, concept pages, flashcards, mock
+  interviews, roadmap, coverage), and otherwise in the background once the first page has rendered, unless the
+  browser asks to save data. Concurrent requests share one load; a failed load is shown with
+  "Try again" and "Reload", says whether the device is offline, and changes nothing about
+  progress.
+- **Sessions** (practice, diagnostic, exam, weakness, Test Out) are built from the metadata,
+  so they can be started before the full content is in; their pages then load it.
+- **Search** indexes titles, ids, tags, concepts, aliases and glossary terms from start-up and
+  adds item text (prompts, primers, alerts) when the full content is in. Results and facets do
+  not change; the search page starts the full load.
+- **The service worker** is registered after the background load instead of on the window's
+  load event, so that on a first visit its precache does not download the content a second
+  time while the first page is still loading.
+
+### Results
+
+Full tables, method and limits are in `docs/PERFORMANCE.md`; raw samples in `docs/perf/`.
+Local production build, median of five runs:
+
+| Measure                                             | Before (`e518fa5`) | After     |
+| --------------------------------------------------- | ------------------ | --------- |
+| JS transferred before the dashboard is usable       | 3,253 KiB          | 548 KiB   |
+| Requests before usable                              | 251                | 95        |
+| Dashboard usable, cold, desktop                     | 842 ms             | 649 ms    |
+| Dashboard usable, slow mobile (4× CPU, 1.6 Mbit/s)  | 20,630 ms          | 6,216 ms  |
+| Script time before usable, slow mobile              | 1,512 ms           | 1,038 ms  |
+| Opening a question after the dashboard, desktop     | 47 ms              | 47 ms     |
+| Opening a question after the dashboard, slow mobile | 635 ms             | 13,442 ms |
+| JS heap during study, with history                  | 18.4 MiB           | 20.4 MiB  |
+
+### Targets
+
+| Target                                                                             | Result                                                                                                                                                             |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| At least 50% less compressed JavaScript transferred before the dashboard is usable | Met: 83% less                                                                                                                                                      |
+| Meaningful reduction in start-up script time under CPU throttling                  | Met: 31% less (1,512 to 1,038 ms); no reduction unthrottled                                                                                                        |
+| No change in mastery, replay, recommendations or daily planning                    | Tested: identical (`tests/unit/contentMeta.test.ts`)                                                                                                               |
+| No significant regression in opening lessons, questions or labs                    | Met on desktop and offline. Not met in one case: on a slow connection, an item opened within about 15 s of start-up waits for the background load (see trade-offs) |
+| No significant increase in memory during study                                     | About 2 MiB (11%) more, for the metadata kept beside the full content                                                                                              |
+| No WASM engine loaded outside the Code Lab                                         | Unchanged: the engines load only in the Code Lab                                                                                                                   |
+
+### Decisions and trade-offs
+
+- **Full content is loaded as one unit.** Loading per module or per item was considered.
+  51 pages read one index, sessions and reports span modules, and the question page, concept
+  page and roadmap look items up across kinds; splitting the index per module would touch
+  most of them for a gain only on slow connections in the first seconds. The background load
+  covers the common case. The cost is measured below: on a slow connection, an item opened
+  within the first seconds waits for the background load.
+- **No derived cache was introduced.** Replay of 2,400 answers takes about 20 ms on the test
+  machine and about 130 ms with 4× CPU slowdown, so persisting derived progress is not needed.

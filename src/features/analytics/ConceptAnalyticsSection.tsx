@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent, useDerived } from '@/app/store'
+import { useApp, useMeta, useDerived } from '@/app/store'
 import { conceptAnalytics } from '@/domain/analytics/concepts'
 import { foundationsOverview } from '@/domain/concepts/foundations'
 import { CONCEPT_STATE_LABEL, type ConceptState } from '@/domain/concepts/states'
@@ -28,7 +28,7 @@ function dayLabel(offset: number): string {
 
 /** Concept and foundations views of the analytics page (specification section 28). */
 export function ConceptAnalyticsSection() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const ctx = useConceptContext()
   const activeTrackId = useApp((s) => s.settings.activeTrackId)

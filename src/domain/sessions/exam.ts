@@ -2,7 +2,8 @@
 import { CURRICULUM } from '@/content/curriculum'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import { EXAM } from '@/domain/constants'
-import type { Difficulty, ModuleId, Question } from '@/domain/content/schema'
+import type { Difficulty, ModuleId } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from '@/domain/rng'
 import { apportion, pickSpread } from './common'
 
@@ -19,12 +20,12 @@ export interface ExamPlan {
   durationSeconds: number
 }
 
-export function isExamEligible(q: Question): boolean {
+export function isExamEligible(q: QuestionMeta): boolean {
   return q.interaction !== 'open' && q.flags?.exam !== false
 }
 
 export function buildExam(
-  questions: readonly Question[],
+  questions: readonly QuestionMeta[],
   history: ReadonlyMap<string, ItemHistory>,
   options: ExamOptions,
   rng: Rng,
@@ -36,14 +37,14 @@ export function buildExam(
       (!options.modules?.length || options.modules.includes(q.module)) &&
       (!options.difficulties?.length || options.difficulties.includes(q.difficulty)),
   )
-  const byModule = new Map<ModuleId, Question[]>()
+  const byModule = new Map<ModuleId, QuestionMeta[]>()
   for (const q of pool) byModule.set(q.module, [...(byModule.get(q.module) ?? []), q])
   const modules = CURRICULUM.filter((m) => byModule.get(m.id)?.length)
   const seats = apportion(
     Math.min(options.count, pool.length),
     modules.map((m) => ({ key: m.id, weight: m.weight, cap: byModule.get(m.id)!.length })),
   )
-  const chosen: Question[] = []
+  const chosen: QuestionMeta[] = []
   for (const m of modules) {
     const quota = seats.get(m.id) ?? 0
     if (quota > 0) {

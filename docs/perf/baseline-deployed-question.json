@@ -1,0 +1,102 @@
+{
+  "env": {
+    "target": "deployed site",
+    "browser": "msedge 158.0.4370.61",
+    "runs": 5,
+    "at": "2026-12-08T00:15:30.462Z",
+    "node": "v24.14.0",
+    "platform": "win32"
+  },
+  "results": {
+    "cold-question": {
+      "title": "Cold load straight into a question page, empty storage (desktop, unthrottled)",
+      "samples": [
+        {
+          "ready": 893.9000000357628,
+          "headingAt": 893.9000000357628,
+          "fcp": 240,
+          "lcp": 940,
+          "requests": 251,
+          "jsRequests": 247,
+          "jsTransfer": 3276526,
+          "jsEncoded": 3202426,
+          "jsDecoded": 9659097,
+          "allTransfer": 3341758,
+          "tbt": 29,
+          "longTaskMs": 79,
+          "scriptMs": 179.587,
+          "taskMs": 347.75800000000004,
+          "heapMiB": 16.851078033447266
+        },
+        {
+          "ready": 1009.3999999761581,
+          "headingAt": 1009.3999999761581,
+          "fcp": 324,
+          "lcp": 1044,
+          "requests": 251,
+          "jsRequests": 248,
+          "jsTransfer": 3364335,
+          "jsEncoded": 3289935,
+          "jsDecoded": 9935911,
+          "allTransfer": 3381011,
+          "tbt": 29,
+          "longTaskMs": 79,
+          "scriptMs": 186.218,
+          "taskMs": 360.725,
+          "heapMiB": 16.851402282714844
+        },
+        {
+          "ready": 964.6000000238419,
+          "headingAt": 964.6000000238419,
+          "fcp": 312,
+          "lcp": 1064,
+          "requests": 251,
+          "jsRequests": 247,
+          "jsTransfer": 3361353,
+          "jsEncoded": 3287253,
+          "jsDecoded": 9929237,
+          "allTransfer": 3426585,
+          "tbt": 48,
+          "longTaskMs": 148,
+          "scriptMs": 218.362,
+          "taskMs": 480.08099999999996,
+          "heapMiB": 16.85385513305664
+        },
+        {
+          "ready": 1016.9000000357628,
+          "headingAt": 1016.9000000357628,
+          "fcp": 356,
+          "lcp": 1108,
+          "requests": 251,
+          "jsRequests": 247,
+          "jsTransfer": 3361071,
+          "jsEncoded": 3286971,
+          "jsDecoded": 9928365,
+          "allTransfer": 3426303,
+          "tbt": 61,
+          "longTaskMs": 161,
+          "scriptMs": 218.03900000000002,
+          "taskMs": 471.931,
+          "heapMiB": 16.85150146484375
+        },
+        {
+          "ready": 923.5,
+          "headingAt": 923.5,
+          "fcp": 272,
+          "lcp": 972,
+          "requests": 251,
+          "jsRequests": 247,
+          "jsTransfer": 3361175,
+          "jsEncoded": 3287075,
+          "jsDecoded": 9928392,
+          "allTransfer": 3426407,
+          "tbt": 28,
+          "longTaskMs": 128,
+          "scriptMs": 189.531,
+          "taskMs": 383.216,
+          "heapMiB": 16.854496002197266
+        }
+      ]
+    }
+  }
+}

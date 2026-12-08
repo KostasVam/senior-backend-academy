@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent, useDerived } from '@/app/store'
+import { useApp, useMeta, useDerived } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { now } from '@/domain/clock'
 import { CONCEPT_STATE_LABEL } from '@/domain/concepts/states'
@@ -35,7 +35,7 @@ function None({ children }: { children: ReactNode }) {
 }
 
 export function SessionSummaryCard({ sessionId }: { sessionId: string }) {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)

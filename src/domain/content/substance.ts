@@ -14,7 +14,7 @@
  * judgement made in review, not something this function can see. Reports say so.
  */
 import type { Concept, FoundationTopic } from './knowledge'
-import type { Lesson } from './lesson'
+import type { LessonMeta } from '@/content/meta'
 
 /** Questions a concept needs before Test Out can show it. */
 export const TEST_OUT_MIN_QUESTIONS = 2
@@ -33,7 +33,7 @@ const TEACHING_KINDS = new Set(['primer', 'lesson', 'worked-example'])
 
 export function conceptSubstance(
   concept: Concept,
-  lessons: readonly Lesson[],
+  lessons: readonly LessonMeta[],
   questionIds?: ReadonlySet<string>,
 ): ConceptSubstance {
   const reviewed = concept.review.status !== 'draft'
@@ -77,7 +77,7 @@ export function topicStatus(topic: FoundationTopic, substance: ReadonlyMap<strin
 
 export function substanceByConcept(
   concepts: readonly Concept[],
-  lessons: readonly Lesson[],
+  lessons: readonly LessonMeta[],
   questionIds?: ReadonlySet<string>,
 ): Map<string, ConceptSubstance> {
   return new Map(concepts.map((c) => [c.id, conceptSubstance(c, lessons, questionIds)]))

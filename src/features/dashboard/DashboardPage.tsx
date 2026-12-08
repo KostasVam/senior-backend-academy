@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent, useDerived } from '@/app/store'
+import { useApp, useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, moduleDef } from '@/content/curriculum'
 import { weeklyTrend } from '@/domain/analytics/selectors'
 import { now } from '@/domain/clock'
+import { mark } from '@/domain/perf'
 import { PLAN_KIND_LABEL } from '@/domain/plan/daily'
 import { recommend } from '@/domain/sessions/recommend'
 import { isDue } from '@/domain/srs'
@@ -15,8 +17,10 @@ import { Badge, ButtonLink, Callout, Card, CardHeader, EmptyState, Meter, PageHe
 import { useTodayProgress } from '../plan/useTodayProgress'
 
 export function DashboardPage() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
+  // For scripts/measure-startup.ts: the first time the dashboard has rendered with progress.
+  useEffect(() => mark('dashboard-ready'), [])
   const sessions = useApp((s) => s.sessions)
   const settings = useApp((s) => s.settings)
   const t = now()

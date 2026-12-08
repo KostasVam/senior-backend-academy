@@ -4,12 +4,14 @@ import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
 import { Badge } from '@/ui/primitives'
 import { buildSearchIndex, search, SEARCH_KIND_LABEL } from './search'
-import { useContent } from './store'
+import { useContentIfLoaded, useMeta } from './store'
+import { timed } from '@/domain/perf'
 
 /** Global search (Ctrl+K or /). A modal dialog with a listbox of results. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const content = useContent()
-  const index = useMemo(() => buildSearchIndex(content), [content])
+  const content = useMeta()
+  const full = useContentIfLoaded()
+  const index = useMemo(() => timed('search-index', () => buildSearchIndex(content, full)), [content, full])
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const navigate = useNavigate()

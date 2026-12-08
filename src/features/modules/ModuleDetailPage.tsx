@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router'
-import { useApp, useContent, useDerived } from '@/app/store'
+import { useApp, useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, moduleDef, subtopicKey } from '@/content/curriculum'
 import { MODULE_IDS, type ModuleId } from '@/domain/content/schema'
 import { MASTERY_STATE_LABEL } from '@/domain/mastery'
@@ -7,11 +7,12 @@ import { DIFFICULTY_LABEL, FORMAT_LABEL, percent } from '@/ui/labels'
 import { MasteryBadge } from '@/ui/MasteryBadge'
 import { PrimerView } from '@/ui/PrimerView'
 import { Badge, ButtonLink, Card, CardHeader, Collapsible, EmptyState, Meter, PageHeader } from '@/ui/primitives'
+import { WithContent } from '@/app/WithContent'
 import { StartPractice } from './StartPractice'
 
 export function ModuleDetailPage() {
   const { moduleId = '' } = useParams()
-  const content = useContent()
+  const content = useMeta()
   const { mastery, history } = useDerived()
   const itemState = useApp((s) => s.itemState)
   if (!(MODULE_IDS as readonly string[]).includes(moduleId)) {
@@ -67,7 +68,12 @@ export function ModuleDetailPage() {
                     {count === 0 && s.id !== 'full-designs' && <p className="mt-1 text-xs text-muted">No questions in this subtopic yet.</p>}
                     {primer && (
                       <Collapsible className="mt-2" title={<span className="text-[13px]">Primer: what to know before practising</span>}>
-                        <PrimerView primer={primer} />
+                        <WithContent inline>
+                          {(full) => {
+                            const text = full.primerBySubtopic.get(subtopicKey(primer.module, primer.subtopic))
+                            return text ? <PrimerView primer={text} /> : null
+                          }}
+                        </WithContent>
                       </Collapsible>
                     )}
                   </li>

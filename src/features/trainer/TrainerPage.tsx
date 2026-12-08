@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, moduleDef } from '@/content/curriculum'
 import type { ModuleId } from '@/domain/content/schema'
 import { WEAKNESS_REASON_LABEL, type WeaknessReason } from '@/domain/sessions/weakness'
@@ -11,7 +11,7 @@ import { SessionHistory } from '../session/SessionHistory'
 const REASONS: WeaknessReason[] = ['misconception', 'failed', 'due', 'guessed', 'uncertain', 'untested']
 
 export function TrainerPage() {
-  const content = useContent()
+  const content = useMeta()
   const { weaknesses } = useDerived()
   const navigate = useNavigate()
   const [count, setCount] = useState(15)

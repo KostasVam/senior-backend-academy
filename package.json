@@ -19,6 +19,7 @@
     "content:snippets": "node scripts/verify-snippets.ts",
     "content:exercises": "node scripts/verify-exercises.ts",
     "content:links": "node scripts/check-links.ts",
+    "perf:startup": "node scripts/measure-startup.ts",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build"
   },

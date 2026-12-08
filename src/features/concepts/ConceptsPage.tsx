@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { FOUNDATION_DOMAINS } from '@/domain/content/knowledge'
 import { conceptActions } from '@/domain/concepts/next'
 import { evidenceSummary } from '@/domain/concepts/evidence'
@@ -9,7 +9,7 @@ import { Badge, Button, ButtonLink, Callout, Card, CardHeader, Input, PageHeader
 import { STATE_TONE, useConceptContext, useRunTarget } from './useConceptActions'
 
 export function ConceptsPage() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const ctx = useConceptContext()
   const { run, error } = useRunTarget()

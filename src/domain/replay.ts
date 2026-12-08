@@ -3,13 +3,14 @@
  * attempt history. Nothing derived is stored, so a change to a formula applies
  * to past data as well, and importing or merging data is just a replay.
  */
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import { computeConceptEvidence, type ConceptEvidence } from './concepts/evidence'
 import { historyByItem, summarize, type AnalyticsSummary, type ItemHistory } from './analytics/selectors'
 import { buildCatalog, computeMastery, type CatalogItem, type MasteryReport } from './mastery'
 import { rankWeaknesses, type WeaknessCandidate } from './sessions/weakness'
 import { replayReviews, type ReviewState } from './srs'
 import type { Attempt } from './types'
+import { timed } from './perf'
 
 export interface Derived {
   catalog: CatalogItem[]
@@ -26,7 +27,11 @@ export interface Derived {
   computedAt: number
 }
 
-export function derive(content: ContentIndex, allAttempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
+export function derive(content: MetaIndex, allAttempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
+  return timed('derive', () => deriveNow(content, allAttempts, interviewDate, now))
+}
+
+function deriveNow(content: MetaIndex, allAttempts: readonly Attempt[], interviewDate: string | undefined, now: number): Derived {
   const catalog = buildCatalog(content)
   const catalogById = new Map(catalog.map((c) => [c.id, c]))
   // An attempt on an older revision of an item answered a different question; it stays in storage but is not counted.
@@ -36,10 +41,10 @@ export function derive(content: ContentIndex, allAttempts: readonly Attempt[], i
     return item !== undefined && item.rev === a.itemRev
   })
   const interviewAt = interviewDate ? Date.parse(`${interviewDate}T09:00:00`) : NaN
-  const reviews = replayReviews(attempts, Number.isFinite(interviewAt) ? { interviewAt } : {})
+  const reviews = timed('replay-reviews', () => replayReviews(attempts, Number.isFinite(interviewAt) ? { interviewAt } : {}))
   const graded = attempts.filter((a) => a.itemKind !== 'flashcard')
   const history = historyByItem(graded)
-  const mastery = computeMastery(catalog, graded, reviews, now)
+  const mastery = timed('mastery', () => computeMastery(catalog, graded, reviews, now))
   return {
     catalog,
     catalogById,
@@ -48,8 +53,8 @@ export function derive(content: ContentIndex, allAttempts: readonly Attempt[], i
     reviews,
     mastery,
     summary: summarize(graded, now),
-    weaknesses: rankWeaknesses(content.questions, history, reviews, mastery, now),
-    conceptEvidence: computeConceptEvidence(content.knowledge ?? [], graded, now),
+    weaknesses: timed('weaknesses', () => rankWeaknesses(content.questions, history, reviews, mastery, now)),
+    conceptEvidence: timed('concept-evidence', () => computeConceptEvidence(content.knowledge ?? [], graded, now)),
     computedAt: now,
   }
 }

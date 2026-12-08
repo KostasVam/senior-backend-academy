@@ -1,9 +1,14 @@
 /**
- * Loads all content files and builds the in-memory index.
+ * Loads content files and builds the in-memory index.
  *
  * Content is discovered with import.meta.glob, so adding a file under
  * src/content/ is enough: no registry and no UI code needs to change.
- * Each file becomes its own lazy chunk; all are fetched in parallel at start-up.
+ * Each file becomes its own lazy chunk.
+ *
+ * Start-up loads two things: the small content kinds whole, from their own files, and the
+ * generated metadata of the large kinds (meta.ts). That is enough for progress, planning,
+ * lists and search by title. The large kinds are loaded in full when a page needs them
+ * (`loadContent`); the small kinds are shared, so nothing is loaded twice.
  */
 import type {
   ConceptCard,
@@ -22,6 +27,7 @@ import type { GlossaryTerm } from '@/domain/content/glossary'
 import type { Comparison, KnowledgePath } from '@/domain/content/explorer'
 import type { Visualizer } from '@/domain/content/visualizer'
 import { subtopicKey } from './curriculum'
+import type { ContentMeta, LargeContent } from './meta'
 
 type Loader<T> = () => Promise<{ default: T }>
 
@@ -41,22 +47,14 @@ const comparisonFiles = import.meta.glob('./knowledge/comparisons/*.ts') as Reco
 const pathFiles = import.meta.glob('./paths/*.ts') as Record<string, Loader<KnowledgePath[]>>
 const visualizerFiles = import.meta.glob('./visualizers/*.ts') as Record<string, Loader<Visualizer>>
 
-export interface RawContent {
-  questions: Question[]
+/** Content kinds small enough to load whole at start-up. */
+export interface SmallContent {
   concepts: ConceptCard[]
-  designs: SystemDesignScenario[]
-  incidents: IncidentScenario[]
   tracks: Track[]
-  /** Code Lab exercises: SQL and Python that runs in the browser. */
-  exercises: Exercise[]
-  /** One short orientation per subtopic. */
-  primers: Primer[]
   /** The concept registry. Not to be confused with `concepts`, which are flashcards. */
   knowledge: Concept[]
   /** The foundations checklist with its audit. */
   foundations: FoundationTopic[]
-  /** Lessons over registry concepts. */
-  lessons: Lesson[]
   /** Which lesson segments explain each concept, for lessons that teach several (handbook.ts). */
   handbook: HandbookEntry[]
   /** Abbreviations and alternate terms, for search. */
@@ -67,9 +65,24 @@ export interface RawContent {
   paths: KnowledgePath[]
   /** Interactive visualizers: the text side; models live in src/domain/sim. */
   visualizers: Visualizer[]
+}
+
+export interface RawContent extends SmallContent, LargeContent {
+  questions: Question[]
+  designs: SystemDesignScenario[]
+  incidents: IncidentScenario[]
+  /** Code Lab exercises: SQL and Python that runs in the browser. */
+  exercises: Exercise[]
+  /** One short orientation per subtopic. */
+  primers: Primer[]
+  /** Lessons over registry concepts. */
+  lessons: Lesson[]
   /** Source file of each top-level item id, for validator messages. */
   sources: Record<string, string>
 }
+
+/** What start-up loads: the small kinds whole and the metadata of the large ones. */
+export type StartupContent = SmallContent & ContentMeta
 
 async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Promise<[string, T][]> {
   const entries = Object.entries(files)
@@ -79,18 +92,30 @@ async function loadAll<T>(files: Record<string, Loader<T>>, only?: string): Prom
 }
 
 /** @param only optional path fragment; when given, only matching files are loaded. */
-export async function loadRawContent(only?: string): Promise<RawContent> {
+export function loadRawContent(only?: string): Promise<RawContent> {
+  return load(only, false)
+}
+
+/** The small kinds only, for start-up. */
+export async function loadSmallContent(): Promise<SmallContent> {
+  const { questions: _q, designs: _d, incidents: _i, exercises: _e, primers: _p, lessons: _l, sources: _s, ...small } = await load(undefined, true)
+  return small
+}
+
+async function load(only: string | undefined, smallOnly: boolean): Promise<RawContent> {
+  // The large kinds are skipped at start-up; their metadata comes from virtual:content-meta.
+  const large = <T,>(files: Record<string, Loader<T>>) => (smallOnly ? {} : files)
   const [q, c, d, i, t, e, p, k, f, l, h, g, cmp, pth, vis] = await Promise.all([
-    loadAll(questionFiles, only),
+    loadAll(large(questionFiles), only),
     loadAll(conceptFiles, only),
-    loadAll(designFiles, only),
-    loadAll(incidentFiles, only),
+    loadAll(large(designFiles), only),
+    loadAll(large(incidentFiles), only),
     loadAll(trackFiles, only),
-    loadAll(exerciseFiles, only),
-    loadAll(primerFiles, only),
+    loadAll(large(exerciseFiles), only),
+    loadAll(large(primerFiles), only),
     loadAll(knowledgeFiles, only),
     loadAll(foundationFiles, only),
-    loadAll(lessonFiles, only),
+    loadAll(large(lessonFiles), only),
     loadAll(handbookFiles, only),
     loadAll(glossaryFiles, only),
     loadAll(comparisonFiles, only),
@@ -139,24 +164,33 @@ export async function loadRawContent(only?: string): Promise<RawContent> {
   }
 }
 
-export interface ContentIndex extends RawContent {
-  questionById: Map<string, Question>
-  designById: Map<string, SystemDesignScenario>
-  incidentById: Map<string, IncidentScenario>
+type Item<C extends StartupContent, K extends keyof ContentMeta> = C[K][number]
+
+/** Lookups over either level: `MetaIndex` at start-up, `ContentIndex` once the full content is loaded. */
+export type Indexed<C extends StartupContent> = C & {
+  questionById: Map<string, Item<C, 'questions'>>
+  designById: Map<string, Item<C, 'designs'>>
+  incidentById: Map<string, Item<C, 'incidents'>>
   conceptById: Map<string, ConceptCard>
-  exerciseById: Map<string, Exercise>
+  exerciseById: Map<string, Item<C, 'exercises'>>
   /** Keyed by `module/subtopic`. */
-  primerBySubtopic: Map<string, Primer>
+  primerBySubtopic: Map<string, Item<C, 'primers'>>
   knowledgeById: Map<string, Concept>
-  lessonById: Map<string, Lesson>
-  questionsByModule: Map<ModuleId, Question[]>
+  lessonById: Map<string, Item<C, 'lessons'>>
+  questionsByModule: Map<ModuleId, Item<C, 'questions'>[]>
   /** Keyed by `module/subtopic`. */
-  questionsBySubtopic: Map<string, Question[]>
+  questionsBySubtopic: Map<string, Item<C, 'questions'>[]>
 }
 
-export function buildIndex(raw: RawContent): ContentIndex {
-  const questionsByModule = new Map<ModuleId, Question[]>()
-  const questionsBySubtopic = new Map<string, Question[]>()
+/** Everything, in full. */
+export type ContentIndex = Indexed<RawContent>
+/** What is available from start-up: complete for progress and lists, without item bodies. */
+export type MetaIndex = Indexed<StartupContent>
+
+export function buildIndex<C extends StartupContent>(raw: C): Indexed<C> {
+  type Q = Item<C, 'questions'>
+  const questionsByModule = new Map<ModuleId, Q[]>()
+  const questionsBySubtopic = new Map<string, Q[]>()
   for (const q of raw.questions) {
     const m = questionsByModule.get(q.module)
     if (m) m.push(q)
@@ -183,7 +217,25 @@ export function buildIndex(raw: RawContent): ContentIndex {
 
 let cached: Promise<ContentIndex> | undefined
 
+/**
+ * The full content. Loaded once; concurrent callers share the same request. A failed load is
+ * forgotten, so that a later call (a retry, or the next page) tries again.
+ */
 export function loadContent(): Promise<ContentIndex> {
-  cached ??= loadRawContent().then(buildIndex)
+  cached ??= loadRawContent().then((raw) => buildIndex(raw))
+  cached.catch(() => {
+    cached = undefined
+  })
   return cached
+}
+
+let cachedMeta: Promise<MetaIndex> | undefined
+
+/** What start-up needs: the small kinds whole and the generated metadata of the large ones. */
+export function loadMeta(): Promise<MetaIndex> {
+  cachedMeta ??= Promise.all([loadSmallContent(), import('virtual:content-meta')]).then(([small, meta]) => buildIndex({ ...small, ...meta.default }))
+  cachedMeta.catch(() => {
+    cachedMeta = undefined
+  })
+  return cachedMeta
 }

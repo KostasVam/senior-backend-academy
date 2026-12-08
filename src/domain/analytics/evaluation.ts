@@ -14,7 +14,7 @@
  * and when to study. Pure.
  */
 import type { Concept } from '@/domain/content/knowledge'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import { DAY_MS } from '@/domain/constants'
 import { classifyAttempts, effectiveConfidence, isCorrect } from '@/domain/scoring'
 import type { Attempt, LearningEvent } from '@/domain/types'
@@ -60,7 +60,7 @@ const empty = () => ({ answers: 0, correct: 0 })
 
 export function learningEvaluation(input: {
   concepts: readonly Concept[]
-  lessons: readonly Lesson[]
+  lessons: readonly LessonMeta[]
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]
   now: number

@@ -22,7 +22,7 @@
  * These numbers describe study progress. They do not predict interview results.
  */
 import { CURRICULUM, subtopicKey } from '@/content/curriculum'
-import type { ContentIndex } from '@/content/repository'
+import type { MetaIndex } from '@/content/repository'
 import {
   DAY_MS,
   DIFFICULTY_WEIGHT,
@@ -48,7 +48,7 @@ export interface CatalogItem {
 }
 
 /** Everything that can earn mastery: questions, design scenarios, incidents and code exercises. */
-export function buildCatalog(index: Pick<ContentIndex, 'questions' | 'designs' | 'incidents'> & Partial<Pick<ContentIndex, 'exercises'>>): CatalogItem[] {
+export function buildCatalog(index: Pick<MetaIndex, 'questions' | 'designs' | 'incidents'> & Partial<Pick<MetaIndex, 'exercises'>>): CatalogItem[] {
   return [
     ...index.questions.map((q): CatalogItem => ({ id: q.id, kind: 'question', module: q.module, subtopic: q.subtopic, difficulty: q.difficulty, rev: q.rev, title: q.title })),
     ...index.designs.map((d): CatalogItem => ({ id: d.id, kind: 'design', module: 'system-design', subtopic: 'full-designs', difficulty: d.difficulty, rev: d.rev, title: d.title })),

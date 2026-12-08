@@ -16,7 +16,7 @@ import {
   WEAKNESS_PRIORITY,
   WEAKNESS_QUOTA,
 } from '@/domain/constants'
-import type { Question } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { MasteryReport } from '@/domain/mastery'
 import type { Rng } from '@/domain/rng'
 import { effectiveConfidence, isCorrect } from '@/domain/scoring'
@@ -51,7 +51,7 @@ const GROUP_OF: Record<WeaknessReason, Group> = {
 }
 
 export function rankWeaknesses(
-  questions: readonly Question[],
+  questions: readonly QuestionMeta[],
   history: ReadonlyMap<string, ItemHistory>,
   reviews: ReadonlyMap<string, ReviewState>,
   mastery: MasteryReport,
@@ -99,7 +99,7 @@ export function rankWeaknesses(
 }
 
 export function buildWeaknessSession(
-  questions: readonly Question[],
+  questions: readonly QuestionMeta[],
   ranked: readonly WeaknessCandidate[],
   count: number,
   rng: Rng,

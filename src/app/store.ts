@@ -1,16 +1,24 @@
 /**
  * Application state: loaded content plus the learner's raw records.
  * Every change is written through the persistence adapter immediately.
+ *
+ * Content comes in two levels (src/content/repository.ts). `meta` is loaded at start-up and
+ * is complete for everything progress depends on: every item's id, revision, module,
+ * subtopic and difficulty, the whole concept registry and the paths. Progress is always
+ * derived from it, never from a partly loaded state. `content` adds the item bodies; it is
+ * loaded when a page needs it (`<WithContent>`) or in the background after start-up.
  */
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import { loadContent, type ContentIndex } from '@/content/repository'
+import { loadContent, loadMeta, buildIndex, type ContentIndex, type MetaIndex } from '@/content/repository'
+import { projectMeta } from '@/content/meta'
 import { now } from '@/domain/clock'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
 import { IndexedDbAdapter } from '@/domain/persistence/idb'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
 import { derive, type Derived } from '@/domain/replay'
+import { timedAsync } from '@/domain/perf'
 import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
 
 export interface AppState {
@@ -20,7 +28,12 @@ export interface AppState {
   storage: 'indexeddb' | 'memory'
   /** Set when a write failed after start-up. */
   saveError: string | null
+  /** Start-up content: enough for progress, planning and lists. Set when status is ready. */
+  meta: MetaIndex | null
+  /** The full content, once loaded. */
   content: ContentIndex | null
+  /** Set when loading the full content failed; cleared by a retry. */
+  contentError: string | null
   attempts: Attempt[]
   sessions: Record<string, SessionRecord>
   itemState: Record<string, ItemState>
@@ -36,7 +49,9 @@ export const useApp = create<AppState>(() => ({
   error: null,
   storage: 'memory',
   saveError: null,
+  meta: null,
   content: null,
+  contentError: null,
   attempts: [],
   sessions: {},
   itemState: {},
@@ -91,20 +106,55 @@ export function applyTheme(theme: Theme): void {
   }
 }
 
-/** Loads content and stored progress. Safe to call more than once in tests with explicit arguments. */
+/** The metadata of a fully loaded index, for tests and callers that already have everything. */
+export function metaOf(content: ContentIndex): MetaIndex {
+  return buildIndex({ ...content, ...projectMeta(content) })
+}
+
+/**
+ * Loads the full content once; concurrent callers share the load. On failure the error is
+ * kept for the page to show with a retry, and nothing derived from progress changes.
+ */
+let contentLoad: Promise<ContentIndex | null> | undefined
+
+export function ensureContent(): Promise<ContentIndex | null> {
+  const existing = useApp.getState().content
+  if (existing) return Promise.resolve(existing)
+  if (contentLoad) return contentLoad
+  useApp.setState({ contentError: null })
+  contentLoad = timedAsync('content-full', loadContent)
+    .then(
+      (content) => {
+        useApp.setState({ content })
+        return content
+      },
+      (error: unknown) => {
+        useApp.setState({ contentError: error instanceof Error ? error.message : String(error) })
+        return null
+      },
+    )
+    .finally(() => {
+      contentLoad = undefined
+    })
+  return contentLoad
+}
+
+/** Loads start-up content and stored progress. Safe to call more than once in tests with explicit arguments. */
 export async function bootstrap(options: { adapter?: PersistenceAdapter; content?: ContentIndex } = {}): Promise<void> {
   try {
-    const content = options.content ?? (await loadContent())
-    if (options.adapter) {
-      adapter = options.adapter
-    } else {
-      try {
-        adapter = await IndexedDbAdapter.open()
-      } catch {
-        adapter = new MemoryAdapter()
+    const meta = options.content ? metaOf(options.content) : await timedAsync('content', loadMeta)
+    const stored = await timedAsync('persistence', async () => {
+      if (options.adapter) {
+        adapter = options.adapter
+      } else {
+        try {
+          adapter = await IndexedDbAdapter.open()
+        } catch {
+          adapter = new MemoryAdapter()
+        }
       }
-    }
-    const stored = await adapter.load()
+      return adapter.load()
+    })
     let snapshot = stored
     if (stored.dataVersion !== DATA_VERSION) {
       // Keep a copy of the data exactly as it was, then upgrade it.
@@ -114,7 +164,7 @@ export async function bootstrap(options: { adapter?: PersistenceAdapter; content
     }
     applySnapshot(snapshot)
     applyTheme(snapshot.settings.theme)
-    useApp.setState({ status: 'ready', content, storage: adapter.kind, error: null })
+    useApp.setState({ status: 'ready', meta, content: options.content ?? useApp.getState().content, storage: adapter.kind, error: null })
   } catch (error) {
     useApp.setState({ status: 'error', error: error instanceof Error ? error.message : String(error) })
   }
@@ -280,29 +330,42 @@ export function emptySnapshot(): Snapshot {
 
 // --- hooks -----------------------------------------------------------------
 
+/** Start-up content. Available on every page once the app is ready. */
+export function useMeta(): MetaIndex {
+  const meta = useApp((s) => s.meta)
+  if (!meta) throw new Error('Content is not loaded yet')
+  return meta
+}
+
+/** The full content. Only for pages inside `<WithContent>`, which loads it first. */
 export function useContent(): ContentIndex {
   const content = useApp((s) => s.content)
-  if (!content) throw new Error('Content is not loaded yet')
+  if (!content) throw new Error('The full content is not loaded yet')
   return content
 }
 
-let derivedCache: { content: ContentIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived } | undefined
+/** The full content when it is loaded, otherwise null: for pages that work without it and add detail with it. */
+export function useContentIfLoaded(): ContentIndex | null {
+  return useApp((s) => s.content)
+}
+
+let derivedCache: { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived } | undefined
 
 /** Progress derived from the attempt history. Recomputed when attempts change, and every ten minutes. */
 export function getDerived(): Derived {
   const s = useApp.getState()
-  if (!s.content) throw new Error('Content is not loaded yet')
+  if (!s.meta) throw new Error('Content is not loaded yet')
   const t = now()
   const bucket = Math.floor(t / 600_000)
   const c = derivedCache
-  if (c && c.content === s.content && c.attempts === s.attempts && c.interviewDate === s.settings.interviewDate && c.bucket === bucket) return c.value
-  const value = derive(s.content, s.attempts, s.settings.interviewDate, t)
-  derivedCache = { content: s.content, attempts: s.attempts, interviewDate: s.settings.interviewDate, bucket, value }
+  if (c && c.content === s.meta && c.attempts === s.attempts && c.interviewDate === s.settings.interviewDate && c.bucket === bucket) return c.value
+  const value = derive(s.meta, s.attempts, s.settings.interviewDate, t)
+  derivedCache = { content: s.meta, attempts: s.attempts, interviewDate: s.settings.interviewDate, bucket, value }
   return value
 }
 
 export function useDerived(): Derived {
-  const content = useApp((s) => s.content)
+  const content = useApp((s) => s.meta)
   const attempts = useApp((s) => s.attempts)
   const interviewDate = useApp((s) => s.settings.interviewDate)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the inputs are read from the store inside getDerived

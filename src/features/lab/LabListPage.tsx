@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { attemptScore } from '@/domain/scoring'
 import { DIFFICULTIES, type Difficulty } from '@/domain/content/schema'
@@ -14,7 +14,7 @@ const PHASE_LABEL = {
 } as const
 
 export function LabListPage() {
-  const content = useContent()
+  const content = useMeta()
   const designs = useApp((s) => s.designs)
   const attempts = useApp((s) => s.attempts)
   const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all')

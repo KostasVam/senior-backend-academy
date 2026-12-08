@@ -9,7 +9,7 @@
  * attempts, so nothing here is stored. Pure: the same inputs give the same summary.
  */
 import type { Concept } from '@/domain/content/knowledge'
-import type { Lesson } from '@/domain/content/lesson'
+import type { LessonMeta } from '@/content/meta'
 import type { ModuleId } from '@/domain/content/schema'
 import { computeConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptContext } from '@/domain/concepts/next'
@@ -60,7 +60,7 @@ export interface SummaryInput {
   sessionId: string
   knowledge: readonly Concept[]
   knowledgeById: ReadonlyMap<string, Concept>
-  lessons: readonly Lesson[]
+  lessons: readonly LessonMeta[]
   questionIds: ReadonlySet<string>
   attempts: readonly Attempt[]
   events: readonly LearningEvent[]

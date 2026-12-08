@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import type { Visualizer } from '@/domain/content/visualizer'
 import { SIMULATIONS, type AnySimDefinition } from '@/domain/sim/registry'
 import { applicationsFor, lessonsFor, pathsUsing, type ApplicationKind } from '@/domain/concepts/integration'
@@ -28,7 +28,7 @@ const AREA_TITLE: Record<Visualizer['area'], string> = {
 }
 
 export function VisualizersPage() {
-  const content = useContent()
+  const content = useMeta()
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <PageHeader
@@ -106,7 +106,7 @@ function List({ title, items }: { title: string; items: string[] }) {
 
 export function VisualizerPage() {
   const { id } = useParams()
-  const content = useContent()
+  const content = useMeta()
   const entry = content.visualizers.find((v) => v.id === id)
   const { loaded, failed } = useSimulation(entry?.id)
   if (!entry)

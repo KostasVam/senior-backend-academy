@@ -1,13 +1,14 @@
-import type { useContent } from '@/app/store'
+import type { MetaIndex } from '@/content/repository'
+import type { LessonMeta } from '@/content/meta'
 import { newId, now } from '@/domain/clock'
-import type { Lesson, PracticeRef } from '@/domain/content/lesson'
+import type { PracticeRef } from '@/domain/content/lesson'
 import type { LearningEvent } from '@/domain/types'
 
-export function event(type: LearningEvent['type'], lesson: Lesson, extra: Partial<LearningEvent> = {}): LearningEvent {
+export function event(type: LearningEvent['type'], lesson: Pick<LessonMeta, 'id'>, extra: Partial<LearningEvent> = {}): LearningEvent {
   return { id: newId(), type, at: now(), lessonId: lesson.id, ...extra }
 }
 
-export function itemTitle(content: ReturnType<typeof useContent>, ref: PracticeRef): string {
+export function itemTitle(content: MetaIndex, ref: PracticeRef): string {
   switch (ref.kind) {
     case 'question':
       return content.questionById.get(ref.id)?.title ?? ref.id

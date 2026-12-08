@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import { CURRICULUM } from '@/content/curriculum'
 import { DIFFICULTIES, type Difficulty, type ModuleId } from '@/domain/content/schema'
 import { isExamEligible } from '@/domain/sessions/exam'
@@ -10,7 +10,7 @@ import { startExam } from '../session/create'
 import { SessionHistory } from '../session/SessionHistory'
 
 export function ExamPage() {
-  const content = useContent()
+  const content = useMeta()
   const navigate = useNavigate()
   const [count, setCount] = useState(25)
   const [modules, setModules] = useState<ModuleId[]>([])

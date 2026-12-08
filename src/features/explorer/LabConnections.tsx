@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useContent } from '@/app/store'
+import { useMeta } from '@/app/store'
 import { labConnections } from '@/domain/concepts/integration'
 import { Card } from '@/ui/primitives'
 
@@ -39,7 +39,7 @@ export function LabConnections({
   /** Omit to render without a card or heading, inside a container that has one. */
   title?: string
 }) {
-  const content = useContent()
+  const content = useMeta()
   const c = labConnections(kind, id, content)
   if (!c.concepts.length && !c.visualizers.length && !c.paths.length) return null
   const body = (

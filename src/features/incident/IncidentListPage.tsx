@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { useApp, useContent } from '@/app/store'
+import { useApp, useMeta } from '@/app/store'
 import { moduleDef } from '@/content/curriculum'
 import { DIFFICULTY_LABEL, formatDate } from '@/ui/labels'
 import { Badge, Card, PageHeader } from '@/ui/primitives'
 
 export function IncidentListPage() {
-  const content = useContent()
+  const content = useMeta()
   const sessions = useApp((s) => s.sessions)
   const attempts = useApp((s) => s.attempts)
   const last = useMemo(() => {

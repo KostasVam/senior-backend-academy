@@ -11,7 +11,8 @@
 import { CURRICULUM, DOMAINS, type DomainId } from '@/content/curriculum'
 import type { ItemHistory } from '@/domain/analytics/selectors'
 import { DIAGNOSTIC } from '@/domain/constants'
-import type { ModuleId, Question } from '@/domain/content/schema'
+import type { ModuleId } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import type { Rng } from '@/domain/rng'
 import { isCorrect } from '@/domain/scoring'
 import type { Attempt } from '@/domain/types'
@@ -19,7 +20,7 @@ import { apportion, pickSpread } from './common'
 
 export type DiagnosticSize = (typeof DIAGNOSTIC.sizes)[number]
 
-export function isDiagnosticEligible(q: Question): boolean {
+export function isDiagnosticEligible(q: QuestionMeta): boolean {
   return q.interaction !== 'open' && q.estimatedSeconds <= DIAGNOSTIC.maxSecondsPerItem && q.flags?.diagnostic !== false
 }
 
@@ -31,7 +32,7 @@ export interface DiagnosticPlan {
 }
 
 export function buildDiagnostic(
-  questions: readonly Question[],
+  questions: readonly QuestionMeta[],
   history: ReadonlyMap<string, ItemHistory>,
   size: DiagnosticSize,
   rng: Rng,
@@ -39,7 +40,7 @@ export function buildDiagnostic(
   previousDiagnosticItems: ReadonlySet<string> = new Set(),
 ): DiagnosticPlan {
   const eligible = questions.filter(isDiagnosticEligible)
-  const poolByModule = new Map<ModuleId, Question[]>()
+  const poolByModule = new Map<ModuleId, QuestionMeta[]>()
   for (const q of eligible) poolByModule.set(q.module, [...(poolByModule.get(q.module) ?? []), q])
   const notAssessed = CURRICULUM.filter((m) => !poolByModule.get(m.id)?.length).map((m) => m.id)
   const assessed = CURRICULUM.filter((m) => poolByModule.get(m.id)?.length)
@@ -84,7 +85,7 @@ export function buildDiagnostic(
     }
   }
 
-  const chosen: Question[] = []
+  const chosen: QuestionMeta[] = []
   for (const m of assessed) {
     const quota = perModule.get(m.id) ?? 0
     if (quota > 0) chosen.push(...pickSpread(poolByModule.get(m.id)!, quota, pickOptions))
@@ -117,7 +118,7 @@ export interface DiagnosticReport {
 
 export function diagnosticReport(
   plan: Pick<DiagnosticPlan, 'itemIds' | 'level' | 'notAssessed'>,
-  questionById: ReadonlyMap<string, Question>,
+  questionById: ReadonlyMap<string, QuestionMeta>,
   attempts: readonly Attempt[],
 ): DiagnosticReport {
   const attemptByItem = new Map(attempts.map((a) => [a.itemId, a]))

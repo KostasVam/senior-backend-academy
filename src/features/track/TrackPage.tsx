@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { updateSettings, useApp, useContent, useDerived } from '@/app/store'
+import { ensureContent, updateSettings, useApp, useMeta, useDerived } from '@/app/store'
 import { moduleDef, subtopicDef } from '@/content/curriculum'
 import type { Question, Track } from '@/domain/content/schema'
+import type { QuestionMeta } from '@/content/meta'
 import { STAGE_EXIT, trackProgress } from '@/domain/sessions/recommend'
 import { percent } from '@/ui/labels'
 import { Badge, Button, Callout, Card, EmptyState, Meter, PageHeader } from '@/ui/primitives'
@@ -13,7 +14,7 @@ import { startCustomPractice } from '../session/create'
 type Stage = Track['stages'][number]
 
 /** Questions in a stage: the focus module, limited to its subtopics, plus any question in that module carrying one of its tags. */
-function stageQuestions(stage: Stage, questions: readonly Question[]): Question[] {
+function stageQuestions<Q extends QuestionMeta>(stage: Stage, questions: readonly Q[]): Q[] {
   return questions.filter((q) =>
     stage.focus.some((f) => {
       if (q.module !== f.module) return false
@@ -24,7 +25,7 @@ function stageQuestions(stage: Stage, questions: readonly Question[]): Question[
 }
 
 export function TrackPage() {
-  const content = useContent()
+  const content = useMeta()
   const { mastery, history } = useDerived()
   const activeTrackId = useApp((s) => s.settings.activeTrackId)
   const navigate = useNavigate()
@@ -49,13 +50,19 @@ export function TrackPage() {
     if (r.ok) navigate(`/session/${r.session.id}`)
     else setError(r.reason)
   }
-  const rank = (q: Question) => {
+  const rank = (q: QuestionMeta) => {
     const h = history.get(q.id)
     if (!h) return 0
     return h.lastCorrect ? 2 : 1
   }
-  const rehearse = (scenario: Track['interviewScenarios'][number]) => {
-    const qs = scenario.questionIds.map((id) => content.questionById.get(id)).filter((q): q is Question => Boolean(q))
+  const rehearse = async (scenario: Track['interviewScenarios'][number]) => {
+    // A mock interview needs the questions' follow-ups, which are in the full content.
+    const full = await ensureContent()
+    if (!full) {
+      setError('The questions could not be loaded. Check the connection and try again.')
+      return
+    }
+    const qs = scenario.questionIds.map((id) => full.questionById.get(id)).filter((q): q is Question => Boolean(q))
     const r = startScriptedMock(`Rehearsal: ${scenario.title}`, qs)
     if (r.ok) navigate(`/interviews/${r.session.id}`)
     else setError(r.reason)
@@ -192,7 +199,7 @@ export function TrackPage() {
                 </p>
               )}
               <div className="mt-auto pt-4">
-                <Button icon="play" onClick={() => rehearse(s)}>
+                <Button icon="play" onClick={() => void rehearse(s)}>
                   Rehearse ({s.questionIds.length} questions)
                 </Button>
               </div>

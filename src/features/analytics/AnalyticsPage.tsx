@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useContent, useDerived } from '@/app/store'
+import { useMeta, useDerived } from '@/app/store'
 import { CURRICULUM, subtopicKey } from '@/content/curriculum'
 import { weeklyTrend, type ConfidenceOutcomes } from '@/domain/analytics/selectors'
 import { now } from '@/domain/clock'
@@ -56,7 +56,7 @@ function ConfidenceOutcomesCard({ outcomes: o }: { outcomes: ConfidenceOutcomes 
 }
 
 export function AnalyticsPage() {
-  const content = useContent()
+  const content = useMeta()
   const derived = useDerived()
   const { summary, mastery } = derived
   const t = now()

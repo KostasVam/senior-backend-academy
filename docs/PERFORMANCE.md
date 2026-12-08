@@ -1,0 +1,106 @@
+# Performance
+
+How start-up works, how it is measured, and the results. Part 5.1 (P5.1.1) changed start-up
+from loading every content file to loading compact metadata; the details of that change are in
+`docs/PART5_1_PLAN.md`.
+
+## How start-up works
+
+1. The page loads the application shell (`index-*.js`, about 170 KiB gzip) and the start-up
+   content: the generated metadata of questions, designs, incidents, exercises, lessons and
+   primers (`virtual:content-meta`, about 70 KiB gzip) and the small content kinds whole
+   (concept registry, foundations, paths, comparisons, glossary, handbook index, visualizer
+   entries, tracks, flashcards).
+2. Stored progress is read from IndexedDB and replayed against the metadata. The metadata is
+   complete for every item, so progress is never computed from a partial state.
+3. The first page renders. Afterwards, in idle time, the full content loads in the
+   background (skipped when the browser asks to save data), and then the service worker is
+   registered and stores every file for offline use.
+4. A page that shows item bodies before the full content has arrived shows "Loading the
+   content…" and renders when it is in; a failed load offers "Try again" and "Reload".
+
+The SQL and Python engines load only in the Code Lab, as before.
+
+## How it is measured
+
+```
+npm run build
+npm run perf:startup                       # 5 runs per scenario, local build
+npm run perf:startup -- --out results.json # raw samples as well
+npm run perf:startup -- --url https://kostasvam.github.io/senior-backend-academy/
+```
+
+`scripts/measure-startup.ts` drives the production build in Edge through Playwright, with a
+fresh browser context per run. The local build is served by a static server that compresses
+with gzip and sends a ten-minute max-age, as GitHub Pages does. Learner history is synthetic:
+2,400 answers to 480 questions over 120 days and 200 study events, generated with a fixed seed
+from the content's own ids; it holds no personal data.
+
+| Scenario      | Conditions                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| cold-empty    | Empty cache and storage, desktop viewport, no throttling                                   |
+| cold-history  | Empty cache, the synthetic history in storage                                              |
+| warm          | Repeat visit with the service worker installed and the history in storage                  |
+| offline       | As warm, with the network off                                                              |
+| cold-question | Empty cache, opening a question page directly                                              |
+| cold-mobile   | Empty cache and storage, 390 × 844 mobile viewport                                         |
+| slow-mobile   | As cold-mobile with the history, 4× CPU slowdown, 1.6 Mbit/s down, 0.75 up, 150 ms latency |
+
+"Usable" is when the dashboard has rendered with the learner's progress (`sba:dashboard-ready`),
+or the page heading for a direct link. Timings of content loading, persistence, replay,
+mastery and concept evidence come from `sba:` entries in the browser's performance timeline
+(`src/domain/perf.ts`); nothing is recorded elsewhere or sent anywhere. Script time is Chrome's
+`ScriptDuration` up to "usable". The heap is measured after a forced garbage collection.
+
+Limits: one machine (a fast desktop) and one browser (Edge 158); CPU and network throttling
+are emulated by Chrome DevTools Protocol, not real devices. Absolute numbers are specific to
+the machine; before and after were measured the same way on the same machine.
+
+## Results: local production build
+
+Median of five runs; raw samples in `docs/perf/` (`baseline-local*.json` at `e518fa5`,
+`after-local.json` after P5.1.1).
+
+| Metric (median)                                 | cold-empty    | cold-history  | warm          | offline       | cold-mobile   | slow-mobile    |
+| ----------------------------------------------- | ------------- | ------------- | ------------- | ------------- | ------------- | -------------- |
+| Usable (ms)                                     | 842 → 649     | 930 → 697     | 790 → 658     | 775 → 664     | 840 → 614     | 20,630 → 6,216 |
+| Largest Contentful Paint (ms)                   | 852 → 612     | 940 → 716     | 800 → 132     | 788 → 688     | 856 → 604     | 20,648 → 6,168 |
+| Requests before usable                          | 251 → 95      | 251 → 95      | 251 → 95      | 251 → 95      | 251 → 94      | 251 → 94       |
+| JS transferred before usable (KiB, gzip)        | 3,253 → 548   | 3,249 → 548   | from cache    | from cache    | 3,250 → 548   | 3,254 → 548    |
+| JS before usable, uncompressed (KiB)            | 9,697 → 1,857 | 9,689 → 1,857 | 9,697 → 1,857 | 9,696 → 1,857 | 9,695 → 1,857 | 9,704 → 1,857  |
+| Script compile and execution before usable (ms) | 177 → 191     | 224 → 231     | 228 → 222     | 224 → 223     | 179 → 185     | 1,512 → 1,038  |
+| Blocking time before usable (ms, tasks > 50 ms) | 37 → 0        | 40 → 0        | 43 → 0        | 44 → 0        | 38 → 0        | 958 → 553      |
+| Content loading and indexing (ms)               | 397 → 127     | 355 → 109     | 223 → 74      | 215 → 75      | 357 → 103     | 17,590 → 3,148 |
+| Progress replay and mastery, total (ms)         | 3 → 3         | 22 → 21       | 22 → 23       | 21 → 22       | 3 → 3         | 133 → 130      |
+| JS heap after start-up (MiB)                    | 16.6 → 17.9   | 18.4 → 19.7   | 18.4 → 19.7   | 18.4 → 19.7   | 16.7 → 17.9   | 18.5 → 10.2    |
+| Then open a question (ms)                       | 47 → 47       | 46 → 48       | 39 → 49       | 46 → 48       | 57 → 61       | 635 → 13,442   |
+| Then open a lesson (ms)                         | 43 → 42       | 40 → 43       | 40 → 43       | 40 → 40       | 44 → 44       | 384 → 481      |
+
+Opening a question page directly (cold-question): usable at 838 → 861 ms, with the same
+3.2 MiB transferred, since that page needs the full content.
+
+Memory during study, with all content loaded: 18.7 MiB (empty storage) and 20.4 MiB (with
+history) after P5.1.1, against 16.6 and 18.4 MiB before, when everything was loaded at
+start-up. The metadata and the full content are both kept; that is about 2 MiB, 11%.
+
+### What the numbers say
+
+- **Measured:** compressed JavaScript before the dashboard is usable fell by 83% (3,253 to
+  548 KiB) and uncompressed by 81%; requests by 62%. Under the slow mobile conditions the
+  dashboard is usable in 6.2 s instead of 20.6 s, script time before it fell by 31% and
+  blocking time by 42%. On the desktop the dashboard is usable 17–27% sooner and no task
+  over 50 ms runs before it.
+- **Not improved:** on an unthrottled desktop, script time before "usable" did not fall
+  (177 to 191 ms); the main chunk grew by about 18 KiB raw, and parsing was never the main
+  cost there; waiting for 249 files was. Opening a question page directly still needs the
+  full content and takes as long as before.
+- **Trade-off:** on a slow connection, an item opened in the first seconds after start-up
+  waits for the background load: 13.4 s after the dashboard in the slow-mobile run, where it
+  was 0.6 s before, but after a 20.6 s start-up. From launch, the question appears at about
+  21 s instead of 23 s. Loading per module would remove the wait; it is not done because
+  most pages read one index (see the plan's decisions).
+- Replay and mastery cost the same as before: they always ran on the same fields.
+
+## Results: deployed site
+
+To be completed after deployment.

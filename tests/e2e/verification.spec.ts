@@ -43,6 +43,22 @@ test('the labs, visualizers and paths make no requests to other origins', async 
   expect(external).toEqual([])
 })
 
+test('start-up loads metadata, not item bodies, before the dashboard is shown', async ({ page }) => {
+  // Part 5.1: the dashboard needs about 1.9 MiB of uncompressed JavaScript instead of 9.7 MiB.
+  // The budget leaves room for growth and fails if the full content is loaded at start-up again.
+  await open(page, '/')
+  const before = await page.evaluate<{ count: number; decoded: number }>(`(() => {
+    const ready = performance.getEntriesByName('sba:dashboard-ready', 'mark')[0].startTime;
+    const js = performance.getEntriesByType('resource').filter((r) => r.startTime < ready && /\\.m?js(\\?|$)/.test(r.name));
+    return { count: js.length, decoded: js.reduce((s, r) => s + r.decodedBodySize, 0) };
+  })()`)
+  expect(before.decoded).toBeLessThan(3 * 1024 * 1024)
+  expect(before.count).toBeLessThan(150)
+  // The bodies follow in the background, and a question opens from them.
+  await open(page, '/question/kafka-delivery-001')
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Dashboard')
+})
+
 test('after one visit the labs open offline, from the service worker cache', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ serviceWorkers: 'allow', baseURL: baseURL! })
   const page = await context.newPage()
@@ -53,7 +69,7 @@ test('after one visit the labs open offline, from the service worker cache', asy
   await page.reload()
   await expect.poll(() => page.evaluate('navigator.serviceWorker.controller !== null')).toBe(true)
   await context.setOffline(true)
-  for (const hash of ['/visualizers/hash-tables', '/incidents/incident-jvm-memory-leak', '/paths/bits-to-ledger']) {
+  for (const hash of ['/visualizers/hash-tables', '/incidents/incident-jvm-memory-leak', '/paths/bits-to-ledger', '/question/kafka-delivery-001']) {
     await page.goto(`./#${hash}`)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
