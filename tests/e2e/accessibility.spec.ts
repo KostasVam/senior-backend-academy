@@ -86,6 +86,8 @@ const ROUTES = [
   '/projects/event-pipeline?stage=failures',
   '/projects/ferry-reservation',
   '/projects/ferry-reservation?stage=concurrency',
+  '/projects/satellite-telemetry',
+  '/projects/satellite-telemetry?stage=load',
 ]
 
 async function loadFixture(page: Page) {

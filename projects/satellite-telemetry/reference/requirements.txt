@@ -1,0 +1,4 @@
+# Runtime dependencies, pinned. Install into a virtual environment:
+#   python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   (Windows: .venv\Scripts\pip)
+confluent-kafka==2.16.2
+psycopg[binary]==3.3.10

@@ -1,0 +1,5 @@
+# Everything the tests need: the runtime dependencies, pytest and Testcontainers (which starts
+# PostgreSQL and Kafka in Docker for the tests and removes them afterwards).
+-r requirements.txt
+pytest==9.2.0
+testcontainers==4.15.0

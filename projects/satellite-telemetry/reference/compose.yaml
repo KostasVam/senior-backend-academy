@@ -1,0 +1,32 @@
+# PostgreSQL and a single Kafka broker (KRaft) for the experiments: `docker compose up -d`; stop
+# with `docker compose down`, which removes this project's containers (there are no volumes, so
+# the data goes too). The tests do not use this file: they start their own containers. If port
+# 5432 is taken (a local PostgreSQL), run `POSTGRES_PORT=5433 docker compose up -d` and pass
+# --dsn "postgresql://telemetry:telemetry@localhost:5433/telemetry" to the commands.
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: telemetry
+      POSTGRES_USER: telemetry
+      POSTGRES_PASSWORD: telemetry
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+  kafka:
+    # One broker that is also its own controller (KRaft), reachable from the host on 9092.
+    # `python -m telemetry init-db` creates the topic with three partitions.
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+    ports:
+      - "127.0.0.1:9092:9092"

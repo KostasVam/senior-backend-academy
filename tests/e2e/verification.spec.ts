@@ -113,6 +113,7 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
     '/projects/rate-limiter?stage=concurrency',
     '/projects/event-pipeline?stage=relay',
     '/projects/ferry-reservation?stage=model',
+    '/projects/satellite-telemetry?stage=failures',
   ]) {
     test(`${hash} reflows without horizontal page scrolling`, async ({ page }) => {
       await open(page, hash)

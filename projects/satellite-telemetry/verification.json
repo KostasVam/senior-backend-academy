@@ -1,0 +1,1384 @@
+{
+  "format": "sba-project-verification",
+  "project": "satellite-telemetry",
+  "specRev": 1,
+  "ranAt": "2026-12-10T23:06:30.124Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "python": "3.11.2"
+  },
+  "runner": "pytest",
+  "starter": {
+    "fingerprint": "eaa4f98ec36d75206b6b3e32c08fb73c3aed9c1aaffc746ff51df8450ca535a7",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "test_events.test_accepts_a_valid_version_1_event",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_events.test_rejects_a_version_it_does_not_know",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_generator.test_another_seed_gives_other_emissions",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_generator.test_injects_exactly_the_configured_faults",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_reprocessing_everything_changes_nothing",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+        "outcome": "failed"
+      },
+      {
+        "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "9b4df54dd02ae77986c10d82e6a801c69aef22bdb05d8ac1a88291019bee8dcd",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "test_events.test_accepts_a_valid_version_1_event",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_events.test_rejects_a_version_it_does_not_know",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_another_seed_gives_other_emissions",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_injects_exactly_the_configured_faults",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_reprocessing_everything_changes_nothing",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+        "outcome": "passed"
+      },
+      {
+        "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "accept-unknown-versions",
+      "fingerprint": "ddaf844b5583665677efa042934f98008e8bedb7d9bf1773a1f2d7112858f25f",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "alert-on-every-reading",
+      "fingerprint": "0cfc2ced0a15428a61f5dfb465c71d68b2cf37eaf7bedff0c68b013110ba4e04",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "arrival-time-as-event-time",
+      "fingerprint": "3eb15860b31cff66cb0a45430062117ad9c5bc2e45acbd0e7cf3b5347c7c176f",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "commit-before-processing",
+      "fingerprint": "6a412343e826743720163059eb9c52d1d6516cb62570832f050462fa9f1f1a2f",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "drop-when-queue-full",
+      "fingerprint": "27990ed4ab98e984bb85ae2c5644eb84ee5ae4e6e13ba58ddc3950c5f9dea682",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "invalid-stops-consumer",
+      "fingerprint": "eb018ba60fdac8bfe79fc41122564abb32bbeb71549ad19c7a6140f3217bd2fb",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "lateness-by-wall-clock",
+      "fingerprint": "c9cc2ad21d95a74149daba62cbec506743283d48ca800809a17d676af1d697ee",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-deduplication",
+      "fingerprint": "d9d63941f6c44b84c305955e6c6604d46ad88f588d2d251fc2ef298fde1a4c23",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "reject-out-of-order",
+      "fingerprint": "3588166064b5a56b3e7fc86a8978ec53ae245d648b84a1862e0dc2da8b1a455c",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "test_events.test_accepts_a_valid_version_1_event",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_accepts_version_2_and_ignores_unknown_fields",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_a_version_it_does_not_know",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_events.test_rejects_invalid_measurements_with_a_reason",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_another_seed_gives_other_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_delayed_readings_arrive_after_newer_ones_and_keep_their_event_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_injects_exactly_the_configured_faults",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_generator.test_the_same_seed_gives_the_same_emissions",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_consumer_restart_loses_nothing_and_stores_nothing_twice",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_database_that_stays_down_stops_the_consumer_without_committing",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_a_temporary_database_failure_is_retried_without_losing_the_record",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_invalid_record_is_set_aside_and_the_partition_keeps_going",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_an_unavailable_broker_is_reported_not_silently_lost",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_ingest_validates_at_the_edge_and_keys_records_by_device",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_lag_measures_the_backlog_per_partition",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_partition_key_maps_each_strategy_to_its_key",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_pipeline.test_the_pipeline_stores_each_event_once_despite_faults",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_a_duplicate_event_is_skipped_and_counted",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_a_late_event_is_stored_flagged_and_raises_no_alert",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_an_invalid_message_is_recorded_with_its_reason_and_nothing_else",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_metrics_are_counts_and_durations_with_declared_units",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_missing_sequence_numbers_are_reported_until_they_arrive",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_out_of_order_arrivals_are_stored_and_queried_in_event_time_order",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_reprocessing_everything_changes_nothing",
+          "outcome": "failed"
+        },
+        {
+          "name": "test_processor.test_stores_a_valid_event_with_its_event_time_and_ingestion_time",
+          "outcome": "passed"
+        },
+        {
+          "name": "test_processor.test_threshold_alerts_fire_once_for_good_readings_outside_the_range",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

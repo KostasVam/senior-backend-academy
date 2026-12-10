@@ -38,7 +38,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | done        |
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | done        |
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | done        |
-| P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | not started |
+| P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | done        |
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | not started |
 | P6.11   | Ten specialization tracks and the Staff extension                                                         | not started |
 | P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | not started |
@@ -539,6 +539,94 @@ P6.3 because the pilot needs them.
 - **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
   (`projects/ferry-reservation/verification.json`): reference 27 of 27 passed; starter compiled,
   27 failed; every incorrect implementation failed at least the tests the specification names.
+
+## P6.9: Satellite telemetry pipeline
+
+- **Registry.** No new concept: the project practises JSON and validation at the boundary,
+  schema compatibility, deterministic tests, idempotency keys, Kafka keys and ordering, offset
+  commits, acknowledgement order, retries with backoff, Little's law and hot partitions, and
+  architecture decisions.
+- **Specification** `src/content/projects/satellite-telemetry.ts`:
+  - level 3, domain `telemetry`, 25 to 40 hours, the first project in Python;
+  - synthetic events with a documented, versioned JSON schema; the specification, the README
+    and the code say that it is not a spacecraft protocol and that alerts are thresholds, not
+    anomaly detection;
+  - seven stages: an optional background, the event contract and generator, processing and
+    storage, ingest and the consumer, failures and backpressure, lag and partition skew, and an
+    engineering review (event time, keys, idempotency, backpressure, storage and retention,
+    schema evolution, observability, limits of the synthetic system);
+  - twelve acceptance criteria, two experiments, five challenges (dead-letter topic, retention,
+    watermarks, batching, a breaking schema version).
+- **Toolchain.** Python 3.11, confluent-kafka 2.16.2, psycopg 3.3.10, pytest 9.2.0,
+  Testcontainers 4.15.0, `apache/kafka:4.4.0` (KRaft, one broker), `postgres:17.6`. Chosen and
+  run together before writing the project (a spike producing, consuming and writing to
+  PostgreSQL from Testcontainers).
+- **Artifacts** `projects/satellite-telemetry/`:
+  - a seeded generator injecting exact numbers of gaps, delays, duplicates, invalid messages
+    and out-of-range readings, in arrival order;
+  - validation at the edge and again in the consumer, with stable reason codes; versions 1 and
+    2 accepted, unknown fields ignored, newer versions refused;
+  - the ingestion time travels in a record header (the broker refuses record timestamps more
+    than an hour in the future, found when the first run published nothing);
+  - one transaction per message: `insert … on conflict (event_id) do nothing`, late readings
+    stored and flagged without alerts, invalid messages recorded in `rejected_event`;
+  - offsets committed after the database commit; database errors retried with exponential
+    backoff, then fatal without a commit; producer backpressure by waiting on `BufferError`;
+  - metrics with stated units (messages, milliseconds, seconds, records of lag).
+- **Tests** (28): 8 without containers (schema, generator), 10 against PostgreSQL, 10 through
+  Kafka. Failures are injected at exact points: a processor wrapper raising `OperationalError`
+  before writing, a `BaseException` after the fifth commit standing for a crash before the offset
+  commit, a paused broker container, a producer with a 10-message queue.
+- **Incorrect implementations** (9): offset committed before processing, arrival time stored as
+  event time, out-of-order readings dropped, invalid messages raising, alerts ignoring quality
+  and lateness, no conflict handling, unknown versions accepted, lateness judged by the wall
+  clock, messages dropped when the producer queue is full. Each overlay is generated from the
+  reference by a script, so it differs from it only in the mistake.
+- **Runner.** `content:projects` now runs pytest through `site.addsitedir` on the installed
+  dependencies: with `PYTHONPATH` alone, `.pth` files are not processed, and on Windows the
+  Docker SDK then cannot load pywin32.
+- **Experiments run by the author** (one run each on Windows 11 with Docker; quoted in the
+  specification):
+  - 6,000 readings at 300 a second with 5 ms of work per message, about 75 messages a second per
+    consumer. One consumer: lag 4,317 when production ended, drained at 84 s, end-to-end p50 31 s.
+    Three consumers keyed by device: the 10 devices hashed 3, 1 and 6 to the partitions, so the
+    busiest consumer still lagged (p50 10.8 s, the others under 1 s), drained at 50 s. Three
+    consumers with a constant key: one partition, two idle consumers, drained at 83 s. A rerun
+    after later CLI fixes gave numbers within 3 % of these.
+  - Database stopped for 31 s, then the consumer killed and restarted: lag grew at the event
+    rate, the restarted consumer waited about 45 s for the dead member's session to expire, then
+    drained at about 140 a second; 6,000 published, 6,000 stored, no duplicates.
+  - Running the experiments found four defects in the CLI, all fixed before the final runs:
+    `init-db` let its admin client be garbage-collected before the topic was created (Kafka then
+    auto-created it with one partition, and the error read like "already exists"); clients on
+    Windows could try `::1` for `localhost`, which the compose port mapping does not serve
+    (now 127.0.0.1); `consume` measured idleness from its start, so a consumer restarted after a
+    crash gave up before the group rebalanced; and it crashed when `committed()` timed out
+    during that rebalance (lag is now reported as unknown).
+- **Second-model review** (not a human review), all fixed:
+  - Messages that pass validation but cannot be stored (a NUL character, a sequence beyond a
+    bigint, an integer too large for a float, a NUL byte in a rejected payload) raised out of the
+    processor and would have stopped the partition on every redelivery; they are now refused or
+    stored safely, and tested.
+  - The starter's TODOs described the failures stage's retries and backpressure, and shipped the
+    reference's validation helpers; both trimmed, and the starter is now generated from the
+    reference by a script.
+  - The CLI's `--delayed` could never produce a late reading in a live run; removed. `produce`
+    now reports readings refused at ingest and undelivered, validates the rate, and offers
+    `--anomalies`; `status` explains a missing topic.
+  - The pipeline test checked `gaps <= 4`; it now compares every sensor's missing sequences with
+    what the generator left out. The reprocessing test asserts alerts exist; the generator test
+    counts out-of-range readings; the key test was renamed to what it checks.
+  - `lateness-by-wall-clock` was rejected only because the test dates are in 2030; a new test
+    processes an hour-old reading that was ingested on time.
+  - A consumer's first `run` now waits up to 30 s for the group assignment, so slow runners do
+    not end a test before the first record.
+  - Documented: a consumer retrying longer than `max.poll.interval.ms` leaves the group and
+    stops (nothing lost); "undelivered" means "not known to be delivered".
+- **Executed** on 2026-12-11 on Windows 11 with Python 3.11.2 and Docker 29.8.2
+  (`projects/satellite-telemetry/verification.json`): reference 28 of 28 passed; starter 25
+  failed and 3 generator tests passed (the generator is provided); every incorrect
+  implementation failed at least the tests the specification names.
 
 ## Limitations recorded at the start
 

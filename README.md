@@ -40,8 +40,9 @@ It includes:
   are run by the Academy (see `docs/PROJECTS_ARCHITECTURE.md`). Projects so far: an LRU
   cache in Java 21, an equipment REST API with Spring Boot, PostgreSQL and Flyway, a
   token-bucket rate limiter shared through Redis, an event pipeline with a transactional
-  outbox, Kafka and an idempotent consumer, and a fictional ferry reservation platform whose
-  tests force races for the last seat; all but the first need Docker for their tests.
+  outbox, Kafka and an idempotent consumer, a fictional ferry reservation platform whose
+  tests force races for the last seat, and a synthetic satellite telemetry pipeline in Python
+  with Kafka and PostgreSQL; all but the first need Docker for their tests.
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.

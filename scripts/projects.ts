@@ -167,10 +167,22 @@ function runFiles(
       env,
     )
     if (install.status !== 0) return { compiled: false, tests: [], output: install.output }
-    const r = exec(python, ['-m', 'pytest', '-q', '--junitxml', join(dir, 'reports', 'junit.xml')], dir, {
-      ...env,
-      PYTHONPATH: join(dir, '.deps'),
-    })
+    // site.addsitedir, unlike PYTHONPATH alone, also processes the .pth files that some packages
+    // need (on Windows, pywin32 for the Docker SDK that Testcontainers uses).
+    const deps = join(dir, '.deps').replaceAll('\\', '/')
+    const report = join(dir, 'reports', 'junit.xml').replaceAll('\\', '/')
+    const code = `import site, sys; site.addsitedir('${deps}'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', '--junitxml', '${report}']))`
+    const r = exec(
+      python,
+      [
+        '-c',
+        // exec runs through cmd.exe on Windows, which needs the program quoted; elsewhere the
+        // argument is passed as it is.
+        process.platform === 'win32' ? `"${code}"` : code,
+      ],
+      dir,
+      { ...env, PYTHONPATH: join(dir, '.deps') },
+    )
     // pytest exits 1 when tests fail and higher when it could not collect or run them.
     return { compiled: r.status === 0 || r.status === 1, tests: parseReports(join(dir, 'reports')), output: r.output }
   } finally {
