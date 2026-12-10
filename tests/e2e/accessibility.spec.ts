@@ -84,6 +84,8 @@ const ROUTES = [
   '/projects/rate-limiter?view=acceptance',
   '/projects/event-pipeline',
   '/projects/event-pipeline?stage=failures',
+  '/projects/ferry-reservation',
+  '/projects/ferry-reservation?stage=concurrency',
 ]
 
 async function loadFixture(page: Page) {

@@ -1,0 +1,14 @@
+# PostgreSQL for running the platform locally and for the experiments: `docker compose up -d`;
+# stop with `docker compose down`, which removes this project's container (there is no volume,
+# so the data goes too). The tests do not use this file: they start their own container. If port
+# 5432 is taken (a local PostgreSQL), run `POSTGRES_PORT=5433 docker compose up -d` and start the
+# application with SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ferry.
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: ferry
+      POSTGRES_USER: ferry
+      POSTGRES_PASSWORD: ferry
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

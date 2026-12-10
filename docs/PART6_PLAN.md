@@ -37,7 +37,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.5    | REST API (Java 21, Spring Boot, PostgreSQL, Flyway)                                                       | done        |
 | P6.6    | Distributed rate limiter (Java 21, Redis)                                                                 | done        |
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | done        |
-| P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | not started |
+| P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | done        |
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | not started |
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | not started |
 | P6.11   | Ten specialization tracks and the Staff extension                                                         | not started |
@@ -479,6 +479,66 @@ P6.3 because the pilot needs them.
   By hand, the `dual-write` variant failed the rollback test with "nothing reached Kafka for an
   order that was never committed ==> expected: <0> but was: <1>", which is what the specification's
   dual-write experiment quotes.
+
+## P6.8: Ferry reservation platform
+
+- **Registry.** No new concept: the project practises existing ones, namely architecture
+  decisions, module boundaries, integrity constraints, transaction scope, lost updates, row
+  locking, optimistic locking (by comparison), idempotency under concurrency, Spring transaction
+  boundaries, deterministic tests and API error translation.
+- **Specification** `src/content/projects/ferry-reservation.ts`:
+  - level 3, domain `maritime`, 25 to 40 hours;
+  - a fictional platform: real port names, invented vessels, timetable and fares, a simulated
+    payment gateway, passengers as names only;
+  - seven stages: an optional background, the model (domain, state machine, contract),
+    hold/confirm/cancel, expiry, forced races, crashes and retries, and an architecture review
+    with ADRs (style, expiry, locking, payment in the transaction);
+  - eight acceptance criteria, two experiments, six challenges (vehicles, a PAYMENT_PENDING state,
+    optimistic locking, booking changes, notifications through an outbox, a waitlist).
+- **Artifacts** `projects/ferry-reservation/`:
+  - Spring Boot 4.2.0, PostgreSQL 17.6, Flyway, Testcontainers 2.0.5; no Kafka or Redis, which the
+    requirements do not justify.
+  - Capacity counters per sailing and category, changed by one conditional `update`; check
+    constraints as a last line of defence.
+  - `confirm` and `cancel` lock the reservation row; the payment is keyed by the reservation id
+    and happens inside the lock (its cost is an ADR task).
+  - The sweeper claims due holds with `for update skip locked`, keeps no state, and releases
+    counters once per row in a fixed order.
+  - Time comes from an injected `Clock`.
+- **Tests** (27). Races are forced, not hoped for: the test locks the contested row in its own
+  transaction, or pauses the confirmation inside the payment call, until `pg_stat_activity`
+  shows the competing request waiting for a lock (or finished). A rollback stands for a crash
+  before the commit; an `Error` thrown after the gateway charged stands for a crash between the
+  charge and the commit. Two tests start many requests at a barrier and check the invariant.
+- **Incorrect implementations** (8): read-then-write inventory, no row lock, expiry ignoring
+  status, confirmation ignoring the expiry time, a payment key per attempt, a repeated
+  confirmation refused, inventory in its own transaction, cancellation keeping the capacity.
+  The first run showed that `expiry-ignores-status` is caught by the schema's check constraint
+  (the sweep fails) rather than releasing the booking; its MISTAKE.md says so.
+- **Gap found while writing the variants.** No test rolled back a transaction after a counter
+  change, so `REQUIRES_NEW` on the inventory would have passed; `aHoldRolledBackBeforeItsCommitLeavesNothingHeld`
+  was added.
+- **Experiments run by the author** (quoted in the specification as one run each):
+  - 50 simultaneous holds for 10 seats, three runs: the reference gave 10 × 201 and 40 × 409 every
+    time. The read-then-write version accepted 37, 50 and 50 holds while its counter showed 10, 9
+    and 5, and no constraint fired.
+  - Hard kill during sequential confirmations: 42 CONFIRMED and 1 HELD, counters matching; after
+    the restart, with one-minute holds, the leftover hold expired 3 s after its expiry time.
+- **Second-model review** (not a human review). Fixed:
+  - A failing race test could hang the suite: locks are now released after every test, the
+    truncate has a `lock_timeout`, and each test has a 120 s limit.
+  - Three StateMachineTest and ApiTest tests need the sweeper, so they now belong to the expiry
+    stage, not to hold/confirm/cancel.
+  - Two sweepers could deadlock on inventory rows in different orders; releases are now grouped
+    and ordered.
+  - Cancellation rules were inconsistent: a hold whose time is up is now refused like in
+    `confirm`, and a live hold may be cancelled after closing; both are tested.
+  - `canMoveTo` is now used by the service, not only tested.
+  - Overclaims softened (what the tests show, distinct status codes, reconciling a charge after
+    the hold expired, the in-memory gateway in the kill experiment); hours match the stages.
+- **Executed** on 2026-12-08 on Windows 11 with JDK 21.0.5, Maven 3.9.10 and Docker 29.8.2
+  (`projects/ferry-reservation/verification.json`): reference 27 of 27 passed; starter compiled,
+  27 failed; every incorrect implementation failed at least the tests the specification names.
 
 ## Limitations recorded at the start
 

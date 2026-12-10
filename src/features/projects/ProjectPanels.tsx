@@ -362,7 +362,7 @@ export function StageView({
         </ul>
         <div>
           <h3 className="text-sm font-semibold">Deliverables</h3>
-          <ul className="list-disc pl-5 text-[13px]">
+          <ul className="list-disc pl-5 text-[13px] [overflow-wrap:anywhere]">
             {stage.deliverables.map((d) => (
               <li key={d}>
                 <RichText text={d} inline />

@@ -1,0 +1,1220 @@
+{
+  "format": "sba-project-verification",
+  "project": "ferry-reservation",
+  "specRev": 1,
+  "ranAt": "2026-12-08T14:13:37.852Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22000",
+    "node": "24.14.0",
+    "java": "21.0.5",
+    "maven": "3.9.10"
+  },
+  "runner": "maven",
+  "starter": {
+    "fingerprint": "610a9decdd3fb52e8328466df558a2aa851b01e79eb4919b2986d27ab847b451",
+    "checks": [
+      "compiled",
+      "tested"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ApiTest.holdConfirmAndCancelOverHttp",
+        "outcome": "failed"
+      },
+      {
+        "name": "ApiTest.refusalsHaveTheirStatusCodes",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+        "outcome": "failed"
+      },
+      {
+        "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+        "outcome": "failed"
+      },
+      {
+        "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+        "outcome": "failed"
+      },
+      {
+        "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+        "outcome": "failed"
+      },
+      {
+        "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesMoreThanIsFree",
+        "outcome": "failed"
+      },
+      {
+        "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+        "outcome": "failed"
+      },
+      {
+        "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "reference": {
+    "fingerprint": "6356b358dc779e088fa4d919e5325257704f37148ba9dbba01e6c469f07c97d4",
+    "checks": [
+      "compiled",
+      "tested",
+      "acceptance-executed"
+    ],
+    "compiled": true,
+    "tests": [
+      {
+        "name": "ApiTest.holdConfirmAndCancelOverHttp",
+        "outcome": "passed"
+      },
+      {
+        "name": "ApiTest.refusalsHaveTheirStatusCodes",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+        "outcome": "passed"
+      },
+      {
+        "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+        "outcome": "passed"
+      },
+      {
+        "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+        "outcome": "passed"
+      },
+      {
+        "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+        "outcome": "passed"
+      },
+      {
+        "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.refusesMoreThanIsFree",
+        "outcome": "passed"
+      },
+      {
+        "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+        "outcome": "passed"
+      },
+      {
+        "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "incorrect": [
+    {
+      "id": "cancel-keeps-capacity",
+      "fingerprint": "b0b5ea1449479447236fbc91103e8d78ae76afe5d057b544a9bd78fa5c1bf330",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "failed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "failed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "failed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "confirm-ignores-expiry",
+      "fingerprint": "7c9a3694105a72d1f33b56e6d59ceefb1a2f6828d8cb68518aa9d5f23fdb0345",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "failed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "confirm-not-idempotent",
+      "fingerprint": "63203f03c569b953c367671a00a5d5fdbb5f42d279c0a06e520e59fda9ddfa03",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "failed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "failed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "expiry-ignores-status",
+      "fingerprint": "2f5ce8ca88a77b15576ed59961d1437a663e65632b5daef8b939ddb7c7785994",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "inventory-own-transaction",
+      "fingerprint": "17d52fb1c96be4b274ca856022428b4cedb377696dd2f99c3f74d30b6799552b",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "failed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "lost-update-inventory",
+      "fingerprint": "70023bd0338353f22c168c48712a8c6284098b19fb217874098757f422550e8b",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "failed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "no-row-lock",
+      "fingerprint": "52d7252a5a06707eec2b2f1ad2d96f08ea4efe3174e7b12617e7ccaf2d21c69a",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "failed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "payment-key-per-attempt",
+      "fingerprint": "3b8968896fa01e55d2d3f18e7cf3c74fceabcfe0466243679f4e56fb71dc9b99",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ApiTest.holdConfirmAndCancelOverHttp",
+          "outcome": "passed"
+        },
+        {
+          "name": "ApiTest.refusalsHaveTheirStatusCodes",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.concurrentCancellationsReturnTheCapacityOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.duplicateConfirmationsAtOnceBookOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.expiryRacingWithConfirmationNeverReleasesABooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.manySimultaneousHoldsNeverOversell",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoSweepersAtOnceExpireEachHoldOnce",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConcurrencyTest.twoTravellersCompeteForTheLastSeat",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresAbandonedHoldsAndReturnsTheirCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.expiresHoldsThatOutlivedARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "ExpiryTest.leavesLiveHoldsAndBookingsAlone",
+          "outcome": "passed"
+        },
+        {
+          "name": "RecoveryTest.aConfirmationRetriedAfterACrashChargesOnce",
+          "outcome": "failed"
+        },
+        {
+          "name": "RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.aHoldReservesCapacityForAWhile",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.cancellingReturnsTheCapacity",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.confirmingChargesOnceAndBooks",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesASailingThatHasClosed",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesInvalidRequestsWithoutHoldingAnything",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.refusesMoreThanIsFree",
+          "outcome": "passed"
+        },
+        {
+          "name": "ReservationFlowTest.searchShowsWhatIsStillFreeInEachCategory",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.aDeclinedPaymentKeepsTheHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.allowsExactlyTheDocumentedTransitions",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.cancellingTwiceChangesNothingTheSecondTime",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.confirmingTwiceReturnsTheSameBooking",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToCancelAnExpiredHold",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmACancelledReservation",
+          "outcome": "passed"
+        },
+        {
+          "name": "StateMachineTest.refusesToConfirmAHoldWhoseTimeIsUp",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    }
+  ]
+}

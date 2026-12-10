@@ -174,7 +174,7 @@ function Overview({ project, ws, apply, go }: { project: Project; ws: ProjectWor
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold">What you practise</h3>
-            <ul className="list-disc pl-5 text-[13px]">
+            <ul className="list-disc pl-5 text-[13px] [overflow-wrap:anywhere]">
               {project.objectives.map((o) => {
                 const c = concept(o.concept)
                 const text = c?.objectives.find((x) => x.id === o.objective)?.text
@@ -192,7 +192,7 @@ function Overview({ project, ws, apply, go }: { project: Project; ws: ProjectWor
           {project.prerequisites.length > 0 && (
             <div>
               <h3 className="text-sm font-semibold">Know these first</h3>
-              <ul className="list-disc pl-5 text-[13px]">
+              <ul className="list-disc pl-5 text-[13px] [overflow-wrap:anywhere]">
                 {project.prerequisites.map((p) => (
                   <li key={p}>
                     <Link to={`/concepts/${p}`} className="text-accent underline underline-offset-2">
@@ -231,7 +231,7 @@ function Overview({ project, ws, apply, go }: { project: Project; ws: ProjectWor
         {project.requirements.exclusions.length > 0 && (
           <div>
             <h3 className="text-sm font-semibold">Out of scope</h3>
-            <ul className="list-disc pl-5 text-[13px]">
+            <ul className="list-disc pl-5 text-[13px] [overflow-wrap:anywhere]">
               {project.requirements.exclusions.map((x) => (
                 <li key={x}>{x}</li>
               ))}
@@ -241,7 +241,7 @@ function Overview({ project, ws, apply, go }: { project: Project; ws: ProjectWor
         {project.assumptions.length > 0 && (
           <div>
             <h3 className="text-sm font-semibold">Assumptions</h3>
-            <ul className="list-disc pl-5 text-[13px]">
+            <ul className="list-disc pl-5 text-[13px] [overflow-wrap:anywhere]">
               {project.assumptions.map((x) => (
                 <li key={x}>
                   <RichText text={x} inline />
