@@ -176,33 +176,50 @@ export function ensureContent(): Promise<ContentIndex | null> {
   return contentLoad
 }
 
+/** Opens a profile's storage (or the given adapter), upgrading stored data to the current version. */
+async function openStorage(given: PersistenceAdapter | undefined, profile: string | undefined): Promise<Snapshot> {
+  openProfileId = profile
+  if (given) {
+    adapter = given
+  } else {
+    try {
+      adapter = await IndexedDbAdapter.open(databaseName(profile))
+    } catch {
+      adapter = new MemoryAdapter()
+    }
+  }
+  const stored = await adapter.load()
+  if (stored.dataVersion === DATA_VERSION) return stored
+  // Keep a copy of the data exactly as it was, then upgrade it.
+  await adapter.backup(stored)
+  const snapshot = migrateSnapshot(stored)
+  await adapter.replaceAll(snapshot)
+  return snapshot
+}
+
+/**
+ * Switches to another local profile (docs/SYNC_ARCHITECTURE.md, section 4): finishes this
+ * profile's writes, closes its storage and shows the other one. Nothing is merged or deleted.
+ */
+export async function openProfile(profile: string | undefined, given?: PersistenceAdapter): Promise<void> {
+  await writesSettled()
+  deletedStories = []
+  if (adapter instanceof IndexedDbAdapter) adapter.close()
+  const snapshot = await openStorage(given, profile)
+  applySnapshot(snapshot)
+  applyTheme(snapshot.settings.theme)
+  useApp.setState({ storage: adapter.kind, saveError: null })
+}
+
 /** Loads start-up content and stored progress. Safe to call more than once in tests with explicit arguments. */
 export async function bootstrap(
   options: { adapter?: PersistenceAdapter; content?: ContentIndex; profile?: string } = {},
 ): Promise<void> {
   try {
     const meta = options.content ? metaOf(options.content) : await timedAsync('content', loadMeta)
-    const stored = await timedAsync('persistence', async () => {
-      if (options.adapter) {
-        adapter = options.adapter
-        openProfileId = options.profile
-      } else {
-        openProfileId = activeProfile()
-        try {
-          adapter = await IndexedDbAdapter.open(databaseName(openProfileId))
-        } catch {
-          adapter = new MemoryAdapter()
-        }
-      }
-      return adapter.load()
-    })
-    let snapshot = stored
-    if (stored.dataVersion !== DATA_VERSION) {
-      // Keep a copy of the data exactly as it was, then upgrade it.
-      await adapter.backup(stored)
-      snapshot = migrateSnapshot(stored)
-      await adapter.replaceAll(snapshot)
-    }
+    const snapshot = await timedAsync('persistence', () =>
+      openStorage(options.adapter, options.adapter ? options.profile : activeProfile()),
+    )
     applySnapshot(snapshot)
     applyTheme(snapshot.settings.theme)
     useApp.setState({

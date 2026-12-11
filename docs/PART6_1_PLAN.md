@@ -50,7 +50,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | Done |
 | P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | Done |
 | P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | Done |
-| P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | |
+| P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | Done |
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | |
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | |
 | P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | |
@@ -183,6 +183,44 @@ the local stack)**
   still reach the runner and the sync session. The threat model records this.
 - Safari was not tested.
 
+## P6.1.5 decisions
+
+**Configuration** (`src/app/sync/config.ts`)
+- Sync is configured by `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, both public.
+- A key that is a secret key (`sb_secret_…`) or a `service_role` JWT is refused, and the build
+  then stays local-only.
+
+**Start-up** (`src/app/sync/index.ts`)
+- Start-up loads the sync code only when the build is configured and either the open profile
+  belongs to an account or the address carries an OAuth result.
+- The Supabase client, about 217 KB uncompressed, is in its own lazy chunk and is not preloaded.
+  It is precached like every other emitted file, so that a signed-in profile can start offline.
+
+**Authentication** (`auth.ts`)
+- GitHub OAuth with `flowType: 'pkce'`, returning to the exact site root. No extra scopes are
+  requested.
+- `detectSessionInUrl` is off: the code is exchanged explicitly, and the query is removed from the
+  address first.
+- The session is stored under `localStorage['sba-auth']`.
+- Sign-out is local (`scope: 'local'`), so other devices stay signed in.
+- An expired or revoked session sets "Sign in again" and never blocks study.
+
+**Profiles** (`account.ts`, `session.ts`)
+- On a first sign-in on a device, no profile opens until the learner chooses: link, separate or
+  cancel.
+- **Link** copies the anonymous progress into the account's own database. If that database
+  already holds data, the progress is merged by the sync rules, without a base. Nothing is
+  uploaded yet: upload needs consent (P6.1.6).
+- **Sign-out** returns to the anonymous profile. It removes the account's local copy only when
+  the learner asks.
+
+**Tests**
+- Unit tests cover configuration, callback detection, and the link, separate, leave and remove
+  paths with the anonymous profile kept.
+- The browser sign-in flow itself cannot be tested without a GitHub OAuth app. End-to-end tests
+  (P6.1.9) therefore use local test identities, with sessions created through the local
+  authentication API.
+
 ## Continuation point
 
-The next package is P6.1.5 (authentication).
+The next package is P6.1.6 (the sync engine).

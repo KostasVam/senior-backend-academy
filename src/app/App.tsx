@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { RouterProvider } from 'react-router'
 import { createAppRouter } from './router'
 import { bootstrap, useApp } from './store'
+import { startCloud } from './sync'
 
 export function App() {
   const status = useApp((s) => s.status)
   const error = useApp((s) => s.error)
   const [router] = useState(createAppRouter)
   useEffect(() => {
-    void bootstrap()
+    void bootstrap().then(startCloud)
   }, [])
   // Follow the operating system when the theme is "system".
   useEffect(() => {
