@@ -30,7 +30,7 @@ Baseline: `v2.0.0`, commit `52567e4`.
 | P6.10   | Review workbench and independent assessment lists                                                         | `6c3468c`            |
 | P6.11   | Ten specialization tracks and the Staff engineering extension                                             | `df4607c`            |
 | P6.12   | Project block in the daily plan, catalogue filters, progress summary, concept discovery                   | `2384d1e`            |
-| P6.13   | Release verification, this report                                                                         | the commit adding this report |
+| P6.13   | Release verification, this report                                                                         | `6cb96da`            |
 
 An unrelated test fix, `0129a3f`, made the keyboard-only question test deterministic.
 
@@ -387,7 +387,7 @@ site.
 - The plan offered the project block.
 - There were no console errors and no request to another origin.
 
-P6.13 itself: pending when this report was written. Its CI and deployment result is added in a follow-up commit.
+P6.13 itself (`6cb96da`): CI `check` and `projects` succeeded (the artifact step was skipped because no project files changed), and the deployment succeeded. On the live site, the specialization page no longer overflows at 320 CSS pixels.
 
 ## Known limitations
 
