@@ -1,6 +1,7 @@
 [
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-DIST-LEASES-FENCING-PRACTICE",
     "title": "Leases and fencing tokens are explained but assessed by one recognition question",
@@ -44,6 +45,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-DIST-CLOCKS-ORDERING-PRACTICE",
     "title": "Logical clocks and conflict detection are assessed only by recognition questions",
@@ -87,6 +89,7 @@
   },
   {
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-DIST-WORKFLOW-MULTIREGION",
     "title": "Saga recovery states and multi-region trade-offs lack worked and practised coverage",
@@ -129,6 +132,7 @@
   },
   {
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-DIST-CONSENSUS-WRITTEN",
     "title": "Replication and consensus are strong but have no open written question",
@@ -173,6 +177,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-MSG-CONSUMER-GROUP-DIAGNOSIS",
     "title": "Consumer group rebalance and lag diagnosis is recognition-only in the question modules",
@@ -218,6 +223,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-MSG-SCHEMA-EVOLUTION-CDC",
     "title": "Event schema evolution and CDC coupling are recognition-only",
@@ -262,6 +268,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-MSG-REPLAY-REPROCESSING",
     "title": "Replay and reprocessing after a consumer defect are barely taught",
@@ -306,6 +313,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-DIAGNOSIS-EVIDENCE",
     "title": "Network failure diagnosis lacks evidence-reading practice with real tool output",
@@ -355,6 +363,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-TLS-CERT-MTLS",
     "title": "Certificate failures and mutual TLS are not assessed with realistic evidence",
@@ -397,6 +406,7 @@
   },
   {
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-API-VERSIONING-DEPRECATION",
     "title": "API versioning mechanisms and deprecation lack worked and open coverage",
@@ -439,6 +449,7 @@
   },
   {
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-API-DESIGN-INTEGRATED",
     "title": "No integrated API design exercise combining resources, errors, pagination and retries",
@@ -479,6 +490,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-POOL-METRICS",
     "title": "Connection and thread pool sizing across tiers is not practised with metrics",
@@ -521,6 +533,7 @@
   },
   {
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-NET-STREAMING-PROTOCOLS-DEPTH",
     "title": "Streaming and long-lived connections are covered at a flashcard and primer level",

@@ -170,6 +170,18 @@ export const INTERVENTIONS = [
   'workplace-practice',
 ] as const
 export const PHASES = ['7A', '7B', '7C', '7D', 'backlog', 'none'] as const
+/** Where a gap is implemented. Part 7.0 delivers the prerequisites shared by several phases. */
+export const HOMES = ['7.0', ...PHASES] as const
+/** Lifecycle of a gap after Part 6.2 (Part 7 specification, section 46). */
+export const GAP_STATUSES = [
+  'confirmed',
+  'in-progress',
+  'partially-addressed',
+  'addressed',
+  'withdrawn',
+  'deferred',
+  'awaiting-verification',
+] as const
 
 export const gap = z.strictObject({
   id: gapId,
@@ -188,7 +200,14 @@ export const gap = z.strictObject({
   rationale: z.string().min(20),
   interventions: z.array(z.enum(INTERVENTIONS)).min(1),
   proposal: z.string().min(15),
+  /** The proposal that first assigned the gap; kept stable so the proposals stay linked. */
   phase: z.enum(PHASES),
+  /** Where the gap is implemented, when it differs from `phase`. */
+  home: z.enum(HOMES).optional(),
+  status: z.enum(GAP_STATUSES),
+  /** Resources delivered against this gap, as `<kind>:<id>`, and what they changed. */
+  delivered: z.array(z.string()).optional(),
+  statusNote: z.string().optional(),
   dependsOn: z.array(gapId),
   acceptance: z.string().min(15),
   /** How the new material would have to be technically verified. */

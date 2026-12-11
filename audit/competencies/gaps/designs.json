@@ -50,6 +50,7 @@
     ],
     "proposal": "Add a studio block to a first batch of basic scenarios: job-scheduler (leases and fencing), distributed-rate-limiter (also the thinnest), payment-processing, idempotency-service, then the rest as capacity allows. Reuse the existing section text for statements and invariants.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Each enriched scenario has statements, six or fewer reference invariants each tied to a mechanism, three workflows, four decisions with rubrics, at least four judgment criteria and studio reasoning on its injections, in the schema of the existing four.",
     "verification": "Schema validation; second-model review as for the existing four; check that every invariant names an enforcing mechanism that appears in the primary variant.",
@@ -98,6 +99,7 @@
     ],
     "proposal": "Add a multi-region scenario with stated RPO and RTO, active-passive and active-active variants, a failover injection and a decision record. Prefer a non-financial domain to reduce the existing concentration.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DB-FAILOVER-PROMOTION",
       "GAP-DIST-WORKFLOW-MULTIREGION"
@@ -147,6 +149,7 @@
     ],
     "proposal": "Add a multi-tenant SaaS scenario with an isolation-model decision, per-tier capacity, a noisy-tenant injection and cross-tenant leak paths (cache, queue, background job, export).",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-SEC-TENANT-ISOLATION"
     ],
@@ -194,6 +197,7 @@
     ],
     "proposal": "Add an identity and access management scenario focused on trust boundaries, token lifetime and revocation, key rotation and a written threat model, not on protocol recitation.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-SEC-OAUTH-OIDC-THIN",
       "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
@@ -241,6 +245,7 @@
     ],
     "proposal": "Consider an observability platform scenario after the high-priority designs, and first check whether a lesson on cardinality and alert design closes most of the gap.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-PROJECT-TRACING-LOGGING"
     ],
@@ -282,6 +287,7 @@
     ],
     "proposal": "Add a search and indexing scenario scoped to the data pipeline and consistency problem (not relevance ranking).",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Scenario with variants for index synchronisation, a reindexing injection and capacity for index size and refresh.",
     "verification": "Claims about index behaviour checked against documentation of the chosen engine; second-model review.",
@@ -323,6 +329,7 @@
     ],
     "proposal": "Add a feature flag platform scenario of intermediate difficulty focused on propagation, staleness and fail-static behaviour.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Scenario with variants for polling, streaming and edge evaluation, a stale-flag injection and numeric capacity for client fan-out.",
     "verification": "Capacity numbers recomputed; second-model review; structural checks validated against the diagram node kinds.",
@@ -366,6 +373,7 @@
     ],
     "proposal": "Add one migration follow-up or incompatible-migration injection to each scenario that lacks one, starting with bank-transfer (single database to shards) and payment-processing (adding a provider).",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DB-MIGRATION-PRACTICE"
     ],
@@ -419,6 +427,7 @@
     ],
     "proposal": "Link each design to the concepts it actually exercises and add reciprocal references between designs and the projects that link to them.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Every design lists the concepts it teaches or assesses; project and design links are reciprocal where a project links to a design.",
     "verification": "Concept registry validation and the link checker.",
@@ -465,6 +474,7 @@
     ],
     "proposal": "Fold second-model or documentation review into the enrichment of each basic scenario.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DESIGN-BASIC-NOT-ENRICHED"
     ],
@@ -513,6 +523,7 @@
     ],
     "proposal": "Treat the Internal Developer Platform candidate as a written Staff case study with rehearsal only, rather than a design scenario.",
     "phase": "7A",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "A case study with explicit statement that organisational application requires professional experience.",
     "verification": "Review of limits stated; no technical verification possible.",

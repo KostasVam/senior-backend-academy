@@ -48,6 +48,7 @@
     "limitations": "Projects, incidents and designs were not read; an incident that practises descriptor exhaustion or OOMKilled (incident-k8s-oomkilled exists) would raise F for OP and OF and is for the incident auditors to judge.",
     "confidence": "sampled",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -90,6 +91,7 @@
     "complexity": "small",
     "confidence": "sampled",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -129,6 +131,7 @@
     "complexity": "small",
     "confidence": "sampled",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -179,6 +182,7 @@
     "limitations": "Executable Java would need a different engine and is out of scope for this gap.",
     "confidence": "sampled",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -229,6 +233,7 @@
     "complexity": "medium",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -283,6 +288,7 @@
     "complexity": "medium",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -324,6 +330,7 @@
     "limitations": "No incident was read; the incident auditors may find an existing lab that already does this.",
     "confidence": "sampled",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -364,6 +371,7 @@
     "complexity": "medium",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -407,6 +415,7 @@
     "complexity": "small",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   }
 ]

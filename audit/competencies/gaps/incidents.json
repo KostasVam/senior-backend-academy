@@ -54,6 +54,7 @@
     ],
     "proposal": "Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.",
     "verification": "Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen.",
@@ -101,6 +102,7 @@
     ],
     "proposal": "Enrich the six basic incidents with lab blocks (starting hypotheses, misleading exhibits, recovery signals and rubric, postmortem reference) and post-mitigation evidence for at least the resolving and harmful mitigations.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Each enriched incident has lab.recovery with incident-specific signals and observation duration, at least two misleading exhibits explained, and post-mitigation evidence for the resolving and at least one harmful mitigation.",
     "verification": "Post-mitigation figures need the same consistency checks as existing exhibits; claims about tools and metrics checked against documentation.",
@@ -148,6 +150,7 @@
     ],
     "proposal": "Include one incident with a missing or contradictory exhibit and one in a Python service in later waves.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "At least one incident requires stating the confidence and the next-best evidence when a key exhibit is unavailable; at least one uses a Python stack.",
     "verification": "Python runtime claims verified against its documentation or by running a reproduction.",
@@ -185,6 +188,7 @@
     ],
     "proposal": "Add the \"Database migration blocks production\" incident (Part 7B candidate 1).",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DB-MIGRATION-PRACTICE"
     ],
@@ -223,6 +227,7 @@
     ],
     "proposal": "Add the \"Kafka hot partition\" incident (Part 7B candidate 2).",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "acceptance": "Per-partition lag and key-frequency exhibits; rubric requires per-partition analysis and the ordering trade-off.",
     "verification": "Partitioner behaviour and group tooling output verified on a local broker.",
@@ -258,6 +263,7 @@
     ],
     "proposal": "Add the \"Stale reads after failover\" incident (Part 7B candidate 3).",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DB-FAILOVER-PROMOTION"
     ],
@@ -296,6 +302,7 @@
     ],
     "proposal": "Add the \"Thread pool starvation\" incident (Part 7B candidate 4) with the thread dump as the discriminating exhibit.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE"
     ],
@@ -342,6 +349,7 @@
     ],
     "proposal": "Add the \"DNS resolution failure\" incident (Part 7B candidate 5), preferring the intermittent-timeout variant.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-NET-DIAGNOSIS-EVIDENCE"
     ],
@@ -388,6 +396,7 @@
     ],
     "proposal": "Add the \"JWT signing-key rotation outage\" incident (Part 7B candidate 6) with clearly synthetic tokens.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
     ],
@@ -426,6 +435,7 @@
     ],
     "proposal": "Add the \"Breaking event schema deployment\" incident (Part 7B candidate 7), silent mis-defaulting variant with a replay decision.",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-MSG-SCHEMA-EVOLUTION-CDC"
     ],
@@ -464,6 +474,7 @@
     ],
     "proposal": "Add the \"Distributed lock lease expiration\" incident (Part 7B candidate 8).",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-DIST-LEASES-FENCING-PRACTICE"
     ],
@@ -503,6 +514,7 @@
     ],
     "proposal": "Add the \"Silent data corruption\" incident (Part 7B candidate 9).",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-INCIDENT-LEADERSHIP-LAYER",
       "GAP-DB-BACKUP-RECOVERY-TEACHING"

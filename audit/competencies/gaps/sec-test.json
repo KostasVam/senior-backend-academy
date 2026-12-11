@@ -45,6 +45,7 @@
     "limitations": "The exercise runner and harness were not read; Python-only tasks cannot cover Java frameworks such as Spring Security.",
     "confidence": "inspected",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-SEC-TENANT-ISOLATION"
     ]
@@ -95,6 +96,8 @@
     "complexity": "medium",
     "confidence": "inspected",
     "phase": "7A",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -137,6 +140,8 @@
     "complexity": "small",
     "confidence": "inspected",
     "phase": "7B",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -184,6 +189,8 @@
     "limitations": "Candidates networking-transport-001, 013, 014, lesson the-life-of-a-request and visualizer request-lifecycle were checked by title and prompt only; they concern TLS, not OAuth.",
     "confidence": "sampled",
     "phase": "7A",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -225,6 +232,7 @@
     "complexity": "small",
     "confidence": "inspected",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -271,6 +279,7 @@
     "complexity": "medium",
     "confidence": "inspected",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -316,6 +325,7 @@
     "limitations": "Infrastructure questions were read as secondary evidence; the infrastructure and CI/CD families may map them differently. Primer infrastructure/containers was read only in part.",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -360,6 +370,7 @@
     "limitations": "Designs and projects that handle personal data were not read.",
     "confidence": "inspected",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -404,6 +415,7 @@
     "limitations": "Incident coverage is judged by title only; the incident auditors may find related coverage. Real response and communication cannot be observed by the Academy.",
     "confidence": "inspected",
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -462,6 +474,7 @@
     "limitations": "The exercise runner was not read, so whether tests-as-answer needs a new exercise kind is unconfirmed; it may be large if so.",
     "confidence": "inspected",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -510,6 +523,7 @@
     "limitations": "Incident scenario retry-storm-cascade and the resilience questions were not read in full for testing content; candidate resilience questions were seen by title and prompt only.",
     "confidence": "sampled",
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -553,6 +567,7 @@
     "complexity": "small",
     "confidence": "inspected",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -593,6 +608,7 @@
     "limitations": "Project stages with tests were not read and may already provide E; lesson web-api-design-essentials was read by grep for the contract-testing bullet only.",
     "confidence": "sampled",
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   }
 ]

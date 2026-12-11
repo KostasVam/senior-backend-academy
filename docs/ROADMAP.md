@@ -19,10 +19,11 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | -------- | ---------------------------------------------------------------------- | -------- |
 | Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured |
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); awaiting the owner's review |
+| Part 7.0 | Audit closure and shared prerequisites                                  | In progress (`docs/PART7_0_PLAN.md`) |
 | Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification |
 | Part 7B  | Advanced Production Incident scenarios                                  | Proposed (`docs/PART7B_PROPOSAL.md`); needs an approved specification |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification |
-| Part 7D  | Advanced Performance, Reliability and Architecture                      | Proposed (`docs/PART7D_PROPOSAL.md`); needs an approved specification |
+| Part 7D  | Advanced Performance, Reliability and Architecture                      | Authorized; starts after Part 7.0 (`docs/PART7D_PLAN.md`) |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -70,6 +71,45 @@ See `docs/PART6_2_REPORT.md`. The reassessed content targets replace the plannin
 - 1 conditional project.
 
 The order of Part 7 is by prerequisite, not by letter; the report proposes one.
+
+## Owner decisions on the Part 6.2 audit (2026-12-11)
+
+These decisions were taken in the specification that authorized Parts 7.0 and 7D.
+
+1. **Order.** The parts run in this order: 7.0 (audit closure and shared prerequisites), 7D, 7B, 7A, 7C. The order follows educational dependencies (`docs/PART7_DEPENDENCIES.md`). Parts 7B, 7A and 7C each need a separate specification.
+2. **Targets.** These are planning boundaries, not quotas. Existing resources are enriched first.
+
+   | Resource | Target |
+   | --- | --- |
+   | System designs in total | Up to 22 |
+   | Verified incidents | 13 to 16, with 19 as a possible future ceiling |
+   | Additional visualizers during Part 7 | At most two |
+   | Additional standalone projects | At most one, conditional |
+   | Staff Lab cases in its first release | Six |
+
+3. **Staff Lab drafts.** Written drafts will be stored as learner data when Part 7C is authorized. They need:
+   - local persistence, export, import, optional cloud sync and explicit deletion;
+   - conflict recovery and clear size limits;
+   - plain text or safely rendered Markdown.
+
+   The 5 MiB cloud snapshot limit stays in force. The Staff Lab must account for its effect on snapshot size and must never silently truncate drafts or history. Nothing of this is built before Part 7C: no workspace, draft schema, migration or cloud-format change.
+4. **Catalogue consolidation.** Only overlapping competencies that describe the same observable capability are merged. Retired ids are kept in a crosswalk. The application's concept registry is not changed for this.
+5. **Remaining inspection.** The previously unread resources, the two possibly understated system-design competencies and the 60 fallback mappings are inspected in Part 7.0. The unreviewed final corrections are re-reviewed there too. This is not a repeat of the whole audit.
+6. **Production cloud sync.** It remains independent of Part 7. Production stays local-only, with no Supabase provisioning or GitHub OAuth configuration. The snapshot format and its 5 MiB limit are unchanged.
+
+## Part 7.0 — Audit closure and shared prerequisites
+
+**Purpose.** Finish the remaining audit inspection and consolidate the overlapping competencies. Then teach the eight prerequisites that several later parts need, each once:
+- online schema migration;
+- database failover;
+- OAuth and OpenID Connect;
+- signing-key rotation;
+- tenant isolation;
+- CPU profiling;
+- incremental modernization;
+- structured logging with trace-context propagation.
+
+Plan: `docs/PART7_0_PLAN.md`.
 
 ## Part 7A — Advanced System Design scenarios
 

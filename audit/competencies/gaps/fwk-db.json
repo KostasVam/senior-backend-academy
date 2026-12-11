@@ -37,6 +37,7 @@
       "senior"
     ],
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected"
   },
@@ -85,6 +86,7 @@
       "senior"
     ],
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected"
   },
@@ -122,6 +124,7 @@
       "senior"
     ],
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected"
   },
@@ -165,6 +168,7 @@
       "senior"
     ],
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -208,6 +212,7 @@
       "staff"
     ],
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -255,6 +260,7 @@
       "senior"
     ],
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected"
   },
@@ -296,6 +302,7 @@
       "senior"
     ],
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -332,6 +339,7 @@
       "senior"
     ],
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -375,6 +383,7 @@
       "senior"
     ],
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -415,6 +424,8 @@
       "senior"
     ],
     "phase": "7B",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected"
   },
@@ -464,6 +475,8 @@
       "senior"
     ],
     "phase": "7A",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": []
   },
   {
@@ -508,6 +521,7 @@
       "senior"
     ],
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": []
   }
 ]

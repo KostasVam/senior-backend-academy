@@ -1,6 +1,8 @@
 [
   {
     "phase": "7D",
+    "home": "7.0",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-PERF-CPU-PROFILING",
     "title": "CPU sampling profilers and flame graphs are named but not taught",
@@ -44,6 +46,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-PERF-METHOD-LESSON",
     "title": "Performance method is taught only inside scattered explanations",
@@ -85,6 +88,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-PERF-LATENCY-ATTRIBUTION",
     "title": "Attributing request latency across hops with traces and timings is only touched",
@@ -130,6 +134,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-PERF-CAPACITY-COST",
     "title": "Cost versus headroom and optimisation is not taught",
@@ -172,6 +177,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-PERF-BENCHMARK-PRACTICE",
     "title": "Benchmark noise, variance and uncertainty reporting are not taught",
@@ -211,6 +217,7 @@
   },
   {
     "phase": "7B",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-REL-RCA-POSTMORTEM-WRITING",
     "title": "Causal analysis and written postmortems are described but never produced",
@@ -255,6 +262,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-REL-OPERATIONAL-READINESS",
     "title": "Production readiness review is not taught",
@@ -299,6 +307,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-INFRA-IAC-THIN",
     "title": "Infrastructure as code rests on one question and one primer bullet",
@@ -344,6 +353,7 @@
   },
   {
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-INFRA-CICD-PRACTICE",
     "title": "Pipeline design is assessed on paper only",
@@ -384,6 +394,7 @@
   },
   {
     "phase": "7D",
+    "status": "confirmed",
     "dependsOn": [],
     "id": "GAP-INFRA-MANAGED-FAILURE-SEMANTICS",
     "title": "Limits, quotas and failure behaviour of managed services are not taught",

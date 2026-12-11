@@ -1,6 +1,7 @@
 [
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-RFC-WRITING",
@@ -56,6 +57,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-STAKEHOLDER-NOTE",
@@ -100,6 +102,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-FEEDBACK-PRACTICE",
@@ -153,6 +156,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-ARCH-REVIEW-PRACTICE",
@@ -197,6 +201,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-DEPENDENCY-OWNERSHIP",
@@ -242,6 +247,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-DEL-PLANNING-EXERCISES",
@@ -291,6 +297,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-DEL-OUTCOME-METRICS",
@@ -339,6 +346,7 @@
   },
   {
     "phase": "backlog",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-DEL-REFACTOR-PRACTICE",
@@ -375,6 +383,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "sampled",
     "id": "GAP-STAFF-STRATEGY-WRITING",
@@ -421,6 +430,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-STAFF-ORG-CONSTRAINTS",
@@ -467,6 +477,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-STAFF-ADOPTION-PLAN",
@@ -512,6 +523,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-STAFF-PLATFORM-STRATEGY",
@@ -554,6 +566,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-PERF-CAPACITY-COST"
     ],
@@ -602,6 +615,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-STAFF-PORTFOLIO",
@@ -644,6 +658,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-INCIDENT-LEADERSHIP-LAYER"
     ],
@@ -690,6 +705,7 @@
   },
   {
     "phase": "7C",
+    "status": "confirmed",
     "dependsOn": [
       "GAP-ARCH-MODERNIZATION-CONCEPTS"
     ],
@@ -734,6 +750,7 @@
   },
   {
     "phase": "none",
+    "status": "confirmed",
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-STAFF-WORKPLACE-EVIDENCE",
