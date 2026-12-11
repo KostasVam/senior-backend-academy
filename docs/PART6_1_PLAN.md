@@ -55,7 +55,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | Done |
 | P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | Done |
 | P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | Done |
-| P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | |
+| P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | Done |
 
 ## P6.1.1 decisions
 
@@ -389,6 +389,29 @@ A three-way merge of 2,400 answers takes about 50 ms.
 - The cloud copy plus up to 7 backups means about 8 full copies per learner: about 16 MB for the
   2,400-answer history, against 500 MB.
 
+## P6.1.10 decisions
+
+**New documents**
+- `docs/CLOUD_SYNC_SETUP.md`: the owner's steps, the public and private values, and the manual
+  two-device check required before production may be called working.
+- `docs/PRIVACY.md`: the privacy notice.
+- `docs/PART6_1_REPORT.md`: the report.
+
+**Updated documents**
+- README, SECURITY, BACKLOG and ROADMAP now describe optional sync. They no longer say
+  "no accounts".
+
+**Deployment**
+- CI gains a "Build for deployment" step. It builds with the repository variables when they are
+  set, refuses any URL other than a hosted Supabase project, and scans the result for
+  credentials.
+- The tests always run local-only.
+- The multi-device spec runs only against a stack on the machine running it.
+
 ## Continuation point
 
-The next package is P6.1.10 (documentation, privacy notice, report and release proposal).
+Part 6.1 is complete. Waiting on the owner:
+- approval of the `v3.1.0` release (version bump, then tag);
+- the separate production configuration.
+
+Part 6.2 is not started.

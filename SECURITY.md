@@ -1,7 +1,9 @@
 # Security
 
-Senior Backend Academy is a static site. It has no server, no accounts and no data
-collection. Progress is stored in the visitor's own browser.
+Senior Backend Academy is a static site with no data collection. Progress is stored in the
+visitor's own browser. Optional cloud sync (Part 6.1), when the site's owner configures it,
+stores a signed-in learner's progress in the owner's Supabase project. Its threats and
+controls are in [docs/SYNC_THREAT_MODEL.md](docs/SYNC_THREAT_MODEL.md).
 
 ## Reporting a problem
 
@@ -65,14 +67,50 @@ sandboxed cross-origin frame. Changing the host is the owner's decision.
 
 - No credentials, personal data, employer information or real production architecture
   are in the repository. Examples are generic and fictional.
-- The site has no login and no access control, and does not claim to have any. A GitHub
-  Pages site is public.
+- The site has no access control, and does not claim to have any. A GitHub Pages site is
+  public. The optional GitHub sign-in protects synced progress only.
 - Exported progress files are validated before import (`src/domain/persistence`).
 - The whole site runs under the same Content Security Policy as the Code Lab: scripts only
-  from this site, no inline scripts, no `eval`, requests only to this site. Browser tests
+  from this site, no inline scripts, no `eval`, requests only to this site. When cloud sync is
+  configured, the main page may also connect to that one Supabase origin. The Code Lab
+  runner never may. Browser tests
   check that the policy is in the built page, that the browser refuses an injected inline
   script and a request to another origin, and that no page in the navigation requests
   another origin (`tests/e2e/security.spec.ts`).
-- Progress stays in the browser (IndexedDB). The offline worker handles only this site's
+- Without cloud sync, progress stays in the browser (IndexedDB). The offline worker handles only this site's
   `GET` requests and stores only this site's files (`build/service-worker.js`,
   `tests/unit/serviceWorker.test.ts`).
+
+### Cloud sync (optional)
+
+Details are in `docs/SYNC_THREAT_MODEL.md` and `docs/SYNC_ARCHITECTURE.md`. In summary:
+
+**Credentials and access**
+- Only the project URL and the publishable key are in the frontend. The app refuses a secret or
+  service-role key as its configuration, and the build is scanned for privileged credentials
+  (`npm run check:secrets`).
+- Every table has row-level security keyed to `auth.uid()`. The `anon` role has no privileges.
+  Writes go through functions that take the user from the token, never from the request.
+- `pgTAP` and API tests check, against a local stack, that one user cannot read, write, restore
+  or delete another user's data. They also cover forged user ids, compare-and-swap, epochs,
+  size limits and deletion.
+
+**Sign-in and the session**
+- Sign-in uses GitHub OAuth with PKCE and an exact redirect, and requests no extra scopes. The
+  code is exchanged once, and removed from the address.
+- The session is stored in `localStorage`. A static site cannot use HttpOnly cookies, so script
+  running on this origin could read it. The Content Security Policy (no inline or third-party
+  scripts) is the main control.
+
+**Code Lab separation.** Learner code runs in workers created inside a separate runner document
+whose policy keeps `connect-src 'self'`. Those workers cannot reach the sync service, the session
+or IndexedDB. This is tested in Chromium and Firefox with sync configured in the build.
+
+**What is not claimed**
+- No end-to-end encryption. The database operator can read synced progress.
+- No compliance with any regulation.
+- No complete protection against malicious script running on the same origin.
+- No guarantee that every piece of data can be recovered.
+
+The implementation was reviewed by AI models and by automated tests, not by an independent
+human security reviewer.

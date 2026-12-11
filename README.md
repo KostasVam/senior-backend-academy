@@ -178,20 +178,28 @@ Review status (what each status means is in [docs/CONTENT_GUIDE.md](docs/CONTENT
 ## Privacy and access: read this before deploying
 
 - **A GitHub Pages site is public, even when the repository is private.** Anyone with
-  the URL can open the app. The app has no login and no access control, and does not
-  pretend to have any. (Private Pages with access control exists only on GitHub
+  the URL can open the app. The app has no access control, and does not
+  pretend to have any (the optional sign-in for cloud sync protects synced progress, not
+  the site). (Private Pages with access control exists only on GitHub
   Enterprise Cloud.)
 - The content is generic and fictional. It contains no credentials, personal data,
   employer information or real production architecture. Company names in the scenarios
   are deliberately generic.
-- Your progress is stored in your browser's IndexedDB and never leaves the device.
-  Clearing site data deletes it. Use **Settings → Export progress** to keep a backup,
+- Your progress is stored in your browser's IndexedDB. Without cloud sync it never leaves
+  the device. Clearing site data deletes it. Use **Settings → Export progress** to keep a backup,
   and **Import** to restore it or move it to another browser. If IndexedDB is not
   available (some private-browsing modes), the app runs in memory, shows a "not saved"
   banner, and loses progress when the tab closes.
-- The app sends no data anywhere. It requests only files from its own origin (the page,
-  its scripts, the content, fonts and, when first used, the code engines). There is no
-  analytics or tracking. Links to documentation open other sites only when you click them.
+- Without cloud sync the app sends no data anywhere. It requests only files from its own
+  origin (the page, its scripts, the content, fonts and, when first used, the code engines).
+  There is no analytics or tracking. Links to documentation open other sites only when you
+  click them.
+- **Cloud sync is optional** and off by default (Part 6.1). Where the site's owner has
+  configured it, a learner can sign in with GitHub and choose to sync progress between
+  devices through Supabase. Nothing is uploaded before the learner turns sync on. The
+  progress is not end-to-end encrypted. See [docs/PRIVACY.md](docs/PRIVACY.md) for what is
+  stored and who can read it, and [docs/SYNC_ARCHITECTURE.md](docs/SYNC_ARCHITECTURE.md) for
+  the design (local profiles, three-way merge, compare-and-swap, epochs, backups).
 
 ### Code Lab isolation
 
@@ -328,6 +336,11 @@ To deploy:
 Pages for a private repository needs a paid GitHub plan (Pro, Team or Enterprise). Even
 then the site is public (see above).
 
+The deployed site is local-only unless the repository variables `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY` are set. Both are public values. Setting up a Supabase project
+and a GitHub OAuth app is described in [docs/CLOUD_SYNC_SETUP.md](docs/CLOUD_SYNC_SETUP.md).
+Never put a secret key in the repository or its variables.
+
 ## Adding content
 
 Read [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md) first. In short:
@@ -437,7 +450,11 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - Some track topics are practised only through questions, without a lesson; the tracks
     say which. The specialization review fixes were not re-reviewed.
 - **Platform:**
-  - There is no sync between devices; use export and import.
+  - Sync between devices needs the owner's Supabase setup (docs/CLOUD_SYNC_SETUP.md). As of
+    Part 6.1 the production site is not configured, so it remains local-only: use export
+    and import. A cloud snapshot is limited to 5 MiB, which is reached at about 6,500
+    answers. Beyond it, progress stays on the device and the learner is told. There is no
+    realtime sync and no end-to-end encryption.
   - The site can be installed and works offline once a service worker has stored it
     (see Settings). The worker is registered a few seconds after the first visit's first
     page, once the content has loaded, and then stores every page and all content (about

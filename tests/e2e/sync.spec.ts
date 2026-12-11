@@ -14,7 +14,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readLocalStack } from '../cloud/globalSetup.ts'
 
-const configured = !!process.env.VITE_SUPABASE_URL && !!process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+// Never against a hosted project: only a stack on this machine.
+const configured = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.VITE_SUPABASE_URL ?? '') && !!process.env.VITE_SUPABASE_PUBLISHABLE_KEY
 test.skip(!configured, 'Needs a build configured for the local Supabase stack.')
 test.describe.configure({ mode: 'serial' })
 

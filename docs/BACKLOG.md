@@ -47,7 +47,18 @@ selects it; this list does not schedule anything. Priorities are editorial judge
 | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
 | Load full content per module, so an item opened in the first seconds on a slow connection does not wait for all of it            | Faster first question on slow networks (the remaining P5.1.1 trade-off)                  | Medium   | Content repository split; most pages read one index (`docs/PART5_1_PLAN.md`, P5.1.1 decisions) |
 | A test of a real update between two deployed builds in a browser                                                                 | Confirms the offline worker's update behaviour end to end; it is tested in isolation now | Medium   | Two deployable builds in CI                                                                    |
-| Other browsers (Firefox, Safari) in the automated suite                                                                          | Coverage beyond Chromium                                                                 | Medium   | Playwright browsers in CI                                                                      |
+| Safari in the automated suite, and Firefox beyond the security and isolation checks (which run in Firefox since Part 6.1) | Coverage beyond Chromium | Medium | Playwright browsers in CI |
+
+## Cloud sync (from Part 6.1)
+
+| Item | Educational value | Priority | Depends on |
+| --- | --- | --- | --- |
+| Configure and verify production sync (Supabase project, GitHub OAuth app, repository variables, two-device check) | Makes the implemented sync available to learners | High | The owner's accounts and decisions (`docs/CLOUD_SYNC_SETUP.md`) |
+| A cloud snapshot larger than 5 MiB, reached at about 6,500 answers: a compressed envelope (new `syncFormat`) or incremental sync | Heavy learners keep syncing | Medium | An owner decision; changes the cloud format and server checks (`docs/PART6_1_REPORT.md`) |
+| Confirm GitHub's default OAuth scopes on the real consent screen | Accurate privacy text | Medium | The production OAuth app |
+| A browser test of the real GitHub sign-in redirect | Covers PKCE end to end; the tests now inject a session | Low | A test OAuth app and account |
+| An independent human security review of the sync implementation | Only AI models and automated tests reviewed it | Medium | A reviewer |
+| Multi-device end-to-end tests in Firefox | They run in Chromium; Firefox runs the isolation checks | Low | CI time |
 
 ## Engineering projects and specializations (from Part 6)
 
@@ -82,4 +93,4 @@ decision and its own specification.
 | Cloud development environments   | No backend or paid services                                                            | A change of constraints                                |
 | Java execution in the browser    | Not provided; Java snippets are verified outside the site (`npm run content:snippets`) | A change of constraints; a JVM in WebAssembly is large |
 | External AI grading              | No external AI dependency; "Copy for AI review" leaves the choice to the learner       | A change of constraints                                |
-| Backend services, accounts, sync | Static, browser-only site; proposed as Part 6.1 in `docs/ROADMAP.md`, not authorised   | A change of constraints and its own specification      |
+| Other sync providers, end-to-end encryption, realtime collaboration | Deferred by the Part 6.1 specification | Its own specification |
