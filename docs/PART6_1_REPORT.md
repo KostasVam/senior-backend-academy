@@ -12,7 +12,7 @@ commit that adds this report, one per package (P6.1.0 to P6.1.10), each pushed t
 | Verified in CI | Yes: the `cloud` job runs the local stack, the database and API tests, the multi-device end-to-end tests, and the isolation and policy checks in Chromium and Firefox, with sync configured in the build |
 | Production configured | **No.** No Supabase project, GitHub OAuth app or repository variable has been created. The deployed site is local-only. |
 | Production verified | **No.** `docs/CLOUD_SYNC_SETUP.md` lists the manual two-device check needed first. |
-| Release | `v3.1.0` proposed, **not tagged**: it awaits the owner's approval. |
+| Release | `v3.1.0`, approved by the owner. The version is set to 3.1.0 in `package.json` and in Settings > About. The tag follows once CI has passed. |
 
 Production cloud sync must not be described as working until the owner has configured it and
 completed the check in `docs/CLOUD_SYNC_SETUP.md`, step 6.

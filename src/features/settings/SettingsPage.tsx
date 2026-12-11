@@ -9,7 +9,7 @@ import { useSyncStatus } from '@/app/sync/status'
 import { CloudSyncCard } from '@/features/sync/CloudSyncCard'
 import { OfflineCard } from './OfflineCard'
 
-const APP_VERSION = '3.0.0'
+const APP_VERSION = '3.1.0'
 
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
