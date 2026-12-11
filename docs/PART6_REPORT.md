@@ -434,7 +434,7 @@ P6.13 itself (`6cb96da`): CI `check` and `projects` succeeded (the artifact step
 
 ## Release
 
-Proposed identifier: `v3.0.0`, titled "Backend Engineering Academy — Engineering Projects
+Release: `v3.0.0`, titled "Backend Engineering Academy — Engineering Projects
 and Specializations".
 
 **Why a major version.** The only earlier tags are `v1.0.0` and `v2.0.0`, and the policy so far
@@ -442,11 +442,11 @@ has been a new major version for each part that changes the data version or adds
 area. Part 6 does both (data version 5, and projects with specializations), so a major version
 follows. `v2.0.0` is not changed or overwritten.
 
-**Not done yet.** The tag, the GitHub release and the version in `package.json` and Settings
-(still 2.0.0) are left for the maintainer to confirm, because a tag and a release are public
-and lasting.
+**Done.** With the maintainer's confirmation, `package.json` and the version shown in Settings
+are now 3.0.0, and `v3.0.0` is tagged on the commit that makes this change, after its CI and
+deployment succeeded.
 
 ## Continuation point
 
-Part 6 is complete as specified, apart from the release tag above. The open items are those
+Part 6 is complete as specified. The open items are those
 under Known limitations and Remaining backlog.
