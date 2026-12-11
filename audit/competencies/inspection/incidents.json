@@ -1,0 +1,17 @@
+{
+  "group": "incidents",
+  "method": "Read in full all ten incidents in src/content/incidents/: alert, context, timeline, evidence catalogue (category, caption, kind of each exhibit; key exhibits read in detail, others skimmed), steps, hypotheses, mitigations, fixes, notesRubric and debrief. For the four with a lab (postgres-deadlocks, kafka-duplicate-processing, jvm-memory-leak, retry-storm-cascade) the lab block was read in full. Also read src/domain/incident/review.ts for the platform rubrics and postmortem fields. Counted concept-registry back-links by search. No sampling of incidents: all ten were inspected.",
+  "inspected": [
+    "incident:incident-hibernate-n-plus-one",
+    "incident:incident-hikari-pool-exhaustion",
+    "incident:incident-jvm-memory-leak",
+    "incident:incident-k8s-oomkilled",
+    "incident:incident-kafka-duplicate-processing",
+    "incident:incident-kafka-rebalance-loop",
+    "incident:incident-outbox-publishing-stall",
+    "incident:incident-postgres-deadlocks",
+    "incident:incident-redis-cache-stampede",
+    "incident:incident-retry-storm-cascade"
+  ],
+  "notes": "Technical claims inside the incidents were not re-verified against real systems; review provenance is as recorded in each file (reviewed or verified by reasoning, or second-model against docs; no human review). Numeric exhibits were read for key exhibits only. The catalogue has no caching-strategy competency; redis-cache-stampede is mapped to the closest competencies with limits."
+}

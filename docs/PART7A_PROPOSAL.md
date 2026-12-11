@@ -1,0 +1,130 @@
+# Part 7A proposal: Advanced System Design
+
+**Status: proposal only.** Nothing here is implemented. Part 7A starts only after the owner has
+reviewed the Part 6.2 audit and approved a separate implementation specification.
+
+Evidence: `docs/SYSTEM_DESIGN_COVERAGE.md` (all 16 designs, the 16 candidates), the gap register
+`docs/COMPETENCY_GAPS.md`, and `audit/competencies/`. Gap ids below are stable and shared with
+the other proposals.
+
+## Why
+
+The 16 designs share one schema, but only 4 (`design-bank-transfer`,
+`design-event-driven-ecommerce`, `design-monolith-migration`, `design-ticket-booking`) have the
+Studio layer: invariants, workflows, decisions with rubrics and a judgment rubric. That layer is
+what makes design judgment (dimension G) and written reasoning (dimension I) practicable. Eight of
+16 designs are financial, and idempotency and Kafka appear in 15 of 16. Multi-region, tenant
+isolation and identity are never the main problem of any design.
+
+## Recommendation in one paragraph
+
+Enrich before adding. First bring the Studio layer to four basic designs, then add three new
+designs (multi-region, multi-tenant, identity), each after the concept work it depends on, then
+consider three more (observability, search, feature flags). Extend four existing designs instead
+of creating the candidates that overlap them. The audit supports **22 to 24 designs** as an
+interim target, not 32.
+
+## Work, in order
+
+### 1. Enrich existing designs (`GAP-DESIGN-BASIC-NOT-ENRICHED`, high)
+
+Add the Studio layer to the twelve basic designs, in this order:
+
+1. `design-job-scheduler`, which carries leases and fencing.
+2. `design-rate-limiter`, the thinnest basic design. The API-gateway candidate becomes an extension
+   of it.
+3. `design-payment-processing`.
+4. `design-idempotency-service`.
+
+While doing so:
+- Add migration and rollout considerations to the follow-ups and injections of each design
+  touched (`GAP-DESIGN-MIGRATION-THIN`). This depends on the migration concept of
+  `GAP-DB-MIGRATION-PRACTICE` (Part 7B).
+- Add concept links and links back to the related projects (`GAP-DESIGN-LINKAGE`).
+- Have each enriched design reviewed against fetched sources rather than reasoning alone
+  (`GAP-DESIGN-REVIEW-PROVENANCE`).
+
+Extensions in place of new designs:
+- The workflow-engine candidate extends `design-order-management`.
+- The data-migration candidate extends `design-monolith-migration`.
+- The ferry-reservation candidate adds follow-ups to `design-ticket-booking`.
+
+### 2. Prerequisite teaching (before the new designs)
+
+| Gap | What to add | Needed by |
+| --- | --- | --- |
+| `GAP-DB-FAILOVER-PROMOTION` | Promotion, fencing of the old primary and split brain for a relational database, in the databases concepts; one open question | Multi-region design; the replication incident of Part 7B |
+| `GAP-DIST-WORKFLOW-MULTIREGION` | Worked saga recovery states; multi-region trade-offs (active-passive and active-active, RPO and RTO) | Multi-region design |
+| `GAP-SEC-TENANT-ISOLATION` | Tenant isolation and structural access control: concept extension, primer and a written exercise | Multi-tenant design |
+| `GAP-SEC-OAUTH-OIDC-THIN` | OAuth 2.0 and OIDC concept and lesson (authorization code with PKCE, token types, validation) | Identity design |
+
+The identity design also depends on `GAP-SEC-KEY-ROTATION-NOT-TAUGHT`, which is scheduled in
+Part 7B. If 7A goes first, that teaching moves here.
+
+### 3. New designs
+
+| Design | Gap | Priority | Notes |
+| --- | --- | --- | --- |
+| Multi-region application | `GAP-DESIGN-MULTI-REGION` | High | Non-financial domain. Region failure as a new injection kind (a code change to the closed list of 19 kinds). |
+| Multi-tenant SaaS platform | `GAP-DESIGN-TENANT-ISOLATION` | High | Noisy neighbours, quotas, per-tenant data isolation. |
+| Identity and access management | `GAP-DESIGN-IDENTITY-TRUST` | High | Needs a security-focused review. |
+| Observability platform | `GAP-DESIGN-OBSERVABILITY-PLATFORM` | Medium | Cardinality and sampling. Depends on `GAP-PROJECT-TRACING-LOGGING` (Part 7D). |
+| Search and indexing | `GAP-DESIGN-SEARCH-INDEXING` | Medium | Also partly closes `GAP-SD-STORAGE-BREADTH`. |
+| Feature flags and configuration rollout | `GAP-DESIGN-ROLLOUT-CONFIG` | Medium to low | Small; configuration distribution and rollout safety. |
+
+Deferred, with reasons in `docs/SYSTEM_DESIGN_COVERAGE.md` section 7:
+- Distributed cache.
+- Large file processing.
+- Real-time collaboration.
+- Satellite ground data.
+- Audit platform.
+- Internal developer platform, which is better served as a Part 7C case study
+  (`GAP-DESIGN-STAFF-SCOPE`).
+
+### 4. Design reasoning outside the scenarios
+
+These are smaller items, mostly open questions and worked examples:
+
+| Gap | Item |
+| --- | --- |
+| `GAP-SD-PARTITIONING-OPEN-DESIGN` | An open question asking for a partitioning scheme with rebalancing and hot keys |
+| `GAP-SD-OPERABILITY-SECURITY-COST` | A review rubric section for operability, security and cost, applied to every enriched design, plus a short concept |
+| `GAP-SD-STORAGE-BREADTH` | Primer and transfer questions for document, search, object and time-series stores |
+| `GAP-SD-ESTIMATION-ASSUMPTIONS` | Estimation items where the learner states the assumptions |
+| `GAP-NET-API-VERSIONING-DEPRECATION` | A worked example and an open question on versioning and deprecation |
+| `GAP-NET-API-DESIGN-INTEGRATED` | One written API design exercise combining resources, errors, pagination and retries |
+
+## Objectives
+
+After Part 7A, a learner can:
+- Design for regional failure with explicit RPO and RTO.
+- Contain tenants from one another.
+- Reason about identity and trust boundaries.
+- Practise design judgment with invariants and decisions on eight designs instead of four.
+
+## Acceptance criteria
+
+1. Every gap listed above is either closed, with its acceptance text in the register met, or
+   explicitly re-scoped by the owner.
+2. Each enriched or new design:
+   - has scenario-level invariants, workflows, at least three decisions with rubrics and a
+     judgment rubric;
+   - links to the concepts it uses;
+   - links to the project stages that implement its mechanisms, where they exist.
+3. At least three of the new designs are set in a non-financial domain.
+4. `npm run check` and `content:validate` pass, and `npm run audit:competencies` is re-run with
+   updated mappings.
+
+## Verification
+
+- Every new or changed claim gets a review recorded on the item: second-model review against
+  fetched sources, as in Part 5.
+- Capacity numbers are recomputed by the existing capacity checks.
+- The identity design needs a reviewer with security focus. The register records this as a
+  limitation, not as a human review that has happened.
+
+## Out of scope
+
+- Turning the Studio into a different product.
+- New interaction kinds beyond what a design needs.
+- Reaching 32 by count.

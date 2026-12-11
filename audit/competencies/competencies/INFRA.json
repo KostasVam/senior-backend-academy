@@ -30,20 +30,20 @@
       "file-permissions"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "missing",
+      "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Add an open written answer on diagnosing a service from process, descriptor and memory evidence (OOM killer, ulimit)."
   },
   {
     "id": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
@@ -76,20 +76,22 @@
       "jvm-memory-areas"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED"
+    ],
+    "next": "Add a worked cgroup CPU-throttling reading (throttled periods) and a non-JVM runtime transfer case."
   },
   {
     "id": "C-INFRA-K8S-WORKLOAD-OPERATION",
@@ -121,20 +123,20 @@
       "reverse-proxy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "inspected",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None for now; Pending and scheduling failures are not assessed and an incident could cover them."
   },
   {
     "id": "C-INFRA-CICD-PIPELINE-DESIGN",
@@ -165,20 +167,22 @@
       "regression-tests"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INFRA-CICD-PRACTICE"
+    ],
+    "next": "Add practice that builds or repairs a pipeline definition; see GAP-INFRA-CICD-PRACTICE."
   },
   {
     "id": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
@@ -209,20 +213,23 @@
       "application-configuration"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-ROLLOUT-CONFIG",
+      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE"
+    ],
+    "next": "None; rollback decisions under live signals await incident coverage."
   },
   {
     "id": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
@@ -251,20 +258,22 @@
       "environment-variables"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "missing",
+      "G": "missing",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INFRA-IAC-THIN"
+    ],
+    "next": "Extend IaC teaching: state, plan review, modules, destructive changes; see GAP-INFRA-IAC-THIN."
   },
   {
     "id": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
@@ -294,20 +303,22 @@
       "environment-variables"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-ROLLOUT-CONFIG"
+    ],
+    "next": "None; zero-downtime rotation is only discussed in one open answer."
   },
   {
     "id": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
@@ -336,19 +347,21 @@
       "storage-and-durability"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "assessed",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INFRA-MANAGED-FAILURE-SEMANTICS"
+    ],
+    "next": "Add managed-service limits and failure semantics; see GAP-INFRA-MANAGED-FAILURE-SEMANTICS."
   }
 ]

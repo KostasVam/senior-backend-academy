@@ -24,20 +24,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-LEAD-FEEDBACK-PRACTICE",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add a written exercise: give feedback and a growth plan for a described engineer; the outcome itself needs workplace evidence."
   },
   {
     "id": "C-LEAD-REVIEW",
@@ -65,20 +68,22 @@
       "code-review"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-LEAD-FEEDBACK-PRACTICE"
+    ],
+    "next": "Add an exercise where the learner writes prioritised review comments on a supplied diff."
   },
   {
     "id": "C-LEAD-DISAGREEMENT",
@@ -106,20 +111,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add a written case with two documented positions: restate both, name criteria, propose an experiment and record the decision."
   },
   {
     "id": "C-LEAD-STAKEHOLDER-COMM",
@@ -147,20 +154,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER",
+      "GAP-LEAD-RFC-WRITING",
+      "GAP-LEAD-STAKEHOLDER-NOTE"
+    ],
+    "next": "Add a written exercise: a one-page decision note for a non-technical decider with options, consequences and a recommendation."
   },
   {
     "id": "C-LEAD-RFC",
@@ -190,20 +201,23 @@
       "architecture-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "n/a",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "practised",
+      "H": "missing",
+      "I": "practised",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LEAD-RFC-WRITING",
+      "GAP-PROJECT-SELF-REPORTED-WRITING"
+    ],
+    "next": "Add an RFC-writing exercise (goals, non-goals, alternatives, rollout, open questions) with a reviewer checklist."
   },
   {
     "id": "C-LEAD-ARCH-REVIEW",
@@ -234,20 +248,22 @@
       "architecture-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LEAD-ARCH-REVIEW-PRACTICE"
+    ],
+    "next": "Add an exercise where the learner reviews a supplied design document and returns ranked concerns (must-fix versus advice)."
   },
   {
     "id": "C-LEAD-INFLUENCE",
@@ -277,20 +293,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-ORG-CONSTRAINTS",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Accept that real influence needs workplace evidence; add a stakeholder-map and adoption-obstacles case for rehearsal."
   },
   {
     "id": "C-LEAD-DECISIONS",
@@ -321,20 +340,20 @@
       "architecture-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "practised",
+      "H": "assessed",
+      "I": "practised",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "next": "Add an exercise on decision standards for several teams (which decisions need review, who decides) in the Staff lab."
   },
   {
     "id": "C-LEAD-DEPENDENCIES",
@@ -363,20 +382,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "n/a",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-LEAD-DEPENDENCY-OWNERSHIP"
+    ],
+    "next": "Add an exercise that builds a dependency list with owners, dates and fallbacks for a multi-team change."
   },
   {
     "id": "C-LEAD-INCIDENT-LEADERSHIP",
@@ -402,19 +423,21 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "n/a",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER"
+    ],
+    "next": "Add written status-update and role-assignment practice inside an incident lab."
   }
 ]

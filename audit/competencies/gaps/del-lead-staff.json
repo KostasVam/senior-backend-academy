@@ -1,0 +1,789 @@
+[
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-LEAD-RFC-WRITING",
+    "title": "No exercise in which the learner writes an RFC or design proposal",
+    "types": [
+      "G4",
+      "G10",
+      "G14"
+    ],
+    "competencies": [
+      "C-LEAD-RFC",
+      "C-STAFF-BUILD-BUY",
+      "C-STAFF-ORG-COMM",
+      "C-LEAD-STAKEHOLDER-COMM"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "existing": "Two multiple-choice questions and a flashcard on proposal and ADR content; one open question mentions an RFC inside an influence story; ADRs are written in studio designs and in four project architecture and review stages.",
+    "missing": [
+      "C",
+      "D",
+      "H",
+      "I",
+      "J"
+    ],
+    "evidence": "leadership-collab-004 and arch-styles-006 are recognition questions. leadership-collab-003 treats the RFC as one step of a story. The ADR form has ten fields (context, problem, constraints, decision, alternatives, reasoning, consequences, risks, open questions, revisit when) but no goals and non-goals, rollout plan, reviewer questions or feedback loop. The staff extension says there is no longer-form writing exercise in the app. Merged from GAP-TRACK-STAFF-LONG-FORM-WRITING (Staff long-form written communication: short written answers exist, multi-section documents do not): The staff-engineering stage text says there is no longer-form writing exercise in the app. Open answers are paragraph-length and self-assessed; ADRs are the only structured document, and they are short and unassessed. Confirmed in part: audience-specific multi-section writing (RFC, strategy memo) is not practised. Dimension J (organizational application) cannot be taught by the Academy and stays external.",
+    "inspected": [
+      "question:leadership-collab-003",
+      "question:leadership-collab-004",
+      "question:arch-styles-006",
+      "flashcard:concept-arch-adr",
+      "project:ferry-reservation/architecture",
+      "project:satellite-telemetry/review",
+      "design:design-monolith-migration",
+      "specialization:staff-engineering",
+      "interview-scenario:monolith-decomposition",
+      "interview-scenario:migration-standards"
+    ],
+    "priority": "high",
+    "rationale": "Writing a proposal that others can evaluate without a meeting is an essential Senior competency, and today the learner only recognises its parts or records a single decision. Not critical because teaching and narrated assessment exist.",
+    "interventions": [
+      "add-written-exercise",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a written exercise with a given problem and constraints in which the learner drafts an RFC (context, goals and non-goals, options, recommendation, risks, rollout, open questions), with a reviewer checklist and a revision step after simulated comments.",
+    "acceptance": "The learner produces a complete RFC on a described problem; a checklist covers every required section, the rejected alternatives and what is not being solved; one revision after supplied comments is possible.",
+    "verification": "Scenario facts and the reference RFC checked against the designs and concepts they cite; checklist reviewed for observable criteria; written as practice, not as proof of authorship.",
+    "complexity": "medium",
+    "limitations": "Without a human reviewer the learner judges their own draft; no real reviewers disagree."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-LEAD-STAKEHOLDER-NOTE",
+    "title": "Stakeholder communication is narrated, never written as a short decision note",
+    "types": [
+      "G7",
+      "G5"
+    ],
+    "competencies": [
+      "C-LEAD-STAKEHOLDER-COMM",
+      "C-STAFF-ORG-COMM"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "existing": "One open question (leadership-collab-007) and the primer teach translating a trade-off for a non-technical decider; leadership-ownership-006 asks for a written decision note in its rubric; flashcards cover positions and interests.",
+    "missing": [
+      "D",
+      "H",
+      "I"
+    ],
+    "evidence": "All stakeholder questions ask \"tell me about a time\" or \"how would you explain\"; no exercise supplies a technical situation and requires a one-page note with the decision needed, options with consequences and a recommendation. The studio design summary notes are for engineers.",
+    "inspected": [
+      "question:leadership-collab-007",
+      "question:leadership-collab-001",
+      "question:leadership-ownership-006",
+      "question:sysdesign-scaling-008",
+      "primer:leadership/collaboration-influence"
+    ],
+    "priority": "high",
+    "rationale": "Explaining risk and trade-offs to business partners is essential from Senior; the observable behaviour is a written or spoken update, which the Academy can only rehearse if the learner actually writes one.",
+    "interventions": [
+      "add-written-exercise"
+    ],
+    "proposal": "Add a short written exercise per scenario (for example a failover-cost decision) in which the learner writes a decision note for a named non-technical decider, with a rubric on options, consequences, uncertainty and recommendation.",
+    "acceptance": "The learner writes a note of at most one page; a rubric checks decision, options with consequences, honest uncertainty, recommendation and absence of jargon.",
+    "verification": "Scenario numbers recomputed; rubric criteria taken from the existing question rubrics.",
+    "complexity": "small",
+    "limitations": "Cannot show that the decider would understand or act; needs a human reader for that."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-LEAD-FEEDBACK-PRACTICE",
+    "title": "Review and mentoring feedback is never written against a real diff or a described engineer",
+    "types": [
+      "G5",
+      "G14"
+    ],
+    "competencies": [
+      "C-LEAD-REVIEW",
+      "C-LEAD-MENTORING",
+      "C-TEST-CODE-REVIEW-PRACTICE"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff",
+      "mid"
+    ],
+    "existing": "A lesson, a flashcard and a primer on review comments; one recognition question on large pull requests; two open questions (leadership-collab-002 and arch-principles-006) about feedback; no resource on growth planning, delegation or sponsorship.",
+    "missing": [
+      "B",
+      "D",
+      "H",
+      "I",
+      "F"
+    ],
+    "evidence": "The lesson's application items are existing questions. No resource supplies a diff and asks the learner to write prioritised comments (blocking versus optional), and no resource supplies an engineer profile and asks for a growth goal and feedback. Mentoring appears as one primer bullet and one narrated question; its outcome (what the mentee does independently) needs workplace evidence. Merged from GAP-TEST-REVIEW-PRACTICE (Code review is assessed by identifying defects, never by writing review comments on a diff): The lesson states that reviewing for security and performance is only mentioned and gives no worked review. The only open items are an abstraction-review question (arch-principles-006) and a behavioural story (leadership-collab-002); review comments on a realistic diff, with blocking versus optional classification and test adequacy, are never written.",
+    "inspected": [
+      "lesson:engineering-refactoring-and-code-review",
+      "flashcard:concept-leadership-review-comments",
+      "question:arch-principles-009",
+      "question:leadership-collab-002",
+      "question:arch-principles-006",
+      "primer:leadership/collaboration-influence",
+      "question:spring-web-040",
+      "question:testing-strategy-007",
+      "concept:code-review"
+    ],
+    "priority": "medium",
+    "rationale": "Review is an essential Senior competency but the lesson already teaches it; practice on real material is missing. Mentoring is important but largely requires real mentees.",
+    "interventions": [
+      "add-written-exercise",
+      "workplace-practice"
+    ],
+    "proposal": "Add an exercise that supplies a short diff with several defects and a style quibble and asks for prioritised comments; add a written mentoring case (growth goal, feedback wording, delegation step) for rehearsal.",
+    "acceptance": "The learner writes comments on a supplied change and a rubric checks that blocking issues are separated from suggestions, each has a reason, and the tone addresses the code.",
+    "verification": "Diff defects verified by running or reading the code; rubric reviewed against the lesson's guidance.",
+    "complexity": "small",
+    "limitations": "Real mentoring outcomes and the reception of feedback cannot be observed."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-LEAD-ARCH-REVIEW-PRACTICE",
+    "title": "Architecture review is practised on the learner's own work, not on someone else's design",
+    "types": [
+      "G5",
+      "G10"
+    ],
+    "competencies": [
+      "C-LEAD-ARCH-REVIEW"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "Open questions that put the learner in the reviewer role on a claim or a proposal (sre-incidents-008, distsys-consistency-003, arch-boundaries-001, arch-principles-006); project stages that ask the learner to defend their own design as in a review; studio judgment rubrics.",
+    "missing": [
+      "E",
+      "G",
+      "I"
+    ],
+    "evidence": "No resource supplies a design document and asks for a ranked list of concerns with must-fix and advice separated. Project review stages produce self-review findings with severity on the learner's own code. The studio reveals a reference design after the learner has designed.",
+    "inspected": [
+      "question:sre-incidents-008",
+      "question:distsys-consistency-003",
+      "question:arch-boundaries-001",
+      "question:arch-principles-006",
+      "project:ferry-reservation/architecture",
+      "design:design-monolith-migration"
+    ],
+    "priority": "medium",
+    "rationale": "Expected from Lead; the reasoning is practised in several questions but the artefact (a review) is not produced. Existing designs can be reused as review material.",
+    "interventions": [
+      "add-written-exercise",
+      "enrich-design"
+    ],
+    "proposal": "Add a review exercise on a supplied flawed design (derived from an existing studio design with deliberate gaps) in which the learner returns ranked concerns, suggested checks and must-fix versus advice.",
+    "acceptance": "The learner writes a review of at most one page; a rubric checks that seeded concerns are found, ranked by consequence and expressed as questions or checks the owner can act on.",
+    "verification": "Seeded flaws traced to the source design's own invariants and checks; reviewer rubric calibrated against the reference concerns.",
+    "complexity": "medium",
+    "limitations": "Respect for team ownership and review tone needs a human."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-LEAD-DEPENDENCY-OWNERSHIP",
+    "title": "Cross-team dependencies and ownership of shared systems are narrated but never planned",
+    "types": [
+      "G5",
+      "G10"
+    ],
+    "competencies": [
+      "C-LEAD-DEPENDENCIES",
+      "C-DEL-OWNERSHIP"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "One open question on a postponed dependency; one recognition question on a proposal that three teams must agree; the staff extension names team dependencies in larger designs; ownership of a financial engine is asked as a story.",
+    "missing": [
+      "B",
+      "D",
+      "E",
+      "I"
+    ],
+    "evidence": "No resource supplies teams, dates and interfaces and asks for a dependency list with owners and fallbacks. The only toy exercise on dependency ordering (exercise-py-deploy-order) is a topological sort and was not mapped. Orphaned or shared systems (a Staff expectation of DEL-OWNERSHIP) appear in no resource.",
+    "inspected": [
+      "question:leadership-collab-006",
+      "question:leadership-collab-004",
+      "specialization:staff-engineering",
+      "design:design-event-driven-ecommerce",
+      "question:leadership-ownership-001"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Lead and Staff; the diagnosis of coupling in designs exists but coordination does not.",
+    "interventions": [
+      "add-written-exercise",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a case with three teams, a shared database and conflicting dates: the learner builds a dependency list with owners, dates and fallbacks, and states who should own the shared tables (Staff case study candidate 2).",
+    "acceptance": "The learner produces a dependency table and an ownership proposal; a rubric checks interfaces, fallbacks, escalation as a prioritisation question and an explicit owner for each dataset.",
+    "verification": "Case facts internally consistent; ownership options checked against the existing database and data-ownership material.",
+    "complexity": "medium",
+    "limitations": "Real negotiation with real teams is not rehearsed."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-DEL-PLANNING-EXERCISES",
+    "title": "Estimation, risk ranking and incremental slicing have no practice that produces the artefact",
+    "types": [
+      "G5",
+      "G7"
+    ],
+    "competencies": [
+      "C-DEL-ESTIMATE",
+      "C-DEL-RISK",
+      "C-DEL-SEQUENCING"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "existing": "Open narrated questions (ownership-003, ownership-006, delivery-006), an estimate-versus-commitment flashcard, primer bullets, and migration sequencing in a studio design.",
+    "missing": [
+      "B",
+      "D",
+      "H",
+      "I"
+    ],
+    "evidence": "No exercise asks the learner to give a range with confidence and top three risks, to rank a risk list with a mitigation or acceptance for each, to design a time-boxed spike, or to slice a feature into releasable increments with flags and rollback. leadership-delivery-004 is an ordering question on a fixed migration. The studio and ADR forms have no risk register.",
+    "inspected": [
+      "question:leadership-ownership-003",
+      "question:leadership-ownership-006",
+      "question:leadership-delivery-006",
+      "question:leadership-delivery-004",
+      "flashcard:concept-leadership-estimate-commitment",
+      "primer:leadership/ownership-decisions",
+      "design:design-monolith-migration"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Senior competencies for risk and sequencing, but the reasoning is assessed; the missing part is artefact practice. Estimation is important rather than essential.",
+    "interventions": [
+      "add-written-exercise",
+      "improve-worked-example"
+    ],
+    "proposal": "Add three short written exercises on one described project: a range estimate with named unknowns and a later forecast update, a ranked risk register with a spike plan, and a slicing of the work into increments with rollback.",
+    "acceptance": "For a described project the learner produces an estimate with range and top three risks, a ranked risk list with a mitigation or explicit acceptance, and an ordered increment list stating what each proves and how it is undone.",
+    "verification": "Project facts and reference outputs checked for internal consistency; rubric criteria drawn from existing rubric lines.",
+    "complexity": "medium",
+    "limitations": "Calibration of estimates over time needs real projects."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-DEL-OUTCOME-METRICS",
+    "title": "Outcome metrics and developer-productivity diagnosis are named but not taught",
+    "types": [
+      "G1",
+      "G10"
+    ],
+    "competencies": [
+      "C-DEL-OUTCOMES",
+      "C-STAFF-DEV-PRODUCTIVITY"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "existing": "A primer bullet on measuring technical impact; a numeric payback question for a flaky pipeline; DORA metrics named in two staff rubric lines and one reading link; a design follow-up on judging progress against agreed measures.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "F",
+      "H",
+      "I"
+    ],
+    "evidence": "No concept, lesson or worked example defines lead time, change failure rate, incident rate or adoption measures, shows how to choose them, or discusses gaming and perverse incentives. No resource gives data on where developer time is lost and asks for the largest source; ownership-004 supplies the numbers.",
+    "inspected": [
+      "question:leadership-ownership-004",
+      "question:leadership-delivery-003",
+      "question:infra-delivery-008",
+      "question:arch-styles-009",
+      "primer:leadership/delivery-incidents"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Lead and Staff; absent as a teachable topic, which makes later Staff exercises on measurable outcomes hard to ground.",
+    "interventions": [
+      "add-concept",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a concept on engineering outcome metrics and their misuse, and an exercise with a supplied dataset (build times, review latency, flaky tests, interview notes) where the learner identifies the largest loss and proposes an intervention with an expected effect.",
+    "acceptance": "The learner names metrics for a stated goal, explains how each could be gamed, picks the largest source of lost time from supplied data and states how the effect would be checked afterwards.",
+    "verification": "Metric definitions checked against the DORA guide and the Google engineering practices; dataset and expected answer recomputed.",
+    "complexity": "medium",
+    "limitations": "Actual measured improvement is workplace evidence."
+  },
+  {
+    "phase": "backlog",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-DEL-REFACTOR-PRACTICE",
+    "title": "Refactoring behind tests is taught but never implemented by the learner",
+    "types": [
+      "G5"
+    ],
+    "competencies": [
+      "C-DEL-DEBT"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "A lesson with an executed worked example, an ordering question on introducing Strategy into untested code, a flashcard, a payback calculation and a narrated debt question.",
+    "missing": [
+      "E"
+    ],
+    "evidence": "The inventory lists 29 exercises (python and sql); none asks the learner to write characterization tests and refactor existing code. The project stages ask the learner to write new code, not to restructure a given system.",
+    "inspected": [
+      "lesson:engineering-refactoring-and-code-review",
+      "question:patterns-applied-005",
+      "question:leadership-delivery-003",
+      "question:leadership-ownership-004"
+    ],
+    "priority": "low",
+    "rationale": "Senior-level expectation is partly met by the lesson; a small code exercise would close the implementation dimension without new teaching.",
+    "interventions": [
+      "add-code-exercise"
+    ],
+    "proposal": "Add a Python exercise supplying untested legacy code: the learner writes characterization tests that pass, then refactors while the tests stay green; hidden negative cases catch a behaviour change.",
+    "acceptance": "Tests pass on the original code; a refactored version passes the same tests and a supplied mutant that changes behaviour is rejected.",
+    "verification": "Exercise run with reference and negative implementations as for the existing exercises.",
+    "complexity": "small"
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "sampled",
+    "id": "GAP-STAFF-STRATEGY-WRITING",
+    "title": "No resource teaches or practises writing a multi-year technical strategy",
+    "types": [
+      "G1",
+      "G10"
+    ],
+    "competencies": [
+      "C-STAFF-VISION",
+      "C-STAFF-ORG-COMM"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "Studio designs and project architecture stages practise decisions for a single system; staff-labelled rubric lines ask for stopping points and phased recommendations; the staff extension frames architecture trade-offs.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "H",
+      "I"
+    ],
+    "evidence": "The staff extension's first stage is architecture trade-offs, not strategy; its boundaries disclaim Staff competence. No concept defines a diagnosis, guiding principles or policies, or shows what a strategy rules out. arch-styles-003 and arch-boundaries-001 ask for a recommendation for one product. No exercise produces a one-page strategy for a non-technical decision maker.",
+    "inspected": [
+      "specialization:staff-engineering",
+      "question:arch-styles-003",
+      "question:arch-boundaries-001",
+      "question:sysdesign-scaling-008",
+      "design:design-monolith-migration"
+    ],
+    "priority": "high",
+    "rationale": "Setting a vision and strategy is an essential Staff competency and is missing as taught content and as an exercise. Not critical because it is not an essential Senior competency.",
+    "interventions": [
+      "add-concept",
+      "add-staff-case-study",
+      "external-reading"
+    ],
+    "proposal": "Add a concept on technical strategy (diagnosis, guiding principles, concrete choices, what it rules out) and a Staff case study with a three-year architecture strategy deliverable and a one-page executive summary (candidate 1).",
+    "acceptance": "The learner writes a strategy with diagnosis, principles, choices, exclusions and the way a team would use it, plus an executive summary; a rubric checks each part and flags alternative defensible strategies.",
+    "verification": "Case facts internally consistent; reference strategies reviewed for the claims they make about existing concepts.",
+    "complexity": "large",
+    "limitations": "Adoption by an organisation and sustained influence cannot be observed."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-ORG-CONSTRAINTS",
+    "title": "Organizational constraints, incentives and timing are never taught as part of a recommendation",
+    "types": [
+      "G1",
+      "G14"
+    ],
+    "competencies": [
+      "C-STAFF-ORG-COMM",
+      "C-LEAD-INFLUENCE"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "Narrated influence and disagreement questions; a staff-level CTO scenario about active-active; follow-ups about overruling executives and sponsors who leave.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "G",
+      "H"
+    ],
+    "evidence": "The sysdesign-scaling-008 rubric covers recovery targets, costs and phasing, not headcount, deadlines or politics. collab-003 covers co-creation with teams. No resource asks the learner to adapt the same technical recommendation to different organisational constraints.",
+    "inspected": [
+      "question:sysdesign-scaling-008",
+      "question:leadership-collab-003",
+      "question:leadership-collab-001",
+      "question:leadership-collab-005",
+      "question:leadership-collab-007"
+    ],
+    "priority": "high",
+    "rationale": "Essential Staff competency; the Academy can rehearse reasoning about constraints with scenarios but not demonstrate that the learner can act on them.",
+    "interventions": [
+      "add-staff-case-study",
+      "external-reading"
+    ],
+    "proposal": "Add case variants in which the same recommendation must be adapted to different constraints (a hiring freeze, a fixed regulatory date, a sceptical director) and explained in one page for each audience.",
+    "acceptance": "The learner states how each constraint changes the plan and writes a one-page note for a named decider; a rubric checks that the constraint changes the approach and not only the wording.",
+    "verification": "Constraints and outcomes checked for plausibility against the readings cited in the case; marked as rehearsal.",
+    "complexity": "medium",
+    "limitations": "Real incentives and politics differ by company; outcomes cannot be verified."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-ADOPTION-PLAN",
+    "title": "No adoption-plan deliverable or taught material on sponsors, early users and adoption measures",
+    "types": [
+      "G10",
+      "G14"
+    ],
+    "competencies": [
+      "C-STAFF-ADOPTION-OUTCOMES",
+      "C-STAFF-STANDARDS"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "One open question (leadership-collab-003) with a strong pilot, tooling and measurement rubric and an interview scenario brief; pilot-team and paved-road lines in a pipeline question.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "E",
+      "H",
+      "I"
+    ],
+    "evidence": "The model answer for collab-003 describes an adoption approach but no concept teaches adoption (target users, obstacles, support cost, sponsorship, adoption versus outcome measures) and no exercise asks for an adoption plan. Evidence of what changed after rollout is, by definition, outside the Academy.",
+    "inspected": [
+      "question:leadership-collab-003",
+      "interview-scenario:migration-standards",
+      "question:infra-delivery-008",
+      "question:arch-styles-009"
+    ],
+    "priority": "high",
+    "rationale": "Essential Staff competency with one assessing item; the written plan can be rehearsed but the outcome cannot be verified.",
+    "interventions": [
+      "add-written-exercise",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add an adoption-plan deliverable to the reliability-standardisation and migration-standard case studies (candidates 3 and 5): users, obstacles, sponsors, support, adoption and outcome measures, exception process.",
+    "acceptance": "The learner writes an adoption plan whose measures distinguish adoption from outcome and whose obstacles are tied to named teams; rubric checks pilot, exceptions, measurement and what would make the plan stop.",
+    "verification": "Case facts checked against the migration and delivery material; rubric criteria taken from collab-003.",
+    "complexity": "medium",
+    "limitations": "Plan quality only; successful cross-team adoption cannot be observed."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-PLATFORM-STRATEGY",
+    "title": "Platform scope and internal customers are not taught or assessed",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-STAFF-PLATFORM-STRATEGY"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "Single staff rubric lines in infra-delivery-003 and infra-delivery-008; a technical design for a shared notification platform in which many teams call one service.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "G",
+      "I"
+    ],
+    "evidence": "No concept or question asks when shared capability justifies a platform team, how to balance standardisation and autonomy, or what a platform's support burden is. design-notification-platform asks for the technical design only. The staff extension lists that design as \"a platform consumed by many teams\" without asking platform questions.",
+    "inspected": [
+      "question:infra-delivery-003",
+      "question:infra-delivery-008",
+      "design:design-notification-platform",
+      "specialization:staff-engineering"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Staff but archetype-dependent; the Academy can teach the reasoning cheaply and cannot demonstrate platform leadership.",
+    "interventions": [
+      "add-concept",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a short concept on platform scope and internal users, then a case (candidate 8, build versus buy across teams, or candidate 3) that asks the learner to argue for or against a platform capability with users, interface and support cost.",
+    "acceptance": "The learner names the users, the cost of each team solving it alone, the interface and the support burden, and states what would justify not building the platform.",
+    "verification": "Concept claims checked against the cited sources (StaffEng, delivery research); case consistent with the notification design.",
+    "complexity": "medium",
+    "limitations": "Archetype differences (platform side versus consumer side) mean several defensible answers."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [
+      "GAP-PERF-CAPACITY-COST"
+    ],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-COST-ANALYSIS",
+    "title": "Cost is a criterion in rubrics but has no model, numbers or exercise",
+    "types": [
+      "G1",
+      "G8"
+    ],
+    "competencies": [
+      "C-STAFF-COST",
+      "C-STAFF-BUILD-BUY"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "Total-cost criteria in two build-versus-buy or managed-versus-self-hosted questions, the cost of a second region in a staff case, and a cost category in the studio register.",
+    "missing": [
+      "A",
+      "B",
+      "F",
+      "G",
+      "H",
+      "I"
+    ],
+    "evidence": "Cost reasoning appears as rubric lines and model-answer figures. No concept, calculator or exercise shows how to attribute infrastructure and people cost, compare designs at expected and growth load, or investigate a bill three times the estimate (the follow-up is narrated only).",
+    "inspected": [
+      "question:infra-delivery-003",
+      "question:leadership-ownership-002",
+      "question:sysdesign-scaling-008",
+      "primer:leadership/ownership-decisions"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Staff; reasoning is present but numeric practice and a written cost-benefit artefact are not.",
+    "interventions": [
+      "add-concept",
+      "add-written-exercise",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a cost-comparison exercise with supplied prices and growth assumptions, and use it in the cost-reduction-under-reliability and build-versus-buy case studies (candidates 4 and 8).",
+    "acceptance": "The learner compares two designs by infrastructure, operations and engineering cost at expected and growth load and states which input changes the answer.",
+    "verification": "All figures recomputed; prices stated as fictional.",
+    "complexity": "medium",
+    "limitations": "Real cost attribution depends on a company's tooling."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-PORTFOLIO",
+    "title": "Portfolio prioritisation across teams is practised only on three items for one team",
+    "types": [
+      "G10"
+    ],
+    "competencies": [
+      "C-STAFF-PORTFOLIO",
+      "C-DEL-DEBT"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "One case on three urgent requests and capacity for one; a debt-versus-delivery question; a primer bullet on prioritisation.",
+    "missing": [
+      "B",
+      "D",
+      "H",
+      "I"
+    ],
+    "evidence": "leadership-ownership-006 is a tech-lead scenario with a team of five. No resource supplies six to eight competing investments with different cost, impact, risk and urgency and asks the learner to rank them, state what is deprioritised and set review points. The catalogue's Staff expectation for STAFF-PORTFOLIO reads as Lead level.",
+    "inspected": [
+      "question:leadership-ownership-006",
+      "question:leadership-delivery-003",
+      "primer:leadership/ownership-decisions"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Staff; the reasoning pattern is taught, the scope is not.",
+    "interventions": [
+      "add-written-exercise",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a portfolio exercise with supplied candidate investments and an executive summary of what is deprioritised and why (candidate 11, inheriting a platform with debt, is a natural host).",
+    "acceptance": "The learner ranks the candidates against stated criteria, names what is deferred with reasons for the owners affected and sets review points.",
+    "verification": "Candidate data consistent; expected rankings are one of several defensible orders and the rubric says so.",
+    "complexity": "medium",
+    "limitations": "Real funding and organisational priorities are outside the exercise."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER"
+    ],
+    "confidence": "sampled",
+    "id": "GAP-STAFF-SYSTEMIC-RISK",
+    "title": "Reliability is practised per incident, not as a multi-quarter programme across incidents",
+    "types": [
+      "G6",
+      "G10"
+    ],
+    "competencies": [
+      "C-STAFF-RISK-RELIABILITY"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "Technical SLO, alerting and recovery questions with staff rubric lines; four incident labs with a postmortem that includes preventive actions; two case questions on proving recovery objectives and multi-region.",
+    "missing": [
+      "D",
+      "F",
+      "G",
+      "H",
+      "I"
+    ],
+    "evidence": "The postmortem and labs are single-incident. No resource supplies several incidents and near misses and asks the learner to find the pattern, rank a programme by leading indicators and state the residual risk accepted. The staff expectation in the catalogue reads as Lead level.",
+    "inspected": [
+      "question:sre-incidents-008",
+      "question:sre-targets-008",
+      "question:sre-targets-003",
+      "incident:incident-retry-storm-cascade",
+      "question:sysdesign-scaling-008"
+    ],
+    "priority": "medium",
+    "rationale": "Important for Staff; the technical reasoning is strong, the multi-quarter synthesis is absent.",
+    "interventions": [
+      "add-staff-case-study",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a case (candidates 3 and 10) that presents three incidents and two near misses and asks for a reliability programme with risk register, leading indicators and accepted residual risk.",
+    "acceptance": "The learner links incidents to shared causes, ranks a programme, names leading indicators and states what risk remains.",
+    "verification": "Incident facts reuse existing lab evidence; programme checked against SLO and recovery material.",
+    "complexity": "medium",
+    "limitations": "Reduction of real incidents is workplace evidence."
+  },
+  {
+    "phase": "7C",
+    "dependsOn": [
+      "GAP-ARCH-MODERNIZATION-CONCEPTS"
+    ],
+    "confidence": "sampled",
+    "id": "GAP-STAFF-MODERNIZATION-LEADERSHIP",
+    "title": "Multi-team modernization lacks funding, sponsorship, glue work and roadmap practice",
+    "types": [
+      "G10"
+    ],
+    "competencies": [
+      "C-STAFF-MODERNIZATION",
+      "C-DEL-MIGRATION-ROLLOUT"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "The strongest technical coverage in scope: a studio design with three variants and staff-labelled stopping criteria, four open migration questions with follow-ups on continue, change or stop, and a rehearsal brief.",
+    "missing": [
+      "D",
+      "I"
+    ],
+    "evidence": "The people and funding side is one rubric line in arch-boundaries-010 and a clause in delivery-002. No exercise produces a multi-quarter roadmap with milestones per team, interim value, exit criteria for the legacy system and the risk of stalling, or a rollout plan with abort criteria and who is told what.",
+    "inspected": [
+      "design:design-monolith-migration",
+      "question:arch-boundaries-010",
+      "question:arch-styles-009",
+      "question:leadership-delivery-002",
+      "question:leadership-delivery-004"
+    ],
+    "priority": "medium",
+    "rationale": "The technical part is well covered; the written Staff artefact is missing. Candidate 5 (replacing a shared legacy platform) can reuse the existing design.",
+    "interventions": [
+      "add-staff-case-study",
+      "enrich-design"
+    ],
+    "proposal": "Add a roadmap and rollout-plan deliverable to the legacy-platform case study: stages, per-team participation, abort criteria, communication plan, exit criteria and an explicit statement of where to stop.",
+    "acceptance": "The learner produces a staged roadmap with milestones, interim value, per-team roles, abort criteria and a stopping rule; a rubric checks the old and new systems run together and ownership of finishing is named.",
+    "verification": "Scenario built on the existing monolith design so its invariants and rollback facts are reused; claims about CDC and outbox checked against the design.",
+    "complexity": "medium",
+    "limitations": "Sponsorship and funding conversations cannot be rehearsed with real people."
+  },
+  {
+    "phase": "none",
+    "dependsOn": [],
+    "confidence": "inspected",
+    "id": "GAP-STAFF-WORKPLACE-EVIDENCE",
+    "title": "Mentoring, influence and adoption outcomes require workplace evidence, an interviewer or a human reviewer",
+    "types": [
+      "G14",
+      "G10"
+    ],
+    "competencies": [
+      "C-LEAD-MENTORING",
+      "C-LEAD-INFLUENCE",
+      "C-LEAD-DISAGREEMENT",
+      "C-STAFF-ADOPTION-OUTCOMES",
+      "C-STAFF-ORG-COMM",
+      "C-DEL-OWNERSHIP",
+      "C-TEST-TEST-LEVELS-STRATEGY",
+      "C-TEST-DETERMINISM-FLAKY-TESTS",
+      "C-TEST-CODE-REVIEW-PRACTICE"
+    ],
+    "roles": [
+      "lead",
+      "staff"
+    ],
+    "existing": "Open questions graded by the learner against rubrics, a Story Bank with five-part stories, mechanical checks (word counts, first person, a number) and timed rehearsal, a mock interview with fixed-order follow-ups, and a staff extension that disclaims Staff competence.",
+    "missing": [
+      "J",
+      "G",
+      "I"
+    ],
+    "evidence": "mock.ts states that the application cannot judge a spoken or written answer and does not adapt follow-ups. The story checks count words and cannot judge quality. The staff extension says finishing it shows practice, not Staff-level competence. Rehearsed stories may be invented, so they are not evidence of experience. Merged from GAP-TEST-STAFF-QUALITY-PROGRAM (Staff-level quality programme work depends on organisational experience): Staff expectations (organisation-wide detection and quarantine policy, review standards and automation, quality strategy measured by escaped defects) appear only as staff-level rubric lines in self-assessed open questions. The Academy cannot observe adoption or effect on defects across teams.",
+    "inspected": [
+      "specialization:staff-engineering",
+      "question:leadership-collab-002",
+      "question:leadership-collab-003",
+      "interview-scenario:migration-standards",
+      "question:testing-strategy-001",
+      "question:testing-async-009",
+      "question:arch-principles-006",
+      "primer:testing/async-reliability"
+    ],
+    "priority": "outside-scope",
+    "rationale": "These outcomes are properties of real work with real people; the Academy can rehearse reasoning and clarity but must not claim to verify them.",
+    "interventions": [
+      "workplace-practice",
+      "external-reading"
+    ],
+    "proposal": "Keep exercises labelled as rehearsal; add a reflection prompt for learners with experience and signpost external evidence (mentee outcomes, adoption data, peer feedback, a human reviewer).",
+    "acceptance": "Every Staff exercise states what it cannot verify and the evidence a manager or reviewer would need to see.",
+    "verification": "Boundary wording reviewed against the specification's assessment-boundary list.",
+    "complexity": "small",
+    "limitations": "No tool inside the Academy can supply this evidence."
+  }
+]

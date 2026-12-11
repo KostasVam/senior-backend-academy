@@ -29,20 +29,22 @@
       "functions-and-control-flow"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "n/a",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LANG-JAVA-RECALL-IMPLEMENTATION"
+    ],
+    "next": "Add recall-without-options tasks (write the output and explain) and one Java-adjacent executable exercise (GAP-LANG-JAVA-RECALL-IMPLEMENTATION)."
   },
   {
     "id": "C-LANG-EQUALITY-HASH-CONTRACTS",
@@ -70,20 +72,22 @@
       "hash-table"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LANG-JAVA-RECALL-IMPLEMENTATION"
+    ],
+    "next": "Add a written \"implement and justify equals, hashCode, compareTo\" task and an executable analogue (GAP-LANG-JAVA-RECALL-IMPLEMENTATION)."
   },
   {
     "id": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
@@ -116,20 +120,20 @@
       "concurrent-hash-map"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Optionally add an executable collections exercise; open coverage is already good."
   },
   {
     "id": "C-LANG-GENERICS-AND-TYPE-SAFETY",
@@ -157,20 +161,22 @@
       "interfaces-and-contracts"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LANG-JAVA-RECALL-IMPLEMENTATION"
+    ],
+    "next": "Add open or implementation tasks on wildcards and type-hint contracts; coverage is one lesson section and a few questions (GAP-LANG-JAVA-RECALL-IMPLEMENTATION)."
   },
   {
     "id": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
@@ -202,20 +208,20 @@
       "python-classes-and-dataclasses"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None needed beyond Java-specific executable practice noted in the report."
   },
   {
     "id": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
@@ -242,20 +248,20 @@
       "python-exceptions-and-context-managers"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None needed."
   },
   {
     "id": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
@@ -283,20 +289,20 @@
       "functional-programming-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Optionally add a small executable stream or generator exercise."
   },
   {
     "id": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -328,20 +334,22 @@
       "stack-and-heap"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "practised",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-PROJECT-PROFILING"
+    ],
+    "next": "Teach the measure-change-verify tuning workflow and add a practised tuning scenario (GAP-LANG-JVM-TUNING-PRACTICE)."
   },
   {
     "id": "C-LANG-PYTHON-DATA-MODEL",
@@ -372,20 +380,20 @@
       "python-classes-and-dataclasses"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "n/a",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None needed."
   },
   {
     "id": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -415,19 +423,22 @@
       "python-pytest-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
+      "GAP-LANG-PYTHON-ASYNCIO-PRACTICE"
+    ],
+    "next": "Add an asyncio lesson with a worked example and an executable async exercise (GAP-LANG-PYTHON-ASYNCIO-PRACTICE)."
   }
 ]

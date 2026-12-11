@@ -1,0 +1,516 @@
+[
+  {
+    "id": "GAP-FWK-ORM-REGRESSION-GUARD",
+    "title": "ORM regression guards and volume verification are mentioned but never assessed",
+    "types": [
+      "G5",
+      "G8"
+    ],
+    "competencies": [
+      "C-FWK-ORM-PERFORMANCE",
+      "C-FWK-PERSISTENCE-CONTEXT"
+    ],
+    "existing": "Strong question-level N+1, batching and persistence-context volume coverage (spring-jpa-001, -002, -012, -040) and an N+1 incident listed in the inventory.",
+    "missing": [
+      "E",
+      "H"
+    ],
+    "evidence": "The observable asks for adding a guard against regression and verifying under realistic volume. spring-jpa-040 productionImplications mention a query counter and Hibernate statistics, spring-jpa-002 uses session statistics as evidence, spring-jpa-012 says to test at production scale; no item asks the learner to write or judge such a guard. incident:incident-hibernate-n-plus-one exists but was not read.",
+    "inspected": [
+      "question:spring-jpa-001",
+      "question:spring-jpa-002",
+      "question:spring-jpa-012",
+      "question:spring-jpa-040"
+    ],
+    "priority": "medium",
+    "rationale": "Detection and fix are covered; the Lead and Staff expectation of query budgets and CI detection has no teaching or assessment, but it is an extension rather than a missing Senior skill.",
+    "interventions": [
+      "add-written-exercise",
+      "improve-worked-example"
+    ],
+    "proposal": "Add an open question where the learner specifies a query-count assertion and a volume test for an endpoint after an N+1 fix, and add a worked example in the jpa primer or concept.",
+    "acceptance": "An assessed item requires naming how the query count is measured, what threshold fails the build and what data volume is used, graded against a rubric.",
+    "verification": "Rubric review against Hibernate statistics and datasource-proxy documentation; check any code snippet compiles.",
+    "complexity": "small",
+    "limitations": "The N+1 incident may already practise part of this; incident audit will confirm.",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7D",
+    "dependsOn": [],
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-FWK-PERSISTENCE-CONCEPT",
+    "title": "Persistence context has no registry concept, cascading and merge semantics are thin",
+    "types": [
+      "G1",
+      "G4"
+    ],
+    "competencies": [
+      "C-FWK-PERSISTENCE-CONTEXT",
+      "C-FWK-ORM-PERFORMANCE"
+    ],
+    "existing": "primer spring-hibernate/jpa-persistence, two flashcards and eleven good questions, but the competency has concepts: [] and no registry concept covers entity states, flush and lazy loading.",
+    "missing": [
+      "A",
+      "B",
+      "E"
+    ],
+    "evidence": "Registry search for jpa, hibernate, persist and orm ids found none; spring-transaction-boundaries is the only Spring concept. Questions explain states and flush order but cascading, orphanRemoval and merge of detached graphs are not covered by any question or primer line I read. Merged from GAP-TRACK-HIBERNATE-BEHAVIOUR (Hibernate persistence context has no registry concept and its entity-state material is recognition only): The competency C-FWK-PERSISTENCE-CONTEXT has no linked concept in the catalogue and no concept in the registry covers the persistence context, dirty checking or flush. Entity states are assessed by spring-jpa-005 (boolean) and spring-jpa-006 (matching). The rest-api reference relies on dirty checking and saveAndFlush but no test or stage asks the learner to predict flush behaviour. The backlog item is confirmed for taught material and partly refuted for ORM performance, which has an incident and a measured experiment.",
+    "inspected": [
+      "primer:spring-hibernate/jpa-persistence",
+      "flashcard:concept-spring-dirty-checking",
+      "flashcard:concept-spring-flush-vs-commit",
+      "question:spring-jpa-005",
+      "question:spring-jpa-006",
+      "question:spring-jpa-007",
+      "question:spring-jpa-010",
+      "incident:incident-hibernate-n-plus-one",
+      "project:rest-api/persistence",
+      "project:rest-api/update-and-retire",
+      "specialization:java-backend"
+    ],
+    "priority": "medium",
+    "rationale": "Without a concept the mastery model, lessons and paths cannot reference these competencies; the missing cascade and merge material is a secondary Senior gap.",
+    "interventions": [
+      "add-concept",
+      "improve-primer"
+    ],
+    "proposal": "Add a persistence-context concept with objectives (states, dirty checking, flush order, lazy loading, identity) linking the existing questions, and extend the primer with cascading and merge.",
+    "acceptance": "The concept exists with objectives and assessments, the competency lists it, and at least one assessed item covers cascade or merge.",
+    "verification": "npm run content checks and audit:competencies; peer review of the new text against the Hibernate user guide.",
+    "complexity": "small",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7D",
+    "dependsOn": [],
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-FWK-STARTUP-FAILURE-DIAGNOSIS",
+    "title": "Dependency-injection failures are never diagnosed from startup output",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-FWK-DI-CONTAINER-LIFECYCLE"
+    ],
+    "existing": "Container questions cover scopes, qualifier resolution, lifecycle order and auto-configuration back-off with explanations.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "None of the ten container questions shows a startup stack trace or condition report; circular dependencies appear only as a primer sentence (BeanCurrentlyInCreationException) and no question assesses them, although the observable is fixing a failure from the startup error.",
+    "inspected": [
+      "question:spring-container-001",
+      "question:spring-container-004",
+      "question:spring-container-005",
+      "question:spring-container-010",
+      "primer:spring-hibernate/container-proxies"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Mid-expected skill; prediction is well covered but reading the actual error text and the conditions report is not.",
+    "interventions": [
+      "add-transfer-question"
+    ],
+    "proposal": "Add a question with a real startup failure exhibit (circular dependency or NoUniqueBeanDefinitionException) and a --debug conditions report excerpt, asking for the cause and the least hiding fix.",
+    "acceptance": "One assessed item per failure type uses the genuine error text as its exhibit and rejects the @Lazy or setter workaround.",
+    "verification": "Reproduce each failure in a Spring Boot 3 sample and paste real output.",
+    "complexity": "small",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7B",
+    "dependsOn": [],
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-FWK-VALIDATION-CONFIG-DEPTH",
+    "title": "Request validation and configuration are assessed only by recognition",
+    "types": [
+      "G4",
+      "G1"
+    ],
+    "competencies": [
+      "C-FWK-BOUNDARY-VALIDATION-CONFIG"
+    ],
+    "existing": "Lesson on configuration with a worked example, spring-web-009 (missing @Valid) and spring-container-010 (precedence), concepts with two and three assessments.",
+    "missing": [
+      "C",
+      "E",
+      "I"
+    ],
+    "evidence": "Both validation and configuration items are single-answer line-select or single choice. Nothing covers separating syntactic, semantic and business validation, designing the 400 error body, fail-fast startup on invalid @ConfigurationProperties, profile pitfalls or config rollout, although the Senior expectation names them; container-009 touches typed properties as one rubric line.",
+    "inspected": [
+      "question:spring-web-009",
+      "question:spring-container-010",
+      "question:spring-container-009",
+      "lesson:web-state-configuration-and-logging",
+      "concept:request-validation"
+    ],
+    "priority": "medium",
+    "rationale": "Important but mid-level competency; the basics are covered, the Senior judgement is not.",
+    "interventions": [
+      "add-recall-assessment",
+      "extend-concept"
+    ],
+    "proposal": "Add an open question on validation layering and error responses, and one on fail-fast configuration with typed properties; extend the validation concept objectives.",
+    "acceptance": "Two rubric-graded open items exist, one per topic, each naming the failure mode of getting it wrong.",
+    "verification": "Rubric review; run the code excerpts in a Spring Boot 3 sample.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "limitations": "Secrets-management and environment-variable concepts linked to this competency were not read.",
+    "roles": [
+      "senior"
+    ],
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-FWK-FRAMEWORK-DECISIONS",
+    "title": "Framework decisions and upgrade cost have no written case",
+    "types": [
+      "G9",
+      "G10"
+    ],
+    "competencies": [
+      "C-FWK-FRAMEWORK-TRADEOFFS"
+    ],
+    "existing": "Scenario judgement items on WebFlux versus MVC with JPA, virtual threads, second-level cache, starter design (open) and hexagonal dependency rules.",
+    "missing": [
+      "G",
+      "I"
+    ],
+    "evidence": "Only spring-container-009 asks for a design argument and it is about one starter; no item covers upgrade strategy (Boot major versions, jakarta namespace move), documenting a framework-usage decision, or isolating domain code from Spring APIs in a Spring context. The ADR question arch-styles-006 is recognition only.",
+    "inspected": [
+      "question:spring-container-009",
+      "question:spring-web-002",
+      "question:spring-web-007",
+      "question:arch-styles-001",
+      "question:arch-styles-010",
+      "question:patterns-creational-009"
+    ],
+    "priority": "low",
+    "rationale": "Important rather than essential and mostly Lead and Staff scope; existing judgement items give a reasonable Senior base.",
+    "interventions": [
+      "add-staff-case-study",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a written case on a major framework upgrade or adoption decision with alternatives, cost criteria and a recorded ADR.",
+    "acceptance": "The case requires alternatives, failure modes, upgrade costs and a measurable review criterion, graded against a rubric.",
+    "verification": "Rubric review by a second reader against Spring migration guides.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "phase": "7C",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-FWK-TX-PARTIAL-FAILURE-DESIGN",
+    "title": "Transaction boundary design for partial failure is only recognised, never designed",
+    "types": [
+      "G4",
+      "G9",
+      "G3",
+      "G5"
+    ],
+    "competencies": [
+      "C-FWK-TRANSACTION-PROPAGATION",
+      "C-FWK-PROXY-AOP-PITFALLS"
+    ],
+    "existing": "Eleven transaction-related questions, two primers, three flashcards and a thirteen-assessment concept; one open question on readOnly.",
+    "missing": [
+      "G",
+      "B",
+      "D"
+    ],
+    "evidence": "Defect-spotting and prediction are strong (spring-transactions-001 to 009, 040). The Senior expectation of designing boundaries around invariants and handling after-commit effects is touched only by line-select (006) and multi-select (007); the open question (004) is about readOnly, so no assessment asks the learner to design a boundary or choose between after-commit listener and outbox. Outbox material exists outside the module but was not mapped here. Merged from GAP-TRACK-SPRING-PROPAGATION (Spring transaction propagation: taught and practised, but never as a comparison of attributes and not enforced where it matters): The backlog says propagation is only tested; that is partly wrong, because three projects make the learner choose and test it. What remains: no lesson or worked example (only a primer and flashcards); NESTED, SUPPORTS and NOT_SUPPORTED never run; the project discussion admits the suite cannot tell MANDATORY from REQUIRED; no question asks the learner to write the attribute without seeing options.",
+    "inspected": [
+      "question:spring-transactions-004",
+      "question:spring-transactions-006",
+      "question:spring-transactions-007",
+      "question:spring-transactions-003",
+      "concept:spring-transaction-boundaries",
+      "primer:spring-hibernate/transactions",
+      "project:event-pipeline/outbox",
+      "project:rest-api/batch",
+      "project:ferry-reservation/recovery",
+      "specialization:java-backend"
+    ],
+    "priority": "medium",
+    "rationale": "Reported gap on propagation is rejected: coverage is deep. What is missing is design practice, which the design audit may supply.",
+    "interventions": [
+      "add-written-exercise"
+    ],
+    "proposal": "Add an open question: given a service that writes, sends an email and publishes an event, specify the boundary, rollback rules, listener phase or outbox, and the failure of each step.",
+    "acceptance": "The item has a rubric that rewards correct boundary placement, rollback-only reasoning and the after-commit versus outbox choice.",
+    "verification": "Rubric review by a second reader; reproduce each failure in a Spring Boot 3 sample.",
+    "complexity": "small",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7D",
+    "dependsOn": [],
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DB-SCHEMA-DESIGN-PRACTICE",
+    "title": "Schema design is assessed by recognition with one open question and no DDL exercise",
+    "types": [
+      "G5",
+      "G4"
+    ],
+    "competencies": [
+      "C-DB-RELATIONAL-MODELING"
+    ],
+    "existing": "Lesson on normalization, primer on modelling, matching and multi-select on constraints and anomalies, and one open question (EAV versus JSON).",
+    "missing": [
+      "E",
+      "F"
+    ],
+    "evidence": "All sixteen SQL exercises are queries; none creates tables or constraints and grades by rejected rows. Key choice (natural versus surrogate, UUID), time and money column types and evolving requirements are not assessed except through the financial module, which was only sampled.",
+    "inspected": [
+      "question:databases-sql-008",
+      "question:databases-sql-009",
+      "question:databases-sql-018",
+      "lesson:data-normalization-indexes-and-plans",
+      "exercise:exercise-sql-dedupe"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Mid skill with solid concept coverage; the missing piece is producing constraints rather than recognising them.",
+    "interventions": [
+      "add-code-exercise",
+      "add-written-exercise"
+    ],
+    "proposal": "Add an SQL exercise: write DDL for a small domain so that listed invalid inserts are rejected and valid ones accepted, plus a schema-critique open question on keys and types.",
+    "acceptance": "The exercise grades both rejected and accepted rows, with negatives for missing UNIQUE, CHECK and foreign keys.",
+    "verification": "Run the exercise verifier (scripts/verify-exercises.ts) with the reference solution and the negatives.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-DB-LOCK-DIAGNOSIS",
+    "title": "Lock waits and deadlocks are never diagnosed from lock views or deadlock logs at question level",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DB-LOCKING-CONTENTION"
+    ],
+    "existing": "Locks-deadlocks visualizer, lock-related questions, and incident:incident-postgres-deadlocks listed in the inventory.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "pg_locks and pg_blocking_pids appear only as passing mentions in databases-tx-004 and databases-migrations-003; no question shows blocker and victim output or a deadlock log entry, although the observable is identifying them from lock views. The incident was not read.",
+    "inspected": [
+      "visualizer:locks-deadlocks",
+      "question:databases-tx-006",
+      "question:databases-tx-010",
+      "question:databases-tx-003"
+    ],
+    "priority": "low",
+    "rationale": "The incident audit may already provide realistic diagnosis; this is a question-level supplement only.",
+    "interventions": [
+      "add-transfer-question"
+    ],
+    "proposal": "Add a question with a pg_stat_activity and pg_blocking_pids result and a deadlock log excerpt asking for blocker, victim and the ordering fix.",
+    "acceptance": "The item uses real PostgreSQL output as exhibits and names the blocking chain.",
+    "verification": "Reproduce the interleaving in PostgreSQL 16 and paste the actual output.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7B",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-DB-INDEX-PLAN-HANDS-ON",
+    "title": "Index set design and plan diagnosis exist only as static exhibits",
+    "types": [
+      "G5",
+      "G9"
+    ],
+    "competencies": [
+      "C-DB-INDEX-DESIGN",
+      "C-DB-QUERY-PLAN-DIAGNOSIS"
+    ],
+    "existing": "About twenty plan and index questions with realistic exhibits (plans-001 to 013), lesson with worked example, flashcards, primer.",
+    "missing": [
+      "E",
+      "G"
+    ],
+    "evidence": "Every plan question is a recognition item over a pasted EXPLAIN output; the learner never runs EXPLAIN, compares plans before and after a change, or designs a minimal index set from a workload (the Senior observable), and redundant-index review is only a primer pitfall. plans-008 (fill-blanks with options) is the closest design item.",
+    "inspected": [
+      "question:databases-plans-002",
+      "question:databases-plans-003",
+      "question:databases-plans-008",
+      "question:databases-plans-009",
+      "primer:databases/indexing-plans",
+      "lesson:data-normalization-indexes-and-plans"
+    ],
+    "priority": "medium",
+    "rationale": "Essential competencies with strong diagnosis material; the gap is verification by measurement and workload-level design.",
+    "interventions": [
+      "add-code-exercise",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, optionally verified with EXPLAIN on generated data in the browser database.",
+    "acceptance": "The learner measures a plan before and after, and an open item grades redundant versus useful indexes.",
+    "verification": "Run EXPLAIN on the reference data and confirm the plan shape is stable across runs.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "Whether the in-browser runner supports EXPLAIN with meaningful statistics is unverified.",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-DB-MIGRATION-PRACTICE",
+    "title": "Schema migration has no registry concept and nothing the learner rehearses",
+    "types": [
+      "G1",
+      "G5",
+      "G6"
+    ],
+    "competencies": [
+      "C-DB-SCHEMA-MIGRATION"
+    ],
+    "existing": "primer databases/migrations and eight questions including an open migration plan with a detailed rubric and a line-select migration review.",
+    "missing": [
+      "A",
+      "E",
+      "F"
+    ],
+    "evidence": "The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson, no visualizer and no exercise on migrations. The open question grades a written plan but the learner never observes lock queues, runs a backfill or rolls back; interview-scenario:migration-standards exists but was not read.",
+    "inspected": [
+      "primer:databases/migrations",
+      "question:databases-migrations-001",
+      "question:databases-migrations-003",
+      "question:databases-migrations-005",
+      "question:databases-migrations-040"
+    ],
+    "priority": "high",
+    "rationale": "Essential Senior competency with strong written assessment but no concept for the mastery model and no practised scenario, which is where lock-queue outages actually occur.",
+    "interventions": [
+      "add-concept",
+      "add-incident",
+      "add-lesson"
+    ],
+    "proposal": "Add a schema-migration concept and lesson linking the primer and questions, and a lock-queue incident or project stage where the learner observes blocked queries and applies lock_timeout and expand and contract.",
+    "acceptance": "The concept links the primer and the eight questions, a flashcard set exists, and one scenario has the learner reading lock waits and choosing the migration steps.",
+    "verification": "Reproduce the lock queue on PostgreSQL 16 and confirm each step runs in milliseconds with lock_timeout set.",
+    "complexity": "large",
+    "limitations": "Incidents and projects were not read; one may already cover rehearsal.",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7B",
+    "dependsOn": [],
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DB-FAILOVER-PROMOTION",
+    "title": "Relational database failover and promotion are not taught in the databases domain",
+    "types": [
+      "G1",
+      "G6",
+      "G5"
+    ],
+    "competencies": [
+      "C-DB-REPLICATION-FAILOVER",
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "existing": "Replication lag and read-your-writes are deeply covered (databases-ops-002 with a long rubric, distsys-consistency-006, sysdesign-modeling-008, lesson application) and generic failover appears in sre-incidents-008 and infra-delivery-004.",
+    "missing": [
+      "A",
+      "F",
+      "E"
+    ],
+    "evidence": "The previously reported gap is partly rejected: lag handling is well covered. What I confirmed missing is promotion mechanics for a relational database: fencing a failed primary, split brain, the loss window after promotion, replication slots and rejoin, client and pool reconnect behaviour. The primer databases/internals-operations says failover was not verified, the replication concept has no failover objective, and no question reads failover logs or replication state. Merged from GAP-TRACK-REPLICATION-CONSENSUS (Replication lag and consensus: concepts and quorum arithmetic are taught; log replication, failover and lag diagnosis are not practised): The lesson states that Raft log replication, commit rules and membership changes are left out. No incident covers replication lag or a failover; no project replicates (rate-limiter, event-pipeline and satellite-telemetry assume one primary or one broker). The backlog item is confirmed in part: the consensus election and quorum content exists, and the missing parts are log replication and a production diagnosis of lag or failover.",
+    "inspected": [
+      "question:databases-ops-002",
+      "question:sre-incidents-008",
+      "question:infra-delivery-004",
+      "primer:databases/internals-operations",
+      "lesson:distributed-replication-consistency-and-coordination",
+      "concept:replication",
+      "comparison:replication-vs-partitioning",
+      "specialization:distributed-messaging",
+      "specialization:database-engineering",
+      "project:rate-limiter"
+    ],
+    "priority": "medium",
+    "rationale": "Important rather than essential; coverage of the most common production failure (stale reads) is good, the promotion window is the remaining Senior expectation.",
+    "interventions": [
+      "extend-concept",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a failover objective to the replication concept and a short primer section, plus an open question on what the application observes during a promotion and what RPO the replication mode implies.",
+    "acceptance": "An assessed item asks the learner to predict lost commits and client errors during an asynchronous promotion and to name the fencing step.",
+    "verification": "Check against PostgreSQL high-availability documentation and a Patroni or managed-service failover walkthrough.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7A",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-DB-BACKUP-RECOVERY-TEACHING",
+    "title": "Backup and point-in-time recovery are assessed only in the SRE module, not taught in the databases domain",
+    "types": [
+      "G3",
+      "G1"
+    ],
+    "competencies": [
+      "C-DB-RECOVERY-BACKUP"
+    ],
+    "existing": "sre-incidents-002 (RPO and RTO strategy matching), sre-incidents-007 (PITR restore-time estimate), sre-incidents-008 (open answer on proving recovery objectives), infra-delivery-004, plus the lesson statement that replication is not a backup.",
+    "missing": [
+      "A",
+      "E",
+      "F"
+    ],
+    "evidence": "The previously reported gap as stated (no coverage) is rejected: three SRE questions assess RPO and RTO, PITR timing and restore testing. Confirmed instead: the databases primer states backup and point-in-time recovery were not covered or verified, specialization database-engineering says backup is not covered, no concept links the competency (only storage-and-durability and reconciliation), and no item has the learner restore, read backup status or detect corruption beyond a financial reconciliation query.",
+    "inspected": [
+      "question:sre-incidents-002",
+      "question:sre-incidents-007",
+      "question:sre-incidents-008",
+      "question:infra-delivery-004",
+      "primer:databases/internals-operations",
+      "exercise:exercise-sql-reconciliation",
+      "concept:reconciliation"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency; assessed but not taught where a database learner would look, and recovery is verified only by argument.",
+    "interventions": [
+      "add-concept",
+      "improve-primer"
+    ],
+    "proposal": "Add a databases-domain backup and recovery concept (base backup, WAL archiving, PITR, restore testing, integrity checks) and link the three SRE questions and the reconciliation exercise as its assessments.",
+    "acceptance": "The concept exists, is listed on the competency, and links the existing questions; the primer states what was verified.",
+    "verification": "Verify claims against PostgreSQL continuous archiving documentation; restore a base backup plus WAL in a test to check the examples.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "SRE module and designs were not read in full; the SRE audit may add more.",
+    "roles": [
+      "senior"
+    ],
+    "phase": "7B",
+    "dependsOn": []
+  }
+]

@@ -1,0 +1,423 @@
+[
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-PERF-CPU-PROFILING",
+    "title": "CPU sampling profilers and flame graphs are named but not taught",
+    "types": [
+      "G1",
+      "G6"
+    ],
+    "competencies": [
+      "C-PERF-PROFILE-CPU-HEAP"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Heap analysis is taught well (java-gc-003 open answer, dominator tree, rising-floor reading in java-gc-013, JFR old-object samples). async-profiler and JFR appear only as bullets in model answers.",
+    "missing": [
+      "A",
+      "B",
+      "F",
+      "H"
+    ],
+    "evidence": "Grepped all content for flame graph, async-profiler, cProfile, py-spy, pprof, perf record and sampling bias: async-profiler is named only as a one-line follow-up in model answers (java-gc-011 and a JIT question) and the gc primer is silent on CPU profiling. No exhibit shows profiler output, no explanation of sampling, safepoint bias or inclusive versus self time. Python profiling is absent.",
+    "inspected": [
+      "primer:java-jvm/gc-diagnostics",
+      "question:java-gc-003",
+      "question:java-gc-011",
+      "question:java-gc-013"
+    ],
+    "priority": "high",
+    "rationale": "Profiling a hot path is an essential senior skill and the competency is essential; the heap half is solid but the CPU half that most latency and cost investigations start with is absent.",
+    "interventions": [
+      "add-concept",
+      "improve-primer",
+      "add-transfer-question"
+    ],
+    "proposal": "Add a concept and primer section for sampling CPU profilers (flame graphs, self versus inclusive time, safepoint bias, allocation profiling with JFR) and one reading-drill question with a text flame-graph exhibit and an open rubric.",
+    "acceptance": "A learner can read a flame graph exhibit, name the hot path and say what the profile cannot show (off-CPU time, lock waits); reviewed against JFR or async-profiler documentation.",
+    "verification": "Reviewer checks flame-graph exhibit against real profiler output format and the documented sampling behaviour; question passes the content test suite.",
+    "complexity": "medium",
+    "limitations": "Cannot give learners a live profiler in the browser; practice is reading recorded output.",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-PERF-METHOD-LESSON",
+    "title": "Performance method is taught only inside scattered explanations",
+    "types": [
+      "G1",
+      "G8"
+    ],
+    "competencies": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "sysdesign-scaling-001, java-gc-008, testing-async-002 and the USE/RED and bottleneck bullets in two primers all apply measure-first reasoning.",
+    "missing": [
+      "A",
+      "B",
+      "G"
+    ],
+    "evidence": "No lesson, concept or primer section states the method itself: define the goal, baseline, change one variable, verify, recognise bottleneck shift. The bottleneck advice is one bullet in the system-design scaling primer. The three open or diagnostic questions each embed the method in a separate domain (database IOPS, GC, load generator).",
+    "inspected": [
+      "primer:system-design/scaling-tradeoffs",
+      "primer:sre/observability",
+      "question:sysdesign-scaling-001",
+      "question:java-gc-008",
+      "question:testing-async-002"
+    ],
+    "priority": "medium",
+    "rationale": "Essential mid competency with good assessments but no place where the method is learnt once and recognised across domains; the fix is cheap because the assessments exist.",
+    "interventions": [
+      "add-lesson"
+    ],
+    "proposal": "Add a short lesson whose segments reuse the three existing diagnosis questions and one new worked example of a bottleneck shift (fixing one limit exposes the next).",
+    "acceptance": "Lesson states the method steps, includes a worked bottleneck-shift example and links each existing question as practice.",
+    "verification": "Lesson linted by the content validator; reviewer confirms the worked example numbers.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-PERF-LATENCY-ATTRIBUTION",
+    "title": "Attributing request latency across hops with traces and timings is only touched",
+    "types": [
+      "G5",
+      "G6"
+    ],
+    "competencies": [
+      "C-PERF-NETWORK-LATENCY-ANALYSIS",
+      "C-REL-OBSERVABILITY-SIGNALS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Trace propagation is covered deeply (primer, sre-observability-002 expert open answer, 006 and 009). Network causes are covered by transport questions on idle timeouts, congestion windows, DNS and NAT, and by the life-of-a-request lesson latency budget.",
+    "missing": [
+      "B",
+      "F",
+      "I"
+    ],
+    "evidence": "Only distsys-resilience-003 shows a trace and asks the learner to read it, for wasted work rather than latency attribution. No question gives curl timing output, a trace waterfall and asks where 800 ms went, and no open written answer asks the learner to attribute and defend a latency breakdown. The earlier claim that distributed tracing is a gap is rejected for propagation and instrumentation, confirmed only for trace reading and sampling choices.",
+    "inspected": [
+      "primer:sre/observability",
+      "question:sre-observability-002",
+      "question:sre-observability-006",
+      "question:sre-observability-009",
+      "question:distsys-resilience-003",
+      "lesson:the-life-of-a-request",
+      "question:networking-transport-003",
+      "question:networking-transport-018"
+    ],
+    "priority": "medium",
+    "rationale": "Important senior skill whose ingredients exist; reading a latency waterfall and attributing time is what turns them into diagnosis, and it is missing as a single exercise.",
+    "interventions": [
+      "add-transfer-question",
+      "improve-worked-example"
+    ],
+    "proposal": "Add a worked trace-reading example and one open question with a trace waterfall plus curl -w timing breakdown, asking where the time goes, what sampling hides and which next measurement discriminates between hypotheses.",
+    "acceptance": "Exhibit has realistic span durations that sum correctly with gaps explained; rubric covers connection setup versus server time versus queueing, sampling bias and next measurement.",
+    "verification": "Arithmetic of the exhibit checked by script; rubric reviewed against OpenTelemetry and curl documentation.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-PERF-CAPACITY-COST",
+    "title": "Cost versus headroom and optimisation is not taught",
+    "types": [
+      "G1",
+      "G9"
+    ],
+    "competencies": [
+      "C-PERF-CAPACITY-COST-TRADEOFFS"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "sre-targets-005 computes pods for a peak with a lost zone; sysdesign-scaling-007 argues headroom against utilisation; reliability-targets primer has a capacity paragraph.",
+    "missing": [
+      "A",
+      "B",
+      "G",
+      "I"
+    ],
+    "evidence": "Searched modules, primers and lessons for cost, FinOps, right-sizing, reserved or spot capacity: no teaching of cost per request, over-provisioning versus optimising code, autoscaler limits or forecasting error. The numeric question has no cost term. Only one multi-select touches cost versus latency.",
+    "inspected": [
+      "question:sre-targets-005",
+      "question:sysdesign-scaling-007",
+      "primer:sre/reliability-targets",
+      "question:infra-kubernetes-008"
+    ],
+    "priority": "medium",
+    "rationale": "Important senior competency; the arithmetic of sizing exists but the trade-off in the title, cost against performance, is absent.",
+    "interventions": [
+      "add-written-exercise",
+      "extend-concept"
+    ],
+    "proposal": "Add a written exercise: given load growth, a utilisation target and unit costs, compare scale-out, optimise and accept headroom, with a rubric on assumptions and break-even.",
+    "acceptance": "Exercise has a defensible numeric model, a rubric with must and senior levels, and states which inputs are assumptions.",
+    "verification": "Numbers reproduced independently; rubric reviewed for no vendor price claims presented as fact.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-PERF-BENCHMARK-PRACTICE",
+    "title": "Benchmark noise, variance and uncertainty reporting are not taught",
+    "types": [
+      "G3",
+      "G5"
+    ],
+    "competencies": [
+      "C-PERF-BENCHMARK-DESIGN"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "testing-async-002 (open, closed versus open load model), testing-async-007 and -008 (virtual users, benchmark review with warm-up, dead code, noise), java-runtime-003 on warm-up.",
+    "missing": [
+      "A",
+      "E",
+      "F"
+    ],
+    "evidence": "Coordinated omission, open versus closed load and warm-up are covered. Controlling noise and reporting uncertainty appear as one multi-select option and a rubric line; no question has repeated-run data with variance and asks whether a 5 percent regression is real. Nothing is executable: no benchmark or load-generator exercise exists.",
+    "inspected": [
+      "question:testing-async-002",
+      "question:testing-async-007",
+      "question:testing-async-008",
+      "question:java-runtime-003"
+    ],
+    "priority": "low",
+    "rationale": "Important senior competency with solid core coverage; the missing statistical reading matters less than methodology and profiling.",
+    "interventions": [
+      "add-transfer-question"
+    ],
+    "proposal": "Add a question with repeated benchmark runs from two builds and ask whether the difference is distinguishable from noise and what to run next.",
+    "acceptance": "Data exhibit has computed spread; answer discusses variance, run count and effect size, not only mean difference.",
+    "verification": "Statistics in the exhibit computed by script and reviewed.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "phase": "7B",
+    "dependsOn": [],
+    "id": "GAP-REL-RCA-POSTMORTEM-WRITING",
+    "title": "Causal analysis and written postmortems are described but never produced",
+    "types": [
+      "G1",
+      "G4"
+    ],
+    "competencies": [
+      "C-REL-ROOT-CAUSE-ANALYSIS",
+      "C-REL-POSTMORTEM-LEARNING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "incident-recovery primer (blameless framing, five whys, owned actions), sre-incidents-004 (choose the action that changes the system), leadership-delivery-001 (open answer on a led incident), diagnosis in java-gc and sre log-reading questions.",
+    "missing": [
+      "B",
+      "D",
+      "G",
+      "I"
+    ],
+    "evidence": "Root cause analysis is two sentences in the primer; trigger, cause and amplifier are not distinguished or exercised. The only postmortem assessments are a single-choice action ranking and a behavioural story about the learner own incident; no resource asks the learner to write a timeline and causal analysis from evidence or to critique a flawed postmortem. Incidents are audited by others and may later cover practice.",
+    "inspected": [
+      "primer:sre/incident-recovery",
+      "question:sre-incidents-004",
+      "question:leadership-delivery-001",
+      "question:sre-incidents-009",
+      "question:java-gc-012"
+    ],
+    "priority": "medium",
+    "rationale": "Important senior competencies where the recognition layer exists but producing the artefact does not; a written exercise is the smallest effective fix and incident labs may share it.",
+    "interventions": [
+      "add-written-exercise",
+      "improve-primer"
+    ],
+    "proposal": "Add a written exercise: from a log and metric bundle reconstruct a timeline, separate trigger, cause and amplifier, and write five actions with owners; include a flawed sample postmortem to critique.",
+    "acceptance": "Exercise rubric rewards evidence-linked causes and system-changing actions and penalises single-cause and blame wording; primer defines trigger, cause and amplifier.",
+    "verification": "Evidence bundle checked for consistency between timeline, metrics and logs; rubric reviewed against SRE Workbook postmortem guidance.",
+    "complexity": "medium",
+    "limitations": "Real postmortem facilitation with colleagues cannot be observed.",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-REL-OPERATIONAL-READINESS",
+    "title": "Production readiness review is not taught",
+    "types": [
+      "G1",
+      "G9"
+    ],
+    "competencies": [
+      "C-REL-OPERATIONAL-READINESS"
+    ],
+    "roles": [
+      "senior",
+      "lead"
+    ],
+    "existing": "Runbook bullet in the incident primer; sre-incidents-008 hidden dependencies; sre-targets-005 capacity; sre-targets-007 chaos prerequisites; flags and rollback in delivery questions.",
+    "missing": [
+      "A",
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "evidence": "Searched for production readiness, launch checklist, readiness review: only a leadership answer mentions operational readiness checks and one design. No concept, primer paragraph or question defines what a readiness review checks (ownership, dashboards, alerts with runbooks, capacity, dependency limits, rollback, on-call handover) or asks a learner to assess a service.",
+    "inspected": [
+      "primer:sre/incident-recovery",
+      "question:sre-incidents-008",
+      "question:sre-targets-005",
+      "question:sre-targets-007"
+    ],
+    "priority": "medium",
+    "rationale": "Important senior competency that is effectively missing; related fragments exist, so a concept plus one written case closes most of it.",
+    "interventions": [
+      "add-concept",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a concept and a written case: review a described service against a readiness checklist, list launch blockers, justify what can wait and name the rollback trigger.",
+    "acceptance": "Concept lists checks with reasons; case rubric rewards blockers tied to failure modes, not generic checklists.",
+    "verification": "Checklist items traced to SRE book or Workbook launch guidance by reviewer.",
+    "complexity": "small",
+    "limitations": "Actual reviews with a team require professional experience (dimension J).",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-INFRA-IAC-THIN",
+    "title": "Infrastructure as code rests on one question and one primer bullet",
+    "types": [
+      "G1",
+      "G5"
+    ],
+    "competencies": [
+      "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "delivery-cloud primer bullet and pitfall, infra-delivery-005 (manual console change and plan), concept-infra-iac-drift flashcard.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "E",
+      "F",
+      "G",
+      "I"
+    ],
+    "evidence": "Only infra-delivery-005 assesses it; state files, locking, modules, environment parity, destructive plans and drift detection are not taught. There is no plan to read, no exercise and no open design question. Competency is important and expected from senior.",
+    "inspected": [
+      "primer:infrastructure/delivery-cloud",
+      "question:infra-delivery-005",
+      "flashcard:concept-infra-iac-drift",
+      "question:infra-delivery-009"
+    ],
+    "priority": "medium",
+    "rationale": "Important senior competency with a single recognition-level question; not essential, but the thinnest INFRA entry.",
+    "interventions": [
+      "extend-concept",
+      "improve-primer",
+      "add-transfer-question"
+    ],
+    "proposal": "Extend the primer and concept for state, plan review and destructive changes and add a plan-reading question with an exhibit showing a replacement that would drop a database.",
+    "acceptance": "Learner can identify destroy-and-recreate in a plan, explain state locking, and propose environment parity controls.",
+    "verification": "Plan exhibit follows the documented Terraform plan output; reviewer checks claims against Terraform documentation.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "backlog",
+    "dependsOn": [],
+    "id": "GAP-INFRA-CICD-PRACTICE",
+    "title": "Pipeline design is assessed on paper only",
+    "types": [
+      "G5"
+    ],
+    "competencies": [
+      "C-INFRA-CICD-PIPELINE-DESIGN"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "infra-delivery-007, -008 (open) and -009, infra-containers-017, delivery primer.",
+    "missing": [
+      "E",
+      "B"
+    ],
+    "evidence": "The open question infra-delivery-008 and the supply-chain and reproducibility questions give good design and diagnosis coverage, but no pipeline file is written, repaired or reviewed beyond fill-in or line-select items, and flakiness and branching trade-offs are absent. Projects may add implementation; they are audited elsewhere.",
+    "inspected": [
+      "question:infra-delivery-007",
+      "question:infra-delivery-008",
+      "question:infra-delivery-009",
+      "question:infra-containers-017",
+      "primer:infrastructure/delivery-cloud"
+    ],
+    "priority": "low",
+    "rationale": "Design and diagnosis are covered; implementation is a nice-to-have for a mid-level important competency and the project agents may already supply it.",
+    "interventions": [
+      "extend-project",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a CI definition to an existing project stage, or a review exercise on a faulty pipeline file with a flakiness and branching-strategy discussion.",
+    "acceptance": "A pipeline definition is exercised with a defined pass criterion and a rubric covering immutability, staging and flaky-test handling.",
+    "verification": "Pipeline file linted and run in a test harness or reviewed against GitHub Actions documentation.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "phase": "7D",
+    "dependsOn": [],
+    "id": "GAP-INFRA-MANAGED-FAILURE-SEMANTICS",
+    "title": "Limits, quotas and failure behaviour of managed services are not taught",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-INFRA-MANAGED-SERVICES-TRADEOFFS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "infra-delivery-003 (expert open answer on managed versus self-hosted PostgreSQL and Kafka), infra-delivery-004 on zones, primer paragraph.",
+    "missing": [
+      "A",
+      "F",
+      "H"
+    ],
+    "evidence": "One scenario carries the whole competency; the rubric mentions what managed services do not take over, but failover duration, maintenance windows, quotas, throttling and cost surprises are not taught or exercised in a second context (queue or cache).",
+    "inspected": [
+      "question:infra-delivery-003",
+      "question:infra-delivery-004",
+      "primer:infrastructure/delivery-cloud"
+    ],
+    "priority": "low",
+    "rationale": "Important senior competency, but the existing open answer covers the decision method and the remaining gap is detail that varies by provider.",
+    "interventions": [
+      "extend-concept",
+      "add-transfer-question"
+    ],
+    "proposal": "Extend the delivery concept with managed-service failure semantics and add a transfer question on a managed queue or cache with a quota or failover surprise.",
+    "acceptance": "Transfer question requires learner to name what the provider guarantees, what it does not, and one mitigation.",
+    "verification": "Provider-neutral wording; claims checked against current provider documentation.",
+    "complexity": "small",
+    "confidence": "inspected"
+  }
+]

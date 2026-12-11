@@ -1,0 +1,2246 @@
+[
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "primer:spring-hibernate/container-proxies",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Constructor injection, bean lifecycle phases, scope mismatch (prototype in singleton), conditional auto-configuration and circular dependencies failing at startup.",
+    "mode": "guided",
+    "limits": "Summary level; no startup error output or stack traces to read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "concept:dependency-injection-and-inversion",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives cover constructor injection, predicting which bean a container injects (qualifier, primary, name) and dependency inversion.",
+    "mode": "guided",
+    "limits": "Generic DI; container internals and lifecycle are in the Spring primer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "DI versus dependency inversion with a worked example of injecting a clock to test expiry, plus a recall item on which bean a container injects.",
+    "mode": "guided",
+    "limits": "Structure and DI segments read; Java OO lesson, not Spring container internals.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "lesson:web-state-configuration-and-logging",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Worked example of which value a Spring Boot property gets across jar, profile file and environment.",
+    "mode": "guided",
+    "limits": "Configuration only; says nothing about wiring or scopes.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Prototype bean injected into a singleton resolves once and shares mutable state; fix with ObjectProvider.",
+    "mode": "independent",
+    "limits": "Single choice; no startup error to read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Orders constructor, setter injection, @PostConstruct, afterPropertiesSet, auto-proxy post-processing and application runners.",
+    "mode": "independent",
+    "limits": "Ordering question (recognition).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "How Spring narrows candidates: qualifier, then @Primary, then parameter name.",
+    "mode": "independent",
+    "limits": "Does not show the NoUniqueBeanDefinitionException startup failure.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Auto-configuration is processed after user configuration, so @ConditionalOnMissingBean backs off for an application DataSource.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "proxyBeanMethods=false turns inter-bean calls into plain calls: three pools created, one closed.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Externalized configuration precedence: environment variable beats profile file beats packaged default.",
+    "mode": "independent",
+    "limits": "Single choice; configuration, not wiring.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-007",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Complete the AutoConfiguration, imports-file registration and ConditionalOnMissingBean of an internal starter.",
+    "mode": "independent",
+    "limits": "Fill-blanks with options; nothing is executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "flashcard:concept-spring-autoconfig-backoff",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on how a starter provides a bean and why a user-defined bean replaces it.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:patterns-creational-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Replacing a singleton access point with constructor injection so tests supply their own dependency.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; belongs to the design-patterns module and is not Spring specific.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "primer:spring-hibernate/container-proxies",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "JDK versus CGLIB proxies, what a subclass cannot advise (final, private), Boot default to class proxies, and the self-invocation limit.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "primer:spring-hibernate/transactions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Transactional applies only to calls entering through the proxy; visibility rules differ for interface and class proxies.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "concept:spring-transaction-boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives include predicting behaviour for self-invocation and proxy limits.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "flashcard:concept-spring-self-invocation",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: why Transactional is ignored on a call to another method of the same bean, and the fixes.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-container-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What a class-based proxy can and cannot intercept: final methods run on the proxy instance with null fields, package-private methods in Spring 6, proxy-target-class effects.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-container-006",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "A hand-built JDK dynamic proxy shows that calls made on this inside the target never reach the handler, and that the proxy is not an instance of the concrete class.",
+    "mode": "independent",
+    "limits": "Plain Java demonstration, not Spring configuration.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-transactions-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "REQUIRES_NEW on a method called from the same bean is ignored; move to another bean or use TransactionTemplate.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-transactions-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Code review of a transfer service finds self-invocation that bypasses the transactional proxy, plus PII logging and a swallowed failure.",
+    "mode": "independent",
+    "limits": "Line-select review; no executable test that detects the bypass.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-web-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Resilience4j aspect order: Retry wraps CircuitBreaker, so each attempt is counted by the breaker.",
+    "mode": "independent",
+    "limits": "Boolean question on one library.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:spring-jpa-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "The retry loop must cross the transactional proxy of a separate bean, otherwise the optimistic failure surfaces after the loop.",
+    "mode": "independent",
+    "limits": "Fill-blanks with options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "primer:spring-hibernate/transactions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Proxy-based transactions, rollback rules, propagation settings, rollback-only marking, readOnly as a hint and pitfalls such as REQUIRES_NEW in loops and HTTP calls inside a transaction.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "concept:spring-transaction-boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: predict self-invocation and propagation, trace the commit sequence, diagnose rollback-only, side effects before commit and connections held across remote calls.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Match requirements to REQUIRES_NEW, NESTED, MANDATORY, NOT_SUPPORTED; NESTED needs savepoints and works with JDBC transactions, not JPA by default.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Caught exception still rolls back: the inner proxy marks the shared transaction rollback-only and the outer commit throws UnexpectedRollbackException; reads code and log.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-004",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open answer on what readOnly does at Spring, Hibernate (manual flush), JDBC and database level, what it does not guarantee, and where to apply it; graded against a rubric.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric; one open question for the whole competency.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "A checked exception leaving a transactional method commits by default; rollbackFor or unchecked exceptions change that.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-006",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "An irreversible side effect (email) inside the transaction runs before the outcome is known; move it behind commit or use an outbox.",
+    "mode": "independent",
+    "limits": "Line-select; the learner does not design the fix.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "After-commit listener semantics: dropped without a transaction, runs on the committing thread, repository writes in it are not committed, and why an outbox is needed for must-happen effects.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Commit sequence: interceptor, BEFORE_COMMIT listener, flush, database commit, AFTER_COMMIT listener, connection release.",
+    "mode": "independent",
+    "limits": "Ordering recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-009",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Two concurrent withdrawals at REPEATABLE READ in Spring/PostgreSQL: the second transaction fails with a serialization error and the whole method must be retried outside the boundary.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-transactions-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Review of a transfer endpoint finds a self-invoked transactional helper so nothing is flushed, PII logging and a swallowed audit failure.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-jpa-011",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Retry up to three times with the retry coordinator outside the transaction and @Version on the entity.",
+    "mode": "independent",
+    "limits": "Fill-blanks with options; not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:databases-ops-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Little law: 1,200 requests per second holding a connection for 40 ms is 48 connections, three quarters of it waiting on a remote call inside the transaction.",
+    "mode": "independent",
+    "limits": "Numeric; the fix is stated in the explanation only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "question:spring-web-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A request that finds the pool exhausted waits up to connectionTimeout then fails, linking long transactions to pool starvation.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "flashcard:concept-spring-rollback-rules",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on default rollback rules for unchecked versus checked exceptions.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "flashcard:concept-spring-flush-vs-commit",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on the difference between flush and commit.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "lesson:transactions-and-concurrency-control",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Application segment: a Spring withdrawal at REPEATABLE READ (spring-transactions-009) after the database-level guided material.",
+    "mode": "guided",
+    "limits": "Spring appears in one segment only; the lesson is database-centred.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "primer:spring-hibernate/jpa-persistence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Entity states, dirty checking, flush versus commit, first and second level cache, lazy loading, equals/hashCode pitfalls, bulk statements bypassing the persistence context.",
+    "mode": "guided",
+    "limits": "Summary level; cascading and orphan removal are not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "flashcard:concept-spring-dirty-checking",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: why a changed managed entity is written without save().",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "A managed entity changed inside a transaction is updated at flush without save().",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-006",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What a setter does for managed, detached, transient and removed entities.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "An assigned UUID makes save() call merge, which issues a select before every insert; Persistable or a version attribute fixes it.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Entities with equals/hashCode on a generated id collapse in a HashSet and change hash after persist.",
+    "mode": "independent",
+    "limits": "Predict-output single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-010",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Hibernate ActionQueue executes inserts before deletes at flush, so a unique index rejects replace-by-remove-then-persist; reads SQL log and error.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on LazyInitializationException with open-in-view off: lazy proxies bound to a closed persistence context, and the trade-offs of turning OSIV on, going eager or using projections; rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "First-level versus second-level cache scope, opt-in caching and collections and query cache needing separate configuration.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-jpa-012",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer: one transaction for a 2-million-row job keeps every entity in the persistence context, so dirty checking per flush grows quadratically; flush and clear in batches.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "question:spring-transactions-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Hibernate side of readOnly: manual flush mode and read-only entities mean changes to managed entities are silently not written.",
+    "mode": "independent",
+    "limits": "Open question mapped here for one rubric item.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "primer:spring-hibernate/jpa-persistence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "N+1 and its fixes (join fetch, entity graph, @BatchSize, projection), collection fetch with limit applied in memory, batching needs sequence ids.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-jpa-001",
+    "dimensions": [
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Reads a SQL log showing one query plus one per order, and chooses a fix that keeps the 20-row limit in SQL for a paginated to-many association.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-jpa-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "IDENTITY ids force an insert per persist and disable JDBC batching; verify with Hibernate session statistics, not the SQL log.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-jpa-012",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Batch job slows down and exhausts memory because the persistence context grows; written explanation against a rubric.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-jpa-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Review finds an N+1 inside a loop, double arithmetic on money and a concatenated JPQL query; productionImplications recommend a query counter in tests.",
+    "mode": "independent",
+    "limits": "Line-select; the regression guard is only mentioned.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:databases-plans-010",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A JDBC BigDecimal bind makes the planner cast the indexed column to numeric, producing a full scan of 40 million rows.",
+    "mode": "independent",
+    "limits": "Single choice; JDBC binding, not Hibernate specific.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-web-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Little law pool sizing: 200 requests per second at 35 ms is 7 connections in use per instance.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:spring-jpa-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Second-level cache is opt-in per entity and does not cache collections or queries by default.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "exercise:exercise-sql-keyset-page",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Write a keyset-pagination query without OFFSET for the next page of a feed.",
+    "mode": "independent",
+    "limits": "Plain SQL, not an ORM or Spring Data pagination.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "concept:db-connection-pool",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Pool sizing with Little law, pool exhaustion from long transactions and pooler behaviour.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "lesson:web-state-configuration-and-logging",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Externalized configuration, delivery of changes to a running process, secrets supplied at run time, and a worked example of property precedence.",
+    "mode": "guided",
+    "limits": "Validation of requests is not part of the lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "concept:request-validation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Validate at the boundary on the server, list each invalid field in a 4xx, check that validation really runs (@Valid), enforce state-dependent rules in the domain.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "concept:application-configuration",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Precedence of property sources, how a changed value reaches a process, secrets outside source control.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "question:spring-web-009",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Constraint annotations on a request record are ignored because the @RequestBody parameter lacks @Valid; map the violation to a consistent 400.",
+    "mode": "independent",
+    "limits": "Line-select; no error-response design is assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "question:spring-container-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which source wins for server.port among jar file, profile file and environment variable.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "question:spring-container-009",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of an internal starter with typed @ConfigurationProperties, safe finite defaults and overridable beans, graded against a rubric.",
+    "mode": "independent",
+    "limits": "Configuration is one rubric item among platform concerns.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "question:spring-web-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Resource-server JWT validation: issuer, signature, expiry and the audience check that is not on by default.",
+    "mode": "independent",
+    "limits": "Trust-boundary validation of tokens, not request body validation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "question:spring-web-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Review finds the API key logged by a constructor and no timeouts on an outbound client.",
+    "mode": "independent",
+    "limits": "Line-select; secrets handling is one defect among three.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:spring-container-009",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on designing a shared starter for forty services: auto-configuration mechanism, back-off, typed properties, safe defaults and release risk of a platform artifact.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:spring-container-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Trade-off of lite versus full @Configuration mode and the hidden behaviour of inter-bean calls.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:spring-web-002",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Migrating to WebFlux while keeping blocking JPA repositories caps throughput at the number of event-loop threads.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:spring-web-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Virtual threads move the bottleneck to the connection pool; thread-pool properties stop having an effect.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:spring-jpa-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "When the second-level cache fits and what enabling it changes.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:arch-styles-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Source-code dependencies must point inward so the core does not import the JPA adapter.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; architecture module, single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:arch-styles-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "An ArchUnit rule that passes despite a violation because of package pattern semantics; expressing that the domain does not depend on Spring or JPA.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "resource": "question:patterns-creational-009",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on where run-time per-tenant selection belongs when dependency injection wires the graph once at startup.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; open question in the design-patterns module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "primer:databases/sql-modeling",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Normal forms, deliberate denormalization, constraints in the schema, NULL semantics.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "lesson:data-normalization-indexes-and-plans",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Functional dependencies, update, insert and delete anomalies and the split of one table into three, with a recall item on anomalies.",
+    "mode": "guided",
+    "limits": "Normalization part only; key and type choices are not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "lesson:data-relational-model-and-sql",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Tables, keys, bags versus sets and what a table promises about rows and columns.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-sql-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on storing category-specific attributes: EAV, JSON, wide table, table per category and a hybrid with GIN indexes and validation; rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed; the only open modelling question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-sql-009",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Match five bad rows to PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL and CHECK, including NULL behaviour of unique and check.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-sql-018",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "A composite-key table mixing student and course facts causes update, insertion and deletion anomalies; second normal form.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-sql-013",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "A SQL table is a bag with no row order unless a key and ORDER BY are declared.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-ops-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "PostgreSQL partitioned tables require the partition key in every primary key or unique constraint because there are no global indexes.",
+    "mode": "independent",
+    "limits": "Boolean.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-tx-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Foreign-key columns need an index; what an uncommitted child insert blocks on the parent in PostgreSQL and Oracle.",
+    "mode": "independent",
+    "limits": "Multi-select, expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:sysdesign-modeling-006",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Review of a reservation schema against invariants: a plain index does not enforce one active reservation per seat, money must be exact.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; system-design module line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:financial-precision-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Integer minor units versus NUMERIC for multi-currency amounts and what each leaves implicit.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; financial module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "question:databases-sql-006",
+    "dimensions": [
+      "H"
+    ],
+    "teaches": "Oracle stores an empty string as NULL, PostgreSQL does not; one explicit rule for no value across both.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "lesson:data-relational-model-and-sql",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Relational algebra to SQL, join fan-out, aggregates with NULL and HAVING, with a worked example of a revenue report that doubles and guided join row counts.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "primer:databases/sql-modeling",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Window functions and frames, CTE inlining versus MATERIALIZED, NULL three-valued logic and NOT IN trap.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A running balance repeats on peers because the default RANGE frame includes tied rows; use ROWS and a tiebreaker.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "NOT IN with a NULL in the subquery returns no rows; rewrite with NOT EXISTS.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A condition on the outer-joined table in WHERE turns a left join into an inner join; move it to ON.",
+    "mode": "independent",
+    "limits": "Predict-output.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Gaps and islands with ROW_NUMBER breaks on duplicate days; use DENSE_RANK.",
+    "mode": "independent",
+    "limits": "Predict-output.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "UNION versus UNION ALL versus join row counts on bags.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-017",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "COUNT, COUNT DISTINCT and SUM over NULLs with HAVING.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A CTE referenced twice is materialized in PostgreSQL so the account filter is not pushed down.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "question:databases-sql-006",
+    "dimensions": [
+      "H"
+    ],
+    "teaches": "Empty string equals NULL on Oracle but not on PostgreSQL.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-never-paid",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Write an anti-join query over customers and orders without losing customers who have no orders.",
+    "mode": "independent",
+    "limits": "Graded on data; negatives are provided.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-revenue-per-customer",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Left join with aggregates keeping zero-revenue customers.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-not-in-null",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "Repair a query that returns nothing because of one NULL in a NOT IN subquery.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-running-balance",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Running balance with a deterministic tiebreaker.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-longest-streak",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Gaps-and-islands longest streak with duplicate logins on one day.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-dedupe",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Set-based DELETE of case-insensitive duplicates keeping the lowest id.",
+    "mode": "independent",
+    "limits": "Single session; no concurrent retry behaviour.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "exercise:exercise-sql-upsert-counters",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "One-statement merge with ON CONFLICT, aggregating repeated keys first so the batch is safe to retry.",
+    "mode": "independent",
+    "limits": "Single session.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "lesson:transactions-and-concurrency-control",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G"
+    ],
+    "teaches": "ACID and commit path, lost update worked example (two withdrawals), guarded UPDATE, write skew and how to choose a fix.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "visualizer:transactions-isolation",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Run two transactions at three isolation levels and predict waits, re-reads and serialization failures; includes lost update and write skew.",
+    "mode": "guided",
+    "limits": "Single-row, two-transaction simulation of PostgreSQL semantics.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "primer:databases/transactions-isolation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Anomaly names, atomic UPDATE, FOR UPDATE and version column fixes, retry the whole transaction on 40001, constraints beat check-then-insert.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "At READ COMMITTED a waiting UPDATE re-evaluates its WHERE on the committed row and reports UPDATE 0; put the guard in the UPDATE.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which schedule loses an update (read, read, write, write).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Write skew at REPEATABLE READ leaves a team with no active approver; fix with SERIALIZABLE and retry or by locking the rows read.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Distinguishes write skew (different rows, overlapping reads) from lost update (same row).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Match concurrency problems to atomic UPDATE, FOR UPDATE, SKIP LOCKED, lock ordering and optimistic version checks.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-013",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Version check on write and what an update count of zero means.",
+    "mode": "independent",
+    "limits": "Fill-blanks with options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:databases-tx-008",
+    "dimensions": [
+      "C",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer on moving a transactional service from Oracle to PostgreSQL: statement-level atomicity, isolation mapping, lock waits, error codes and retries; rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:spring-jpa-004",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Lost update across an edit form needs the version the user saw to travel with the submission; locks and isolation do not span think time.",
+    "mode": "independent",
+    "limits": "Single choice, expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "question:testing-integration-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on proving a seat cannot be booked twice: concurrent test on real PostgreSQL, @Version semantics at READ COMMITTED.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; testing module, self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "exercise:exercise-sql-upsert-counters",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Atomic insert-or-update that avoids the select-then-write race.",
+    "mode": "independent",
+    "limits": "Executes in one session; cannot show concurrent interleaving.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "comparison:optimistic-vs-pessimistic-locking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Decision table for optimistic versus pessimistic locking by think time, contention and retry cost.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "lesson:transactions-and-concurrency-control",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Snapshots at each level in PostgreSQL, MVCC readers and writers, guided practice with databases-tx-002.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "visualizer:transactions-isolation",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Predict outcomes of interleavings at read committed, repeatable read and serializable.",
+    "mode": "guided",
+    "limits": "Single-row model.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "comparison:isolation-levels-compared",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "Decision table for level choice: read committed, snapshot, serializable, explicit locks.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-tx-002",
+    "dimensions": [
+      "C",
+      "D",
+      "H"
+    ],
+    "teaches": "What each isolation level means in PostgreSQL versus Oracle, including READ UNCOMMITTED mapping and SSI.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-tx-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Readers do not wait for writers in both engines; a plain SELECT returns the last committed version.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-tx-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Write skew under snapshot isolation.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-tx-006",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Match PostgreSQL SQLSTATE 40001, 25P02, 55P03 and Oracle ORA-08177, ORA-01555 errors to causes.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-tx-008",
+    "dimensions": [
+      "C",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer mapping Oracle and PostgreSQL isolation behaviour during a port.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-ops-009",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Where old row versions live: PostgreSQL heap and VACUUM versus Oracle undo.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-ops-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a vacuum log and pg_stat_activity to find the idle-in-transaction session holding the xmin horizon.",
+    "mode": "independent",
+    "limits": "Single choice with exhibits.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-ops-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Oracle ORA-01555 from fetch across commit with undo overwritten.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-ops-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "HOT updates, summarizing indexes and which columns block them.",
+    "mode": "independent",
+    "limits": "Expert multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:databases-plans-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Heap fetches persist because a stale snapshot holds the cleanup horizon.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "flashcard:concept-databases-mvcc-versions",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: where PostgreSQL and Oracle keep old versions.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "question:spring-transactions-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Same behaviour seen from Spring: serialization failure at REPEATABLE READ.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "visualizer:locks-deadlocks",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Row-lock compatibility, waits-for graph, deadlock_timeout, victim selection and how consistent lock ordering prevents the cycle.",
+    "mode": "guided",
+    "limits": "Simulation; no real lock-view output.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "primer:databases/transactions-isolation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Locks held to transaction end, long transaction means long lock, deadlock prevention by lock ordering.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-tx-010",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "A second UPDATE on a locked row waits until the first transaction ends, not until the statement ends.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-tx-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "SKIP LOCKED for queues, fixed lock order for transfers, FOR UPDATE for read-modify-write.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-tx-007",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Foreign-key child insert takes FOR KEY SHARE on the parent in PostgreSQL; unindexed foreign keys lock tables in Oracle.",
+    "mode": "independent",
+    "limits": "Expert multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-tx-006",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Classify lock timeout, deadlock and aborted-transaction errors by SQLSTATE and ORA code.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-migrations-003",
+    "dimensions": [
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open plan for adding a NOT NULL column: the DDL lock queue behind a long transaction and lock_timeout with retry; rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-migrations-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Plain CREATE INDEX blocks writes; foreign key and large UPDATE lengthen locks in a single transaction.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "comparison:optimistic-vs-pessimistic-locking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "When to hold locks versus detect conflicts.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "lesson:data-normalization-indexes-and-plans",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Index cost and benefit, index types, and a worked example of the column order of a composite index for tenant_id equality plus created_at range.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "primer:databases/indexing-plans",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "B-tree, hash, GIN, GiST, BRIN, composite order, partial and covering indexes, selectivity and function-on-column pitfalls.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-013",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What an index changes and costs on writes.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Pick GIN, GiST, BRIN, bitmap or B-tree for five access patterns.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-002",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Index (created_at, tenant_id) reads 21,634 pages for 1,840 rows; create (tenant_id, created_at).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-008",
+    "dimensions": [
+      "D",
+      "E",
+      "G"
+    ],
+    "teaches": "Complete a partial covering CONCURRENTLY index for latest open orders of a customer.",
+    "mode": "independent",
+    "limits": "Fill-blanks with options; not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Index-only scan still visits the heap until the visibility map is set by vacuum.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-006",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "B-tree differences between PostgreSQL and Oracle: NULL entries, skip scan.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-plans-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A function on the column defeats a plain index; expression index.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "question:databases-ops-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which updates avoid touching indexes (HOT) and why INCLUDE columns and partial predicates matter.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "comparison:btree-vs-hash-index",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "When a hash index is justified versus a B-tree.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "flashcard:concept-databases-index-only-scan",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on index-only scans and the visibility map.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "lesson:data-normalization-indexes-and-plans",
+    "dimensions": [
+      "A",
+      "B",
+      "H"
+    ],
+    "teaches": "Reading EXPLAIN, estimated versus actual rows, with application and transfer items (join that was fast yesterday, lookup scanning 40 million rows).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "primer:databases/indexing-plans",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "EXPLAIN versus EXPLAIN ANALYZE with BUFFERS, join algorithms, stale statistics and correlated columns.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Parallel seq scan with rows removed by filter reveals lower(email) predicate on an unusable index.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Nested loop with misestimated outer rows from correlated columns and per-loop timings; expert multi-select.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Heap Fetches equal to row count on an index-only scan.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Lossy bitmap heap blocks and rows removed by index recheck from work_mem.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Stale statistics after a bulk COPY produce a nested loop over 1.8 million rows; ANALYZE.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-010",
+    "dimensions": [
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "Type mismatch from a JDBC numeric bind causes a column cast and a full scan.",
+    "mode": "independent",
+    "limits": "Labelled as a transfer item in the lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-011",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Sort and hash join spills to temp files, read from buffer counts.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-plans-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Index-only scan heap fetches caused by a held-back cleanup horizon.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "question:databases-sql-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "CTE referenced twice is materialized and the account filter is not pushed down.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "flashcard:concept-databases-join-algorithms",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: when nested loop, hash join and merge join fit.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "primer:databases/migrations",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Flyway checksums, expand and contract, rename in steps, rewrites versus catalog changes, lock queue and lock_timeout, CONCURRENTLY and NOT VALID, batched backfills.",
+    "mode": "guided",
+    "limits": "No registry concept points to this primer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Order the steps of a zero-downtime column rename (add, dual-write, backfill, switch reads, drop).",
+    "mode": "independent",
+    "limits": "Ordering recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Editing an applied Flyway migration fails checksum validation, even for a comment.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I",
+      "F"
+    ],
+    "teaches": "Open plan for NOT NULL column plus index on 500 million rows: lock queue, lock_timeout, expand steps, batched backfill, CONCURRENTLY, NOT VALID check, rehearsal and rollback; rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed; the learner writes the plan but nothing is rehearsed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which schema changes the running version can live with (additive versus breaking).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Which statements rewrite the whole table (volatile default, integer to bigint).",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Flyway baseline, repair, outOfOrder and repeatable migrations.",
+    "mode": "independent",
+    "limits": "Matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-007",
+    "dimensions": [
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "ALTER TYPE ADD VALUE and use in one transaction fails with unsafe use of new value; split migrations.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Code review of a single-transaction migration finds blocking index build, foreign key validation and one huge UPDATE.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Leader and follower replication, lag, replication is availability not backup, consistency models, quorums; application item on read-your-writes on PostgreSQL.",
+    "mode": "guided",
+    "limits": "Failover and promotion are not a segment of their own.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "primer:databases/internals-operations",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Streaming replication is asynchronous by default, replicas lag, synchronous commit costs latency and availability, replication slots hold WAL.",
+    "mode": "guided",
+    "limits": "The primer itself states that failover and backup were not verified.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:databases-ops-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on stale reads from asynchronous replicas: mechanism, read-your-writes, measuring lag with pg_stat_replication, options with costs, LSN tokens, remote_apply, lag-aware routing.",
+    "mode": "independent",
+    "limits": "Self-assessed against a detailed rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:databases-ops-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Commit path with a synchronous standby: WAL flush, ship, standby flush, acknowledge.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:distsys-consistency-006",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Which mechanisms guarantee read-your-writes on an asynchronous PostgreSQL replica regardless of lag (LSN position tracking).",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; distributed-systems module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:sysdesign-modeling-008",
+    "dimensions": [
+      "D",
+      "G",
+      "H"
+    ],
+    "teaches": "API design for seeing your own order after 201 Created with 30 s replica lag: pass a WAL position token.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; system-design module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:infra-delivery-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A multi-zone primary with a synchronous standby and automatic failover protects against zone loss, not against replicated logical errors.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; infrastructure module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on proving RPO 1 minute and RTO 15 minutes for an asynchronous cross-region standby: RPO is lag at failure, staged exercises.",
+    "mode": "independent",
+    "limits": "Prompt, explanation and rubric read; SRE module, self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on active-active across regions: RTO and RPO, spectrum from backup-restore to active-active, data as the hard part.",
+    "mode": "independent",
+    "limits": "Prompt, explanation and rubric start read; system-design module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "comparison:replication-vs-partitioning",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "Replication gives survival and read capacity; partitioning gives size and write capacity.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "concept:replication",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: describe leader-follower replication, design a lag-tolerant read path, choose quorum sizes.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:sre-incidents-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Match RPO and RTO requirements for 2 TB PostgreSQL systems to nightly backup, PITR, standby or other strategies; replication does not undo a logical error.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; SRE module, matching recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:sre-incidents-007",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Worst-case PITR restore time: provisioning, base backup download and replaying 7 days of WAL, giving about 4 hours.",
+    "mode": "independent",
+    "limits": "Prompt and explanation read; SRE module, numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on measuring and exercising RPO and RTO that have never been tested.",
+    "mode": "independent",
+    "limits": "Rubric read; SRE module, self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on regional recovery options from backup and restore to active-active.",
+    "mode": "independent",
+    "limits": "Partly read; self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:infra-delivery-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Synchronous standby protects against zone loss, not dropped columns or bad deploys, which are replicated.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "States that replicas are not backups because a bad write or delete is replicated.",
+    "mode": "guided",
+    "limits": "Mentioned in a misconception, not taught.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:databases-ops-003",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "WAL is flushed at commit and data pages are written later; the mechanism that PITR replays.",
+    "mode": "guided",
+    "limits": "Durability only; archiving and restore are not discussed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "exercise:exercise-sql-reconciliation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Full outer join comparison of a ledger against bank lines to find missing and mismatched records.",
+    "mode": "independent",
+    "limits": "Financial reconciliation, not a database restore or corruption check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "concept:reconciliation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: classify breaks, control totals, completeness and accuracy proofs.",
+    "mode": "guided",
+    "limits": "Financial domain, only partly transferable to detecting silent data drift.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "concept:storage-and-durability",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Writes are durable only after fsync; flush settings determine what is lost on power failure.",
+    "mode": "guided",
+    "confidence": "semantic"
+  }
+]

@@ -26,20 +26,20 @@
       "idempotency"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None for the Mid-Senior expectation; incident audit may add production-diagnosis practice."
   },
   {
     "id": "C-MSG-IDEMPOTENT-CONSUMERS",
@@ -69,20 +69,20 @@
       "message-queue"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Add an executable exercise on concurrent check-then-act deduplication with a unique constraint."
   },
   {
     "id": "C-MSG-KAFKA-PARTITIONS-ORDERING",
@@ -110,20 +110,22 @@
       "consumer-groups-offsets"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-PARTITION-SKEW"
+    ],
+    "next": "None for Senior depth; optionally add a runnable partitioner or repartition-order exercise."
   },
   {
     "id": "C-MSG-CONSUMER-GROUPS-OFFSETS",
@@ -154,20 +156,23 @@
       "kafka-partitions-ordering"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "implementation",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED",
+      "GAP-MSG-CONSUMER-GROUP-DIAGNOSIS"
+    ],
+    "next": "Add an open or log-reading diagnosis question for a rebalance loop; check the rebalance-loop incident in the incident audit."
   },
   {
     "id": "C-MSG-OUTBOX-INBOX",
@@ -200,20 +205,22 @@
       "message-queue"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED"
+    ],
+    "next": "Add an executable outbox relay and inbox exercise; relay ordering and cleanup are only recognition-assessed."
   },
   {
     "id": "C-MSG-CDC-SCHEMA-EVOLUTION",
@@ -242,20 +249,24 @@
       "interfaces-and-contracts"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "practised",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-SEARCH-INDEXING",
+      "GAP-INCIDENT-SCHEMA-EVOLUTION",
+      "GAP-MSG-SCHEMA-EVOLUTION-CDC"
+    ],
+    "next": "Add schema-compatibility rollout and CDC-coupling content with a written classify-and-sequence exercise."
   },
   {
     "id": "C-MSG-RETRY-DLQ-POISON",
@@ -286,20 +297,22 @@
       "circuit-breakers"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED"
+    ],
+    "next": "Add an executable bounded-retry and dead-letter handler exercise; rest is adequately covered."
   },
   {
     "id": "C-MSG-REPLAY-RECOVERY",
@@ -328,20 +341,25 @@
       "consumer-groups-offsets"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "missing",
+      "I": "introduced",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-SEARCH-INDEXING",
+      "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY",
+      "GAP-INCIDENT-SCHEMA-EVOLUTION",
+      "GAP-MSG-REPLAY-REPROCESSING"
+    ],
+    "next": "Add a replay and offset-reset procedure with a written scenario on side effects and downstream load."
   },
   {
     "id": "C-MSG-BACKPRESSURE-LAG",
@@ -371,20 +389,22 @@
       "cascading-failure"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "practised",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-PARTITION-SKEW"
+    ],
+    "next": "None for Senior depth."
   },
   {
     "id": "C-MSG-BROKER-SELECTION",
@@ -411,19 +431,19 @@
       "append-only-log"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None for Senior depth; consider a case on when messaging is the wrong integration tool."
   }
 ]

@@ -1,0 +1,264 @@
+[
+  {
+    "id": "GAP-PROJECT-TRACING-LOGGING",
+    "title": "Observability in the projects is counters only: no structured logs, correlation or trace propagation",
+    "types": [
+      "G5",
+      "G7"
+    ],
+    "competencies": [
+      "C-REL-OBSERVABILITY-SIGNALS",
+      "C-REL-ALERTING-DESIGN",
+      "C-REL-RESILIENCE-PATTERNS"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Metrics are implemented and tested in rate-limiter (LimiterMetrics), event-pipeline (PipelineStatus) and satellite-telemetry (units and definitions); 'observability' self-review prompts exist in four projects; the Hibernate incident shows one trace; the sre primer and five questions cover tracing.",
+    "missing": [
+      "E",
+      "I"
+    ],
+    "evidence": "No reference artifact propagates a correlation id or trace context: satellite-telemetry reference code has no logging calls; event-pipeline logs only in KafkaConfig and OutboxRelay; no acceptance test checks a log line or header. Question sre-observability-002 (traces stop at a Kafka topic) and sre-observability-009 (span across an executor) assess the idea; nothing implements it. The production-engineering track states it has no tracing lesson or exercise, which this inspection confirms. Merged from GAP-REL-INSTRUMENTATION-PRACTICE (No executable practice for instrumentation, retries or breakers): All implementation items are completions or reviews that are not executed. The executable exercises in the Academy are SQL and Python only, and none covers a metrics counter with labels, correlation-id propagation, or a retry helper with tests. Projects may cover resilience; not audited here.",
+    "inspected": [
+      "project:satellite-telemetry",
+      "project:event-pipeline",
+      "project:rate-limiter",
+      "project:rate-limiter/operate",
+      "project:event-pipeline/operate",
+      "project:satellite-telemetry/review",
+      "incident:incident-hibernate-n-plus-one",
+      "question:sre-observability-007",
+      "question:sre-observability-009",
+      "question:distsys-resilience-005",
+      "question:distsys-resilience-006"
+    ],
+    "priority": "medium",
+    "rationale": "Observability is an essential mid-level competency; metrics are present, so the missing part is the cross-boundary correlation that the questions say is the common failure. Not critical because the tracing idea is already taught and asked.",
+    "interventions": [
+      "extend-project"
+    ],
+    "proposal": "Extend event-pipeline (outbox row, Kafka header, consumer log) to carry a trace id end to end, with one test that the consumer sees the id of the originating request.",
+    "phase": "7D",
+    "dependsOn": [],
+    "acceptance": "The outbox row stores the id, the relayed record carries it as a header and the consumer logs or exposes it; a test asserts it.",
+    "verification": "Run the extended reference and the incorrect variants; verify naming against the W3C Trace Context text.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "limitations": "A full OpenTelemetry stack (collector, backend) is not proposed; that would be unnecessary complexity."
+  },
+  {
+    "id": "GAP-PROJECT-SELF-REPORTED-WRITING",
+    "title": "Written project deliverables (ADRs, guarantees, policy choices) have prompts but no rubric and no assessed form",
+    "types": [
+      "G3",
+      "G14"
+    ],
+    "competencies": [
+      "C-ARCH-ADR-DECISIONS",
+      "C-SD-TRADEOFF-COMMUNICATION",
+      "C-LEAD-RFC"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "ferry-reservation asks for four ADRs and a trade-off analysis, satellite-telemetry for two ADRs and an operator list, rate-limiter and event-pipeline for a three-sentence guarantee; the workspace stores decision records; selfReview prompts per dimension exist.",
+    "missing": [
+      "I"
+    ],
+    "evidence": "The project architecture document states that decision records are the learner's own notes and are not evidence. The only assessed ADR content is arch-styles-006, a multi-select on what goes into an ADR. The six 'assessment' lists link one question each as recall, mechanism, diagnosis, trade-off and transfer, but no link asks the learner to write an ADR against a rubric.",
+    "inspected": [
+      "project:ferry-reservation/architecture",
+      "project:satellite-telemetry/review",
+      "project:rate-limiter/operate",
+      "project:event-pipeline/operate",
+      "project:ferry-reservation",
+      "project:satellite-telemetry"
+    ],
+    "priority": "medium",
+    "rationale": "The writing is already produced in the projects, so a rubric over existing deliverables is a very cheap way to add the I dimension. Impact limited by self-assessment.",
+    "interventions": [
+      "add-written-exercise"
+    ],
+    "proposal": "Add a short self-assessment rubric (context, options, decision, consequences, reversal conditions) to the ferry-reservation/architecture stage, using the open-question rubric mechanism.",
+    "phase": "7C",
+    "dependsOn": [],
+    "acceptance": "The stage shows a rubric and the learner records a self-rating per criterion before finishing.",
+    "verification": "Model ADR written for the reference and checked against the rubric; no executable verification.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "limitations": "Self-assessed; the Academy cannot judge the text."
+  },
+  {
+    "id": "GAP-PROJECT-PROFILING",
+    "title": "No project or exercise uses a profiler, GC log or flight recorder; JVM tuning is reasoned, not measured",
+    "types": [
+      "G5",
+      "G6",
+      "G7"
+    ],
+    "competencies": [
+      "C-PERF-PROFILE-CPU-HEAP",
+      "C-PERF-GC-BEHAVIOUR-TUNING",
+      "C-PERF-BENCHMARK-DESIGN",
+      "C-LANG-JVM-EXECUTION-AND-MEMORY"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Lesson processes-threads-and-jvm-memory teaches -Xmx versus container limit with a worked example (2 GiB container); primer java-jvm covers G1, ZGC, heap dumps, jcmd; java-gc-001..009 include a G1 log reading and a thread dump; incident-jvm-memory-leak gives heap-dump evidence; lru-cache/metrics has a hand-timed RecencyBench.",
+    "missing": [
+      "E",
+      "F",
+      "G"
+    ],
+    "evidence": "The java-backend track states that profilers, benchmarks and GC flags are not taught. RecencyBench is a manual experiment on one machine without a harness, and the experiment text says it does not separate cache misses, allocation and GC. Reading a GC log exists only as one expert question (java-gc-002). The claim that JVM tuning is wholly missing is therefore too broad: sizing and collector choice are taught; measurement practice is missing. Merged from GAP-LANG-JVM-TUNING-PRACTICE (JVM heap and GC tuning is read from logs but never practised as a measure-change-verify workflow): Previously reported gap: partially confirmed. Flags such as -XX:MaxRAMPercentage, InitiatingHeapOccupancyPercent, MaxGCPauseMillis, G1ReservePercent and ConcGCThreads do appear in java-jvm questions, but as items to read in a log or choose among. The primer only warns \"tuning flags before measuring\" as a pitfall. No resource I read walks a tuning decision end to end (state the goal, baseline, change one setting, re-measure) and java-gc-008 asks for it in an open answer without teaching it. Incidents were not read.",
+    "inspected": [
+      "lesson:processes-threads-and-jvm-memory",
+      "primer:java-jvm/gc-diagnostics",
+      "primer:java-jvm/jvm-runtime",
+      "incident:incident-jvm-memory-leak",
+      "project:lru-cache/metrics",
+      "specialization:java-backend",
+      "question:java-gc-001",
+      "question:java-gc-002",
+      "question:java-gc-008",
+      "question:java-gc-012",
+      "question:java-gc-013",
+      "question:java-runtime-001",
+      "question:java-runtime-003"
+    ],
+    "priority": "high",
+    "rationale": "C-PERF-PROFILE-CPU-HEAP is essential at senior level and has no practice that produces measured evidence. A small extension gives an executable opportunity without a new project.",
+    "interventions": [
+      "extend-project",
+      "improve-worked-example"
+    ],
+    "proposal": "Extend lru-cache/metrics with an optional experiment: run RecencyBench with -Xlog:gc and a JFR recording, and record allocation rate and pause time against size; add a worked example reading the output.",
+    "phase": "7D",
+    "dependsOn": [
+      "GAP-PERF-CPU-PROFILING"
+    ],
+    "acceptance": "The learner records GC count, pause time and allocation rate for two sizes and explains which hypothesis the data supports or rejects.",
+    "verification": "Run on JDK 21 on two sizes and quote the commands and ranges; state the platform, as the project does for other numbers.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "limitations": "Numbers vary by machine; a Linux run is already a backlog item for process-memory."
+  },
+  {
+    "id": "GAP-TRACK-MVCC-INTERNALS",
+    "title": "MVCC is well taught at snapshot level; version storage, vacuum and bloat rest on a primer and questions",
+    "types": [
+      "G2"
+    ],
+    "competencies": [
+      "C-DB-MVCC-ISOLATION"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Lesson transactions-and-concurrency-control teaches snapshots, per-statement versus per-transaction visibility, write skew and the effect of long transactions on VACUUM; visualizer transactions-isolation shows snapshots; concept mvcc has four objectives; questions databases-tx-004, databases-ops-001, -007, -008, -009 and databases-plans-012.",
+    "missing": [
+      "A",
+      "B",
+      "F"
+    ],
+    "evidence": "The backlog and the database-engineering track say MVCC is thin. Inspection shows the reader-writer and snapshot objectives (mvcc-readers-writers) are taught with worked examples and a visualizer, so the claim is largely refuted. What is only primer and question level: version storage, hot updates, cleanup horizon and bloat; no incident has a bloat or long-running-transaction cause (the incident list has none).",
+    "inspected": [
+      "lesson:transactions-and-concurrency-control",
+      "visualizer:transactions-isolation",
+      "concept:mvcc",
+      "specialization:database-engineering"
+    ],
+    "priority": "low",
+    "rationale": "The senior-essential part (visibility and isolation) is covered; the remainder is operational depth. An incident would teach it better than a visualizer.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Optional: one incident with a long idle transaction preventing vacuum and growing bloat, evidence from pg_stat_activity and table sizes.",
+    "phase": "7B",
+    "dependsOn": [],
+    "acceptance": "Learner identifies the old snapshot as the cause and the fix.",
+    "verification": "Evidence tables checked against PostgreSQL 17 documentation; a script reproducing the effect would strengthen it.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "Marked low because the existing mapping already satisfies the essential objective."
+  },
+  {
+    "id": "GAP-TRACK-MARITIME-TIMETABLING",
+    "title": "Maritime timetabling is absent, and the boundary rules say it should stay outside the Academy",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-CSF-ALGORITHM-DESIGN-CORRECTNESS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "The maritime-software scheduling stage uses priority queues, interval merging, dependency order (exercise-py-merge-intervals, exercise-py-deploy-order, design-job-scheduler) and ferry hold expiry; exercise-sql-double-booking detects overlapping intervals.",
+    "missing": [
+      "A"
+    ],
+    "evidence": "The track itself says real timetabling and route optimisation are not covered. Searching src/content for 'timetabl' finds only the track and the backlog. Timetabling is a specialist optimisation topic outside general backend engineering; the transferable parts (interval overlap, ordering, scheduling with expiry) are already exercised, and the track names its boundary. Specification section 35 asks maritime content to exercise transferable skills only.",
+    "inspected": [
+      "specialization:maritime-software",
+      "project:ferry-reservation/expire",
+      "design:design-job-scheduler"
+    ],
+    "priority": "outside-scope",
+    "rationale": "Rejected as an Academy gap: timetabling is specialist domain knowledge, not backend engineering; nothing transferable is missing.",
+    "interventions": [
+      "workplace-practice"
+    ],
+    "proposal": "No Academy content; keep the track's existing boundary note.",
+    "phase": "none",
+    "dependsOn": [],
+    "acceptance": "None; recorded so the rejection is traceable.",
+    "verification": "Not applicable: no content is proposed.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "limitations": "Recorded so the rejection is traceable."
+  },
+  {
+    "id": "GAP-TRACK-FINANCIAL-CAPSTONE",
+    "title": "The financial-systems track has no financial capstone: its capstone contains no payments or ledger",
+    "types": [
+      "G5",
+      "G8"
+    ],
+    "competencies": [
+      "C-SD-FINANCIAL-CORRECTNESS",
+      "C-DB-TRANSACTION-INVARIANTS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Money exercises (exercise-py-allocate, -money-value-object, -interest-half-even), designs double-entry-ledger, bank-transfer, payment-processing, financial-reconciliation, exercise-sql-running-balance and -reconciliation, ferry-reservation payments by idempotency key.",
+    "missing": [
+      "E"
+    ],
+    "evidence": "The track's capstone is event-pipeline and says 'the project contains no payments or ledger'; ferry-reservation's gateway is an in-memory simulation without refunds or reconciliation. Ledger invariants (entries sum to zero, append-only, derived balances) are assessed by design and SQL only. This is the only track whose capstone does not exercise its own domain invariants.",
+    "inspected": [
+      "specialization:financial-systems",
+      "project:event-pipeline",
+      "project:ferry-reservation/recovery",
+      "design:design-double-entry-ledger"
+    ],
+    "priority": "medium",
+    "rationale": "Important rather than essential: money arithmetic and idempotency are already practised, so the missing part is ledger invariants under concurrency. A smaller exercise is proposed first.",
+    "interventions": [
+      "add-code-exercise",
+      "add-project"
+    ],
+    "proposal": "First add a Code Lab exercise (postings must balance, a posting key makes retries idempotent, balances derived). Decide on a double-entry-ledger project only if the exercise proves insufficient; see candidate evaluation.",
+    "phase": "backlog",
+    "dependsOn": [],
+    "acceptance": "Exercise tests: unbalanced postings refused, duplicate key returns the same posting, balance equals the sum of postings.",
+    "verification": "content:exercises for the exercise; a project would need the full verification of the six.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "limitations": "A project is a large intervention and is recommended only conditionally."
+  }
+]

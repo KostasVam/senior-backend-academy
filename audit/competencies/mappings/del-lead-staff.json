@@ -1,0 +1,1536 @@
+[
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "question:leadership-collab-005",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Tell of a poorly defined problem: find the goal behind the request, identify and talk to stakeholders, agree success criteria, make a thin first slice, write down assumptions and open questions, make explicit scope decisions. Explanation gives the sequence; follow-ups cover contradictory stakeholders and a departing sponsor.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. The learner does not produce the question list, assumptions or scope document themselves.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "question:sysdesign-estimation-008",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Clarify the one-line brief for a loyalty-points service: which questions to ask, which answers change the design (consistency, refunds of spent points, scale, offline redemption), and how to record the result as a numbered requirement list with numbers.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Framed as a design interview with an interviewer, not negotiation with a stakeholder; staff-level lines on negotiating expensive requirements are single rubric items.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "primer:system-design/requirements-estimation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Teaches clarifying scope first, stating assumptions, and treating non-functional requirements as targets with values; lists the numbers that drive a design.",
+    "mode": "guided",
+    "limits": "Interview-oriented; does not teach agreeing scope with a product owner or writing acceptance criteria.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "primer:leadership/collaboration-influence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Key point on ambiguity: define the problem, list assumptions and unknowns, run a spike or experiment and agree a first increment instead of waiting or guessing.",
+    "mode": "guided",
+    "limits": "One bullet and one pitfall; no worked example.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "question:sysdesign-estimation-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Restate \"fast and always available\" as a measurable non-functional requirement with a measure, a place and a number.",
+    "mode": "independent",
+    "limits": "Single-choice recognition; supports recall only weakly.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-ESTIMATE",
+    "resource": "question:leadership-ownership-003",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Estimate under unknowns: name the unknowns that dominate uncertainty, give a range with assumptions, reduce uncertainty with a spike, separate estimate from target and commitment, re-estimate at checkpoints, report actual against estimate. Follow-ups: \"I need a date\" and estimating unfamiliar work.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. No estimate is actually computed by the learner.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-ESTIMATE",
+    "resource": "flashcard:concept-leadership-estimate-commitment",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Defines estimate (a prediction with uncertainty), target and commitment, and says to change scope, sequence or staffing instead of shrinking the estimate.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-ESTIMATE",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Key point on estimation: ranges with stated assumptions, split work to expose unknowns, update as you learn, raise a slipping date early with options.",
+    "mode": "guided",
+    "limits": "One bullet; no technique beyond ranges.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-ESTIMATE",
+    "resource": "question:leadership-delivery-006",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Re-estimate remaining work from observed progress rather than the original plan, tell stakeholders early with options (scope, date, approach, people), and avoid late staffing and overtime as the plan.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Covers forecast revision, not initial estimation, and not Staff-level calibration across teams.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-SEQUENCING",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "B",
+      "G",
+      "I"
+    ],
+    "teaches": "Studio: sequence a modernisation so each step is small, reversible and a state the system can rest in, moving behaviour before data; decisions on strangler versus rewrite and on modular monolith versus extraction with rubric items for resting states and stopping rules; learner writes decisions and workflows, then compares with the reference.",
+    "mode": "independent",
+    "limits": "Sequencing of a migration only, not of a feature; self-assessed against rubric and reference. Only the studio section, decisions, judgment, follow-ups and variants were read in full.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-SEQUENCING",
+    "resource": "question:leadership-delivery-002",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Propose a monolith decomposition: start from the goal, boundaries by evidence, data ownership, strangler extraction with a well-chosen first slice, stop criteria and milestones that each deliver value.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-SEQUENCING",
+    "resource": "question:leadership-delivery-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Order the steps of a zero-downtime record migration (dual write, backfill, reconcile, switch reads, stop dual writes, retire), each reversible until the last; follow-up on a 0.1% reconciliation difference.",
+    "mode": "independent",
+    "limits": "Auto-graded ordering question: recognition of a given step list.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-SEQUENCING",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Move thirty services to small independent deployments: one artefact per commit, progressive delivery, expand-and-contract schema changes, flags separating deployment from release, pilot team first.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Flags and compatibility conventions are rubric lines, not taught step by step.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-SEQUENCING",
+    "resource": "primer:leadership/delivery-incidents",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Leading a migration: end state and reason, reversible steps, old and new in parallel with verification, cut-over and rollback criteria, decommissioning.",
+    "mode": "guided",
+    "limits": "Migration-focused.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-RISK",
+    "resource": "question:leadership-ownership-006",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Prioritise three urgent requests by impact and risk (double payout as correctness and money risk), find interim mitigations, state what will not be done and when, keep risk acceptance with its owner, and communicate in writing.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Prioritisation case; no ranked risk register or spike is produced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-RISK",
+    "resource": "question:leadership-ownership-002",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Compare risks on both sides of a build-or-buy decision (lock-in, residency, key-person, underestimated scope) and reduce uncertainty inside two weeks with a proof of concept and a spike.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-RISK",
+    "resource": "question:leadership-delivery-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reduce the risk of changing a legacy system: understand first, characterization tests or shadow runs, small reversible steps, monitoring of the change in production, communicate risk.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-RISK",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Risk assessment names what could go wrong, likelihood and impact, and the choice to mitigate, accept, transfer or avoid, with early signals and a prepared fallback.",
+    "mode": "guided",
+    "limits": "One bullet; time-boxed spikes are not defined.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-DEBT",
+    "resource": "question:leadership-delivery-003",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Balance debt against delivery: describe debt by concrete cost, prioritise by cost and upcoming work, argue in business terms, keep delivering, measure before and after, take deliberate debt with a repayment trigger. Follow-ups: deliberate debt and \"no capacity for two quarters\".",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-DEBT",
+    "resource": "question:leadership-ownership-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Compute the payback of fixing a flaky pipeline: 12 engineers x 40 minutes = 8 hours a week, 75% recovered = 6 hours, 120 hours / 6 = 20 weeks; follow-up answers a product manager who wants it in eight weeks.",
+    "mode": "independent",
+    "limits": "One numeric calculation counting engineering time only; the numeric answer is auto-graded, the follow-up is not.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-DEBT",
+    "resource": "lesson:engineering-refactoring-and-code-review",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Defines refactoring as behaviour-preserving restructuring in small checked steps, characterization tests for untested code, separate commits, debt as a trade with interest; includes an executed Python worked example.",
+    "mode": "guided",
+    "limits": "Code-level refactoring; no cost-of-delay estimate and no cross-team debt.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-DEBT",
+    "resource": "flashcard:concept-arch-technical-debt-quadrant",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Classifies debt as deliberate or inadvertent and prudent or reckless; only deliberate and prudent debt is a conscious trade with a repayment plan.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-DEBT",
+    "resource": "question:patterns-applied-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Order the steps of introducing Strategy into an untested billing class: characterization tests first, then small steps, each state releasable.",
+    "mode": "independent",
+    "limits": "Auto-graded ordering; recognition of the right sequence, not performing the refactoring.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "B",
+      "G",
+      "I",
+      "F"
+    ],
+    "teaches": "Studio: staged data synchronisation, cut-over and rollback with one writer per dataset, a point after which rollback is no longer a route flip, idempotent consumers, reconciliation, a fallback window; four failure injections (changed captured table, CDC lag, duplicate approval, slow new service).",
+    "mode": "independent",
+    "limits": "Self-assessed against reference; communication to stakeholders and abort criteria are not asked of the learner. Injections were listed, not read in full.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "question:leadership-delivery-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Ordered steps of a zero-downtime migration with reversibility until the old store is gone; follow-up on a systematic 0.1% difference.",
+    "mode": "independent",
+    "limits": "Auto-graded ordering.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "question:arch-boundaries-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H"
+    ],
+    "teaches": "Modernise an integration database: find every consumer and writer, replace table integrations by contracts, strangler per capability, characterization tests of PL/SQL and triggers, CDC or outbox instead of dual writes, ownership of write-backs.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Rollback that works with schema changes (expand and contract), canary or staged rollout with automated analysis, pilot team and paved-road template measured with DORA metrics.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "question:leadership-delivery-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Lead a decomposition migration: strangler, data separation, parallel running for money, stop criteria; follow-up on pausing after two of five extractions.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "project:rest-api/schema",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner writes the first versioned Flyway migration with constraints and learns never to edit an applied migration.",
+    "mode": "independent",
+    "limits": "Only the creation of a first schema; no staged change, no expand and contract, no rollout.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "interview-scenario:monolith-decomposition",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal brief: start from the problem, seams by domain and data ownership, strangler with dual running and exit criteria, consider a modular monolith; pitfalls: big-bang rewrite, splitting by layer, ignoring shared tables.",
+    "mode": "guided",
+    "limits": "Talking points and pitfalls only; nothing is graded.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "question:leadership-ownership-001",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Define ownership as outcome (correct figures, reproducible, reconcilable), an unprompted action, operations (alerts on business signals, runbook, second on-call), and ownership that survives the owner; follow-ups on independence from one person and on stopping a release.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "interview-scenario:financial-engine-owner",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal of owning a calculation engine: correctness controls, rounding policy, reproducibility, corrections as new postings, communicating impact; pitfalls: happy path only.",
+    "mode": "guided",
+    "limits": "Talking points only; assembled from existing questions and designs.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F",
+      "I"
+    ],
+    "teaches": "Incident lab with written postmortem fields (impact, contributing factors, detection, corrective and preventive actions with owner and verification, follow-up) compared with a reference.",
+    "mode": "independent",
+    "limits": "Practises diagnosis and postmortem writing, not the ownership behaviours (runbook upkeep, action-item follow-through). Only the postmortem reference was read, not the whole lab; other labs not read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "question:sre-targets-003",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Treat alert quality as a continuing process: pages per shift, share needing action, owner and runbook per alert, error budget policy agreed with product.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Staff rubric lines only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Ownership is end to end: operations, cost, documentation and the people who inherit it; follow-through after launch.",
+    "mode": "guided",
+    "limits": "Summary-level teaching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OUTCOMES",
+    "resource": "question:leadership-ownership-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Turns \"the build is annoying\" into a payback period a product manager can weigh against features; follow-up argues against an eight-week objection.",
+    "mode": "independent",
+    "limits": "One cost calculation; not an outcome measure that is checked after release.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OUTCOMES",
+    "resource": "question:leadership-delivery-003",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rubric requires a before-and-after measure of whether debt work paid off, and a business-language case.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OUTCOMES",
+    "resource": "primer:leadership/delivery-incidents",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Measuring technical impact: tie work to latency, error rate, cost, lead time, incident count or developer hours with a baseline and a result.",
+    "mode": "guided",
+    "limits": "One bullet; no discussion of gaming or perverse incentives.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OUTCOMES",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Success measured by DORA metrics (deployment frequency, lead time, change failure rate, time to restore), with a red flag for frequency alone.",
+    "mode": "independent",
+    "limits": "Staff rubric line and a reading link; DORA is named, not taught.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OUTCOMES",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Proposes measurable milestones and decision points to continue or stop a modernisation; follow-up evaluates continue, change course or stop against agreed measures.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-MENTORING",
+    "resource": "question:leadership-collab-002",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Tell of helping an engineer grow through review: specific person, prioritised feedback with reasons, adapting when comments did not work, aiming at independence, an observable outcome for the person, scaling to guidelines.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. Outcome for the mentee cannot be verified.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-MENTORING",
+    "resource": "primer:leadership/collaboration-influence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Mentoring grows capability, not dependence: goals with the person, context, productive struggle, delegated visible work; mentoring by doing the work is a pitfall.",
+    "mode": "guided",
+    "limits": "Summary-level; no growth-plan or sponsorship content.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-MENTORING",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Give constructive feedback to a capable mid-level engineer who over-abstracts: acknowledge intent, explain with examples from this code, propose a concrete change, separate must-fix from preference.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Mentoring is incidental to a design-principles question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-REVIEW",
+    "resource": "lesson:engineering-refactoring-and-code-review",
+    "dimensions": [
+      "A",
+      "C",
+      "D"
+    ],
+    "teaches": "What a review adds beyond tests, small single-purpose changes, speed, comments about the code with reasons, blocking versus suggestion; application items on review size and on difficult feedback.",
+    "mode": "guided",
+    "limits": "Review tooling, approval rules and ownership files are not covered (the lesson says so).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-REVIEW",
+    "resource": "flashcard:concept-leadership-review-comments",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "A useful comment is about the code and consequences, explains why, states its weight; move to a conversation after two rounds.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-REVIEW",
+    "resource": "question:arch-principles-009",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Respond to a 2,400-line pull request mixing a rename, an upgrade and a feature: ask for it to be split.",
+    "mode": "independent",
+    "limits": "Single-choice recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-REVIEW",
+    "resource": "question:leadership-collab-002",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Review feedback and mentoring story with the difficult-feedback follow-ups.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-REVIEW",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Review a service with an interface per class: criteria for when an abstraction earns its cost, which to keep (ports) and which to remove, constructive tone, and a team convention (staff).",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. The learner describes the feedback; no real diff is supplied to comment on.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DISAGREEMENT",
+    "resource": "question:leadership-collab-001",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Disagree with a stakeholder about scope: state their interest, make the disagreement concrete with evidence, offer options, respect decision rights, commit after the decision, separate negotiable from non-negotiable. Follow-ups: being overruled and an option unsafe for customers' money.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DISAGREEMENT",
+    "resource": "question:leadership-ownership-007",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Decide between two senior engineers on a hard-to-reverse ledger design: agree criteria before options, each states the other's case, private conversations, cheap spike, record the decision and revisit conditions, give the losing side a meaningful role. Follow-ups: disengaged engineer, \"just vote\".",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Scenario is lead-level (the tech lead decides); disagreement between teams with no common authority is touched only in follow-ups.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DISAGREEMENT",
+    "resource": "flashcard:concept-leadership-interests-positions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Distinguishes position from interest: ask where the requirement comes from, then offer options.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DISAGREEMENT",
+    "resource": "question:leadership-collab-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Escalate transparently as a prioritisation question to a shared manager, not as a complaint, when another team postpones needed work.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "question:leadership-collab-007",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Explain a trade-off to a non-technical decider: translate to money, customers, risk and time; two or three options with consequences and a recommendation; honest uncertainty; short with depth on request; record the accepted risk. Follow-ups: \"give me one number\", executive overrules.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. No actual note or update is written.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "question:leadership-ownership-006",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Communicate a prioritisation decision in writing to product, security and the manager, with reasoning, trade-offs and dates.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Respond to a CTO's \"make it active-active so this never happens again\": turn it into recovery targets, lay out options with costs and a phased recommendation.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Staff-level framing, but the communication is described, not written.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "primer:leadership/collaboration-influence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Communicating trade-offs: tailor to audience, lead with the decision and impact, options with cost, risk and timeline, a recommendation, no jargon.",
+    "mode": "guided",
+    "limits": "Summary-level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "question:leadership-collab-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Which practices make a cross-team proposal succeed: problem first, alternatives including doing nothing, who decides and when comments close, impact per consumer; no recommendation and hidden risks hurt.",
+    "mode": "independent",
+    "limits": "Multiple-choice recognition; follow-up on a silent consuming team is not graded.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "question:leadership-collab-003",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Working group and a written RFC with a comment period and visible changes in response to comments; content of the standard; sponsorship and a decision forum.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. RFC is one step in an influence story, not the object of the question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "question:arch-styles-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "What belongs in an ADR and how the ADR log is kept (append-only, superseded not edited); follow-up on keeping ADRs from becoming bureaucracy.",
+    "mode": "independent",
+    "limits": "Multiple-choice recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "flashcard:concept-arch-adr",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "ADR contents: context, decision, status, consequences, alternatives; superseded rather than edited.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "project:ferry-reservation/architecture",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Learner writes four ADRs (style, expiry, locking, payment) with context, alternatives, consequences and conditions that would change the answer, using the Academy's ADR fields or template.",
+    "mode": "independent",
+    "limits": "An ADR record, not an RFC: no goals and non-goals, rollout, or reviewer feedback to incorporate; self-review only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "project:satellite-telemetry/review",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Learner writes ADRs on invalid messages and on storage and retention, each naming the rejected alternative and the condition that would change the decision.",
+    "mode": "independent",
+    "limits": "Same limits as the ferry architecture stage.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-RFC",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Studio decision records (alternatives, reasoning, consequences, risks, open questions, revisit when) against rubric criteria with staff-level items such as who owns finishing and a stopping rule.",
+    "mode": "independent",
+    "limits": "Studio decisions are structured fields judged by the learner; not a free-form proposal for reviewers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-ARCH-REVIEW",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Review an architecture document's claim (RPO 1 minute, RTO 15 minutes): treat as unproven, find missing dependencies (secrets, DNS TTL, capacity of 2 pods), plan staged exercises, fencing and failback.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Reviews a claim about a design rather than returning a ranked list of concerns on a design document.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-ARCH-REVIEW",
+    "resource": "question:distsys-consistency-003",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Act as reviewer of a design sentence (\"CP database, so consistency is solved\"): correct CAP, decide consistency per operation, name the real invariant.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. One sentence reviewed, not a full document.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-ARCH-REVIEW",
+    "resource": "question:arch-boundaries-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Assess an architect's four-entity-service proposal over a shared schema, then draw boundaries with criteria and ownership.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-ARCH-REVIEW",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Review feedback on over-abstraction with a distinction between must-fix and preference.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-ARCH-REVIEW",
+    "resource": "project:ferry-reservation/architecture",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Learner defends and self-reviews their own design in review style: module and transaction boundaries, locking, expiry, idempotency.",
+    "mode": "independent",
+    "limits": "Self-review of own work; no design by someone else is reviewed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INFLUENCE",
+    "resource": "question:leadership-collab-003",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Influence without authority: start from shared evidence, learn each team's constraints, co-create with a working group, pave the road with tooling, pilot, sponsorship, exceptions, measure adoption. Follow-ups: sceptical team lead and incidents after the standard.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INFLUENCE",
+    "resource": "question:leadership-collab-006",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Understand why another team ranks the work low, make the ask specific and cheaper, escalate as a prioritisation question, keep the relationship; follow-ups on a contribution that causes an incident and on building your own.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INFLUENCE",
+    "resource": "interview-scenario:migration-standards",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal brief for a cross-team database migration standard: expand and contract, CI guardrails, short standard, pilot team, measure adoption.",
+    "mode": "guided",
+    "limits": "Talking points only; nothing is graded.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INFLUENCE",
+    "resource": "primer:leadership/collaboration-influence",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Influence without authority is built from credibility, written proposals, design reviews, early involvement and following through on small commitments.",
+    "mode": "guided",
+    "limits": "Summary-level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "question:leadership-ownership-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Reversibility drives process: criteria before options, middle paths (append-only ledger with outbox), cheap spike, a named decider, decision record with revisit signals.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Lead-level scope.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "question:leadership-ownership-005",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "A wrong decision of the learner: fair account of the reasoning then, how it showed, change of course versus sunk cost, written decision record with \"revisit if\" conditions.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "question:leadership-ownership-002",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Build versus buy as a decision: requirements first, total cost, evidence within two weeks, one-page recommendation with conditions that would change it, reversibility.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Four studio decisions with alternatives, rubric levels and revision after injections; superseding instead of editing.",
+    "mode": "independent",
+    "limits": "Technical decisions in one scenario; no explicit decider or escalation path to record.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Four studio decisions (publication mechanism, checkout coordination, partition key, idempotency); the coordination decision includes a staff-level criterion tying the choice to team ownership and release independence.",
+    "mode": "independent",
+    "limits": "Read decisions and judgment only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DECISIONS",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Decision-making: problem and constraints, real alternatives including nothing, explicit criteria, record why in an ADR; match effort to reversibility.",
+    "mode": "guided",
+    "limits": "Summary-level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DEPENDENCIES",
+    "resource": "question:leadership-collab-006",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Make a dependency specific (what, by when, consequence if late), reduce the cost of the ask, prepare alternatives that decouple, escalate transparently with the other team; systemic improvement is a staff line.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. No dependency list or dates are produced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DEPENDENCIES",
+    "resource": "question:leadership-collab-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Impact per consuming team and a period producing both event formats make a cross-team proposal agreeable.",
+    "mode": "independent",
+    "limits": "Multiple-choice recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DEPENDENCIES",
+    "resource": "specialization:staff-engineering",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "Stage \"Cross-team dependencies and system evolution\": every service boundary is a team boundary; synchronous calls couple teams in time, events decouple at a cost; practise naming dependencies in larger designs.",
+    "mode": "guided",
+    "limits": "Reuses existing designs; no commitment tracking or negotiation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-DEPENDENCIES",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Studio checkout-coordination decision with a staff criterion about team ownership, release independence and scale, and an injection on a breaking event schema.",
+    "mode": "independent",
+    "limits": "Technical coupling between services; the teams and their dates are not modelled.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "question:leadership-delivery-001",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Lead an incident: explicit roles, mitigate before diagnosing, fixed-interval updates, timeline and decision log, care with financial data, blameless review with few owned dated actions, sharing across teams. Follow-ups: senior manager directing the channel, a skipped documented step.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "flashcard:concept-leadership-mitigate-first",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Mitigate before root-cause analysis; roll back, disable a flag, fail over or pause a consumer first.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "flashcard:concept-leadership-blameless-postmortem",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Blameless means analysing how the system allowed the failure, with owned and dated actions; it does not mean no accountability.",
+    "mode": "guided",
+    "limits": "Flashcard recall only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "interview-scenario:production-failures",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal of leading the response to a payments latency incident: roles, hypothesis-driven investigation, blameless postmortem with owned actions.",
+    "mode": "guided",
+    "limits": "Talking points only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Written postmortem with blameless impact, contributing factors, detection and owned actions, compared with a reference.",
+    "mode": "independent",
+    "limits": "Postmortem only: no incident-lead role, status updates or stakeholder communication in the lab. Only the postmortem reference was read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-VISION",
+    "resource": "specialization:staff-engineering",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Extension stage \"Architectural strategy and trade-offs\" reuses project reviews and the monolith design; its boundaries state that finishing it does not show Staff-level competence.",
+    "mode": "guided",
+    "limits": "Teaches trade-off framing for one system, not a multi-year strategy for an area.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-VISION",
+    "resource": "question:arch-styles-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Staff-labelled criteria: incremental path that keeps delivering value, evidence that would change the recommendation, decision recorded with measurable outcomes.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Single-system recommendation for 24 engineers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-VISION",
+    "resource": "question:arch-boundaries-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Boundaries with criteria, incremental path, alignment with teams, prerequisites and conditions under which fewer services would be better.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-VISION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Staff-labelled judgment: justify the end state and the stopping point with transition and stall costs, accept a modular monolith if evidence supports it.",
+    "mode": "independent",
+    "limits": "One system, one plan; no principles or policy that guide other teams' decisions.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-VISION",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Staff-labelled criteria: phased recommendation tied to agreed targets and proven by failover drills.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PLATFORM-STRATEGY",
+    "resource": "question:infra-delivery-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Staff-labelled criterion: relate managed versus self-hosted to where the team creates value and to whether a platform team exists that would shift the economics.",
+    "mode": "independent",
+    "limits": "One rubric line, not a platform-scope question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PLATFORM-STRATEGY",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Paved-road pipeline template and pilot team for thirty services owned by six teams.",
+    "mode": "independent",
+    "limits": "Template named as a mechanism; interface, support burden and adoption by internal users are not taught.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PLATFORM-STRATEGY",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Design of a shared notification platform replacing per-team provider integrations; a check that product teams do not reach into the platform's stores.",
+    "mode": "independent",
+    "limits": "Technical design only; whether to build a platform and how it serves its users is not asked. Brief read, not the whole design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Respond to an 18-month rewrite with a feature freeze: safety net first, separate platform upgrade from architecture, incremental strangler, justify when a rewrite is right, milestones, and the follow-up on continue, change course or stop.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "question:arch-boundaries-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Modernise an order system five others integrate with through tables: sequence by risk and value, people side (owners, deadlines, funding to finish, progress measures).",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. People side is a single rubric line.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "question:leadership-delivery-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Decomposition proposal with stop criteria and the follow-up \"nine months in, two of five extractions done, the business is impatient\".",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "A",
+      "B",
+      "G",
+      "I"
+    ],
+    "teaches": "Studio with the three variants (strangler, modular monolith first, branch by abstraction), resting states, who owns finishing and a stopping rule; follow-up \"CTO wants servicing and ledger extracted to finish the job\".",
+    "mode": "independent",
+    "limits": "Single-team technical plan; sponsors, funding, glue work and a multi-quarter roadmap are not asked.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "specialization:staff-engineering",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Migration stage: old and new side by side, outbox-style consistency, rollback at every step, with the boundary that it reuses material only.",
+    "mode": "guided",
+    "limits": "Collects existing resources; adds no new teaching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-STANDARDS",
+    "resource": "question:leadership-collab-003",
+    "dimensions": [
+      "A",
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Standard for database migrations across six teams: evidence, learn first, co-create, paved road (CI linter in warning mode), pilot, exception process, named owner and measures.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-STANDARDS",
+    "resource": "interview-scenario:migration-standards",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal: expand and contract default, CI guardrails, pilot team, measure adoption and incidents; pitfalls: mandating without tooling.",
+    "mode": "guided",
+    "limits": "Talking points only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-STANDARDS",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Staff-labelled criterion: turn a review disagreement into a team convention (guideline, examples, architecture tests).",
+    "mode": "independent",
+    "limits": "One rubric line.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-STANDARDS",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Controls as code: approvals and separation of duties satisfied by the pipeline rather than a release manager.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-DEV-PRODUCTIVITY",
+    "resource": "question:leadership-ownership-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Quantify time lost to a flaky pipeline and payback of the fix.",
+    "mode": "independent",
+    "limits": "Supplied numbers; the learner does not find where time is lost.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-DEV-PRODUCTIVITY",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Manual test day and fortnightly releases replaced by independent deployments; success on DORA metrics.",
+    "mode": "independent",
+    "limits": "Delivery pipeline, not an investigation of developer friction.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-COST",
+    "resource": "question:infra-delivery-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Managed versus self-hosted PostgreSQL and Kafka: total cost including engineering hours, on-call, restore tests and egress; follow-up on a bill three times the estimate.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-COST",
+    "resource": "question:leadership-ownership-002",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Three-year cost comparison of build and buy including exception UI, maintenance, integration and exit.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-COST",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Cost of a second full-capacity region, cross-region transfer and operational complexity weighed against recovery targets.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Cost is one of several criteria; no cost model is built.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-BUILD-BUY",
+    "resource": "question:leadership-ownership-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Reconciliation build versus buy: core versus context, total cost of ownership, evidence in two weeks, one-page recommendation, anti-corruption layer and exit terms; follow-ups: what would justify building, vendor triples price.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-BUILD-BUY",
+    "resource": "question:infra-delivery-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Managed versus self-hosted: explicit criteria, what the managed service does not take over, concrete lock-in, an ADR with revisit conditions.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-BUILD-BUY",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Build what is core, buy or adopt commodity; weigh total cost, differentiation, integration, lock-in, exit path and capacity to operate.",
+    "mode": "guided",
+    "limits": "Summary-level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PORTFOLIO",
+    "resource": "question:leadership-ownership-006",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Three urgent requests and capacity for one: assess by impact and risk, find interim controls, state what is deferred and when; staff line on why requests collide and planning buffers.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Team-level, three items; no cross-team portfolio.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PORTFOLIO",
+    "resource": "primer:leadership/ownership-decisions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Prioritisation with impact, effort, risk and deadlines in a transparent way, including saying no or later with reasons shared.",
+    "mode": "guided",
+    "limits": "Summary-level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-PORTFOLIO",
+    "resource": "question:leadership-delivery-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Choose which debt items to pay by cost and by upcoming work, and consciously leave others.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Staff-labelled criteria: fencing and failback, who decides to fail over, recovery as a recurring practice with tracked gaps and funding.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "question:sre-targets-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "SLIs and SLOs for a settlement pipeline; staff: for money, completeness must end at 100% through reconciliation and repair, ownership and agreeing SLOs with finance.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "question:sre-targets-003",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Alert quality as a continuing process and an error budget policy agreed with product.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F",
+      "I"
+    ],
+    "teaches": "Postmortem reference names systemic contributing factors (shared client defaults multiplied across layers, no budgets or breakers) and preventive actions across services.",
+    "mode": "independent",
+    "limits": "One incident; no pattern analysis across several incidents. Only the postmortem reference was read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Multi-region options as a spectrum from backup and restore to active-active, residual risk accepted, failover drills.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ADOPTION-OUTCOMES",
+    "resource": "question:leadership-collab-003",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Pilot team, warnings before enforcement, help for teams far from the standard, measure share of services on the pipeline and migration incidents, named owner. Follow-ups: \"this slows us down\" and two incidents after publication.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. Adoption outcomes themselves are external evidence.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ADOPTION-OUTCOMES",
+    "resource": "interview-scenario:migration-standards",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Rehearsal: measure adoption and incidents before and after; pitfall: declaring success at publication.",
+    "mode": "guided",
+    "limits": "Talking points only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ADOPTION-OUTCOMES",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Pilot team and paved-road template measured with DORA metrics.",
+    "mode": "independent",
+    "limits": "Rubric line.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ADOPTION-OUTCOMES",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluate whether to continue, change course or stop against measures agreed at the start.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ORG-COMM",
+    "resource": "question:leadership-collab-007",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Explain a trade-off to a non-technical decision maker; record the decision and accepted risks.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ORG-COMM",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Respond as the staff engineer to a CTO request: ask for targets, options and costs, phased recommendation, prove with drills.",
+    "mode": "independent",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Organizational constraints (headcount, deadlines, politics) are not part of the rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ORG-COMM",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Frame the recommendation for leadership in terms of risk, cost and value rather than technical preference.",
+    "mode": "independent",
+    "limits": "One staff-labelled rubric line.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-ORG-COMM",
+    "resource": "question:sre-targets-008",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Agree SLOs with finance and set ownership and a policy against silent skips.",
+    "mode": "independent",
+    "limits": "One staff-labelled rubric line.",
+    "confidence": "semantic"
+  }
+]

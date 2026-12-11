@@ -27,20 +27,23 @@
       "financial-invariants"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED",
+      "GAP-DESIGN-LINKAGE"
+    ],
+    "next": "None; designs should provide practised requirements work."
   },
   {
     "id": "C-SD-CAPACITY-ESTIMATION",
@@ -70,20 +73,22 @@
       "latency-throughput"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "n/a",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "n/a",
+      "F": "introduced",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
+      "I": "introduced",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-SD-ESTIMATION-ASSUMPTIONS"
+    ],
+    "next": "Add an open estimation task where the learner supplies assumptions and draws a design conclusion."
   },
   {
     "id": "C-SD-DATA-API-MODELLING",
@@ -117,20 +122,20 @@
       "normalization"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None; API evolution and error design are assessed in the networking-api module."
   },
   {
     "id": "C-SD-STORAGE-CHOICES",
@@ -162,20 +167,24 @@
       "time-space-tradeoff"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-REVIEW-PROVENANCE",
+      "GAP-DESIGN-SEARCH-INDEXING",
+      "GAP-SD-STORAGE-BREADTH"
+    ],
+    "next": "Extend storage choice beyond relational, wide-column and Redis (search, object store, document, time-series)."
   },
   {
     "id": "C-SD-SCALING-PARTITIONING",
@@ -209,20 +218,23 @@
       "rate-limiting"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-REVIEW-PROVENANCE",
+      "GAP-SD-PARTITIONING-OPEN-DESIGN"
+    ],
+    "next": "Add an open partitioning design question covering key choice, hot keys and rebalancing."
   },
   {
     "id": "C-SD-FAILURE-BOUNDARIES",
@@ -257,20 +269,22 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED"
+    ],
+    "next": "None in questions; incidents should add practised diagnosis."
   },
   {
     "id": "C-SD-FINANCIAL-CORRECTNESS",
@@ -304,20 +318,24 @@
       "decimal-arithmetic"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-REVIEW-PROVENANCE",
+      "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY",
+      "GAP-TRACK-FINANCIAL-CAPSTONE"
+    ],
+    "next": "None."
   },
   {
     "id": "C-SD-OPERABILITY-SECURITY-COST",
@@ -349,20 +367,22 @@
       "security-principles"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "missing",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "missing",
+      "G": "practised",
+      "H": "missing",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-SD-OPERABILITY-SECURITY-COST"
+    ],
+    "next": "Add a concept and an open design-review task on operability, security and cost."
   },
   {
     "id": "C-SD-TRADEOFF-COMMUNICATION",
@@ -393,19 +413,24 @@
       "architecture-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
+      "A": "introduced",
       "B": "n/a",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "assessed",
       "E": "n/a",
       "F": "n/a",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED",
+      "GAP-DESIGN-LINKAGE",
+      "GAP-PROJECT-SELF-REPORTED-WRITING",
+      "GAP-SD-TRADEOFF-SPOKEN"
+    ],
+    "next": "Spoken trade-off communication cannot be observed; rely on written rubric answers and designs."
   }
 ]

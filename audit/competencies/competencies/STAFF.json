@@ -27,20 +27,22 @@
       "architecture-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "mentioned",
+      "B": "missing",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-STAFF-STRATEGY-WRITING"
+    ],
+    "next": "Add a Staff case study producing a short technical strategy (diagnosis, guiding principles, choices, what it rules out)."
   },
   {
     "id": "C-STAFF-PLATFORM-STRATEGY",
@@ -66,20 +68,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "mentioned",
+      "B": "missing",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-STAFF-SCOPE",
+      "GAP-DESIGN-TENANT-ISOLATION",
+      "GAP-STAFF-PLATFORM-STRATEGY"
+    ],
+    "next": "Add a concept and a case on platform scope, internal users as customers and support burden."
   },
   {
     "id": "C-STAFF-MODERNIZATION",
@@ -108,20 +114,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-STAFF-MODERNIZATION-LEADERSHIP"
+    ],
+    "next": "Add a multi-quarter roadmap deliverable with funding, sponsorship, glue work and exit criteria for the legacy system."
   },
   {
     "id": "C-STAFF-STANDARDS",
@@ -150,20 +158,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-STAFF-SCOPE",
+      "GAP-STAFF-ADOPTION-PLAN"
+    ],
+    "next": "Add an exercise drafting a guardrail with exception process and adoption measures."
   },
   {
     "id": "C-STAFF-DEV-PRODUCTIVITY",
@@ -190,20 +201,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "mentioned",
+      "B": "introduced",
+      "C": "missing",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "n/a",
+      "H": "missing",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-OUTCOME-METRICS",
+      "GAP-DESIGN-STAFF-SCOPE"
+    ],
+    "next": "Add a case where the learner finds the largest source of lost developer time from supplied data and proposes an intervention."
   },
   {
     "id": "C-STAFF-COST",
@@ -229,20 +243,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-STAFF-SCOPE",
+      "GAP-STAFF-COST-ANALYSIS"
+    ],
+    "next": "Add a concept and a numeric cost-comparison exercise (infrastructure, operations, people) at expected and growth load."
   },
   {
     "id": "C-STAFF-BUILD-BUY",
@@ -260,9 +277,9 @@
     "importance": "important",
     "expectedFrom": "staff",
     "expectations": {
-      "senior": "Evaluates a library or service for their task.",
-      "lead": "Chooses and justifies technologies for a project with a clear comparison.",
-      "staff": "Leads technology choices for the team's area and records them."
+      "senior": "Evaluates a library or managed service for a project with a clear comparison of capability, cost and operational burden.",
+      "lead": "Makes and records the technology choices for the team's effort and owns their consequences.",
+      "staff": "Shapes technology choices that several teams will live with, weighing total cost of ownership, lock-in and exit cost over years, and sets the criteria others use to decide."
     },
     "sources": [
       "staffeng",
@@ -271,20 +288,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-STAFF-SCOPE",
+      "GAP-LEAD-RFC-WRITING",
+      "GAP-STAFF-COST-ANALYSIS"
+    ],
+    "next": "Add a written decision-record exercise comparing build, adopt and buy across several teams."
   },
   {
     "id": "C-STAFF-PORTFOLIO",
@@ -300,9 +321,9 @@
     "importance": "important",
     "expectedFrom": "staff",
     "expectations": {
-      "senior": "Prioritizes their own tasks.",
-      "lead": "Prioritizes work within a project and argues for it with trade-offs.",
-      "staff": "Prioritizes the team's backlog between delivery, debt and operations."
+      "senior": "Argues for priorities within their own project with explicit trade-offs.",
+      "lead": "Balances the team's backlog between delivery, technical debt and operations.",
+      "staff": "Prioritizes technical investments across several teams or an area, compares unlike options by risk and expected value, and is willing to stop work that no longer pays off."
     },
     "sources": [
       "staffeng",
@@ -311,20 +332,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-PORTFOLIO"
+    ],
+    "next": "Add an exercise that ranks 6 to 8 competing investments across teams and explains what is deferred."
   },
   {
     "id": "C-STAFF-RISK-RELIABILITY",
@@ -343,9 +366,9 @@
     "importance": "important",
     "expectedFrom": "staff",
     "expectations": {
-      "senior": "Fixes the causes of incidents in their own service.",
-      "lead": "Owns the reliability of what they build and acts on postmortem findings.",
-      "staff": "Owns the team's reliability roadmap and tracks follow-ups."
+      "senior": "Owns the reliability of what they build and acts on postmortem findings.",
+      "lead": "Owns the team's reliability roadmap and tracks follow-ups to completion.",
+      "staff": "Identifies classes of risk that recur across services, sets a multi-quarter reliability strategy and the standards that reduce them, and measures whether incidents actually fall."
     },
     "sources": [
       "google-sre-book",
@@ -354,20 +377,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER",
+      "GAP-STAFF-SYSTEMIC-RISK"
+    ],
+    "next": "Add a case that analyses several incidents and near misses into a prioritised reliability programme with leading indicators."
   },
   {
     "id": "C-STAFF-ADOPTION-OUTCOMES",
@@ -386,9 +412,9 @@
     "importance": "essential",
     "expectedFrom": "staff",
     "expectations": {
-      "senior": "Adopts changes introduced by others.",
-      "lead": "Introduces a change in their own team and shows its effect.",
-      "staff": "Drives adoption inside the team's area and with neighbouring teams."
+      "senior": "Introduces a change in their own team and shows its effect.",
+      "lead": "Drives a change through the team and neighbouring teams, handling objections.",
+      "staff": "Plans adoption of a change across many teams, with sponsors, early adopters, migration support and success measures, and decides from evidence whether to continue, adjust or stop."
     },
     "sources": [
       "staffeng",
@@ -397,20 +423,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-ADOPTION-PLAN",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add an adoption-plan deliverable (users, sponsors, obstacles, support, adoption and outcome measures)."
   },
   {
     "id": "C-STAFF-ORG-COMM",
@@ -428,9 +457,9 @@
     "importance": "essential",
     "expectedFrom": "staff",
     "expectations": {
-      "senior": "Explains their work to peers.",
-      "lead": "Explains risk to non-engineers and writes design proposals.",
-      "staff": "Facilitates decisions in the team and represents it to others."
+      "senior": "Explains risk and trade-offs to non-engineers and writes design proposals.",
+      "lead": "Facilitates decisions in the team and represents it to other teams.",
+      "staff": "Communicates a technical strategy to engineering and business leaders, adapts it to organizational constraints and timing, and gets decisions made that span several teams."
     },
     "sources": [
       "staffeng",
@@ -439,19 +468,25 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-LEAD-RFC-WRITING",
+      "GAP-LEAD-STAKEHOLDER-NOTE",
+      "GAP-STAFF-ORG-CONSTRAINTS",
+      "GAP-STAFF-STRATEGY-WRITING",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add a one-page strategy summary exercise for a non-technical decider with stated organizational constraints."
   }
 ]

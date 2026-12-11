@@ -26,20 +26,23 @@
       "time-space-tradeoff"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "practised",
+      "G": "missing",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
+      "GAP-PERF-METHOD-LESSON"
+    ],
+    "next": "Add a short methodology lesson that reuses existing diagnosis questions; see GAP-PERF-METHOD-LESSON."
   },
   {
     "id": "C-PERF-PROFILE-CPU-HEAP",
@@ -71,20 +74,23 @@
       "memory-hierarchy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "practised",
+      "G": "missing",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-PERF-CPU-PROFILING",
+      "GAP-PROJECT-PROFILING"
+    ],
+    "next": "Teach CPU sampling profilers and flame graphs; see GAP-PERF-CPU-PROFILING."
   },
   {
     "id": "C-PERF-GC-BEHAVIOUR-TUNING",
@@ -114,20 +120,22 @@
       "managed-memory-leak"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-PROJECT-PROFILING"
+    ],
+    "next": "None."
   },
   {
     "id": "C-PERF-THREAD-DUMP-SATURATION",
@@ -160,20 +168,22 @@
       "deadlock"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "practised",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-THREAD-POOL-STARVATION"
+    ],
+    "next": "None; hands-on dump reading awaits incident coverage."
   },
   {
     "id": "C-PERF-NETWORK-LATENCY-ANALYSIS",
@@ -207,20 +217,22 @@
       "network-diagnostic-tools"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-PERF-LATENCY-ATTRIBUTION"
+    ],
+    "next": "Add a written latency-attribution case with trace and timing output; see GAP-PERF-LATENCY-ATTRIBUTION."
   },
   {
     "id": "C-PERF-QUEUEING-TAIL-LATENCY",
@@ -253,20 +265,20 @@
       "rate-limiting"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "inspected",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None; an open-model load simulation could add practice later."
   },
   {
     "id": "C-PERF-BENCHMARK-DESIGN",
@@ -297,20 +309,23 @@
       "deterministic-tests"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-PERF-BENCHMARK-PRACTICE",
+      "GAP-PROJECT-PROFILING"
+    ],
+    "next": "Add measurement noise and uncertainty reporting; see GAP-PERF-BENCHMARK-PRACTICE."
   },
   {
     "id": "C-PERF-CAPACITY-COST-TRADEOFFS",
@@ -342,19 +357,22 @@
       "host-resource-monitoring"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-OBSERVABILITY-PLATFORM",
+      "GAP-PERF-CAPACITY-COST"
+    ],
+    "next": "Add cost modelling against headroom; see GAP-PERF-CAPACITY-COST."
   }
 ]

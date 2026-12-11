@@ -28,20 +28,20 @@
       "time-space-tradeoff"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None needed for Senior; optionally add measured evidence (profile or query counts) to one complexity case."
   },
   {
     "id": "C-CSF-DATA-STRUCTURE-SELECTION",
@@ -74,20 +74,22 @@
       "heap-priority-queue"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-FREQUENCY-SKETCHES"
+    ],
+    "next": "Extend the concept with frequency sketches (Count-Min, heavy hitters) so the expert open case is taught as well as tested."
   },
   {
     "id": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
@@ -123,20 +125,23 @@
       "loop-invariants"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-CORRECTNESS-ARGUMENTS",
+      "GAP-TRACK-MARITIME-TIMETABLING"
+    ],
+    "next": "Add one written exercise that asks for an invariant or exchange argument, not only a code or a line choice (GAP-CSF-CORRECTNESS-ARGUMENTS)."
   },
   {
     "id": "C-CSF-DISCRETE-MATH-REASONING",
@@ -167,20 +172,22 @@
       "loop-invariants-and-induction"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-CORRECTNESS-ARGUMENTS"
+    ],
+    "next": "Add a short written task that asks the learner to state and justify an invariant or induction step (GAP-CSF-CORRECTNESS-ARGUMENTS)."
   },
   {
     "id": "C-CSF-NUMERIC-REPRESENTATION",
@@ -212,20 +219,20 @@
       "rounding-modes"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None needed; optionally add a diagnosis case that starts from a reconciliation mismatch."
   },
   {
     "id": "C-CSF-HASHING-AND-PARTITION-KEYS",
@@ -257,20 +264,22 @@
       "counting-and-collisions"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-PARTITION-SKEW"
+    ],
+    "next": "Optionally add a small executable exercise on applying a stable partition hash and measuring skew."
   },
   {
     "id": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
@@ -297,20 +306,22 @@
       "multicore-memory-ordering"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE"
+    ],
+    "next": "Add open explain-in-your-words questions on cache lines, locality and false sharing (GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE)."
   },
   {
     "id": "C-CSF-OS-PROCESS-MEMORY-MODEL",
@@ -344,20 +355,22 @@
       "cpu-scheduling"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE"
+    ],
+    "next": "Add open recall questions on threads versus processes, virtual versus resident memory and signals (GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE)."
   },
   {
     "id": "C-CSF-OS-FILES-IO-DURABILITY",
@@ -389,20 +402,22 @@
       "unix-signals"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE"
+    ],
+    "next": "Add open recall on descriptors, page cache and fsync, and one hands-on descriptor or durability task (GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE)."
   },
   {
     "id": "C-CSF-NETWORK-FOUNDATIONS",
@@ -430,19 +445,21 @@
       "network-diagnostic-tools"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE"
+    ],
+    "next": "Add one executable CIDR and routing exercise and an open explain-the-path question (GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE)."
   }
 ]

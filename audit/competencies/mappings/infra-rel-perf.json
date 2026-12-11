@@ -1,0 +1,1907 @@
+[
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Kernel boundary, file descriptors and their limits, SIGTERM/SIGKILL and graceful shutdown with a worked example of a container killed on every deploy, and CPU scheduling with limits.",
+    "mode": "guided",
+    "limits": "Read by segment structure and key passages, not every line. No coverage of the OOM killer outside the JVM lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "lesson:linux-shell-files-and-host-tools",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Paths, links, inodes, deleted-but-open files, shell redirection and exit status (worked example of a green CI step on a failed build), environment inheritance, reading load average and free memory.",
+    "mode": "guided",
+    "limits": "Host inspection only; no strace/lsof or ulimit tuning; read by structure and opening segments.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:infra-containers-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads the symptom (full 30 s Terminating, no shutdown logs) and finds that a shell wrapper is PID 1 so SIGTERM never reaches the JVM; fix is exec form.",
+    "mode": "independent",
+    "limits": "Single choice; recognition of the cause among options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:infra-containers-015",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Interprets df versus du after deleting a log that a process still holds open, and what to do (truncate or restart).",
+    "mode": "independent",
+    "limits": "Single choice with exhibits.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:sre-incidents-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Interprets a load average of 12 on 4 cores with idle CPUs and D-state processes as I/O wait, because Linux counts uninterruptible tasks in the load.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:sre-incidents-013",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads free, buff/cache and available to reject a false low-memory page; alert on available memory and swap activity.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:java-runtime-017",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Diagnoses \"Too many open files\" from descriptor count versus RLIMIT_NOFILE and a socket leak, in a JVM process.",
+    "mode": "independent",
+    "limits": "Single choice; lives in the java-jvm module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:sre-incidents-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "SIGQUIT makes HotSpot print a thread dump without stopping the process; take several dumps before restarting.",
+    "mode": "independent",
+    "limits": "True/false: recognition only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "flashcard:concept-infra-pid-1-signals",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on why the application must be PID 1 (exec form) to receive SIGTERM.",
+    "mode": "independent",
+    "limits": "Flashcard self-check counts only as introduced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "primer:infrastructure/containers",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Namespaces and cgroups, layers and layer-cache ordering, multi-stage builds, secrets surviving in layers, digest versus tag, exec form and PID 1, memory limits and JVM headroom for non-heap memory.",
+    "mode": "guided",
+    "limits": "No seccomp/capabilities/rootless runtime depth.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "lesson:processes-threads-and-jvm-memory",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Budget method for a JVM inside a container limit (heap plus metaspace, stacks, code cache, direct buffers); OOMKilled exit 137 with a healthy heap; worked example sizing -Xmx in 2 GiB.",
+    "mode": "guided",
+    "limits": "JVM only; Python runtime not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-009",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "After CPU limit removal the JVM sees all 16 node CPUs and sizes GC and compiler threads and ForkJoin parallelism accordingly; links cgroup CPU limit to runtime ergonomics.",
+    "mode": "independent",
+    "limits": "Expert difficulty, but a single-choice question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-kubernetes-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Requests drive scheduling and QoS, a CPU limit throttles, a memory limit OOM-kills; multi-select scenario.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:sre-incidents-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads kubectl describe and heap metrics of a restarting JVM pod to attribute OOMKilled to off-heap (direct buffer) growth with -Xmx close to the limit.",
+    "mode": "independent",
+    "limits": "Single choice; diagnosis with a given exhibit.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-003",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: restructures a single-stage Spring Boot image (multi-stage, cache order, minimal pinned runtime base, non-root, layered jar, exec-form entrypoint) against a rubric.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric; image build, not cgroup behaviour.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Containers on one host share one kernel; images differ only in user space.",
+    "mode": "independent",
+    "limits": "Recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:infra-containers-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Sixteen runnable threads on four cores are time-sliced; the scheduler, not the thread count, bounds throughput.",
+    "mode": "independent",
+    "limits": "Recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "question:java-runtime-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A container killed for memory while the heap is healthy: whole-process footprint versus -Xmx.",
+    "mode": "independent",
+    "limits": "Overlaps sre-incidents-006.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "flashcard:concept-infra-requests-vs-limits",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on requests versus limits and the CPU throttle versus OOM kill consequences.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "primer:infrastructure/kubernetes",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Reconciliation model, three probe roles, requests/limits and QoS, CrashLoopBackOff reading, HPA arithmetic and delay, graceful shutdown ordering, ConfigMap and Secret delivery.",
+    "mode": "guided",
+    "limits": "Primer has no worked example; PDB, topology spread and scheduling failures are only in question explanations.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads kubectl describe (exit 143, probe failures, events) to find that an eager liveness probe kills a slow-starting app; fix is a startup probe.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the Pod deletion sequence: marking, parallel preStop and endpoint removal, SIGTERM, grace period, SIGKILL.",
+    "mode": "independent",
+    "limits": "Ordering: recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes the HPA replica count from utilisation measured against requests.",
+    "mode": "independent",
+    "limits": "Numeric; does not touch autoscaling failure modes.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the Service selector pinned to the old version label, causing an outage at the end of a successful rollout.",
+    "mode": "independent",
+    "limits": "Line-select on a manifest.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-011",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: availability during node drains with PodDisruptionBudgets, topology spread, honest readiness, graceful shutdown and how budgets can block drains.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Two restart reasons in one pod: a liveness kill of the app and an OOMKill of the sidecar, read from per-container termination data.",
+    "mode": "independent",
+    "limits": "Multi-select with exhibits.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "question:infra-kubernetes-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "StatefulSet scale-down retains PVCs under default retention policy.",
+    "mode": "independent",
+    "limits": "Recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "flashcard:concept-infra-probe-roles",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on what each of the three probes does when it fails.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Build once and promote the same immutable artifact, Jenkins and GitHub Actions at definition level, feature-flag deploy versus release.",
+    "mode": "guided",
+    "limits": "Pipeline security, flakiness and integration strategy are not taught here.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: replaces a bi-weekly manual release for thirty services with build-once digest promotion, automated gates, contract tests, progressive delivery, expand-and-contract migrations and flags.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric; design on paper.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads two pipeline logs showing one commit with two image digests (moving base tag, unpinned dependencies) to explain a staging-versus-production difference.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-delivery-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Pipeline security: unpinned third-party actions, pull_request_target with secrets, OIDC instead of long-lived cloud keys.",
+    "mode": "independent",
+    "limits": "Multi-select; recognition of risks.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-containers-017",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A CI step that stays green because a pipe returns the last command status; shows why pipelines need pipefail.",
+    "mode": "independent",
+    "limits": "Shell-level, not pipeline-level design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "resource": "question:infra-containers-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Rebuilt images differ because the apt package index moves; reproducibility needs pinning.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Rolling, blue-green, canary and flag-based release with rollback cost, both-versions-run compatibility and expand-and-contract migrations.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "lesson:linux-shell-files-and-host-tools",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Deployment strategies and rolling-update settings segment with practice items (choose a strategy by risk and cost, maxSurge/maxUnavailable).",
+    "mode": "guided",
+    "limits": "One segment of a longer lesson; read by structure only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-delivery-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Matches four release situations to rolling, canary, blue-green and flag strategies by exposure, rollback speed and cost.",
+    "mode": "independent",
+    "limits": "Matching: recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-delivery-002",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Completes maxSurge 2, maxUnavailable 0 and minReadySeconds for a service with no spare capacity.",
+    "mode": "independent",
+    "limits": "Fill-in YAML, not an executable or verified rollout.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:sre-incidents-009",
+    "dimensions": [
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "A canary comparison is invalid when both versions share a saturating database pool; reads the connection column to choose rollback over promotion.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:databases-migrations-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Expand-and-contract column rename so every running and rollback version stays compatible with the schema.",
+    "mode": "independent",
+    "limits": "Ordering; lives in the databases module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:databases-migrations-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which schema changes the previous application version survives during a rolling release.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-delivery-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of progressive delivery with automatic rollback criteria and decoupled schema changes.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "resource": "question:infra-kubernetes-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Outage after a successful rollout because the Service selector includes the old version label.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Declarative IaC with state, plan review before apply and drift from manual console changes, in one bullet and one pitfall.",
+    "mode": "guided",
+    "limits": "No modules, state locking detail, destructive-change handling or environment parity.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-005",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Explains refresh, plan and apply in a declarative tool, and why a manual rule added during an incident is reverted by the next apply unless the configuration is updated.",
+    "mode": "independent",
+    "limits": "Single question on Terraform; recognition of the right action.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "flashcard:concept-infra-iac-drift",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on drift and why a console hot-fix is risky.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "resource": "question:infra-delivery-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Environment inconsistency from a non-reproducible build rather than from configuration; relevant to parity.",
+    "mode": "independent",
+    "limits": "Concerns artifacts, not provisioning.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "lesson:web-state-configuration-and-logging",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Externalised configuration, precedence worked example (jar, profile file, environment), when a changed value reaches a running process, and the ConfigMap-to-environment-variable case.",
+    "mode": "guided",
+    "limits": "Read by structure and key passages; secrets handling is thin here.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "primer:infrastructure/kubernetes",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "ConfigMap and Secret injection, base64 not encryption, etcd encryption at rest, subPath refresh behaviour.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:infra-kubernetes-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Environment variables from a ConfigMap are fixed at container start; a restart is needed.",
+    "mode": "independent",
+    "limits": "True/false.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:infra-kubernetes-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Who can read a Kubernetes Secret: etcd without encryption, anyone able to create a Pod, anyone with list.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:infra-containers-008",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Finds credentials leaking through build arguments, a copied credentials file and a layer; deleting later does not remove them.",
+    "mode": "independent",
+    "limits": "Line-select code review.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:security-crypto-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: responds to a secret committed eight months ago: assume compromise, rotate, check audit logs for misuse, inject at run time, prevent recurrence.",
+    "mode": "independent",
+    "limits": "Self-assessed; belongs to the security module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "resource": "question:security-crypto-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses secret delivery through a manager with workload identity instead of environment files or images.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "primer:infrastructure/delivery-cloud",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Managed versus self-hosted: backups, patching and failover bought at higher unit cost and less control; zones and regions.",
+    "mode": "guided",
+    "limits": "Failure semantics, quotas and maintenance windows of managed services are not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "question:infra-delivery-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: managed or self-hosted PostgreSQL and Kafka for six engineers, using criteria, total cost, concrete duties of self-hosting, what managed services do not take over, and lock-in.",
+    "mode": "independent",
+    "limits": "Self-assessed; one scenario.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "question:infra-delivery-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "What a synchronous multi-zone setup protects against and what it does not (region loss, logical corruption).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "primer:sre/observability",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Metrics, logs and traces, W3C traceparent and async-hop propagation, RED and USE, cardinality, percentiles from histograms, alert on symptoms.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-001",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Why averaged per-instance p99 is wrong, worked numerically, and how summed histogram buckets with histogram_quantile give the fleet quantile.",
+    "mode": "independent",
+    "limits": "Single choice; the explanation is the worked example.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer: why traces stop at a Kafka topic; context in record headers, thread-bound context lost at the outbox relay and consumer pool, persisting context with the outbox row, batch links.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric; expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads instrumentation artefacts: capped p99 at the top finite bucket, extrapolated increase(), stale MDC on pooled threads, label explosion.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-006",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Request id in a ContextVar across executor submit, asyncio.to_thread and create_task; context copies versus not.",
+    "mode": "independent",
+    "limits": "Python transfer of the same propagation problem.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-007",
+    "dimensions": [
+      "D",
+      "E",
+      "F"
+    ],
+    "teaches": "Finds sum-before-rate and label-mismatch defects in recording and alerting rules.",
+    "mode": "independent",
+    "limits": "Line-select, not executed against Prometheus.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "What a classic histogram can and cannot tell: exact ratios at bucket bounds, interpolated quantiles, series cost.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-009",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Completes an OpenTelemetry span with makeCurrent, context wrap for the executor hand-off, recordException and setStatus.",
+    "mode": "independent",
+    "limits": "Fill-in-blanks, not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "flashcard:concept-sre-label-cardinality",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on bounded label cardinality.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "primer:sre/reliability-targets",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "SLI as good over valid events, SLO versus SLA, error budget in minutes and requests, measure where the user is, burn rate, dependency arithmetic.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-001",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Worked error-budget arithmetic: 20 percent failures for 45 minutes against 99.95 percent over 30 days is about 42 percent of the budget.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Why an internal SLO is tighter than the contractual SLA.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-006",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Orders the steps to introduce an SLO: journeys, SLI specification, baseline, target and policy, then alerts.",
+    "mode": "independent",
+    "limits": "Ordering.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer: defines freshness, completeness and correctness SLIs for an event-driven settlement pipeline, ties an objective to the business deadline, and explains why total message lag missed both incidents.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric; transfer from request-driven SLIs.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "question:sre-targets-002",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Availability of a serial chain with one redundant tier, with where to spend reliability effort.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "lesson:distributed-systems-basics",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Availability, nines and dependencies with the worked example of whether a chain can reach 99.95 percent.",
+    "mode": "guided",
+    "limits": "Does not cover SLI choice or budget policy.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "flashcard:concept-sre-sli-slo-sla",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on SLI, SLO and SLA.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "primer:sre/reliability-targets",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Burn-rate alerting with multiple windows, alert fatigue, page only when urgent, actionable and needing a human.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "question:sre-targets-003",
+    "dimensions": [
+      "B",
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: redesigns noisy alerts (40 pages a week, a 0.4 percent incident that never paged) with SLO symptoms, burn rate 14.4 and 6 multi-window pages, ticket tiers and runbooks; quantifies both failures.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "question:sre-observability-007",
+    "dimensions": [
+      "D",
+      "E",
+      "F"
+    ],
+    "teaches": "Spots the recording and alerting rule errors that cause false pages at every deploy and a ratio dividing a series by itself.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "question:sre-incidents-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "When only p99 moved and the median is flat, slice by pod and endpoint instead of scaling or paging on aggregates.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "flashcard:concept-sre-burn-rate",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on burn rate 1 and 14.4.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "primer:sre/incident-recovery",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Incident commander roles, mitigate before diagnosing, runbooks, safe production debugging and capturing dumps before restart.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:sre-incidents-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders first actions: triage, declare, single commander, mitigate by rollback, communicate, verify.",
+    "mode": "independent",
+    "limits": "Ordering: recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:sre-incidents-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Chooses the next diagnostic step from aggregate dashboards: slice the tail by pod and endpoint, open a slow trace.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:sre-incidents-009",
+    "dimensions": [
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Rolls back a canary whose connection pool saturates at about 54 percent v2 share; reads resource saturation, not only the control comparison.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:sre-incidents-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Capture thread dumps with SIGQUIT before restarting a hung JVM.",
+    "mode": "independent",
+    "limits": "True/false.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:java-gc-004",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads three thread dumps ten seconds apart: 199 threads blocked on one monitor held by a thread in a native socket read.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "question:leadership-delivery-001",
+    "dimensions": [
+      "C",
+      "I"
+    ],
+    "teaches": "Open behavioural answer: roles, mitigation first, stakeholder updates, blameless postmortem and followed-up actions.",
+    "mode": "independent",
+    "limits": "Self-assessed narrative about the learner own experience.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "primer:sre/incident-recovery",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Root cause analysis rarely finds one cause; five whys and timelines; trigger, latent defect and slow detection as separate factors.",
+    "mode": "guided",
+    "limits": "A few sentences; no technique worked through.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "question:sre-incidents-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Ranks postmortem actions by whether they change the system for an incident caused by a manual migration.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "question:java-gc-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a G1 log to find that promotion outran marking during an import and picks the action the evidence supports.",
+    "mode": "independent",
+    "limits": "Diagnosis in one subsystem.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "question:sre-incidents-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Hypothesis testing against evidence: OOMKilled, flat heap, growing direct buffers.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "question:sre-incidents-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Explains why a canary comparison misled: a shared database made the versions dependent.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "primer:sre/incident-recovery",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Blameless framing, postmortem content and owned dated actions; pitfalls of human error endings and untracked actions.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "question:sre-incidents-004",
+    "dimensions": [
+      "B",
+      "C",
+      "D"
+    ],
+    "teaches": "Chooses the action that changes the system (migrations only through the pipeline with an automated lock check) over reminders, wiki notes and retraining.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "question:leadership-delivery-001",
+    "dimensions": [
+      "C",
+      "I"
+    ],
+    "teaches": "Open answer about running a blameless postmortem and following actions through.",
+    "mode": "independent",
+    "limits": "Self-assessed behavioural story, not a written postmortem.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "flashcard:concept-sre-blameless-postmortem",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on what makes a postmortem blameless.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "Breaker states and settings, timeout plus bulkhead nesting, queue growth when a dependency slows to 2 seconds, a worked example to sustained overload, retry multiplication, backpressure transfer.",
+    "mode": "guided",
+    "limits": "Read by structure and key passages.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "primer:distributed-systems/resilience",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Deadlines, bounded jittered retries on idempotent calls, breakers, bulkheads, backpressure and load shedding.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:distsys-resilience-004",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: fail open or fail closed per check in a payment gateway using cost of wrong allow versus wrong reject and reversibility.",
+    "mode": "independent",
+    "limits": "Self-assessed; lives in distributed-systems.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:distsys-resilience-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: bounded queues, 429/503 with Retry-After, idempotent device retries with jitter, durability, for an ingestion pipeline that falls over under load.",
+    "mode": "independent",
+    "limits": "Self-assessed; expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:distsys-resilience-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Retries multiply across four layers (3 x 4 x 2 and so on) so one failing dependency receives a storm.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:distsys-resilience-014",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A breaker never opens at night because minimumNumberOfCalls is not reached within the window.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Little law: threads held by a dependency that stops answering, with retries doubling the wait.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:concurrency-executors-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: a fixed pool with unbounded queue turned a slow partner into an outage; bound the queue, reject, add timeouts, choose a rejection policy.",
+    "mode": "independent",
+    "limits": "Self-assessed; lives in concurrency.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "primer:sre/incident-recovery",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "RPO and RTO, backups versus replicas, restore testing, immutable separate-domain copies, PITR with base backup plus WAL archive.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "question:sre-incidents-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses the cheapest strategy per RPO/RTO: nightly backup, PITR, synchronous replication, warm standby.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "question:sre-incidents-007",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Worst-case PITR restore time from weekly base backups and WAL replay: about four hours, WAL replay dominates.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: proves a regional recovery objective never exercised with measurement definitions, staged exercises, and hidden dependencies (regional secrets manager, DNS TTL, secondary capacity).",
+    "mode": "independent",
+    "limits": "Self-assessed; expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "resource": "flashcard:concept-sre-restore-testing",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check card on why an unrestored backup is a hypothesis.",
+    "mode": "independent",
+    "limits": "Flashcard self-check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "primer:sre/incident-recovery",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Runbook linked from the alert and tested, ownership via roles; no readiness review as such.",
+    "mode": "guided",
+    "limits": "A runbook bullet only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "question:sre-incidents-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Uncovers readiness gaps before an objective is claimed: secondary capacity, regional secrets, DNS TTL, allow-lists, staged exercises.",
+    "mode": "independent",
+    "limits": "Framed as disaster recovery, not a launch review.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "question:sre-targets-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Prerequisites for a first chaos experiment: SLIs per group, abort condition, blast radius, error budget available.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OPERATIONAL-READINESS",
+    "resource": "question:sre-targets-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Capacity check for peak with a zone lost and 20 percent headroom, a readiness input.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "primer:system-design/scaling-tradeoffs",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Identify the bottleneck by measurement before acting; golden signals; the usual order of scaling moves.",
+    "mode": "guided",
+    "limits": "Written for design interviews; no baseline or one-variable-at-a-time method.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "primer:sre/observability",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "RED versus USE to localise, percentiles instead of means.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:sysdesign-scaling-001",
+    "dimensions": [
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a stepped load test: find where throughput stops following offered load, then the resource at its limit (6,000 provisioned IOPS) with a growing queueing indicator.",
+    "mode": "independent",
+    "limits": "Single choice; database bottleneck only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:java-gc-008",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer: before switching to ZGC, correlate spikes with GC logs, safepoints, CPU throttling, other pauses, JFR on one timeline; refuses an unsupported optimisation.",
+    "mode": "independent",
+    "limits": "Self-assessed against rubric; JVM-centred.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:testing-async-002",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open answer: rejects a load-test p99 by identifying closed-loop coordinated omission and proposing an open model.",
+    "mode": "independent",
+    "limits": "Self-assessed; lives in testing.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:sre-incidents-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Isolates a subset (one pod) by slicing instead of guessing a global cause.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:java-gc-011",
+    "dimensions": [
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Estimates allocation rate from a GC log as a first measurement.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "primer:java-jvm/gc-diagnostics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Heap dump with MAT dominator tree and retained size, thread dumps, JFR as low-overhead recording.",
+    "mode": "guided",
+    "limits": "No sampling CPU profiler, flame graph or sampling-bias treatment; JFR named, not taught.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-003",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open answer: diagnoses a slow heap leak from the rising floor after collection, captures a dump, analyses by retained size and path to GC roots, compares two points in time.",
+    "mode": "independent",
+    "limits": "Self-assessed; heap side only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the line that schedules a never-cancelled periodic task holding every exported PDF live.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-013",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads concurrent-cycle log lines: rising floor after Remark, shrinking interval, decides on a heap dump.",
+    "mode": "independent",
+    "limits": "Multi-select; reading-drills.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Heap growth caused by a finalizer backlog from native-handle objects.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-011",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Allocation rate from GC log; mentions JFR allocation samples or async-profiler as follow-up.",
+    "mode": "independent",
+    "limits": "The profiler appears only in an answer bullet.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "primer:java-jvm/gc-diagnostics",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Generational hypothesis, G1 regions and pause goal, ZGC and Parallel trade-offs, leak signature after full collection, tuning only after measuring.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "G1 marking cycles back to back because 2 MB lists are humongous objects in an 8 GB heap with 4 MB regions.",
+    "mode": "independent",
+    "limits": "Expert; single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-012",
+    "dimensions": [
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a G1 log around a four-second pause: promotion outran marking; compares with the healthy rhythm before the import.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-011",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Computes allocation rate from occupancy before and after pauses.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-008",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open answer on spikes blamed on GC: GC log correlation, safepoint anatomy, container CPU throttling, collector fixes with their cost.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Chooses Parallel, G1, ZGC for four workloads by throughput, pause and footprint.",
+    "mode": "independent",
+    "limits": "Matching: recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "question:java-gc-006",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Orders the phases of a G1 cycle: young-only, concurrent start, remark, cleanup, mixed collections.",
+    "mode": "independent",
+    "limits": "Ordering.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "primer:java-jvm/gc-diagnostics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Thread dump with jcmd, take several seconds apart, blocked versus waiting threads.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Deadlock conditions, worked example of two transfers blocking each other, reading a deadlock report, transfer to a service that stops at month-end.",
+    "mode": "guided",
+    "limits": "Read by structure only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:java-gc-004",
+    "dimensions": [
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Groups 200 threads by lock address in three dumps; the holder is RUNNABLE in a native socket read with near-zero CPU, so a remote call is made under a lock.",
+    "mode": "independent",
+    "limits": "Single choice with a dump exhibit.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:java-gc-010",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Same pattern on JDK 21 with no deadlock report: 199 BLOCKED on one monitor, remote call under lock.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-executors-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Thread-pool starvation: outer tasks block on inner tasks in the same bounded pool; all threads WAITING in FutureTask.get with idle CPU.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-executors-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: unbounded queue, bounded pool and rejection policy, timeouts for a slow partner.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Little law to count threads held while a dependency hangs.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:databases-ops-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Intermittent errors after adding a transaction pooler: named prepared statements are not valid across server connections.",
+    "mode": "independent",
+    "limits": "Database pooling, not thread dumps.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "lesson:the-life-of-a-request",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Hops of a request on a new connection with TLS 1.3, a latency budget and what a full connection pool does to it.",
+    "mode": "guided",
+    "limits": "Read by structure only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:networking-transport-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A fresh connection transfers slowly because the congestion window restarts in slow start; reuse the connection.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:networking-transport-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Sporadic connection resets traced to a 60 second load balancer idle timeout against a pooled client, from sorted log lines.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:networking-transport-020",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "First request after a quiet period hangs because a NAT gateway forgot the mapping.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:sre-incidents-011",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Immediate refusal from another machine with a loopback-only listener, using ss -ltn.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:sre-incidents-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses dig, ss, curl and tcpdump by the question each answers.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:distsys-resilience-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a trace in which downstream work continues after the gateway has answered 504, a deadline-propagation problem.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "lesson:distributed-systems-basics",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Latency as a distribution, percentiles, throughput versus latency, queueing as utilisation approaches 100 percent, fan-out tail effect.",
+    "mode": "guided",
+    "limits": "Read by structure and key passages.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Worked example of how a queue grows when a dependency slows to 2 seconds and overload becomes sustained.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:sysdesign-scaling-007",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "M/M/1 response time S/(1-rho): 50 to 90 percent utilisation raises 40 ms to 200 ms; averaging hides saturation; pooling beats partitioning.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:testing-async-002",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Coordinated omission explained and quantified: 20,000 requests missing from a 10 second stall.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:sre-observability-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fleet p99 cannot be averaged; one slow instance with 1.6 percent of requests puts p99 above 1.5 s.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:distsys-scaling-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Adding workers raises throughput, not the latency of a request that did not wait.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:distsys-resilience-008",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Backpressure and bounded queues for an overloaded ingestion pipeline.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:testing-async-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Virtual users from throughput x (response time + think time).",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:testing-async-002",
+    "dimensions": [
+      "A",
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open answer: judges a closed-loop load test; open arrival-rate model, latency from intended send time, full distributions, errors alongside latency.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:testing-async-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reviews a hand-written Java benchmark used as a CI gate: warm-up, dead-code elimination, noise on shared VMs.",
+    "mode": "independent",
+    "limits": "Multi-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:testing-async-007",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Sizes a closed-model load test from Little law for a target request rate.",
+    "mode": "independent",
+    "limits": "Numeric.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:java-runtime-003",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Open answer on JIT warm-up (interpreter, C1, C2) and non-JIT warm-up, why readiness must wait.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "primer:sre/reliability-targets",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Capacity planning from growth and seasonality, per-unit load test, N+1 redundancy, autoscaling does not remove the dependency limit.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sre-targets-005",
+    "dimensions": [
+      "B",
+      "C",
+      "D"
+    ],
+    "teaches": "Pod count for next year peak with one of three zones lost and 80 percent usable throughput: 45 pods.",
+    "mode": "independent",
+    "limits": "Numeric; no cost dimension.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sysdesign-scaling-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Argues that 50 percent utilisation is headroom for queueing and failure, not waste.",
+    "mode": "independent",
+    "limits": "Multi-select; the only cost-versus-latency discussion.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:infra-kubernetes-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "HPA replica count from CPU against requests.",
+    "mode": "independent",
+    "confidence": "semantic"
+  }
+]

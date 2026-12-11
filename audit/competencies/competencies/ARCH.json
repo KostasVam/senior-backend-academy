@@ -25,20 +25,22 @@
       "dependency-injection-and-inversion"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-HEXAGONAL-STRUCTURING"
+    ],
+    "next": "None; pair a module-boundary exercise with the hexagonal gap if it is addressed."
   },
   {
     "id": "C-ARCH-SOLID-DESIGN",
@@ -68,20 +70,20 @@
       "interfaces-and-contracts"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None."
   },
   {
     "id": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -109,20 +111,22 @@
       "modularity-coupling-cohesion"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-DDD-REGISTRY-PRACTICE"
+    ],
+    "next": "Add registry concepts and a hands-on aggregate exercise, and assess subdomain classification."
   },
   {
     "id": "C-ARCH-HEXAGONAL-LAYERING",
@@ -152,20 +156,23 @@
       "modularity-coupling-cohesion"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-DDD-REGISTRY-PRACTICE",
+      "GAP-ARCH-HEXAGONAL-STRUCTURING"
+    ],
+    "next": "Add an open or coding task that structures a service with ports and adapters."
   },
   {
     "id": "C-ARCH-MONOLITH-MICROSERVICES",
@@ -197,20 +204,20 @@
       "cascading-failure"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None in questions; the monolith-migration design should add practised judgment."
   },
   {
     "id": "C-ARCH-DATA-OWNERSHIP",
@@ -242,20 +249,20 @@
       "transactional-outbox"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None in questions; implementation of an outbox is left to projects and the outbox incident."
   },
   {
     "id": "C-ARCH-ADR-DECISIONS",
@@ -280,20 +287,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "introduced",
+      "D": "introduced",
       "E": "n/a",
       "F": "n/a",
-      "G": "not-inspected",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "practised",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-ARCH-ADR-WRITING",
+      "GAP-DESIGN-BASIC-NOT-ENRICHED",
+      "GAP-PROJECT-SELF-REPORTED-WRITING"
+    ],
+    "next": "Add a worked ADR and a written exercise to draft one against a rubric."
   },
   {
     "id": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -323,20 +334,23 @@
       "refactoring-and-technical-debt"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-MODERNIZATION-CONCEPTS",
+      "GAP-DESIGN-MIGRATION-THIN"
+    ],
+    "next": "Give migration techniques a concept entry; debt prioritisation is assessed in the leadership module."
   },
   {
     "id": "C-ARCH-LEGACY-MODERNIZATION",
@@ -367,19 +381,21 @@
       "deployment-strategies"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-MODERNIZATION-CONCEPTS"
+    ],
+    "next": "Give strangler, branch by abstraction, parallel run and expand-contract a concept entry and taught text."
   }
 ]

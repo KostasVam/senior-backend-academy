@@ -1,0 +1,758 @@
+[
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "project:lru-cache/core-structure",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner builds a hash map index plus a doubly linked recency list with sentinels; ac-get-put and ac-recency tests (LruCacheTest) check order and replacement; DesignRulesTest forbids LinkedHashMap.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One structure combination only; no comparison of alternatives is required in code. Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "project:lru-cache/eviction",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Eviction and remove keep index and list in step; a seeded random comparison with ModelLru (indexAndListAgreeAfterRandomOperations) rejects the update-adds-duplicate and remove-leaves-node variants.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Performance experiment (RecencyBench, 1,000 to 1,000,000 entries) with a written explanation of why constant steps do not mean constant time.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Observation is self-reported; the explanation names cache misses but the experiment does not separate them from allocation and GC."
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Learner explains the rise in nanoseconds per operation by memory-hierarchy effects; the stage objective is memhier-locality.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Explanation only; nothing in the project measures cache misses directly."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "project:lru-cache/concurrency",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner decides what must be atomic (a get writes the list) and implements ConcurrentLruCache; two stress tests with eight threads check capacity, duplicate keys and lost counts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "A stress test can pass for an unsafe cache; the stage says so and the failure experiment shows it. Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "project:lru-cache/concurrency",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "One lock (synchronized or ReentrantLock in finally) around both structures; hints name the read-write-lock trap. Interview prompts discuss segmenting and buffered recency.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-lock design only; segmenting is a challenge (ch-segments), lock ordering and deadlock are not exercised here."
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "project:lru-cache/concurrency",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Failure experiment removes the lock and runs the stress test ten times, classifying failures; teaches that a green run proves nothing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Learner runs supplied tests and records observations; no stage asks the learner to write a concurrency test."
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Hypothesis, steps, expected result and repeat runs for a measurement; spread between runs is noted.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Rough one-machine measurement, no benchmark harness, no baseline-versus-change comparison."
+  },
+  {
+    "competency": "C-TEST-TEST-DESIGN",
+    "resource": "project:lru-cache/contract",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Learner lists input classes and boundaries from LruCacheTest (empty, full, capacity 1, nulls) and writes invariants before coding.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "The learner reads and classifies supplied tests; no stage asks for writing new cases."
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "project:rest-api/schema",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner writes the V1 Flyway migration with unique, foreign-key and check constraints; PersistenceTest inserts rows over JDBC bypassing the app and checks SQLSTATE 23505, 23514 and 23503.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Two tables only; no normalization decision. Index choice is written down but not tested. Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-DB-INDEX-DESIGN",
+    "resource": "project:rest-api/schema",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Task asks which indexes the list queries need and why; hint notes the unique constraint already creates one.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Written decision, not checked by any test, and no query plan is read in the stage; EXPLAIN appears only in challenge ch-keyset."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "project:rest-api/schema",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Schema created only by versioned Flyway migrations (ac-schema); hint explains never editing an applied migration; incorrect variant hibernate-owns-schema is rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Only V1 is written. The expand-and-contract exercise (ch-v2-migration) is a challenge without tests."
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "project:rest-api/update-and-retire",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Optimistic locking with a client-sent version and @Version; retire as one conditional statement so eight simultaneous DELETEs all succeed (concurrentRetirementsAllSucceed forces overlap with a table lock).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The stress test of concurrent increments can pass by luck; the stale-write test is deterministic. Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "project:rest-api/batch",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner puts @Transactional on the service method, then on a private self-invoked method, and explains the result; TransactionTest rejects the batch-not-atomic variant.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The explanation is written and self-reported; the tests detect a missing transaction, not specifically a self-invocation."
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "project:rest-api/batch",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "All-or-nothing batch: the transaction sits on the service method; repository save() commits alone without it. Tests count rows after a rolled-back batch.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Only the default REQUIRED behaviour is exercised here; no propagation attribute is chosen."
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "project:event-pipeline/outbox",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Outbox.append must run inside the caller's transaction; the stage names MANDATORY and shows REQUIRES_NEW as the mistake; OutboxAtomicityTest.aRolledBackOrderLeavesNothing rejects outbox-own-transaction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The suite does not distinguish MANDATORY from REQUIRED (the project says so in its discussion); NESTED, SUPPORTS and NOT_SUPPORTED are not used."
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "project:ferry-reservation/recovery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner explains why REQUIRES_NEW on Inventory would fail RecoveryTest; the inventory-own-transaction variant is rejected by aHoldRolledBackBeforeItsCommitLeavesNothingHeld.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "project:rest-api/update-and-retire",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Hints rely on dirty checking, flush timing (saveAndFlush) and @Version; the retire hint contrasts load-and-modify with a conditional update.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Entity states, flush and lazy loading are used but never assessed by a test or question in the stage; do not infer the competency from the use of JPA."
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "project:rest-api/persistence",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Performance experiment n-plus-one: count SELECTs of one page of 50 items with and without an entity graph or join fetch (about d + 2 queries versus 2).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Counting in a log with a known cause; not an unknown-cause diagnosis. Self-reported."
+  },
+  {
+    "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "resource": "project:rest-api/create-and-read",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Bean Validation on request records (Integer not int so missing fields fail), field names in 400 problem documents, malformed JSON mapped; five CreateAndReadTest tests; no-input-validation variant rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Configuration externalization and secrets are not exercised."
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "project:rest-api/create-and-read",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "201 with Location and ETag, 400, 404 and 409 each with a problem type; repeated DELETE returns 204 every time (idempotent retirement).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Caching headers beyond ETag, and conditional requests (If-Match) are only a challenge."
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "project:rest-api/list",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Paged list ordered by a unique column, size limited to 1..100, filters, totals, RFC 9457 error documents with no internals; PaginationTest has four tests.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Offset pagination only; keyset pagination is challenge ch-keyset. No API versioning."
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "project:rest-api/create-and-read",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Error translation: duplicate tag 409, unknown id 404, malformed id 400, no SQL or exception names in responses (errorsDoNotLeakInternals).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "project:rest-api/create-and-read",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Constructor injection of a service into a controller; layers service/web/persistence.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Only the basic wiring; scopes, lifecycle and proxies are not tested. Presence of Spring is not evidence of this competency."
+  },
+  {
+    "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
+    "resource": "project:rest-api",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Supplied tests drive the app only over HTTP and JDBC against real PostgreSQL in a container; the discussion explains what that does and does not prove.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "The learner consumes the tests; none is written by the learner."
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "project:rate-limiter/bucket",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Token bucket in one Lua script: all-or-nothing permits, retry-after rounded up, separate bucket per prefix and key; CapacityTest and KeyIsolationTest.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "A limiter is one overload control; queues and load shedding are not built here. Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "project:rate-limiter/concurrency",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Atomic decision across instances; AtomicityTest holds writes back with CLIENT PAUSE WRITE so ten requests overlap deterministically (exactly 3 of 10, exactly 100 of 1,600). Split-the-script experiment admits 10 of 10.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Atomicity is by Redis script, a shared-store variant; JVM-memory visibility is not involved."
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "project:rate-limiter/concurrency",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Why one script is one atomic step, that a script is not a transaction, and WATCH/MULTI as an alternative.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Store-level atomicity, not the Java memory model."
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "project:rate-limiter/refill",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Lagging clock must add no tokens and never move stored time back; server clock versus injected clock; TimeSourceTest uses two manual clocks and Redis TIME.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Clock skew handling, not logical clocks or ordering protocols."
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "project:rate-limiter/failure",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Connect and read timeouts bound the wait for a slow Redis (a decision within 1.2 s while Redis is paused 1.5 s with a 300 ms timeout); NOSCRIPT resend; a timed-out request may still have been applied.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "BUSY, LOADING, READONLY replies and pool exhaustion are not tested (acceptance limitation)."
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "project:rate-limiter/failure",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Explicit fail-open or fail-closed policy, degraded decisions marked and counted, recovery without restart; learner chooses a policy for logins, a public read API and a paid third-party API.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "No circuit breaker, bulkhead or retry; the three policy choices are written and self-reported."
+  },
+  {
+    "competency": "C-TEST-FAILURE-INJECTION-TESTING",
+    "resource": "project:rate-limiter/failure",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Supplied tests inject a closed port, CLIENT PAUSE ALL and SCRIPT FLUSH; the learner implements the behaviour they exercise.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "The learner does not write the fault injections. Real restart, failover and partitions are only an experiment."
+  },
+  {
+    "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "resource": "project:rate-limiter/refill",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Manual clock makes every refill boundary identical on any machine; hint says a test that sleeps and hopes is flaky; long periods avoid expiry races.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Read, not authored."
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "project:rate-limiter/concurrency",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Written note on what one very busy key does in Redis Cluster and one way to reduce it (sub-keys or a local tier).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-reported note; Cluster is not run (exclusion)."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:rate-limiter/operate",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "LimiterMetrics counts allowed, rejected and degraded decisions and store time (ac-metrics); two-instances experiment reads /metrics of both servers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Counters and times only; no logs or traces; alerting is not required."
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "project:event-pipeline/outbox",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Order change and event in one transaction; four atomicity tests including rollback leaves no outbox row and nothing in Kafka; dual-write variant rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "project:event-pipeline/relay",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Relay publishes pending rows in id order and marks only after acknowledgement; a crash between send and mark publishes again; stops at first failure; parks only non-retriable failures.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Polling relay only; CDC is a challenge. Cleanup of old rows is a challenge."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "project:event-pipeline/relay",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Mark after send gives at least once: every crash window becomes a duplicate, never a loss (RelayTest forces it with an Error between send and commit).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One broker; Kafka transactions are discussed and not used."
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "project:event-pipeline/consumer",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Event id recorded with the effect in one transaction using insert on conflict do nothing; dedupe on event id rather than order id; four ConsumerTest and EndToEnd tests; not-idempotent and dedupe-by-order variants rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Tests do not enforce a single transaction for id and effect (project discussion); a select-then-insert check would pass."
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "project:event-pipeline/consumer",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Idempotency key choice and atomic recording of the key with the effect, under redelivery and concurrent delivery.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Message-level idempotency; HTTP Idempotency-Key handling with request-hash comparison is not built."
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "project:ferry-reservation/recovery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Payment key derived from the reservation so every retry of a confirmation is the same charge; payment-key-per-attempt variant rejected by RecoveryTest.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Provider is a simulated in-memory gateway; no refund or reconciliation of a charge without a booking (stated assumption)."
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "project:event-pipeline/failures",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Order of database commit and offset commit (ack-mode record), with a test where the consumer commits to the database and dies before the offset commit.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Rebalancing and lag diagnosis are covered by the incident and the visualizer, not here."
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "project:event-pipeline/failures",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Key by order id; two relays must not publish out of order (advisory lock; SKIP LOCKED alone is wrong); EndToEnd test of per-order order.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Per-order ordering only; partition counts and rebalancing not varied."
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "project:event-pipeline/poison",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "DefaultErrorHandler with a not-retryable exception and DeadLetterPublishingRecoverer to orders.dlt; test shows the valid event behind a poison one is processed.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Replay of dead-lettered records is challenge ch-replay."
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "project:event-pipeline/operate",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Parked and dead-lettered events are visible in the status; who handles them is a written decision; ch-replay is a challenge.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "No replay is implemented or tested; self-reported discussion only."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:event-pipeline/operate",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Status reports backlog, age of oldest pending event, parked, processed and duplicates (StatusTest); learner chooses two alerts and thresholds.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Alert choices are written and self-reported; no logs or traces."
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "project:ferry-reservation/reserve",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Capacity changed by one conditional update (held + confirmed + q <= capacity) in the same transaction as the reservation; 7 state-machine tests and refusals; lost-update-inventory variant rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Completion is reported by the learner; the Academy cannot see or run the code."
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "project:ferry-reservation/concurrency",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Row locks (select for update), skip locked for the sweeper, tests detect a waiting request in pg_stat_activity; last-seat experiment (50 travellers, 10 seats); no-row-lock and expiry-ignores-status variants rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Deadlock diagnosis is not practised here (incident-postgres-deadlocks does it); contention numbers are one machine."
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "project:ferry-reservation/concurrency",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Learner explains, per test, which row is contested and how the test forces two requests to meet; forcing is by locks, latches and a controlled clock.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Explained, not authored. ac-load leaves interleavings to chance and says so."
+  },
+  {
+    "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "resource": "project:ferry-reservation/concurrency",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Requirement nfr-deterministic: races reproduced by synchronisation and an injected clock, not by sleeping.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Read, not authored."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "project:ferry-reservation/recovery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Crash points of a confirmation listed and tested (rolled-back hold leaves nothing; retried confirmation charges once); assumption that a charge without a booking is not reconciled.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single database plus one simulated provider; no saga, compensation or reconciliation (challenge ch-pending-payment only)."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "project:ferry-reservation/architecture",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Learner writes an ADR on modular monolith versus microservices with the conditions that would change the answer.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-reviewed against prompts; no rubric-checked assessment inside the project."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "project:ferry-reservation/architecture",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Four ADRs in total (expiry, locking, payment, style) with context, alternatives and consequences; guidance names what a reviewable reason looks like.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Written in the project workspace as the learner's own notes; not assessed. Only arch-styles-006 assesses ADR content, by recognition."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "project:ferry-reservation/architecture",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Architecture diagram of modules and dependencies and a trade-off analysis; self-review prompts on module boundaries.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-reported."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "project:ferry-reservation/model",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Domain model of ports, routes, sailings, inventory, reservations and passengers, with a state machine and invariants written before code.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single context; aggregates and bounded contexts are not named in the stage and nothing assesses the model. Do not read this as DDD coverage."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "project:ferry-reservation/model",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Invariants (held plus confirmed within capacity, legal transitions, charged at most once) written first, then mapped to constraints and tests.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Learner receives the requirements; does not elicit them."
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "project:satellite-telemetry/contract",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "parse_event accepts versions 1 and 2, ignores unknown fields and refuses unknown versions with a reason code; compatibility policy written down; accept-unknown-versions variant rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "No registry, no CDC; ch-registry (version 3 rollout) is a challenge without tests."
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "project:satellite-telemetry/contract",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Validation at the edge: bool is an int in Python, NaN and Infinity refused through parse_constant, every invalid measurement refused with a reason.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Input validation only; injection, authentication and authorization are not involved."
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "project:satellite-telemetry/store",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Event time versus ingestion time; lateness judged by ingestion time so every delivery gets the same answer; out-of-order arrivals queried in event-time order; arrival-time and wall-clock variants rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Device clock skew is assumed away; no logical clocks."
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "project:satellite-telemetry/store",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "insert on conflict (event_id) do nothing; duplicates counted; reprocessing everything leaves readings and alerts unchanged.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "project:satellite-telemetry/pipeline",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "partition_key strategy (device, sensor, constant) and an ADR on the order each keeps and the spread it gives; offsets committed only after the database transaction (commit-before-processing variant rejected).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Rebalancing, several brokers and partition counts are not varied."
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "project:satellite-telemetry/store",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Invalid messages recorded in rejected_event with a reason and never stop the partition (invalid-stops-consumer rejected); DLT is challenge ch-dlq.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "project:satellite-telemetry/failures",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Retry with backoff for a database failure; give up and stop without committing after the retries; never retry what can never succeed.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The database is not actually stopped in the tests; the outage experiment does that by hand."
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "project:satellite-telemetry/failures",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "BufferError on a full producer queue makes ingest wait and poll instead of dropping (drop-when-queue-full rejected); no unbounded buffering.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Producer-side only; consumer-side shedding is not built."
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "project:satellite-telemetry/load",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Experiment: slow consumer, more consumers, constant key; lag, Little's law check of waiting time, and the effect of a bad partition key.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One machine, self-reported numbers."
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "project:satellite-telemetry/load",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Learner compares measured backlog wait with Little's law (lt-littles) from lag numbers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Averages only; no tail latency or percentile measurement."
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "project:satellite-telemetry/load",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Experiment with a constant key shows three consumers behave like one because all records share a partition (hot-diagnose).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-reported."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:satellite-telemetry/store",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Metrics with one unit and one definition (stored includes late; milliseconds; seconds; records of lag) checked by ac-metrics.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Metrics only; the reference has no logging and no trace propagation."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:satellite-telemetry/review",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Learner lists operator metrics and alerts with units and thresholds and the first three outage questions; asks whether a quiet device can be told from a stuck consumer.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Written and self-reported."
+  }
+]

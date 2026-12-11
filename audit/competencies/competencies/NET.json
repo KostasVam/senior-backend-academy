@@ -24,20 +24,23 @@
       "network-diagnostic-tools"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS",
+      "GAP-NET-DIAGNOSIS-EVIDENCE"
+    ],
+    "next": "Add a short written resolver and cache chain explanation; incident audit may add practice."
   },
   {
     "id": "C-NET-TCP-BEHAVIOUR",
@@ -65,20 +68,22 @@
       "ip-addressing-and-routing"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-NET-DIAGNOSIS-EVIDENCE"
+    ],
+    "next": "Add socket-state reading (ss output, TIME_WAIT counts) as an evidence-reading question."
   },
   {
     "id": "C-NET-TLS-TRUST",
@@ -105,20 +110,22 @@
       "reverse-proxy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-NET-TLS-CERT-MTLS"
+    ],
+    "next": "Add certificate and mutual-TLS error diagnosis with real error output."
   },
   {
     "id": "C-NET-HTTP-SEMANTICS",
@@ -147,20 +154,20 @@
       "http-sessions"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None for the Mid expectation."
   },
   {
     "id": "C-NET-API-CONTRACT-DESIGN",
@@ -193,20 +200,22 @@
       "idempotency"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-NET-API-DESIGN-INTEGRATED"
+    ],
+    "next": "Add an integrated API design write-up (resources, errors, pagination, bulk, retries); check designs in the design audit."
   },
   {
     "id": "C-NET-API-VERSIONING",
@@ -235,20 +244,23 @@
       "interfaces-and-contracts"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-SCHEMA-EVOLUTION",
+      "GAP-NET-API-VERSIONING-DEPRECATION"
+    ],
+    "next": "Add a worked expand-and-contract and deprecation example plus an open question choosing a versioning mechanism."
   },
   {
     "id": "C-NET-TIMEOUTS-RETRIES",
@@ -279,20 +291,20 @@
       "cascading-failure"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Add a small exercise on jitter, retry budget and deadline propagation; otherwise adequately covered."
   },
   {
     "id": "C-NET-POOLING-CAPACITY",
@@ -323,20 +335,23 @@
       "reverse-proxy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED",
+      "GAP-NET-POOL-METRICS"
+    ],
+    "next": "Add pool-metric reading across client, proxy and server; depends on the pool-exhaustion incident audit."
   },
   {
     "id": "C-NET-GATEWAY-LOAD-BALANCING",
@@ -364,20 +379,22 @@
       "deployment-strategies"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS"
+    ],
+    "next": "Add a worked deploy scenario with health checks and draining; otherwise adequately covered."
   },
   {
     "id": "C-NET-STREAMING-PROTOCOLS",
@@ -403,20 +420,23 @@
       "latency-throughput"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "n/a",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-ROLLOUT-CONFIG",
+      "GAP-NET-STREAMING-PROTOCOLS-DEPTH"
+    ],
+    "next": "Add SSE and WebSocket reconnect, resume and capacity handling as a written exercise (specialist, low priority)."
   },
   {
     "id": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
@@ -449,19 +469,22 @@
       "dns-resolution"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "introduced",
+      "G": "missing",
+      "H": "missing",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS",
+      "GAP-NET-DIAGNOSIS-EVIDENCE"
+    ],
+    "next": "Add layered evidence-reading exercises with real dig, ss and curl output and a network incident."
   }
 ]

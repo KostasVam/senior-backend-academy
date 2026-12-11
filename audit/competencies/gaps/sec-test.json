@@ -1,0 +1,597 @@
+[
+  {
+    "id": "GAP-SEC-NO-EXECUTABLE-PRACTICE",
+    "title": "No executable practice for authentication, authorization, secrets or secure-coding skills",
+    "types": [
+      "G5"
+    ],
+    "competencies": [
+      "C-SEC-AUTHN-SESSIONS-TOKENS",
+      "C-SEC-AUTHZ-TENANT-ISOLATION",
+      "C-SEC-KEYS-SECRETS",
+      "C-SEC-SECURE-CODING"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Security is taught by a primer per module, three lessons (principles, hashing, injection), flashcards and 32 questions; none of the 29 Python and SQL exercises touches security. Code appears only as read-only exhibits, output predictions and two fill-in-the-blank completions (webhook verification).",
+    "missing": [
+      "E"
+    ],
+    "evidence": "Read all 32 security questions, the three security lessons and the Python and SQL exercise list. The only code-writing items are security-attacks-006 (fill blanks, not executed against tests) and read-only line-select items. Observable behaviours such as moving a secret out of code, fixing an injection with the right control and adding a regression test, verifying a signed webhook or checking object ownership are never exercised. Merged from GAP-PROJECT-SECURITY-ABSENT (No project exercises authentication, authorization or tenant isolation): rest-api lists 'Authentication and authorisation' under exclusions and states clients are trusted; no other project has a user or tenant concept. The input validation in satellite-telemetry/contract and rest-api/create-and-read supports only secure input handling (C-SEC-SECURE-CODING), not authorization.",
+    "inspected": [
+      "question:security-attacks-006",
+      "question:security-attacks-001",
+      "question:security-attacks-008",
+      "question:security-identity-005",
+      "question:security-identity-002",
+      "lesson:security-input-and-injection",
+      "exercise:exercise-py-token-bucket",
+      "exercise:exercise-py-retry-backoff",
+      "project:rest-api",
+      "project:rest-api/create-and-read",
+      "project:satellite-telemetry/contract"
+    ],
+    "priority": "high",
+    "rationale": "Four of the essential or senior competencies in this family are normally expected at mid level and have no implementation dimension at all; the Academy already has an executable exercise format with incorrect implementations that fits small security tasks well.",
+    "interventions": [
+      "add-code-exercise"
+    ],
+    "proposal": "Add four to six small Python exercises using the existing cases and negatives format: verify a signed webhook (HMAC over timestamp and body, constant-time compare, tolerance window, replay set), confine a user-supplied file name to a base directory, build an ORDER BY from an allow-list, check object ownership and tenant scoping in a repository function with cross-tenant negatives, and validate JWT claims (issuer, audience, expiry, algorithm) with an injected clock.",
+    "acceptance": "Each exercise has a runnable reference solution, at least two negatives that model a real vulnerability and fail, and states the vulnerability class it removes; at least one exercise per listed competency.",
+    "verification": "Run the exercise verification script: the solution passes all cases and each negative fails; review the negatives against the OWASP cheat sheets.",
+    "complexity": "medium",
+    "limitations": "The exercise runner and harness were not read; Python-only tasks cannot cover Java frameworks such as Spring Security.",
+    "confidence": "inspected",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-TENANT-ISOLATION",
+    "title": "Tenant isolation and structural access control are not taught",
+    "types": [
+      "G1",
+      "G4"
+    ],
+    "competencies": [
+      "C-SEC-AUTHZ-TENANT-ISOLATION"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "Object-level authorization (BOLA) and RBAC versus ABAC are taught in the identity primer and assessed by recognition questions. Tenant scoping, row-level security and negative cross-tenant tests appear only as sentences in the productionImplications of two questions.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "G",
+      "H",
+      "I"
+    ],
+    "evidence": "Searched the security modules, primers, lessons and concept registry for tenant isolation. The competency description requires isolation through queries, caches, queues and background jobs, designing a tenant-scoped data access approach and writing tests that attempt cross-tenant access; none of these is taught or assessed. security-identity-005 is a single line-select item about one missing ownership check.",
+    "inspected": [
+      "question:security-identity-005",
+      "question:security-identity-006",
+      "question:security-identity-004",
+      "primer:security/identity-access",
+      "concept:authentication-and-authorization",
+      "lesson:security-core-principles"
+    ],
+    "priority": "high",
+    "rationale": "Essential Senior competency whose central topic (cross-tenant isolation across layers) is missing; broken access control is the first item in the OWASP ranking the primer cites.",
+    "interventions": [
+      "extend-concept",
+      "improve-primer",
+      "add-written-exercise"
+    ],
+    "proposal": "Add an objective on structural tenant isolation to the authentication-and-authorization concept, a primer section on tenant-scoped data access (scoped repositories, request-scoped tenant context, row-level security as second layer, tenant in cache keys, queue messages and job payloads), and a written exercise reviewing a multi-tenant design for isolation leaks with a rubric.",
+    "acceptance": "A learner can list at least four places a tenant boundary can leak (query, cache key, queue message, background job, search index, log) and describe one structural control for each, assessed by an open question with a rubric.",
+    "verification": "Technical review of the primer text against OWASP Authorization and PostgreSQL row-level security documentation; verify any SQL example by running it.",
+    "complexity": "medium",
+    "confidence": "inspected",
+    "phase": "7A",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-KEY-ROTATION-NOT-TAUGHT",
+    "title": "Zero-downtime key and secret rotation is assessed but not taught",
+    "types": [
+      "G2",
+      "G3"
+    ],
+    "competencies": [
+      "C-SEC-KEYS-SECRETS",
+      "C-SEC-SECURITY-INCIDENT-RESPONSE"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "The cryptography primer teaches primitive choice, envelope encryption and secrets managers; security-crypto-003 grades rotation without an outage in its rubric.",
+    "missing": [
+      "A",
+      "B"
+    ],
+    "evidence": "The registry limitation for secrets-management says the primer does not teach zero-downtime rotation, checking for misuse or fixing the process, which sm-incident requires. The only treatment is the rubric and model answer of security-crypto-003, a self-assessed open question. No worked example of overlapping credentials, or of re-wrapping data keys, exists.",
+    "inspected": [
+      "question:security-crypto-003",
+      "primer:security/cryptography-secrets",
+      "concept:secrets-management",
+      "question:security-crypto-006",
+      "lesson:security-cryptographic-hashing"
+    ],
+    "priority": "high",
+    "rationale": "Senior expectation for an essential competency is to design rotation and revocation; the learner is graded on it without being taught it.",
+    "interventions": [
+      "improve-primer",
+      "improve-worked-example",
+      "extend-concept"
+    ],
+    "proposal": "Add a primer section and a worked example on rotating a database password and an API key without downtime (two valid credentials, deploy, verify, revoke), and on re-wrapping data keys after a master key rotation; link it from secrets-management.",
+    "acceptance": "The worked example shows the order of steps and why each is safe, and security-crypto-003 rubric items on rotation are all covered by taught material.",
+    "verification": "Review the steps against the OWASP Secrets Management cheat sheet and a managed secret store documentation; walk through the example against a staged database.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "phase": "7B",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-OAUTH-OIDC-THIN",
+    "title": "OAuth 2.0 and OpenID Connect have no concept or lesson and are assessed by recognition",
+    "types": [
+      "G2",
+      "G4"
+    ],
+    "competencies": [
+      "C-SEC-OAUTH-OIDC"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Two primer bullets and flashcards on tokens and PKCE, an ordering question for the PKCE flow, a JWT validation review question and a mesh question. The authentication-and-authorization concept has no OAuth objective.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "G",
+      "I"
+    ],
+    "evidence": "Primer and flashcards are not linked to any registry concept for OAuth. Questions security-identity-001, 002 and 007 are ordering, multi-select and single choice. No item asks the learner to choose a grant for a web, mobile or service client, to list the validations a resource server must do from memory, or to explain redirect manipulation or token confusion.",
+    "inspected": [
+      "primer:security/identity-access",
+      "question:security-identity-001",
+      "question:security-identity-002",
+      "question:security-identity-007",
+      "flashcard:concept-security-pkce",
+      "flashcard:concept-security-token-roles",
+      "concept:authentication-and-authorization"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency with real assessed content but thin teaching and no recall or design assessment; not essential, and the identity-provider integration is often delegated to a library.",
+    "interventions": [
+      "add-concept",
+      "add-lesson",
+      "add-written-exercise"
+    ],
+    "proposal": "Add an oauth-and-oidc concept with objectives on grant selection, redirect URI and state handling, scope and audience, and resource-server validation; a short lesson with a worked authorization code with PKCE example; and an open question choosing flows for a web app, a mobile app and a service client.",
+    "acceptance": "Each objective has a taught segment and at least one non-recognition assessment; the open question rubric lists the validations a resource server performs.",
+    "verification": "Check flow and validation claims against RFC 6749, RFC 7636, RFC 9700 and the OpenID Connect Core specification.",
+    "complexity": "medium",
+    "limitations": "Candidates networking-transport-001, 013, 014, lesson the-life-of-a-request and visualizer request-lifecycle were checked by title and prompt only; they concern TLS, not OAuth.",
+    "confidence": "sampled",
+    "phase": "7A",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-THREAT-MODEL-METHOD",
+    "title": "Threat modelling method is taught but not assessed, and ranking is missing",
+    "types": [
+      "G3"
+    ],
+    "competencies": [
+      "C-SEC-THREAT-MODELLING"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "A lesson teaches the four questions, trust boundaries and STRIDE with a flow table; one recognition question and one open upload-pipeline question assess it.",
+    "missing": [
+      "B",
+      "G",
+      "I"
+    ],
+    "evidence": "The registry limitation states that the open item rubric does not name trust boundaries. The lesson only mentions risk ranking; no item asks the learner to rank threats by likelihood and impact or to tie each threat to a mitigation, accepted risk or detection, as the competency observable requires. The one full worked example in the lesson is about least privilege.",
+    "inspected": [
+      "lesson:security-core-principles",
+      "question:security-attacks-009",
+      "question:security-attacks-010",
+      "concept:security-principles"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency where the method is taught but the assessment checks controls for one feature rather than the method; a modest improvement raises it to adequate.",
+    "interventions": [
+      "improve-question",
+      "improve-worked-example",
+      "add-written-exercise"
+    ],
+    "proposal": "Extend the upload-pipeline rubric with trust boundaries, STRIDE categories and ranking; add a worked threat model of the partner export (threats ranked, each with mitigation, acceptance or detection); add a written exercise to threat-model a webhook receiver.",
+    "acceptance": "A learner produces a ranked threat list with a disposition per threat for a new feature, and a rubric checks boundary identification, ranking and disposition.",
+    "verification": "Review the rubric against the OWASP Threat Modeling Cheat Sheet.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-ATTACK-CLASSES-NOT-TAUGHT",
+    "title": "SSRF, CSRF, CORS, deserialization, rate limiting and replay are only in the primer and questions",
+    "types": [
+      "G2",
+      "G4"
+    ],
+    "competencies": [
+      "C-SEC-SECURE-CODING"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "A lesson and concept cover injection, XSS encoding and path confinement with a worked example. The attacks primer lists SSRF, CSRF, CORS, rate limiting and replay in bullets; deserialization is a paragraph in the API lesson.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "F"
+    ],
+    "evidence": "Questions security-attacks-002, 003, 005, 006 and 007 assess SSRF, CSRF, CORS, replay and deserialization, but the registry has no concept for SSRF, CSRF, CORS, rate limiting or replay, and the injection lesson does not cover them. Their coverage is recognition or output prediction; the SSRF log item is the only evidence-reading item.",
+    "inspected": [
+      "primer:security/application-attacks",
+      "lesson:security-input-and-injection",
+      "question:security-attacks-002",
+      "question:security-attacks-003",
+      "question:security-attacks-005",
+      "question:security-attacks-007",
+      "concept:injection-and-input-validation",
+      "lesson:web-api-design-essentials"
+    ],
+    "priority": "medium",
+    "rationale": "Essential competency; injection is well covered but the other attack classes are taught only in bullets while being assessed, so they are effectively tested but not taught.",
+    "interventions": [
+      "add-concept",
+      "add-lesson"
+    ],
+    "proposal": "Add a concept and lesson on browser and server-side request attacks (CSRF with SameSite and tokens, CORS, SSRF with resolved-address checks) with a worked SSRF example; add an open question asking the learner to review a feature that fetches user-supplied URLs.",
+    "acceptance": "Each class has an objective, a taught segment with a worked example, and at least one non-recognition item.",
+    "verification": "Check mechanisms and defences against the OWASP cheat sheets for CSRF, SSRF and CORS; verify any code example by running it.",
+    "complexity": "medium",
+    "confidence": "inspected",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-SUPPLY-CHAIN-MISSING",
+    "title": "Dependency vulnerability triage and build provenance are not covered",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-SEC-SUPPLY-CHAIN-SECURITY"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "Infrastructure items teach CI pipeline hardening (pinned actions, pull_request_target, OIDC, token permissions), build secrets in image layers and pinned base images; one staff rubric line mentions scanning, digests and SBOMs.",
+    "missing": [
+      "A",
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "evidence": "Searched all question modules, primers and lessons for SBOM, provenance, advisories and dependency scanning. Nothing teaches triaging an advisory by reachability, safe upgrades, judging whether to adopt a dependency, lockfiles and pinning for language dependencies, or SBOMs and signed artifacts. Coverage is one recognition item and one rubric line outside the security module.",
+    "inspected": [
+      "question:infra-delivery-007",
+      "question:infra-containers-003",
+      "question:infra-containers-008",
+      "question:infra-containers-018",
+      "concept:package-management"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency with partial pipeline coverage but no vulnerability triage or dependency judgement, which are the core of the observable.",
+    "interventions": [
+      "add-concept",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a supply-chain concept (inventory, pinning and lockfiles, advisory triage by exposure, update policy, build provenance) and a written exercise triaging a vulnerability advisory against a described dependency tree and deployment.",
+    "acceptance": "Learner prioritises two advisories by reachability and exposure and justifies an upgrade plan; rubric covers pinning, testing the upgrade and rollback.",
+    "verification": "Check claims against the NIST SSDF practices and GitHub or OpenSSF guidance; no code to run.",
+    "complexity": "medium",
+    "limitations": "Infrastructure questions were read as secondary evidence; the infrastructure and CI/CD families may map them differently. Primer infrastructure/containers was read only in part.",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-PRIVACY-MISSING",
+    "title": "Privacy by design is missing: classification, retention, deletion and unintended copies",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-SEC-PRIVACY-BY-DESIGN"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "One bullet in the logging lesson (log ids not personal data) and one multi-select logging question.",
+    "missing": [
+      "A",
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "evidence": "Searched question modules, primers, lessons and concepts for personal data, retention, erasure and minimisation: only the logging bullet, a rubric line on metadata privacy, and a stray cost line on erasure in an immutable event log were found. Nothing teaches classifying personal data, designing deletion across stores, replicas, backups and analytics copies, or finding copies in logs and events.",
+    "inspected": [
+      "lesson:web-state-configuration-and-logging",
+      "question:spring-web-010",
+      "question:security-attacks-009",
+      "concept:application-logging"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency absent from the content; designs may touch personal data but that is audited elsewhere.",
+    "interventions": [
+      "add-concept",
+      "add-lesson",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a privacy-by-design concept and a short lesson with a worked example mapping where personal data lives in a service, justifying each field, and designing deletion across the primary store, replicas, caches, event log, search index and backups; add a written exercise on a data-subject deletion request.",
+    "acceptance": "The learner maps data flow copies and designs a deletion approach for each store, assessed by an open question with a rubric.",
+    "verification": "Review against the NIST privacy framework or GDPR articles on minimisation and erasure; no code to run.",
+    "complexity": "medium",
+    "limitations": "Designs and projects that handle personal data were not read.",
+    "confidence": "inspected",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-SEC-INCIDENT-RESPONSE-MISSING",
+    "title": "Security incident response beyond leaked-secret rotation is missing",
+    "types": [
+      "G1",
+      "G6",
+      "G14"
+    ],
+    "competencies": [
+      "C-SEC-SECURITY-INCIDENT-RESPONSE"
+    ],
+    "roles": [
+      "senior",
+      "lead"
+    ],
+    "existing": "One open question on committed production credentials, one SSRF log-reading question, one bullet in the primer.",
+    "missing": [
+      "A",
+      "F",
+      "G",
+      "I"
+    ],
+    "evidence": "No lesson or primer section teaches triage, containment, scoping the blast radius, preserving evidence, communication or a blameless review for security events. The ten incident scenarios in the inventory have no security-themed title (titles only; incidents were not read). The competency requires sequencing containment, scoping and rotation steps and stating what to communicate to whom.",
+    "inspected": [
+      "question:security-crypto-003",
+      "question:security-attacks-003",
+      "primer:security/cryptography-secrets",
+      "concept:secrets-management"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency; a leaked credential exercise exists but evidence-based diagnosis and sequencing are not practised.",
+    "interventions": [
+      "add-written-exercise",
+      "add-incident"
+    ],
+    "proposal": "Add a written exercise sequencing the first hour after a leaked access key (contain, scope with audit logs, rotate, preserve evidence, communicate), and a security incident scenario with audit-log and access-pattern evidence in the incident format.",
+    "acceptance": "Learner orders containment, scoping and rotation steps and explains what to preserve and communicate; the incident requires reading access logs to scope the blast radius.",
+    "verification": "Review against NIST incident response guidance; incident evidence tables should be internally consistent.",
+    "complexity": "large",
+    "limitations": "Incident coverage is judged by title only; the incident auditors may find related coverage. Real response and communication cannot be observed by the Academy.",
+    "confidence": "inspected",
+    "phase": "7B",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-TEST-WRITE-TESTS-NO-PRACTICE",
+    "title": "Learners never write tests: case derivation is recognition only and there is no tests-as-answer practice",
+    "types": [
+      "G4",
+      "G5"
+    ],
+    "competencies": [
+      "C-TEST-TEST-DESIGN",
+      "C-TEST-TEST-DOUBLES",
+      "C-TEST-PROPERTY-MUTATION-TESTING",
+      "C-TEST-DETERMINISM-FLAKY-TESTS",
+      "C-TEST-FAILURE-INJECTION-TESTING",
+      "C-TEST-INTEGRATION-CONTRACT-TESTING",
+      "C-CONC-CONCURRENCY-TESTING"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Two lessons, primers, flashcards and 30 questions teach and assess test design, doubles, coverage, properties and mutation. The 29 executable exercises ask the learner to implement functions, never tests.",
+    "missing": [
+      "C",
+      "E",
+      "I"
+    ],
+    "evidence": "Case derivation (partitions and boundaries) is assessed by single-choice items testing-strategy-010 and 011 only; fill-in-the-blank items testing-async-003 and testing-integration-005 are completions, not executed. No item asks the learner to list cases for a rule, rewrite an over-mocked test with a fake, or write a property that catches a seeded defect, which are the observable behaviours. Merged from GAP-PROJECT-TEST-AUTHORING (No project asks the learner to write a test; every suite is supplied): Stage tasks in lru-cache/contract ('read-tests'), lru-cache/eviction ('model'), rate-limiter/concurrency ('read-test'), ferry-reservation/concurrency ('how-forced') and event-pipeline/failures ask for reading and explaining; no stage task says to write a test. Challenges ch-ttl (lru-cache) and ch-partitioned-relays (event-pipeline) mention testing only inside a larger task. Each project also ships 6 to 10 incorrect variants that the supplied tests reject, so a learner-written test could be checked against them without new infrastructure.",
+    "inspected": [
+      "question:testing-strategy-010",
+      "question:testing-strategy-011",
+      "question:testing-strategy-007",
+      "question:testing-strategy-008",
+      "question:testing-async-003",
+      "lesson:testing-test-case-design",
+      "lesson:testing-coverage-and-properties",
+      "exercise:exercise-py-token-bucket",
+      "project:lru-cache/contract",
+      "project:lru-cache/eviction",
+      "project:rate-limiter/concurrency",
+      "project:ferry-reservation/concurrency",
+      "project:event-pipeline/failures",
+      "project:event-pipeline"
+    ],
+    "priority": "high",
+    "rationale": "Test design is an essential Mid competency whose core skill is practised only by recognition; the existing exercise format with incorrect implementations is a natural fit for judging submitted test cases.",
+    "interventions": [
+      "add-written-exercise",
+      "add-code-exercise"
+    ],
+    "proposal": "Add an open exercise that derives a minimal case set for a rule and defends it (rubric on partitions, boundaries, error paths); and a tests-as-answer Python exercise where the submitted test function must pass the reference implementation and fail each seeded incorrect implementation. Add a second variant that refactors an over-mocked test to a fake, and a Hypothesis property exercise.",
+    "acceptance": "A learner submits tests, and the reference passes while every seeded defect is caught; failing seeds are reported by name.",
+    "verification": "Run each reference and each incorrect implementation through the new exercise checker; confirm that deleting a case from the reference tests lets a seeded defect through.",
+    "complexity": "medium",
+    "limitations": "The exercise runner was not read, so whether tests-as-answer needs a new exercise kind is unconfirmed; it may be large if so.",
+    "confidence": "inspected",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-TEST-FAULT-INJECTION-MISSING",
+    "title": "Testing failure behaviour with injected faults is barely taught",
+    "types": [
+      "G1",
+      "G5"
+    ],
+    "competencies": [
+      "C-TEST-FAILURE-INJECTION-TESTING"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "The resilience module teaches timeouts, retries and breakers extensively; the testing primers mention WireMock faults, duplicate delivery and dead-letter paths in single bullets.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "F",
+      "H",
+      "I"
+    ],
+    "evidence": "The registry concepts attached to the competency (retries, timeouts, circuit breakers) teach the mechanisms, not how to test them. Only testing-integration-004 (mapping defect), testing-async-002 (load test with failover) and one rubric line in distsys-resilience-004 touch fault testing; no item asks the learner to design a test that simulates a timeout, partial outage or duplicate delivery and asserts degradation and recovery.",
+    "inspected": [
+      "primer:testing/async-reliability",
+      "primer:testing/integration-contracts",
+      "question:testing-integration-004",
+      "question:testing-async-002",
+      "question:testing-strategy-001",
+      "question:distsys-resilience-004",
+      "exercise:exercise-py-retry-backoff"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency with strong adjacent resilience content but essentially no teaching of fault-injection test design; incidents may add diagnosis (audited elsewhere).",
+    "interventions": [
+      "add-lesson",
+      "add-code-exercise"
+    ],
+    "proposal": "Add a short lesson with a worked example testing a client against a stub server that delays, drops and duplicates responses and a consumer against a redelivered message, and a Python exercise where the learner writes the fault-driving test with a fake dependency and injected clock.",
+    "acceptance": "The example asserts timeout, retry count, fallback and recovery explicitly; the exercise rejects an implementation that retries non-transient errors.",
+    "verification": "Run the examples; for Java snippets, compile and run with WireMock or equivalent in a scratch project.",
+    "complexity": "medium",
+    "limitations": "Incident scenario retry-storm-cascade and the resilience questions were not read in full for testing content; candidate resilience questions were seen by title and prompt only.",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-TEST-FLAKY-DIAGNOSIS-PRACTICE",
+    "title": "Diagnosing a flaky test is assessed by single-choice items and no worked example",
+    "types": [
+      "G6",
+      "G5"
+    ],
+    "competencies": [
+      "C-TEST-DETERMINISM-FLAKY-TESTS"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "A primer, concept, flashcard and five questions teach and assess causes of flakiness; testing-async-009 is an open question on leading a clean-up.",
+    "missing": [
+      "B",
+      "E",
+      "F"
+    ],
+    "evidence": "The registry notes that patching a name in Python is not taught under determinism. The observable (reproduce a flaky test, identify the source, fix it structurally and explain why retries hide it) has only single-choice diagnosis items (testing-async-001, 004) and a process-level open question. No worked example reproduces or bisects a flake from run history.",
+    "inspected": [
+      "question:testing-async-001",
+      "question:testing-async-004",
+      "question:testing-async-009",
+      "primer:testing/async-reliability",
+      "concept:deterministic-tests",
+      "flashcard:concept-testing-flaky-causes"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Mid competency that is already reasonably covered; a worked diagnosis and one evidence-based written exercise would move it to adequate.",
+    "interventions": [
+      "improve-worked-example",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a worked example of finding a polluter test from a table of CI results per seed and order, then fixing the shared state; add a written exercise that gives CI history for three flaky tests and asks for the cause and fix of each.",
+    "acceptance": "Learner identifies the polluter and the root cause for each flake from the data and states why a retry would hide it.",
+    "verification": "Check that the example data is consistent with the stated cause; verify any snippet by running it.",
+    "complexity": "small",
+    "confidence": "inspected",
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-TEST-CONTRACT-INTEGRATION-NO-EXECUTION",
+    "title": "Integration and contract testing are never executed and message contracts are absent",
+    "types": [
+      "G5"
+    ],
+    "competencies": [
+      "C-TEST-INTEGRATION-CONTRACT-TESTING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Primer, concept, flashcards and eight questions (including an open concurrency-test design question and a Pact workflow ordering) teach and assess integration and contract testing for Java; consumer-driven contracts are taught for HTTP only.",
+    "missing": [
+      "E"
+    ],
+    "evidence": "Exercises are Python and SQL only; no executable item writes an integration test against a real database or a contract check. testing-integration-005 is a fill-in-the-blanks completion. Contract testing for messages and events is not covered anywhere that was read.",
+    "inspected": [
+      "primer:testing/integration-contracts",
+      "question:testing-integration-005",
+      "question:testing-integration-007",
+      "question:testing-integration-008",
+      "question:testing-integration-003",
+      "lesson:web-api-design-essentials"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Senior competency with strong conceptual coverage; execution depends on infrastructure the exercise runner may not have, so project stages (audited elsewhere) may be the better home.",
+    "interventions": [
+      "add-code-exercise",
+      "extend-project"
+    ],
+    "proposal": "Add a Python exercise where the learner writes a consumer contract checker that fails when a provider response drops or retypes a field the consumer uses; for databases, use a project stage (audited elsewhere) with a real container.",
+    "acceptance": "The checker rejects the seeded provider changes and accepts compatible additions.",
+    "verification": "Run reference and incorrect providers through the exercise checker.",
+    "complexity": "medium",
+    "limitations": "Project stages with tests were not read and may already provide E; lesson web-api-design-essentials was read by grep for the contract-testing bullet only.",
+    "confidence": "sampled",
+    "phase": "backlog",
+    "dependsOn": []
+  }
+]

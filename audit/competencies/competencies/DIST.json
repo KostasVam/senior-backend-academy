@@ -27,20 +27,22 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-LEASE-FENCING"
+    ],
+    "next": "Add a worked timeout-then-retry example with failure-injection exercise; incident-based F practice depends on the incident audit."
   },
   {
     "id": "C-DIST-CONSISTENCY-AVAILABILITY",
@@ -71,20 +73,23 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-MULTI-REGION",
+      "GAP-INCIDENT-REPLICATION-FAILOVER"
+    ],
+    "next": "None for Senior depth; keep an eye on communicating trade-offs to non-engineers, which only one open question exercises."
   },
   {
     "id": "C-DIST-REPLICATION-QUORUMS",
@@ -116,20 +121,25 @@
       "coordination-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-FAILOVER-PROMOTION",
+      "GAP-DESIGN-MULTI-REGION",
+      "GAP-DIST-CONSENSUS-WRITTEN",
+      "GAP-INCIDENT-REPLICATION-FAILOVER"
+    ],
+    "next": "Add one written consensus/replication failure-scenario question and a vendor-claim evaluation case; otherwise adequately covered."
   },
   {
     "id": "C-DIST-PARTITIONING-SKEW",
@@ -159,20 +169,23 @@
       "kafka-partitions-ordering"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-TENANT-ISOLATION",
+      "GAP-INCIDENT-PARTITION-SKEW"
+    ],
+    "next": "None for Senior depth; consider a live-resharding written exercise for Lead and Staff scope."
   },
   {
     "id": "C-DIST-TIME-ORDERING-CLOCKS",
@@ -203,20 +216,23 @@
       "append-only-log"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DIST-CLOCKS-ORDERING-PRACTICE",
+      "GAP-INCIDENT-LEASE-FENCING"
+    ],
+    "next": "Add a version-vector or LWW-anomaly code exercise and an open question replacing wall-clock ordering in a design."
   },
   {
     "id": "C-DIST-LEASES-FENCING",
@@ -247,20 +263,24 @@
       "distributed-system-model"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "mentioned",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "missing",
+      "G": "practised",
+      "H": "missing",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED",
+      "GAP-DIST-LEASES-FENCING-PRACTICE",
+      "GAP-INCIDENT-LEASE-FENCING"
+    ],
+    "next": "Add a worked lease-pause interleaving with a fencing check and an open or code exercise for unsafe lock usage."
   },
   {
     "id": "C-DIST-IDEMPOTENT-OPERATIONS",
@@ -293,20 +313,22 @@
       "transactional-outbox"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-LINKAGE"
+    ],
+    "next": "Add an executable exercise on key scope, storage, expiry and concurrent duplicates; designs and incidents to be audited separately."
   },
   {
     "id": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
@@ -339,19 +361,22 @@
       "cascading-failure"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-MULTI-REGION",
+      "GAP-DIST-WORKFLOW-MULTIREGION"
+    ],
+    "next": "Add a worked saga state-machine with reconciliation and a short multi-region trade-off case."
   }
 ]

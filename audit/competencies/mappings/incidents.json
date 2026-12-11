@@ -1,0 +1,545 @@
+[
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "incident:incident-postgres-deadlocks",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses recurring deadlocks from the PostgreSQL server log (both statements of each cycle), maps them to two code paths with opposite lock orders, rejects deadlock_timeout, isolation-level and index theories, and verifies recovery over several quarter-hour runs.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget. Row-lock deadlock in PostgreSQL only; no lock queue behind DDL.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-postgres-deadlocks",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Separates the long batch transaction (amplifier) from inconsistent lock ordering (cause) and the release timing (trigger), with evidence for each hypothesis verdict.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "incident:incident-postgres-deadlocks",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Rejects \"isolation level too strict\" using the SQLSTATE (40P01 not 40001) and the fact that row locks from UPDATE are the same at every level.",
+    "mode": "independent",
+    "limits": "One narrow reasoning point, not a treatment of isolation levels.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-postgres-deadlocks",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Chooses among six mitigations and observes the consequence of each in post-mitigation exhibits (disable job, retry hotfix, night schedule, raise deadlock_timeout), including what the mitigation leaves in place.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "incident:incident-postgres-deadlocks",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Builds the concrete two-row, two-order cycle and explains how the database detects it; related reasoning to in-process deadlock.",
+    "mode": "independent",
+    "limits": "Database deadlock from server logs, not thread dumps or in-process deadlock; transfers only partly.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Locates duplication between the side effect and the offset commit from one event followed across two pods, and chooses idempotency (provider key plus unique constraint) over producer settings or commit-first.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Shows what producer idempotence, transactions and read_committed cover and why they do not reach an external HTTP call; shows why commit-before-process is at-most-once with silent loss.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses a non-idempotent side effect and designs idempotency at two points (provider key, local uniqueness), including the crash between provider call and insert.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads committed offsets against processing times and a consumer exit without LeaveGroup; auto-commit window and session timeout explain the redelivery.",
+    "mode": "independent",
+    "limits": "Secondary to the rebalance-loop incident for this competency.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Puts customer repair (identify and refund 69 orders) before the technical fix, and shows that rollback and scale-to-zero are themselves pod restarts that repeat the trigger.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Uses a reconciliation query as detection and recovery check for double captures; argues that a visible double charge is better than a silently missed capture.",
+    "mode": "independent",
+    "limits": "Incident reasoning, not design of a ledger or reconciliation system.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Distinguishes a leak from an undersized heap using heap-after-GC across days, restarts and -Xmx changes; explains reachability, why no collector can free objects held by a static field and why SoftReference does not fix it.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads a G1 GC log from healthy through evacuation failure to back-to-back Full GCs, and refuses collector switches and heap increases that treat the symptom.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Uses a class histogram then a heap-dump dominator tree to find the owner of retained memory (static QUOTE_CACHE).",
+    "mode": "independent",
+    "limits": "Heap analysis only; no CPU profiling.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Measure-first, hypothesis-driven investigation with a discriminating measurement and a prediction (time to failure from the slope) that tests the explanation.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Recognises that an earlier incident was closed with a plausible but unevidenced cause and how that hid the diagnosis; separates misleading adapter latency from caller-side pauses.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fix list proposes alerts on post-GC live-set trend and GC time instead of heap usage, with reasons.",
+    "mode": "guided",
+    "limits": "Appears in the fix and postmortem reference; the learner does not design an alert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Quantifies retry amplification (3x3x3 = 27), explains why it sustains overload, and compares retry budget, single retrying layer, backoff with jitter, deadline propagation, circuit breakers and admission control.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Reads nested timeouts and attempt limits together to show a callee outlasting its caller; derives timeouts from the caller budget.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses overload as offered load multiple of capacity with wasted work for abandoned callers; mitigates by shedding load at the edge and proposes bounded concurrency with early rejection.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Breaks a feedback loop at its input (edge shedding or retries off in all layers), shows scaling, chain restarts, longer timeouts and fail-back as ineffective or harmful, and verifies recovery with rates, in-time answers and readiness while ramping.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Separates the 38-second switchover (trigger) from the amplification that sustains the failure (metastable failure).",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fix list discusses bulkheads, breakers and admission control as boundaries that contain overload.",
+    "mode": "guided",
+    "limits": "Diagnosis scenario; the learner does not design the boundaries.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Learner writes a postmortem in the platform editor and ticks a four-item rubric; a reference draft covers contributing factors, detection and actions including the shared client library default.",
+    "mode": "independent",
+    "limits": "Self-assessed; reference covers 3 of 14 fields; no owners or dates in the reference actions.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Recognises N+1 from a trace of identical short spans and from pg_stat_statements call counts equal to parent rows; compares projection, join fetch, entity graph, batch fetching, and why EAGER does not help.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads execution plans and pg_stat_statements to rule out a missing index and learn that a plan cannot show execution count.",
+    "mode": "independent",
+    "limits": "Rules a plan problem out; does not teach diagnosing a genuinely bad plan.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Turns \"slower\" into a per-row cost (about 1.15 ms per order) by breaking latency down by response size before and after a release.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-PERSISTENCE-CONTEXT",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Explains lazy collection initialisation inside a mapper and why the repository method alone loads only parent rows.",
+    "mode": "guided",
+    "limits": "Debrief and fix discussion; not a persistence-context or flush exercise.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses pool exhaustion with an idle database (116 of 120 sessions idle in transaction), rejects enlarging the pool against max_connections, and identifies the shared pool as the blast radius.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads pool gauges, database session states, a trace and a thread dump to show exactly pool-size threads blocked in a socket read inside a transaction.",
+    "mode": "independent",
+    "limits": "The thread dump is a supporting exhibit; no deep thread-dump reading or executor saturation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-TRANSACTION-PROPAGATION",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Shows that a transaction boundary is a resource-holding boundary and why a remote call inside @Transactional is a defect; confirm-then-persist and outbox alternatives.",
+    "mode": "independent",
+    "limits": "Does not exercise propagation modes or rollback rules.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fix list: tight timeout budget, circuit breaker and bulkhead to isolate a slow dependency.",
+    "mode": "guided",
+    "limits": "Defence in the fix list, not diagnosed from evidence.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Tells a kernel cgroup OOM kill from a JVM OutOfMemoryError using exit code, kernel log and working set; does the memory-budget arithmetic; shows raising -Xmx or removing the limit is harmful.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Uses Native Memory Tracking to locate non-heap growth (code cache, direct buffers, metaspace, thread stacks) and explains AlwaysPreTouch.",
+    "mode": "independent",
+    "limits": "Native memory budgeting, not managed-memory leaks.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads anon versus file-backed RSS in a kernel kill report and signal exit code 137.",
+    "mode": "independent",
+    "limits": "One kernel log line; no broader Linux diagnosis.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Guaranteed QoS, node pressure versus pod-level kill, eviction versus OOM, cluster-wide check.",
+    "mode": "independent",
+    "limits": "Only the memory-related slice of workload operation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Reads client and coordinator logs to diagnose a rebalance loop caused by max.poll.interval.ms, distinguishes it from the session timeout, and shows why committed offsets freeze and batches are redelivered.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Explains the two phases (capacity shortfall builds a backlog, full batches then exceed the interval) and why more consumers, restart and offset reset do not help.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Notes that repeated redelivery is safe here only because the plan upsert is idempotent.",
+    "mode": "independent",
+    "limits": "Rubric item at staff level; secondary.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fix list: alert on rebalance rate, failed commits and time between polls, not only lag.",
+    "mode": "guided",
+    "limits": "Fix list only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses relay head-of-line blocking from one repeated row id, the unchanged oldest unpublished row and the size limits; explains what the outbox does and does not guarantee.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Separates transient from permanent failures, designs bounded retry with a dead-letter table and per-aggregate hold-back, and rejects mark-and-move-on.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ALERTING-DESIGN",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Fix list: alert on the age of the oldest unpublished outbox row.",
+    "mode": "guided",
+    "limits": "Fix list only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Mitigates by quarantining the row so it can be repaired, and warns consumers of the burst, instead of deleting.",
+    "mode": "independent",
+    "limits": "Single event repair; no replay design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": [
+      "F",
+      "D"
+    ],
+    "teaches": "Diagnoses a stampede from synchronized TTLs and periodic drift, proposes single-flight with stale-while-revalidate, jitter, refresh-ahead and a bulkhead for the shared pool.",
+    "mode": "independent",
+    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget. No caching-strategy competency exists in the catalogue.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Shows a miss storm exhausting the shared connection pool so unrelated endpoints fail, and why scaling pods makes it worse.",
+    "mode": "independent",
+    "limits": "Secondary.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Diagnoses a cache-aside read path under expiry; trade-off between staleness and load discussed in the debrief.",
+    "mode": "independent",
+    "limits": "Diagnosis of a cache layer, not choosing storage or caching layers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Shows tail latency from 240 concurrent identical queries saturating a database that handles the same query in 0.44 s alone.",
+    "mode": "independent",
+    "limits": "Secondary; no queueing theory.",
+    "confidence": "semantic"
+  }
+]

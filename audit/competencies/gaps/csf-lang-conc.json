@@ -1,0 +1,414 @@
+[
+  {
+    "id": "GAP-CSF-SYSTEMS-FOUNDATIONS-PRACTICE",
+    "title": "OS, hardware and network foundations are taught and recognised but never recalled or practised",
+    "types": [
+      "G4",
+      "G5",
+      "G6"
+    ],
+    "competencies": [
+      "C-CSF-OS-PROCESS-MEMORY-MODEL",
+      "C-CSF-OS-FILES-IO-DURABILITY",
+      "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+      "C-CSF-NETWORK-FOUNDATIONS"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Five substantial lessons (processes-threads-and-jvm-memory, os-kernel-signals-and-scheduling, hardware-memory-hierarchy-and-storage, hardware-pipelines-and-cores, network-addressing-and-transport) with worked examples, the process-memory visualizer, two comparisons and about 30 auto-graded questions across modules.",
+    "missing": [
+      "C",
+      "E",
+      "F",
+      "I"
+    ],
+    "evidence": "Every question I read for these four competencies (java-runtime-012/013/014/016/017, networking-transport-019/022/023, sre-incidents-010/011, infra-containers-010/011, algorithms-complexity-013/014, python-runtime-008) is single, multi, matching, ordering or numeric. None asks the learner to explain a mechanism in their own words, no exercise touches the OS, files or network (the 13 Python exercises are algorithmic or money exercises), and evidence reading (/proc status, ss output, descriptor counts) is limited to prepared exhibits with options.",
+    "inspected": [
+      "lesson:os-kernel-signals-and-scheduling",
+      "lesson:network-addressing-and-transport",
+      "lesson:hardware-memory-hierarchy-and-storage",
+      "lesson:processes-threads-and-jvm-memory",
+      "question:java-runtime-013",
+      "question:java-runtime-017",
+      "question:networking-transport-020",
+      "question:algorithms-complexity-014"
+    ],
+    "priority": "medium",
+    "rationale": "The teaching is good and the competencies are foundations that other families (JVM, containers, networking) lean on, so the cost of leaving them recognition-only is moderate rather than high. OS process and memory model is essential at Senior, which is why this is not low.",
+    "interventions": [
+      "add-written-exercise",
+      "add-code-exercise"
+    ],
+    "proposal": "Add four short open questions with rubrics (what happens between SIGTERM and exit; virtual versus resident memory of a JVM; what a successful write guarantees before and after fsync; the path of a packet to another subnet). Add one Python exercise using the standard ipaddress module (subnet containment and route selection), which runs in the existing engine. Keep hardware as written recall because timing benchmarks are unreliable in a browser sandbox.",
+    "acceptance": "Each of the four competencies has at least one open question with a rubric that requires an explanation without options, and the network competency has one executable exercise with tests and negatives.",
+    "verification": "Content validator for the questions and rubrics; the exercise must pass its reference solution and fail its negative implementations in the Pyodide engine.",
+    "complexity": "medium",
+    "limitations": "Projects, incidents and designs were not read; an incident that practises descriptor exhaustion or OOMKilled (incident-k8s-oomkilled exists) would raise F for OP and OF and is for the incident auditors to judge.",
+    "confidence": "sampled",
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CSF-CORRECTNESS-ARGUMENTS",
+    "title": "Learners select correctness arguments but never write one",
+    "types": [
+      "G4",
+      "G5"
+    ],
+    "competencies": [
+      "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+      "C-CSF-DISCRETE-MATH-REASONING"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Three DSA lessons and three math lessons teach loop invariants, induction, recurrences and the greedy counterexample test with worked examples; questions ask for the line that breaks an invariant (algorithms-structures-002/008) or choose the complete induction proof (sysdesign-modeling-010).",
+    "missing": [
+      "E",
+      "I"
+    ],
+    "evidence": "sysdesign-modeling-010 is a single-choice \"which argument is a complete proof\"; algorithms-structures-008 and -002 are one-line selections; the open question algorithms-structures-003 grades the algorithm, cost and cycle reporting but its rubric has no item requiring a correctness argument (invariant, exchange argument or termination). Exercises test outputs only.",
+    "inspected": [
+      "question:algorithms-structures-003",
+      "question:algorithms-structures-008",
+      "question:sysdesign-modeling-010",
+      "lesson:dsa-search-invariants-and-recursion",
+      "lesson:dsa-greedy-choice",
+      "lesson:math-invariants-induction-and-recurrences"
+    ],
+    "priority": "low",
+    "rationale": "The competency title says \"argue the correctness of algorithms\", so recognition-only is a real shortfall, but both competencies are important rather than essential and the worked examples already model the argument.",
+    "interventions": [
+      "add-written-exercise"
+    ],
+    "proposal": "Add two open questions with rubrics: state the invariant and termination argument of a binary search written for \"first element at or after\", and give an exchange-argument or counterexample for a greedy rule on weighted jobs.",
+    "acceptance": "An open question for each competency whose rubric requires a stated invariant or induction step and penalises \"tested on examples\" as a proof.",
+    "verification": "Content validator; second-model review of the rubrics against the lesson worked examples.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CSF-FREQUENCY-SKETCHES",
+    "title": "Count-Min sketches and heavy hitters are assessed in an expert question but never taught",
+    "types": [
+      "G2"
+    ],
+    "competencies": [
+      "C-CSF-DATA-STRUCTURE-SELECTION"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "Bloom filters and HyperLogLog are taught in the dsa-core-techniques time-space lesson and the backend-patterns primer; the expert open question algorithms-patterns-010 expects a Count-Min sketch with a candidate heap, mergeable summaries and time buckets.",
+    "missing": [
+      "A",
+      "B"
+    ],
+    "evidence": "grep over primers, lessons and concepts finds Count-Min only in the question itself and in the designs module (not read); the algorithms primer and the time-space lesson stop at Bloom and HyperLogLog. A learner meets the heavy-hitter idea first inside a graded expert question.",
+    "inspected": [
+      "question:algorithms-patterns-010",
+      "lesson:dsa-core-techniques",
+      "primer:algorithms/backend-patterns",
+      "concept:time-space-tradeoff"
+    ],
+    "priority": "low",
+    "rationale": "One expert question, and the same ground is partly covered by the Bloom and HyperLogLog material. It matters for the Staff-style \"shared building blocks\" expectation but is not a Senior blocker.",
+    "interventions": [
+      "extend-concept",
+      "improve-worked-example"
+    ],
+    "proposal": "Extend the time-space-tradeoff concept and the dsa-core-techniques lesson with a short worked example of a Count-Min sketch plus candidate heap and why merging local top-k lists is wrong.",
+    "acceptance": "The lesson contains a worked example whose numbers match the explanation of algorithms-patterns-010, and the concept lists an objective for heavy hitters.",
+    "verification": "Recompute sketch width and depth from the stated error bound in a script; content validator.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-LANG-JAVA-RECALL-IMPLEMENTATION",
+    "title": "Java language semantics and contracts are tested only by auto-graded recognition and never implemented",
+    "types": [
+      "G4",
+      "G5"
+    ],
+    "competencies": [
+      "C-LANG-JAVA-VALUE-SEMANTICS",
+      "C-LANG-EQUALITY-HASH-CONTRACTS",
+      "C-LANG-GENERICS-AND-TYPE-SAFETY"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Strong lessons (java-language-semantics, programming-values-scope-and-functions, java-exceptions-generics-streams-records, hash-tables-and-hashmap) with worked examples, and about 40 questions with detailed explanations and misconceptions.",
+    "missing": [
+      "C",
+      "E",
+      "G"
+    ],
+    "evidence": "The Java value-semantics, equality and generics questions I read (java-lang-005/006/007/012, java-contracts-001/005/007/008/010/040, java-lang-002) are predict-output, line-select, fill-blanks, true/false or multi-select. The only open Java-language question is java-lang-009 (modelling outcomes), which belongs to domain modelling. No exercise in src/content/exercises is Java: equality and hashing are implemented only in Python (exercise-py-money-value-object), and the engine runs Python and SQL only.",
+    "inspected": [
+      "question:java-lang-005",
+      "question:java-lang-006",
+      "question:java-contracts-001",
+      "question:java-contracts-007",
+      "question:java-contracts-008",
+      "question:java-contracts-040",
+      "question:java-lang-002",
+      "question:java-lang-009",
+      "exercise:exercise-py-money-value-object",
+      "lesson:java-language-semantics"
+    ],
+    "priority": "medium",
+    "rationale": "Value semantics and equality contracts are essential at Mid, but the recognition coverage is deep and varied (including an expert code review), so the risk is shallow recall rather than absence. Executable Java is not supported by the engine, which limits the remedy to written tasks.",
+    "interventions": [
+      "add-written-exercise",
+      "add-recall-assessment"
+    ],
+    "proposal": "Add three open questions with rubrics: write equals, hashCode and compareTo for a Money-like class and justify each choice; explain pass-by-value for a reference argument with a trace; write a method signature with wildcards for a copy and a sort and say what erasure removes. Pair each with its existing recognition question as the follow-up check.",
+    "acceptance": "Each of the three competencies has one open question with a rubric whose must-level items cover the contract or rule without options.",
+    "verification": "Content validator; rubric review against the existing explanations; compile the model-answer code with javac 21 in a script.",
+    "complexity": "small",
+    "limitations": "Executable Java would need a different engine and is out of scope for this gap.",
+    "confidence": "sampled",
+    "phase": "backlog",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-LANG-PYTHON-ASYNCIO-PRACTICE",
+    "title": "asyncio is covered by primer bullets and questions but has no lesson, worked example or exercise",
+    "types": [
+      "G3",
+      "G5"
+    ],
+    "competencies": [
+      "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+      "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+      "C-CONC-VIRTUAL-THREADS-AND-MODELS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "The python/runtime-concurrency primer (event loop, to_thread, create_task, TaskGroup), a processes-threads-async comparison, flashcards on gather and refcounts, and seven questions (python-runtime-002/005/006/007/040, python-web-001/004) plus the expert open python-runtime-003.",
+    "missing": [
+      "B",
+      "E"
+    ],
+    "evidence": "Previously reported gap: partially confirmed, and narrower than \"missing\". The topic is present: blocking the loop, Semaphore-bounded gather with timeout, weak task references, AsyncSession and review items all have questions with explanations. But grep shows zero occurrences of asyncio in the two Python lessons, none of the 13 Python exercises is asynchronous, and CancelledError, asyncio.timeout and Queue appear only inside question explanations. The concept python-concurrency-models has three objectives and no lesson. Merged from GAP-TRACK-PYTHON-ASYNCIO (Python asyncio is taught in one primer paragraph, one comparison and a few questions, with no executable practice): No exercise in src/content/exercises/python.ts uses asyncio (searched); satellite-telemetry uses the synchronous confluent-kafka client and no project uses async code; the python-backend track boundaries admit that asyncio is covered thinly. The backlog claim is confirmed for implementation and worked examples, and not for explanation, which exists.",
+    "inspected": [
+      "primer:python/runtime-concurrency",
+      "question:python-runtime-002",
+      "question:python-runtime-005",
+      "question:python-runtime-006",
+      "question:python-runtime-007",
+      "question:python-runtime-003",
+      "question:python-web-001",
+      "lesson:python-data-and-functions",
+      "lesson:python-classes-modules-and-tooling",
+      "concept:python-concurrency-models",
+      "comparison:processes-threads-async",
+      "specialization:python-backend",
+      "project:satellite-telemetry"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency for Python backends; recognition and one expert open case exist, so this is a depth gap. The Pyodide engine can run asyncio (single event loop), so a lesson and exercise are feasible.",
+    "interventions": [
+      "add-lesson",
+      "add-code-exercise"
+    ],
+    "proposal": "Add a lesson on the event loop, tasks, cancellation and timeouts with a worked example of bounded concurrent fetching using an injected fake clock, and one exercise (\"fetch all with a limit and a per-item timeout, cancelling the rest on first failure\") with tests and negatives such as an unbounded gather.",
+    "acceptance": "A lesson linked to python-concurrency-models and an executable async exercise with at least five cases and five negatives including a leaked task and a missing cancellation.",
+    "verification": "Reference solution and negatives run in the Pyodide engine under the existing grader; check determinism with a fake clock.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CONC-LOCKING-DESIGN-ASSESSMENT",
+    "title": "Locking and memory-model competencies are assessed by recognition only; no learner designs a locking scheme",
+    "types": [
+      "G4",
+      "G9"
+    ],
+    "competencies": [
+      "C-CONC-LOCKING-DESIGN",
+      "C-CONC-SHARED-STATE-AND-RACES",
+      "C-CONC-ATOMICITY-VISIBILITY"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "The densest part of the catalogue: concurrency lesson with worked lost-update example, memory-model and locks-atomics primers, java-thread-interleaving visualizer, and roughly 25 questions that include expert StampedLock and a numeric lock-ceiling estimate.",
+    "missing": [
+      "C",
+      "G",
+      "I"
+    ],
+    "evidence": "Of the 39 concurrency questions, the open ones are executors-002/008 and coordination-003/009; none asks the learner to design or justify a locking scheme, choose among synchronized, atomics, immutability and confinement, or explain happens-before and safe publication unaided. The locks-atomics and memory-model modules have no open question at all (all items read are single, multi, line-select, ordering, matching, boolean or numeric). The competency LOCKING-DESIGN says \"design locking schemes\".",
+    "inspected": [
+      "question:concurrency-locks-001",
+      "question:concurrency-locks-003",
+      "question:concurrency-locks-004",
+      "question:concurrency-locks-006",
+      "question:concurrency-locks-008",
+      "question:concurrency-locks-009",
+      "question:concurrency-locks-040",
+      "question:concurrency-jmm-001",
+      "question:concurrency-jmm-003",
+      "question:concurrency-jmm-005",
+      "question:concurrency-jmm-006",
+      "question:concurrency-jmm-008",
+      "lesson:concurrency-synchronization-and-thread-pools",
+      "primer:concurrency/locks-atomics",
+      "primer:concurrency/memory-model"
+    ],
+    "priority": "high",
+    "rationale": "LOCKING-DESIGN is essential at Senior and SHARED-STATE essential at Mid; the recognition coverage is excellent, but design judgement and unaided explanation, which is what a Senior interview probes, are not assessed.",
+    "interventions": [
+      "add-written-exercise",
+      "add-recall-assessment"
+    ],
+    "proposal": "Add three open questions with rubrics: protect a shared registry used by a request path and a scheduler (granularity, lock order, what must not run under the lock, alternatives to locking); explain, for a given publish-and-read snippet, which happens-before edge makes it safe; choose between synchronized, ReentrantReadWriteLock, StampedLock and an immutable snapshot for a read-mostly cache and justify with numbers.",
+    "acceptance": "Each of the three competencies has at least one open question whose must-level rubric items name the rule or design decision, and the model answer is checked on JDK 21.",
+    "verification": "Compile and run the model-answer code on JDK 21 (and a stress run for the race it must prevent); content validator for rubrics.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE",
+    "title": "Deadlock and starvation diagnosis from JVM thread dumps is read, not practised in an investigation",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-CONC-DEADLOCK-DIAGNOSIS",
+      "C-CONC-EXECUTORS-AND-SIZING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Strong question-level diagnosis: jcmd deadlock report (locks-010), three dumps of a slow lock holder (java-gc-004), pool starvation (executors-007), common-pool starvation (executors-009), and the expert open coordination-009; the os-kernel lesson has a worked deadlock example and a guided report reading.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "Every dump the learner sees is a prepared excerpt with options; nothing lets the learner request more evidence, compare successive dumps or rule out hypotheses. The only deadlock incident in the inventory, incident-postgres-deadlocks, is about database locks (not read here), and no incident or lab uses a JVM thread dump.",
+    "inspected": [
+      "question:concurrency-locks-010",
+      "question:java-gc-004",
+      "question:concurrency-executors-007",
+      "question:concurrency-executors-009",
+      "question:concurrency-coordination-009",
+      "lesson:os-kernel-signals-and-scheduling"
+    ],
+    "priority": "medium",
+    "rationale": "The diagnostic reasoning is well covered at question level, which is the main skill; the missing piece is a realistic, multi-step investigation. Incidents are owned by other auditors, so the proposal is to enrich or add one.",
+    "interventions": [
+      "add-incident",
+      "enrich-incident"
+    ],
+    "proposal": "Add or enrich an incident whose evidence is three thread dumps a few seconds apart, a pool metric and a connection-pool metric, with a pool-starvation root cause and a monitor-deadlock distractor.",
+    "acceptance": "An incident with at least two evidence reveals and a scoring path that rewards comparing dumps before restarting.",
+    "verification": "Reproduce the dumps from a small Java 21 program and check the incident evidence against real jcmd output.",
+    "complexity": "medium",
+    "limitations": "No incident was read; the incident auditors may find an existing lab that already does this.",
+    "confidence": "sampled",
+    "phase": "7B",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CONC-CONCURRENCY-TESTING",
+    "title": "Nothing teaches how to test concurrent code for races and liveness",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-CONC-CONCURRENCY-TESTING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "The testing module teaches asynchronous test hygiene: no sleeps, latches, injected clocks, flaky-test causes, load and stress testing; the memory-model primer warns that \"it worked in testing\" proves nothing.",
+    "missing": [
+      "A",
+      "B",
+      "D",
+      "E",
+      "F"
+    ],
+    "evidence": "Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool.",
+    "inspected": [
+      "primer:testing/async-reliability",
+      "primer:concurrency/memory-model",
+      "question:testing-async-005",
+      "question:testing-async-006",
+      "visualizer:java-thread-interleaving"
+    ],
+    "priority": "medium",
+    "rationale": "Important rather than essential at Senior, and often learnt on the job; but the topic is absent entirely, so this is a true missing topic.",
+    "interventions": [
+      "add-lesson",
+      "add-code-exercise"
+    ],
+    "proposal": "Add a lesson on testing concurrent code: repeat and stress with many threads and a start latch, widen race windows with injected yields, deterministic interleaving through a scripted scheduler, liveness checks with timeouts and thread-dump capture, and fault injection for rejection and cancellation. Add one exercise that makes a racy counter fail deterministically with scripted interleavings.",
+    "acceptance": "A lesson with a worked example that turns a flaky race into a deterministic failing test, and an executable exercise whose negatives include a sleep-based test.",
+    "verification": "Run the worked example on JDK 21 for 10,000 iterations to confirm the stress version fails intermittently and the scripted version fails every time.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  },
+  {
+    "id": "GAP-CONC-CANCELLATION-SHUTDOWN-DEPTH",
+    "title": "In-process cancellation and graceful shutdown are covered by single sentences and a few questions",
+    "types": [
+      "G3",
+      "G8"
+    ],
+    "competencies": [
+      "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Lesson text on shutdown, shutdownNow and cooperative interruption; executors-005 and -006, CompletableFuture failure and timeout questions; process-level SIGTERM handling in the os-kernel lesson; a Python TaskGroup bullet.",
+    "missing": [
+      "B",
+      "C",
+      "E",
+      "G"
+    ],
+    "evidence": "The lesson states \"Cancellation is cooperative\" in one paragraph and expressly leaves structured concurrency out; StructuredTaskScope appears only as a one-line note in coordination-virtual-threads. No question asks the learner to propagate a deadline or cancel sibling tasks on failure unaided, none concerns draining in-flight work on SIGTERM inside the JVM (infra-containers-002 is about PID 1), and Python CancelledError is described only in explanations.",
+    "inspected": [
+      "lesson:concurrency-synchronization-and-thread-pools",
+      "question:concurrency-executors-005",
+      "question:concurrency-executors-006",
+      "question:concurrency-executors-004",
+      "question:infra-containers-002",
+      "primer:python/runtime-concurrency"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency; shutdown and failure propagation questions exist, but cancellation, timeouts and drain are shallow and unassessed in recall form.",
+    "interventions": [
+      "improve-worked-example",
+      "add-recall-assessment"
+    ],
+    "proposal": "Add a worked example to the executors section: a request with a deadline fans out to three tasks, one fails, the siblings are cancelled by interruption, the pool drains on shutdown. Add an open question asking the learner to design shutdown for a service with in-flight tasks and a message consumer.",
+    "acceptance": "A worked example with checked output and an open question with a rubric covering interruption, deadline, drain order and a forced-stop limit.",
+    "verification": "Run the worked example on JDK 21 and capture the printed order; content validator.",
+    "complexity": "small",
+    "confidence": "sampled",
+    "phase": "7D",
+    "dependsOn": []
+  }
+]

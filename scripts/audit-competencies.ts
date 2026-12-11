@@ -14,7 +14,7 @@
  * imported by the application.
  */
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'vite'
 import { z } from 'zod'
 import {
@@ -350,6 +350,16 @@ function validate(data: AuditData, entries: Entry[], conceptIds: Set<string>, er
     if (g.phase !== 'none' && g.phase !== 'backlog' && !existsSync(`docs/PART${g.phase}_PROPOSAL.md`))
       errors.push(`${g.id}: proposal docs/PART${g.phase}_PROPOSAL.md does not exist`)
   }
+  // Each proposal must reference every gap assigned to its phase, and only gaps that exist.
+  for (const phase of ['7A', '7B', '7C', '7D']) {
+    const path = `docs/PART${phase}_PROPOSAL.md`
+    if (!existsSync(path)) continue
+    const cited = new Set(readFileSync(path, 'utf8').match(/GAP-[A-Z0-9]+(?:-[A-Z0-9]+)*/g) ?? [])
+    for (const id of cited) if (!gapIds.has(id)) errors.push(`${path}: unknown gap ${id}`)
+    for (const g of data.gaps)
+      if (g.phase === phase && !cited.has(g.id))
+        errors.push(`${path}: does not reference ${g.id}, which is assigned to Part ${phase}`)
+  }
   for (const i of data.inspections)
     for (const r of i.inspected) if (!refs.has(r)) errors.push(`inspection ${i.group}: unknown resource ${r}`)
   for (const c of data.competencies)
@@ -424,7 +434,44 @@ function inventorySection(s: ReturnType<typeof summarize>): string {
 
 function coverageSection(data: AuditData): string {
   const dims = Object.keys(DIMENSIONS) as (keyof typeof DIMENSIONS)[]
+  const all = data.competencies
+  type C = (typeof all)[number]
+  const summary = (label: string, dim: keyof typeof DIMENSIONS, good: string[]) => {
+    const applicable = all.filter((c: C) => c.coverage[dim] !== 'n/a')
+    const uninspected = applicable.filter((c: C) => c.coverage[dim] === 'not-inspected').length
+    const n = applicable.filter((c: C) => good.includes(c.coverage[dim])).length
+    return [
+      label,
+      `${dim} ${DIMENSIONS[dim]}`,
+      good.map((s) => STATES[s as keyof typeof STATES]).join(' or '),
+      `${n} of ${applicable.length}`,
+      uninspected,
+    ]
+  }
+  const roles = ['mid', 'senior', 'lead', 'staff'] as const
   const lines = [
+    `**Catalogue:** ${all.length} competencies; ${all.filter((c: C) => c.importance === 'essential').length} essential. Expected in full from: ${roles.map((r) => `${r} ${all.filter((c: C) => c.expectedFrom === r).length}`).join(', ')}. Every competency has Senior and Staff expectations (see the catalogue).`,
+    '',
+    'Summary per question of the specification (section 49). Each line counts competencies whose state in one dimension is one of the listed states. The denominator excludes competencies for which the dimension is not applicable; competencies not yet inspected in that dimension are counted separately and are not in the numerator.',
+    '',
+    table(
+      ['Question', 'Dimension', 'States counted', 'Competencies', 'Not inspected'],
+      [
+        summary('Substantively taught', 'A', ['taught']),
+        summary('Worked example available', 'B', ['taught']),
+        summary('Independently recalled or explained', 'C', ['assessed']),
+        summary('Applied reasoning', 'D', ['assessed', 'practised']),
+        summary('Implementation opportunity', 'E', ['implementation']),
+        summary('Diagnosis in a realistic scenario', 'F', ['practised']),
+        summary('Design judgment', 'G', ['assessed', 'practised']),
+        summary('Transfer', 'H', ['assessed', 'practised']),
+        summary('Written communication', 'I', ['assessed', 'practised']),
+        summary('Requires external experience', 'J', ['external']),
+      ],
+    ),
+    '',
+    `Essential competencies with at least one gap of high or critical priority: ${all.filter((c: C) => c.importance === 'essential' && c.gaps.some((g) => data.gaps.find((x) => x.id === g && (x.priority === 'high' || x.priority === 'critical')))).length} of ${all.filter((c: C) => c.importance === 'essential').length}. Tested-but-not-taught gaps (G2): ${data.gaps.filter((g) => g.types.includes('G2')).length}. Mapping deficiencies (G13): ${data.gaps.filter((g) => g.types.includes('G13')).length} open; the gaps withdrawn during consolidation are listed in the Part 6.2 report.`,
+    '',
     'Number of competencies in each coverage state, per dimension. States are categories, not a scale; the table counts competencies and is not a percentage of completion.',
     '',
   ]
@@ -465,7 +512,7 @@ function inspectionSection(data: AuditData, entries: Entry[]): string {
   const content = entries.filter((e) => !e.aggregator || e.kind === 'specialization' || e.kind === 'interview-scenario')
   const kinds = [...new Set(content.map((e) => e.kind))].sort()
   return [
-    'How many resources of each kind had their bodies read by the semantic audit (listed in `audit/competencies/inspection/` or cited by a semantic mapping). The rest were not inspected.',
+    'How many resources of each kind were read at least in part by the semantic audit (listed in `audit/competencies/inspection/` or cited by a semantic mapping). "Read" includes excerpt-level reading: several groups read question prompts, explanations and rubrics only up to a length limit, as each method below states. It is not a claim of exhaustive review. The rest were not inspected.',
     '',
     table(
       ['Kind', 'Total', 'Read', 'Not inspected'],

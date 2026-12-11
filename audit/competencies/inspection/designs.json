@@ -1,0 +1,23 @@
+{
+  "group": "designs",
+  "method": "All 16 design files were loaded programmatically, so structure, counts and field presence are exact. Read for all 16: summary, problem brief, capacity givens and step names, each variant's when-to-prefer text, structural check titles, every injection ask, every follow-up prompt, the opening of the non-functional, data model, API, scaling, consistency, security and monitoring references (about 260 to 420 characters each), and rubric counts by level. The complete studio block (statements, invariants, workflows, decisions, judgment) was read for the four Studio scenarios. The functional, security, monitoring and cost references were read in more depth (up to 900 characters) for the rate limiter and the vessel tracker. Project links were taken from src/content/projects; concept links and review status from the generated inventory. Keyword counts across the whole text measured mechanism recurrence only. The full bodies of the 12 basic scenarios were not read line by line.",
+  "inspected": [
+    "design:design-bank-transfer",
+    "design:design-rate-limiter",
+    "design:design-double-entry-ledger",
+    "design:design-event-driven-ecommerce",
+    "design:design-financial-reconciliation",
+    "design:design-fraud-detection",
+    "design:design-idempotency-service",
+    "design:design-interest-accrual-engine",
+    "design:design-job-scheduler",
+    "design:design-monolith-migration",
+    "design:design-notification-platform",
+    "design:design-order-management",
+    "design:design-payment-processing",
+    "design:design-ticket-booking",
+    "design:design-url-shortener",
+    "design:design-vessel-tracking"
+  ],
+  "notes": "Mappings credit what the read portions show; section references beyond the portions read may contain additional material. Quality ratings for data model, API, security and monitoring rest on the opening of each reference and on the rubric criteria. Projects were not read in full; only their links to designs were checked. Concept links in the inventory are not coverage evidence. No human review."
+}

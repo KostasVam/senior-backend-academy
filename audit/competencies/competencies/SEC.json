@@ -30,20 +30,24 @@
       "hashing-and-macs"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-IDENTITY-TRUST",
+      "GAP-INCIDENT-KEY-ROTATION",
+      "GAP-SEC-NO-EXECUTABLE-PRACTICE"
+    ],
+    "next": "Add an executable token or password-check exercise and a worked example of session or token revocation."
   },
   {
     "id": "C-SEC-OAUTH-OIDC",
@@ -74,20 +78,24 @@
       "tls-handshake"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "introduced",
+      "G": "missing",
+      "H": "introduced",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-IDENTITY-TRUST",
+      "GAP-INCIDENT-KEY-ROTATION",
+      "GAP-SEC-OAUTH-OIDC-THIN"
+    ],
+    "next": "Add an OAuth and OpenID Connect concept and lesson, plus a written exercise choosing a flow per client type."
   },
   {
     "id": "C-SEC-AUTHZ-TENANT-ISOLATION",
@@ -119,20 +127,24 @@
       "security-principles"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "missing",
+      "F": "missing",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-TENANT-ISOLATION",
+      "GAP-SEC-NO-EXECUTABLE-PRACTICE",
+      "GAP-SEC-TENANT-ISOLATION"
+    ],
+    "next": "Teach structural tenant isolation (scoped repositories, row-level security, cache keys) and add a cross-tenant test exercise."
   },
   {
     "id": "C-SEC-KEYS-SECRETS",
@@ -164,20 +176,25 @@
       "password-storage"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-IDENTITY-TRUST",
+      "GAP-INCIDENT-KEY-ROTATION",
+      "GAP-SEC-KEY-ROTATION-NOT-TAUGHT",
+      "GAP-SEC-NO-EXECUTABLE-PRACTICE"
+    ],
+    "next": "Teach zero-downtime rotation with a worked example and add a webhook-signature exercise."
   },
   {
     "id": "C-SEC-THREAT-MODELLING",
@@ -207,20 +224,23 @@
       "security-principles"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "n/a",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-IDENTITY-TRUST",
+      "GAP-SEC-THREAT-MODEL-METHOD"
+    ],
+    "next": "Add a worked threat model with ranked threats and extend the upload-pipeline rubric to check method."
   },
   {
     "id": "C-SEC-SECURE-CODING",
@@ -250,20 +270,23 @@
       "json-and-serialization"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-SEC-ATTACK-CLASSES-NOT-TAUGHT",
+      "GAP-SEC-NO-EXECUTABLE-PRACTICE"
+    ],
+    "next": "Add executable secure-coding exercises and teach SSRF, CSRF and deserialization beyond the primer."
   },
   {
     "id": "C-SEC-SUPPLY-CHAIN-SECURITY",
@@ -294,20 +317,22 @@
       "container-images"
     ],
     "coverage": {
-      "A": "not-inspected",
+      "A": "introduced",
       "B": "n/a",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "C": "introduced",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "missing",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-SEC-SUPPLY-CHAIN-MISSING"
+    ],
+    "next": "Add a dependency and pipeline supply-chain concept with an advisory-triage written exercise."
   },
   {
     "id": "C-SEC-PRIVACY-BY-DESIGN",
@@ -338,20 +363,22 @@
       "application-logging"
     ],
     "coverage": {
-      "A": "not-inspected",
+      "A": "mentioned",
       "B": "n/a",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "C": "missing",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "F": "missing",
+      "G": "missing",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-SEC-PRIVACY-MISSING"
+    ],
+    "next": "Add a privacy-by-design concept and lesson covering classification, retention and deletion across stores."
   },
   {
     "id": "C-SEC-SECURITY-INCIDENT-RESPONSE",
@@ -381,19 +408,22 @@
       "secrets-management"
     ],
     "coverage": {
-      "A": "not-inspected",
+      "A": "mentioned",
       "B": "n/a",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "F": "introduced",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-SEC-INCIDENT-RESPONSE-MISSING",
+      "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
+    ],
+    "next": "Add a written containment and scoping exercise and a security incident scenario."
   }
 ]

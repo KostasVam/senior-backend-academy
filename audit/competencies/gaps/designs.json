@@ -1,0 +1,523 @@
+[
+  {
+    "id": "GAP-DESIGN-BASIC-NOT-ENRICHED",
+    "title": "Twelve basic design scenarios lack scenario-level invariants, workflows, decisions and judgment rubric",
+    "types": [
+      "G9",
+      "G7"
+    ],
+    "competencies": [
+      "C-SD-REQUIREMENTS-INVARIANTS",
+      "C-ARCH-ADR-DECISIONS",
+      "C-SD-TRADEOFF-COMMUNICATION",
+      "C-DEL-AMBIGUITY",
+      "C-DIST-LEASES-FENCING",
+      "C-SD-FAILURE-BOUNDARIES"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "All 16 designs have 15 rubric-scored sections, a numeric capacity exercise, three variants, structural checks, four injections and follow-ups. Four (bank-transfer, event-driven-ecommerce, monolith-migration, ticket-booking) also carry a studio block.",
+    "missing": [
+      "G",
+      "I",
+      "D"
+    ],
+    "evidence": "The studio block exists only in the four scenarios named. The other 12 have no statement register, no reference invariant list as a separate artefact, no reference workflows, no decisions with rubrics and no scenario judgment criteria; their injections carry no structured studio reasoning block. The common Studio interface is available to all, but it gives the learner empty structures without scenario-specific reference material. Invariants are stated well in prose for ledger, reconciliation, interest accrual, idempotency and payment processing, and only implicitly for the rest.",
+    "inspected": [
+      "design:design-bank-transfer",
+      "design:design-event-driven-ecommerce",
+      "design:design-monolith-migration",
+      "design:design-ticket-booking",
+      "design:design-rate-limiter",
+      "design:design-double-entry-ledger",
+      "design:design-financial-reconciliation",
+      "design:design-fraud-detection",
+      "design:design-idempotency-service",
+      "design:design-interest-accrual-engine",
+      "design:design-job-scheduler",
+      "design:design-notification-platform",
+      "design:design-order-management",
+      "design:design-payment-processing",
+      "design:design-url-shortener",
+      "design:design-vessel-tracking"
+    ],
+    "priority": "high",
+    "rationale": "Enriching existing scenarios adds scenario-specific judgment, decision and invariant practice at lower authoring and verification cost than new scenarios, and the content to build on already exists in prose.",
+    "interventions": [
+      "enrich-design"
+    ],
+    "proposal": "Add a studio block to a first batch of basic scenarios: job-scheduler (leases and fencing), distributed-rate-limiter (also the thinnest), payment-processing, idempotency-service, then the rest as capacity allows. Reuse the existing section text for statements and invariants.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "Each enriched scenario has statements, six or fewer reference invariants each tied to a mechanism, three workflows, four decisions with rubrics, at least four judgment criteria and studio reasoning on its injections, in the schema of the existing four.",
+    "verification": "Schema validation; second-model review as for the existing four; check that every invariant names an enforcing mechanism that appears in the primary variant.",
+    "complexity": "large",
+    "limitations": "Judgment rubrics are self-assessed or interviewer-assessed; enrichment does not add independent verification.",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DESIGN-MULTI-REGION",
+    "title": "No design scenario treats multi-region architecture, failover and disaster recovery as the problem",
+    "types": [
+      "G1",
+      "G9"
+    ],
+    "competencies": [
+      "C-REL-DISASTER-RECOVERY-RESTORE",
+      "C-DB-REPLICATION-FAILOVER",
+      "C-DIST-REPLICATION-QUORUMS",
+      "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+      "C-DIST-CONSISTENCY-AVAILABILITY"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "A two-region follow-up in payment-processing, an East/West partition injection in idempotency-service, kv-store and edge variants of url-shortener, a distributed-SQL variant of bank-transfer, and regional sharding remarks in the ledger.",
+    "missing": [
+      "G",
+      "D",
+      "H"
+    ],
+    "evidence": "Searching and reading the 16 scenarios found multi-region content only in the places listed. No scenario states an RPO or RTO, asks for a failover plan or data-residency constraint, or has an injection of a region outage; the closed injection-kind list has network-partition and db-primary-failure but no region outage.",
+    "inspected": [
+      "design:design-payment-processing",
+      "design:design-idempotency-service",
+      "design:design-url-shortener",
+      "design:design-bank-transfer",
+      "design:design-double-entry-ledger",
+      "design:design-ticket-booking",
+      "design:design-job-scheduler"
+    ],
+    "priority": "high",
+    "rationale": "Disaster recovery and cross-region failover are senior-level expectations with no practice scenario; every existing design stays inside one region.",
+    "interventions": [
+      "add-design"
+    ],
+    "proposal": "Add a multi-region scenario with stated RPO and RTO, active-passive and active-active variants, a failover injection and a decision record. Prefer a non-financial domain to reduce the existing concentration.",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-DB-FAILOVER-PROMOTION",
+      "GAP-DIST-WORKFLOW-MULTIREGION"
+    ],
+    "acceptance": "Scenario passes schema validation; capacity includes replication and failover time numbers; variants state RPO and RTO; at least one injection exercises a region failure; second-model review.",
+    "verification": "Claims about cross-region database and replication behaviour checked against official documentation; structural checks reviewed against the diagram node kinds available; schema may need a new injection kind (code change outside this audit).",
+    "complexity": "large",
+    "limitations": "Cannot show operating a real failover; a design exercise is reasoning only.",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-TENANT-ISOLATION",
+    "title": "Tenant isolation and noisy-neighbour containment are never the main design problem",
+    "types": [
+      "G1",
+      "G9"
+    ],
+    "competencies": [
+      "C-SEC-AUTHZ-TENANT-ISOLATION",
+      "C-DIST-PARTITIONING-SKEW",
+      "C-REL-RESILIENCE-PATTERNS",
+      "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+      "C-STAFF-PLATFORM-STRATEGY"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "Per-tenant concurrency limits and tenant-scoped targets in job-scheduler, tenant quotas in notification-platform, key scoping in idempotency-service, tenant-owned geofences in vessel-tracking, quotas in rate-limiter.",
+    "missing": [
+      "G",
+      "D",
+      "H"
+    ],
+    "evidence": "Tenancy appears as one bullet in several security or scaling sections and in one slow-handler injection (job-scheduler). No scenario asks the learner to choose an isolation model (shared schema, schema or database per tenant, cell) or to contain a flooding tenant across storage, cache, queue and background jobs.",
+    "inspected": [
+      "design:design-job-scheduler",
+      "design:design-notification-platform",
+      "design:design-idempotency-service",
+      "design:design-vessel-tracking",
+      "design:design-rate-limiter"
+    ],
+    "priority": "high",
+    "rationale": "Broken access control across tenants is a recurring senior-level failure and the isolation model is a foundational decision that none of the 16 designs asks for.",
+    "interventions": [
+      "add-design"
+    ],
+    "proposal": "Add a multi-tenant SaaS scenario with an isolation-model decision, per-tier capacity, a noisy-tenant injection and cross-tenant leak paths (cache, queue, background job, export).",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-SEC-TENANT-ISOLATION"
+    ],
+    "acceptance": "Scenario with variants for at least three isolation models, per-tenant capacity steps, a noisy-tenant injection and a security rubric on leak paths.",
+    "verification": "Isolation claims checked against database documentation (for example row-level security behaviour) and a security reviewer; second-model review.",
+    "complexity": "medium",
+    "limitations": "A new injection kind for a flooding tenant would help and needs a code change outside this audit.",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-IDENTITY-TRUST",
+    "title": "No design scenario about authentication, OAuth or OIDC, token lifecycle and trust boundaries",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-SEC-OAUTH-OIDC",
+      "C-SEC-AUTHN-SESSIONS-TOKENS",
+      "C-SEC-KEYS-SECRETS",
+      "C-SEC-THREAT-MODELLING"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "A security section in every design (PCI scope reduction, signed admission tokens, SSRF through tenant targets, maker-checker, unauthenticated feeds) and an identity seam in monolith-migration.",
+    "missing": [
+      "G",
+      "D",
+      "I"
+    ],
+    "evidence": "Security sections treat threats as bullets inside other designs. No scenario asks for a threat model, a token design with lifetimes and revocation, signing-key rotation or a trust-boundary decomposition as the principal task.",
+    "inspected": [
+      "design:design-monolith-migration",
+      "design:design-ticket-booking",
+      "design:design-payment-processing",
+      "design:design-job-scheduler",
+      "design:design-interest-accrual-engine",
+      "design:design-vessel-tracking"
+    ],
+    "priority": "high",
+    "rationale": "The security family has strong coverage elsewhere in the question bank but no design-level practice; token and trust design is a common senior interview and review task.",
+    "interventions": [
+      "add-design"
+    ],
+    "proposal": "Add an identity and access management scenario focused on trust boundaries, token lifetime and revocation, key rotation and a written threat model, not on protocol recitation.",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-SEC-OAUTH-OIDC-THIN",
+      "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
+    ],
+    "acceptance": "Scenario with variants for session, token and delegated flows; a key-compromise injection; threat-model rubric.",
+    "verification": "Security claims checked against the relevant RFCs and reviewed by a security-competent reviewer; diagram node kinds (identity provider, token service, key store) checked or added.",
+    "complexity": "large",
+    "limitations": "A design exercise cannot verify that a learner writes secure code.",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-OBSERVABILITY-PLATFORM",
+    "title": "Observability appears only as a consumer; designing the pipeline, sampling and cardinality is not covered",
+    "types": [
+      "G1",
+      "G6"
+    ],
+    "competencies": [
+      "C-REL-OBSERVABILITY-SIGNALS",
+      "C-REL-ALERTING-DESIGN",
+      "C-REL-SLI-SLO-ERROR-BUDGETS",
+      "C-PERF-CAPACITY-COST-TRADEOFFS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "A monitoring section in all 16 scenarios with scenario-specific metrics (stuck-state age, freshness, fail-open counters, scheduling delay as SLI, an external canary), plus vessel-tracking ingestion and downsampling.",
+    "missing": [
+      "G",
+      "D"
+    ],
+    "evidence": "Monitoring sections list signals and alerts but do not ask for log or trace design, sampling, label cardinality, retention cost or SLO burn alerts; a scan found two mentions of cardinality across the 16 scenarios, both in the rate limiter.",
+    "inspected": [
+      "design:design-vessel-tracking",
+      "design:design-job-scheduler",
+      "design:design-rate-limiter",
+      "design:design-fraud-detection",
+      "design:design-payment-processing"
+    ],
+    "priority": "medium",
+    "rationale": "Signal choice is already taught from failure modes; the platform design is a smaller gap and part of the competency may be better served by lessons and the incident lab.",
+    "interventions": [
+      "add-design",
+      "add-lesson"
+    ],
+    "proposal": "Consider an observability platform scenario after the high-priority designs, and first check whether a lesson on cardinality and alert design closes most of the gap.",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-PROJECT-TRACING-LOGGING"
+    ],
+    "acceptance": "Scenario or lesson covering the pipeline for metrics, logs and traces, a cardinality explosion and an SLO-based alert design.",
+    "verification": "Review against documentation of the chosen time-series and tracing approaches; capacity numbers recomputed.",
+    "complexity": "medium",
+    "limitations": "Existing resource-saturation injection can stand in for a cardinality explosion only loosely.",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-SEARCH-INDEXING",
+    "title": "No design scenario for search or indexing pipelines",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-SD-STORAGE-CHOICES",
+      "C-MSG-CDC-SCHEMA-EVOLUTION",
+      "C-MSG-REPLAY-RECOVERY",
+      "C-DB-INDEX-DESIGN"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "event-driven-ecommerce lists a search projector as one event consumer; vessel-tracking has spatial and viewport queries.",
+    "missing": [
+      "G",
+      "D"
+    ],
+    "evidence": "Search is mentioned as a consumer in the e-commerce scenario and has no design of its own: no indexing pipeline, index and source-of-truth consistency, reindexing without downtime or shard layout.",
+    "inspected": [
+      "design:design-event-driven-ecommerce",
+      "design:design-vessel-tracking"
+    ],
+    "priority": "medium",
+    "rationale": "A common system design theme with moderate overlap in mechanisms (CDC, replay) but a distinct data structure and consistency story; less critical than isolation, identity or regions.",
+    "interventions": [
+      "add-design"
+    ],
+    "proposal": "Add a search and indexing scenario scoped to the data pipeline and consistency problem (not relevance ranking).",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "Scenario with variants for index synchronisation, a reindexing injection and capacity for index size and refresh.",
+    "verification": "Claims about index behaviour checked against documentation of the chosen engine; second-model review.",
+    "complexity": "medium",
+    "limitations": "Relevance quality cannot be checked by structural checks.",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-ROLLOUT-CONFIG",
+    "title": "No design scenario about configuration distribution and rollout safety",
+    "types": [
+      "G1"
+    ],
+    "competencies": [
+      "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+      "C-DEL-MIGRATION-ROLLOUT",
+      "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+      "C-NET-STREAMING-PROTOCOLS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Runtime rule changes in rate-limiter, invalidation of cached copies in url-shortener, canary and shadow traffic in monolith-migration and fraud-detection.",
+    "missing": [
+      "G",
+      "D"
+    ],
+    "evidence": "These mechanisms are present as sub-topics. No scenario centres on distributing flags or configuration to many clients with local evaluation, fail-static behaviour and propagation delay.",
+    "inspected": [
+      "design:design-rate-limiter",
+      "design:design-url-shortener",
+      "design:design-monolith-migration",
+      "design:design-fraud-detection"
+    ],
+    "priority": "medium",
+    "rationale": "Useful as an intermediate, non-financial, read-heavy contrast scenario, but the competencies are also reachable through lessons and incidents.",
+    "interventions": [
+      "add-design"
+    ],
+    "proposal": "Add a feature flag platform scenario of intermediate difficulty focused on propagation, staleness and fail-static behaviour.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "Scenario with variants for polling, streaming and edge evaluation, a stale-flag injection and numeric capacity for client fan-out.",
+    "verification": "Capacity numbers recomputed; second-model review; structural checks validated against the diagram node kinds.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-DESIGN-MIGRATION-THIN",
+    "title": "Migration and rollout considerations are absent from most design scenarios",
+    "types": [
+      "G7"
+    ],
+    "competencies": [
+      "C-DB-SCHEMA-MIGRATION",
+      "C-DEL-MIGRATION-ROLLOUT",
+      "C-ARCH-ARCHITECTURAL-EVOLUTION"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "monolith-migration treats migration fully; incompatible-migration injections exist in double-entry-ledger, event-driven-ecommerce, interest-accrual-engine and order-management.",
+    "missing": [
+      "G",
+      "D"
+    ],
+    "evidence": "Of 16 scenarios, 1 is substantive on migration, 4 partial through one injection or follow-up, and 11 have none. The fixed 15-section schema has no migration section, so the topic is only reachable through injections and follow-ups.",
+    "inspected": [
+      "design:design-monolith-migration",
+      "design:design-double-entry-ledger",
+      "design:design-event-driven-ecommerce",
+      "design:design-interest-accrual-engine",
+      "design:design-order-management",
+      "design:design-bank-transfer",
+      "design:design-payment-processing",
+      "design:design-ticket-booking"
+    ],
+    "priority": "medium",
+    "rationale": "Designs that never ask how the system gets from one version to the next teach a happy-path bias, but one added injection or follow-up per scenario is a small, targeted fix.",
+    "interventions": [
+      "enrich-design"
+    ],
+    "proposal": "Add one migration follow-up or incompatible-migration injection to each scenario that lacks one, starting with bank-transfer (single database to shards) and payment-processing (adding a provider).",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-DB-MIGRATION-PRACTICE"
+    ],
+    "acceptance": "Each of the 11 scenarios has at least one migration follow-up or injection with key points or rubric.",
+    "verification": "Key points reviewed against the scenario's primary variant; schema validation.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DESIGN-LINKAGE",
+    "title": "Ten of 16 designs have no concept links, and no design links to a project",
+    "types": [
+      "G11",
+      "G8"
+    ],
+    "competencies": [
+      "C-SD-REQUIREMENTS-INVARIANTS",
+      "C-SD-TRADEOFF-COMMUNICATION",
+      "C-DIST-IDEMPOTENT-OPERATIONS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "All designs declare relatedModules; six have one to four concept links in the inventory; projects and specializations link to designs.",
+    "missing": [
+      "A",
+      "H"
+    ],
+    "evidence": "The inventory lists no concepts for event-driven-ecommerce, fraud-detection, interest-accrual-engine, job-scheduler, notification-platform, order-management, payment-processing, ticket-booking, url-shortener and vessel-tracking. Project to design links exist (for example ferry-reservation to ticket-booking), but no design points back to a project.",
+    "inspected": [
+      "design:design-event-driven-ecommerce",
+      "design:design-fraud-detection",
+      "design:design-interest-accrual-engine",
+      "design:design-job-scheduler",
+      "design:design-notification-platform",
+      "design:design-order-management",
+      "design:design-payment-processing",
+      "design:design-ticket-booking",
+      "design:design-url-shortener",
+      "design:design-vessel-tracking",
+      "project:rate-limiter",
+      "project:ferry-reservation",
+      "project:satellite-telemetry",
+      "project:event-pipeline",
+      "project:rest-api"
+    ],
+    "priority": "low",
+    "rationale": "A catalogue and navigation weakness more than a learning gap; it limits how well a learner is led from a concept to a design and from a project to its system-scale design.",
+    "interventions": [
+      "extend-concept"
+    ],
+    "proposal": "Link each design to the concepts it actually exercises and add reciprocal references between designs and the projects that link to them.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "Every design lists the concepts it teaches or assesses; project and design links are reciprocal where a project links to a design.",
+    "verification": "Concept registry validation and the link checker.",
+    "complexity": "small",
+    "limitations": "Concept links are not coverage evidence; they only aid discovery.",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DESIGN-REVIEW-PROVENANCE",
+    "title": "Eleven of 16 designs are reviewed by reasoning only",
+    "types": [
+      "G11"
+    ],
+    "competencies": [
+      "C-SD-FINANCIAL-CORRECTNESS",
+      "C-SD-STORAGE-CHOICES",
+      "C-SD-SCALING-PARTITIONING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "The four Studio scenarios are reviewed/second-model; the rate limiter is verified/docs; eleven are reviewed/reasoning.",
+    "missing": [
+      "A"
+    ],
+    "evidence": "Inventory review fields: bank-transfer, event-driven-ecommerce, monolith-migration and ticket-booking are reviewed/second-model; distributed-rate-limiter is verified/docs; the other eleven are reviewed/reasoning. This audit did not find specific errors in the parts read.",
+    "inspected": [
+      "design:design-double-entry-ledger",
+      "design:design-financial-reconciliation",
+      "design:design-fraud-detection",
+      "design:design-idempotency-service",
+      "design:design-interest-accrual-engine",
+      "design:design-job-scheduler",
+      "design:design-notification-platform",
+      "design:design-order-management",
+      "design:design-payment-processing",
+      "design:design-url-shortener",
+      "design:design-vessel-tracking"
+    ],
+    "priority": "low",
+    "rationale": "Provenance is weaker than for the Studio scenarios; the technical claims (database, broker, protocol behaviour) are the risk, but no concrete defect was found.",
+    "interventions": [
+      "enrich-design"
+    ],
+    "proposal": "Fold second-model or documentation review into the enrichment of each basic scenario.",
+    "phase": "7A",
+    "dependsOn": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED"
+    ],
+    "acceptance": "Each enriched scenario's review record reaches second-model or documentation level.",
+    "verification": "Review status in the scenario record and the inventory.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-DESIGN-STAFF-SCOPE",
+    "title": "Few staff-level criteria in most designs, and organizational decisions are not observable in a design exercise",
+    "types": [
+      "G10",
+      "G14"
+    ],
+    "competencies": [
+      "C-STAFF-PLATFORM-STRATEGY",
+      "C-STAFF-BUILD-BUY",
+      "C-STAFF-COST",
+      "C-STAFF-STANDARDS",
+      "C-STAFF-DEV-PRODUCTIVITY"
+    ],
+    "roles": [
+      "staff"
+    ],
+    "existing": "Staff-level rubric criteria range from 2 (notification-platform) to 14 (monolith-migration); cost sections name simpler or managed alternatives; monolith-migration judges an end state and stopping point.",
+    "missing": [
+      "G",
+      "I",
+      "J"
+    ],
+    "evidence": "Staff criteria counts per scenario were taken from the rubrics: notification 2, url shortener 3, rate limiter 4, idempotency 5, job scheduler 5, reconciliation 5, order 6, payment 7, ecommerce 8, fraud 9, ticket 9, interest 12, vessel 12, ledger 13, bank 6, monolith 14. No design asks for platform strategy, adoption or standards.",
+    "inspected": [
+      "design:design-monolith-migration",
+      "design:design-notification-platform",
+      "design:design-url-shortener",
+      "design:design-double-entry-ledger",
+      "design:design-interest-accrual-engine",
+      "design:design-vessel-tracking"
+    ],
+    "priority": "low",
+    "rationale": "Platform strategy and standards depend on adoption and organisational influence, which a diagram-and-rubric design cannot observe; a written case study fits better than a design scenario.",
+    "interventions": [
+      "add-staff-case-study",
+      "workplace-practice"
+    ],
+    "proposal": "Treat the Internal Developer Platform candidate as a written Staff case study with rehearsal only, rather than a design scenario.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "A case study with explicit statement that organisational application requires professional experience.",
+    "verification": "Review of limits stated; no technical verification possible.",
+    "complexity": "medium",
+    "limitations": "Dimension J is external by definition.",
+    "confidence": "sampled"
+  }
+]

@@ -27,20 +27,22 @@
       "requirements-and-nfrs"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-BASIC-NOT-ENRICHED"
+    ],
+    "next": "Add a written exercise: from a one-line brief produce ranked open questions, assumptions and acceptance criteria."
   },
   {
     "id": "C-DEL-ESTIMATE",
@@ -69,20 +71,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-PLANNING-EXERCISES"
+    ],
+    "next": "Add a worked range estimate with named unknowns and a later forecast update, then a short written estimation exercise."
   },
   {
     "id": "C-DEL-SEQUENCING",
@@ -112,20 +116,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "taught",
+      "B": "taught",
       "C": "n/a",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "D": "assessed",
+      "E": "n/a",
+      "F": "n/a",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DEL-PLANNING-EXERCISES"
+    ],
+    "next": "Add an exercise that slices a feature (not a migration) into releasable increments with flags and rollback."
   },
   {
     "id": "C-DEL-RISK",
@@ -154,20 +160,22 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-PLANNING-EXERCISES"
+    ],
+    "next": "Add an exercise that produces a ranked risk register and a time-boxed spike plan for a described project."
   },
   {
     "id": "C-DEL-DEBT",
@@ -198,20 +206,23 @@
       "refactoring-and-technical-debt"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-REFACTOR-PRACTICE",
+      "GAP-STAFF-PORTFOLIO"
+    ],
+    "next": "Add a refactor-behind-characterization-tests code exercise and a written debt-repayment case with cost of delay."
   },
   {
     "id": "C-DEL-MIGRATION-ROLLOUT",
@@ -243,20 +254,25 @@
       "deployment-strategies"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "practised",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-MIGRATION-THIN",
+      "GAP-DESIGN-ROLLOUT-CONFIG",
+      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE",
+      "GAP-STAFF-MODERNIZATION-LEADERSHIP"
+    ],
+    "next": "Add a written rollout-plan deliverable with stages, abort criteria and stakeholder notices (Staff case study candidate 5)."
   },
   {
     "id": "C-DEL-OWNERSHIP",
@@ -284,20 +300,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "n/a",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "practised",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER",
+      "GAP-LEAD-DEPENDENCY-OWNERSHIP",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add a case on orphaned or shared systems (runbook, alerts, action-item follow-through) at team and Staff scope."
   },
   {
     "id": "C-DEL-OUTCOMES",
@@ -325,19 +345,21 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "n/a",
+      "G": "n/a",
+      "H": "introduced",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.7"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-OUTCOME-METRICS"
+    ],
+    "next": "Add a concept on outcome metrics (lead time, change failure, incident rate, adoption) and gaming, plus a before-and-after exercise."
   }
 ]

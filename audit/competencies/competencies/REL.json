@@ -27,20 +27,24 @@
       "host-resource-monitoring"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-OBSERVABILITY-PLATFORM",
+      "GAP-PERF-LATENCY-ATTRIBUTION",
+      "GAP-PROJECT-TRACING-LOGGING"
+    ],
+    "next": "Add trace reading for latency attribution and a hands-on instrumentation exercise; see GAP-PERF-LATENCY-ATTRIBUTION."
   },
   {
     "id": "C-REL-SLI-SLO-ERROR-BUDGETS",
@@ -71,20 +75,22 @@
       "latency-throughput"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-OBSERVABILITY-PLATFORM"
+    ],
+    "next": "None; SLO design is covered by the primer, arithmetic and two open answers."
   },
   {
     "id": "C-REL-ALERTING-DESIGN",
@@ -115,20 +121,23 @@
       "host-resource-monitoring"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-OBSERVABILITY-PLATFORM",
+      "GAP-PROJECT-TRACING-LOGGING"
+    ],
+    "next": "None; runbook content for alerts is only mentioned."
   },
   {
     "id": "C-REL-INCIDENT-RESPONSE-MITIGATION",
@@ -162,20 +171,23 @@
       "application-logging"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED",
+      "GAP-INCIDENT-LEADERSHIP-LAYER"
+    ],
+    "next": "Await incident labs for practised diagnosis; add a written mitigation-decision case if incidents do not cover it."
   },
   {
     "id": "C-REL-ROOT-CAUSE-ANALYSIS",
@@ -205,20 +217,23 @@
       "cascading-failure"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "introduced",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "practised",
+      "G": "missing",
+      "H": "introduced",
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
+      "GAP-REL-RCA-POSTMORTEM-WRITING"
+    ],
+    "next": "Teach trigger, cause and amplifier and timeline building; see GAP-REL-RCA-POSTMORTEM-WRITING."
   },
   {
     "id": "C-REL-POSTMORTEM-LEARNING",
@@ -249,20 +264,23 @@
       "code-review"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "missing",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER",
+      "GAP-REL-RCA-POSTMORTEM-WRITING"
+    ],
+    "next": "Add a written postmortem exercise from a given timeline; see GAP-REL-RCA-POSTMORTEM-WRITING."
   },
   {
     "id": "C-REL-RESILIENCE-PATTERNS",
@@ -296,20 +314,23 @@
       "idempotency"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-TENANT-ISOLATION",
+      "GAP-PROJECT-TRACING-LOGGING"
+    ],
+    "next": "None for teaching; an executable retry-and-breaker exercise would add implementation (GAP-REL-INSTRUMENTATION-PRACTICE)."
   },
   {
     "id": "C-REL-DISASTER-RECOVERY-RESTORE",
@@ -340,20 +361,23 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DESIGN-MULTI-REGION",
+      "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY"
+    ],
+    "next": "None; an actual restore drill belongs to project work."
   },
   {
     "id": "C-REL-OPERATIONAL-READINESS",
@@ -385,19 +409,21 @@
       "application-logging"
     ],
     "coverage": {
-      "A": "not-inspected",
+      "A": "mentioned",
       "B": "n/a",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "C": "missing",
+      "D": "introduced",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "F": "missing",
+      "G": "missing",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-REL-OPERATIONAL-READINESS"
+    ],
+    "next": "Add a production-readiness review concept and written case; see GAP-REL-OPERATIONAL-READINESS."
   }
 ]

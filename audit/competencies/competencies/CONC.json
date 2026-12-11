@@ -25,20 +25,22 @@
       "synchronization"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-LOCKING-DESIGN-ASSESSMENT"
+    ],
+    "next": "Add an implementation task for fixing a race and an open question on choosing a protection strategy (GAP-CONC-NO-IMPLEMENTATION, GAP-CONC-LOCKING-DESIGN-ASSESSMENT)."
   },
   {
     "id": "C-CONC-ATOMICITY-VISIBILITY",
@@ -65,20 +67,22 @@
       "synchronization"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-LOCKING-DESIGN-ASSESSMENT"
+    ],
+    "next": "Add open recall on happens-before and safe publication, and an implementation task (GAP-CONC-LOCKING-DESIGN-ASSESSMENT, GAP-CONC-NO-IMPLEMENTATION)."
   },
   {
     "id": "C-CONC-LOCKING-DESIGN",
@@ -107,20 +111,22 @@
       "shared-mutable-state"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-LOCKING-DESIGN-ASSESSMENT"
+    ],
+    "next": "Add an open design question on locking scheme (granularity, order, structure) and an implementation task (GAP-CONC-LOCKING-DESIGN-ASSESSMENT)."
   },
   {
     "id": "C-CONC-DEADLOCK-DIAGNOSIS",
@@ -152,20 +158,22 @@
       "row-locking"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE"
+    ],
+    "next": "Add a practised thread-dump investigation for Java (GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE)."
   },
   {
     "id": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
@@ -194,20 +202,20 @@
       "shared-mutable-state"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "introduced",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "Add a small implementation task that replaces a check-then-act with an atomic compound operation (GAP-CONC-NO-IMPLEMENTATION)."
   },
   {
     "id": "C-CONC-EXECUTORS-AND-SIZING",
@@ -240,20 +248,23 @@
       "latency-throughput"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE",
+      "GAP-INCIDENT-THREAD-POOL-STARVATION"
+    ],
+    "next": "Add an implementation task that builds a bounded pool with a rejection policy and a practised saturation diagnosis (GAP-CONC-NO-IMPLEMENTATION)."
   },
   {
     "id": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
@@ -284,20 +295,24 @@
       "executors-thread-pools"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-CANCELLATION-SHUTDOWN-DEPTH",
+      "GAP-INCIDENT-THREAD-POOL-STARVATION",
+      "GAP-LANG-PYTHON-ASYNCIO-PRACTICE"
+    ],
+    "next": "Teach cancellation and graceful in-process shutdown with a worked example and add an implementation task (GAP-CONC-CANCELLATION-SHUTDOWN-DEPTH)."
   },
   {
     "id": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
@@ -327,20 +342,23 @@
       "executors-thread-pools"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DESIGN-TENANT-ISOLATION",
+      "GAP-INCIDENT-THREAD-POOL-STARVATION"
+    ],
+    "next": "Add an implementation task with a bounded queue and shedding; token bucket covers one tool only (GAP-CONC-NO-IMPLEMENTATION)."
   },
   {
     "id": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
@@ -367,20 +385,22 @@
       "process"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LANG-PYTHON-ASYNCIO-PRACTICE"
+    ],
+    "next": "Add a lesson-level worked example for choosing a concurrency model; question coverage is already strong."
   },
   {
     "id": "C-CONC-CONCURRENCY-TESTING",
@@ -409,19 +429,22 @@
       "test-case-design"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "mentioned",
+      "B": "missing",
+      "C": "missing",
+      "D": "introduced",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "missing",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-CONC-CONCURRENCY-TESTING",
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add a lesson on testing concurrent code (stress, deterministic interleaving, fault injection) (GAP-CONC-CONCURRENCY-TESTING)."
   }
 ]

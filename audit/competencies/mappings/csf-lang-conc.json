@@ -1,0 +1,3781 @@
+[
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "primer:algorithms/complexity-analysis",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Growth rates, worst/average/amortized distinction, recurrences for halving and two-halves-plus-merge, hidden costs (string concat, list.contains, ArrayList.remove(0)), stack space of recursion, and the point that Big O compares growth, not wall-clock time.",
+    "mode": "guided",
+    "limits": "Bullet-level summary with no worked derivation; recurrences are stated, not solved step by step.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "lesson:math-invariants-induction-and-recurrences",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Writes the recurrence of recursive code and solves T(n)=T(n-1)+c, 2T(n-1)+1, T(n/2)+c, 2T(n/2)+n; worked example and applications count recursive calls over layered roles and total merge cost.",
+    "mode": "guided",
+    "limits": "Master theorem only touched; amortized analysis is in dsa-core-techniques, not here.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "lesson:dsa-core-techniques",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Time-space trade-offs and amortized costs inside heaps, sorting, DP and windows: counts calls of a memoised recursion (86 vs 2.5 million) and states the memory every shortcut costs.",
+    "mode": "guided",
+    "limits": "Complexity is taught in service of the techniques, not as its own topic.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric answer with no options: total copies of a doubling array (2^20-1), leading to amortized O(1) and contrasting growth by a constant amount.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-003",
+    "dimensions": [
+      "C",
+      "D",
+      "H"
+    ],
+    "teaches": "Numeric: counts invocations of a recursive permission resolver over 21 layers with two parents each (2^21-1); recognises the missing memo as exponential cost in a realistic roles graph.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the lines whose cost grows with a collection (list.pop(0), membership test in a list) in a batch job that slowed with volume.",
+    "mode": "independent",
+    "limits": "Code reading only; no profiler or metric evidence.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open review of an order-summary endpoint: finds N+1 round trips (about 5 s), an O(n*m*d) discount scan (30 million comparisons) and a sort in a loop, ranks them by estimated cost rather than by Big O, and proposes fixes and verification. Rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric; cost estimates are given in the prompt rather than measured.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-012",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Contrasts doubling and fixed-chunk growth and separates amortized from expected cost (multi-select).",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Catastrophic regex backtracking as exponential cost on user input and the linear-time rewrite or RE2.",
+    "mode": "independent",
+    "limits": "Expert-difficulty; this is not Staff scope. Regex-specific.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "exercise:exercise-py-first-bad-build",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implement binary search over builds and stay within n.bit_length()+1 calls to an expensive predicate; tests check the call count, so O(log n) is verified.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "flashcard:concept-algorithms-amortized-vs-expected",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: amortized is a guarantee over every sequence; expected is a probability over inputs.",
+    "mode": "independent",
+    "limits": "Self-check flashcard counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "concept:big-o-notation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry entry: four objectives from reading growth to evaluating real code for hidden quadratic behaviour.",
+    "mode": "guided",
+    "limits": "Registry entry; the teaching is in the primer and lessons.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "primer:algorithms/core-structures",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Operation costs of array, linked list, hash table, stack/queue/deque, heap, BST/balanced tree, graph representations; frames choice as \"name the dominating operation then pick\".",
+    "mode": "guided",
+    "limits": "Summary level; no worked comparison of two structures for one workload.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "primer:collections-streams/collection-choice",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "ArrayList versus LinkedList versus ArrayDeque by cost and cache behaviour; comparator consistency; fail-fast and weakly consistent iterators.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "lesson:dsa-linear-structures-and-sets",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Linked lists, stacks, queues, deques and sets with a worked pointer-rewiring example, applications on what a set keeps, and a transfer to a deque in a rate limiter.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "lesson:dsa-balanced-trees-and-tries",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Rotations, B-tree page splits, tries, with a worked longest-prefix example and transfer to a gateway route table.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "lesson:hash-tables-and-hashmap",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Buckets, collisions, load factor and resize with a worked example and a guided put-steps question.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "visualizer:hash-tables",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Put string keys into a HashMap-like table; predictions on bucket, chain and the resize point.",
+    "mode": "guided",
+    "limits": "Strings only, no trees, no concurrency.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "visualizer:search-trees",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Inserts the same keys in mixed and sorted order into a BST and a B-tree and compares heights and nodes visited.",
+    "mode": "guided",
+    "limits": "No AVL or red-black trees.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of a delayed-job store (50M jobs, 20k/s, 30% cancelled): heap plus id map with lazy deletion versus timing wheel, memory estimate, durability, sharding, managed alternatives. Rubric graded.",
+    "mode": "independent",
+    "limits": "Self-assessed; the timing wheel is not taught anywhere, so a learner relies on outside knowledge for that option.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-014",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Lookup cost in an unbalanced BST fed sorted keys (height, not log n).",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:collections-choice-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Middle insertion cost for ArrayList versus LinkedList (both quadratic in total); refutes \"linked list insertion is O(1)\".",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-020",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "What a B-tree page split does to height and why index lookups read few pages.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-patterns-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H"
+    ],
+    "teaches": "Expert open case: top 100 paths across 200 nodes with hundreds of millions of distinct keys: Count-Min sketch with a heap, mergeable summaries, time buckets, why merging local top-100 lists is wrong. Rubric graded.",
+    "mode": "independent",
+    "limits": "Count-Min and heavy-hitter summaries appear only in this question and its explanation; no primer or lesson teaches them.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-patterns-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H"
+    ],
+    "teaches": "Expert open case: deduplicating 2 billion events per day: state size, ledger unique constraint as the anchor, Bloom filter false positives, partition by eventId, TTL window. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "exercise:exercise-py-lru-cache",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implement an O(1) LRU cache (hash map plus recency order); tests include behaviour on repeated put and eviction order.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "exercise:exercise-py-top-k",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Count with a hash map and select the k most frequent with deterministic tie-breaking.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "comparison:btree-vs-hash-index",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Why a hash index is not simply faster: ranges, ordering and prefix matches need a B-tree.",
+    "mode": "guided",
+    "limits": "Database index framing; read only the head of the comparison.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "lesson:dsa-search-invariants-and-recursion",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Binary search with the loop invariant that keeps it correct, worked first-at-or-after example, recursion with base case and stack depth, binary search over a batch limit and a transfer to the first bad build.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "lesson:dsa-graph-traversal",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Adjacency lists, BFS and DFS with a worked fewest-edges example, a guided hunt for the line that makes BFS overestimate, and a topological-order application.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "lesson:dsa-greedy-choice",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Greedy choice and the counterexample test; worked coin change with greedy versus a table; interval merging; transfer to vouchers.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "lesson:dsa-core-techniques",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Sorting stability and comparators, dynamic programming with a worked coin table, two pointers and sliding windows with worked examples.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "visualizer:graph-traversal",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Steps BFS, DFS and Dijkstra on one seven-node graph with predictions on queue, stack and relaxation.",
+    "mode": "guided",
+    "limits": "One fixed graph.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-structures-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: orders 3,000 services by dependencies, parallel waves, cycle reporting, Kahn versus DFS. Rubric graded.",
+    "mode": "independent",
+    "limits": "Rubric does not require a correctness argument.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-structures-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the line (pop instead of popleft) that turns BFS into DFS and overestimates hop counts.",
+    "mode": "independent",
+    "limits": "Recognition format: one line selected.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Orders the steps of binary search on the answer with a monotone feasibility check.",
+    "mode": "independent",
+    "limits": "Ordering is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-006",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Completes a sliding-log rate limiter (half-open window, popleft, do not count rejected requests).",
+    "mode": "independent",
+    "limits": "Fill-blanks from options, not free implementation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "exercise:exercise-py-deploy-order",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implement topological ordering with deterministic tie-breaking and a ValueError on cycles.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "exercise:exercise-py-merge-intervals",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Sort-and-sweep greedy interval merge; touching intervals merge; input not mutated.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "exercise:exercise-py-first-bad-build",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Binary search over an answer range with a call-count bound.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "flashcard:concept-algorithms-dynamic-programming",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: overlapping subproblems and optimal substructure.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "lesson:math-sets-logic-and-counting",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Bags versus sets in SQL, De Morgan with NULL, birthday-bound identifier sizing, expected attempts, availability of a page that calls many services; worked negation and identifier-size examples.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "lesson:math-relations-orders-and-graphs",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Relations, equivalence and orders, DAGs and topological waves; worked start-up order example; transfer from equals to grouping customer records.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "lesson:math-invariants-induction-and-recurrences",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Invariants, induction, recurrences with worked square-root termination example; applications on ledger invariants and properties for splitting an amount.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "question:sysdesign-estimation-010",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric, no options: birthday-bound collision chance for 100,000 random 7-character codes.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "question:sysdesign-modeling-010",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Chooses the complete induction argument for the doubling-copy formula.",
+    "mode": "independent",
+    "limits": "Recognition of a proof, not writing one.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "question:java-contracts-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Symmetry and transitivity of equals across a class and its subclass, as a property of a relation.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "lesson:money-in-software",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "E"
+    ],
+    "teaches": "Why money needs exact decimals, rounding modes, splitting 100.00 three ways without losing a cent, with worked example, guided double-to-cents rounding and an allocate application.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "lesson:hardware-integers-bits-and-overflow",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Two’s complement, masks and shifts, overflow, comparator subtraction overflow, Math.abs(MIN_VALUE) and partitioner indexes; worked length-field example.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "visualizer:binary-floating-point",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Watch a byte wrap from 127 to -128, see why -1 is all ones and why 0.1 is stored approximately; predictions on float absorption above 2^24.",
+    "mode": "guided",
+    "limits": "Addition only; round-to-nearest-even only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "comparison:float-vs-decimal",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "When floating point is acceptable and when decimal or integer minor units are required.",
+    "mode": "guided",
+    "limits": "Head of the comparison read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:financial-precision-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: boundary between double-based risk models and exact booked amounts; reproducibility; measurement against the \"BigDecimal is slow\" claim. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:python-object-004",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: design a Money value type (frozen dataclass, Decimal rejecting float, currency mismatch error, explicit rounding, allocation, serialisation, library versioning). Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:collections-choice-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Comparator subtraction narrowed to int misorders 3,000,000,000 versus 1,000.",
+    "mode": "independent",
+    "limits": "Line-select format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:java-contracts-010",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Expert: IEEE comparison versus Double.equals/compare total order for NaN and signed zero in records.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:java-lang-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Masks and shifts on a packed header.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:financial-precision-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Five float and Decimal checks in Python (0.1+0.2, rounding, Decimal from float).",
+    "mode": "independent",
+    "limits": "Recognition format; question is in the financial module.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "exercise:exercise-py-allocate",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implement remainder allocation so shares sum exactly to the total.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "exercise:exercise-py-interest-half-even",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Integer-arithmetic simple interest rounded half to even, no float.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Immutable hashable Money with currency mismatch errors and ordering.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "flashcard:concept-financial-binary-fractions",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check why 0.1 + 0.2 != 0.3.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "lesson:hash-tables-and-hashmap",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Hash code to bucket index, resize; transfer to picking a Kafka partition where the hash can be negative and the range is not a power of two.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "lesson:distributed-hot-partitions",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F",
+      "G",
+      "H"
+    ],
+    "teaches": "Worked example: 12 partitions, 6,000 events per second, one tenant at 40%: computes the hot partition load and lag growth, shows that more consumers do not help, tests salting over 6 buckets; applications read per-partition lag; transfer to a sharded database.",
+    "mode": "guided",
+    "limits": "Lesson body read by segment and worked example only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "primer:algorithms/backend-patterns",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Partition by key hash then aggregate and merge as the shape of a distributed group-by; Bloom filter dedup.",
+    "mode": "guided",
+    "limits": "One bullet.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:algorithms-patterns-011",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Compares bucketing designs for percentage rollout: stable, even, monotone when p rises, seeded per flag, floorMod; Python hash() is randomised per process.",
+    "mode": "independent",
+    "limits": "Single-choice recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:algorithms-structures-012",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Properties a table hash must provide (deterministic, fixed range, even spread, collisions unavoidable).",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:distsys-scaling-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: choose a shard key for 40,000 tenants (tenant id, directory of logical partitions, large tenants, cross-tenant reports via CDC, migrations). Rubric graded.",
+    "mode": "independent",
+    "limits": "Question is in the distributed-systems module; read in full.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:kafka-operations-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Expert open: why 48 partitions does not relieve one dominant merchant key, challenging the ordering requirement, sub-keying, cutover. Rubric graded.",
+    "mode": "independent",
+    "limits": "Question is in the Kafka module; read in full.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:algorithms-patterns-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Routes events by eventId so all copies reach one partition before deduplicating (one rubric item).",
+    "mode": "independent",
+    "limits": "Partitioning is incidental to the dedup design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "visualizer:hash-tables",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Bucket index = hash, spread, mask; chain length rather than table size sets lookup cost.",
+    "mode": "guided",
+    "limits": "No partitioning or consistent hashing.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "exercise:exercise-py-top-k",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Hash-map counting and top-k selection.",
+    "mode": "independent",
+    "limits": "Covers hash-based grouping only; there is no exercise on partition keys or collisions.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "lesson:hardware-memory-hierarchy-and-storage",
+    "dimensions": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "teaches": "Why memory has levels, cache lines and locality, worked example counting cache lines touched by an array and a linked list, latency ordering, disk throughput.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "lesson:hardware-pipelines-and-cores",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Pipelines and branch prediction, Amdahl-style core scaling with worked example, memory ordering with a flag-guarded data diagram; applications on lock splitting, counters, DCL.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "question:algorithms-complexity-014",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Cache lines, array scan versus list, false sharing of per-thread counters (multi-select).",
+    "mode": "independent",
+    "limits": "Recognition format; no measurement.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "question:algorithms-complexity-013",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Orders access latency from registers to the network.",
+    "mode": "independent",
+    "limits": "Ordering is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "question:concurrency-locks-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: throughput ceiling is the lower of the lock ceiling (1/2 ms) and the CPU ceiling after splitting a global lock (Amdahl-style).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "question:concurrency-locks-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Choose LongAdder for a hot statistic versus AtomicLong for a sequence; cache-line contention reasoning.",
+    "mode": "independent",
+    "limits": "Concurrency-focused; recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "resource": "concept:memory-hierarchy",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry entry; two objectives (latency order; cache lines and spatial locality).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "lesson:processes-threads-and-jvm-memory",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Stack versus heap, JVM memory areas, worked -Xmx sizing in a 2 GiB container, guided OOMKilled with healthy heap, and a pod that restarts every few hours.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G"
+    ],
+    "teaches": "Kernel boundary and system calls, file descriptors, shared host kernel, signals and PID 1, CPU scheduling and cgroup throttling; worked example of a container killed on every deploy because PID 1 is a shell.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "visualizer:process-memory",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "One thread stack and a GC heap: frames pushed and popped, overflow after a bounded depth, reserved versus resident versus live memory.",
+    "mode": "guided",
+    "limits": "One thread, tiny sizes, no generations.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "comparison:stack-vs-heap",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Stack versus heap by lifetime and reclamation; \"primitives on the stack\" is a language model, not a hardware fact.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "comparison:processes-threads-async",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "Processes, threads and asyncio differ in what they share and who schedules them; decide from I/O versus CPU bound and shared memory.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "question:java-runtime-013",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads VmSize versus VmRSS in /proc/<pid>/status; virtual size is not used RAM.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "question:java-runtime-012",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What threads of one process share (address space, descriptors, statics) and own (stack, registers) (multi-select).",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "question:java-runtime-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "OOMKilled with a healthy heap: native areas count toward the container limit; -Xmx caps only the heap.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "resource": "question:python-runtime-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Expert multi-select on fork, spawn and forkserver: what children inherit, locks held by other threads, copy-on-write and refcount writes.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "File descriptors and their limit (Too many open files), SIGTERM versus SIGKILL and graceful shutdown.",
+    "mode": "guided",
+    "limits": "Signals worked example is about PID 1; no worked example on descriptors.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "lesson:hardware-memory-hierarchy-and-storage",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Page cache and fsync: where a written byte is at each step; what each persistence setting loses on power failure.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "lesson:linux-shell-files-and-host-tools",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Inodes, hard and symbolic links, a deleted log that still fills the disk because a descriptor stays open, reading load and free memory (page cache).",
+    "mode": "guided",
+    "limits": "Large lesson read by segment and selected topics.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:java-runtime-017",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads descriptor count and socket types from an exhibit to conclude \"Too many open files\" is a leak at RLIMIT_NOFILE.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:java-runtime-016",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches descriptors 0, 1, 2 and lowest-free allocation.",
+    "mode": "independent",
+    "limits": "Matching is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:java-runtime-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Unbuffered one-byte writes are slow because each is a system call.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:databases-ops-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders WAL write, local flush, standby flush and acknowledgement for a synchronous commit.",
+    "mode": "independent",
+    "limits": "Database module; recognition (ordering).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:infra-containers-010",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Reads an ls -l permission string and octal form.",
+    "mode": "independent",
+    "limits": "Recognition (fill blanks).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-OS-FILES-IO-DURABILITY",
+    "resource": "question:infra-containers-011",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Non-root container cannot write to a root-owned volume: ownership and mode, chown the volume.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "lesson:network-addressing-and-transport",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Layers and encapsulation, CIDR and routing with a worked subnet-and-route example (carve /20s from a /16, route three packets), NAT, TCP flow and congestion; transfer reads a Python subnet plan.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:networking-transport-022",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "On-link versus off-link decision and the Ethernet destination for a neighbour versus a server behind the gateway.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:networking-transport-023",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Which IPv4 addresses are private, loopback or link-local (multi-select).",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:networking-transport-019",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "What NAT rewrites and stores, and why no inbound connection reaches private hosts.",
+    "mode": "independent",
+    "limits": "Recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:networking-transport-020",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "NAT idle timeout of 300 s versus pool idle limit of 30 minutes explains the first request hanging after a quiet period.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:sre-incidents-011",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads ss output to find a service bound to loopback only (refused versus timeout).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NETWORK-FOUNDATIONS",
+    "resource": "question:sre-incidents-010",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches dig, ss, curl and tcpdump to the question each answers.",
+    "mode": "independent",
+    "limits": "Matching is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "lesson:java-language-semantics",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Source to bytecode to JIT, primitives, boxing, overload resolution and strings; worked examples predict initialisation order for two `new Child()` calls and four boxing traps; guided newer-class-file-on-older-runtime; transfer to a Python function wrapper.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "lesson:programming-values-scope-and-functions",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Types, scope, values versus references, parameter passing with a worked \"what does the caller see\" example, evaluation order and fall-through; transfer to the same question in Python.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "primer:java-jvm/language-types",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Erasure, PECS, records, sealed types, lambdas, reflection; Integer cache and == on boxes in the pitfalls.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-lang-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Boxed Integer cache identity (127 versus 128), unboxing null, boxed map keys.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-lang-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which overload the compiler picks across strict, loose and varargs phases.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Return values and exceptions passing through finally, suppressed exceptions in try-with-resources.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Record equality with an array component is identity on the array.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-lang-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Masks and shifts on a packed header.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "primer:java-jvm/object-contracts",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "equals contract, equals/hashCode consistency, mutable keys, Comparable consistent with equals, immutability.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "lesson:hash-tables-and-hashmap",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Buckets and resize with a worked example and an application where a key changes after insertion.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Contracts and Liskov substitution; application of a subtype that broke the contract.",
+    "mode": "guided",
+    "limits": "Equality is one application among several.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "lesson:math-relations-orders-and-graphs",
+    "dimensions": [
+      "A",
+      "D",
+      "H"
+    ],
+    "teaches": "Equals as an equivalence relation, comparators as total orders; applications on equals between a class and its subclass and on ordering and hashing a money value.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:java-contracts-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Overloaded equals(Money) does not override equals(Object), so HashSet and contains fail.",
+    "mode": "independent",
+    "limits": "Line-select; the symptom is stated in the prompt.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:java-contracts-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Completes hashCode, compareTo and equals consistency for a Money used in HashMap and TreeMap, including negative long adjustments.",
+    "mode": "independent",
+    "limits": "Fill-blanks from options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:java-contracts-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Symmetry and transitivity of equals between a class and a subclass, getClass versus instanceof, HashSet.contains asymmetry.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:java-contracts-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Expert review of a reservation class: BigDecimal.equals is scale-sensitive (2.5 versus 2.50), hash on mutable field, comparator inconsistency.",
+    "mode": "independent",
+    "limits": "Line-select; expert difficulty is not Staff scope.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:java-contracts-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "IEEE versus total-order equality for doubles in records.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:python-object-002",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Python dataclass equality and hash: eq without frozen sets __hash__ to None so set membership raises TypeError.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements value equality, hashing, immutability and ordering for Money in Python.",
+    "mode": "independent",
+    "limits": "Python only: no executable Java exercise exists for equals/hashCode.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "flashcard:concept-java-equals-getclass-instanceof",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on the getClass versus instanceof trade-off.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "primer:collections-streams/collection-choice",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "ArrayList, LinkedList, ArrayDeque, fail-fast versus weakly consistent iterators, List.of versus unmodifiable views, comparator contract and subtraction overflow.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "primer:collections-streams/map-internals",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "HashMap buckets, treeification, resize, thread-safety rules, ConcurrentHashMap atomic methods, LinkedHashMap access order, TreeMap equality by comparator.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "lesson:dsa-linear-structures-and-sets",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Which end each deque method works on, set semantics, worked linked-list rewiring.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "lesson:hash-tables-and-hashmap",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Worked example of where keys go and what a resize does; capacity argument.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Matches six collections to the iteration order each guarantees (hash unspecified, linked insertion, tree comparator, enum ordinal, heap, deque).",
+    "mode": "independent",
+    "limits": "Matching is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-map-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Expert: TreeMap decides key identity by its comparator, not equals; case-insensitive comparator example.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-map-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "new HashMap<>(1000) rounds to 1,024 buckets and still resizes at 768 entries.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-aggregation-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Map.merge removes the entry when the remapping function returns null.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-aggregation-004",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: deduplicate versioned events by id keeping the highest version, then summarise per account, with memory, determinism and tests. Rubric graded.",
+    "mode": "independent",
+    "limits": "Learner writes code in free text; it is not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-aggregation-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: compare groupingBy, toMap with merge, and a loop with Map.merge for three situations, including a concurrent aggregator and a file that does not fit in memory. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Comparator by subtraction overflows on large long amounts.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Middle insertion is quadratic for ArrayList and LinkedList alike.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-map-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Expert: WeakHashMap with strong values that point back to the key class keeps plugin class loaders alive.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "flashcard:concept-collections-hashmap-presize",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: why new HashMap<>(n) does not avoid resizing for n entries.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "lesson:java-exceptions-generics-streams-records",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Generics section: what the compiler guarantees and erasure removes; worked wildcards for a copy and a sort; application of wildcards for a container API; recall on reflection of a generic field.",
+    "mode": "guided",
+    "limits": "Lesson is 105 minutes across four topics; generics are one quarter.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "primer:java-jvm/language-types",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Erasure, PECS, invariance versus array covariance.",
+    "mode": "guided",
+    "limits": "Summary level.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "primer:python/object-model",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Type hints and dataclass annotations; not enforced at runtime.",
+    "mode": "guided",
+    "limits": "Type hints are one bullet.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "lesson:python-classes-modules-and-tooling",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Type hints: what they are and who reads them; guided practice on what hints do at runtime; application reading annotations like a type checker.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "question:java-lang-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Chooses wildcards for a generic container API (PECS).",
+    "mode": "independent",
+    "limits": "Fill-blanks from options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "question:java-lang-007",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Field.getGenericType keeps the declared type argument even though instances are erased.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "flashcard:concept-java-type-erasure",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: what erasure removes.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "lesson:java-exceptions-generics-streams-records",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G"
+    ],
+    "teaches": "Records, immutable classes and modelling a closed set of outcomes; worked example finding the holes in a class that claims to be immutable; application on sealed outcomes.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G"
+    ],
+    "teaches": "Encapsulation and invariants, inheritance versus composition, interfaces and contracts, injecting a clock; worked dispatch example; applications on an invariant broken from outside and a subclass that counts twice.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-contracts-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the holes in an immutable Tariff: stored Date, wrapped list, shallow copy.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-lang-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: model approved/declined/pending/failed outcomes with sealed records versus enum versus polymorphic methods; expression problem, exhaustiveness, serialisation. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:python-object-004",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: Money value type in Python (frozen dataclass, Decimal, mismatch errors, allocation, adoption). Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:python-object-002",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Dataclass eq/frozen/hash interplay for value objects in a set.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements an immutable, hashable Money with arithmetic and ordering.",
+    "mode": "independent",
+    "limits": "Python only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-contracts-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Record with an array component is only shallowly immutable and not value-equal.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "lesson:java-exceptions-generics-streams-records",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Exceptions section: failure policy table, worked translate/retry/log example per layer, guided hunt for the line that loses the cause, application writing an error-handling policy for a payment service.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "primer:python/functions-protocols",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Context managers, except/else/finally order, __exit__ suppression, raise from.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:java-contracts-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: error-handling policy for a payment service: classify failures, map to HTTP, translate at boundaries with cause, log once, retryable versus not. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: exception hierarchy and raise-from wrapping for a shared partner client library, unknown outcome on timeout. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:java-contracts-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "finally and suppressed exceptions: what the caller receives.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "return in finally discards an in-flight exception.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "except* clauses on an ExceptionGroup.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "exercise:exercise-py-transaction-context",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a with-statement transaction that commits, or rolls back and re-raises the same exception.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "exercise:exercise-py-retry-backoff",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Retry decorator with exponential backoff, retry_on filter and last exception propagating.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "flashcard:concept-java-finally-return",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: return in finally.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "primer:collections-streams/stream-mechanics",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Laziness, vertical processing, flatMap, reduce versus collect, parallel streams on the common pool, non-interference, Optional.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "lesson:java-exceptions-generics-streams-records",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G"
+    ],
+    "teaches": "Streams section with worked report line and rate without paying for null; applications on pipeline order, joining cost, parallel side effects, reviewing parallel() in a handler.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "lesson:java-language-semantics",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Pure functions, lambdas and side effects; application on which methods are pure.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open review: .parallel() added to a handler doing 500 remote pricing calls: data race on forEach into ArrayList, common ForkJoinPool starvation, alternatives, constructive feedback. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Expert open: streams over database cursors and files must be closed; terminal operations do not close; single owner and scope. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluation order with sorted, limit and peek in a lazy pipeline.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-aggregation-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "groupingBy versus toMap versus loop; sharp edges of toMap and unspecified map type.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "flashcard:concept-collections-map-vs-flatmap",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: map versus flatMap.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "primer:java-jvm/jvm-runtime",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Stack and heap, Metaspace, class loading and initialisation, tiered JIT, warm-up, off-heap memory versus container limits.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "primer:java-jvm/gc-diagnostics",
+    "dimensions": [
+      "A",
+      "D",
+      "F"
+    ],
+    "teaches": "Generational hypothesis, G1/ZGC/Parallel, leak signature, heap and thread dumps, JFR, pitfalls (tuning before measuring, raising Xmx for a leak, single dump).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "lesson:processes-threads-and-jvm-memory",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Worked example: how large can -Xmx be in a 2 GiB container; guided OOMKilled with healthy heap; reference types; pod that restarts every few hours; line that keeps exports alive.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "visualizer:process-memory",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Stack frames, heap objects outliving frames, GC mark and compact, resident versus live memory.",
+    "mode": "guided",
+    "limits": "Simplified single-thread model.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "comparison:stack-vs-heap",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Stack versus heap by lifetime.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-003",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Open case: heap climbing floor of the sawtooth over five days: live set after GC, heap dump on OOM, dominator tree, comparing two snapshots, JFR old-object sampling, verification. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-008",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Expert open: periodic p99.9 spikes blamed on GC: correlate with GC logs, time to safepoint, cgroup CPU throttling, JFR; success metric. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: slow first minutes after deployment: interpreter, tiered compilation, class loading, readiness warm-up, CDS, rollout surge. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Expert: G1 log with back-to-back marking cycles from humongous allocations of 2 MB arrays in 4 MB regions.",
+    "mode": "independent",
+    "limits": "Logs-metrics recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a G1 log around a four-second pause caused by promotion outrunning marking and mixed collections.",
+    "mode": "independent",
+    "limits": "Logs-metrics recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-013",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Rising live set after Remark and shrinking interval between concurrent cycles as a leak signature; next step is histograms or a dump.",
+    "mode": "independent",
+    "limits": "Logs-metrics recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-004",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads three thread dumps showing 200 threads blocked on one monitor held across a network call.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "OOMKilled with a healthy heap: heap plus native areas.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Matches Parallel, ZGC, G1 and Serial to four workloads.",
+    "mode": "independent",
+    "limits": "Matching is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Expert: receiver type profile and megamorphic call sites explain a benchmark slowing with a third fee type.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-gc-014",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "A managed-memory leak is reachable but unused objects.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "flashcard:concept-java-safepoint",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: safepoints and time to safepoint.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "flashcard:concept-java-generational-hypothesis",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: weak generational hypothesis.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "primer:python/object-model",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Names and identity, mutable defaults, shallow copy, hashing and __eq__, dunder protocols, dataclass hashing rules, float versus Decimal.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "lesson:python-data-and-functions",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Built-in types, defaults and binding, LEGB scope and closures, iteration; worked unique-ids and counter examples; guided default argument that remembers; transfer to a listener that unsubscribes while notified.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "lesson:python-classes-modules-and-tooling",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Instance versus class state, dataclasses, worked shared-list-across-accounts example, attribute lookup order.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Mutable default argument evaluated once at def time.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "tuple[list] += raises TypeError but the list still changes.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Orders CPython attribute resolution: data descriptor, instance dict, non-data descriptor, __getattr__.",
+    "mode": "independent",
+    "limits": "Ordering is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-functions-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Late-binding closure over a loop variable.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-functions-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "UnboundLocalError from assigning to a module-level name inside a function.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Value object with frozen fields, eq and hash.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "flashcard:concept-python-is-versus-eq",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: is versus ==.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "primer:python/runtime-concurrency",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Refcounting plus cycle collector, GIL and thread safety of compound operations, threads versus processes versus asyncio, TaskGroup, task references, multiprocessing start methods, free-threaded build.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "primer:python/functions-protocols",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Closures, decorators, iterators and generators, context managers.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "lesson:python-data-and-functions",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Iteration, comprehensions and generators with worked examples.",
+    "mode": "guided",
+    "limits": "No asyncio or concurrency content.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "lesson:python-classes-modules-and-tooling",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Modules, imports, how CPython runs a file, pytest fixtures and patching.",
+    "mode": "guided",
+    "limits": "No asyncio or concurrency content.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "comparison:processes-threads-async",
+    "dimensions": [
+      "A",
+      "G"
+    ],
+    "teaches": "Processes, threads and asyncio compared by what they share and who schedules them.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Expert open: concurrency model for a nightly batch of 20,000 files: classify stages, threads or asyncio bounded to 20 for downloads, process pool for CPU parsing, pickling and DB connections, bounded queues, idempotent restart. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What the GIL does and does not give (multi-select).",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the synchronous 400 ms call that stalls the event loop.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: thread-pool ceiling is the lower of the Little’s-law limit (32/0.25 s) and the GIL limit.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-006",
+    "dimensions": [
+      "C",
+      "D",
+      "E"
+    ],
+    "teaches": "Completes bounded asyncio fetching with Semaphore(20), per-request timeout and gather.",
+    "mode": "independent",
+    "limits": "Fill-blanks from options; no async exercise runs the code.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Fire-and-forget create_task may be garbage collected.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-040",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Review: requests.get inside a coroutine, retries and audit handling.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-web-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Async endpoint calling a sync driver raises every endpoint’s latency; use plain def.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-web-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "AsyncSession rules: lazy loading errors, expire_on_commit, awaitable_attrs.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-web-006",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Expert open: Flask connection errors at peak: 48 pools times 15 against max_connections 200, preload and fork, pool sizing, PgBouncer. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "exercise:exercise-py-batched",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a lazy batching generator that works on infinite iterators.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "flashcard:concept-python-gather-exceptions",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: gather does not cancel siblings.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "flashcard:concept-python-refcount-cycles",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: refcounts and cycle collector.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Worked example of fixing a lost update and why volatile does not; condition waits in a loop; guided bounded buffer; applications on lock-per-state, a drifting semaphore and what splitting a lock buys.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "primer:concurrency/memory-model",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Atomicity, visibility, ordering; data races; safe publication; DCL; thread confinement and immutability first.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "primer:concurrency/locks-atomics",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "synchronized, ReentrantLock, CAS, LongAdder, ABA, deadlock, livelock, starvation.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "visualizer:java-thread-interleaving",
+    "dimensions": [
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Step two threads over shared fields: count++ loses an update, synchronized and CAS prevent it, check-then-act constructs twice, opposite monitors deadlock.",
+    "mode": "guided",
+    "limits": "Sequentially consistent model only; the visualizer itself says a correct run does not make racy code correct under the JMM.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-jmm-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Volatile counter loses increments in a load test; select the lost-update line.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-jmm-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Check-then-act on a ConcurrentHashMap constructs two sessions; use computeIfAbsent.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-locks-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Instance versus static synchronized methods lock different objects, so a shared static count races.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-locks-040",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Review: non-atomic increment on a volatile, cache reload and exception paths in a shared profile cache.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-jmm-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "this escaping from a constructor exposes a half-built object to a callback thread.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-coordination-001",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "ThreadLocal tenant value survives on a pooled thread when the filter throws.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:concurrency-coordination-009",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Expert open: service stops with idle CPUs: several thread dumps, read states, follow contention to the holder, JFR, auto-capture on failed health check. Rubric graded.",
+    "mode": "independent",
+    "limits": "About diagnosis; the race itself is one of several hypotheses.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "flashcard:concept-concurrency-happens-before",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: what happens-before guarantees.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "primer:concurrency/memory-model",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Happens-before edges, volatile semantics and limits, safe publication, final fields, DCL, plain boolean stop flags.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "lesson:hardware-pipelines-and-cores",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Why CPUs reorder and buffer writes; flag-guarded-data diagram; applications on visibility through two monitors and DCL.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Worked example showing volatile gives visibility, not atomicity of x++.",
+    "mode": "guided",
+    "limits": "Safe publication and happens-before edges beyond locks are not worked there.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "visualizer:java-thread-interleaving",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Interleavings of count++ and CAS.",
+    "mode": "guided",
+    "limits": "Sequentially consistent: cannot show stale reads or reordering, so it does not teach visibility.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "DCL requires volatile; without it a reader can see a partly constructed object.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Join, thread start and executor edges give happens-before without volatile.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-005",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Visibility through two different monitors is not guaranteed.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches five safe-read situations to submit, latch, volatile, final and collection rules.",
+    "mode": "independent",
+    "limits": "Matching is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-jmm-008",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "What volatile does and does not cover (references, mutable fields, long tearing).",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-locks-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Expert: StampedLock optimistic read uses values before validate.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "question:concurrency-locks-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "CAS retry loop for a high-water mark.",
+    "mode": "independent",
+    "limits": "Fill-blanks from options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ATOMICITY-VISIBILITY",
+    "resource": "flashcard:concept-concurrency-happens-before",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: happens-before.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Locks, condition waits with a loop, boundaries (short sections, no I/O under a lock, global order), worked example, guided bounded buffer.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Deadlock section: four conditions, worked two-transfer example with lock ordering, guided reading of a deadlock report, transfer to pool starvation.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "primer:concurrency/locks-atomics",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Monitors, ReentrantLock tryLock, read-write locks (no upgrade), StampedLock, CAS, global lock order; alien calls under a lock.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "visualizer:java-thread-interleaving",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Monitor, CAS and opposite-order deadlock scenarios.",
+    "mode": "guided",
+    "limits": "No lock-granularity or read-write scenarios.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Lock accounts in id order to remove a transfer deadlock while keeping atomicity.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "ReentrantReadWriteLock: no upgrade, downgrade allowed, reentrancy counts.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Bounded buffer waits with if instead of while.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-007",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Orders wait, notifyAll and reacquire on a monitor.",
+    "mode": "independent",
+    "limits": "Ordering is recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Numeric: lock ceiling versus CPU ceiling after splitting a global lock.",
+    "mode": "independent",
+    "limits": "Numeric answer; design choice is given, not made by the learner.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Chooses LongAdder versus AtomicLong for a hot statistic versus a sequence.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Review of a shared cache: lock scope and loader exceptions.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:concurrency-locks-010",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a jcmd Thread.print deadlock report mixing a monitor and a ReentrantLock; fix is one global order across all code paths.",
+    "mode": "independent",
+    "limits": "Multi-select recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "Deadlock conditions, worked two-transfer example, guided reading of a deadlock report, transfer to a service that stops under month-end load (pool starvation).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "primer:java-jvm/gc-diagnostics",
+    "dimensions": [
+      "A",
+      "F"
+    ],
+    "teaches": "Thread dump with jcmd Thread.print; take several dumps seconds apart.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "visualizer:java-thread-interleaving",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Opposite-order monitors deadlock for good; the JVM does not break a monitor deadlock.",
+    "mode": "guided",
+    "limits": "Sequentially consistent model.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-locks-010",
+    "dimensions": [
+      "C",
+      "D",
+      "F"
+    ],
+    "teaches": "Thread-dump report mixing monitor and ReentrantLock: cycle is two threads, third is stuck behind it, fix by global order.",
+    "mode": "independent",
+    "limits": "Multi-select; evidence is a prepared excerpt.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:java-gc-004",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Three dumps, 200 threads blocked on one monitor held while waiting for the network, 4% CPU: a slow lock holder, not a deadlock.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-executors-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "All pool threads WAITING in FutureTask.get with hundreds queued and no deadlock report: pool starvation from tasks waiting on tasks in the same pool.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-executors-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Common ForkJoinPool exhausted by blocking JDBC reads with idle CPUs.",
+    "mode": "independent",
+    "limits": "Multi-select logs-metrics.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-coordination-009",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Expert open: capture evidence before restarting, read BLOCKED/WAITING states, find the holder, JFR, automatic dump on failed health check, do not let an aggressive liveness probe destroy evidence. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-locks-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "The classic two-account deadlock and its ordering fix.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-coordination-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Virtual threads stall on JDK 21 because they pin carriers inside synchronized during a blocking call.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "primer:collections-streams/map-internals",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "ConcurrentHashMap non-blocking reads, no nulls, size is transient, check-then-act pitfalls, work inside computeIfAbsent.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "primer:concurrency/locks-atomics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "LongAdder for high-contention counters; two atomics are not atomic together.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:collections-map-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Slow mapping function in ConcurrentHashMap.computeIfAbsent blocks other updates to the same bin; atomic once per key.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:collections-map-006",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Per-endpoint counters: merge, LongAdder values with computeIfAbsent and synchronized HashMap lose no increments; get-then-put does.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:concurrency-jmm-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "containsKey then put on a ConcurrentHashMap is a check-then-act race.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:collections-aggregation-008",
+    "dimensions": [
+      "C",
+      "I"
+    ],
+    "teaches": "Open: explains choosing a ConcurrentHashMap with atomic per-key updates for a concurrent aggregator.",
+    "mode": "independent",
+    "limits": "One part of a three-part open question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:concurrency-locks-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Shared cache with non-atomic statistics and reload.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "question:collections-map-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Expert: WeakHashMap in synchronizedMap with strong values.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "resource": "flashcard:concept-collections-hashmap-presize",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check on presizing, not on concurrency.",
+    "mode": "independent",
+    "limits": "Weak relevance.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "G",
+      "H"
+    ],
+    "teaches": "Executors section: what a small pool does with seven tasks, worked example of a starting pool size then the database cap, shutdown versus shutdownNow, starvation, transfer to a rate-limited batch job.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "primer:concurrency/executors-async",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "ThreadPoolExecutor core/max/queue/rejection, why newFixedThreadPool is unbounded, sizing for CPU versus I/O, bulkheads, CompletableFuture on the common pool.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts thread growth with core 2, max 4, queue 3 under ten blocking tasks: queue first, then threads, then rejection.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: a fixed pool of 50 turned a slow partner into an outage: unbounded queue, bounded queue with explicit rejection, timeouts, isolation per dependency, derive sizes from budget, 429/503 at the edge. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: concurrent import of 50 million rows with a 200 req/s, 32-connection dependency: bounded queue, Little’s law sizing, batched writes, retries, shutdown, restart. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Pool starvation from outer tasks waiting for inner tasks on the same pool.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Common ForkJoinPool starved by blocking reads; run them on a dedicated bounded executor.",
+    "mode": "independent",
+    "limits": "Multi-select logs-metrics.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-040",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Review: executor created per call and never shut down, missing per-supplier timeout.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "shutdown versus shutdownNow with queued work.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: 600 req/s at a 2 s timeout ties up 2,400 threads (Little’s law).",
+    "mode": "independent",
+    "limits": "Distributed-systems module; read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:distsys-scaling-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Latency versus throughput when adding workers.",
+    "mode": "independent",
+    "limits": "Recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "flashcard:concept-concurrency-rejection-policies",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: the four rejection policies.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Shutdown, shutdownNow, awaitTermination and cooperative cancellation by interruption (restore the flag); recall on stopping an executor with queued work.",
+    "mode": "guided",
+    "limits": "Structured concurrency is expressly left out.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "lesson:os-kernel-signals-and-scheduling",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "SIGTERM and SIGKILL, PID 1 and graceful shutdown with a worked example; guided pod-deletion ordering.",
+    "mode": "guided",
+    "limits": "Process-level shutdown, not in-process task cancellation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "primer:concurrency/executors-async",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "CompletableFuture composition, exception propagation, shutdown pitfalls.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "primer:python/runtime-concurrency",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "TaskGroup cancels siblings on failure, task reference rule, to_thread.",
+    "mode": "guided",
+    "limits": "Two bullets; CancelledError semantics are not described.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-executors-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Predicts shutdownNow: interrupts the running task, returns never-started tasks, rejects new submissions.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-executors-006",
+    "dimensions": [
+      "C",
+      "D",
+      "E"
+    ],
+    "teaches": "Completes a CompletableFuture fan-out with an 800 ms per-partner timeout and unavailable fallback.",
+    "mode": "independent",
+    "limits": "Fill-blanks from options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-executors-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Which thread runs a dependent CompletableFuture stage.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-executors-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Failure travelling through a CompletableFuture pipeline: skipped stages, CompletionException, exceptionally.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:python-runtime-006",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "asyncio.Semaphore(20) with per-request timeout.",
+    "mode": "independent",
+    "limits": "Fill-blanks from options.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:distsys-resilience-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Deadline propagation stops downstream work for abandoned requests; read from a trace.",
+    "mode": "independent",
+    "limits": "Distributed-systems module; recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:infra-containers-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "JVM container never shuts down gracefully because PID 1 is a shell; exec java.",
+    "mode": "independent",
+    "limits": "Infrastructure module; recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "question:concurrency-coordination-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Side effects of moving to virtual threads: daemon status, priorities, JVM exits before tasks finish, ThreadLocal.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "flashcard:concept-distsys-deadline-propagation",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Self-check: deadline propagation.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F",
+      "H"
+    ],
+    "teaches": "How one slow dependency takes down callers, queue growth diagram, worked example from a 2 s dependency to sustained overload, threads held by a stalled dependency, transfer to backpressure in an ingestion pipeline.",
+    "mode": "guided",
+    "limits": "Segments and titles read; worked example read only through its heading.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "lesson:concurrency-synchronization-and-thread-pools",
+    "dimensions": [
+      "A",
+      "D",
+      "H"
+    ],
+    "teaches": "Bounded pools, rejection, sizing against downstream caps, transfer to a rate-limited batch job.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "primer:concurrency/executors-async",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Backpressure needs a bound: bounded ArrayBlockingQueue, blocking put, offer with timeout; CallerRunsPolicy as backpressure.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:distsys-resilience-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Expert open: backpressure for a telemetry ingestion pipeline: bounded queues, propagate pressure to the edge, device retry with backoff, durable-before-ack, shed by criticality, monitor queue age. Rubric graded.",
+    "mode": "independent",
+    "limits": "Distributed-systems module; read in full.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:concurrency-executors-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: unbounded queue behind newFixedThreadPool, bounded queue with explicit rejection, isolation, fast 429/503. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:concurrency-executors-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: bounded queue between reader and workers, rate limit plus concurrency limit enforced explicitly. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: threads tied up when a dependency stops answering.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:distsys-resilience-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "What happens when every worker is busy and the queue is full.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:distsys-resilience-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: retry multiplication across four hops (72 calls to the bank).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "question:concurrency-coordination-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A concurrency gate that drifts above 50 because finally releases without acquiring.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "exercise:exercise-py-token-bucket",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a token bucket with an injected clock: admit or reject, never exceed capacity.",
+    "mode": "independent",
+    "limits": "Covers rate limiting only; no bounded-queue or load-shedding implementation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "primer:concurrency/coordination-virtual-threads",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Virtual threads versus carriers, blocking I/O versus CPU work, one per task and never pooled, Semaphore for downstream limits, pinning in JDK 21 versus JEP 491 in JDK 24, ThreadLocal and scoped values.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "primer:python/runtime-concurrency",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "GIL, threads for I/O, processes for CPU, asyncio cooperative scheduling, free-threaded build.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "comparison:processes-threads-async",
+    "dimensions": [
+      "A",
+      "D",
+      "G"
+    ],
+    "teaches": "Processes, threads and asyncio compared by sharing and scheduler.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:concurrency-coordination-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Expert open: proposal to switch a 200-thread servlet service to virtual threads: throughput not speed, connection pool of 20 becomes the limit, no pooling, pinning with correct JDK versions, thread-locals, load shedding, canary. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:python-runtime-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Expert open: threads or asyncio for I/O stages, process pool for CPU, with arithmetic. Rubric graded.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:concurrency-coordination-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Pinning inside synchronized on JDK 21.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:concurrency-coordination-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "JDK 21 virtual threads are not time-sliced.",
+    "mode": "independent",
+    "limits": "True/false recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:concurrency-coordination-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Consequences of moving a batch tool to virtual threads.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:spring-web-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Switching a Spring MVC service to virtual threads: Tomcat max threads no longer limits, HikariCP becomes the limit, pinning on JDK 21.",
+    "mode": "independent",
+    "limits": "Spring module; recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:python-runtime-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "GIL consequences for threads.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "resource": "question:python-web-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "async def with a sync driver blocks the loop.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "primer:concurrency/memory-model",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Pitfall: believing \"it worked in testing\" shows correctness; reordering depends on CPU, JIT and load.",
+    "mode": "guided",
+    "limits": "A warning only; no technique.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "primer:testing/async-reliability",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Never sleep: poll or latch; inject a Clock; flaky-test causes; load, stress, soak and spike testing; coordinated omission.",
+    "mode": "guided",
+    "limits": "About testing asynchronous behaviour and flakiness, not about provoking races or proving liveness.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "question:testing-async-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Assertions inside a CompletableFuture callback are swallowed, so a test passes while failing.",
+    "mode": "independent",
+    "limits": "Auto-graded recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "question:testing-async-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A latch await whose result is ignored lets a test pass when no event is published.",
+    "mode": "independent",
+    "limits": "Line-select.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "visualizer:java-thread-interleaving",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Shows that different interleavings give different results, which motivates but does not teach testing.",
+    "mode": "guided",
+    "limits": "Not a testing tool.",
+    "confidence": "semantic"
+  }
+]

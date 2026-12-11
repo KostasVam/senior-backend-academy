@@ -25,20 +25,22 @@
       "application-configuration"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-FWK-STARTUP-FAILURE-DIAGNOSIS"
+    ],
+    "next": "Add startup-failure diagnosis from real error output (circular dependency, ambiguous bean, scope mismatch)."
   },
   {
     "id": "C-FWK-PROXY-AOP-PITFALLS",
@@ -66,20 +68,22 @@
       "dependency-injection-and-inversion"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-FWK-TX-PARTIAL-FAILURE-DESIGN"
+    ],
+    "next": "Add a task where the learner writes a test that proves a bypassed proxy; otherwise adequately covered."
   },
   {
     "id": "C-FWK-TRANSACTION-PROPAGATION",
@@ -110,20 +114,22 @@
       "transactional-outbox"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-FWK-TX-PARTIAL-FAILURE-DESIGN"
+    ],
+    "next": "Add a written task that designs transaction boundaries and after-commit handling for a partial-failure scenario."
   },
   {
     "id": "C-FWK-PERSISTENCE-CONTEXT",
@@ -150,20 +156,23 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-FWK-ORM-REGRESSION-GUARD",
+      "GAP-FWK-PERSISTENCE-CONCEPT"
+    ],
+    "next": "Add a registry concept for the persistence context so mastery can be tracked, and cover cascading and merge semantics."
   },
   {
     "id": "C-FWK-ORM-PERFORMANCE",
@@ -194,20 +203,24 @@
       "api-pagination"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-FWK-ORM-REGRESSION-GUARD",
+      "GAP-FWK-PERSISTENCE-CONCEPT",
+      "GAP-INCIDENT-BASIC-NOT-ENRICHED"
+    ],
+    "next": "Add a task that writes a query-count regression guard and verifies a fix at realistic volume."
   },
   {
     "id": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
@@ -235,20 +248,22 @@
       "secrets-management"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "introduced",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "introduced",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-FWK-VALIDATION-CONFIG-DEPTH"
+    ],
+    "next": "Add open-answer assessment on validation layering, error responses and fail-fast configuration."
   },
   {
     "id": "C-FWK-FRAMEWORK-TRADEOFFS",
@@ -279,16 +294,18 @@
       "A": "n/a",
       "B": "n/a",
       "C": "n/a",
-      "D": "not-inspected",
+      "D": "assessed",
       "E": "n/a",
       "F": "n/a",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-FWK-FRAMEWORK-DECISIONS"
+    ],
+    "next": "Add a written framework-decision or upgrade-cost case with explicit alternatives."
   }
 ]

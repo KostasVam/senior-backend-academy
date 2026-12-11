@@ -1,0 +1,379 @@
+[
+  {
+    "id": "GAP-ARCH-DDD-REGISTRY-PRACTICE",
+    "title": "DDD is assessed but has no registry concepts, lesson or hands-on aggregate practice",
+    "types": [
+      "G3",
+      "G5",
+      "G1",
+      "G4"
+    ],
+    "competencies": [
+      "C-ARCH-DDD-BOUNDED-CONTEXTS",
+      "C-ARCH-HEXAGONAL-LAYERING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Primers tactical-ddd and boundaries, four flashcards, boundaries questions and eight tactical questions including open arch-tactical-003 and arch-boundaries-001 with rubrics.",
+    "missing": [
+      "A",
+      "B",
+      "E"
+    ],
+    "evidence": "DDD is not a missing topic (the earlier report is rejected as stated): about 19 questions cover bounded contexts, context maps, aggregate boundaries, outbox and Spring events. What is missing: primer tactical-ddd has no concept links and no registry concept exists for aggregate, bounded context, ubiquitous language or context mapping (modularity-coupling-cohesion is the only link); there is no lesson; there is no executable exercise (arch-tactical-006 and arch-tactical-001 are fill-in and line-select); subdomain classification (core, supporting, generic) and ubiquitous language are in the primer but no question assesses them. Merged from GAP-TRACK-DDD-HEXAGONAL (DDD and hexagonal architecture are question-and-primer topics without a concept, a worked example or a stage that names them): The registry has no DDD concept; the ferry model stage never uses the words aggregate or bounded context, and rest-api asks only 'does any dependency point outwards'. The reference code contains ports (PaymentGateway, EventPublisher, TimeSource) that no stage asks the learner to define or discuss, so presence of an interface is not evidence of hexagonal coverage. Backlog claims are confirmed for DDD and hexagonal structure; the recognition coverage of aggregate design is adequate.",
+    "inspected": [
+      "primer:architecture-ddd/tactical-ddd",
+      "primer:architecture-ddd/boundaries",
+      "question:arch-tactical-003",
+      "question:arch-boundaries-001",
+      "question:arch-tactical-007",
+      "question:arch-tactical-006",
+      "concept:modularity-coupling-cohesion",
+      "primer:architecture-ddd/styles-evolution",
+      "project:ferry-reservation/model",
+      "project:ferry-reservation/architecture",
+      "specialization:software-architecture"
+    ],
+    "priority": "medium",
+    "rationale": "Senior important competency; assessment is already strong at the open-question level, so the missing part is teaching structure and implementation practice, not the topic itself.",
+    "interventions": [
+      "add-concept",
+      "add-code-exercise"
+    ],
+    "proposal": "Add registry concepts for aggregate design and for bounded contexts with context mapping, linked to the two primers; add a small executable exercise that completes an aggregate with its invariant and tests.",
+    "phase": "7D",
+    "dependsOn": [],
+    "acceptance": "Concepts exist with objectives mapped to the existing questions; one exercise fails a mutating-getter implementation via negatives.",
+    "verification": "Concept registry validation; exercise run against the reference solution and incorrect implementations.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "Executable exercises exist only for Python and SQL while the DDD questions are Java."
+  },
+  {
+    "id": "GAP-ARCH-HEXAGONAL-STRUCTURING",
+    "title": "Hexagonal and layered structure is recognised and criticised but never constructed",
+    "types": [
+      "G4",
+      "G5"
+    ],
+    "competencies": [
+      "C-ARCH-HEXAGONAL-LAYERING",
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Primer bullets, one lesson paragraph, arch-styles-001 (single), arch-styles-010 (ArchUnit line-select) and open items arch-principles-006, patterns-applied-007 and patterns-applied-002 that argue against over-layering.",
+    "missing": [
+      "G",
+      "H",
+      "E"
+    ],
+    "evidence": "Hexagonal is not missing (the earlier report is only partly confirmed) but is recognition-heavy. The only questions that test the dependency rule positively are two auto-graded items; the three open items assess restraint (when layers do not earn their cost). No task asks the learner to place domain, ports, adapters, DTO mapping and transaction boundary for a given service, and no executable exercise exists. The registry has it only as an objective of architecture-basics.",
+    "inspected": [
+      "question:arch-styles-001",
+      "question:arch-styles-010",
+      "question:arch-principles-006",
+      "question:patterns-applied-007",
+      "question:patterns-applied-002",
+      "lesson:programming-object-oriented-design",
+      "primer:architecture-ddd/styles-evolution"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency whose positive skill (structuring) is only recognised; the critique side is well assessed.",
+    "interventions": [
+      "add-transfer-question",
+      "add-code-exercise"
+    ],
+    "proposal": "Add one open question that structures a service with ports and adapters from requirements, and a Python exercise whose tests fail when the core imports an adapter.",
+    "phase": "7D",
+    "dependsOn": [],
+    "acceptance": "Open rubric requires dependency direction, port ownership, mapping and transaction placement; exercise negatives include a core importing infrastructure.",
+    "verification": "Rubric review and exercise tests against reference and incorrect implementations.",
+    "complexity": "medium",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-ARCH-ADR-WRITING",
+    "title": "Architecture decision records are recognised but never written",
+    "types": [
+      "G4"
+    ],
+    "competencies": [
+      "C-ARCH-ADR-DECISIONS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "One primer bullet, flashcard concept-arch-adr, multi-select arch-styles-006 and a low-weight rubric line in arch-styles-003.",
+    "missing": [
+      "B",
+      "C",
+      "G",
+      "I"
+    ],
+    "evidence": "The only assessment of ADRs is a recognition question (arch-styles-006) and one rubric item of weight 1 at staff level in arch-styles-003. No sample ADR is shown and no task asks the learner to write one with alternatives and consequences. The registry holds the ADR only inside architecture-basics.",
+    "inspected": [
+      "question:arch-styles-006",
+      "question:arch-styles-003",
+      "flashcard:concept-arch-adr",
+      "primer:architecture-ddd/styles-evolution",
+      "concept:architecture-basics"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency with recognition-only assessment; the smallest effective fix is one worked ADR and one written exercise.",
+    "interventions": [
+      "improve-worked-example",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a worked ADR for the arch-styles-003 scenario and a written exercise to draft one for a new scenario, self-reviewed against a rubric.",
+    "phase": "7C",
+    "dependsOn": [],
+    "acceptance": "The worked ADR shows context, decision, alternatives, consequences and supersession; the exercise rubric checks the same.",
+    "verification": "Rubric review; schema validation of the new content.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-ARCH-MODERNIZATION-CONCEPTS",
+    "title": "Migration techniques are tested but taught only through primer bullets and question explanations",
+    "types": [
+      "G2"
+    ],
+    "competencies": [
+      "C-ARCH-LEGACY-MODERNIZATION",
+      "C-ARCH-ARCHITECTURAL-EVOLUTION"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Questions arch-styles-002, 004, 005, 007, 009, arch-boundaries-010 and patterns-applied-005; the refactoring lesson; one primer paragraph.",
+    "missing": [
+      "A",
+      "B",
+      "E"
+    ],
+    "evidence": "Branch by abstraction, parallel run, expand and contract, change data capture and characterization at system scale appear in questions (arch-styles-004 matching assumes the vocabulary) while the primer names only strangler and the rewrite pitfall and the lesson names branch by abstraction and strangler in one bullet. The registry has no concept for them; refactoring-and-technical-debt covers code-level refactoring. No exercise lets the learner write a characterization test or introduce a seam.",
+    "inspected": [
+      "question:arch-styles-004",
+      "question:arch-styles-005",
+      "question:arch-boundaries-010",
+      "question:arch-styles-009",
+      "lesson:engineering-refactoring-and-code-review",
+      "primer:architecture-ddd/styles-evolution"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competencies; assessment is strong at the open level, teaching is thin.",
+    "interventions": [
+      "add-concept",
+      "improve-primer"
+    ],
+    "proposal": "Add a concept for incremental legacy migration techniques and extend the primer with parallel run, expand and contract and CDC; map the six questions to its objectives.",
+    "phase": "7D",
+    "dependsOn": [],
+    "acceptance": "Concept objectives cover each technique and every ordering or matching question maps to one.",
+    "verification": "Concept registry validation and review of the primer claims against Fowler and Feathers.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-SD-STORAGE-BREADTH",
+    "title": "Storage choice is covered for relational, wide-column and Redis only",
+    "types": [
+      "G1",
+      "G8"
+    ],
+    "competencies": [
+      "C-SD-STORAGE-CHOICES"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Redis module (24 questions), sysdesign-modeling-003, 004, 005, 008, scaling-002, comparisons, primers.",
+    "missing": [
+      "A",
+      "C",
+      "D",
+      "G"
+    ],
+    "evidence": "Search index, object storage, document store and time-series choices have no teaching or question in the system-design or redis-caching modules: a search for Elasticsearch, OpenSearch, inverted index, object storage, time-series and columnar finds nothing there (matches only in unrelated modules). The full-designs primer lists search index and object storage as building blocks in one bullet. Choice among stores with tunable consistency is not assessed.",
+    "inspected": [
+      "question:sysdesign-modeling-003",
+      "question:sysdesign-modeling-004",
+      "primer:system-design/full-designs",
+      "primer:system-design/data-api-modeling"
+    ],
+    "priority": "medium",
+    "rationale": "Essential Senior competency; Redis and SQL choices are well covered but the choice space is narrower than the competency.",
+    "interventions": [
+      "improve-primer",
+      "add-transfer-question"
+    ],
+    "proposal": "Extend the data-modelling primer with search, object storage, document and time-series trade-offs and add one open question choosing among them for a mixed workload.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "The primer states when each store fits and fails; the question rubric requires access pattern, consistency and operational cost reasoning.",
+    "verification": "Review of claims against vendor documentation; rubric review.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "Other modules (databases, kafka) may cover some stores; only the five audited modules were searched."
+  },
+  {
+    "id": "GAP-SD-PARTITIONING-OPEN-DESIGN",
+    "title": "Partitioning design is assessed by numeric, matching and ordering items, not by a written design",
+    "types": [
+      "G4",
+      "G8"
+    ],
+    "competencies": [
+      "C-SD-SCALING-PARTITIONING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Hot-partition lesson with worked example, flashcard on partition keys, sysdesign-modeling-001 (numeric), scaling-005, scaling-006, redis-ha-002.",
+    "missing": [
+      "G",
+      "H",
+      "I"
+    ],
+    "evidence": "No open question asks the learner to choose a partition key, handle hot keys, plan rebalancing or resharding and defend the trade-off; the open items in system-design cover store choice, interview technique, requirements and multi-region. Design judgment for partitioning is introduced only through single-choice fan-out and numeric skew items.",
+    "inspected": [
+      "lesson:distributed-hot-partitions",
+      "question:sysdesign-modeling-001",
+      "question:sysdesign-scaling-005",
+      "question:sysdesign-scaling-006",
+      "question:sysdesign-modeling-007"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency; teaching is strong, transfer assessment is missing.",
+    "interventions": [
+      "add-transfer-question"
+    ],
+    "proposal": "Add one open question on partitioning a multi-tenant or event workload with a skewed key, requiring key choice, skew handling, rebalancing and the cost of cross-partition queries.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "The rubric covers key choice, hot-key mitigation, rebalancing and cross-partition queries.",
+    "verification": "Rubric review against the lesson and primer.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-SD-OPERABILITY-SECURITY-COST",
+    "title": "Operability, security and cost of a design are mentioned but not taught or assessed",
+    "types": [
+      "G1",
+      "G9"
+    ],
+    "competencies": [
+      "C-SD-OPERABILITY-SECURITY-COST"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Three bullets in the scaling-tradeoffs primer, a cost thread in open sysdesign-scaling-008 and redis-ha-003.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "G"
+    ],
+    "evidence": "No concept entry for operability or cost; security principles and logging are separate registry concepts outside system design. Of the 35 system-design questions only scaling-008 grades cost and operational burden, and none asks the learner to review a design for security, observability or run cost. Operational complexity of a design is not evaluated anywhere in these modules.",
+    "inspected": [
+      "primer:system-design/scaling-tradeoffs",
+      "question:sysdesign-scaling-008",
+      "question:redis-ha-003",
+      "question:sysdesign-scaling-007"
+    ],
+    "priority": "medium",
+    "rationale": "Important Senior competency with isolated mentions; designs may add practice later but teaching and assessment are absent here.",
+    "interventions": [
+      "add-concept",
+      "add-transfer-question"
+    ],
+    "proposal": "Add a concept for operating a design (observability, security, cost, operational complexity) and one open design-review question with a rubric.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "Concept objectives and a question that grades security, observability and cost separately.",
+    "verification": "Concept validation and rubric review.",
+    "complexity": "medium",
+    "confidence": "sampled",
+    "limitations": "Designs, incidents and the sre module were not read and may close part of this."
+  },
+  {
+    "id": "GAP-SD-ESTIMATION-ASSUMPTIONS",
+    "title": "Estimation items give the assumptions and grade a single number",
+    "types": [
+      "G4",
+      "G8"
+    ],
+    "competencies": [
+      "C-SD-CAPACITY-ESTIMATION"
+    ],
+    "roles": [
+      "mid"
+    ],
+    "existing": "About 14 numeric questions with worked model answers, primer, flashcard and the distributed-systems-basics lesson.",
+    "missing": [
+      "G",
+      "I"
+    ],
+    "evidence": "In all numeric items the inputs are stated; the learner never has to choose assumptions from a vague prompt and justify a design decision from the result (estimation-008 covers requirements only). The catalogue marks D, G and H as n/a, which looks wrong for a competency whose title includes driving design decisions.",
+    "inspected": [
+      "question:sysdesign-estimation-001",
+      "question:sysdesign-estimation-003",
+      "question:sysdesign-estimation-008",
+      "primer:system-design/requirements-estimation"
+    ],
+    "priority": "low",
+    "rationale": "Mid important; numeric skill is well covered and an open estimation item would only refine it.",
+    "interventions": [
+      "add-transfer-question"
+    ],
+    "proposal": "Add one open question that estimates load and storage for a vague brief, lists assumptions, and states the design decision that follows.",
+    "phase": "7A",
+    "dependsOn": [],
+    "acceptance": "The rubric requires stated assumptions, peak versus average, dominant resource and a design consequence.",
+    "verification": "Rubric review.",
+    "complexity": "small",
+    "confidence": "sampled"
+  },
+  {
+    "id": "GAP-SD-TRADEOFF-SPOKEN",
+    "title": "Spoken trade-off communication cannot be observed",
+    "types": [
+      "G14"
+    ],
+    "competencies": [
+      "C-SD-TRADEOFF-COMMUNICATION"
+    ],
+    "roles": [
+      "senior",
+      "staff"
+    ],
+    "existing": "Written open answers with rubrics (scaling-003, scaling-008, arch-styles-003) and the full-designs primer.",
+    "missing": [
+      "I"
+    ],
+    "evidence": "Open questions are self-assessed in writing; interview-style narration to another person and live challenge cannot be observed by the platform.",
+    "inspected": [
+      "question:sysdesign-scaling-003",
+      "question:sysdesign-scaling-008",
+      "primer:system-design/full-designs"
+    ],
+    "priority": "deferred",
+    "rationale": "The limit is inherent to the platform and is addressed by workplace or peer practice.",
+    "interventions": [
+      "workplace-practice"
+    ],
+    "proposal": "Recommend a peer mock design session with the existing rubrics as feedback criteria.",
+    "phase": "none",
+    "dependsOn": [],
+    "acceptance": "Guidance exists and the rubrics are reusable by a peer.",
+    "verification": "Content review.",
+    "complexity": "small",
+    "confidence": "inspected"
+  }
+]

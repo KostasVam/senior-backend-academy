@@ -1,0 +1,930 @@
+[
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "G",
+      "I",
+      "D"
+    ],
+    "teaches": "Scenario statement register (requirements, assumptions, constraints), six reference invariants each tied to an enforcing mechanism (constraint, guarded transition, append-only bookings), and the learner challenging statements before locking a baseline.",
+    "mode": "independent",
+    "limits": "Self-assessed against a rubric; no scenario plants conflicting requirements.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "design:design-ticket-booking",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Invariants for seat ownership (no double sale, sold plus held plus available equals capacity, correctness independent of cache or sweeper) and a requirement set including fairness stated as a checkable rule.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Invariants stated in the non-functional section (entries balance per currency, posted lines immutable, balance equals sum of lines, constraints hold, one idempotency key gives one entry) and verified continuously through monitoring.",
+    "mode": "independent",
+    "limits": "Basic scenario: invariants are in prose, with no register or challenge step.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "design:design-url-shortener",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Five numeric capacity steps (creation rate, redirect rate, storage over five years, code length, cache size) scored within a tolerance, with worked solutions revealed after lock-in.",
+    "mode": "independent",
+    "limits": "Estimates are checked against one expected value; no ambiguity in the givens.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Six steps from raw message rate through history volume, downsampled storage, latest-position memory to client fan-out, driving a store choice per access pattern.",
+    "mode": "independent",
+    "limits": "Same limits as other capacity exercises.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "design:design-fraud-detection",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Latency budget decomposition (10 ms network, 15 ms feature read, 5 ms rules, 20 ms reserve), feature memory, decision log volume and model instances at 60 percent target utilisation.",
+    "mode": "independent",
+    "limits": "Single numeric answers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Journal entries and lines with unique idempotency key, reversal uniqueness and an append-only model, plus an entry-posting API with idempotency header; modelling is driven by invariants.",
+    "mode": "independent",
+    "limits": "Self-assessed rubric only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Separate payment and payment_operations tables (one row per attempted operation) with authorized, captured and refunded totals, and an API with idempotency keys and a payment state machine.",
+    "mode": "independent",
+    "limits": "Self-assessed rubric only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Tenant-scoped notification ids derived from the idempotency key, immutable template versions, preferences and destination state.",
+    "mode": "independent",
+    "limits": "Reference text only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "A store per access pattern (log, latest-position store, time series, object storage for cold data), against a single PostGIS variant, with the scale at which each is sufficient and a cost section naming the simpler architecture.",
+    "mode": "independent",
+    "limits": "Technology claims rest on the reference text, not on measurement.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "design:design-url-shortener",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Variants compare cache plus SQL with replicas, a key-value store and edge redirects, each with a stated condition for preferring it and the consequences for caching and invalidation.",
+    "mode": "guided",
+    "limits": "Variants are revealed as references; the learner chooses and justifies.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Hot accounts: a numeric hot-row ceiling step, sub-accounts, fee-account handling without locking, and a sharded variant; explains why a hot account becomes an outage for others.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "16-shard design with a numeric cross-shard share and rate step; shows that sharding converts most internal transfers from one transaction into a saga and argues to delay it.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "design:design-fraud-detection",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Fail-open or fail-closed by risk tier as a business decision, defined fallback decisions, fallback rate as an alert, and four injections (slow downstream, store outage, consumer lag, traffic tenfold).",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "design:design-rate-limiter",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "The limiter must not be less available than the API it protects; fail-open versus fail-closed per limit; a Redis outage, a partition and a 10x injection.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Priority lanes so a campaign cannot delay one-time passwords, provider failover, load shedding and deferral of marketing under slow providers.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Conservation, no double spend, no silent limbo and append-only audit as invariants; holds with a transit account; unknown outcomes resolved through stable identifiers; reconciliation for stuck transfers.",
+    "mode": "independent",
+    "limits": "Self-assessed; no implementation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Balanced immutable journal entries, per-currency balancing, bitemporal explanation of balances, tamper evidence and a reconciliation-style background verifier.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-financial-reconciliation",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Completeness, determinism and idempotency as priorities; matching rules versioned by effective date; breaks, write-offs with segregation of duties; proving to an auditor that nothing was dropped.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-interest-accrual-engine",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Exact decimal calculation, recorded inputs and calculation version, retroactive corrections, and control totals that tie accrued, posted and ledger amounts.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "No charge twice, no charge missing from records, captured and refunded totals bounded; per-operation records and daily reconciliation against provider settlement.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Security (unauthenticated input, feed authentication, scraping limits, tenant-owned geofences), monitoring (end-to-end freshness, per-source silence, coverage) and cost (storage, outbound traffic, feeds; the simpler alternative).",
+    "mode": "independent",
+    "limits": "Metrics-level observability only; no traces or logs design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "SSRF through tenant-supplied targets, authenticated invocations, scheduling delay as the SLI, overdue-job gauge and an external canary job that detects a silent scheduler.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "PCI scope reduction through tokenisation, stuck-money monitoring by age, provider health and approval-rate signals.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Four decision records (strangler against rewrite, modular monolith against extraction, shared database against CDC, dual write against log-based capture) written before and revised after failure injections, assessed against decision rubrics.",
+    "mode": "independent",
+    "limits": "Self-assessed; written output is not externally reviewed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Three variants (single primary, sharded by account, log-first single writer) each with when to prefer and trade-offs; written section answers against a levelled rubric.",
+    "mode": "independent",
+    "limits": "Basic scenario: no decision records.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "design:design-idempotency-service",
+    "dimensions": [
+      "G",
+      "D",
+      "H"
+    ],
+    "teaches": "Where the idempotency record must live relative to the business transaction; crash-point walk-through; request fingerprint; scoped keys; what outcomes are stored; consumers keyed on business identity rather than offset.",
+    "mode": "independent",
+    "limits": "Reasoning only; implementation is in a project, not here.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "Idempotency keys towards callers and towards providers, retries after provider timeouts, and duplicate webhook or event absorption.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Leases with heartbeats, skip-locked claims, fencing against a stale scheduler after a partition, and why a lease expiry still allows a second invocation so the handler must be idempotent.",
+    "mode": "independent",
+    "limits": "No implementation or timing experiment.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "design:design-interest-accrual-engine",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Checkpoint updates conditional on a lease epoch so that a superseded worker cannot commit.",
+    "mode": "independent",
+    "limits": "Part of a larger design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "design:design-ticket-booking",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Seat ownership strongly consistent and consistency chosen over availability, synchronous replication of the booking database, and an explicit refusal to sell from a cache during an outage.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "design:design-rate-limiter",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Approximate counting accepted by design, fail-open against fail-closed per limit, and what changes if the limit becomes a billing quota.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "No transaction spans the database and the provider; operations that timed out have an unknown outcome and must be resolved from a stable reference and a provider query.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "design:design-order-management",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Orchestrated against choreographed saga and workflow engine, semantic locks, compensations, partial fulfilment and returns, and recovery after duplicate delivery.",
+    "mode": "independent",
+    "limits": "No multi-region element.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Hold, credit, capture ordering, recovery workflow after a primary failure and reconciliation of in-doubt external transfers.",
+    "mode": "independent",
+    "limits": "Reasoning only; no multi-region element.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Hot accounts as skew: sub-accounts, removing locks where no decision is needed, per-account single writer.",
+    "mode": "independent",
+    "limits": "Accounts rather than key-space partitions.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Event time decides state and arrival time decides nothing; reconstructing event time from station clock plus message second; late data that must not move a vessel backwards.",
+    "mode": "independent",
+    "limits": "Wall-clock and event-time reasoning, not logical clocks.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Outbox so that an event exists if and only if the transaction committed; consumer inbox in the same transaction; decision record on how a change becomes a published event.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "design:design-order-management",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Outbox for saga commands and events with orchestration state in the database.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "D",
+      "H"
+    ],
+    "teaches": "A processed-not-committed injection and an invariant that applying an event any number of times equals applying it once, with out-of-order protection through aggregate versions.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "One approval must produce at most one loan and one disbursement however often the event is delivered; unique constraint on the consuming side.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Topic layout per aggregate, partition key, partition count derived from the slowest consumer, ordering only per key, and log-compacted topics.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Log, queue and transactional-core variants with stated conditions for each; a decision record on asynchronous reservation against one transactional core.",
+    "mode": "guided",
+    "limits": "Variants are references.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Kafka lanes against RabbitMQ queues against a synchronous critical path, each with when to prefer.",
+    "mode": "guided",
+    "limits": "Variants are references.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Lag expressed as the age of the oldest message, why more workers did not help, lane isolation and campaign pacing against provider rate limits.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "A consumer-lag injection in which slow geofence evaluation must not delay live positions, with lag measured in seconds and a per-source silence alert.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Replay time as a numeric capacity step, read-model rebuild from retained events, divergence detection and repair, and a dead-letter topic that is reprocessable.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Capture connector or consumer that stops rather than skipping a change, an incompatible-migration injection, data synchronisation and cut-over with rollback.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "An incompatible-migration injection on a published event and the process that would have stopped it; compatible evolution of event schemas.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Invariant that no unprocessable event is silently discarded: dead-letter topic with error context, owner and reprocessing.",
+    "mode": "independent",
+    "limits": "Part of a larger design.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Modular monolith first against extraction against branch-by-abstraction, decided from team, data and operational constraints, including the case for not extracting servicing and the ledger.",
+    "mode": "independent",
+    "limits": "Organisational constraints are described, not experienced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "A transactional-core variant for teams that release together and want all-or-nothing checkout, set against event-based integration.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Strangler facade routing, couplings the diagram does not show (batch, reports, direct readers, stored procedures), shadow comparison, one writer per dataset at every stage, and rollback that ends at data cut-over.",
+    "mode": "independent",
+    "limits": "Reasoning only; no characterisation tests are written.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Incremental sequencing with reversible steps, a justified stopping point and the cost of stalling or continuing.",
+    "mode": "independent",
+    "limits": "Time horizon is stated, not experienced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Ownership split by meaning rather than by table, own copies as read models, one writer per dataset, and the read-only projection that keeps the legacy batch working.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "Who owns data that consumers need (loyalty tier follow-up: add to the event or look it up), minimisation in events, and local copies that can diverge.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "I",
+      "G"
+    ],
+    "teaches": "Decision records with context, alternatives, consequences and revisit conditions, written for the baseline and revised after an injection, with a rubric per decision.",
+    "mode": "independent",
+    "limits": "Self-assessed; four to a scenario.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "I"
+    ],
+    "teaches": "Decisions on atomic debit check, transaction boundaries, step order and compensation, and durable outgoing instruction.",
+    "mode": "independent",
+    "limits": "Self-assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Overdraft prevention under concurrent debits, one transfer per idempotency key by a unique constraint, guarded status transitions and single-use holds.",
+    "mode": "independent",
+    "limits": "No executable component.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "design:design-ticket-booking",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "A conditional update that acquires a seat, a unique constraint on tickets as the last defence, and an expired hold treated as available by the condition itself.",
+    "mode": "independent",
+    "limits": "No executable component.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "A follow-up on A-to-B and B-to-A deadlocks and lock ordering, and serialising concurrent debits on an account.",
+    "mode": "independent",
+    "limits": "One follow-up.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "design:design-ticket-booking",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Synchronous replication so an acknowledged sale survives failover, and what happens to holds and payments in flight when the primary fails.",
+    "mode": "independent",
+    "limits": "Within one region.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "design:design-url-shortener",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "A replication-lag injection: a new link not found on a replica, and fallback to the primary without sending all traffic there.",
+    "mode": "independent",
+    "limits": "Within one region.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "design:design-double-entry-ledger",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "An incompatible-migration injection on a multi-terabyte append-only table: schema, code, event stream and verification, with an online approach.",
+    "mode": "independent",
+    "limits": "One injection; no executable migration.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "design:design-notification-platform",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Provider breakers and failover, shedding marketing under slow providers, and treatment of requests that timed out.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "A slow-downstream injection: per-target concurrency limits so one slow handler cannot delay unrelated jobs.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Scheduling delay percentiles, overdue-job count and age, and an externally monitored canary job; signals chosen from failure modes.",
+    "mode": "independent",
+    "limits": "Metrics only; no logs or traces.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Freshness separated from feed latency, per-source message-rate alerts and coverage gauges.",
+    "mode": "independent",
+    "limits": "Metrics only; no logs or traces.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "design:design-ticket-booking",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "A waiting room and admission rate that size the core by what it admits, status polling that is cached at the edge, and what to refuse to change under tenfold traffic.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "design:design-job-scheduler",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Tenants read and change only their own jobs, quotas per tenant and targets registered per tenant.",
+    "mode": "independent",
+    "limits": "Not the main problem; no isolation-model decision.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SEC-PRIVACY-BY-DESIGN",
+    "resource": "design:design-event-driven-ecommerce",
+    "dimensions": [
+      "G",
+      "H"
+    ],
+    "teaches": "A follow-up on erasure when personal data sits in retained events and read models, and minimisation of event content.",
+    "mode": "independent",
+    "limits": "One follow-up.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "design:design-interest-accrual-engine",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Decimal and minor-unit arithmetic, a rounding-drift capacity step, day-count conventions such as 30/360, and carrying fractional remainders.",
+    "mode": "independent",
+    "limits": "Reasoning only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Small reversible steps, shadow traffic, canary stages by partner, cut-over windows outside batch and month-end, and rehearsed rollback.",
+    "mode": "independent",
+    "limits": "Communication and rollout politics are not exercised.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-AMBIGUITY",
+    "resource": "design:design-bank-transfer",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Statement register separating requirements, assumptions and constraints with challenges recorded before baseline lock.",
+    "mode": "independent",
+    "limits": "No conflicting or missing requirements are planted.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "design:design-fraud-detection",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Latency budget, feature memory and model-serving size at a target utilisation, and the cost of exactness against approximate counters.",
+    "mode": "independent",
+    "limits": "Single numeric answers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-MODERNIZATION",
+    "resource": "design:design-monolith-migration",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Staff-level judgment criteria on the end state and the stopping point, with transition and stalling costs, and a follow-up on whether to extract servicing and the ledger next.",
+    "mode": "independent",
+    "limits": "Multi-quarter, cross-team execution is outside what a design exercise can show.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "resource": "design:design-rate-limiter",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Cost section naming a managed gateway or per-instance limits as the cheaper alternative and when the custom limiter earns its cost.",
+    "mode": "independent",
+    "limits": "One section.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-STREAMING-PROTOCOLS",
+    "resource": "design:design-vessel-tracking",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "Live map updates scoped to the viewport, fan-out volume as a numeric step and live-delivery monitoring.",
+    "mode": "independent",
+    "limits": "Protocol choice is not the centre of the scenario.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "design:design-url-shortener",
+    "dimensions": [
+      "G",
+      "D"
+    ],
+    "teaches": "Which redirect status code to return and what it does to browser caching and click counts, 404 against 410 for unknown and expired links.",
+    "mode": "independent",
+    "limits": "One part of a larger scenario.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "design:design-payment-processing",
+    "dimensions": [
+      "G"
+    ],
+    "teaches": "An API with idempotency keys, explicit payment states and capture modes; error and in-doubt semantics.",
+    "mode": "independent",
+    "limits": "Reference text only.",
+    "confidence": "semantic"
+  }
+]

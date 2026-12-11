@@ -28,20 +28,22 @@
       "financial-invariants"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "missing",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-SCHEMA-DESIGN-PRACTICE"
+    ],
+    "next": "Add an executable DDL exercise where constraints are graded by the rows they reject."
   },
   {
     "id": "C-DB-SQL-QUERYING",
@@ -70,20 +72,20 @@
       "relational-algebra"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
       "G": "n/a",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
+    "confidence": "sampled",
     "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "next": "None"
   },
   {
     "id": "C-DB-TRANSACTION-INVARIANTS",
@@ -116,20 +118,22 @@
       "financial-invariants"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-TRACK-FINANCIAL-CAPSTONE"
+    ],
+    "next": "Add an exercise in which the learner implements and tests an invariant fix under two real concurrent sessions."
   },
   {
     "id": "C-DB-MVCC-ISOLATION",
@@ -159,20 +163,22 @@
       "lost-update"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-TRACK-MVCC-INTERNALS"
+    ],
+    "next": "None"
   },
   {
     "id": "C-DB-LOCKING-CONTENTION",
@@ -203,20 +209,23 @@
       "optimistic-locking"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "practised",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-LOCK-DIAGNOSIS",
+      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE"
+    ],
+    "next": "Add lock-view and deadlock-log reading (pg_locks, pg_blocking_pids) as an evidence exercise."
   },
   {
     "id": "C-DB-INDEX-DESIGN",
@@ -246,20 +255,23 @@
       "balanced-search-trees"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-INDEX-PLAN-HANDS-ON",
+      "GAP-DESIGN-SEARCH-INDEXING"
+    ],
+    "next": "Add a workload-level task: design a minimal index set and justify the write cost."
   },
   {
     "id": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -290,20 +302,22 @@
       "latency-throughput"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "missing",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-INDEX-PLAN-HANDS-ON"
+    ],
+    "next": "Add a hands-on task that runs EXPLAIN before and after a change on generated data."
   },
   {
     "id": "C-DB-SCHEMA-MIGRATION",
@@ -331,20 +345,24 @@
     ],
     "concepts": [],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "practised",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DB-MIGRATION-PRACTICE",
+      "GAP-DESIGN-MIGRATION-THIN",
+      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE"
+    ],
+    "next": "Add a registry concept and a practised migration scenario (rehearsal, lock observation, rollback)."
   },
   {
     "id": "C-DB-REPLICATION-FAILOVER",
@@ -374,20 +392,24 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "missing",
+      "G": "practised",
+      "H": "assessed",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-FAILOVER-PROMOTION",
+      "GAP-DESIGN-MULTI-REGION",
+      "GAP-INCIDENT-REPLICATION-FAILOVER"
+    ],
+    "next": "Teach failover and promotion for a relational database (fencing, loss window, reconnect behaviour) in the databases domain."
   },
   {
     "id": "C-DB-RECOVERY-BACKUP",
@@ -417,19 +439,22 @@
       "reconciliation"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "assessed",
+      "H": "missing",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-DB-BACKUP-RECOVERY-TEACHING",
+      "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY"
+    ],
+    "next": "Add a databases-domain concept and primer section on backups, PITR and restore verification; link the SRE questions."
   }
 ]

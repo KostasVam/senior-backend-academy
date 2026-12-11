@@ -1,0 +1,374 @@
+# How to use the Academy
+
+A practical guide to the daily use of Senior Backend Academy. It uses the labels, routes and settings
+as they exist now (navigation in `src/app/nav.ts`, routes in `src/app/router.tsx`). Page addresses
+look like `https://kostasvam.github.io/senior-backend-academy/#/plan`; this guide writes only the part
+after `#`.
+
+Two things to keep in mind throughout:
+
+- **The Academy is not a certification.** Answering questions correctly, finishing a lesson or
+  completing a specialization shows rehearsed knowledge. It does not show that you work at a
+  particular career level. Seniority is several dimensions, most of which a browser cannot observe
+  (`docs/COMPETENCY_FRAMEWORK.md`).
+- **The routines below are suggestions, not a proven optimum.** The application is built on
+  retrieval practice, spaced review and similar ideas, and says where that evidence is thin
+  (`docs/LEARNING_SCIENCE.md`). It cannot show that any routine works for you. Adjust them and watch
+  what you actually retain.
+
+## Orientation: where things are
+
+| Navigation group | Pages (route) |
+| --- | --- |
+| (top) | Dashboard (`/`), Today (`/plan`) |
+| Academy | Foundations (`/foundations`), Concept Explorer (`/concepts`), Lessons (`/lessons`), Study Modules (`/modules`), Learning Roadmap (`/roadmap`), Specializations (`/specializations`), Flashcards (`/flashcards`) |
+| Engineering Labs | Code Lab (`/code`), System Design Studio (`/lab`), Production Incident Lab (`/incidents`), Interactive Visualizers (`/visualizers`), Skill Drills (`/drills`), Engineering Projects (`/projects`) |
+| Interview Prep | Diagnostic Assessment (`/diagnostic`), Mock Interviews (`/interviews`), Exam Mode (`/exam`), Weakness Trainer (`/trainer`), Story Bank (`/stories`) |
+| Your data | Analytics (`/analytics`), Bookmarks (`/bookmarks`), Settings (`/settings`) |
+| Secondary links | Accelerated track (`/track`), Content coverage (`/coverage`), How scores work (`/analytics/scoring`), Search with filters (`/search`) |
+
+Also useful: `Ctrl K` or `/` opens search, and `g` followed by a letter jumps to a page (the list is
+at the bottom of Settings).
+
+The pages that do the planning are **Today**, the **Dashboard** and the **Learning Roadmap**. The
+rest are places Today sends you to, or places you choose to visit.
+
+## Answers to the common questions
+
+### Where should a new learner start?
+
+1. Open **Diagnostic Assessment**. Choose 40 or 60 questions if you have the time: the 20-question
+   version cannot cover 21 modules and reports at domain level only. Say how sure you were on each
+   answer; a correct guess is reported as a gap, not as knowledge.
+2. Open **Today** (`/plan`) and press "Use these settings". Every field has a default (30 minutes,
+   5 days a week, balanced, foundations "When a prerequisite needs it"). You can change any of it
+   later under "Plan settings". Choose a **Goal** if you have one.
+3. Follow Today. The Dashboard shows the next unfinished activity of today's plan with a Start
+   button.
+
+If you would rather browse than follow a plan, the **Learning Roadmap** orders subtopics as Fix,
+Learn, Strengthen and Maintain from your answers (it falls back to a default order until you have
+answered something).
+
+New to the foundations themselves? Set the Goal to "Computer science foundations" or "Junior backend
+fundamentals", or open **Foundations** and use "Suggested order".
+
+### Where should an experienced Senior Engineer start?
+
+Start with the Diagnostic Assessment at 40 or 60 questions, not with the lessons. Then use the
+diagnostic report, the **Dashboard** ("Needs work" among tested modules) and the **Learning
+Roadmap** to find where your answers are wrong or thin, and set a Goal in Today that matches the
+role you are targeting. The sequence in section "Suggested sequence for an experienced Java/Python
+backend engineer" below gives a concrete order. Use **Test Out** for material you believe you
+already know, rather than re-reading it.
+
+### How should foundational weaknesses be discovered?
+
+- The **Diagnostic Assessment** samples all domains, foundations included.
+- **Foundations** lists concepts by domain with their state, "Prerequisite gaps" (a wrong answer on
+  a concept whose prerequisite has no correct answer yet) and "Due for review".
+- Wrong answers on advanced material surface gaps automatically: with Today's Foundations setting
+  at "When a prerequisite needs it", Today adds "Check the foundation: ..." when it finds one.
+- **Test Out** on a whole domain card is the quickest broad check.
+
+A concept you have not answered on shows "Not assessed". That means no evidence, not weakness.
+
+### How should daily study be organized?
+
+Use **Today** as the default, and set "Minutes on a study day" to what you can really spend (the
+choices are 15, 30, 45, 60, 90 and 120). Today fills the time with a few activities: with 30
+minutes at most two, with 45 or 60 at most three, with more at most four. Its order is fixed by
+rule: activities you postponed, then "Repair a misconception", then "Due reviews", then the rest by
+your Theory and practice setting. Activities that do not fit are listed as optional under "If you
+have more time". See the workflows A to F below.
+
+Each activity has Start, Mark done (for activities the app cannot detect, such as reading a
+primer), Replace, Tomorrow and Skip. Nothing counts as "missed". "Pause plan" stops the plan
+without penalty.
+
+### When should the learner use Test Out?
+
+When you think you already know a concept. Test Out is a short independent check (at most four
+questions per concept: recall first, mechanism, application, and a misconception check). It is
+offered:
+
+- on a concept page (`/concepts/<id>`) as "Test out", when the concept has at least two mapped
+  questions;
+- on **Foundations**, per concept and per domain;
+- on a specialization page as "Test out of the foundations";
+- inside Today as "Test out: ..." or "Check the foundation: ..." activities.
+
+Use it before a lesson on familiar material, and again later ("Check again") to see whether
+something is still there. A Test Out result describes that test only, and a concept it could not
+reach stays "Not assessed". It counts as independent evidence like any other answer.
+
+### When should a concept or a lesson be studied?
+
+- Study a **lesson** (`/lessons`) for a concept with no evidence, or after a confident mistake. A
+  lesson goes from explanation and worked examples to answering on your own, keeps your place, and
+  lets you skip steps; a skip is never counted as knowing it. Today schedules lessons as "New
+  concept" or "Repair a misconception".
+- Open a **concept** page (Concept Explorer) when you want to read rather than be taught: it offers
+  views such as "Quick refresher", "Learn from foundations", "Understand the mechanism",
+  "Production application" and "Interview preparation" (a view appears only when it has content).
+- Do not read and then count it as learning. Opening pages is logged as activity, never as
+  evidence. Answer something afterwards.
+
+Roughly 18 hours after studying a lesson, an answer on its concept counts as a delayed check. An
+answer given sooner still counts as practice, but not as delayed evidence.
+
+### When should visualizers be used?
+
+**Interactive Visualizers** (12 simulations, for example Kafka consumer groups, transaction
+isolation, locks and deadlocks, hash tables) suit mechanisms that are hard to picture: use one
+after reading about the concept or when a mistake shows you misjudged how it behaves. Make the
+prediction first, then step through, then answer the linked question. Using a visualizer is
+practice. Only the linked questions count as evidence.
+
+### When should a learner attempt a practical exercise?
+
+- **Code Lab**: after a lesson or a wrong answer in SQL or Python topics. Exercises run in your
+  browser tab and are limited to **SQL (PostgreSQL) and Python**. Java is not run in the browser;
+  for Java, use **Engineering Projects** on your own machine.
+- **Skill Drills**: when you want one skill at a time (code review, reading evidence, predicting
+  output, estimation, comparing approaches, complexity, low-level design). This is a different
+  slice of the same question bank, not a separate set of exercises.
+- **Production Incident Lab** and **System Design Studio**: the longer written and reasoned
+  exercises (below).
+
+### How should projects be incorporated?
+
+**Engineering Projects** are built in your own environment from a downloaded starter; the Academy
+never sees your code. What you record there (stage status, acceptance reports, notes) is your own
+report and is never counted as evidence of knowledge. Knowledge is still measured by the review
+questions each stage links to. Practical consequences:
+
+- Pick a project whose prerequisites you have shown (the Projects page has a prerequisites
+  filter). Six projects exist: five in Java (LRU cache, equipment API with Spring Boot and
+  PostgreSQL, distributed rate limiter with Redis, reliable event pipeline with Kafka, ferry
+  reservation platform) and one in Python (satellite telemetry pipeline).
+- Reserve time with the **Project block** in Today's "Plan settings": choose a project and a block
+  of 15, 30, 45, 60 or 90 minutes. It comes after repair and due reviews, so on a heavy review day
+  it may be listed as optional instead.
+- Then answer the stage's review questions a few days later, so that the project and the evidence
+  point at the same concept.
+
+### When should a learner practise system design?
+
+Use the **System Design Studio** once the underlying topics (data, messaging, consistency,
+failure handling) have evidence, rather than as a first activity: it asks you to clarify
+requirements, estimate capacity, draw the architecture, walk the critical workflows and test the
+design against failures. "Guided" mode gives prompts and worked solutions; "interview" mode works
+unaided. A reasonable cadence is one scenario a week, starting guided and moving to interview mode.
+The reference architecture stays hidden until you reveal it. Rate your own design against it
+honestly: design and incident work is self-assessed, and the app cannot check it.
+
+### How frequently should mock interviews be attempted?
+
+There is no measured right number. A suggestion: while you are learning, one **Mock Interview** (30,
+45 or 60 minutes) every one to two weeks; in the last week before an interview, one a day if you
+can. Today adds "Interview rehearsal" automatically when an interview goal is within seven days or
+when you tick it under "Preferred activities". You can use the interviewer option to have another
+person mark. Mock answers are your own marks against a rubric, capped at 85 per cent per answer,
+because the app cannot check them. Use **Story Bank** separately for behavioural rounds.
+
+### How should mistakes be reviewed?
+
+1. Read the explanation and the recorded misconception on the question itself.
+2. Let the mistake feed the schedule: wrong answers return as **Due reviews** in Today, as
+   **Flashcards** ("questions you last answered incorrectly") and in the **Weakness Trainer**, which
+   puts confident mistakes first. A confident mistake is treated as the most important kind.
+3. Study the concept if the mistake repeats: Today turns a repeated failure into "Repair a
+   misconception".
+4. Use **Bookmarks** to keep questions with a note; the page is titled "Bookmarks and notes".
+5. On the Dashboard, check "Confidence calibration" for a pattern of
+   overconfidence.
+
+### What does mastery actually represent?
+
+There are two related readings, and neither is a prediction of interview results (`/analytics/scoring`,
+"How scores work").
+
+- **Module and subtopic mastery** (Dashboard, Study Modules, Analytics): the quality of your recent
+  independent answers (weighted toward the last three) multiplied by how much evidence you hold, with
+  harder items weighing more, and with evidence fading over weeks. Repeating one easy question
+  cannot push a subtopic beyond that question's small share. States: Untested, Thin evidence, Weak,
+  Developing, Strong.
+- **Concept state** (Foundations, Concept Explorer, Specializations): Not assessed, Learning, Needs
+  practice, Demonstrated, Needs review, Retained. "Demonstrated" needs correct independent answers
+  on at least two different items, at least one beyond recognising an option and at least one graded
+  automatically. "Retained" additionally needs a correct answer at least a week after an earlier one,
+  on a question not seen before.
+
+What does not count: reading, visualizers, project work, skipping, hints and worked examples
+(assisted), and answers given within 18 hours of seeing the answer. Self-assessed answers (mock
+interviews, designs, incidents) count but are capped. A correct guess earns a quarter credit.
+Mastery means "your answers have shown this, recently". It does not mean you can do the job at a
+given level.
+
+### How should learners interpret insufficient evidence?
+
+As "unknown", never as "weak". The relevant labels:
+
+- **Untested** (modules) and **Not assessed** (concepts): nothing answered yet.
+- **Thin evidence**: you answered, but too little to rate (evidence below a quarter of what the
+  subtopic needs).
+- **Learning** with "Not enough evidence" (concepts): correct so far, but too few items or too
+  narrow.
+- A dimension of a concept can say "Not enough evidence" when only one distinct item is correct.
+
+The fix is more varied, independent answers: a Test Out, topic practice from **Study Modules**, or
+the practice step of a lesson. Repeating the same question does not help. Specialization pages also
+state "No evidence yet", "Not yet correct" and "Study, not evidence" separately.
+
+### How should learners export or synchronize their progress?
+
+All progress is kept in your browser (IndexedDB). Clearing browser data, or switching browser or
+device, starts from nothing unless you import an export.
+
+- **Export and import (works everywhere).** In **Settings**, under "Your data", "Export progress"
+  downloads a `.json` file (the page shows "Last export"). "Import progress..." opens a preview and
+  offers **Merge** (keep what is here, add what is new) or **Replace** (discard this browser's
+  progress first). Export before replacing, and export regularly: that file is your backup.
+- **Cloud sync (not available on the deployed site).** The Settings page has a "Cloud sync" card,
+  and on the deployed site it reads "Not available on this site." The deployed site is local-only.
+  Sync works only if the site owner has set up their own backend (`docs/CLOUD_SYNC_SETUP.md`); the
+  owner has not done so for this deployment. Until then, move progress between devices by
+  exporting on one and importing on the other.
+
+---
+
+## Workflows
+
+Times are rough; Today also gives rough estimates. Every row assumes Today is set up. Rows marked
+"optional" are skipped without penalty.
+
+### A. Regular daily study
+
+| Minutes | Suggested use |
+| --- | --- |
+| 30 | Open Today (or press Start on the Dashboard). Do "Due reviews" first, then one more activity (a lesson, "Independent practice" or a "Delayed check"). Two activities at most are planned. Leave "If you have more time" alone. |
+| 45 | Same, with up to three activities. Add the weakest-subtopic "Topic practice" or a project block of 15 minutes. |
+| 60 | Up to three activities. Typical shape: reviews, a lesson or "New concept", then one practical item (a Code Lab exercise, a visualizer plus its question, or a project block). |
+
+Habits that apply to all three: answer before looking (turn on "Recall before revealing options" in
+Settings under "Study plan"), state your confidence honestly, and end by looking at what Today shows
+as done and what you skipped. If you miss days, do not catch up: nothing is overdue.
+
+### B. Foundations refresh (experienced engineers revisiting university and Junior/Mid material)
+
+| Step | What to do |
+| --- | --- |
+| 1 | In Today, choose Goal "Computer science foundations" (or "Junior backend fundamentals" / "Mid-level backend fundamentals"). These goals plan level 1 material as new material. |
+| 2 | In Plan settings set "Foundations" to **Include** and "Target role" to your target, so that foundation concepts are offered through a Test Out first. |
+| 3 | On **Foundations**, run "Test out" on one domain at a time (discrete mathematics, computer architecture, operating systems, data structures, algorithms, networking). Work the "Prerequisite gaps" list. |
+| 4 | Study a lesson only where a Test Out showed a gap. Typical lessons: `hardware-*`, `os-*`, `dsa-*`, `math-*`. |
+| 5 | Return to the same concepts a week later with "Check again" in "Due for review". |
+
+Caveat: Today ranks "Foundations refresh" below repair and due reviews, and it is not among the
+"Preferred activities" you can tick. The reasons are in the workflow findings (expert inspection) that accompany this guide. If foundations is your
+priority, use Foundations and a domain Test Out directly rather than waiting for Today.
+
+### C. Senior interview preparation
+
+Choose the matching Goal in Today. Add the interview date under "Interview date" (Plan settings or
+Settings): review intervals are then capped so that everything comes back before the date.
+
+| Time to interview | Goal to choose | What Today does, and what to add yourself |
+| --- | --- | --- |
+| Tomorrow | "Interview tomorrow" | No new material, no foundations. Repair of confident mistakes, due reviews, then a mock interview. Add: one pass through your **Story Bank** aloud. Sleep. |
+| Three days | "Interview in three days" | Repair, review, rehearsal each day; new material only for essential concepts. Add: one Mock Interview a day, and a System Design Studio scenario in interview mode. |
+| One week | "Interview in seven days" | Essential and expected concepts only, short delayed checks, regular rehearsal. Add: an **Exam Mode** sitting early in the week to find gaps, then Weakness Trainer. Two mocks. |
+| Longer | "Custom interview preparation" with the interview date and "Priority technologies" | Behaves normally until the final week, then tightens. Before that, treat it as workflow A with the accelerated track and Study Modules for your priority technologies. |
+
+Honest limits: scores here show rehearsed knowledge, and mock interviews are self-marked. If you can
+arrange it, have another person interview you and use the interviewer option.
+
+### D. Practical engineering (lessons plus a local project)
+
+| Step | What to do |
+| --- | --- |
+| 1 | Pick a project on **Engineering Projects** whose prerequisites show as ready. Start with the smaller ones (LRU cache, level 1) before the event pipeline or the ferry reservation platform (level 3). |
+| 2 | In Plan settings, turn on the Project block (15 to 90 minutes). |
+| 3 | Before each stage, do the linked concept's lesson or a Test Out. After it, record your status, acceptance reports and notes on the project page. |
+| 4 | A few days after the stage, answer its review questions. This is the only part that counts as evidence. |
+| 5 | Use "Copy for AI review" on the project review if you want a second opinion; the Academy sends nothing anywhere itself. |
+
+### E. Staff development
+
+| Activity | How |
+| --- | --- |
+| Architectural judgement | **System Design Studio**: use interview mode, write the trade-offs you rejected, then reveal the reference. Add the Specializations pages "Software architecture" and "Staff engineering extension". |
+| Technical ownership | **Production Incident Lab**: write a blameless postmortem and choose a permanent fix, not only a mitigation. |
+| Communication | **Story Bank** (rehearse each story aloud within the 90 to 180 second target) and the review stages of the projects, where you write a decision you would record as an ADR. |
+| Cadence | One design or incident a week, one project review per fortnight, one mock with a focus on design discussion every few weeks (the 45-minute interview includes one). |
+
+The Staff engineering extension itself says it does not infer Staff-level competence from
+completion: it shows you have practised the material. There is no graded long-form writing exercise
+for Staff communication yet (`docs/BACKLOG.md`).
+
+### F. Weekly review (about 20 to 30 minutes, once a week)
+
+| Look at | Ask |
+| --- | --- |
+| Dashboard: "Recent mistakes", "Strongest and weakest" | Which mistakes repeat? Which tested module is weakest? |
+| Dashboard: "Confidence calibration" | Am I confident where I am wrong? |
+| Foundations: "Prerequisite gaps", "Due for review" | Is something underneath my weak areas? |
+| Learning Roadmap: Fix and Learn counts | What should next week focus on? |
+| Today: skipped and moved activities | Is the plan too big for my real time? Change "Minutes on a study day". |
+| Bookmarks and notes | Did I write down what I want to retrieve again? |
+| Application | Did I use any of this on the job or a project this week? Note it in a project record or a bookmark note. |
+| Settings: "Last export" | Export progress. |
+
+Then choose one thing to change: the Goal, the minutes, the theory and practice balance, or which
+lab to visit.
+
+---
+
+## Suggested sequence for an experienced Java/Python backend engineer
+
+For someone with several years of Java and Python who wants stronger foundations and preparation for
+Senior and Staff roles. It uses existing pages only. Today works with **one Goal at a time**, so the
+practical method is to switch the Goal as you move from step to step (Goal selector under "Plan
+settings"; changing it never changes your history), and to open the matching specialization page
+for the ordered stages. A specialization page's "Use as my learning goal" button sets the Goal.
+
+| # | Step | Where to do it | How well the existing guidance supports it |
+| --- | --- | --- | --- |
+| 1 | Diagnostic assessment | Diagnostic Assessment, 40 or 60 questions | Fully supported. The Dashboard and Roadmap point to it before any history exists. |
+| 2 | Data structures and algorithmic complexity | Specializations: "Computer science and backend foundations", stages "Data structures" and "Algorithms and complexity"; Goal "Computer science foundations"; Foundations domains; Accelerated track stage "Algorithm complexity analysis"; lessons `dsa-*` | Supported. Use "Include" for Foundations so Today offers Test Outs. |
+| 3 | Computer architecture and operating systems | Same specialization, stages "Computer architecture" and "Operating systems"; visualizer "process memory"; lessons `hardware-*`, `os-*` | Supported, but the concept coverage is thinner than for later steps: `docs/FOUNDATIONS.md` lists unmodelled and deferred topics, and Foundations itself says how many topics have no concept yet. |
+| 4 | Java collections and runtime behaviour | "Java backend engineering" stages "Java language fundamentals", "Collections and streams", "The JVM: memory and garbage collection"; Goal "Java backend engineering"; Accelerated track first stage | Supported. |
+| 5 | Java concurrency and the memory model | "Java backend engineering" stage "Concurrency"; Accelerated track stage "Java concurrency and the memory model"; visualizers "Java thread interleaving" and locks and deadlocks; Project "LRU cache" concurrency stage | Supported. No Java runs in Code Lab, so practice is questions plus the project. |
+| 6 | Spring and Hibernate | "Java backend engineering" stages "Spring and the web layer", "SQL and Hibernate persistence", "Testing services"; Project "Equipment API with Spring Boot and PostgreSQL" | Partly supported. The tracks state that Spring transactions, Hibernate and some other topics are practised through questions only; there is no dedicated Spring or Hibernate lesson (`docs/BACKLOG.md`). Expect to read primary documentation alongside. |
+| 7 | SQL, transactions and database performance | "Database engineering" track; Goal "Database engineering"; Code Lab (SQL); lessons on relational model, normalization and indexes, transaction control; visualizer "transactions and isolation"; Incident "Postgres deadlocks" | Supported. |
+| 8 | Kafka and distributed systems | "Distributed systems and messaging" track; Goal "Distributed systems"; Kafka visualizers; Project "Reliable event pipeline"; lesson "messaging and Kafka" | Supported. |
+| 9 | Production engineering | "Production engineering" track; Goal "Production engineering"; Production Incident Lab (10 scenarios); Projects' failure and operate stages | Supported. |
+| 10 | Architecture and technical leadership | "Software architecture" track; Goal "Software architecture" then "Lead and staff engineering"; System Design Studio; Story Bank | Supported for reading and reasoning. Written leadership practice is limited (see workflow E). |
+| 11 | Engineering projects | Engineering Projects plus the Project block in Today | Supported, but Today does not choose the project for you or sequence projects with steps 4 to 9; you pick one per step. |
+| 12 | Advanced Staff-level practice | "Staff engineering extension"; Goal "Lead and staff engineering"; interview-mode Studio scenarios; mock interviews | Supported as practice; it makes no claim about being Staff-level. |
+
+Where the existing structure does **not** already deliver the sequence, and the suggested
+adjustment to the guidance (not new tracks):
+
+- **No single track encodes the 12 steps.** The Accelerated track (`/track`, "Accelerated track:
+  senior Java/Python backend") covers the Java, database, Kafka and distributed topics of steps 2 and 4 to 9 in a different
+  order, with collections, money, complexity and concurrency first. Treat it as the interview-oriented path and the specializations
+  as the foundation-first path, and choose one as your main order.
+- **The Goal and the Study track are separate controls.** The Goal (Today) decides what Today plans.
+  The "Study track" in Settings and on the Accelerated track page only affects the Dashboard's
+  suggestions, the Track page and Analytics. The "Senior backend engineering" goal names the
+  accelerated track, but the planner does not follow its stage order. Do not expect choosing that
+  goal to walk you through the track's stages.
+- **Switching Goals by hand is the sequencing mechanism.** Re-examine the Goal at your weekly
+  review: move on when the current specialization's core concepts show correct independent answers.
+- **Python is not in this sequence by default.** Add "Python backend engineering" (and the
+  satellite telemetry project) if your target role asks for it.
+
+---
+
+## What this guide did not verify
+
+It describes the application's behaviour from its code and interface. It has not been tested with
+learners, and the scheduling and thresholds quoted come from the code and `docs/ALGORITHMS.md`, not
+from outcome studies.

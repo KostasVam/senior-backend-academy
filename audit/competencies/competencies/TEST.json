@@ -28,20 +28,22 @@
       "regression-tests"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
+      "I": "introduced",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add an open exercise deriving cases from a rule and a tests-as-answer exercise."
   },
   {
     "id": "C-TEST-TEST-DOUBLES",
@@ -72,20 +74,22 @@
       "python-pytest-basics"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
       "H": "n/a",
       "I": "n/a",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add an exercise that refactors an over-mocked test to a fake."
   },
   {
     "id": "C-TEST-INTEGRATION-CONTRACT-TESTING",
@@ -117,20 +121,24 @@
       "api-contracts-and-errors"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-INCIDENT-SCHEMA-EVOLUTION",
+      "GAP-TEST-CONTRACT-INTEGRATION-NO-EXECUTION",
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add an executable consumer-contract exercise and cover message contracts."
   },
   {
     "id": "C-TEST-PROPERTY-MUTATION-TESTING",
@@ -161,20 +169,22 @@
       "test-coverage"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "assessed",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Optionally add an exercise writing a property that catches a seeded defect; otherwise adequate for a specialist topic."
   },
   {
     "id": "C-TEST-DETERMINISM-FLAKY-TESTS",
@@ -205,20 +215,24 @@
       "regression-tests"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "mentioned",
+      "F": "introduced",
+      "G": "introduced",
       "H": "n/a",
-      "I": "not-inspected",
+      "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-WORKPLACE-EVIDENCE",
+      "GAP-TEST-FLAKY-DIAGNOSIS-PRACTICE",
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add a worked example and written exercise diagnosing a flake from CI history."
   },
   {
     "id": "C-TEST-FAILURE-INJECTION-TESTING",
@@ -250,20 +264,23 @@
       "circuit-breakers"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "introduced",
+      "D": "introduced",
+      "E": "mentioned",
+      "F": "missing",
+      "G": "introduced",
+      "H": "missing",
+      "I": "missing",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-TEST-FAULT-INJECTION-MISSING",
+      "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
+    ],
+    "next": "Add a lesson and Python exercise on testing timeouts, retries and duplicate delivery with fault injection."
   },
   {
     "id": "C-TEST-TEST-LEVELS-STRATEGY",
@@ -296,20 +313,22 @@
       "regression-tests"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
-      "E": "not-inspected",
-      "F": "not-inspected",
-      "G": "not-inspected",
-      "H": "not-inspected",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "A": "taught",
+      "B": "introduced",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "n/a",
+      "F": "introduced",
+      "G": "assessed",
+      "H": "introduced",
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Adequate at senior level; staff-level quality programme remains for a case study."
   },
   {
     "id": "C-TEST-CODE-REVIEW-PRACTICE",
@@ -339,19 +358,22 @@
       "code-review"
     ],
     "coverage": {
-      "A": "not-inspected",
-      "B": "not-inspected",
-      "C": "not-inspected",
-      "D": "not-inspected",
+      "A": "taught",
+      "B": "mentioned",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "not-inspected",
-      "G": "not-inspected",
+      "F": "introduced",
+      "G": "assessed",
       "H": "n/a",
-      "I": "not-inspected",
-      "J": "not-inspected"
+      "I": "assessed",
+      "J": "external"
     },
-    "confidence": "not-inspected",
-    "gaps": [],
-    "next": "Semantic audit in P6.2.4"
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LEAD-FEEDBACK-PRACTICE",
+      "GAP-STAFF-WORKPLACE-EVIDENCE"
+    ],
+    "next": "Add a written review-a-diff exercise with seeded defects, including security and test gaps."
   }
 ]

@@ -1,0 +1,515 @@
+[
+  {
+    "id": "GAP-INCIDENT-LEADERSHIP-LAYER",
+    "title": "Incidents teach diagnosis but not incident leadership",
+    "types": [
+      "G10",
+      "G6",
+      "G14",
+      "G5"
+    ],
+    "competencies": [
+      "C-LEAD-INCIDENT-LEADERSHIP",
+      "C-LEAD-STAKEHOLDER-COMM",
+      "C-REL-INCIDENT-RESPONSE-MITIGATION",
+      "C-STAFF-RISK-RELIABILITY",
+      "C-DEL-OWNERSHIP",
+      "C-REL-POSTMORTEM-LEARNING"
+    ],
+    "roles": [
+      "senior",
+      "lead",
+      "staff"
+    ],
+    "existing": "Ten diagnostic incidents, a 14-field postmortem editor with a four-item rubric, a communication judgment dimension scored against technical notes, and an open leadership question (leadership-delivery-001) outside the incidents.",
+    "missing": [
+      "I",
+      "G",
+      "D",
+      "F"
+    ],
+    "evidence": "No incident has roles, other participants, stakeholders to update or a decision log. Command, delegation and stakeholder updates are absent; cross-team coordination, impact estimation, recovery prioritization, follow-up ownership, organization-wide actions and systemic risk are mentioned only in explanatory prose. The retry-storm timeline has one context line naming an incident commander. The notesRubric used as the communication rubric lists technical criteria (mechanism, evidence, trigger versus cause). Enriched postmortem references list actions without owners or dates. Merged from GAP-LEAD-INCIDENT-COMMAND (Incident leadership has no role, communication or status-update practice): The retry-storm lab postmortem reference was read: it covers contributing factors, detection and actions but nothing about roles, status updates or stakeholder communication. The postmortem rubric has only must and senior levels, with no staff-level item. Mock interview follow-ups for the delivery question are fixed in order.",
+    "inspected": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-jvm-memory-leak",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-postgres-deadlocks",
+      "incident:incident-redis-cache-stampede",
+      "incident:incident-retry-storm-cascade",
+      "question:leadership-delivery-001",
+      "flashcard:concept-leadership-mitigate-first",
+      "flashcard:concept-leadership-blameless-postmortem",
+      "interview-scenario:production-failures"
+    ],
+    "priority": "high",
+    "rationale": "Section 25 states that finding the root cause does not show the ability to coordinate an incident. The gap is Staff-relevant and affects every incident, but the Academy cannot observe leadership, so dimension J stays external and the priority does not reach critical.",
+    "interventions": [
+      "add-written-exercise",
+      "enrich-incident",
+      "add-staff-case-study"
+    ],
+    "proposal": "Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.",
+    "phase": "7B",
+    "dependsOn": [],
+    "acceptance": "At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.",
+    "verification": "Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen.",
+    "complexity": "medium",
+    "limitations": "Leadership competence cannot be observed; the exercise rehearses written artefacts only.",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-BASIC-NOT-ENRICHED",
+    "title": "Six basic incidents lack lab-level recovery, side-effect and misleading-signal content",
+    "types": [
+      "G7",
+      "G6"
+    ],
+    "competencies": [
+      "C-REL-INCIDENT-RESPONSE-MITIGATION",
+      "C-FWK-ORM-PERFORMANCE",
+      "C-NET-POOLING-CAPACITY",
+      "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+      "C-MSG-CONSUMER-GROUPS-OFFSETS",
+      "C-MSG-OUTBOX-INBOX",
+      "C-MSG-RETRY-DLQ-POISON"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Six basic incidents with full diagnosis content, graded mitigations and fixes, and a notes rubric; four enriched incidents with starting hypotheses, misleading-signal explanations, observed mitigation consequences, recovery signals and incident-specific rubrics.",
+    "missing": [
+      "F",
+      "D"
+    ],
+    "evidence": "hibernate-n-plus-one, hikari-pool-exhaustion, k8s-oomkilled, kafka-rebalance-loop, outbox-publishing-stall and redis-cache-stampede have no lab block: mitigation effects exist only as explanatory text, recovery verification falls back to the generic platform rubric, and there is no reference postmortem or per-exhibit misleading-signal explanation. The enriched four show what is missing.",
+    "inspected": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-redis-cache-stampede"
+    ],
+    "priority": "medium",
+    "rationale": "Diagnosis and mitigation content is already strong; the missing pieces are recovery verification, observed side effects and postmortem references. Enrichment is cheaper than a new incident and improves reviewed content.",
+    "interventions": [
+      "enrich-incident"
+    ],
+    "proposal": "Enrich the six basic incidents with lab blocks (starting hypotheses, misleading exhibits, recovery signals and rubric, postmortem reference) and post-mitigation evidence for at least the resolving and harmful mitigations.",
+    "phase": "7B",
+    "dependsOn": [],
+    "acceptance": "Each enriched incident has lab.recovery with incident-specific signals and observation duration, at least two misleading exhibits explained, and post-mitigation evidence for the resolving and at least one harmful mitigation.",
+    "verification": "Post-mitigation figures need the same consistency checks as existing exhibits; claims about tools and metrics checked against documentation.",
+    "complexity": "large",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
+    "title": "All incidents have complete, consistent evidence and a Java stack",
+    "types": [
+      "G7",
+      "G8"
+    ],
+    "competencies": [
+      "C-REL-ROOT-CAUSE-ANALYSIS",
+      "C-PERF-PERF-METHODOLOGY",
+      "C-LANG-PYTHON-EXECUTION-AND-ITERATION"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Ten incidents, each with complete, consistent evidence, one root cause and Java or Spring stacks.",
+    "missing": [
+      "F",
+      "H"
+    ],
+    "evidence": "No incident has missing, contradictory or unavailable evidence, or requires deciding under uncertainty. No incident uses a Python stack although the catalogue has Python language competencies. Seven of ten are release-triggered.",
+    "inspected": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-jvm-memory-leak",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-postgres-deadlocks",
+      "incident:incident-redis-cache-stampede",
+      "incident:incident-retry-storm-cascade"
+    ],
+    "priority": "low",
+    "rationale": "Realism and transfer improvement beyond the core diagnostic skill; useful after the mechanism gaps are covered.",
+    "interventions": [
+      "add-incident",
+      "enrich-incident"
+    ],
+    "proposal": "Include one incident with a missing or contradictory exhibit and one in a Python service in later waves.",
+    "phase": "7B",
+    "dependsOn": [],
+    "acceptance": "At least one incident requires stating the confidence and the next-best evidence when a key exhibit is unavailable; at least one uses a Python stack.",
+    "verification": "Python runtime claims verified against its documentation or by running a reproduction.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-MIGRATION-LOCK-QUEUE",
+    "title": "No incident on deployment-time schema migration and DDL lock queueing",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DB-SCHEMA-MIGRATION",
+      "C-DEL-MIGRATION-ROLLOUT",
+      "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+      "C-DB-LOCKING-CONTENTION"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "postgres-deadlocks covers row-lock deadlocks; visualizer locks-deadlocks and interview-scenario migration-standards exist.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident covers an ACCESS EXCLUSIVE request queueing behind a long transaction, the resulting queue behind it, lock_timeout or expand-contract, although C-DB-SCHEMA-MIGRATION is essential at Senior level.",
+    "inspected": [
+      "incident:incident-postgres-deadlocks",
+      "incident:incident-hikari-pool-exhaustion"
+    ],
+    "priority": "high",
+    "rationale": "Essential Senior competency with no diagnosis practice; distinct lock-queue mechanism.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Database migration blocks production\" incident (Part 7B candidate 1).",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-DB-MIGRATION-PRACTICE"
+    ],
+    "acceptance": "Incident includes pg_stat_activity/pg_locks blocking chain, migration log, pool symptom; rubric requires identifying the blocker versus the waiter and a safe migration pattern.",
+    "verification": "Lock modes and table rewrite rules checked against PostgreSQL documentation for the stated version; exhibits produced by running the scenario.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-PARTITION-SKEW",
+    "title": "No incident on Kafka hot partitions",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DIST-PARTITIONING-SKEW",
+      "C-MSG-KAFKA-PARTITIONS-ORDERING",
+      "C-CSF-HASHING-AND-PARTITION-KEYS",
+      "C-MSG-BACKPRESSURE-LAG"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "kafka-rebalance-loop covers lag with idle consumers from timer misconfiguration; project satellite-telemetry practises partition skew by implementation.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident shows lag concentrated in one partition from key skew, per-partition versus aggregate lag, or the ordering trade-off of changing keys.",
+    "inspected": [
+      "incident:incident-kafka-rebalance-loop"
+    ],
+    "priority": "medium",
+    "rationale": "Distinct mechanism, low authoring cost, pairs with an existing project stage.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Kafka hot partition\" incident (Part 7B candidate 2).",
+    "phase": "7B",
+    "dependsOn": [],
+    "acceptance": "Per-partition lag and key-frequency exhibits; rubric requires per-partition analysis and the ordering trade-off.",
+    "verification": "Partitioner behaviour and group tooling output verified on a local broker.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-REPLICATION-FAILOVER",
+    "title": "No incident on replication lag or failover consistency",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DB-REPLICATION-FAILOVER",
+      "C-DIST-CONSISTENCY-AVAILABILITY",
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "retry-storm-cascade uses a database switchover only as trigger; comparisons and designs discuss replication.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident requires diagnosing stale reads, read-your-writes violations or lost acknowledged writes from replication evidence.",
+    "inspected": [
+      "incident:incident-retry-storm-cascade"
+    ],
+    "priority": "high",
+    "rationale": "Senior competency with no diagnosis practice; consistency errors are costly in financial systems.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Stale reads after failover\" incident (Part 7B candidate 3).",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-DB-FAILOVER-PROMOTION"
+    ],
+    "acceptance": "Replication lag series, log positions, routing config and tickets; rubric requires locating the read path and quantifying loss.",
+    "verification": "Replication and promotion semantics checked against database documentation; vendor-managed failover not asserted without a source; position arithmetic consistent.",
+    "complexity": "large",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-THREAD-POOL-STARVATION",
+    "title": "No incident with thread-dump-led diagnosis of executor starvation",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-CONC-EXECUTORS-AND-SIZING",
+      "C-PERF-THREAD-DUMP-SATURATION",
+      "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+      "C-CONC-BACKPRESSURE-AND-OVERLOAD"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "hikari-pool-exhaustion uses a thread dump as a supporting exhibit for a connection-pool problem.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "Two essential Senior competencies have no incident where a thread dump of a starved executor is the key exhibit.",
+    "inspected": [
+      "incident:incident-hikari-pool-exhaustion"
+    ],
+    "priority": "high",
+    "rationale": "Two essential competencies; cheap and verifiable by real reproduction.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Thread pool starvation\" incident (Part 7B candidate 4) with the thread dump as the discriminating exhibit.",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE"
+    ],
+    "acceptance": "Real jstack output, executor gauges and the submit-and-wait code; rubric requires reading the dump and rejecting pool enlargement.",
+    "verification": "Reproduce with a small Java program; use its real thread dump.",
+    "complexity": "small",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS",
+    "title": "No incident with network-layer diagnosis",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-NET-DNS-RESOLUTION",
+      "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+      "C-NET-GATEWAY-LOAD-BALANCING"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "visualizer request-lifecycle and networking questions teach DNS; no incident uses network evidence.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "C-NET-NETWORK-FAILURE-DIAGNOSIS is essential Senior and no incident has layered network evidence or DNS timings.",
+    "inspected": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-jvm-memory-leak",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-postgres-deadlocks",
+      "incident:incident-redis-cache-stampede",
+      "incident:incident-retry-storm-cascade"
+    ],
+    "priority": "medium",
+    "rationale": "Adds the networking family but has the highest verification cost and a mid-level competency.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"DNS resolution failure\" incident (Part 7B candidate 5), preferring the intermittent-timeout variant.",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-NET-DIAGNOSIS-EVIDENCE"
+    ],
+    "acceptance": "Latency clusters, resolver metrics and in-pod resolution timings; rubric requires separating DNS from connect time.",
+    "verification": "Resolver, search-list and JVM caching defaults verified by reproduction or primary-source documentation for the stated versions.",
+    "complexity": "large",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-KEY-ROTATION",
+    "title": "No incident on key or token-signing rotation",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-SEC-KEYS-SECRETS",
+      "C-SEC-AUTHN-SESSIONS-TOKENS",
+      "C-SEC-OAUTH-OIDC"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Security module questions and the sessions-vs-tokens comparison cover keys and tokens.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident diagnoses a rotation-ordering or key-set caching failure; the security family has no incident.",
+    "inspected": [
+      "incident:incident-hibernate-n-plus-one",
+      "incident:incident-hikari-pool-exhaustion",
+      "incident:incident-jvm-memory-leak",
+      "incident:incident-k8s-oomkilled",
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-kafka-rebalance-loop",
+      "incident:incident-outbox-publishing-stall",
+      "incident:incident-postgres-deadlocks",
+      "incident:incident-redis-cache-stampede",
+      "incident:incident-retry-storm-cascade"
+    ],
+    "priority": "medium",
+    "rationale": "Essential mid-level competency with no diagnosis; partly a rollout-ordering lesson.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"JWT signing-key rotation outage\" incident (Part 7B candidate 6) with clearly synthetic tokens.",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
+    ],
+    "acceptance": "Key-set document, token header (key id) and cache evidence; rubric requires the safe rotation order and a refetch mitigation.",
+    "verification": "Library behaviour on unknown key ids verified from documentation or source; synthetic tokens contain no real keys.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-SCHEMA-EVOLUTION",
+    "title": "No incident on breaking event schema changes",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-MSG-CDC-SCHEMA-EVOLUTION",
+      "C-TEST-INTEGRATION-CONTRACT-TESTING",
+      "C-NET-API-VERSIONING",
+      "C-MSG-REPLAY-RECOVERY"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "outbox-publishing-stall covers an unpublishable row blocking a stream; project stages poison and contract practise related skills.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident covers compatibility rules, rollout ordering of producer and consumers or a replay decision after silent mis-defaulting.",
+    "inspected": [
+      "incident:incident-outbox-publishing-stall"
+    ],
+    "priority": "high",
+    "rationale": "Distinct angle needed to avoid duplicating the outbox stall; contributes replay reasoning.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Breaking event schema deployment\" incident (Part 7B candidate 7), silent mis-defaulting variant with a replay decision.",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-MSG-SCHEMA-EVOLUTION-CDC"
+    ],
+    "acceptance": "Schema history, before and after records, deploy order, business metric drift; rubric requires correlating the first bad record and choosing between rollback and replay.",
+    "verification": "Compatibility rules and deserializer defaults verified by running real consumers.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-LEASE-FENCING",
+    "title": "No incident on lock lease expiry and fencing",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DIST-LEASES-FENCING",
+      "C-DIST-TIME-ORDERING-CLOCKS",
+      "C-DIST-PARTIAL-FAILURE-MODEL"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "Distributed-systems and Redis questions mention fencing; job-scheduler design and ferry-reservation expire stage touch leases.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident reconstructs a per-worker timeline showing a holder outliving its lease, or why a longer lease or pre-write check is insufficient.",
+    "inspected": [
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-jvm-memory-leak"
+    ],
+    "priority": "high",
+    "rationale": "Important Senior competency with a distinct mechanism and cheap reproduction.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Distributed lock lease expiration\" incident (Part 7B candidate 8).",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-DIST-LEASES-FENCING-PRACTICE"
+    ],
+    "acceptance": "Two-worker timeline, GC or pause evidence, conflicting rows; rubric requires the fencing token enforced by the resource.",
+    "verification": "Lock command semantics and the limits of leases checked against primary sources; reproduce with a paused process.",
+    "complexity": "medium",
+    "confidence": "inspected"
+  },
+  {
+    "id": "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY",
+    "title": "No incident on silent data corruption, backup and repair",
+    "types": [
+      "G6"
+    ],
+    "competencies": [
+      "C-DB-RECOVERY-BACKUP",
+      "C-REL-DISASTER-RECOVERY-RESTORE",
+      "C-SD-FINANCIAL-CORRECTNESS",
+      "C-MSG-REPLAY-RECOVERY"
+    ],
+    "roles": [
+      "senior"
+    ],
+    "existing": "kafka-duplicate-processing teaches continuous reconciliation; outbox-publishing-stall teaches silent divergence; financial designs exist.",
+    "missing": [
+      "F"
+    ],
+    "evidence": "No incident covers finding the blast radius of undetected corruption, backup contents, point-in-time recovery versus forward repair, or repair verification.",
+    "inspected": [
+      "incident:incident-kafka-duplicate-processing",
+      "incident:incident-outbox-publishing-stall"
+    ],
+    "priority": "high",
+    "rationale": "High value and the best carrier for the leadership layer, but large; sequence after the leadership scaffolding.",
+    "interventions": [
+      "add-incident"
+    ],
+    "proposal": "Add the \"Silent data corruption\" incident (Part 7B candidate 9).",
+    "phase": "7B",
+    "dependsOn": [
+      "GAP-INCIDENT-LEADERSHIP-LAYER",
+      "GAP-DB-BACKUP-RECOVERY-TEACHING"
+    ],
+    "acceptance": "Reconciliation diffs by cohort, backup window, event log; arithmetic ties out; rubric requires blast-radius and repair-verification reasoning.",
+    "verification": "Point-in-time recovery semantics checked against database documentation; all repair arithmetic computed, not asserted.",
+    "complexity": "large",
+    "confidence": "inspected"
+  }
+]

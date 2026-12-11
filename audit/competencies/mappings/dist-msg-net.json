@@ -1,0 +1,2549 @@
+[
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "lesson:distributed-systems-basics",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Defines partial failure: a caller cannot tell a lost request, a slow server and a lost reply apart, so the outcome can be unknown; opens with a quick check on a call that times out and lists containment tools.",
+    "mode": "guided",
+    "limits": "Does not walk through a full enumeration of outcomes with handling for each; no failure-injection testing.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:distsys-resilience-012",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Asks what a caller can conclude from a timed-out POST /transfers: nothing about whether it executed; the answer rationales separate lost request, slow server and lost reply.",
+    "mode": "independent",
+    "limits": "Single choice, foundational; recognition only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:networking-http-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer: a timeout does not say whether the charge happened, so design POST /payments with an idempotency key, stored response and in-flight handling; self-assessed against a rubric.",
+    "mode": "independent",
+    "limits": "Frames the unknown outcome around one endpoint; does not ask the learner to enumerate outcomes generally.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:kafka-delivery-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Open expert answer: a payments worker calls an external acquirer then writes and produces; Kafka transactions do not cover the REST call, so a crash between effects double-charges; asks for an idempotency key and fencing.",
+    "mode": "independent",
+    "limits": "Kafka-specific setting.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:distsys-txmsg-004",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert redesign of a booking flow with three independent commits and no memory of progress: persist saga state, compensate, make each step idempotent and handle the crash after charge.",
+    "mode": "independent",
+    "limits": "Workflow design; failure model is applied rather than defined.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:distsys-resilience-004",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer deciding fail-open or fail-closed per dependency check in a payment gateway using a stated criterion (which mistake is worse, is it reversible).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "question:distsys-resilience-003",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads a trace in which downstream work keeps running after the gateway returned 504 at its 2 s timeout; shows what a caller giving up does not stop.",
+    "mode": "independent",
+    "limits": "Single choice; reads a prepared trace, not live evidence.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "visualizer:kafka-delivery-semantics",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Interactive simulation of a lost acknowledgement: the producer retries and the broker may hold a duplicate, with predict steps on how many copies result.",
+    "mode": "guided",
+    "limits": "Kafka producer example of unknown outcome only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "concept:distributed-system-model",
+    "dimensions": [
+      "A",
+      "C",
+      "D"
+    ],
+    "teaches": "Concept objectives: explain why a caller cannot distinguish lost request, slow server and lost reply; give partial-failure examples; decide fail open, closed or degrade per dependency.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "resource": "flashcard:concept-distsys-deadline-propagation",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard self-check on deadline propagation and what it prevents (wasted downstream work).",
+    "mode": "independent",
+    "limits": "Self-check card; counts as introduced only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "primer:distributed-systems/consistency-models",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Ladder from linearizable through sequential and causal to eventual, with session guarantees, CAP/PACELC stated precisely, and the pitfalls (CAP as pick two, LWW on wall clocks, ACID vs CAP).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Lesson with a table of what each model promises and what its absence looks like to a user; applications on read-your-writes on PostgreSQL replicas and seeing an order straight after creating it.",
+    "mode": "guided",
+    "limits": "Worked example in the lesson is quorum sizing, not choosing a model per operation.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-consistency-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open review of the claim \"we use a CP database, so consistency is solved\": define CAP precisely, then decide the guarantee for reserving a seat versus displaying a seat map in a two-region service; rubric includes PACELC and user-visible consequence.",
+    "mode": "independent",
+    "limits": "One open question for the whole competency; no practice communicating to product partners beyond the written answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-consistency-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Classifies a three-operation history as linearizable, sequentially consistent or neither using real-time order.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-consistency-002",
+    "dimensions": [
+      "C",
+      "F"
+    ],
+    "teaches": "Matches symptoms such as seeing old data after a write or comments before the post to the missing guarantee (read-your-writes, monotonic reads, consistent prefix).",
+    "mode": "independent",
+    "limits": "Matching; recognition only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-consistency-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Select mechanisms that guarantee read-your-writes on an asynchronous PostgreSQL replica whatever the lag (position tracking, primary reads, synchronous commit) versus ones that only usually work.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:distsys-consistency-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multi-select on what CRDTs can and cannot do (convergence without coordination, invariants such as non-negative stock still need coordination).",
+    "mode": "independent",
+    "limits": "Expert recognition question; difficulty is not seniority.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "comparison:acid-vs-cap-consistency",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Separates the consistency of ACID (invariants) from the consistency of CAP (linearizability).",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "primer:distributed-systems/consensus-coordination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Raft terms and majority commit, 2f+1 sizing, split brain prevented by majorities, quorum reads and writes in leaderless stores are overlap and not consensus, plus ZooKeeper and etcd for small coordination state.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Replication, lag and quorum sections plus a worked example choosing R and W for seven replicas and guided practice growing a consensus cluster to four members.",
+    "mode": "guided",
+    "limits": "Leaves out Raft log replication, commit rules and membership changes.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:distsys-consensus-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: derive R and W for N=5 from two simultaneous requirements (read-write overlap R+W>N and a tolerated failure count).",
+    "mode": "independent",
+    "limits": "Quorum arithmetic only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:distsys-consensus-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: members needed to commit after growing a Raft cluster from 3 to 4, showing it tolerates no more failures.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:distsys-consensus-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A write to a Raft leader on the minority side of a partition cannot commit; terms and the majority rule decide which leader is valid.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:distsys-consensus-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the events from leader crash to a follower safely treating its log as committed (timeout, candidate, vote, leader, commit).",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:kafka-replication-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads partition state (LEO, high watermark, ISR) with one slow follower under acks=all and min.insync.replicas=2 to predict what producers and consumers see.",
+    "mode": "independent",
+    "limits": "Kafka replication; exhibit supplied.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:kafka-replication-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Multi-select on losing an availability zone when brokers lack rack awareness: replicas, min.insync.replicas and unclean leader election interplay.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "question:kafka-replication-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer on what KRaft changes in the control plane: controller quorum, metadata log, failover and migration; counters \"nothing changes operationally\".",
+    "mode": "independent",
+    "limits": "Covers consensus for metadata in Kafka only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "flashcard:concept-distsys-raft-terms",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard: why a deposed Raft leader on the minority side cannot commit.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "comparison:replication-vs-partitioning",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Contrasts replication (availability, reads) with partitioning (capacity, writes).",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "lesson:distributed-hot-partitions",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "Why hashing spreads keys and not load, worked example sizing a hot partition and testing two fixes, per-partition detection of rate and lag, and a transfer to a sharded database.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "primer:distributed-systems/scaling-topology",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Sharding and replication, load balancing algorithms and service discovery, replication models and pitfalls.",
+    "mode": "guided",
+    "limits": "Only summary and key points read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:distsys-scaling-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Program output: share of keys changing owner when a modulo-sharded cluster grows from 4 to 5 nodes, motivating consistent hashing.",
+    "mode": "independent",
+    "limits": "Single choice from computed values.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:distsys-scaling-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Boolean on where keys of a removed node go on a ring with one position per node (to the next node, hence virtual nodes).",
+    "mode": "independent",
+    "limits": "Recognition.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:distsys-scaling-005",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Orders an online move of a key range to a new shard: snapshot with position, change capture, catch-up, brief write hand-over, routing cutover.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:distsys-scaling-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open choice of shard key for a multi-tenant invoicing database with a dominant tenant: tenant id with a directory, cross-tenant reports, rebalancing and the large tenant.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:kafka-operations-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert answer to \"raise 12 partitions to 48\" for a hot merchant key: partition count does not split one key, ordering and repartitioning and replay costs, salting alternatives.",
+    "mode": "independent",
+    "limits": "Kafka-specific.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "question:kafka-consumers-008",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads a per-partition table to diagnose one partition far behind while others keep up (key skew), against a misleading group total.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "concept:hot-partitions",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: skewed keys overload one partition while averages look healthy; one owner caps throughput; diagnose from per-partition rates and lag.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Explains Lamport clocks with the clock condition, the converse that does not hold, and the bug of omitting the +1 so a tie-break sorts a receive before its send.",
+    "mode": "guided",
+    "limits": "Worked example in the lesson is quorum, not clocks; vector clocks only in the primer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "primer:distributed-systems/consensus-coordination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Lamport clocks versus vector clocks (detecting concurrency) and the pitfall of wall-clock ordering and expiry between machines.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "question:distsys-consensus-003",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Expert multi-select: node A clock 200 ms ahead makes last-write-wins keep the older write silently; proposes versions or logical clocks.",
+    "mode": "independent",
+    "limits": "Recognition format; strongest item for the observable.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "question:distsys-consensus-005",
+    "dimensions": [
+      "C",
+      "E"
+    ],
+    "teaches": "Line-select: the receive event gets the same Lamport timestamp as its send because max() lacks the +1.",
+    "mode": "independent",
+    "limits": "Code is read, not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "question:distsys-consensus-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Compares version vectors entry by entry to decide before, after or concurrent.",
+    "mode": "independent",
+    "limits": "Single choice on a program output.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "question:distsys-consistency-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "CRDT merge properties (commutative, associative, idempotent) relate to conflict resolution without ordering.",
+    "mode": "independent",
+    "limits": "Tangential to ordering.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "primer:distributed-systems/consensus-coordination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "A lock holder can be deposed without knowing it; fencing tokens that increase with each grant (a Raft term plays that role); warns against leader election by lease with no fencing.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "lesson:distributed-replication-consistency-and-coordination",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Leases and fencing: SET NX PX acquisition and token-checked release, the pause past expiry that lets a former holder write, and the increasing token checked by the resource.",
+    "mode": "guided",
+    "limits": "Narrative only; no worked interleaving segment.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "question:distsys-consensus-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Expert multi-select on a lease holder that pauses 15 s: client-side expiry checks do not help, a monotonically increasing token checked at storage does, ZooKeeper zxid or znode version can serve, a consensus lock service or longer lease does not remove the need.",
+    "mode": "independent",
+    "limits": "The only question on fencing in these modules; recognition format.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "concept:coordination-basics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objective co-leader: explain how a leader or lock holder is chosen and kept safe with terms, leases with expiry and owner token, and fencing tokens.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "At-least-once plus idempotent handlers: event id under a unique constraint in the same transaction as the effect, why offsets or payload hashes are wrong keys, a worked crash between processing and commit, and a transfer to webhooks.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "visualizer:transactional-outbox",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Simulation with predict steps showing a duplicate publish handled by an inbox so the effect happens once.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "question:networking-http-003",
+    "dimensions": [
+      "C",
+      "D",
+      "E",
+      "G",
+      "I"
+    ],
+    "teaches": "Open design of retry-safe POST /payments: client-generated key, request fingerprint, stored response, in-flight concurrent request, key expiry and what to do on a reused key with a different body.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "question:distsys-txmsg-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "An idempotency key reused with a different request body: store a fingerprint and reject mismatches instead of replaying the old response.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "question:distsys-txmsg-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Which identifiers can be a consumer deduplication key: it must name the business event and be stable across redelivery and republication.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "question:distsys-txmsg-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "A deduplicating consumer that still credits twice: effect and dedup record are not atomic, and check-then-act races when two instances run.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "question:rabbitmq-models-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open answer to a proposal to drop the deduplication table: confirms, quorum queues and acks reduce loss by allowing duplicates, so keep the inbox.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "exercise:exercise-py-in-order-delivery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable Python exercise: deliver at-least-once (key, seq) events once and in order per key, dropping duplicates and holding gaps.",
+    "mode": "independent",
+    "limits": "Sequence-number dedupe in memory; no key scope, storage, expiry or concurrency.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "comparison:delivery-guarantees-compared",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Compares at-most-once, at-least-once and effectively-once and what each needs from the consumer.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "concept:idempotency",
+    "dimensions": [
+      "A",
+      "E"
+    ],
+    "teaches": "Objectives from definition through implementing keys and consumer deduplication to designing across HTTP and messaging (scope, storage, replay, expiry).",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "primer:distributed-systems/transactions-messaging",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Two-phase commit and its blocking, sagas with compensation and no isolation, orchestration versus choreography, outbox and inbox, exactly-once effect.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "comparison:outbox-vs-dual-write-vs-2pc",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "What happens on a crash between the writes, and whether a coordinator can block everyone, for dual write, outbox and 2PC.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-txmsg-004",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert redesign of a booking flow: saga with persisted state, orchestration versus choreography, compensation order, outbox, idempotency, and customer-visible states for charge without booking.",
+    "mode": "independent",
+    "limits": "No multi-region content.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-txmsg-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the steps of two-phase commit with a coordinator crash in the second phase (in-doubt participants blocking).",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-txmsg-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches workflow failures (lost event, duplicate, partial failure) to outbox, idempotent consumer, idempotency key, compensation.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "exercise:exercise-sql-reconciliation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable SQL exercise: full outer join of ledger payments and bank lines returning missing and mismatched references.",
+    "mode": "independent",
+    "limits": "Reconciliation query only; not a recovery protocol. Module is financial.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "question:distsys-consistency-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Part of the two-region seat inventory question concerns what multi-region deployment does to consistency and latency.",
+    "mode": "independent",
+    "limits": "Only multi-region content found in the modules read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "concept:reconciliation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: classify reconciliation breaks and write the outer join; control totals for migrations.",
+    "mode": "guided",
+    "limits": "Registry entry is financial in framing.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Process-then-commit gives at-least-once and commit-then-process gives at-most-once; worked crash between processing and committing; guided practice committing the right offset after a failure; transfer to webhooks.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "visualizer:kafka-delivery-semantics",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Predict-then-observe simulation of lost acknowledgements, commit order and idempotence.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "question:kafka-delivery-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches consumer designs (auto-commit, commit-then-process, process-then-commit, transactions) to the guarantee they give.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "question:kafka-producers-003",
+    "dimensions": [
+      "D",
+      "C"
+    ],
+    "teaches": "What the idempotent producer prevents by itself (broker-side duplicates from retries per producer session) and what it does not.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "question:kafka-delivery-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert answer on a double charge in an exactly-once pipeline: transaction scope is Kafka only, external REST effects need an idempotency key.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "question:rabbitmq-reliability-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open hop-by-hop answer for no lost orders: publisher confirms, mandatory, durable quorum queues, manual acks, and duplicates remaining so consumers are idempotent.",
+    "mode": "independent",
+    "limits": "RabbitMQ setting.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "question:kafka-delivery-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Transactional loop that loses postings because commitSync is used instead of sendOffsetsToTransaction.",
+    "mode": "independent",
+    "limits": "Line-select; code not run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "comparison:delivery-guarantees-compared",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "At-most-once, at-least-once and effectively-once with what each is good for.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "exercise:exercise-py-in-order-delivery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements consumer-side handling of at-least-once duplicates and reordering.",
+    "mode": "independent",
+    "limits": "In memory; does not model commit placement.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "question:distsys-txmsg-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Handler credits then saves the dedup record in two commits and checks then acts, so a kill between them or two instances race; fix with unique constraint in the effect transaction.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "question:kafka-delivery-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Where to record that an event was applied: marker and effect in the same database transaction beat Kafka offsets, in-memory sets or separate stores.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "question:distsys-txmsg-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Valid deduplication keys name the business event and are stable across redelivery; offsets and payload hashes fail for legitimate repeats.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "question:rabbitmq-models-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: keep the processed_messages table because quorum queues, confirms and acks guarantee no loss by permitting duplicates.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "question:kafka-consumers-040",
+    "dimensions": [
+      "D",
+      "E",
+      "F"
+    ],
+    "teaches": "Expert code review of a ledger credit consumer: close from another thread, commit placement and missing deduplication of non-idempotent credit.",
+    "mode": "independent",
+    "limits": "Line-select on a snippet; code not run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Idempotent handlers with an event id under a unique constraint in the effect transaction, and the guided practice on where to record that an event was applied and choosing the key.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "exercise:exercise-py-in-order-delivery",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable exercise on suppressing duplicates and enforcing per-key order.",
+    "mode": "independent",
+    "limits": "Does not cover atomic dedupe with a database effect or concurrent consumers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "visualizer:transactional-outbox",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Shows a redelivered copy skipped because its id is already recorded.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Log versus queue, partitions as logs with order only within a partition, default partitioner by key, and the note that changing the partition count changes the mapping.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "lesson:distributed-hot-partitions",
+    "dimensions": [
+      "A",
+      "B",
+      "F"
+    ],
+    "teaches": "Hot partition under one dominant tenant, worked sizing and two fixes with the order they cost.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "question:kafka-producers-005",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Which ordering a keyed topic provides (per key within a partition, not across partitions) for an order-id key.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "question:kafka-producers-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A custom partitioner before and after growing a topic from 8 to 12 partitions: the program shows keys moving and per-key order across the change.",
+    "mode": "independent",
+    "limits": "Program-output choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "question:kafka-operations-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert: why 48 partitions does not fix a 40 percent merchant key and what ordering and replay it costs to change the key.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "question:kafka-consumers-008",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Per-partition lag table diagnosing key skew rather than a capacity shortage.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "visualizer:kafka-consumer-groups",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Simulates assignment of four partitions among members, rebalancing and per-partition ownership.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "flashcard:concept-kafka-partition-count-and-keys",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard on what happens to keyed records when partitions are added.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "visualizer:kafka-consumer-groups",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Predict steps on a new member joining, a member failing, where the replacement resumes (committed offset 4) and whether a rebalance replays the last poll.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Consumer groups share partitions one owner at a time; committed offset is the next record; process-then-commit; worked crash and guided practice on committing the right offset.",
+    "mode": "guided",
+    "limits": "No rebalance protocol or lag diagnosis content.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "primer:kafka/consumers",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Lag as end offset minus committed, adding consumers only to the partition count, heartbeats versus poll interval, eager versus cooperative.",
+    "mode": "guided",
+    "limits": "Only partially read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-004",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Lag that ignores three extra consumers: partitions, not records, are divided, so members beyond the partition count idle.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-002",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches rebalance pain to static membership, cooperative assignment, tuned timeouts or KIP-848.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Async commit retried with old offsets makes the committed offset move backwards.",
+    "mode": "independent",
+    "limits": "Line-select; code not run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Ordering of a cooperative incremental rebalance when a third member joins.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-005",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "A new group with no committed offset follows auto.offset.reset, so it skips history by default.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "flashcard:concept-kafka-two-liveness-checks",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard: heartbeating on time yet removed from the group means max.poll.interval.ms fired.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Outbox on the producing side with an at-least-once relay and idempotent consumers; guided practice of one order through an outbox and an inbox.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "visualizer:transactional-outbox",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Simulation of why a dual write loses or invents events and what the outbox guarantees.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "comparison:outbox-vs-dual-write-vs-2pc",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Dual write versus outbox versus 2PC by crash behaviour.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:distsys-txmsg-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Orders one order through outbox row, relay publish, inbox check and effect.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:distsys-txmsg-005",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Completes a polling relay: select by state not position, no skip, ordering of the relay per key.",
+    "mode": "independent",
+    "limits": "Fill-in-blanks; not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:kafka-operations-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the path of an event through a Debezium outbox event router on Kafka Connect.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:rabbitmq-reliability-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Open: outbox mentioned as the source side of no-lost-orders with confirms.",
+    "mode": "independent",
+    "limits": "One part of a larger answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:distsys-txmsg-004",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open saga redesign that uses the outbox for step publication.",
+    "mode": "independent",
+    "limits": "One part of a larger answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "question:kafka-operations-001",
+    "dimensions": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "teaches": "Which proposed Avro changes pass a BACKWARD check; explains reader versus writer schema, that the mode encodes deployment order, and FULL or FORWARD for many independent consumers.",
+    "mode": "independent",
+    "limits": "Multiple choice on Avro; no rollout plan written by the learner.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "primer:kafka/ecosystem-operations",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Schema Registry compatibility modes, Debezium CDC reading the transaction log, outbox with CDC, replay.",
+    "mode": "guided",
+    "limits": "Does not discuss coupling consumers to raw table schemas.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "question:networking-api-002",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Which changes existing REST and Protobuf clients survive: optional fields, field numbers never reused.",
+    "mode": "independent",
+    "limits": "Multiple choice; API rather than event contract.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "question:kafka-operations-005",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Debezium outbox event router shows CDC with a contract-shaped event instead of raw table rows.",
+    "mode": "independent",
+    "limits": "Ordering question; coupling risk not asked.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "primer:kafka/delivery-semantics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Poison messages, blocking versus non-blocking retry, retry topics losing order, dead-letter topic with error and metadata, transient versus permanent, alerting on DLQ volume.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "question:kafka-delivery-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Matches failures (poison message, transient outage, ordering-critical record) to dead-letter topic, retry topic or blocking retry.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "question:rabbitmq-reliability-002",
+    "dimensions": [
+      "B",
+      "D"
+    ],
+    "teaches": "Orders one trip through a TTL-based retry loop with dead-letter exchanges and x-death.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "question:rabbitmq-reliability-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert: partner down for two hours; separate permanent, per-message transient and outage paths, circuit breaker, bounded retry queues, resource alarms.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "question:rabbitmq-reliability-001",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Consumer stays connected and receives nothing because unacked deliveries fill the prefetch window after a failed render.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "flashcard:concept-rabbitmq-ttl-head-of-queue",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard: per-message TTL in one wait queue does not give exponential backoff.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Transfer segment applying a circuit breaker to a message consumer.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "primer:kafka/ecosystem-operations",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "One key point: reset a group offsets with consumers stopped to a timestamp or the beginning, consumers idempotent or a fresh target, retention long enough or compaction.",
+    "mode": "guided",
+    "limits": "A single paragraph; no procedure or side-effect discussion.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "question:kafka-operations-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Compacted topic and a consumer that was away: tombstones, delete.retention.ms and what a late reader still sees; erasure.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "question:kafka-operations-002",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Open expert; replay is part of the migration after re-keying.",
+    "mode": "independent",
+    "limits": "One part of a larger answer.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "question:rabbitmq-models-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: a new team wants 30 days of events; queues delete on ack, so add a stream or log and make consumers idempotent for replay.",
+    "mode": "independent",
+    "limits": "RabbitMQ and queue-vs-log framing; not a reprocessing procedure.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "question:kafka-consumers-005",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "New group with no committed offset skips the 7-day history unless auto.offset.reset is earliest.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "visualizer:kafka-consumer-groups",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Shows where a replacement consumer resumes and what is processed again.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "H"
+    ],
+    "teaches": "Queues in front of exhausted resources add latency not capacity; worked example from a 2 s dependency to sustained overload; defences bounded queues, load shedding, backpressure; transfer on backpressure in an ingestion pipeline.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:distsys-resilience-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert: ingestion pipeline with unbounded in-memory queue; bound buffers, reject with a retry hint, shed, jittered client retry, durable intake.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:kafka-consumers-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Adding consumers beyond the partition count does not reduce lag.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:kafka-consumers-008",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "One partition behind while seven keep up: per-partition input and consumed rates.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:rabbitmq-models-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Numeric backlog drain time after doubling workers against steady arrivals.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:kafka-producers-007",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Request threads parked in producer.send because buffer memory is full and max.block.ms is long; read a thread dump.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:rabbitmq-reliability-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Open expert on backpressure and breaker with a down partner.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Numeric Little law: threads tied up when a dependency stops answering.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "comparison:log-vs-queue",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Partitioned log versus message queue on routing, replay, ordering, consumer model.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "lesson:messaging-and-kafka",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Queue keeps per-message state and removes on ack; log keeps by retention with readers owning positions; recall on what a queue cannot give a new reader.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "question:rabbitmq-models-002",
+    "dimensions": [
+      "C",
+      "D",
+      "G"
+    ],
+    "teaches": "Broker or log for a queue of rendering jobs of varied duration with independent jobs and autoscaled workers.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "question:rabbitmq-models-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: new consumer needs history and replay; what the queue topology cannot provide and what to add.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "question:rabbitmq-models-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Per-account order with three competing consumers: single active consumer or hash exchange.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "question:networking-api-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses interaction patterns (streaming, webhooks, request-reply) for integration needs.",
+    "mode": "independent",
+    "limits": "Matching; touches when messaging is not the tool.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "flashcard:concept-rabbitmq-queue-versus-log",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard on queue versus log consumption.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "primer:networking-api/transport-protocols",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "DNS caching by TTL, JVM address cache, stale caches slowing failover; pitfalls of relying on DNS for instant failover.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "visualizer:request-lifecycle",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Request path including DNS, TCP and TLS stages with predict steps on what a reused connection skips.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "question:networking-transport-011",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Orders a first lookup through stub resolver, recursive resolver, authoritative server and what gets cached for the TTL.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "question:networking-transport-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Traffic keeps reaching the old address after an A record change: pooled keep-alive connections and the JVM resolver cache.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "question:networking-transport-012",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Judges DNS failover between regions with a 30 s TTL and long-lived clients: tail beyond TTL.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "flashcard:concept-networking-dns-ttl-failover",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Flashcard on why some clients keep hitting the old address after repointing.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "concept:dns-resolution",
+    "dimensions": [
+      "A",
+      "H"
+    ],
+    "teaches": "Objectives from resolution through caches to evaluating DNS failover given TTLs and long-lived connections.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "lesson:network-addressing-and-transport",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "TCP flow control versus congestion control: sender limited by min(rwnd, cwnd), slow start, fresh connections slow, window over RTT bounds throughput; NAT idle timeouts.",
+    "mode": "guided",
+    "limits": "No teardown states or retransmission detail.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "concept:tcp-connection",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: byte stream without message boundaries, handshake, TIME-WAIT and port exhaustion, head-of-line effects.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: new outbound connections per second before ephemeral ports run out given TIME_WAIT and the port range.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Two writes on a TCP socket need not arrive as two reads: TCP is a byte stream without framing.",
+    "mode": "independent",
+    "limits": "Boolean.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-017",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Receiver window versus congestion window and what each protects.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-018",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Why a fresh connection transfers slowly across a distant link: slow start and reuse.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-002",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Packet loss on one multiplexed HTTP/2 connection stalls all streams because TCP orders the byte stream.",
+    "mode": "independent",
+    "limits": "Boolean.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "comparison:tcp-vs-udp",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "What TCP provides and costs against UDP.",
+    "mode": "guided",
+    "limits": "Summary read only.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "primer:networking-api/transport-protocols",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "TLS 1.3 one round trip, resumption and 0-RTT replay, certificate chains, SNI, termination at proxies.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "question:networking-transport-001",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Orders the messages of a full TLS 1.3 handshake without resumption or client certificate.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "question:networking-transport-013",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "What TLS gives a client (confidentiality, integrity, server authentication) and what it does not.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "question:networking-transport-014",
+    "dimensions": [
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Matches handshake symptoms (missing issuing authority in trust store, name mismatch, expiry or client clock) and TLS placement to causes and decisions.",
+    "mode": "independent",
+    "limits": "Matching on symptoms; no real error output or certificate details are shown.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "visualizer:request-lifecycle",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "TLS cost on a new connection versus a reused one.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "concept:tls-handshake",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives including diagnosing handshake failures (trust, name, expiry, protocol) and where to terminate TLS.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "primer:networking-api/http-semantics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Methods, safe and idempotent properties, status classes and the right 4xx and 5xx, caching and conditional requests, REST constraints.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-001",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches six API outcomes to the most precise status code (401 versus 403, 409, 412).",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-002",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Safe and idempotent method properties from RFC 9110 and 5789 including PUT, PATCH, DELETE and retries.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses Cache-Control values for four responses through a CDN.",
+    "mode": "independent",
+    "limits": "Fill-in-blanks.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Conditional requests: ETag, If-Match, If-None-Match, If-Unmodified-Since and optimistic concurrency.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: an API answering every error with 200; why status codes matter to gateways, retries, caches and monitoring; map codes; RFC 9457; breaking change rollout.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: idempotency key for POST so retries are safe.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "question:networking-http-007",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "A browser PUT that never reaches the API: CORS preflight blocked at the gateway.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "lesson:web-api-design-essentials",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "URIs as nouns, method semantics, 201 and Location, errors as contract; worked pagination example and the application of moving a 200 OK-for-everything API.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "lesson:web-api-design-essentials",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "E"
+    ],
+    "teaches": "Resources and sub-resources, offset versus cursor pagination with a worked example, JSON pitfalls, contracts and problem details, boundary validation; applications on keyset paging and error responses.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-api-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: choose REST, gRPC or GraphQL per consumer group (external partners, internal services, mobile) with costs and an API gateway.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-http-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: error contract with status mapping, problem details and a staged migration with partner telemetry.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-api-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open expert: outbound webhooks for a payments platform: at-least-once delivery with event ids, HMAC signatures, SSRF, retries and ordering.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-api-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Offset versus keyset paging when new items arrive between requests.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-http-009",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Which of seven designs follow resource-oriented REST (verbs in URIs, state-changing GET).",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "exercise:exercise-sql-keyset-page",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable SQL exercise implementing a keyset page query.",
+    "mode": "independent",
+    "limits": "Query only, not an API.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "question:networking-api-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Five hundred SQL queries behind one GraphQL request: N+1 and a data loader.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "primer:networking-api/api-styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "REST, GraphQL, gRPC, WebSockets, SSE trade-offs; compatibility rules and OpenAPI.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "primer:networking-api/api-styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Tolerant reader, breaking versus compatible changes, Protobuf field number reservation, URL or header versioning, deprecation policy and consumer-driven contract tests.",
+    "mode": "guided",
+    "limits": "No worked expand-and-contract example.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "lesson:web-api-design-essentials",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Compatible versus breaking changes, tolerant readers, contract tests; transfer segment on changes existing clients survive in JSON and Protobuf.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "question:networking-api-002",
+    "dimensions": [
+      "C",
+      "H"
+    ],
+    "teaches": "Multi-select on changes that existing REST and gRPC clients survive.",
+    "mode": "independent",
+    "limits": "Recognition; no migration or tracking plan.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "question:networking-http-008",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: changing status codes is breaking for body-only clients, so plan opt-in or versioned rollout, measure which partners use which behaviour, communicate a timeline.",
+    "mode": "independent",
+    "limits": "Narrow case (error contract) rather than choosing a versioning mechanism.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-API-VERSIONING",
+    "resource": "question:kafka-operations-001",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Compatibility classification and rollout order for event schemas.",
+    "mode": "independent",
+    "limits": "Event schemas; see MSG-CDC-SCHEMA-EVOLUTION.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "lesson:the-life-of-a-request",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Stages with their time, limit and failure; worked latency budget with a full connection pool; timeouts inside must be shorter than the caller; recall on which timeout bounds which failure.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B",
+      "D"
+    ],
+    "teaches": "Retries multiply across tiers (27 calls from three tiers of three), wasted work, defences; worked overload example; reading a trace for wasted work.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: calls reaching a bank API from one tap through four hops each retrying.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric Little law: threads held when a tax service stops answering with a 2 s timeout.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-009",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "What connect, read, pool-acquisition and overall deadlines each bound; why waiting forever is a defect.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Sound retry policy: transient failures only, backoff with jitter, no retry of non-idempotent POST without a key.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Deadline propagation visible in a trace after the gateway answered.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:distsys-resilience-008",
+    "dimensions": [
+      "G",
+      "D",
+      "I"
+    ],
+    "teaches": "Open expert on overload, bounded queues, shedding and jittered retries.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "exercise:exercise-py-retry-backoff",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Executable Python retry decorator with exponential backoff, retry_on and injected sleep.",
+    "mode": "independent",
+    "limits": "No jitter, retry budget, deadline or idempotency check.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:networking-transport-007",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches client-side settings to the failures they bound.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "lesson:the-life-of-a-request",
+    "dimensions": [
+      "A",
+      "B",
+      "D",
+      "F"
+    ],
+    "teaches": "A request holds a worker thread for its life and a database connection only while querying; worked latency budget with a full pool; guided practice on a request finding every connection busy.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "visualizer:request-lifecycle",
+    "dimensions": [
+      "B"
+    ],
+    "teaches": "Simulation of a waiting connection pool and how much of the 300 ms goes to waiting.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:networking-transport-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "About 0.3 percent Connection reset at night through a layer 7 load balancer: idle timeout shorter than the pooled client keep-alive.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:networking-transport-008",
+    "dimensions": [
+      "D",
+      "E"
+    ],
+    "teaches": "Pricing client that handshakes on every call and can hang: no connection reuse and missing timeouts.",
+    "mode": "independent",
+    "limits": "Line-select; code not run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:networking-transport-020",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "First request after a quiet period hangs: NAT forgets mapping at 300 s while the pool idle limit is 30 minutes.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:distsys-resilience-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Numeric: threads needed when a call goes from 40 ms to a 2 s timeout at 600 rps.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:distsys-resilience-011",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "What a thread-per-request server does when workers and queue are full.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:networking-transport-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "New gRPC pods receive no traffic after scale-out because HTTP/2 connections are long-lived and balanced per connection.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "flashcard:concept-networking-l4-vs-l7-balancing",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Why a layer 4 balancer distributes HTTP/2 or gRPC unevenly.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "primer:distributed-systems/scaling-topology",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Layer 4 versus layer 7 balancing, algorithms, service discovery, sticky sessions pitfall.",
+    "mode": "guided",
+    "limits": "Only summary and key points read.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "question:distsys-scaling-002",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Chooses a load-balancing policy (least outstanding requests, power of two choices, consistent hashing, round robin) for four situations.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "question:distsys-scaling-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "New pricing pods stay idle after scale-out behind a ClusterIP with default gRPC channels.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "question:networking-transport-010",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Expert: GOAWAY, refused streams and safe retries during server shutdown.",
+    "mode": "independent",
+    "limits": "Multiple choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "question:networking-transport-015",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Defines reverse proxy, API gateway, load balancer, layer 4 and layer 7.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "question:distsys-resilience-004",
+    "dimensions": [
+      "C",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: fail open or closed for gateway checks (token validation, rate limiting, fraud score, idempotency lookup).",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-GATEWAY-LOAD-BALANCING",
+    "resource": "concept:reverse-proxy",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives: reverse proxy, gateway and balancer vocabulary, policies, diagnosing imbalance, idle-timeout mismatch and health-check behaviour.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-STREAMING-PROTOCOLS",
+    "resource": "primer:networking-api/api-styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "WebSockets are stateful and need connection-aware balancing and a backplane; SSE is one-way with Last-Event-ID resumption; gRPC streaming.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-STREAMING-PROTOCOLS",
+    "resource": "flashcard:concept-networking-websocket-vs-sse",
+    "dimensions": [
+      "A",
+      "C",
+      "D"
+    ],
+    "teaches": "Flashcard on choosing SSE or WebSocket.",
+    "mode": "independent",
+    "limits": "Self-check card.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-STREAMING-PROTOCOLS",
+    "resource": "question:networking-api-005",
+    "dimensions": [
+      "B",
+      "E"
+    ],
+    "teaches": "Completes the SSE wire format so a browser reconnects after 5 s and resumes from the last event id.",
+    "mode": "independent",
+    "limits": "Fill-in-blanks; not executed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-STREAMING-PROTOCOLS",
+    "resource": "question:networking-api-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses an interaction pattern (streaming, webhook, polling) for five integration needs.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "lesson:linux-shell-files-and-host-tools",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Layered tools: dig for names, ss for listening sockets and bind address, curl for the application, tcpdump for packets; go bottom-up and stop at the first failing layer.",
+    "mode": "guided",
+    "limits": "Lesson belongs to the Linux family; only the diagnostics part was read. Netstat, nc and traceroute are not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-003",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Intermittent Connection reset through a load balancer with no server-side error: idle timeout mismatch.",
+    "mode": "independent",
+    "limits": "Narrative symptoms, no tool output.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-005",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Stale address after DNS change traced to JVM and pooled connections.",
+    "mode": "independent",
+    "limits": "Single choice.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-020",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Quiet-period hang traced to NAT idle timeout.",
+    "mode": "independent",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-014",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "TLS handshake symptoms matched to causes.",
+    "mode": "independent",
+    "limits": "Matching.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "visualizer:request-lifecycle",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Shows per-stage cost so a slow request can be located DNS, TCP, TLS or pool wait.",
+    "mode": "guided",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-016",
+    "dimensions": [
+      "A",
+      "D"
+    ],
+    "teaches": "Orders the stages of a request from client to database through load balancer, thread pool and connection pool.",
+    "mode": "independent",
+    "limits": "Ordering question.",
+    "confidence": "semantic"
+  }
+]

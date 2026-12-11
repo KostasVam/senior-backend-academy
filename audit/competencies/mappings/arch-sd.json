@@ -1,0 +1,2245 @@
+[
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "primer:architecture-ddd/design-principles",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Defines coupling, cohesion, separation of concerns and the signs of poor design (shotgun surgery, god class, feature envy); frames principles as lowering the cost of the next change.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet-form primer; no worked example of reshaping a boundary."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "primer:architecture-ddd/boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Boundaries from language and capability rather than tables; shared database and chatty services as coupling signs; a context boundary does not require a network boundary.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Primer bullets only."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Worked treatment of encapsulation, interfaces and contracts, injection versus dependency inversion and the direction of source dependencies.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Object-level coupling; module and service level coupling are not walked through."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-principles-007",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Names low cohesion and tight coupling in a utility class that reads another entity internals.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice; recognition only."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-principles-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges whether identical code in two modules is one piece of knowledge (DRY) or incidental duplication; coupling cost of a premature shared helper.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; applied reasoning but auto-graded."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-boundaries-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads change-coupling and call-frequency data (exhibit) to decide which modules belong together and which are extraction candidates.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Exhibit is supplied; the learner does not gather or compute the metrics."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-boundaries-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a trace of a failed request after a split and concludes that an aggregate was cut across services, so the boundary is wrong.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with exhibit."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-boundaries-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes the availability cost (about 259 minutes a month) of a checkout that synchronously calls five services; links boundary placement to failure coupling.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Assumes independent failures."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-boundaries-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case: rejects entity services over a shared schema, draws boundaries by capability and context, assigns data ownership, keeps hard invariants inside one boundary (rubric-graded).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed against a rubric."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open code review: dependency inversion is about direction across a boundary, not an interface per class; criteria for abstractions worth keeping and cost of those that are not.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "question:arch-styles-003",
+    "dimensions": [
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open comparison of modular monolith, replica isolation and selective extraction for a 24-engineer team; names enforcement (architecture tests, module schemas).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-MODULARITY-COUPLING",
+    "resource": "flashcard:concept-arch-distributed-monolith",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: distributed monolith and its causes (shared database, shared domain library, long synchronous chains, boundaries around entities).",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Flashcard self-check counts only as introduced for C."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "primer:architecture-ddd/design-principles",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "States the five SOLID principles with Martin and Liskov wording, dependency inversion versus injection, composition over inheritance, DRY and YAGNI and typical over-application pitfalls.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet-form primer."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Worked explanation of encapsulation, polymorphism, contracts, injection versus inversion and service locator versus injected collaborator.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "SRP, OCP and ISP are not taught as separate topics in the lesson."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:arch-principles-003",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches review findings to SRP, OCP, LSP and ISP.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition only."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:arch-principles-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the two lines of a subtype that strengthen a precondition and break the nightly backup (Liskov by contract).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select on one Python example."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:arch-principles-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the double counting in a HashSet subclass and motivates composition over inheritance (fragile base class).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Java-specific predict-output."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:arch-principles-005",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Replaces a hierarchy of HTTP client subclasses with composed decorators and explains the effect of wrapping order.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice; the learner does not write the decorators."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open review of a service with an interface for every class: separates dependency inversion at boundaries from ceremony and names the costs of unneeded abstraction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:patterns-applied-001",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Judges a late-fee rule spread over six types as overengineered when nothing varies.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:patterns-applied-007",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open review of an internal CRUD admin service with layers and models for every entity; decides which layers earn their cost.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "question:patterns-creational-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Makes a singleton dependency explicit with injection while keeping one shared production instance.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "primer:architecture-ddd/tactical-ddd",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Entities, value objects, aggregates and roots, domain events, domain versus application services, repositories, anemic model; Vernon aggregate rules of thumb.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer; carries no concept link in the registry."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "primer:architecture-ddd/boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Bounded context, ubiquitous language, context mapping patterns, anti-corruption layer, core, generic and supporting subdomains, database ownership.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "flashcard:concept-arch-entity-vs-value-object",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: identity decides entity versus value object; the same concept may differ per context.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "flashcard:concept-arch-domain-vs-integration-event",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: domain event inside a context versus integration event as published contract.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-boundaries-002",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Recognises one Policy class with 140 fields as three bounded contexts and links them by explicit hand-offs rather than a shared model.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-boundaries-003",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches situations to context-mapping patterns (anti-corruption layer, conformist, shared kernel, open host service).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition only."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-boundaries-011",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "True or false: a bounded context is a model boundary, not a deployment unit.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Boolean; recognition."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-boundaries-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case on a lending monolith: contexts for application, decision, contract, servicing, collections; loan and customer differ per context; sole write ownership of data.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; subdomain classification is not asked."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the getter that leaks the aggregate mutable list and breaks the credit-limit invariant.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-002",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Places rules into value object, aggregate root, domain service, application service or domain event.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition only."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open redesign of an oversized Customer aggregate from invariants into order, credit line and stock item referencing by id, with eventual consistency and compensation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-006",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Completes a subscription aggregate: guard for the seat invariant, reference by id, defensive copy, equality by id.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Fill-in-the-blanks, not executed."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Chooses a RoomDaySchedule aggregate so the no-overlap invariant is enforced with optimistic locking and limited contention.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-tactical-008",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Spring Data domain events: nothing is published without save, the listener runs after commit and its repository call needs a new transaction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert multi-select, framework specific."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "primer:architecture-ddd/styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Layered versus hexagonal and clean architecture: domain at the centre, infrastructure plugs in through interfaces the core defines; pitfall of hexagonal diagrams over annotated domain classes.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Two bullets plus one pitfall."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Paragraph on ports and adapters: the core owns the port, a JPA adapter implements it; an application service importing the JPA repository inverts the dependency the wrong way.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One paragraph inside a larger lesson."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "question:arch-styles-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Chooses the change (port in the core, adapter does entity mapping) that aligns source dependencies with a hexagonal claim.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with code exhibit."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "question:arch-styles-010",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Diagnoses an ArchUnit rule that passes because the package pattern matches only one package; prove rules by making them fail once.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select; a rule is read, not written."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "question:arch-principles-006",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open: ports at I/O boundaries own the abstraction and adapters implement it; single-implementation internal interfaces are ceremony.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; critique of over-layering rather than structuring."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "question:patterns-applied-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: judges layers, models and mappers of an internal admin tool by the problem they solve; keeps API DTOs and boundary validation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; argues for restraint, the positive structuring case is not assessed."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "question:patterns-applied-002",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Open code review of a hand-written DAO and Unit of Work over JPA: the persistence context already is a unit of work and identity map; Repository per aggregate root.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; persistence adapter design, not full hexagonal structure."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "primer:architecture-ddd/styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Modular monolith versus microservices costs (network failure, distributed data, operations, team maturity), vertical slices, CQRS, event sourcing, strangler.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "primer:architecture-ddd/boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Distributed monolith signs: shared database, chatty services, entity services.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Worked examples of how one slow dependency exhausts callers and how breakers contain it: the runtime cost of putting synchronous calls on the request path.",
+    "mode": "guided",
+    "confidence": "automated",
+    "limits": "Resilience mechanics; not the decision between styles."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-styles-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open recommendation for a 24-engineer product: separate build, coupling, reporting isolation and ingestion scaling; modular monolith plus selective extraction; evidence that would change the call.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-boundaries-001",
+    "dimensions": [
+      "C",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open case rejecting four entity services over one schema; boundaries from capability.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-boundaries-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Quantifies availability loss of five synchronous dependencies (99.9 percent each).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Independence assumption."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-boundaries-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a partial-commit trace and concludes the aggregate should not be split across services.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with exhibit."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-boundaries-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads change coupling data before extracting services.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Exhibit supplied."
+  },
+  {
+    "competency": "C-ARCH-MONOLITH-MICROSERVICES",
+    "resource": "question:arch-boundaries-011",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "A bounded context is not a deployment unit; several contexts can be modules of one application.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Boolean."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "primer:architecture-ddd/boundaries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Each service owns its data and exposes it only through API or events; a shared database couples through the schema.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "comparison:outbox-vs-dual-write-vs-2pc",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Compares dual write, transactional outbox and two-phase commit by what happens on a crash between the two writes.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Messaging focus; ownership rules are not part of it."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-boundaries-005",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "A private schema with a dedicated role satisfies database-per-service even on a shared cluster; hardware is not the point.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-boundaries-004",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Replaces a cross-service join with a locally maintained read model fed by events, because the list needs sort and filter and independence from onboarding being up.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-boundaries-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the steps of splitting a module tables: find access paths, replace joins and foreign keys with API calls, schema with its own role, then deploy.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-boundaries-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: five systems integrate through a legacy Oracle schema; inventory consumers, contracts before change, strangler migration, CDC or outbox.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-styles-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Keeps a new profile service in step with the monolith using outbox or CDC, keyed by customer, idempotent apply.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-tactical-005",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Publishing before commit does not make state and event atomic.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Boolean."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:arch-styles-008",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Shows a checkpointed projection swallowing a late event under at-least-once delivery.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict-output, Python."
+  },
+  {
+    "competency": "C-ARCH-DATA-OWNERSHIP",
+    "resource": "question:financial-ledger-003",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: idempotency key recorded in the same transaction as the ledger entries; a replay returns the original outcome.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; covers integration safety, not ownership."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "primer:architecture-ddd/styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "One bullet: record decisions as ADRs (context, decision, consequences); evolutionary architecture and fitness functions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One bullet."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "flashcard:concept-arch-adr",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: an ADR holds context, decision, status, consequences, alternatives; it is superseded rather than edited.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "question:arch-styles-006",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Selects what belongs in an ADR and in the ADR practice (context, alternatives, consequences, supersede instead of edit).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; recognition only."
+  },
+  {
+    "competency": "C-ARCH-ADR-DECISIONS",
+    "resource": "question:arch-styles-003",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open recommendation whose rubric includes recording the decision with alternatives and measurable outcomes in an ADR (weight 1, staff level).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "ADR is one low-weight rubric line; no ADR is written."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "primer:architecture-ddd/styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Strangler Fig, fitness functions, technical debt as a trade, big-bang rewrite pitfall.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "lesson:engineering-refactoring-and-code-review",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Refactoring definition, characterization tests first, small releasable steps, debt as a trade with interest; worked refactoring of a pricing function.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Code-level; architecture-scale evolution appears only as one production bullet."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "flashcard:concept-arch-technical-debt-quadrant",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: technical debt quadrant (deliberate or inadvertent, prudent or reckless).",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "question:arch-styles-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders a Strangler Fig extraction so every step is verifiable and reversible.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "question:arch-styles-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders a branch-by-abstraction replacement of a tax engine with a dark toggle.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "question:patterns-applied-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders characterisation tests then small extractions before introducing Strategy into an untested class.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open response to a proposed 18-month rewrite: separate the platform upgrade from architecture, safety net first, incremental path.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "lesson:engineering-refactoring-and-code-review",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Characterization tests, seams, small steps; branch by abstraction and strangler named for large migrations; worked pricing refactor.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Strangler and branch by abstraction only named."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "primer:architecture-ddd/styles-evolution",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Strangler Fig with facade, rewrite versus incremental migration.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-styles-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Orders facade, new service dark, data backfill, mirrored traffic comparison, cut-over.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-styles-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Matches strangler fig, branch by abstraction, parallel run, change data capture and expand and contract.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition only."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-styles-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Branch by abstraction step order with a toggle.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-styles-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Outbox or CDC to keep a new service in step during the migration.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-boundaries-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: modernise an Oracle order system integrated through tables: inventory access, contracts, strangler, characterization of PL/SQL and triggers, CDC.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:arch-styles-009",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: rewrite versus refactor of a Java 8 and Spring Boot 1.5 monolith; characterization tests, upgrade path, incremental replacement.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "question:patterns-applied-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Characterization tests then incremental Strategy introduction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "primer:system-design/requirements-estimation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Clarify scope first, state assumptions, non-functional requirements as targets with values, estimation to find the dominant constraint.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "flashcard:concept-sysdesign-non-functional-requirements",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: turn adjectives into a measurement, a threshold and a scope.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "flashcard:concept-financial-double-entry-invariant",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: debits equal credits per transaction, corrections by reversal.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:sysdesign-estimation-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Restates fast and always available as a measurable SLO-style requirement.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:sysdesign-estimation-008",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: clarifying questions for a loyalty-points service that change the design; separates spend (never overspend) from earn (asynchronous).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:sysdesign-scaling-003",
+    "dimensions": [
+      "G",
+      "I"
+    ],
+    "teaches": "Open: plans the first minutes of a 45-minute design around requirements and assumptions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:financial-ledger-004",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: states ledger invariants (balanced, immutable, derived balance) and what is lost by a single mutable balance column.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:patterns-applied-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open LLD: enforces balanced transactions in an immutable constructor and again in the database; append-only; idempotent posting.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-REQUIREMENTS-INVARIANTS",
+    "resource": "question:sysdesign-modeling-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the non-unique index and REAL money column that violate the seat and money invariants.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "primer:system-design/requirements-estimation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Seconds per day, peak factor, storage as records times size times retention times replication, bandwidth, latency numbers, availability nines, Little law.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "flashcard:concept-sysdesign-peak-vs-average",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: size throughput resources from peak, accumulating resources from average.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-001",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Peak requests per second from a daily volume and peak factor.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Disk capacity for a retained, replicated event store with a fill limit.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Instance count that survives loss of a zone at 75 percent utilisation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-005",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Peak outbound bandwidth for an image-heavy mobile app.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-006",
+    "dimensions": [
+      "C",
+      "D",
+      "F"
+    ],
+    "teaches": "Little law for requests in flight during a downstream slowdown; thread pool implication.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-007",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Tail-latency amplification across 50 parallel shards.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-scaling-004",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Database read load after a cache hit-ratio improvement.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-scaling-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a stepped load test to find the saturated resource (IOPS) that limits throughput.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-011",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Fan-out failure probability by the complement rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "primer:system-design/data-api-modeling",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Access patterns first, read-heavy versus write-heavy, fan-out, API contract, evolution, identifiers.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "exercise:exercise-sql-keyset-page",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Writes a keyset-pagination query without OFFSET over a feed ordered by (created_at, id).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Executable SQL; pagination only."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "flashcard:concept-sysdesign-fan-out",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: fan-out on write versus read and the hybrid.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders an asynchronous report API: idempotency key, durable job, 202 with Location, polling.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: chooses storage from four access patterns and numbers, rejecting SQL-versus-NoSQL slogans.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-004",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Fits keys and structures to access patterns (time-series key, both orientations of a graph, split counter).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "UUIDv7 for offline-created ids that must be final and index-friendly.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the schema flaws against stated invariants (partial unique index, money type).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Hybrid fan-out for a timeline with celebrity accounts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:sysdesign-modeling-008",
+    "dimensions": [
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Read-your-writes after replica lag solved per session with a WAL position token.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert single choice."
+  },
+  {
+    "competency": "C-SD-DATA-API-MODELLING",
+    "resource": "question:patterns-applied-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open LLD of an idempotency-key store: atomic claim, fingerprint, states, same-transaction commit.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "primer:redis-caching/caching-patterns",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Cache-aside, write-through, write-behind and read-through responsibilities.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and first bullets read."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "primer:redis-caching/persistence-ha",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "RDB versus AOF, Sentinel and Cluster failure profiles; replication is asynchronous so acknowledged writes can be lost.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and first bullets read."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "comparison:replication-vs-partitioning",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Replication for survival and read capacity versus partitioning for size and write capacity.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One comparison; no worked scenario."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "comparison:acid-vs-cap-consistency",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "ACID consistency versus CAP consistency; invariants the database cannot see.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One comparison."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-modeling-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: store choice by access pattern; key-based versus relational needs with numbers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; relational versus wide-column only."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-scaling-002",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Matches symptom to cache, replica, shard or pooler.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:sysdesign-modeling-008",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Replica reads with a read-your-writes token.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert single choice."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-patterns-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Write-through versus write-behind for a points balance; the durability window accepted.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-patterns-004",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: stale data after delete-after-write through replica lag, read and write race, lost delete, TTL as staleness bound.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-patterns-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Versioned keys for bulk invalidation of 300,000 prices instead of deleting.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-ha-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open review of a cache that became a data store: eviction can drop idempotency keys; persistence loss windows.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-ha-006",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: Redis Cluster during a zone partition; majority and minority sides, lost writes, node timeout.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-locks-006",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: session store choice between JWT and Redis given one-minute revocation, cart size, log out everywhere.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-ha-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Orders how an acknowledged write disappears in a Sentinel failover.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "question:redis-data-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "volatile-lru with TTL-less cache entries evicts sessions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "lesson:distributed-hot-partitions",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Why one key overloads one partition, worked sizing of a hot partition and two fixes, guided practice (structure read, not full body).",
+    "mode": "guided",
+    "confidence": "automated",
+    "limits": "Kafka-flavoured examples."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "flashcard:concept-sysdesign-partition-key",
+    "dimensions": [
+      "A",
+      "C"
+    ],
+    "teaches": "Recall card: properties of a good partition key.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Self-check only."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "comparison:replication-vs-partitioning",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Separates read and survival scaling from size and write scaling.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One comparison."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "primer:system-design/scaling-tradeoffs",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Bottleneck-first scaling order, queues, RPO and RTO, observability, cost as a requirement.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-modeling-001",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Computes write load on one partition under a skewed tenant: 7,700 versus 2,000 capacity.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-scaling-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Compares keys moved by modulo and rendezvous hashing when a node is added.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict-output Python; code supplied."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-scaling-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders a live migration to a sharded store: dual write, backfill, verify, move reads.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-scaling-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads a load-test table to find the saturated resource.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-scaling-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Queueing and headroom: why 50 percent utilisation is not waste.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:sysdesign-modeling-007",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Fan-out strategy under follower skew.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:redis-ha-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "A multi-key script needs hash tags after moving to Redis Cluster.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "question:redis-locks-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Which rate limiter enforces a strict rolling-window bound.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-SCALING-PARTITIONING",
+    "resource": "exercise:exercise-py-token-bucket",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a token bucket with an injected clock.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single process; no distributed state."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Breaker states, how a slow dependency exhausts callers, queue growth, worked examples, backpressure transfer (section titles read).",
+    "mode": "guided",
+    "confidence": "automated",
+    "limits": "Body not read in full."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "lesson:distributed-systems-basics",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Availability of dependency chains with a worked example of reaching 99.95 percent; Little law section read.",
+    "mode": "guided",
+    "confidence": "automated",
+    "limits": "Body not read in full."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "exercise:exercise-py-retry-backoff",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a retry decorator with exponential backoff, non-retryable exceptions and propagation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "No jitter, timeout or breaker."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:patterns-creational-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open LLD of retry, circuit breaker and timeout decorators: order, retry safety, breaker state machine.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:patterns-behavioral-003",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open: four production symptoms of an in-process observer (leak, synchronous failure, phantom email, ordering).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: reframe active-active as RTO and RPO, options and invariants that cannot have two writers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:sysdesign-estimation-003",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Size a fleet to survive a lost zone.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:sysdesign-estimation-006",
+    "dimensions": [
+      "C",
+      "D",
+      "F"
+    ],
+    "teaches": "In-flight requests during a downstream slowdown.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:sysdesign-estimation-011",
+    "dimensions": [
+      "C",
+      "D"
+    ],
+    "teaches": "Probability a fan-out page fails.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:arch-boundaries-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Availability cost of five synchronous dependencies.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:redis-locks-002",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads logs showing a lease expiring during an 11.6 second GC pause; fencing token.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with logs."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:redis-ha-006",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "G"
+    ],
+    "teaches": "Partition behaviour of a cluster across zones.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "question:patterns-behavioral-012",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: notification dispatcher with per-channel bulkheads, idempotent delivery, classified failures.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "lesson:money-in-software",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Why money needs exact decimals, rounding modes, worked three-way split without losing a cent, guided practice (section titles read).",
+    "mode": "guided",
+    "confidence": "automated",
+    "limits": "Body not read in full."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "primer:financial/ledger-integrity",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Append-only double-entry ledger, derived balances, reversal for correction.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and first bullets read."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "comparison:float-vs-decimal",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Binary floating point versus decimal for money; failure by cent drift against the ledger.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One comparison."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements an immutable Money value object with currency checks and equality.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python only."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "exercise:exercise-py-allocate",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Largest-remainder allocation so shares sum exactly to the total.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python only."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "exercise:exercise-sql-reconciliation",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Reconciliation query reporting missing and mismatched references between ledger and bank.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Two tables, one pair per reference."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-004",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open: ledger invariants and why balances are derived.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: per-currency balance with FX position accounts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-003",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: idempotent postings in the same transaction as entries.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-accrual-001",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: correcting three months of mis-rounded accruals with adjusting entries and deterministic recalculation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-precision-007",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: where binary floating point is acceptable and where booked amounts need exact decimals.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert-level design review; self-assessed."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "SQL check for unbalanced transactions per currency.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-001",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Classifies reconciliation breaks (timing, duplicate).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-ledger-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Ordering of a ledger cut-over with control totals.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:financial-accrual-006",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Finds the BigDecimal divide scale defect that makes interest low.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "question:patterns-applied-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open LLD of a double-entry ledger module.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "primer:system-design/scaling-tradeoffs",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Bullets on security in design, observability (golden signals) and cost and operational complexity as requirements.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Three bullets among seven."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: cost and operational burden of active-active versus RTO and RPO driven options.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Cost is covered for one case only."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:sysdesign-scaling-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Utilisation headroom versus cost.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:redis-ha-003",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Reviews operability of a Redis deployment drifting from cache to store.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:sysdesign-scaling-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Operational steps of a zero-downtime migration with reversible steps.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering."
+  },
+  {
+    "competency": "C-SD-OPERABILITY-SECURITY-COST",
+    "resource": "question:redis-locks-006",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Session design with revocation (a security requirement).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "primer:system-design/full-designs",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Shape of a 45-minute design: clarify, estimate, API and data, high-level, deep dive; narrate trade-offs; revisit assumptions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet primer."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:sysdesign-scaling-003",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: structuring and narrating a 45-minute design, trade-off narration.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; written, not spoken."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:sysdesign-scaling-008",
+    "dimensions": [
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: weighs active-active options against RTO, RPO, cost and invariants.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:arch-styles-003",
+    "dimensions": [
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: compares options and states what evidence changes the recommendation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:sysdesign-modeling-003",
+    "dimensions": [
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: store choice from access patterns with numbers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:sysdesign-estimation-008",
+    "dimensions": [
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: clarifying questions that change the design.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:patterns-behavioral-013",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open LLD: job scheduler API with leases and misfire handling.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Expert; self-assessed."
+  },
+  {
+    "competency": "C-SD-TRADEOFF-COMMUNICATION",
+    "resource": "question:patterns-applied-010",
+    "dimensions": [
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open LLD: idempotency-key store.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  }
+]
