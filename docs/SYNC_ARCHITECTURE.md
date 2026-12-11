@@ -143,7 +143,8 @@ A new `sync` object store in each profile database (structure version 4) holds:
 
 | Key | Content |
 | --- | --- |
-| `meta` | `{userId, revision, epoch, lastSyncAt, pendingOpId?, state}` |
+| `meta` | `{userId, enabled, revision, epoch, syncedGeneration, lastSyncAt?, epochMismatch?}` |
+| `pending` | A push whose outcome is unknown: `{opId, expectedRevision, expectedEpoch, generation, envelope}` |
 | `base` | the last envelope both sides acknowledged (the common ancestor) |
 | `tombstones` | local deletions not yet known to be in the cloud, plus those received |
 | `conflicts` | open conflicts awaiting review |
@@ -242,9 +243,9 @@ review (P6.1.8). Until then:
    A stale revision raises `stale_revision`. The client then pulls, merges again and retries,
    with a bounded number of attempts.
 4. **Acknowledge.** Store the pushed envelope as the new base, with its revision, and clear
-   `pendingOpId`.
+   a `pending` record.
 
-**A lost response.** The client stores `op_id` as `pendingOpId` before sending. After a timeout or
+**A lost response.** The client stores the push (its `op_id`, expected revision and payload) as `pending` before sending. After a timeout or
 a reload, it retries with the same `op_id`. If the earlier request committed, the database
 returns the committed revision instead of applying the change twice.
 

@@ -51,7 +51,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | Done |
 | P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | Done |
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | Done |
-| P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | |
+| P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | Done |
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | |
 | P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | |
 | P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | |
@@ -221,6 +221,49 @@ the local stack)**
   (P6.1.9) therefore use local test identities, with sessions created through the local
   authentication API.
 
+## P6.1.6 decisions
+
+**The round** (`src/app/sync/engine.ts`, `syncOnce`)
+- A sync round is: retry a pending push, pull, three-way merge against the stored base, apply
+  locally under the generation check, then push with compare-and-swap.
+- The engine has no React and no Supabase import. The cloud side is the `Remote` interface
+  (`remote.ts`), so the same rules are tested against an in-memory model of the database
+  functions and against the local stack.
+
+**Consent.** Nothing is uploaded until the learner enables sync. The first sync needs explicit
+consent. A new epoch (a cloud reset from another device) stops automatic sync until the learner
+consents again. A stale device therefore cannot restore reset history.
+
+**A lost response.** The push is stored as a `pending` record before it is sent, with its
+`op_id`, expected revision and payload. It is retried with the same id, and the database's
+idempotency record returns the committed revision. `pending` replaces the planned
+`pendingOpId` field.
+
+**Contention.** On `stale_revision` the pending push is dropped, and the round pulls and merges
+again (at most 4 rounds). The engine applies a cloud result only if no learner write happened
+meanwhile (the generation check). Otherwise it starts the round again.
+
+**Settings and pushes**
+- Device settings (theme, last export) are never sent: the envelope carries shared settings only.
+- A push is skipped when the merged envelope equals the cloud copy.
+
+**Limits and errors**
+- A snapshot above 5 MiB stays on the device, and the learner is told. Nothing is cut.
+- Remote data from a newer app version is never written over.
+
+**Scheduling** (`scheduler.ts`)
+- Triggers: changes (debounced 30 s), start, `online`, tab visible, Sync now.
+- Retries use backoff of 2, 4, 8, 16 and 32 s with ±20 % jitter, then the state becomes "failed".
+- One tab per profile through Web Locks (`ifAvailable`). Without Web Locks, compare-and-swap
+  keeps concurrent tabs safe.
+- A BroadcastChannel tells other tabs of the same profile to reload what is stored.
+- A round that finishes after a profile switch updates nothing on screen.
+
+**Tests**
+- Unit tests cover scenarios A–G and I–K with an in-memory cloud model, plus an edit during sync
+  and the size limit.
+- Against the local stack, the tests cover two devices racing and a lost response.
+
 ## Continuation point
 
-The next package is P6.1.6 (the sync engine).
+The next package is P6.1.7 (backups, restore, reset and deletion).

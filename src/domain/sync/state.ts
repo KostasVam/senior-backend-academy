@@ -16,14 +16,24 @@ export interface SyncMeta {
   /** The local write generation that `base` reflects; a larger current generation means changes are pending. */
   syncedGeneration: number
   lastSyncAt?: number
-  /** Operation id of a push whose outcome is unknown; retried with the same id. */
-  pendingOpId?: string
   /** Set when the cloud epoch moved past ours: automatic sync stops until the learner chooses. */
   epochMismatch?: number
 }
 
+/** A push whose outcome is unknown (the response may have been lost): retried with the same id and payload. */
+export interface PendingPush {
+  opId: string
+  expectedRevision: number
+  expectedEpoch: number
+  /** The local generation the envelope reflects. */
+  generation: number
+  envelope: CloudEnvelope
+  backupReason?: 'before-conflict'
+}
+
 export interface SyncRecords {
   meta?: SyncMeta
+  pending?: PendingPush
   /** The last envelope both sides acknowledged: the common ancestor of the next merge. */
   base?: CloudEnvelope
   /** Deletions on this device, and those received; cleared only by a new epoch. */

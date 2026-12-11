@@ -221,6 +221,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       base,
       tombstones,
       conflicts,
+      pending,
     ] = await Promise.all([
       get('attempts'),
       get('sessions'),
@@ -236,6 +237,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
       sync.get('base'),
       sync.get('tombstones'),
       sync.get('conflicts'),
+      sync.get('pending'),
     ])
     await tx.done
     const snapshot: Snapshot = {
@@ -256,6 +258,7 @@ export class IndexedDbAdapter implements PersistenceAdapter {
     }
     if (meta) records.meta = meta as NonNullable<SyncRecords['meta']>
     if (base) records.base = base as NonNullable<SyncRecords['base']>
+    if (pending) records.pending = pending as NonNullable<SyncRecords['pending']>
     return { snapshot, generation: (generation as number | undefined) ?? 0, sync: records }
   }
 

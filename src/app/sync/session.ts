@@ -15,6 +15,7 @@ import {
   storedSession,
   type Account,
 } from './auth'
+import { startScheduler, stopScheduler, syncNow } from './scheduler'
 import { setSyncStatus, useSyncStatus } from './status'
 
 let started = false
@@ -75,7 +76,39 @@ async function restore(): Promise<void> {
     })
     return
   }
-  setSyncStatus({ state: valid === 'offline' ? 'offline' : 'disabled' })
+  const { sync } = await currentAdapter().adapter.readForSync()
+  if (!sync.meta?.enabled) {
+    setSyncStatus({ state: valid === 'offline' ? 'offline' : 'disabled', conflicts: sync.conflicts.length })
+    return
+  }
+  setSyncStatus({
+    state: valid === 'offline' ? 'offline' : 'pending',
+    lastSyncAt: sync.meta.lastSyncAt,
+    revision: sync.meta.revision,
+    conflicts: sync.conflicts.length,
+  })
+  startScheduler()
+}
+
+/**
+ * Turns sync on for the open account profile, with the learner's explicit consent to upload this
+ * profile's progress. Also used to continue after a cloud reset (a new epoch).
+ */
+export async function enableSync(): Promise<void> {
+  const outcome = await syncNow({ consent: true })
+  if (outcome && outcome.kind !== 'auth-required' && outcome.kind !== 'needs-consent') startScheduler()
+}
+
+/** Stops syncing this profile. Local progress and the cloud copy are both kept. */
+export async function disableSync(): Promise<void> {
+  stopScheduler()
+  const { adapter } = currentAdapter()
+  for (;;) {
+    const { generation, sync } = await adapter.readForSync()
+    if (!sync.meta) break
+    if (await adapter.commitSync(generation, { meta: { ...sync.meta, enabled: false }, pending: undefined })) break
+  }
+  setSyncStatus({ state: 'disabled', message: undefined })
 }
 
 export async function signIn(): Promise<void> {
@@ -87,6 +120,7 @@ export async function chooseFirstSignIn(choice: FirstSignInChoice | 'cancel'): P
   const account = useSyncStatus.getState().firstSignIn
   if (!account) return
   setSyncStatus({ firstSignIn: undefined })
+  stopScheduler()
   if (choice === 'cancel') {
     await signOutHere()
     setSyncStatus({ state: currentAdapter().profile ? 'auth-required' : 'local-only' })
@@ -99,6 +133,7 @@ export async function chooseFirstSignIn(choice: FirstSignInChoice | 'cancel'): P
 
 /** Signs out on this device and returns to the anonymous profile. */
 export async function signOut(removeLocalCopy: boolean): Promise<void> {
+  stopScheduler()
   await signOutHere()
   await leaveAccount(removeLocalCopy)
   setSyncStatus({

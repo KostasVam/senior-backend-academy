@@ -63,7 +63,7 @@ The ownership checks in the database do.
 | Threat | Control | Kind | Verified by |
 | --- | --- | --- | --- |
 | Concurrent writes from two devices | Compare-and-swap on `(revision, epoch)` in one `UPDATE … WHERE`. A stale writer must pull and merge. | Integrity | pgTAP plus concurrency integration test |
-| A lost response | A persisted `pendingOpId`. Idempotent retry. | Integrity | Integration test plus Scenario I |
+| A lost response | A persisted `pending` push with its `op_id`. Idempotent retry. | Integrity | Integration test plus Scenario I |
 | A stale offline device resurrects deleted data | Three-way merge with the base, plus content-hash tombstones. An epoch check stops automatic sync after a reset. | Integrity | Unit tests plus Scenarios E and F |
 | An old client overwrites newer-format data | `readEnvelope` refuses a newer data version or sync format, and the client stops writing. The database refuses a `data_version` lower than the stored one. | Integrity | Unit tests plus pgTAP plus Scenario J |
 
