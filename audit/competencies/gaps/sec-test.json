@@ -72,7 +72,7 @@
       "H",
       "I"
     ],
-    "evidence": "Searched the security modules, primers, lessons and concept registry, and after the review also designs and other modules. Fragments exist: design-job-scheduler (tenant-scoped jobs, per-tenant quotas, a noisy-neighbour injection), distsys-scaling-006 (tenant placement and moves), identity-access key points on tenant-scoped data access, and two productionImplications sentences. No resource treats isolation structurally across queries, caches, queues, jobs and indexes, or asks for tests that attempt cross-tenant access; security-identity-005 is a single line-select item about one missing ownership check. This gap, GAP-DESIGN-TENANT-ISOLATION (7A) and the tenant stage of GAP-SEC-NO-EXECUTABLE-PRACTICE (7D) form one strand. Corrected after the independent model review (docs/PART6_2_REPORT.md).",
+    "evidence": "Searched the security modules, primers, lessons and concept registry, and after the review also designs and other modules. Fragments exist: design-job-scheduler (tenant-scoped jobs, per-tenant quotas, a noisy-neighbour injection), distsys-scaling-006 (tenant placement and moves), identity-access key points on tenant-scoped data access, and two productionImplications sentences. No resource treats isolation structurally across queries, caches, queues, jobs and indexes, or asks for tests that attempt cross-tenant access; security-identity-005 is a single line-select item about one missing ownership check. This gap, GAP-DESIGN-TENANT-ISOLATION (7A) and the tenant stage of GAP-SEC-NO-EXECUTABLE-PRACTICE (7D) form one strand. Corrected after the independent model review (docs/PART6_2_REPORT.md). Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): further fragments that do not change the conclusion: idempotency keys scoped per caller in design-idempotency-service and design-payment-processing, row-level security as defence in depth in security-attacks-001, and a mutable default leaking one tenant's data in python-object-001.",
     "inspected": [
       "question:security-identity-005",
       "question:security-identity-006",
@@ -81,7 +81,11 @@
       "concept:authentication-and-authorization",
       "lesson:security-core-principles",
       "design:design-job-scheduler",
-      "question:distsys-scaling-006"
+      "question:distsys-scaling-006",
+      "design:design-idempotency-service",
+      "design:design-payment-processing",
+      "question:security-attacks-001",
+      "question:python-object-001"
     ],
     "priority": "high",
     "rationale": "High: essential Senior competency and the first OWASP category; the fragments do not add up to a method the learner can apply. Teaching comes first in the strand (this gap), then the design, then the executable stage.",
@@ -97,8 +101,15 @@
     "confidence": "inspected",
     "phase": "7A",
     "home": "7.0",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-tenant-isolation",
+      "question:security-identity-013",
+      "question:security-identity-015",
+      "question:security-identity-017"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): B, C and I are delivered (lesson with an RLS reproduction on PostgreSQL 17.2; open questions 013 and 015). E (executable isolation in rest-api) is planned for Part 7D and H (transfer) remains; the strand continues 7.0 -> 7D -> 7A."
   },
   {
     "id": "GAP-SEC-KEY-ROTATION-NOT-TAUGHT",
@@ -141,8 +152,14 @@
     "confidence": "inspected",
     "phase": "7B",
     "home": "7.0",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-signing-key-rotation",
+      "question:security-identity-012",
+      "question:security-identity-014"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A and B are taught (lesson with a worked inconsistent-cache incident; unknown kid leads to a bounded refetch, never acceptance). 012 also assesses diagnosis."
   },
   {
     "id": "GAP-SEC-OAUTH-OIDC-THIN",
@@ -161,11 +178,9 @@
     "missing": [
       "A",
       "B",
-      "C",
-      "G",
-      "I"
+      "G"
     ],
-    "evidence": "Primer and flashcards are not linked to any registry concept for OAuth. Questions security-identity-001, 002 and 007 are ordering, multi-select and single choice. No item asks the learner to choose a grant for a web, mobile or service client, to list the validations a resource server must do from memory, or to explain redirect manipulation or token confusion.",
+    "evidence": "Primer and flashcards are not linked to any registry concept for OAuth. Questions security-identity-001, 002 and 007 are ordering, multi-select and single choice. No item asks the learner to choose a grant for a web, mobile or service client, to list the validations a resource server must do from memory, or to explain redirect manipulation or token confusion. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): corrected: security-identity-002 exercises audience and algorithm checks, -001 explains state and the front and back channels, and -003 is an open written answer on revocation, so C and I are partly present. Still no open item on choosing a flow per client type or on resource-server validation, and no concept or lesson.",
     "inspected": [
       "primer:security/identity-access",
       "question:security-identity-001",
@@ -187,11 +202,21 @@
     "verification": "Check flow and validation claims against RFC 6749, RFC 7636, RFC 9700 and the OpenID Connect Core specification.",
     "complexity": "medium",
     "limitations": "Candidates networking-transport-001, 013, 014, lesson the-life-of-a-request and visualizer request-lifecycle were checked by title and prompt only; they concern TLS, not OAuth.",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "phase": "7A",
     "home": "7.0",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:security-oauth-and-oidc",
+      "concept:oauth-and-openid-connect",
+      "question:security-identity-010",
+      "question:security-identity-011",
+      "question:security-identity-016",
+      "question:security-identity-018",
+      "question:security-identity-019"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A and B are taught (lesson with a worked code-flow trace) and G is assessed (010, choosing flows per client). Reviewed by a second model in three passes. Production auth in a project stays out of scope."
   },
   {
     "id": "GAP-SEC-THREAT-MODEL-METHOD",

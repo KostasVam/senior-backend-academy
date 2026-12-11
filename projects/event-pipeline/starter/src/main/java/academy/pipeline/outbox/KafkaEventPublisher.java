@@ -27,6 +27,9 @@ public class KafkaEventPublisher implements EventPublisher {
     @Override
     public void publish(OutboxRow row) {
         try {
+            // Stage "operate": send the row's correlation id, traceparent and tracestate with the
+            // record, as the headers LogContext.CORRELATION_HEADER, TRACEPARENT_HEADER and
+            // TRACESTATE_HEADER (only those that are not null).
             kafka.send(topic, row.key(), row.payload()).get(15, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -132,7 +132,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-FAILOVER-PROMOTION",
       "GAP-DESIGN-MULTI-REGION",
@@ -147,6 +147,7 @@
     "title": "Design partitioning schemes and handle rebalancing and hot keys",
     "description": "Choosing partition keys and strategies (hash, range, consistent hashing), anticipating skew, cross-partition operations and resharding costs.",
     "observable": "Can select a key for an access pattern, predict hot spots and describe a safe path to repartition live data.",
+    "boundary": "The partition scheme itself: key choice, hash, range or consistent hashing, skew and rebalancing.",
     "prerequisites": [],
     "related": [
       "C-DIST-REPLICATION-QUORUMS"
@@ -218,16 +219,16 @@
     "coverage": {
       "A": "taught",
       "B": "introduced",
-      "C": "introduced",
-      "D": "introduced",
-      "E": "mentioned",
-      "F": "introduced",
+      "C": "mentioned",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "mentioned",
       "G": "introduced",
       "H": "missing",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DIST-CLOCKS-ORDERING-PRACTICE",
       "GAP-INCIDENT-LEASE-FENCING"

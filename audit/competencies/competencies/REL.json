@@ -195,6 +195,7 @@
     "title": "Establish root and contributing causes from evidence without stopping at the first trigger",
     "description": "Covers timeline reconstruction, distinguishing trigger, cause and amplifier, testing hypotheses against data and avoiding single-cause and blame-based explanations.",
     "observable": "Writes a causal account of an incident that separates trigger from latent conditions and identifies which claims are evidenced.",
+    "boundary": "Builds an evidenced causal account from incident data, separating trigger, latent conditions and amplifiers and marking evidence against inference. It ends at the causal account; writing the postmortem and owning actions belong to C-REL-POSTMORTEM-LEARNING.",
     "prerequisites": [
       "C-REL-INCIDENT-RESPONSE-MITIGATION"
     ],
@@ -241,6 +242,7 @@
     "title": "Write and run blameless postmortems that produce prioritised, owned follow-up actions",
     "description": "Covers blameless framing, useful structure, action quality and ownership, and tracking whether actions reduce recurrence.",
     "observable": "Produces a postmortem with impact, causes, detection and response gaps, and actions that are specific and owned.",
+    "boundary": "Turns a causal account into a blameless written postmortem and selects, owns and tracks actions until recurrence falls. Performing the analysis belongs to C-REL-ROOT-CAUSE-ANALYSIS.",
     "prerequisites": [
       "C-REL-ROOT-CAUSE-ANALYSIS"
     ],
@@ -260,9 +262,7 @@
       "monzo-framework",
       "dropbox-ladder"
     ],
-    "concepts": [
-      "code-review"
-    ],
+    "concepts": [],
     "coverage": {
       "A": "taught",
       "B": "introduced",
@@ -288,6 +288,7 @@
     "title": "Apply timeouts, retries, circuit breakers, load shedding and bulkheads without creating retry storms",
     "description": "Covers deadline propagation, bounded and jittered retries, idempotency requirements, breakers, isolation of resource pools and graceful degradation.",
     "observable": "Configures resilience for a dependency call and predicts how the settings behave under slow and failing dependencies.",
+    "boundary": "Configures and composes the stateful protections around one dependency (circuit breakers, bulkheads, fallbacks, decorator order) and predicts their behaviour. Timeout and retry values belong to C-NET-TIMEOUTS-RETRIES; admission control and shedding to C-CONC-BACKPRESSURE-AND-OVERLOAD.",
     "prerequisites": [],
     "related": [
       "C-REL-INCIDENT-RESPONSE-MITIGATION",
@@ -325,7 +326,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-TENANT-ISOLATION",
       "GAP-PROJECT-TRACING-LOGGING"

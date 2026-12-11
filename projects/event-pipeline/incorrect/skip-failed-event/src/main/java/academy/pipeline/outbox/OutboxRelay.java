@@ -55,7 +55,7 @@ public class OutboxRelay {
             if (!locked) {
                 return 0; // another relay is running; it keeps the order
             }
-            List<OutboxRow> batch = jdbc.sql("select id, event_id, aggregate_id as \"key\", payload, attempts from outbox where status = 'PENDING' order by id limit :n")
+            List<OutboxRow> batch = jdbc.sql("select id, event_id, aggregate_id as \"key\", payload, attempts, correlation_id, traceparent, tracestate from outbox where status = 'PENDING' order by id limit :n")
                     .param("n", settings.batchSize())
                     .query(OutboxRow.class)
                     .list();
@@ -89,9 +89,11 @@ public class OutboxRelay {
                 .param("id", row.id())
                 .update();
         if (park) {
-            LOG.error("Outbox event {} parked as FAILED after {} attempts: {}", row.eventId(), attempts, message);
+            LOG.atError().addKeyValue("correlationId", row.correlationId())
+                    .log("Outbox event {} parked as FAILED after {} attempts: {}", row.eventId(), attempts, message);
         } else {
-            LOG.warn("Outbox event {} not published (attempt {}): {}", row.eventId(), attempts, message);
+            LOG.atWarn().addKeyValue("correlationId", row.correlationId())
+                    .log("Outbox event {} not published (attempt {}): {}", row.eventId(), attempts, message);
         }
     }
 }

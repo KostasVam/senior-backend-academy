@@ -1,8 +1,8 @@
 {
   "format": "sba-project-verification",
   "project": "event-pipeline",
-  "specRev": 1,
-  "ranAt": "2026-12-08T13:17:54.511Z",
+  "specRev": 2,
+  "ranAt": "2026-12-11T21:59:06.513Z",
   "environment": {
     "os": "Windows_NT 10.0.22000",
     "node": "24.14.0",
@@ -11,7 +11,7 @@
   },
   "runner": "maven",
   "starter": {
-    "fingerprint": "f5bd2cb7271def548f58ec12166f7e8b34065f4806a896282eda1c95666dbfa0",
+    "fingerprint": "4a3c83fe72d8fe92afa6620fa91c51de4a91a004411abe8777da0661eeef2fcc",
     "checks": [
       "compiled",
       "tested"
@@ -48,6 +48,34 @@
       },
       {
         "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+        "outcome": "failed"
+      },
+      {
+        "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
         "outcome": "failed"
       },
       {
@@ -109,11 +137,47 @@
       {
         "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
         "outcome": "failed"
+      },
+      {
+        "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceParentTest.parsesAValidTraceparent",
+        "outcome": "failed"
+      },
+      {
+        "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+        "outcome": "failed"
       }
     ]
   },
   "reference": {
-    "fingerprint": "84694d71c4ba642348268e071031b9eed717ee904af1e0c7927bb4d6286ac457",
+    "fingerprint": "a63ef8673f8c4919f26f9447f6be5afc684f25488a4db138dd627f2dfb6809c5",
     "checks": [
       "compiled",
       "tested",
@@ -154,6 +218,34 @@
         "outcome": "passed"
       },
       {
+        "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+        "outcome": "passed"
+      },
+      {
+        "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+        "outcome": "passed"
+      },
+      {
         "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
         "outcome": "passed"
       },
@@ -211,6 +303,42 @@
       },
       {
         "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceParentTest.parsesAValidTraceparent",
+        "outcome": "passed"
+      },
+      {
+        "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
         "outcome": "passed"
       }
     ]
@@ -259,6 +387,34 @@
           "outcome": "failed"
         },
         {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
+        },
+        {
           "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
           "outcome": "passed"
         },
@@ -316,6 +472,211 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "drop-relay-headers",
+      "fingerprint": "af8a475d9c31319c4093544cfbd3d07f93bdb0d144263185d35a9a7384c04d71",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -323,7 +684,7 @@
     },
     {
       "id": "dual-write",
-      "fingerprint": "be5d0241347bd38112ef7b1cf08718c954994bcb50604778386215dc701bbe23",
+      "fingerprint": "53bcd42424aa665b958b6832c635a83147339ffc55f1e63c495dd927021788a9",
       "checks": [
         "compiled",
         "tested",
@@ -362,6 +723,34 @@
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
           "outcome": "failed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
         },
         {
           "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
@@ -422,13 +811,387 @@
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
           "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "listener-leaks-context",
+      "fingerprint": "4577eb5638be1170167e90a6d1ddfc91979d712cb1682926a906bd57fdc724c2",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "failed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
+        }
+      ],
+      "rejected": true
+    },
+    {
+      "id": "log-raw-payload",
+      "fingerprint": "8341ab8263a0bdbc282697ed21fa0420fab79012c4426694d1e615fa65b5a235",
+      "checks": [
+        "compiled",
+        "tested",
+        "incorrect-rejected"
+      ],
+      "compiled": true,
+      "tests": [
+        {
+          "name": "ConsumerTest.appliesAPlacedOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.appliesEveryEventOfTheSameOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.ignoresADuplicateEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "ConsumerTest.rejectsAMessageThatCanNeverBeProcessedAndStoresNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.appliesEachEventOnceDespiteDuplicatePublication",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.keepsTheOrderOfEachOrdersEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing",
+          "outcome": "passed"
+        },
+        {
+          "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aCommittedOrderHasItsOutboxRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRejectedOperationRecordsNoEvent",
+          "outcome": "passed"
+        },
+        {
+          "name": "OutboxAtomicityTest.aRolledBackOrderLeavesNothing",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.deliversAfterTheBrokerWasUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.keepsAFailedEventPendingAndRetriesIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.neverParksAnEventWhileTheBrokerIsUnavailable",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.parksAnEventThatCanNeverBePublishedAndMovesOn",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesAgainAfterACrashBetweenSendAndMark",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesPendingEventsAndMarksThem",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.publishesWhatWasCommittedBeforeARestart",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.stopsAtAFailureSoLaterEventsCannotOvertakeIt",
+          "outcome": "passed"
+        },
+        {
+          "name": "RelayTest.twoRelaysNeverPublishOutOfOrder",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsConsumerProgressAndSkippedDuplicates",
+          "outcome": "passed"
+        },
+        {
+          "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
         }
       ],
       "rejected": true
     },
     {
       "id": "mark-before-send",
-      "fingerprint": "107d6e76810a603fb0b9a47b1859907f4e6acd8fbe7714ea7277303dd17e6d80",
+      "fingerprint": "f7bddee68d32a591da35e780efc3001c914dedc08e067d7aaa89ac5eefa79c7c",
       "checks": [
         "compiled",
         "tested",
@@ -466,6 +1229,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -526,6 +1317,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -574,6 +1401,34 @@
           "outcome": "failed"
         },
         {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
+        },
+        {
           "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
           "outcome": "passed"
         },
@@ -631,6 +1486,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -638,7 +1529,7 @@
     },
     {
       "id": "outbox-own-transaction",
-      "fingerprint": "b8a98e82a951c2719dbc4d8ec84b454aba0ea246657d63988cb68fba21b154b2",
+      "fingerprint": "a59c03c61ce5f6aeeb84e6176822864b33fac543bfd546aa0882f8915b547ce3",
       "checks": [
         "compiled",
         "tested",
@@ -676,6 +1567,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -736,6 +1655,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -743,7 +1698,7 @@
     },
     {
       "id": "parallel-relays",
-      "fingerprint": "65545b11d6d417514d5e090b01307c6a072485d74d2dd071c685832856a51281",
+      "fingerprint": "2ba07915f3f3698ea93d1b0b4ba10b735517ffb8585438393dc5797f8765ca81",
       "checks": [
         "compiled",
         "tested",
@@ -781,6 +1736,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -841,6 +1824,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -848,7 +1867,7 @@
     },
     {
       "id": "parks-during-outage",
-      "fingerprint": "cbadd33cba3e5576b1e816d0a53affc137b8775e0c82e80d2a96f90d21dba865",
+      "fingerprint": "9f1265834c21408c63b91a43a04872dd58efa18e098b2f7484f7a590b5364d6f",
       "checks": [
         "compiled",
         "tested",
@@ -886,6 +1905,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -946,6 +1993,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -991,7 +2074,35 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
-          "outcome": "failed"
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
+          "outcome": "passed"
         },
         {
           "name": "OutboxAtomicityTest.aCancellationAddsItsOwnEventAfterThePlacement",
@@ -1051,6 +2162,42 @@
         },
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
           "outcome": "passed"
         }
       ],
@@ -1058,7 +2205,7 @@
     },
     {
       "id": "retry-forever",
-      "fingerprint": "8b0d3ba3830b5e3db876f763af016f9eb2c465e9e9c201469932da77c644132e",
+      "fingerprint": "2cdf5886ff1174496209f3ddeb1c994070b5c981a2616f2ee48af8b7631f1822",
       "checks": [
         "compiled",
         "tested",
@@ -1096,6 +2243,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -1157,13 +2332,49 @@
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
           "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
         }
       ],
       "rejected": true
     },
     {
       "id": "skip-failed-event",
-      "fingerprint": "72dd27925315c3d2ed9a4d1bd24e8ff3b20bcdddf3f2c548127c1e48dbae0246",
+      "fingerprint": "6c856491894e695d68fbe710c1f0410046f7ca26f74908e2825be56300bc51bc",
       "checks": [
         "compiled",
         "tested",
@@ -1201,6 +2412,34 @@
         },
         {
           "name": "EndToEndTest.recoversAfterAConsumerCrashBeforeTheOffsetCommit",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.forwardsTheTracestateOnlyWithAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.keepsAReceivedCorrelationIdAndRestoresTheMdcOnClose",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.replacesAMissingOrUnsafeCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theFilterRestoresTheMdcAfterEachRequest",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogContextTest.theListenerRestoresTheMdcAfterEachRecord",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.keepsTheSafeFieldsAndMasksEverythingElse",
+          "outcome": "passed"
+        },
+        {
+          "name": "LogRedactionTest.logsOnlyTheLengthOfAPayloadItCannotRead",
           "outcome": "passed"
         },
         {
@@ -1262,6 +2501,42 @@
         {
           "name": "StatusTest.reportsTheOutboxBacklogItsAgeAndParkedEvents",
           "outcome": "failed"
+        },
+        {
+          "name": "TraceContextTest.aFailedSendLogsNoRecordContents",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.startsANewTraceWhenTheTraceparentIsMissingOrInvalid",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theConsumerLogsTheProducersCorrelationId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theCustomerEmailNeverAppearsInTheLogs",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceContextTest.theTraceparentSurvivesTheRelayWithANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aChildKeepsTheTraceIdAndGetsANewParentId",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.aNewTraceHasValidRandomIds",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.parsesAValidTraceparent",
+          "outcome": "passed"
+        },
+        {
+          "name": "TraceParentTest.rejectsAMissingOrInvalidTraceparent",
+          "outcome": "passed"
         }
       ],
       "rejected": true

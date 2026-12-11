@@ -535,7 +535,7 @@
     ],
     "teaches": "Chooses the complete induction argument for the doubling-copy formula.",
     "mode": "independent",
-    "limits": "Recognition of a proof, not writing one. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Single choice: judge which of five arguments is a complete induction proof of the doubling-buffer sum. Evaluates proof structure rather than writing a proof, and covers induction only, not sets, graphs, counting or probability.",
     "confidence": "semantic"
   },
   {
@@ -761,13 +761,12 @@
   {
     "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
     "resource": "question:algorithms-structures-012",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Properties a table hash must provide (deterministic, fixed range, even spread, collisions unavoidable).",
     "mode": "independent",
-    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of true statements about a hash function (deterministic, fixed range, spread, collisions unavoidable). Checks recall of properties; no collision analysis, partition-key choice or skew reasoning.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
@@ -822,17 +821,6 @@
     "confidence": "semantic"
   },
   {
-    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
-    "resource": "exercise:exercise-py-top-k",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Hash-map counting and top-k selection.",
-    "mode": "independent",
-    "limits": "Covers hash-based grouping only; there is no exercise on partition keys or collisions.",
-    "confidence": "semantic"
-  },
-  {
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
     "resource": "lesson:hardware-memory-hierarchy-and-storage",
     "dimensions": [
@@ -872,13 +860,12 @@
   {
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
     "resource": "question:algorithms-complexity-013",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Orders access latency from registers to the network.",
     "mode": "independent",
-    "limits": "Ordering is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Ordering of registers, caches, memory, SSD, network by latency. Checks recall of orders of magnitude only; no prediction of cache or memory-ordering effects on a program.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
@@ -928,14 +915,12 @@
     "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
     "resource": "lesson:os-kernel-signals-and-scheduling",
     "dimensions": [
-      "A",
-      "B",
-      "D",
-      "G"
+      "A"
     ],
     "teaches": "Kernel boundary and system calls, file descriptors, shared host kernel, signals and PID 1, CPU scheduling and cgroup throttling; worked example of a container killed on every deploy because PID 1 is a shell.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope. Explains syscall cost and blocking, scheduling and CPU throttling, and says only in one sentence that exceeding a memory limit gets a process killed. No page faults, virtual or resident memory, OOM killer or memory-pressure mechanism. Worked examples are about PID 1 signals and lock ordering, not memory or CPU limits. Embedded practice questions are mapped separately."
   },
   {
     "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
@@ -946,7 +931,7 @@
     ],
     "teaches": "One thread stack and a GC heap: frames pushed and popped, overflow after a bounded depth, reserved versus resident versus live memory.",
     "mode": "guided",
-    "limits": "One thread, tiny sizes, no generations.",
+    "limits": "Senior scope. One thread, tiny sizes (16 KiB stack, 64 KiB heap), no generations, no CPU limits or kernel OOM kill. Page residency is shown only as first-touch faults; four binary predictions.",
     "confidence": "semantic"
   },
   {
@@ -1019,11 +1004,11 @@
     "resource": "lesson:os-kernel-signals-and-scheduling",
     "dimensions": [
       "A",
-      "D"
+      "B"
     ],
     "teaches": "File descriptors and their limit (Too many open files), SIGTERM versus SIGKILL and graceful shutdown.",
     "mode": "guided",
-    "limits": "Signals worked example is about PID 1; no worked example on descriptors.",
+    "limits": "Senior scope. File descriptors, EMFILE and /proc/<pid>/fd are explained, and SIGTERM/SIGKILL shutdown is explained with a worked example. No worked example on descriptors, and nothing on fsync, flush-for-crash-survival or durability (only a production bullet about flushing). Practice questions embedded in the lesson are mapped separately.",
     "confidence": "semantic"
   },
   {
@@ -1064,13 +1049,12 @@
   {
     "competency": "C-CSF-OS-FILES-IO-DURABILITY",
     "resource": "question:java-runtime-016",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Matches descriptors 0, 1, 2 and lowest-free allocation.",
     "mode": "independent",
-    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Matching of descriptor numbers and related items to their meaning for a Linux process. Recognition of terms (0, 1, 2, lowest free descriptor); no durability, page cache or signal reasoning.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-CSF-OS-FILES-IO-DURABILITY",
@@ -1147,19 +1131,18 @@
     ],
     "teaches": "Which IPv4 addresses are private, loopback or link-local (multi-select).",
     "mode": "independent",
-    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Multi-select over seven concrete IPv4 addresses: which are not public. Applies RFC 1918, link-local and loopback ranges including the /12 prefix arithmetic (172.32 is public). No routing, NAT or layer reasoning.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
     "resource": "question:networking-transport-019",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "What NAT rewrites and stores, and why no inbound connection reaches private hosts.",
     "mode": "independent",
-    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of true statements about NAT (translation table, no inbound entry, port sharing). Recognition of how NAT works; no scenario or diagnosis.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
@@ -1186,13 +1169,12 @@
   {
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
     "resource": "question:sre-incidents-010",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Matches dig, ss, curl and tcpdump to the question each answers.",
     "mode": "independent",
-    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Matching of four questions to dig, ss, curl -I, tcpdump. Recognition of which tool answers which question; no output is interpreted and no layered diagnosis is done.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
@@ -1647,13 +1629,12 @@
   {
     "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
     "resource": "question:java-lang-007",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Field.getGenericType keeps the declared type argument even though instances are erased.",
     "mode": "independent",
-    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "True/false: reflection can still read generic types of declarations despite erasure. Checks one fact about the Signature attribute; no code is analysed and no wildcard or bound reasoning.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
@@ -1975,37 +1956,36 @@
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "primer:java-jvm/jvm-runtime",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Stack and heap, Metaspace, class loading and initialisation, tiered JIT, warm-up, off-heap memory versus container limits.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "primer:java-jvm/gc-diagnostics",
     "dimensions": [
       "A",
-      "D",
       "F"
     ],
     "teaches": "Generational hypothesis, G1/ZGC/Parallel, leak signature, heap and thread dumps, JFR, pitfalls (tuning before measuring, raising Xmx for a leak, single dump).",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "lesson:processes-threads-and-jvm-memory",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "F"
+      "B"
     ],
     "teaches": "Worked example: how large can -Xmx be in a 2 GiB container; guided OOMKilled with healthy heap; reference types; pod that restarts every few hours; line that keeps exports alive.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2016,7 +1996,7 @@
     ],
     "teaches": "Stack frames, heap objects outliving frames, GC mark and compact, resident versus live memory.",
     "mode": "guided",
-    "limits": "Simplified single-thread model.",
+    "limits": "Senior scope. Models stack frames, reachability, mark-and-compact and resident versus live memory only. Not covered: warm-up and JIT (explicitly excluded), which memory area an OutOfMemoryError names (only a heap-full OOM appears, with no metaspace or native cases), static or thread roots, reference-chain finding, real collectors. One thread, no object-to-object references.",
     "confidence": "semantic"
   },
   {
@@ -2027,7 +2007,8 @@
     ],
     "teaches": "Stack versus heap by lifetime.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2041,7 +2022,8 @@
     ],
     "teaches": "Open case: heap climbing floor of the sawtooth over five days: live set after GC, heap dump on OOM, dominator tree, comparing two snapshots, JFR old-object sampling, verification. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2055,7 +2037,8 @@
     ],
     "teaches": "Expert open: periodic p99.9 spikes blamed on GC: correlate with GC logs, time to safepoint, cgroup CPU throttling, JFR; success metric. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2068,7 +2051,8 @@
     ],
     "teaches": "Open: slow first minutes after deployment: interpreter, tiered compilation, class loading, readiness warm-up, CDS, rollout surge. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2079,7 +2063,7 @@
     ],
     "teaches": "Expert: G1 log with back-to-back marking cycles from humongous allocations of 2 MB arrays in 4 MB regions.",
     "mode": "independent",
-    "limits": "Logs-metrics recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2091,7 +2075,7 @@
     ],
     "teaches": "Reads a G1 log around a four-second pause caused by promotion outrunning marking and mixed collections.",
     "mode": "independent",
-    "limits": "Logs-metrics recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2103,7 +2087,7 @@
     ],
     "teaches": "Rising live set after Remark and shrinking interval between concurrent cycles as a leak signature; next step is histograms or a dump.",
     "mode": "independent",
-    "limits": "Logs-metrics recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2115,7 +2099,7 @@
     ],
     "teaches": "Reads three thread dumps showing 200 threads blocked on one monitor held across a network call.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2126,7 +2110,7 @@
     ],
     "teaches": "OOMKilled with a healthy heap: heap plus native areas.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2137,7 +2121,7 @@
     ],
     "teaches": "Matches Parallel, ZGC, G1 and Serial to four workloads.",
     "mode": "independent",
-    "limits": "Matching is recognition.",
+    "limits": "Matching workloads to collectors; a choice under constraints, closed.",
     "confidence": "semantic"
   },
   {
@@ -2148,19 +2132,18 @@
     ],
     "teaches": "Expert: receiver type profile and megamorphic call sites explain a benchmark slowing with a third fee type.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "question:java-gc-014",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "A managed-memory leak is reachable but unused objects.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Senior scope; see competency limits.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2170,7 +2153,8 @@
     ],
     "teaches": "Self-check: safepoints and time to safepoint.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
@@ -2180,7 +2164,8 @@
     ],
     "teaches": "Self-check: weak generational hypothesis.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-PYTHON-DATA-MODEL",
@@ -2296,35 +2281,34 @@
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "primer:python/runtime-concurrency",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Refcounting plus cycle collector, GIL and thread safety of compound operations, threads versus processes versus asyncio, TaskGroup, task references, multiprocessing start methods, free-threaded build.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "primer:python/functions-protocols",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Closures, decorators, iterators and generators, context managers.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "lesson:python-data-and-functions",
     "dimensions": [
       "A",
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "Iteration, comprehensions and generators with worked examples.",
     "mode": "guided",
-    "limits": "No asyncio or concurrency content.",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope.",
     "confidence": "semantic"
   },
   {
@@ -2332,24 +2316,23 @@
     "resource": "lesson:python-classes-modules-and-tooling",
     "dimensions": [
       "A",
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "Modules, imports, how CPython runs a file, pytest fixtures and patching.",
     "mode": "guided",
-    "limits": "No asyncio or concurrency content.",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope.",
     "confidence": "semantic"
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "comparison:processes-threads-async",
     "dimensions": [
-      "A",
-      "G"
+      "A"
     ],
     "teaches": "Processes, threads and asyncio compared by what they share and who schedules them.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -2363,7 +2346,8 @@
     ],
     "teaches": "Expert open: concurrency model for a nightly batch of 20,000 files: classify stages, threads or asyncio bounded to 20 for downloads, process pool for CPU parsing, pickling and DB connections, bounded queues, idempotent restart. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -2373,7 +2357,7 @@
     ],
     "teaches": "What the GIL does and does not give (multi-select).",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2385,7 +2369,7 @@
     ],
     "teaches": "Finds the synchronous 400 ms call that stalls the event loop.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2396,30 +2380,29 @@
     ],
     "teaches": "Numeric: thread-pool ceiling is the lower of the Little’s-law limit (32/0.25 s) and the GIL limit.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "question:python-runtime-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Completes bounded asyncio fetching with Semaphore(20), per-request timeout and gather.",
     "mode": "independent",
-    "limits": "Fill-blanks from options; no async exercise runs the code.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "question:python-runtime-007",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Fire-and-forget create_task may be garbage collected.",
     "mode": "independent",
-    "limits": "True/false recognition.",
-    "confidence": "semantic"
+    "limits": "Closed boolean/ordering/matching item; checks a fact or sequence, not application.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -2430,7 +2413,7 @@
     ],
     "teaches": "Review: requests.get inside a coroutine, retries and audit handling.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2442,7 +2425,7 @@
     ],
     "teaches": "Async endpoint calling a sync driver raises every endpoint’s latency; use plain def.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2453,20 +2436,7 @@
     ],
     "teaches": "AsyncSession rules: lazy loading errors, expire_on_commit, awaitable_attrs.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
-    "resource": "question:python-web-006",
-    "dimensions": [
-      "C",
-      "D",
-      "F",
-      "G"
-    ],
-    "teaches": "Expert open: Flask connection errors at peak: 48 pools times 15 against max_connections 200, preload and fork, pool sizing, PgBouncer. Rubric graded.",
-    "mode": "independent",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2477,7 +2447,8 @@
     ],
     "teaches": "Implements a lazy batching generator that works on infinite iterators.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Exercise body not read in full in Part 7.0; mapping retained as recorded."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -2487,7 +2458,8 @@
     ],
     "teaches": "Self-check: gather does not cancel siblings.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
@@ -2497,54 +2469,53 @@
     ],
     "teaches": "Self-check: refcounts and cycle collector.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-SHARED-STATE-AND-RACES",
     "resource": "lesson:concurrency-synchronization-and-thread-pools",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "H"
+      "B"
     ],
     "teaches": "Worked example of fixing a lost update and why volatile does not; condition waits in a loop; guided bounded buffer; applications on lock-per-state, a drifting semaphore and what splitting a lock buys.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope."
   },
   {
     "competency": "C-CONC-SHARED-STATE-AND-RACES",
     "resource": "primer:concurrency/memory-model",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Atomicity, visibility, ordering; data races; safe publication; DCL; thread confinement and immutability first.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-SHARED-STATE-AND-RACES",
     "resource": "primer:concurrency/locks-atomics",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "synchronized, ReentrantLock, CAS, LongAdder, ABA, deadlock, livelock, starvation.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-SHARED-STATE-AND-RACES",
     "resource": "visualizer:java-thread-interleaving",
     "dimensions": [
       "B",
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Step two threads over shared fields: count++ loses an update, synchronized and CAS prevent it, check-then-act constructs twice, opposite monitors deadlock.",
     "mode": "guided",
-    "limits": "Sequentially consistent model only; the visualizer itself says a correct run does not make racy code correct under the JMM.",
+    "limits": "Senior scope. Fixed hand-written steps for five tiny programs; execution is sequentially consistent, so visibility races, reordering and unsafe publication are not shown. The learner predicts an outcome but does not find the race in code or choose the fix from alternatives; check-then-act is shown by the bad and the synchronized version only.",
     "confidence": "semantic"
   },
   {
@@ -2556,7 +2527,7 @@
     ],
     "teaches": "Volatile counter loses increments in a load test; select the lost-update line.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2567,7 +2538,7 @@
     ],
     "teaches": "Check-then-act on a ConcurrentHashMap constructs two sessions; use computeIfAbsent.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2578,7 +2549,7 @@
     ],
     "teaches": "Instance versus static synchronized methods lock different objects, so a shared static count races.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2590,7 +2561,7 @@
     ],
     "teaches": "Review: non-atomic increment on a volatile, cache reload and exception paths in a shared profile cache.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2601,7 +2572,7 @@
     ],
     "teaches": "this escaping from a constructor exposes a half-built object to a callback thread.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2613,7 +2584,7 @@
     ],
     "teaches": "ThreadLocal tenant value survives on a pooled thread when the filter throws.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2627,7 +2598,7 @@
     ],
     "teaches": "Expert open: service stops with idle CPUs: several thread dumps, read states, follow contention to the holder, JFR, auto-capture on failed health check. Rubric graded.",
     "mode": "independent",
-    "limits": "About diagnosis; the race itself is one of several hypotheses.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2638,31 +2609,31 @@
     ],
     "teaches": "Self-check: what happens-before guarantees.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "primer:concurrency/memory-model",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Happens-before edges, volatile semantics and limits, safe publication, final fields, DCL, plain boolean stop flags.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "lesson:hardware-pipelines-and-cores",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "H"
+      "B"
     ],
     "teaches": "Why CPUs reorder and buffer writes; flag-guarded-data diagram; applications on visibility through two monitors and DCL.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope."
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
@@ -2673,30 +2644,30 @@
     ],
     "teaches": "Worked example showing volatile gives visibility, not atomicity of x++.",
     "mode": "guided",
-    "limits": "Safe publication and happens-before edges beyond locks are not worked there.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "visualizer:java-thread-interleaving",
     "dimensions": [
+      "B",
       "D"
     ],
     "teaches": "Interleavings of count++ and CAS.",
     "mode": "guided",
-    "limits": "Sequentially consistent: cannot show stale reads or reordering, so it does not teach visibility.",
+    "limits": "Senior scope. Atomicity only: lost increments, synchronized and compareAndSet. Visibility is deliberately not modelled (sequential consistency; volatile, final, happens-before are excluded in simplifications). The learner does not choose between volatile, atomic and lock.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "question:concurrency-jmm-001",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "DCL requires volatile; without it a reader can see a partly constructed object.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2707,7 +2678,7 @@
     ],
     "teaches": "Join, thread start and executor edges give happens-before without volatile.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2718,7 +2689,7 @@
     ],
     "teaches": "Visibility through two different monitors is not guaranteed.",
     "mode": "independent",
-    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "True or false on a scenario with two different locks; requires happens-before reasoning, closed.",
     "confidence": "semantic"
   },
   {
@@ -2729,7 +2700,7 @@
     ],
     "teaches": "Matches five safe-read situations to submit, latch, volatile, final and collection rules.",
     "mode": "independent",
-    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching scenarios to happens-before rules; light application, closed.",
     "confidence": "semantic"
   },
   {
@@ -2740,7 +2711,7 @@
     ],
     "teaches": "What volatile does and does not cover (references, mutable fields, long tearing).",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2751,7 +2722,7 @@
     ],
     "teaches": "Expert: StampedLock optimistic read uses values before validate.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2762,7 +2733,7 @@
     ],
     "teaches": "CAS retry loop for a high-water mark.",
     "mode": "independent",
-    "limits": "Fill-blanks from options.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2773,55 +2744,53 @@
     ],
     "teaches": "Self-check: happens-before.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "lesson:concurrency-synchronization-and-thread-pools",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "H"
+      "B"
     ],
     "teaches": "Locks, condition waits with a loop, boundaries (short sections, no I/O under a lock, global order), worked example, guided bounded buffer.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope."
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "lesson:os-kernel-signals-and-scheduling",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "F"
+      "B"
     ],
     "teaches": "Deadlock section: four conditions, worked two-transfer example with lock ordering, guided reading of a deadlock report, transfer to pool starvation.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope. Explains deadlock conditions, global lock ordering, tryLock mention, and pool starvation; worked example fixes a two-account transfer by ordering. No lock granularity, lock hierarchy design beyond ordering, or read-write or striped locks. The learner-completes step is guided. Embedded practice and transfer items are separate questions and are not credited here."
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "primer:concurrency/locks-atomics",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Monitors, ReentrantLock tryLock, read-write locks (no upgrade), StampedLock, CAS, global lock order; alien calls under a lock.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "visualizer:java-thread-interleaving",
     "dimensions": [
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "Monitor, CAS and opposite-order deadlock scenarios.",
     "mode": "guided",
-    "limits": "No lock-granularity or read-write scenarios.",
+    "limits": "Senior scope. Shows monitors, opposite-order deadlock and same-order fix as worked scenarios. No granularity, hierarchy design or choice among locking strategies; the learner does not design anything.",
     "confidence": "semantic"
   },
   {
@@ -2832,7 +2801,7 @@
     ],
     "teaches": "Lock accounts in id order to remove a transfer deadlock while keeping atomicity.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2843,7 +2812,7 @@
     ],
     "teaches": "ReentrantReadWriteLock: no upgrade, downgrade allowed, reentrancy counts.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2854,7 +2823,7 @@
     ],
     "teaches": "Bounded buffer waits with if instead of while.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2865,31 +2834,29 @@
     ],
     "teaches": "Orders wait, notifyAll and reacquire on a monitor.",
     "mode": "independent",
-    "limits": "Ordering is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Ordering the events of a wait/notify scenario; predicts behaviour, closed.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "question:concurrency-locks-008",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Numeric: lock ceiling versus CPU ceiling after splitting a global lock.",
     "mode": "independent",
-    "limits": "Numeric answer; design choice is given, not made by the learner.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "question:concurrency-locks-003",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Chooses LongAdder versus AtomicLong for a hot statistic versus a sequence.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2900,7 +2867,7 @@
     ],
     "teaches": "Review of a shared cache: lock scope and loader exceptions.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2912,7 +2879,7 @@
     ],
     "teaches": "Reads a jcmd Thread.print deadlock report mixing a monitor and a ReentrantLock; fix is one global order across all code paths.",
     "mode": "independent",
-    "limits": "Multi-select recognition.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -2920,14 +2887,12 @@
     "resource": "lesson:os-kernel-signals-and-scheduling",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "F",
-      "H"
+      "B"
     ],
     "teaches": "Deadlock conditions, worked two-transfer example, guided reading of a deadlock report, transfer to a service that stops under month-end load (pool starvation).",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope. Explains the four conditions, lock order, pool starvation and how to read thread dumps, with a worked example of the transfer deadlock. No actual thread dump or deadlock report is shown in the lesson body, so reading evidence is not demonstrated. Practice items are separate questions."
   },
   {
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
@@ -2949,7 +2914,7 @@
     ],
     "teaches": "Opposite-order monitors deadlock for good; the JVM does not break a monitor deadlock.",
     "mode": "guided",
-    "limits": "Sequentially consistent model.",
+    "limits": "Senior scope. Sequentially consistent model; the 'dump' is described in narration, not shown as evidence, so the learner does not read a thread dump. One scenario of two monitors.",
     "confidence": "semantic"
   },
   {
@@ -3281,12 +3246,11 @@
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
     "resource": "lesson:concurrency-synchronization-and-thread-pools",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Shutdown, shutdownNow, awaitTermination and cooperative cancellation by interruption (restore the flag); recall on stopping an executor with queued work.",
     "mode": "guided",
-    "limits": "Structured concurrency is expressly left out.",
+    "limits": "Explanation and worked example; learner-completes step is guided. Senior scope.",
     "confidence": "semantic"
   },
   {
@@ -3294,24 +3258,23 @@
     "resource": "lesson:os-kernel-signals-and-scheduling",
     "dimensions": [
       "A",
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "SIGTERM and SIGKILL, PID 1 and graceful shutdown with a worked example; guided pod-deletion ordering.",
     "mode": "guided",
-    "limits": "Process-level shutdown, not in-process task cancellation.",
+    "limits": "Senior scope. Process-level graceful shutdown only: SIGTERM versus SIGKILL, PID 1 and exec, grace period, stop accepting work and finish in-flight requests (as bullets). No cancellation of outstanding async work, deadlines or fan-out, interruption, or draining executors; the worked example shows signal delivery failure, not draining. The learner-completes step is guided; pod-deletion ordering is a separate question.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
     "resource": "primer:concurrency/executors-async",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "CompletableFuture composition, exception propagation, shutdown pitfalls.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
@@ -3321,7 +3284,7 @@
     ],
     "teaches": "TaskGroup cancels siblings on failure, task reference rule, to_thread.",
     "mode": "guided",
-    "limits": "Two bullets; CancelledError semantics are not described.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3332,30 +3295,18 @@
     ],
     "teaches": "Predicts shutdownNow: interrupts the running task, returns never-started tasks, rejects new submissions.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
     "resource": "question:concurrency-executors-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Completes a CompletableFuture fan-out with an 800 ms per-partner timeout and unavailable fallback.",
     "mode": "independent",
-    "limits": "Fill-blanks from options.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
-    "resource": "question:concurrency-executors-003",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Which thread runs a dependent CompletableFuture stage.",
-    "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3366,19 +3317,18 @@
     ],
     "teaches": "Failure travelling through a CompletableFuture pipeline: skipped stages, CompletionException, exceptionally.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
     "resource": "question:python-runtime-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "asyncio.Semaphore(20) with per-request timeout.",
     "mode": "independent",
-    "limits": "Fill-blanks from options.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3390,7 +3340,7 @@
     ],
     "teaches": "Deadline propagation stops downstream work for abandoned requests; read from a trace.",
     "mode": "independent",
-    "limits": "Distributed-systems module; recognition.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3401,18 +3351,7 @@
     ],
     "teaches": "JVM container never shuts down gracefully because PID 1 is a shell; exec java.",
     "mode": "independent",
-    "limits": "Infrastructure module; recognition.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
-    "resource": "question:concurrency-coordination-008",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Side effects of moving to virtual threads: daemon status, priorities, JVM exits before tasks finish, ThreadLocal.",
-    "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Process-level shutdown only; no cooperative cancellation or draining of in-flight work.",
     "confidence": "semantic"
   },
   {
@@ -3423,7 +3362,8 @@
     ],
     "teaches": "Self-check: deadline propagation.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
@@ -3507,16 +3447,6 @@
   },
   {
     "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
-    "resource": "question:distsys-resilience-007",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Numeric: threads tied up when a dependency stops answering.",
-    "mode": "independent",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
     "resource": "question:distsys-resilience-011",
     "dimensions": [
       "D"
@@ -3524,16 +3454,6 @@
     "teaches": "What happens when every worker is busy and the queue is full.",
     "mode": "independent",
     "limits": "Auto-graded recognition format.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
-    "resource": "question:distsys-resilience-002",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Numeric: retry multiplication across four hops (72 calls to the bank).",
-    "mode": "independent",
     "confidence": "semantic"
   },
   {
@@ -3562,35 +3482,34 @@
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "primer:concurrency/coordination-virtual-threads",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Virtual threads versus carriers, blocking I/O versus CPU work, one per task and never pooled, Semaphore for downstream limits, pinning in JDK 21 versus JEP 491 in JDK 24, ThreadLocal and scoped values.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "primer:python/runtime-concurrency",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "GIL, threads for I/O, processes for CPU, asyncio cooperative scheduling, free-threaded build.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only; no learner production. Senior scope."
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "comparison:processes-threads-async",
     "dimensions": [
-      "A",
-      "D",
-      "G"
+      "A"
     ],
     "teaches": "Processes, threads and asyncio compared by sharing and scheduler.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Explanation only."
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
@@ -3604,7 +3523,8 @@
     ],
     "teaches": "Expert open: proposal to switch a 200-thread servlet service to virtual threads: throughput not speed, connection pool of 20 becomes the limit, no pooling, pinning with correct JDK versions, thread-locals, load shedding, canary. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
@@ -3618,7 +3538,8 @@
     ],
     "teaches": "Expert open: threads or asyncio for I/O stages, process pool for CPU, with arithmetic. Rubric graded.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
@@ -3629,19 +3550,18 @@
     ],
     "teaches": "Pinning inside synchronized on JDK 21.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "question:concurrency-coordination-006",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "JDK 21 virtual threads are not time-sliced.",
     "mode": "independent",
-    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Closed boolean/ordering/matching item; checks a fact or sequence, not application.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
@@ -3651,19 +3571,18 @@
     ],
     "teaches": "Consequences of moving a batch tool to virtual threads.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "question:spring-web-007",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Switching a Spring MVC service to virtual threads: Tomcat max threads no longer limits, HikariCP becomes the limit, pinning on JDK 21.",
     "mode": "independent",
-    "limits": "Spring module; recognition.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3674,7 +3593,7 @@
     ],
     "teaches": "GIL consequences for threads.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -3685,63 +3604,18 @@
     ],
     "teaches": "async def with a sync driver blocks the loop.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-CONCURRENCY-TESTING",
-    "resource": "primer:concurrency/memory-model",
-    "dimensions": [
-      "A"
-    ],
-    "teaches": "Pitfall: believing \"it worked in testing\" shows correctness; reordering depends on CPU, JIT and load.",
-    "mode": "guided",
-    "limits": "A warning only; no technique.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-CONCURRENCY-TESTING",
     "resource": "primer:testing/async-reliability",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "Never sleep: poll or latch; inject a Clock; flaky-test causes; load, stress, soak and spike testing; coordinated omission.",
     "mode": "guided",
-    "limits": "About testing asynchronous behaviour and flakiness, not about provoking races or proving liveness.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-CONCURRENCY-TESTING",
-    "resource": "question:testing-async-005",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Assertions inside a CompletableFuture callback are swallowed, so a test passes while failing.",
-    "mode": "independent",
-    "limits": "Auto-graded recognition format.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-CONCURRENCY-TESTING",
-    "resource": "question:testing-async-006",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "A latch await whose result is ignored lets a test pass when no event is published.",
-    "mode": "independent",
-    "limits": "Line-select.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-CONC-CONCURRENCY-TESTING",
-    "resource": "visualizer:java-thread-interleaving",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Shows that different interleavings give different results, which motivates but does not teach testing.",
-    "mode": "guided",
-    "limits": "Not a testing tool.",
+    "limits": "Explanation only; no learner production. Senior scope.",
     "confidence": "semantic"
   }
 ]

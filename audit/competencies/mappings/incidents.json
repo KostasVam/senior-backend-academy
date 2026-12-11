@@ -132,7 +132,7 @@
     ],
     "teaches": "Distinguishes a leak from an undersized heap using heap-after-GC across days, restarts and -Xmx changes; explains reachability, why no collector can free objects held by a static field and why SoftReference does not fix it.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Senior scope. Heap OutOfMemoryError only: leak versus undersized heap via post-GC floor, histogram, dominator tree and static-field root. Does not cover warm-up, metaspace or native OOM, or running the tools (evidence is supplied). Single scenario, self-assessed against a rubric.",
     "confidence": "semantic"
   },
   {
@@ -143,7 +143,7 @@
     ],
     "teaches": "Reads a G1 GC log from healthy through evacuation failure to back-to-back Full GCs, and refuses collector switches and heap increases that treat the symptom.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Single-scenario, self-assessed against a rubric. G1 only; GC log read from healthy to evacuation failure and Full GC loops; it argues against collector change rather than teaching tuning flags or pause targets.",
     "confidence": "semantic"
   },
   {
@@ -154,7 +154,7 @@
     ],
     "teaches": "Uses a class histogram then a heap-dump dominator tree to find the owner of retained memory (static QUOTE_CACHE).",
     "mode": "independent",
-    "limits": "Heap analysis only; no CPU profiling.",
+    "limits": "Heap analysis only; histogram and dominator tree are supplied as exhibits (the learner does not run a profiler). No CPU profiling or allocation profiling.",
     "confidence": "semantic"
   },
   {
@@ -165,7 +165,7 @@
     ],
     "teaches": "Measure-first, hypothesis-driven investigation with a discriminating measurement and a prediction (time to failure from the slope) that tests the explanation.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Single-scenario, self-assessed against a rubric. Methodology is shown through ordered steps and rubric (lab-predict-time-to-failure is staff-level in the rubric, but the competency scope is not inferred from that).",
     "confidence": "semantic"
   },
   {
@@ -176,30 +176,30 @@
     ],
     "teaches": "Recognises that an earlier incident was closed with a plausible but unevidenced cause and how that hid the diagnosis; separates misleading adapter latency from caller-side pauses.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Single-scenario, self-assessed. Process-level RCA lessons (closing a ticket without evidence, unopened heap dump) appear in the debrief and postmortem, not as a learner exercise in writing an RCA.",
     "confidence": "semantic"
   },
   {
     "competency": "C-REL-ALERTING-DESIGN",
     "resource": "incident:incident-jvm-memory-leak",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Fix list proposes alerts on post-GC live-set trend and GC time instead of heap usage, with reasons.",
     "mode": "guided",
-    "limits": "Appears in the fix and postmortem reference; the learner does not design an alert.",
-    "confidence": "semantic"
+    "limits": "The alert guidance (alert on post-GC live-set trend and GC time, not heap usage) appears only as a fix option and postmortem text with a rationale; the learner designs no alert and no rubric item assesses it.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-REL-RESILIENCE-PATTERNS",
     "resource": "incident:incident-retry-storm-cascade",
     "dimensions": [
-      "F",
-      "D"
+      "A",
+      "D",
+      "F"
     ],
     "teaches": "Quantifies retry amplification (3x3x3 = 27), explains why it sustains overload, and compares retry budget, single retrying layer, backoff with jitter, deadline propagation, circuit breakers and admission control.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Single scenario, self-assessed against a rubric. Read alert, context, timeline, investigation steps, hypotheses, mitigations, fixes, rubric and debrief; the roughly 1,000 lines of evidence exhibits and the lab section were not read. Covers amplification (3x3x3 = 27, 12,200 req/s at a service sized for 650), timeout mismatch, metastable state, shed load or disable retries in all layers, retry budget, one retrying layer, deadlines, breakers, admission control.",
     "confidence": "semantic"
   },
   {
@@ -290,7 +290,7 @@
     ],
     "teaches": "Reads execution plans and pg_stat_statements to rule out a missing index and learn that a plan cannot show execution count.",
     "mode": "independent",
-    "limits": "Rules a plan problem out; does not teach diagnosing a genuinely bad plan.",
+    "limits": "Interactive investigation with ten evidence items (trace, pg_stat_statements, SQL log, plans, pool metrics), hypotheses and a notes rubric; plans are ruled out and the cause is N+1.",
     "confidence": "semantic"
   },
   {
@@ -357,7 +357,7 @@
     ],
     "teaches": "Fix list: tight timeout budget, circuit breaker and bulkhead to isolate a slow dependency.",
     "mode": "guided",
-    "limits": "Defence in the fix list, not diagnosed from evidence.",
+    "limits": "Primarily a transaction-scope and pool-exhaustion incident (HTTP call with a 60 s timeout inside @Transactional). Resilience content: a missing timeout budget, shared-pool blast radius and a 'defense' fix of tight timeout, breaker and bulkhead; the learner chooses from lists and does not configure anything. Read steps, hypotheses, mitigations, fixes, rubric and debrief; evidence exhibits (logs, metrics, thread dump) not read.",
     "confidence": "semantic"
   },
   {
@@ -369,7 +369,7 @@
     ],
     "teaches": "Tells a kernel cgroup OOM kill from a JVM OutOfMemoryError using exit code, kernel log and working set; does the memory-budget arithmetic; shows raising -Xmx or removing the limit is harmful.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget.",
+    "limits": "Senior scope. Memory limits only; CPU throttling is not covered. Single scenario, self-assessed against a rubric. Evidence is supplied; the learner does not run kubectl.",
     "confidence": "semantic"
   },
   {
@@ -380,7 +380,7 @@
     ],
     "teaches": "Uses Native Memory Tracking to locate non-heap growth (code cache, direct buffers, metaspace, thread stacks) and explains AlwaysPreTouch.",
     "mode": "independent",
-    "limits": "Native memory budgeting, not managed-memory leaks.",
+    "limits": "Senior scope. Non-heap JVM memory (NMT categories, direct buffers, code cache, thread stacks, AlwaysPreTouch); no heap OutOfMemoryError case, no warm-up or reference chains. Single scenario.",
     "confidence": "semantic"
   },
   {
@@ -391,7 +391,7 @@
     ],
     "teaches": "Reads anon versus file-backed RSS in a kernel kill report and signal exit code 137.",
     "mode": "independent",
-    "limits": "One kernel log line; no broader Linux diagnosis.",
+    "limits": "Senior scope. The OOM killer only: exit 137, dmesg oom-kill line, anon versus file RSS, CONSTRAINT_MEMCG. No descriptor exhaustion or SIGTERM diagnosis, and no shell-tool work by the learner.",
     "confidence": "semantic"
   },
   {
@@ -402,7 +402,7 @@
     ],
     "teaches": "Guaranteed QoS, node pressure versus pod-level kill, eviction versus OOM, cluster-wide check.",
     "mode": "independent",
-    "limits": "Only the memory-related slice of workload operation.",
+    "limits": "Only the memory slice: Guaranteed QoS, requests equal limits, node pressure versus pod-level kill, no evictions. No rollout, probe or scheduling diagnosis.",
     "confidence": "semantic"
   },
   {
@@ -506,7 +506,7 @@
     ],
     "teaches": "Diagnoses a stampede from synchronized TTLs and periodic drift, proposes single-flight with stale-while-revalidate, jitter, refresh-ahead and a bulkhead for the shared pool.",
     "mode": "independent",
-    "limits": "Single-scenario, self-assessed against a rubric; the learner investigates alone within a time budget. No caching-strategy competency exists in the catalogue.",
+    "limits": "Primarily a caching incident (synchronised TTLs, no single-flight). Resilience-pattern content is the bulkhead fix for a shared connection pool and the blast-radius explanation; single-flight, jitter and refresh-ahead are cache techniques. Read steps, hypotheses, mitigations, fixes, rubric and debrief; evidence exhibits not read.",
     "confidence": "semantic"
   },
   {

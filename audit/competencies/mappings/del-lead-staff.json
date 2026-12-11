@@ -55,7 +55,7 @@
     ],
     "teaches": "Restate \"fast and always available\" as a measurable non-functional requirement with a measure, a place and a number.",
     "mode": "independent",
-    "limits": "Single-choice recognition; supports recall only weakly. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Single choice among four restatements of \"fast and always available\" for the one that is a measurable, verifiable requirement. Applies the SLO form (what, where, percentile, window) to pick a testable statement; the learner does not write questions, assumptions or scope.",
     "confidence": "semantic"
   },
   {
@@ -274,9 +274,10 @@
     "resource": "design:design-monolith-migration",
     "dimensions": [
       "B",
+      "D",
+      "F",
       "G",
-      "I",
-      "F"
+      "I"
     ],
     "teaches": "Studio: staged data synchronisation, cut-over and rollback with one writer per dataset, a point after which rollback is no longer a route flip, idempotent consumers, reconciliation, a fallback window; four failure injections (changed captured table, CDC lag, duplicate approval, slow new service).",
     "mode": "independent",
@@ -332,17 +333,6 @@
     "teaches": "Lead a decomposition migration: strangler, data separation, parallel running for money, stop criteria; follow-up on pausing after two of five extractions.",
     "mode": "independent",
     "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-DEL-MIGRATION-ROLLOUT",
-    "resource": "project:rest-api/schema",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Learner writes the first versioned Flyway migration with constraints and learns never to edit an applied migration.",
-    "mode": "independent",
-    "limits": "Only the creation of a first schema; no staged change, no expand and contract, no rollout.",
     "confidence": "semantic"
   },
   {
@@ -523,7 +513,7 @@
     "competency": "C-LEAD-REVIEW",
     "resource": "flashcard:concept-leadership-review-comments",
     "dimensions": [
-      "A"
+      "C"
     ],
     "teaches": "A useful comment is about the code and consequences, explains why, states its weight; move to a conversation after two rounds.",
     "mode": "guided",
@@ -558,8 +548,6 @@
     "competency": "C-LEAD-REVIEW",
     "resource": "question:arch-principles-006",
     "dimensions": [
-      "D",
-      "G",
       "I"
     ],
     "teaches": "Review a service with an interface per class: criteria for when an abstraction earns its cost, which to keep (ports) and which to remove, constructive tone, and a team convention (staff).",
@@ -665,13 +653,12 @@
   {
     "competency": "C-LEAD-RFC",
     "resource": "question:leadership-collab-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Which practices make a cross-team proposal succeed: problem first, alternatives including doing nothing, who decides and when comments close, impact per consumer; no recommendation and hidden risks hurt.",
     "mode": "independent",
-    "limits": "Multiple-choice recognition; follow-up on a silent consuming team is not graded. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of practices for a design proposal (problem first, alternatives, decider and deadline, per-consumer impact). Recognition of good RFC practice; no proposal is written.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-LEAD-RFC",
@@ -683,17 +670,6 @@
     "teaches": "Working group and a written RFC with a comment period and visible changes in response to comments; content of the standard; sponsorship and a decision forum.",
     "mode": "independent",
     "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. RFC is one step in an influence story, not the object of the question.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-LEAD-RFC",
-    "resource": "question:arch-styles-006",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "What belongs in an ADR and how the ADR log is kept (append-only, superseded not edited); follow-up on keeping ADRs from becoming bureaucracy.",
-    "mode": "independent",
-    "limits": "Multiple-choice recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -937,17 +913,6 @@
     "teaches": "Make a dependency specific (what, by when, consequence if late), reduce the cost of the ask, prepare alternatives that decouple, escalate transparently with the other team; systemic improvement is a staff line.",
     "mode": "independent",
     "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Asks for a story from the learner's own professional experience; a learner without that experience can only rehearse an invented one. No dependency list or dates are produced.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-LEAD-DEPENDENCIES",
-    "resource": "question:leadership-collab-004",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Impact per consuming team and a period producing both event formats make a cross-team proposal agreeable.",
-    "mode": "independent",
-    "limits": "Multiple-choice recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1271,7 +1236,7 @@
     ],
     "teaches": "Managed versus self-hosted PostgreSQL and Kafka: total cost including engineering hours, on-call, restore tests and egress; follow-up on a bill three times the estimate.",
     "mode": "independent",
-    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "limits": "Qualitative; team scope; no growth-load numbers; Staff cross-team cost targets not asked.",
     "confidence": "semantic"
   },
   {
@@ -1283,7 +1248,7 @@
     ],
     "teaches": "Three-year cost comparison of build and buy including exception UI, maintenance, integration and exit.",
     "mode": "independent",
-    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer.",
+    "limits": "Qualitative; team scope; no growth-load numbers; Staff cross-team cost targets not asked.",
     "confidence": "semantic"
   },
   {

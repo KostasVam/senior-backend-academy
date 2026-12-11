@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class OrderController {
 
-    public record NewOrder(String customerId, long amountCents) {}
+    public record NewOrder(String customerId, String customerEmail, long amountCents) {}
 
     private final OrderService orders;
     private final PipelineStatus status;
@@ -29,7 +29,7 @@ public class OrderController {
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, UUID> place(@RequestBody NewOrder order) {
-        return Map.of("orderId", orders.placeOrder(order.customerId(), order.amountCents()));
+        return Map.of("orderId", orders.placeOrder(order.customerId(), order.customerEmail(), order.amountCents()));
     }
 
     @PostMapping("/orders/{id}/cancel")

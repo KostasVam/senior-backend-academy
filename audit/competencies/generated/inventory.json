@@ -3,59 +3,59 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 175,
+   "concept": 179,
    "design": 16,
    "exercise": 29,
    "flashcard": 126,
    "incident": 10,
    "interview-scenario": 5,
-   "lesson": 43,
+   "lesson": 50,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 41,
-   "question": 795,
+   "question": 813,
    "specialization": 11,
    "track": 1,
    "visualizer": 12
   },
-  "newContent": 1303,
+  "newContent": 1332,
   "aggregators": 27,
   "questions": {
-   "total": 795,
+   "total": 813,
    "byDifficulty": {
-    "advanced": 244,
+    "advanced": 255,
     "expert": 74,
     "foundational": 146,
-    "intermediate": 331
+    "intermediate": 338
    },
    "byInteraction": {
     "boolean": 36,
     "fill-blanks": 35,
     "line-select": 61,
-    "matching": 68,
-    "multi": 96,
-    "numeric": 48,
-    "open": 117,
+    "matching": 70,
+    "multi": 98,
+    "numeric": 49,
+    "open": 127,
     "ordering": 43,
-    "single": 291
+    "single": 294
    },
    "byFormat": {
-    "case-study": 52,
+    "case-study": 57,
     "compare-approaches": 34,
     "complete-code": 35,
     "complexity": 13,
     "concurrency-issue": 13,
-    "estimation": 39,
+    "estimation": 40,
     "execution-plan": 8,
     "identify-bug": 63,
-    "logs-metrics": 48,
-    "match-concepts": 62,
-    "multiple-choice": 84,
-    "open-ended": 58,
+    "logs-metrics": 49,
+    "match-concepts": 64,
+    "multiple-choice": 86,
+    "open-ended": 63,
     "order-steps": 43,
     "predict-output": 85,
-    "single-choice": 106,
+    "single-choice": 108,
     "sql-analysis": 16,
     "true-false": 36
    },
@@ -64,34 +64,34 @@
     "architecture-ddd": 41,
     "collections-streams": 33,
     "concurrency": 39,
-    "databases": 61,
+    "databases": 66,
     "design-patterns": 35,
     "distributed-systems": 45,
     "financial": 21,
     "infrastructure": 40,
-    "java-jvm": 64,
+    "java-jvm": 67,
     "kafka": 41,
     "leadership": 20,
     "networking-api": 42,
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
-    "security": 32,
+    "security": 42,
     "spring-hibernate": 44,
     "sre": 30,
     "system-design": 35,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 678,
-    "self-assessed": 117
+    "automatic": 686,
+    "self-assessed": 127
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 308,
-    "reviewed/second-model": 210,
+    "reviewed/second-model": 228,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -484,6 +484,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:cpu-profiling",
+   "kind": "concept",
+   "title": "CPU profiling (sampling, self and total time, flame graphs)",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:cpu-scheduling",
    "kind": "concept",
    "title": "CPU scheduling and CPU limits",
@@ -812,6 +820,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:incremental-modernization",
+   "kind": "concept",
+   "title": "Incremental modernization (strangler fig, seams, parallel run)",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:inheritance-polymorphism-composition",
    "kind": "concept",
    "title": "Inheritance, polymorphism and composition",
@@ -1076,9 +1092,25 @@
    "concepts": []
   },
   {
+   "ref": "concept:oauth-and-openid-connect",
+   "kind": "concept",
+   "title": "OAuth 2.0 and OpenID Connect",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:object-equality-hashing",
    "kind": "concept",
    "title": "Equality and hash codes (equals/hashCode, __eq__/__hash__, mutable keys)",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:online-schema-migration",
+   "kind": "concept",
+   "title": "Online schema migration (expand and contract, lock queues, backfills)",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1772,7 +1804,9 @@
    "grading": "blended",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "authentication-and-authorization"
+   ]
   },
   {
    "ref": "design:design-monolith-migration",
@@ -1784,7 +1818,8 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "architecture-basics"
+    "architecture-basics",
+    "incremental-modernization"
    ]
   },
   {
@@ -3283,7 +3318,9 @@
    "module": "security",
    "subtopic": "identity-access",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
   },
   {
    "ref": "flashcard:concept-security-rbac-abac",
@@ -3315,7 +3352,8 @@
    "subtopic": "identity-access",
    "grading": "self-assessed",
    "concepts": [
-    "authentication-and-authorization"
+    "authentication-and-authorization",
+    "oauth-and-openid-connect"
    ]
   },
   {
@@ -3758,6 +3796,17 @@
    "concepts": []
   },
   {
+   "ref": "lesson:architecture-incremental-modernization",
+   "kind": "lesson",
+   "title": "Incremental modernization: seams, strangler fig and parallel run",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "incremental-modernization"
+   ]
+  },
+  {
    "ref": "lesson:concurrency-synchronization-and-thread-pools",
    "kind": "lesson",
    "title": "Synchronization and thread pools: taking turns, then sizing the crowd",
@@ -3795,6 +3844,28 @@
     "sql-aggregation-null",
     "sql-dml-basics",
     "sql-joins-subqueries"
+   ]
+  },
+  {
+   "ref": "lesson:databases-failover-and-promotion",
+   "kind": "lesson",
+   "title": "Database failover: promotion, lost commits and fencing",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "replication"
+   ]
+  },
+  {
+   "ref": "lesson:databases-online-schema-migration",
+   "kind": "lesson",
+   "title": "Online schema migration: lock queues, expand and contract, backfills",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "online-schema-migration"
    ]
   },
   {
@@ -4125,6 +4196,17 @@
    ]
   },
   {
+   "ref": "lesson:performance-cpu-profiling",
+   "kind": "lesson",
+   "title": "CPU profiling: samples, self and total time, flame graphs",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "cpu-profiling"
+   ]
+  },
+  {
    "ref": "lesson:processes-threads-and-jvm-memory",
    "kind": "lesson",
    "title": "Processes, threads and JVM memory",
@@ -4235,6 +4317,39 @@
    "review": "reviewed/second-model",
    "concepts": [
     "injection-and-input-validation"
+   ]
+  },
+  {
+   "ref": "lesson:security-oauth-and-oidc",
+   "kind": "lesson",
+   "title": "OAuth 2.0 and OpenID Connect for backend engineers",
+   "difficulty": "2",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "lesson:security-signing-key-rotation",
+   "kind": "lesson",
+   "title": "Rotating signing keys and credentials without rejecting valid users",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "secrets-management"
+   ]
+  },
+  {
+   "ref": "lesson:security-tenant-isolation",
+   "kind": "lesson",
+   "title": "Tenant isolation: structural controls and row-level security",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "authentication-and-authorization"
    ]
   },
   {
@@ -4488,6 +4603,7 @@
    "review": "reviewed/second-model",
    "concepts": [
     "architecture-basics",
+    "incremental-modernization",
     "modularity-coupling-cohesion",
     "refactoring-and-technical-debt"
    ]
@@ -4639,7 +4755,9 @@
    "subtopic": "migrations",
    "grading": "none",
    "review": "reviewed/second-model",
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "primer:databases/sql-modeling",
@@ -4867,6 +4985,7 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
+    "cpu-profiling",
     "garbage-collection",
     "managed-memory-leak"
    ]
@@ -5212,7 +5331,8 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
-    "authentication-and-authorization"
+    "authentication-and-authorization",
+    "oauth-and-openid-connect"
    ]
   },
   {
@@ -5389,7 +5509,7 @@
    "format": "java",
    "grading": "blended",
    "review": "reviewed/second-model",
-   "rev": 1,
+   "rev": 2,
    "concepts": []
   },
   {
@@ -5419,7 +5539,7 @@
   {
    "ref": "project:event-pipeline/operate",
    "kind": "project-stage",
-   "title": "Outage, backlog and review",
+   "title": "Correlation, trace context, logs and an outage",
    "grading": "blended",
    "parent": "project:event-pipeline",
    "concepts": []
@@ -6781,7 +6901,9 @@
    "grading": "self-assessed",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "incremental-modernization"
+   ]
   },
   {
    "ref": "question:arch-boundaries-011",
@@ -6978,7 +7100,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "incremental-modernization"
+   ]
   },
   {
    "ref": "question:arch-styles-003",
@@ -7008,7 +7132,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "incremental-modernization"
+   ]
   },
   {
    "ref": "question:arch-styles-005",
@@ -7022,7 +7148,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "incremental-modernization"
+   ]
   },
   {
    "ref": "question:arch-styles-006",
@@ -7053,6 +7181,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "incremental-modernization",
     "transactional-outbox"
    ]
   },
@@ -7085,7 +7214,8 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "architecture-basics"
+    "architecture-basics",
+    "incremental-modernization"
    ]
   },
   {
@@ -8428,7 +8558,9 @@
    "grading": "automatic",
    "review": "verified/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-002",
@@ -8442,7 +8574,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-003",
@@ -8456,7 +8590,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-004",
@@ -8470,7 +8606,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-005",
@@ -8484,7 +8622,9 @@
    "grading": "automatic",
    "review": "reviewed/executed",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-006",
@@ -8498,7 +8638,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-007",
@@ -8512,7 +8654,41 @@
    "grading": "automatic",
    "review": "reviewed/executed",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
+  },
+  {
+   "ref": "question:databases-migrations-008",
+   "kind": "question",
+   "title": "Reading a lock queue during a migration",
+   "module": "databases",
+   "subtopic": "migrations",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "online-schema-migration"
+   ]
+  },
+  {
+   "ref": "question:databases-migrations-009",
+   "kind": "question",
+   "title": "Adding a foreign key to two busy tables",
+   "module": "databases",
+   "subtopic": "migrations",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-migrations-040",
@@ -8526,7 +8702,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "question:databases-ops-001",
@@ -8671,6 +8849,54 @@
    "rev": 1,
    "concepts": [
     "mvcc"
+   ]
+  },
+  {
+   "ref": "question:databases-ops-010",
+   "kind": "question",
+   "title": "What the application sees when an asynchronous standby is promoted",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "replication"
+   ]
+  },
+  {
+   "ref": "question:databases-ops-011",
+   "kind": "question",
+   "title": "Acknowledged commits at risk with an asynchronous standby",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "replication"
+   ]
+  },
+  {
+   "ref": "question:databases-ops-012",
+   "kind": "question",
+   "title": "What clients saw across an asynchronous failover",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "replication"
    ]
   },
   {
@@ -9946,6 +10172,7 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
+    "authentication-and-authorization",
     "hash-partitioning",
     "hot-partitions"
    ]
@@ -11575,6 +11802,54 @@
    ]
   },
   {
+   "ref": "question:java-gc-015",
+   "kind": "question",
+   "title": "Reading self and total time in a CPU profile",
+   "module": "java-jvm",
+   "subtopic": "gc-diagnostics",
+   "difficulty": "advanced",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cpu-profiling"
+   ]
+  },
+  {
+   "ref": "question:java-gc-016",
+   "kind": "question",
+   "title": "A slow endpoint whose CPU profile looks healthy",
+   "module": "java-jvm",
+   "subtopic": "gc-diagnostics",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cpu-profiling"
+   ]
+  },
+  {
+   "ref": "question:java-gc-017",
+   "kind": "question",
+   "title": "What a sampling CPU profiler can and cannot tell you",
+   "module": "java-jvm",
+   "subtopic": "gc-diagnostics",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "cpu-profiling"
+   ]
+  },
+  {
    "ref": "question:java-lang-001",
    "kind": "question",
    "title": "Adding a permitted subtype to a sealed hierarchy",
@@ -12593,7 +12868,8 @@
    "review": "reviewed/docs",
    "rev": 1,
    "concepts": [
-    "append-only-log"
+    "append-only-log",
+    "replication"
    ]
   },
   {
@@ -13727,6 +14003,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "incremental-modernization",
     "refactoring-and-technical-debt",
     "regression-tests"
    ]
@@ -15929,7 +16206,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
   },
   {
    "ref": "question:security-identity-002",
@@ -15943,7 +16222,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
   },
   {
    "ref": "question:security-identity-003",
@@ -15958,7 +16239,8 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
-    "http-sessions"
+    "http-sessions",
+    "oauth-and-openid-connect"
    ]
   },
   {
@@ -16022,7 +16304,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
   },
   {
    "ref": "question:security-identity-008",
@@ -16054,6 +16338,167 @@
    "rev": 1,
    "concepts": [
     "security-principles"
+   ]
+  },
+  {
+   "ref": "question:security-identity-010",
+   "kind": "question",
+   "title": "Three clients, one identity provider: choosing the flows",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "question:security-identity-011",
+   "kind": "question",
+   "title": "What a resource server checks before it trusts an access token",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect",
+    "secrets-management"
+   ]
+  },
+  {
+   "ref": "question:security-identity-012",
+   "kind": "question",
+   "title": "Users get 401 on some instances after a signing key rotation",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "secrets-management"
+   ]
+  },
+  {
+   "ref": "question:security-identity-013",
+   "kind": "question",
+   "title": "Reviewing a multi-tenant invoicing design for isolation leaks",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization"
+   ]
+  },
+  {
+   "ref": "question:security-identity-014",
+   "kind": "question",
+   "title": "Rotating a database password, an API key and a master key",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "intermediate",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "secrets-management"
+   ]
+  },
+  {
+   "ref": "question:security-identity-015",
+   "kind": "question",
+   "title": "Choosing a tenant storage model and making it hold",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization"
+   ]
+  },
+  {
+   "ref": "question:security-identity-016",
+   "kind": "question",
+   "title": "OAuth, OpenID Connect, JWT and sessions in one design note",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "question:security-identity-017",
+   "kind": "question",
+   "title": "Making tenant isolation structural in an invoicing service",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization"
+   ]
+  },
+  {
+   "ref": "question:security-identity-018",
+   "kind": "question",
+   "title": "Who each token is for",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "question:security-identity-019",
+   "kind": "question",
+   "title": "What each protection in the code flow is for",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "intermediate",
+   "format": "match-concepts",
+   "interaction": "matching",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "oauth-and-openid-connect"
    ]
   },
   {

@@ -230,6 +230,7 @@
     "title": "Plan a migration or rollout with stages, verification, rollback and communication",
     "description": "Design a staged change to a production system, such as a schema, service or dependency replacement, with progressive exposure, checks at each stage, a tested rollback or roll-forward and stakeholder notice.",
     "observable": "Writes a rollout plan that lists stages, success and abort criteria, what is verified between stages, who is told what, and how recovery works if a stage fails.",
+    "boundary": "The plan for a cross-cutting change such as a service, dependency or data-store replacement: stages, success and abort criteria, verification between stages, communication and recovery. It uses the other two and does not repeat their technical analysis.",
     "prerequisites": [
       "C-DEL-SEQUENCING",
       "C-DEL-RISK"
@@ -269,7 +270,6 @@
     "gaps": [
       "GAP-DESIGN-MIGRATION-THIN",
       "GAP-DESIGN-ROLLOUT-CONFIG",
-      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE",
       "GAP-STAFF-MODERNIZATION-LEADERSHIP"
     ],
     "next": "Add a written rollout-plan deliverable with stages, abort criteria and stakeholder notices (Staff case study candidate 5)."

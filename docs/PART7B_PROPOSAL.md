@@ -138,3 +138,13 @@ validator's dependency check passes.
 - A real cluster or live infrastructure.
 - Grading of learner free text by the application.
 - Claims that the leadership layer verifies real incident command.
+
+## Delivered in Part 7.0
+
+The prerequisites below were delivered in Part 7.0 (`docs/PART7_0_REPORT.md`) and reviewed by separate models. Gap status is recorded in the audit (`audit/competencies/gaps`). This proposal builds on them and does not repeat them.
+
+| Gap                               | Status after 7.0    | Delivered                                                                                                                                  | Left for this phase                                                                        |
+| --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `GAP-DB-MIGRATION-PRACTICE`       | addressed           | lesson `databases-online-schema-migration`; concept `online-schema-migration`; `databases-migrations-008`, `-009`; lock-queue reproduction | the migration-lock-queue incident can link to the lesson instead of teaching the mechanism |
+| `GAP-SEC-KEY-ROTATION-NOT-TAUGHT` | addressed           | lesson `security-signing-key-rotation`                                                                                                     | the key-rotation incident can link to the lesson                                           |
+| `GAP-DB-FAILOVER-PROMOTION`       | partially addressed | lesson `databases-failover-and-promotion`                                                                                                  | a failover incident can link to the lesson                                                 |

@@ -9,3 +9,7 @@ transaction, and the relay sends it only after it was committed.
 
 Rejected by `OutboxAtomicityTest.aRolledBackOrderLeavesNothing`, which rolls the transaction back
 and finds a new record in the topic.
+
+Because it writes no outbox row, it also fails the trace-context tests that place an order over
+HTTP and relay it (`TraceContextTest`): there is no row to carry the context. That is the same
+mistake, not a separate one.

@@ -71,17 +71,18 @@
     "concepts": [
       "managed-memory-leak",
       "jvm-memory-areas",
-      "memory-hierarchy"
+      "memory-hierarchy",
+      "cpu-profiling"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "missing",
       "F": "practised",
-      "G": "missing",
-      "H": "missing",
+      "G": "assessed",
+      "H": "assessed",
       "I": "assessed",
       "J": "external"
     },
@@ -143,6 +144,7 @@
     "title": "Diagnose thread-pool, connection-pool and lock saturation from metrics, logs and thread dumps",
     "description": "Covers reading thread dumps, identifying blocked and waiting threads, pool exhaustion, lock contention and the queueing it causes.",
     "observable": "Identifies the contended resource from a set of thread dumps and pool metrics and proposes a fix and a safeguard.",
+    "boundary": "Progress continues but slowly: identify the exhausted or contended resource (pool, slow lock holder, slow downstream) from dumps and pool metrics and add a bound. A lock cycle or no progress at all belongs to C-CONC-DEADLOCK-DIAGNOSIS.",
     "prerequisites": [
       "C-PERF-PERF-METHODOLOGY"
     ],
@@ -164,12 +166,11 @@
     "concepts": [
       "server-thread-pool",
       "executors-thread-pools",
-      "db-connection-pool",
-      "deadlock"
+      "db-connection-pool"
     ],
     "coverage": {
       "A": "taught",
-      "B": "taught",
+      "B": "introduced",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
@@ -219,7 +220,7 @@
     "coverage": {
       "A": "taught",
       "B": "taught",
-      "C": "introduced",
+      "C": "mentioned",
       "D": "assessed",
       "E": "missing",
       "F": "introduced",
@@ -228,7 +229,7 @@
       "I": "missing",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-PERF-LATENCY-ATTRIBUTION"
     ],
@@ -320,7 +321,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-PERF-BENCHMARK-PRACTICE",
       "GAP-PROJECT-PROFILING"

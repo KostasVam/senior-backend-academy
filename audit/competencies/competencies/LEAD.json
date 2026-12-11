@@ -48,6 +48,7 @@
     "title": "Lead code review that raises quality, shares knowledge and stays respectful",
     "description": "Review changes for correctness, design and maintainability, prioritise comments, teach through them and set team norms for review size, speed and tone.",
     "observable": "Writes review comments that are specific, prioritised and explained, distinguishes blocking from optional, and proposes team review norms.",
+    "boundary": "How review findings are communicated and how a team's review practice runs: prioritised and explained comments, blocking against optional, teaching through review, size and turnaround norms, settling disputes.",
     "prerequisites": [],
     "related": [
       "C-LEAD-MENTORING"
@@ -74,7 +75,7 @@
       "D": "assessed",
       "E": "n/a",
       "F": "n/a",
-      "G": "assessed",
+      "G": "introduced",
       "H": "introduced",
       "I": "assessed",
       "J": "external"
@@ -317,6 +318,7 @@
     "title": "Make and record decisions under uncertainty, with reversibility and ownership explicit",
     "description": "Choose between options with incomplete information by stating criteria, deciding who decides, matching process to the reversibility of the decision, and recording rationale so it can be revisited.",
     "observable": "Presents a decision with criteria, options, the reversible versus one-way classification, the decider and a record of rationale and review trigger.",
+    "boundary": "The decision process under uncertainty: criteria, reversible or one-way, who decides, process proportional to risk, the trigger to revisit. The record is C-ARCH-ADR-DECISIONS; the technical comparison is C-SD-TRADEOFF-COMMUNICATION.",
     "prerequisites": [],
     "related": [
       "C-LEAD-RFC",

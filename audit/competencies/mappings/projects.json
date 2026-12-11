@@ -52,7 +52,7 @@
     "teaches": "Learner decides what must be atomic (a get writes the list) and implements ConcurrentLruCache; two stress tests with eight threads check capacity, duplicate keys and lost counts.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "A stress test can pass for an unsafe cache; the stage says so and the failure experiment shows it. Completion is reported by the learner; the Academy cannot see or run the code."
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-CONC-LOCKING-DESIGN",
@@ -63,18 +63,18 @@
     "teaches": "One lock (synchronized or ReentrantLock in finally) around both structures; hints name the read-write-lock trap. Interview prompts discuss segmenting and buffered recency.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single-lock design only; segmenting is a challenge (ch-segments), lock ordering and deadlock are not exercised here."
+    "limits": "Single-lock design; no comparison of strategies."
   },
   {
     "competency": "C-CONC-CONCURRENCY-TESTING",
     "resource": "project:lru-cache/concurrency",
     "dimensions": [
-      "F"
+      "D"
     ],
     "teaches": "Failure experiment removes the lock and runs the stress test ten times, classifying failures; teaches that a green run proves nothing.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Learner runs supplied tests and records observations; no stage asks the learner to write a concurrency test."
+    "limits": "Learner does not write a race test; experiment is supplied."
   },
   {
     "competency": "C-PERF-PERF-METHODOLOGY",
@@ -107,7 +107,7 @@
     "teaches": "Learner writes the V1 Flyway migration with unique, foreign-key and check constraints; PersistenceTest inserts rows over JDBC bypassing the app and checks SQLSTATE 23505, 23514 and 23503.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Two tables only; no normalization decision. Index choice is written down but not tested. Completion is reported by the learner; the Academy cannot see or run the code."
+    "limits": "Learner writes the V1 Flyway migration; PersistenceTest expects a valid row accepted and SQLSTATE 23505, 23514 (twice) and 23503. Two tables; no normalization decision; completion learner-reported."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -118,7 +118,7 @@
     "teaches": "Task asks which indexes the list queries need and why; hint notes the unique constraint already creates one.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Written decision, not checked by any test, and no query plan is read in the stage; EXPLAIN appears only in challenge ch-keyset."
+    "limits": "Task says decide which indexes the list queries need and write down why; no test checks it and no EXPLAIN is run in the stage."
   },
   {
     "competency": "C-DB-SCHEMA-MIGRATION",
@@ -271,7 +271,7 @@
     "teaches": "Supplied tests drive the app only over HTTP and JDBC against real PostgreSQL in a container; the discussion explains what that does and does not prove.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "The learner consumes the tests; none is written by the learner."
+    "limits": "Learner runs supplied HTTP integration tests; no consumer-driven contract is written."
   },
   {
     "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
@@ -288,12 +288,12 @@
     "competency": "C-CONC-SHARED-STATE-AND-RACES",
     "resource": "project:rate-limiter/concurrency",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Atomic decision across instances; AtomicityTest holds writes back with CLIENT PAUSE WRITE so ten requests overlap deterministically (exactly 3 of 10, exactly 100 of 1,600). Split-the-script experiment admits 10 of 10.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Atomicity is by Redis script, a shared-store variant; JVM-memory visibility is not involved."
+    "limits": "Guided; forced-overlap test supplied."
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
@@ -304,18 +304,18 @@
     "teaches": "Why one script is one atomic step, that a script is not a transaction, and WATCH/MULTI as an alternative.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Store-level atomicity, not the Java memory model."
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "project:rate-limiter/refill",
     "dimensions": [
-      "D"
+      "E"
     ],
-    "teaches": "Lagging clock must add no tokens and never move stored time back; server clock versus injected clock; TimeSourceTest uses two manual clocks and Redis TIME.",
+    "teaches": "Implements and tests a defence against wall-clock disagreement: a lagging instance clock adds no tokens and never moves stored time back; one authoritative server clock.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Clock skew handling, not logical clocks or ordering protocols."
+    "limits": "Clock-skew defence (monotonic stored time, single server clock); no logical or vector clocks."
   },
   {
     "competency": "C-NET-TIMEOUTS-RETRIES",
@@ -337,7 +337,7 @@
     "teaches": "Explicit fail-open or fail-closed policy, degraded decisions marked and counted, recovery without restart; learner chooses a policy for logins, a public read API and a paid third-party API.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "No circuit breaker, bulkhead or retry; the three policy choices are written and self-reported."
+    "limits": "Implements bounded Redis waits with connect and read timeouts, a configurable fail-open or fail-closed policy, degraded decisions counted, NOSCRIPT handling and recovery without restart; FailureTest is executed. No retry, circuit breaker, bulkhead or deadline; the three policy choices and reasons are written and self-reported. Read the requirements, the failure acceptance entry and the failure stage only."
   },
   {
     "competency": "C-TEST-FAILURE-INJECTION-TESTING",
@@ -348,7 +348,7 @@
     "teaches": "Supplied tests inject a closed port, CLIENT PAUSE ALL and SCRIPT FLUSH; the learner implements the behaviour they exercise.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "The learner does not write the fault injections. Real restart, failover and partitions are only an experiment."
+    "limits": "Learner stops Redis by hand (docker compose stop) and passes supplied FailureTest; writes no injection test. Not a fault-injection authoring task."
   },
   {
     "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
@@ -535,7 +535,7 @@
     "teaches": "Learner explains, per test, which row is contested and how the test forces two requests to meet; forcing is by locks, latches and a controlled clock.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Explained, not authored. ac-load leaves interleavings to chance and says so."
+    "limits": "Senior scope; see competency limits."
   },
   {
     "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
@@ -590,18 +590,7 @@
     "teaches": "Architecture diagram of modules and dependencies and a trade-off analysis; self-review prompts on module boundaries.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-reported."
-  },
-  {
-    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
-    "resource": "project:ferry-reservation/model",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Domain model of ports, routes, sailings, inventory, reservations and passengers, with a state machine and invariants written before code.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Single context; aggregates and bounded contexts are not named in the stage and nothing assesses the model. Do not read this as DDD coverage."
+    "limits": "Self-reported: diagram of modules and dependencies, a modular-monolith-versus-microservices ADR, a payment-in-transaction ADR, three self-review findings. No rubric or acceptance test checks any of it; the stage guidance gives one example ADR sentence. Linked questions are arch-boundaries-006 and arch-styles-001. Read the requirements and the model and architecture stages only, not the other stages or the reference code."
   },
   {
     "competency": "C-SD-REQUIREMENTS-INVARIANTS",
@@ -640,12 +629,13 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "project:satellite-telemetry/store",
     "dimensions": [
-      "D"
+      "D",
+      "E"
     ],
-    "teaches": "Event time versus ingestion time; lateness judged by ingestion time so every delivery gets the same answer; out-of-order arrivals queried in event-time order; arrival-time and wall-clock variants rejected.",
+    "teaches": "Stores and queries by event time, detects gaps by sequence number and judges lateness by ingestion time; tests reject arrival-time and wall-clock variants.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Device clock skew is assumed away; no logical clocks."
+    "limits": "Event time and sequence numbers; device skew assumed away; no logical clocks."
   },
   {
     "competency": "C-MSG-IDEMPOTENT-CONSUMERS",

@@ -1048,4 +1048,257 @@ export default defineQuestions('java-jvm', 'gc-diagnostics', [
         'Checked against JLS 12.6.1 and the Java 17 guide to troubleshooting memory leaks. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'java-gc-015',
+    tags: ['cpu-profiling', 'jfr', 'flame-graph', 'self-time', 'inclusive-time'],
+    difficulty: 'advanced',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Reading self and total time in a CPU profile',
+    prompt:
+      'A report job parses 50,000 order lines and sums the amounts per customer. It takes about 60 ms per round after warm-up, and the team wants it faster. A JFR recording (`settings=profile`, JDK 21) gives the summaries below. `parseSlow` is the application\'s parsing method.\n\nWhich change should the team try first?',
+    exhibits: [
+      {
+        id: 'total',
+        kind: 'table',
+        title: 'Total (inclusive) samples: the method or anything it called was running',
+        columns: ['Method', 'Samples', 'Share of 516'],
+        rows: [
+          ['OrderReport.totals', 516, '100%'],
+          ['OrderReport.parseSlow', 427, '82.8%'],
+          ['java.util.regex.Pattern.compile', 342, '66.3%'],
+          ['java.util.regex.Pattern.expr', 237, '45.9%'],
+          ['java.util.HashMap.merge', 85, '16.5%'],
+        ],
+      },
+      {
+        id: 'self',
+        kind: 'table',
+        title: 'Self samples: the method itself was on top of the stack',
+        columns: ['Method', 'Samples', 'Share of 516'],
+        rows: [
+          ['java.util.regex.Pattern.atom', 88, '17.1%'],
+          ['java.util.HashMap.hash', 51, '9.9%'],
+          ['java.util.regex.Pattern.sequence', 40, '7.8%'],
+          ['java.util.regex.Pattern.expr', 40, '7.8%'],
+          ['java.util.regex.Pattern.compile(String)', 38, '7.4%'],
+        ],
+        caption: 'From a real recording of a synthetic workload; see docs/verification/part7/cpu-profiling.md. Inclusive counts can sum to more than 100%, because one sample counts for every method on its stack.',
+      },
+    ],
+    options: [
+      {
+        id: 'precompile',
+        text: 'Compile the regular expression once into a `static final Pattern` and reuse it in `parseSlow`.',
+        rationale:
+          'Correct. Two thirds of all samples are inside `Pattern.compile` and its callees (`expr`, `atom` and so on). The pattern never changes, so this work can be done once. In the recorded experiment the median round dropped from 59 ms to 21 ms.',
+      },
+      {
+        id: 'atom',
+        text: 'Optimise `Pattern.atom`, the method with the highest self time.',
+        rationale:
+          'Self time points at the leaf where the CPU was, here an internal of the regex compiler that the team does not own. The useful question is which of *our* calls leads there, which the inclusive column answers: `compile`, called from `parseSlow`.',
+      },
+      {
+        id: 'hashmap',
+        text: 'Replace the `HashMap` with a faster map, since `HashMap.hash` and `merge` appear in both tables.',
+        rationale:
+          'The map accounts for about a sixth of the samples. Even removing it entirely would save less than the regex compilation, and aggregation per customer is the real work of the job.',
+      },
+      {
+        id: 'threads',
+        text: 'Run the parsing on several threads, because the profile shows the job is CPU-bound.',
+        rationale:
+          'Parallelism would spread the wasted work over more cores instead of removing it. First remove the repeated compilation; then measure whether more parallelism is still needed.',
+      },
+    ],
+    answer: 'precompile',
+    explanation:
+      'A sampling profiler records the stack of running threads at intervals. Two views of the same samples answer different questions:\n\n- **Self time** counts a method only when it is on top of the stack. It shows where the CPU physically was, often deep inside libraries.\n- **Total (inclusive) time** counts a method whenever it is anywhere on the stack. It shows which call paths are expensive, including the code you own that triggers the work.\n\nHere no single self entry is large, and the top one is an internal of the regex compiler. The inclusive view shows that `Pattern.compile`, reached from `parseSlow`, is on the stack in two thirds of all samples. The pattern is a constant, so compiling it on every line is pure waste: hoist it into a `static final Pattern` (a `Pattern` is immutable and safe to share between threads).\n\nIn a flame graph the same fact appears as a wide `compile` frame above `parseSlow`: width is inclusive time, the top edge is self time.',
+    productionImplications:
+      'Start from the inclusive view and walk down from your own entry points until the width stops making sense, then check self time at the leaves. Re-measure after each change, ideally with the same workload, because removing one hot spot changes the shares of everything else. Repeated compilation (regexes, serializers, reflection, date formatters) is a common hot spot in parsing code.',
+    misconceptions: [
+      {
+        claim: 'The method with the highest self time is the one to optimise.',
+        correction: 'Self time shows the leaf, often a library internal. The fix is usually in the caller, found through inclusive time.',
+      },
+      {
+        claim: 'Inclusive percentages should add up to 100%.',
+        correction: 'A sample counts for every method on its stack, so nested methods share samples and the sum exceeds 100%.',
+      },
+    ],
+    modelAnswer:
+      'I would precompile the regular expression. The self column is spread out and its top entry is an internal of the regex compiler, which is not where I can change anything. The inclusive column shows that Pattern compile, called from parseSlow, is on the stack in two thirds of the samples. The pattern never changes, so compiling it per line is pure waste: I make it a static final Pattern and reuse it, which is safe because patterns are immutable. Then I record again, because the shares will shift once that waste is gone.',
+    followUps: [
+      {
+        prompt: 'After the change, the profile shows `HashMap.merge` at 20% self time. Should you optimise it next?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Its share rose because the total shrank, not because it got slower',
+          'Compare absolute time against the goal before optimising further',
+          'Aggregation per customer is the necessary work; pre-sizing the map is the cheap option',
+        ],
+        modelAnswer:
+          'Not automatically. Its share went up because the total went down. I would check whether the job now meets its target; if not, pre-sizing the map is cheap, but merging per customer is the actual work of the job, so there is little to gain.',
+      },
+    ],
+    prerequisites: ['Call stacks', 'Regular expressions in Java'],
+    versions: [{ tech: 'Java', range: '21', note: 'Recorded with JFR on Temurin 21.0.5; jfr view exists from JDK 21; jfr print from JDK 12 (and later JDK 11 updates).' }],
+    references: [
+      { title: 'JDK 21 tools: jfr', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html', kind: 'official' },
+      { title: 'Java SE 21 API: java.util.regex.Pattern', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html', kind: 'official' },
+      { title: 'Brendan Gregg: Flame Graphs', url: 'https://www.brendangregg.com/flamegraphs.html', kind: 'article' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims', 'versions'],
+      limitations: 'The item has no code to execute; every count in the exhibits was recomputed by the reviewer from the JFR recordings with jfr and summarise.py; the key and rationales were checked against the data. No human expert review.',
+      fingerprint: '8b684a301a380f44',
+    },
+  },
+  {
+    id: 'java-gc-016',
+    tags: ['cpu-profiling', 'off-cpu', 'wall-clock', 'lock-contention', 'jfr', 'transfer'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A slow endpoint whose CPU profile looks healthy',
+    prompt:
+      'A Spring Boot service on JDK 21 has a checkout endpoint whose p99 latency rose from 180 ms to 1.4 s after a release. CPU utilisation is about 25% on every instance. A CPU sampling profile of one instance during the slow period shows mostly JSON serialisation and nothing unusual; the release did not change serialisation.\n\nExplain why the CPU profile can look normal while the endpoint is slow, what kinds of waiting it cannot show, and how you would find where the time goes. Name the JFR events or other evidence you would use.',
+    rubric: [
+      { id: 'on-cpu', text: 'Explains that a CPU (execution) sampler only sees threads that are running Java code, so time spent waiting is invisible to it', weight: 3, level: 'must' },
+      { id: 'kinds', text: 'Names the kinds of off-CPU time: lock contention, waiting for a connection from a pool, socket or file I/O, sleeps or parks, queueing in an executor', weight: 3, level: 'must' },
+      { id: 'evidence', text: 'Uses evidence that covers waiting: JFR jdk.JavaMonitorEnter, jdk.ThreadPark, jdk.SocketRead and similar events, thread dumps over time, a wall-clock profile, pool metrics or a trace with spans', weight: 3, level: 'must' },
+      { id: 'compare', text: 'Compares with a baseline from before the release and looks for what the release changed (a new lock, a smaller pool, a new remote call)', weight: 2, level: 'senior' },
+      { id: 'low-cpu', text: 'Reads the 25% CPU as a hint that requests are waiting rather than computing', weight: 1, level: 'senior' },
+    ],
+    redFlags: [
+      'Concludes from the CPU profile that serialisation must be optimised',
+      'Assumes the profiler is broken because it does not show the slow part',
+    ],
+    explanation:
+      'A CPU sampling profiler (JFR `jdk.ExecutionSample`, async-profiler in cpu mode) takes samples of threads that are executing. A request that spends 1.2 s waiting for a lock, a database connection, a socket read or a slot in an executor queue is mostly not executing, so it adds few or no samples. The profile then faithfully shows what the CPU did, which was normal work such as serialisation, while the latency comes from waiting. The low CPU utilisation points the same way.\n\nTo see the waiting:\n\n- JFR records blocking events above a threshold (20 ms with the default settings, 10 ms with the profile settings): `jdk.JavaMonitorEnter` (contended `synchronized`), `jdk.ThreadPark` (locks and queues from `java.util.concurrent`), `jdk.SocketRead` and `jdk.FileRead`. Their stack traces show who waited where, and for how long.\n- A wall-clock profile (async-profiler `-e wall`) samples all threads regardless of state.\n- Several thread dumps a few seconds apart show threads repeatedly `BLOCKED` or `WAITING` on the same monitor or pool.\n- Pool metrics (active, pending, wait time) and a distributed trace locate the wait at a dependency.\n\nThen compare with the previous release: a new `synchronized` block, a smaller connection pool or a new remote call is the usual cause.',
+    productionImplications:
+      'Keep a low-overhead continuous JFR recording in production so that blocking events from the slow period exist when you need them. Profile wall-clock time as well as CPU time when latency, not cost, is the problem.',
+    misconceptions: [
+      {
+        claim: 'If the profiler does not show it, the time is not spent in this process.',
+        correction: 'A CPU profiler shows only on-CPU time; waiting inside the process is invisible to it.',
+      },
+    ],
+    modelAnswer:
+      'A CPU sampling profiler only samples threads that are running, so a request that spends most of its 1.4 seconds waiting barely appears in it. The profile shows what the CPU did, which was normal serialisation, while the latency is waiting, which also fits the CPU being at only 25%. The waiting could be lock contention, waiting for a pool connection, socket reads to a dependency, parking on a queue or executor queueing. I would look at JFR blocking events, monitor enter, thread park and socket read, with their stack traces and durations, take a few thread dumps a few seconds apart to see which monitor or pool threads are stuck on, or run a wall-clock profile. Pool metrics and a trace would tell me if it is a dependency. Then I compare with the previous release to see what introduced the wait, typically a new synchronized block, a smaller pool or a new remote call.',
+    followUps: [
+      {
+        prompt: 'The JFR recording shows `jdk.JavaMonitorEnter` events of 300 to 900 ms on one `synchronized` method of a new cache. What do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The cache serialises all requests behind one monitor, probably holding it during a slow load',
+          'Do the slow work outside the lock, or use a per-key computation (ConcurrentHashMap.computeIfAbsent is also per bin and must stay short)',
+          'Verify with a new recording that the monitor waits disappear and latency recovers',
+        ],
+        modelAnswer:
+          'All requests queue on one monitor, most likely because the cache loads a value while holding the lock. I would move the slow load outside the lock or use a per-key loader so that unrelated keys do not wait, then record again to confirm the monitor waits are gone.',
+      },
+    ],
+    prerequisites: ['Thread states', 'Connection pools'],
+    versions: [{ tech: 'Java', range: '17+', note: 'JFR event names as in JDK 21.' }],
+    references: [
+      { title: 'JDK 21 tools: jfr (use jfr metadata to list event types)', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html', kind: 'official' },
+      { title: 'async-profiler: profiling modes (cpu, wall, lock, alloc)', url: 'https://github.com/async-profiler/async-profiler', kind: 'official' },
+      { title: 'Brendan Gregg: Off-CPU Analysis', url: 'https://www.brendangregg.com/offcpuanalysis.html', kind: 'article' },
+    ],
+    estimatedSeconds: 540,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Event names and thresholds checked by an independent model against the JDK 21 JFR settings files and jfr man page, and wall-clock mode against the async-profiler docs. No human expert review.',
+      fingerprint: '245ffbcedec7737a',
+    },
+  },
+  {
+    id: 'java-gc-017',
+    tags: ['cpu-profiling', 'sampling', 'instrumentation', 'safepoint-bias', 'overhead'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'What a sampling CPU profiler can and cannot tell you',
+    prompt:
+      'A team records a CPU profile of a JDK 21 service with JFR\'s method sampling (`jdk.ExecutionSample`). Which statements about the result are true? Select all that apply.',
+    options: [
+      {
+        id: 'estimate',
+        text: 'The share of samples in which a method is on the stack estimates the share of CPU time spent in that method and everything it calls.',
+        rationale: 'Correct. That is total (inclusive) time, estimated statistically from the samples.',
+      },
+      {
+        id: 'overhead',
+        text: 'Sampling adds much less overhead than instrumenting every method entry and exit, which is why it can be left running in production.',
+        rationale: 'Correct. The cost depends on the sampling rate, not on how many calls the program makes. JFR is designed for continuous use in production with low overhead.',
+      },
+      {
+        id: 'counts',
+        text: 'The profile tells you exactly how many times each method was called.',
+        rationale: 'Wrong. Sampling sees where time goes, not call counts. A method called a million times that returns instantly may never be sampled; counting needs instrumentation.',
+      },
+      {
+        id: 'waiting',
+        text: 'Threads blocked on a lock or waiting for a socket read contribute samples in proportion to how long they wait.',
+        rationale: 'Wrong. Execution samples are taken of threads running Java code. Waiting time needs other evidence, such as JFR blocking events or a wall-clock profile.',
+      },
+      {
+        id: 'bias',
+        text: 'Profilers that can sample only at safepoints may attribute time to the wrong method, so a sampler that does not depend on safepoints gives more accurate attribution.',
+        rationale: 'Correct. Safepoint bias makes samples cluster at safepoint polls such as loop back-edges and method returns. JFR and async-profiler sample without waiting for a safepoint.',
+      },
+    ],
+    answer: ['estimate', 'overhead', 'bias'],
+    explanation:
+      'A sampling profiler interrupts the program at intervals and records the stacks of running threads. Counting samples estimates where CPU time goes; the estimate improves with more samples.\n\n- **Overhead** is set by the sampling rate, so it stays low and predictable. Instrumentation, which records every call, gives exact counts but slows hot, small methods so much that it distorts the result.\n- **Waiting is invisible**: a thread blocked on a lock or I/O is not running and is not sampled by an execution sampler.\n- **Safepoint bias**: older Java profilers based on `Thread.getAllStackTraces` could only see threads at safepoints, so time was attributed to the nearest safepoint poll rather than the hot code. JFR\'s method sampler and async-profiler do not have this bias in the same way.',
+    productionImplications:
+      'Because sampling is cheap, you can record continuously and look at the slow period after the fact. Remember what a CPU profile excludes: if latency is the complaint and CPU is low, look at blocking events or a wall-clock profile instead.',
+    misconceptions: [
+      {
+        claim: 'A profiler shows how often each method is called.',
+        correction: 'A sampling profiler estimates time, not counts; counting needs instrumentation.',
+      },
+    ],
+    modelAnswer:
+      'The share of samples estimates inclusive CPU time, and sampling is cheap enough for production because its cost depends on the rate, not on the number of calls. It does not give call counts, and it does not see threads that are waiting, because it samples running threads. Profilers that could only sample at safepoints misattributed time; JFR and async-profiler avoid that.',
+    followUps: [
+      {
+        prompt: 'Why can instrumenting every method make a profile less accurate, not more?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The timing code costs more than small, hot methods themselves',
+          'It changes inlining and JIT decisions, so the measured program differs from the real one',
+        ],
+        modelAnswer:
+          'Because the measuring code is more expensive than many of the small methods it measures, and it changes how the JIT inlines and compiles them, so the profile describes a different, slower program.',
+      },
+    ],
+    prerequisites: ['Call stacks', 'JIT compilation'],
+    versions: [{ tech: 'Java', range: '11+', note: 'JFR is part of OpenJDK from 11.' }],
+    references: [
+      { title: 'JDK 21 tools: jfr', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html', kind: 'official' },
+      { title: 'async-profiler (README: safepoint bias)', url: 'https://github.com/async-profiler/async-profiler', kind: 'official' },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'claims'],
+      limitations: 'Key and rationales checked by an independent model against JDK 21 JFR sampler sources and the async-profiler README. No human expert review.',
+      fingerprint: 'a2dd816e06eb6013',
+    },
+  },
 ])

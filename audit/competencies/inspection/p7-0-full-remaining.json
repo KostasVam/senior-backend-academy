@@ -1,0 +1,11 @@
+{
+  "group": "p7-0-full-remaining",
+  "method": "Read each of the five resources in full: src/content/visualizers/java-thread-interleaving.ts and src/domain/sim/javaThreads.ts, src/content/visualizers/process-memory.ts and src/domain/sim/processMemory.ts (read in full), src/content/lessons/os-kernel-signals-and-scheduling.ts (all 506 lines), src/content/incidents/jvm-memory-leak.ts (all 1113 lines) and src/content/incidents/k8s-oomkilled.ts (all 567 lines). Listed the existing mappings for these resources from audit/competencies/mappings/*.json, and checked competency coverage in the catalogue for the six named competencies. Did not open the embedded practice questions, since they are mapped separately; did not check other mappings' resources beyond other support for ASYNC-CANCELLATION, FILES-IO-DURABILITY and CONCURRENCY-TESTING. The incident interactive behaviour (how choices are scored) was judged from the data file, not from running the app.",
+  "inspected": [
+    "incident:incident-jvm-memory-leak",
+    "incident:incident-k8s-oomkilled",
+    "lesson:os-kernel-signals-and-scheduling",
+    "visualizer:java-thread-interleaving",
+    "visualizer:process-memory"
+  ]
+}

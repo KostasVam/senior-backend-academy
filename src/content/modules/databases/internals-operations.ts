@@ -872,4 +872,233 @@ export default defineQuestions('databases', 'internals-operations', [
         'Checked against the PostgreSQL 16 pages on routine vacuuming, MVCC and transaction isolation, and the Oracle Database 19c Concepts chapter on data concurrency and consistency. Fixes from the review were applied by the reviewing model and spot-checked by the coordinator.',
     },
   },
+  {
+    id: 'databases-ops-010',
+    tags: ['failover', 'promotion', 'asynchronous-replication', 'split-brain', 'fencing', 'rpo', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'What the application sees when an asynchronous standby is promoted',
+    prompt:
+      'A payments service writes to a PostgreSQL 17 primary with one streaming standby. `pg_stat_replication` shows `sync_state = async`; `synchronous_commit` is `on` and `synchronous_standby_names` is empty. At 14:02 the primary\'s host loses network connectivity to the standby and to the monitoring system, but some application instances in the same rack can still reach it. The failover tooling promotes the standby at 14:03 and moves the service\'s DNS name to it.\n\nDescribe what can happen to commits acknowledged shortly before 14:02 and between 14:02 and 14:03, what the application instances will observe, and what must be in place so that the old primary cannot keep accepting writes. How do you bring the old primary back?',
+    rubric: [
+      { id: 'async', text: 'Recognises that with synchronous_standby_names empty, synchronous_commit = on waits only for the local WAL flush, so replication is asynchronous', weight: 2, level: 'must' },
+      { id: 'loss', text: 'Explains that commits acknowledged by the old primary but not yet received by the standby are missing from the new primary after promotion, including everything written to the old primary after 14:02; they survive only on the old primary and must be reconciled by hand', weight: 3, level: 'must' },
+      { id: 'split-brain', text: 'Identifies split brain: instances that still reach the old primary keep writing to it, so two diverging histories exist (for example the same key with different rows)', weight: 3, level: 'must' },
+      { id: 'fence', text: 'Requires fencing the old primary before or as part of promotion (power off or isolate it, revoke its network path, or make it refuse writes), and not relying only on DNS, which clients cache', weight: 3, level: 'must' },
+      { id: 'clients', text: 'Describes what clients see: broken connections and errors, pools that must reconnect, transactions in flight whose outcome is unknown and must be checked or retried idempotently', weight: 2, level: 'senior' },
+      { id: 'rejoin', text: 'Brings the old primary back as a standby on the new timeline with pg_rewind (which needs wal_log_hints or data checksums configured beforehand) or a new base backup, after extracting its divergent transactions for reconciliation', weight: 2, level: 'senior' },
+      { id: 'tradeoff', text: 'Weighs synchronous replication (a standby named in synchronous_standby_names, possibly with a quorum, with synchronous_commit on or remote_apply and promotion of a standby that has the commit) against latency and availability if the standby is down, and states the RPO of each choice', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims synchronous_commit = on guarantees the standby has the commit',
+      'Says no data is lost because the standby streams continuously',
+      'Treats a DNS change as sufficient to stop writes to the old primary',
+    ],
+    explanation:
+      '**The replication is asynchronous.** With `synchronous_standby_names` empty, no standby is synchronous; `synchronous_commit = on` then only waits for the primary\'s own WAL flush. A commit is acknowledged before the standby has it.\n\n**Before 14:02.** Commits acknowledged in the last moments before the link failed may not have reached the standby. Usually that is under a second of work, but it is not zero.\n\n**Between 14:02 and 14:03.** The old primary keeps accepting writes from the instances that still reach it. None of it reaches the standby. After promotion, the new primary starts a new timeline without those transactions. They were acknowledged to users and are missing from the database the service now uses; they exist only on the old primary.\n\n**After 14:03: split brain.** Unless the old primary is fenced, the instances in its rack keep writing to it (their connections are open and DNS answers are cached), while others write to the new primary. A local reproduction showed exactly this: after promotion both servers accepted an insert of the same key with different contents, and the row committed on the old primary during the partition was missing on the new one.\n\n**Fencing.** Promotion must be paired with making the old primary unable to serve writes: power it off or isolate it through the infrastructure (STONITH), remove its network path, or have the failover manager make it demote itself when it loses its lease. A DNS switch alone is not fencing.\n\n**Clients.** Connections break; pools must detect and reconnect; transactions in flight at the moment of failure have an unknown outcome, so retries must be idempotent and some outcomes must be checked against the new primary.\n\n**Rejoin.** The old primary has diverged from the new timeline. Extract its extra transactions for reconciliation (for payments, this is a business process), then resynchronise it with `pg_rewind` (possible only if it ran with `wal_log_hints = on` or data checksums, both off by default in PostgreSQL 17) or a new base backup and attach it as a standby.\n\n**The trade-off.** A synchronous standby (named in `synchronous_standby_names`, or a quorum `ANY 1 (...)` over several) makes acknowledged commits survive the loss of the primary, provided `synchronous_commit` is `on` or `remote_apply` for those transactions and the failover promotes a standby that has them, at the cost of a network round trip per commit and of blocked commits when no synchronous standby is available.',
+    productionImplications:
+      'Most managed PostgreSQL services and failover managers (for example Patroni) handle fencing and leader leases, but their RPO still depends on the replication mode you chose. Write the RPO down per database, test failover regularly, and make writes idempotent so that clients can retry safely after a failover.',
+    misconceptions: [
+      {
+        claim: 'synchronous_commit = on means the standby has the data.',
+        correction: 'Only if a synchronous standby is configured. With synchronous_standby_names empty it waits for the local flush only.',
+      },
+      {
+        claim: 'Pointing DNS at the new primary stops writes to the old one.',
+        correction: 'Clients with open connections or cached answers keep using the old primary until it is fenced.',
+      },
+    ],
+    modelAnswer:
+      'First, this setup is asynchronous. With no synchronous standby names, synchronous commit on only waits for the primary\'s own disk, so a commit is acknowledged before the standby has it.\n\nCommits acknowledged just before 14:02 may never have reached the standby, and everything written to the old primary between 14:02 and the promotion certainly did not. After promotion the new primary is on a new timeline without those transactions, although users were told they succeeded.\n\nWorse, the instances in the same rack can still reach the old primary, they have open connections and cached DNS, so they keep writing there. Now two primaries accept writes and the histories diverge. To prevent that, failover has to fence the old primary: power it off or cut it off through the infrastructure, or use a failover manager whose leader lease makes it demote itself. Changing DNS is not fencing.\n\nThe application sees dropped connections and errors, the pool reconnects, and transactions in flight have an unknown outcome, so retries must be idempotent and some need checking.\n\nTo bring the old primary back, I extract its divergent transactions for reconciliation, which for payments is a business process, then resynchronise it with pg rewind, if it was set up for that with wal log hints or checksums, or a new base backup, and attach it as a standby. If losing acknowledged payments is unacceptable, I would configure a synchronous standby or a quorum of two, and accept the extra commit latency and the risk that commits block when no synchronous standby is available.',
+    followUps: [
+      {
+        prompt: 'The team proposes to fix the loss window by setting synchronous_standby_names to the only standby. What new failure mode does that introduce, and how is it usually handled?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'If the only synchronous standby is down or slow, commits on the primary wait, so a standby failure becomes a write outage',
+          'Use at least two standbys with a quorum such as ANY 1 (s1, s2), so one can fail',
+          'Commit latency now includes a network round trip to the standby',
+          'Decide per workload: synchronous_commit can be lowered per transaction for data that can be lost',
+        ],
+        modelAnswer:
+          'With a single synchronous standby, every commit waits for it, so when that standby is down or slow, writes on the primary hang: we traded data loss for an availability problem. The usual answer is two standbys with a quorum of one, so either can fail, and accepting the extra round trip on every commit. For data that may be lost, synchronous commit can be lowered per transaction.',
+      },
+    ],
+    prerequisites: ['Leader-follower replication', 'PostgreSQL write-ahead log'],
+    references: [
+      { title: 'PostgreSQL documentation: Failover', url: 'https://www.postgresql.org/docs/17/warm-standby-failover.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Synchronous Replication', url: 'https://www.postgresql.org/docs/17/warm-standby.html#SYNCHRONOUS-REPLICATION', kind: 'official' },
+      { title: 'PostgreSQL documentation: Write Ahead Log settings (synchronous_commit)', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: pg_rewind', url: 'https://www.postgresql.org/docs/17/app-pgrewind.html', kind: 'official' },
+    ],
+    versions: [{ tech: 'PostgreSQL', range: '12+', note: 'pg_promote() exists from 12. The loss and split-brain behaviour was reproduced on 17.2 (docs/verification/part7/failover-and-fk.md).' }],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims', 'versions'],
+      limitations: 'Checked by an independent model against the PostgreSQL 17 documentation on standby servers, failover, synchronous_commit and pg_rewind; consistent with the local failover reproduction. No human expert review.',
+      fingerprint: 'd0e27c0821266d5c',
+    },
+  },
+  {
+    id: 'databases-ops-011',
+    tags: ['rpo', 'asynchronous-replication', 'replication-lag', 'estimation'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Acknowledged commits at risk with an asynchronous standby',
+    prompt:
+      'A primary commits **900 transactions per second** at peak. Its only standby is asynchronous. Monitoring shows that, at peak, the standby has received WAL up to a point that is at most **1.8 seconds** behind the primary\'s latest commit.\n\nIf the primary is lost at peak and the standby is promoted, at most how many transactions that clients saw as committed can be missing? Assume commits are spread evenly and the standby is promoted with everything it has received.',
+    unit: 'transactions',
+    expected: 1620,
+    fullWithinPct: 5,
+    partialWithinFactor: 1.25,
+    explanation:
+      'Everything committed in the last 1.8 seconds may be missing: 900 × 1.8 = **1,620** transactions.\n\nThe recovery point objective for this setup at peak is the 1.8-second window; 1,620 is the number of acknowledged commits in it. In PostgreSQL, `write_lag` or `flush_lag` in `pg_stat_replication` approximate the received lag. Three remarks:\n\n- The window is the lag of the WAL **received** by the standby, not the replay lag. On promotion, the standby first replays everything it has received, so replay lag affects recovery time, not data loss.\n- Lag is not constant. It grows with write bursts, large transactions, network problems and a slow standby, so the RPO must be stated for the worst observed lag, not the average.\n- With a synchronous standby, the RPO becomes zero for transactions committed with `synchronous_commit` `on` or `remote_apply`, if the promoted standby is one that confirmed them, at the cost of commit latency.',
+    productionImplications:
+      'Turn the replication mode into a number the business can judge: "at peak we may lose about 1,600 acknowledged payments if the primary fails" is a decision, "replication is async" is not. Alert on receive lag, and reconcile with upstream systems after any failover.',
+    modelAnswer:
+      'Up to 900 times 1.8, so about 1,620 transactions: everything committed in the window the standby had not yet received. Replay lag does not add to it, because promotion replays what was received first. I would state it for the worst lag we observe, since bursts make it larger.',
+    misconceptions: [
+      {
+        claim: 'Replay lag is the amount of data that would be lost.',
+        correction: 'Promotion replays everything already received. What is lost is what the standby had not received.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'Why is the average lag the wrong number to quote as the RPO?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Failures are not timed to the average: lag peaks during bursts and incidents, which is when failures are likely',
+          'Quote the worst observed lag, or a high percentile with the period it covers',
+        ],
+        modelAnswer:
+          'Because the loss depends on the lag at the moment of failure, and lag peaks during bursts, large transactions and network trouble, which are also when failures happen. I would quote the worst lag we observe over a representative period.',
+      },
+    ],
+    prerequisites: ['Asynchronous replication'],
+    versions: [{ tech: 'PostgreSQL', range: '10+', note: 'write_lag, flush_lag and replay_lag in pg_stat_replication exist from 10.' }],
+    references: [
+      { title: 'PostgreSQL documentation: Log-Shipping Standby Servers (asynchronous replication and data loss)', url: 'https://www.postgresql.org/docs/17/warm-standby.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: pg_stat_replication (write_lag, flush_lag, replay_lag)', url: 'https://www.postgresql.org/docs/17/monitoring-stats.html#MONITORING-PG-STAT-REPLICATION-VIEW', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims', 'versions'],
+      limitations: 'Arithmetic and tolerance recomputed by an independent model; lag columns checked against the PostgreSQL 17 monitoring documentation. No human expert review.',
+      fingerprint: '4d8d5c4f41261461',
+    },
+  },
+  {
+    id: 'databases-ops-012',
+    tags: ['failover', 'asynchronous-replication', 'promotion', 'rpo', 'idempotency', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'What clients saw across an asynchronous failover',
+    prompt:
+      'An order service writes to a PostgreSQL 17 primary with one asynchronous standby. The PostgreSQL server process on the primary crashes at 09:13:59.4 and does not restart. The standby\'s last received WAL corresponds to commits up to about 09:13:58.8; it is promoted at 09:14:20 and the service reconnects to it.\n\nThe next morning a customer shows an order confirmation sent at 09:13:59.1. The order is not in the database. The application log is shown.\n\nWhich statement correctly describes what happened and what follows from it?',
+    exhibits: [
+      {
+        id: 'log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Order service log (excerpt)',
+        code: code`
+          09:13:59.103 INFO  order 88412 committed, confirmation sent
+          09:13:59.388 INFO  order 88413 committed, confirmation sent
+          09:13:59.402 ERROR order 88414 commit failed: An I/O error occurred while sending to the backend
+          09:13:59.405 ERROR order 88415 insert failed: Connection refused
+          09:14:20.911 INFO  connection pool reconnected to db-standby-1 (now primary)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'window-and-unknown',
+        text: 'Orders 88412 and 88413 were acknowledged but never reached the standby, so they are missing after promotion. Order 88414 may or may not have committed, so a retry needs an idempotency key and a reconciliation check.',
+        rationale:
+          'Correct. With asynchronous replication a commit is acknowledged before the standby has it, so the commits in the last ~0.6 s are missing after promotion. A failure during COMMIT leaves the outcome unknown: the commit may have succeeded before the connection broke.',
+      },
+      {
+        id: 'promotion-replays',
+        text: 'Promotion replays the old primary\'s remaining WAL, so no acknowledged commit is lost. The missing order points to a bug in the service that sent a confirmation for an order it never wrote.',
+        rationale:
+          'Promotion replays only the WAL the standby has (received or archived). WAL the standby never received is not available to it.',
+      },
+      {
+        id: 'only-in-flight',
+        text: 'Only transactions in flight at the crash, such as 88414 and 88415, are lost; acknowledged commits are durable because synchronous_commit is on by default.',
+        rationale:
+          'synchronous_commit = on without a synchronous standby named in synchronous_standby_names waits only for the local WAL flush. The standby can still be behind.',
+      },
+      {
+        id: 'replay-lag',
+        text: 'What is missing is decided by the standby\'s replay lag. If replay had caught up before promotion, nothing acknowledged would be missing, so the team should alert on replay lag.',
+        rationale:
+          'Replay lag affects how long promotion takes, not what is lost. What is missing is what the standby had not received.',
+      },
+      {
+        id: 'safe-retry',
+        text: 'Order 88414 certainly rolled back because the client saw an error, so the service can retry it without any check.',
+        rationale:
+          'An error during COMMIT does not tell the client whether the commit happened on the old primary. The new primary certainly lacks it, so a blind retry succeeds there, but it creates a duplicate once the old primary\'s transactions are reconciled if the original commit had succeeded.',
+      },
+    ],
+    answer: 'window-and-unknown',
+    explanation:
+      'With an asynchronous standby, the primary acknowledges a commit after flushing its own WAL; the standby receives it a little later. When the primary is lost, everything it acknowledged but had not yet sent is missing from the standby. Here that is the window from about 09:13:58.8 to the crash, which contains orders 88412 and 88413. They were confirmed to customers and are not in the database the service now uses; they exist only on the old primary\'s disk, if it can be recovered, and otherwise must be rebuilt from upstream records such as payment or e-mail logs.\n\nRequests in flight at the crash fall into two groups. Order 88415 failed before reaching the database, so it was not committed. Order 88414 failed during COMMIT: the client cannot know whether the old primary committed it before the connection broke. It was sent after the standby\'s last received WAL, so it is certainly absent from the new primary; the question is whether it also exists on the old one. A retry against the new primary will succeed, and if the original commit had succeeded, reconciling the old primary\'s transactions later produces a duplicate. That ambiguity exists in any database failure, and the safe handling is an idempotency key on the retry plus a check during reconciliation.\n\nOnly a synchronous standby (with synchronous_commit on or remote_apply, and promotion of a standby that has the commit) removes the loss window, at the cost of commit latency.',
+    productionImplications:
+      'After every asynchronous failover, run a reconciliation for the loss window: compare the new primary with upstream evidence (payments, messages sent, logs) for the minutes before the failure. Design writes that may be retried after an ambiguous error to be idempotent.',
+    modelAnswer:
+      'The orders confirmed in the last ~0.6 s before the crash were committed on the old primary but never reached the standby, so they are missing after promotion and must be recovered from the old primary or upstream records. The order whose COMMIT failed has an unknown outcome, so it needs an idempotent retry and a reconciliation check.',
+    misconceptions: [
+      {
+        claim: 'A client error during COMMIT means the transaction rolled back.',
+        correction: 'The commit may have completed before the connection broke; the outcome is unknown to the client.',
+      },
+      {
+        claim: 'Promotion recovers everything the old primary wrote.',
+        correction: 'Promotion replays only the WAL the standby has; anything it had not received is missing.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'How would you find which orders fall into the loss window?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Bound the window from the last WAL the standby received (or its replication lag before the crash) and the crash time',
+          'Compare upstream evidence for that window, such as payment records, messages and confirmation logs, with the new primary',
+          'If the old primary\'s disk is readable, extract its transactions after the divergence point',
+        ],
+        modelAnswer:
+          'I would bound the window by the standby\'s last received position and the crash time, then compare upstream records for that period, such as payment confirmations and sent e-mails, with the new primary. If the old primary\'s data can be started read-only, I would extract the transactions it has beyond the point where the timelines diverged.',
+      },
+    ],
+    prerequisites: ['Asynchronous replication'],
+    versions: [{ tech: 'PostgreSQL', range: '10+', note: 'Behaviour of asynchronous streaming replication and promotion; the loss window was reproduced on 17.2 (docs/verification/part7/failover-and-fk.md).' }],
+    references: [
+      { title: 'PostgreSQL documentation: Log-Shipping Standby Servers (asynchronous replication and data loss)', url: 'https://www.postgresql.org/docs/17/warm-standby.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: synchronous_commit', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT', kind: 'official' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Key and distractor rationales checked by an independent model against the PostgreSQL 17 documentation; the scenario is consistent with the local failover reproduction but the log is illustrative. No human expert review. The last corrections (round 2) were applied by the coordinator as the reviewer specified and were not re-read by the reviewer.',
+      fingerprint: '56a03a39396f061d',
+    },
+  },
 ])

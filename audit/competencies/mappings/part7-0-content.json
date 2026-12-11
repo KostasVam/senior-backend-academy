@@ -1,0 +1,379 @@
+[
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "lesson:databases-online-schema-migration",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Expand, migrate, contract for rolling deployments; table lock modes and the lock queue behind a waiting DDL statement, shown with real pg_stat_activity and pg_locks output; lock_timeout with retry; CONCURRENTLY, NOT VALID then VALIDATE, a validated check before SET NOT NULL; throttled backfills; worked NOT NULL example with an incorrect approach.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "PostgreSQL only; no partitioned tables, logical replication or online schema change tools."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "concept:online-schema-migration",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with objectives on compatibility, locks, non-blocking forms, tooling and diagnosis; links the primer and ten questions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only; the teaching is in the lesson and primer."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-008",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open: diagnose a lock queue from pg_stat_activity and pg_locks output, restore service and prevent a repeat.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; the exhibit is adapted from a local reproduction."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:databases-migrations-009",
+    "dimensions": [
+      "C",
+      "D",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: transfer the lock-queue reasoning to adding a foreign key, which locks both tables, and sequence NOT VALID then VALIDATE.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "lesson:databases-failover-and-promotion",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Promotion, timelines, the asynchronous loss window and RPO arithmetic, synchronous_commit versus synchronous_standby_names, split brain and fencing, client reconnects, pg_rewind; a real two-server reproduction table and a worked failover runbook.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "PostgreSQL only; failover managers and managed services are not covered; pg_rewind not executed."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:databases-ops-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: predict lost commits and split brain in an asynchronous promotion during a partition, require fencing, describe client behaviour and the rejoin.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; a written scenario, not logs or replication state."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:databases-ops-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Numeric: estimate acknowledged commits at risk from write rate and receive lag.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One-step arithmetic with stated assumptions."
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "lesson:databases-failover-and-promotion",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Synchronous versus asynchronous acknowledgement and quorum commit (ANY 1) as the trade-off against the loss window.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Quorum commit is mentioned, not worked."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "lesson:performance-cpu-profiling",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Sampling against instrumentation, self and total time, flame graph reading, off-CPU limits, safepoint bias; worked example from a real JFR recording through one change and a re-measurement.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Java and JFR only; allocation profiling and Python profilers are only mentioned."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "concept:cpu-profiling",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with objectives on sampling, reading self and total time, and off-CPU evidence.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-015",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads self and total samples from a real JFR recording and chooses the change that removes the hot path.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed; the evidence is a summarised table, not an interactive flame graph."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-016",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: explains why a CPU profile looks normal for a latency problem, names off-CPU causes and the JFR events and other evidence that show them.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; no recording to analyse."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "question:java-gc-017",
+    "dimensions": [],
+    "teaches": "Multi-select on what a sampling profiler estimates, its overhead, waiting time and safepoint bias.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Checks facts about sampling; recognition.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "lesson:architecture-incremental-modernization",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Characterization tests, seams and branch by abstraction, strangler fig, anti-corruption layer, CDC against dual writes, parallel run with reconciliation, staged cut-over with rollback; worked parallel run that finds a hidden rounding rule.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Illustrative example, not executed; organisational aspects left to Staff material."
+  },
+  {
+    "competency": "C-ARCH-LEGACY-MODERNIZATION",
+    "resource": "concept:incremental-modernization",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with objectives on seams, strangler extraction, data ownership moves and exit criteria; links seven questions and the migration design.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "question:databases-ops-012",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Reads an application log across an asynchronous failover: which acknowledged commits are missing after promotion and why a commit that failed mid-flight has an unknown outcome.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed; the log is illustrative, consistent with the local reproduction."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "lesson:security-oauth-and-oidc",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Roles, the authorization code flow with PKCE, state, nonce and exact redirect matching; ID, access and refresh tokens and their audiences; resource-server validation (iss, aud, exp, alg allow-list, typ); OAuth vs OIDC vs JWT vs sessions; worked code-flow trace with an incorrect approach.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "No executable client or server; provider-specific behaviour is not covered."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "concept:oauth-and-openid-connect",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with objectives on flows, code flow protections, token types, validation and distinguishing OAuth, OIDC, JWT and sessions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "question:security-identity-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: choose and justify grants for a SPA, a mobile app and a backend job against one identity provider, refusing implicit and password grants.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "question:security-identity-011",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open: list and justify every check a resource server performs on a JWT access token, including the unknown-kid path.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "question:security-identity-016",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: which statement about OAuth, OIDC, JWT and sessions in a design note is correct.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed."
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "question:security-identity-018",
+    "dimensions": [],
+    "teaches": "Matching: which party each token is meant for.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-SEC-OAUTH-OIDC",
+    "resource": "question:security-identity-019",
+    "dimensions": [],
+    "teaches": "Matching: what PKCE, state, nonce and exact redirect matching each prevent.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching; recognition of the mechanism each protection addresses.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-SEC-KEYS-SECRETS",
+    "resource": "lesson:security-signing-key-rotation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Rotation of passwords, API keys, master keys and signing keys; kid and JWKS caching; overlap timeline; bounded refetch on an unknown kid, never acceptance; compromise vs scheduled rotation; envelope encryption and re-wrapping to retire a master-key version; worked inconsistent-cache incident.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "No executable exercise; KMS behaviour from documentation knowledge only."
+  },
+  {
+    "competency": "C-SEC-KEYS-SECRETS",
+    "resource": "question:security-identity-012",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open: diagnose 401s on some instances after a signing-key rotation from a timeline, mitigate with a forced refetch and redesign the rotation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; a written timeline, not real logs."
+  },
+  {
+    "competency": "C-SEC-KEYS-SECRETS",
+    "resource": "question:security-identity-014",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open: plan rotation of a database password, an API key and a KMS master key without downtime.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "lesson:security-tenant-isolation",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Where tenant data leaks (queries, uniqueness, caches, queues, jobs, search, logs); tenant context from the principal; scoped repositories; row-level security that holds against a forgotten filter, with FORCE and SET LOCAL, reproduced on PostgreSQL 17.2; storage models; noisy neighbours and per-tenant limits.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "No executable tenant exercise (Part 7D); RLS limits against injection stated."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "question:security-identity-013",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: review a multi-tenant invoicing design for isolation leaks and propose controls.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "question:security-identity-015",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: choose a tenant storage model for stated customers and make isolation hold in it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "resource": "question:security-identity-017",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Multi-select: which controls make tenant isolation structural in an invoicing service.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "project:event-pipeline/operate",
+    "dimensions": [
+      "E",
+      "I"
+    ],
+    "teaches": "Implement correlation ids in MDC, W3C traceparent and tracestate propagation by hand through the outbox and Kafka headers, structured JSON logs, an allow-list of logged payload fields, and MDC restoration; executable acceptance tests and three incorrect variants (dropped relay headers, raw payload logged, leaked listener context). The learner also states the level of each log line and follows one order through the logs.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Trace context is propagated and logged, not recorded: no spans are timed or exported, no collector or backend. The written deliverables (log levels, the followed order) are self-reviewed."
+  }
+]

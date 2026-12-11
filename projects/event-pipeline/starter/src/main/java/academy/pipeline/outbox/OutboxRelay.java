@@ -18,6 +18,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       row is not tried again.</li>
  *   <li>No event may reach Kafka before an earlier event of the same order, also when a
  *       publication fails and when two relays run at the same time.</li>
+ *   <li>Stage "operate": each row's correlation_id, traceparent and tracestate reach the
+ *       publisher in the {@link OutboxRow}, and the failure log lines carry the correlation id.</li>
  * </ul>
  */
 @Component

@@ -190,6 +190,7 @@
     "title": "Choose a deployment strategy and rollback plan for a change given its risk and reversibility",
     "description": "Covers rolling, blue-green and canary releases, feature flags, schema and data compatibility between versions, and verifying a release against health signals.",
     "observable": "Selects a strategy for a given change, defines promotion and abort criteria, and explains why a rollback may be unsafe after a data change.",
+    "boundary": "The release mechanism for code and configuration: rolling, blue-green, canary or flags, promotion and abort on health signals, and whether rolling back the binary is safe.",
     "prerequisites": [
       "C-INFRA-CICD-PIPELINE-DESIGN"
     ],
@@ -226,8 +227,7 @@
     },
     "confidence": "inspected",
     "gaps": [
-      "GAP-DESIGN-ROLLOUT-CONFIG",
-      "GAP-INCIDENT-MIGRATION-LOCK-QUEUE"
+      "GAP-DESIGN-ROLLOUT-CONFIG"
     ],
     "next": "None; rollback decisions under live signals await incident coverage."
   },

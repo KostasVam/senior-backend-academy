@@ -258,7 +258,7 @@
       "G",
       "I"
     ],
-    "evidence": "Of the 39 concurrency questions, the open ones are executors-002/008 and coordination-003/009; none asks the learner to design or justify a locking scheme, choose among synchronized, atomics, immutability and confinement, or explain happens-before and safe publication unaided. The locks-atomics and memory-model modules have no open question at all (all items read are single, multi, line-select, ordering, matching, boolean or numeric). The competency LOCKING-DESIGN says \"design locking schemes\".",
+    "evidence": "Of the 39 concurrency questions, the open ones are executors-002/008 and coordination-003/009; none asks the learner to design or justify a locking scheme, choose among synchronized, atomics, immutability and confinement, or explain happens-before and safe publication unaided. The locks-atomics and memory-model modules have no open question at all (all items read are single, multi, line-select, ordering, matching, boolean or numeric). The competency LOCKING-DESIGN says \"design locking schemes\". Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed slightly: algorithms-patterns-001 has one blank choosing synchronizedMap over a read-write lock for an access-ordered LinkedHashMap. It is a closed one-blank choice, not a locking design.",
     "inspected": [
       "question:concurrency-locks-001",
       "question:concurrency-locks-003",
@@ -274,7 +274,8 @@
       "question:concurrency-jmm-008",
       "lesson:concurrency-synchronization-and-thread-pools",
       "primer:concurrency/locks-atomics",
-      "primer:concurrency/memory-model"
+      "primer:concurrency/memory-model",
+      "question:algorithms-patterns-001"
     ],
     "priority": "high",
     "rationale": "LOCKING-DESIGN is essential at Senior and SHARED-STATE essential at Mid; the recognition coverage is excellent, but design judgement and unaided explanation, which is what a Senior interview probes, are not assessed.",
@@ -286,7 +287,7 @@
     "acceptance": "Each of the three competencies has at least one open question whose must-level rubric items name the rule or design decision, and the model answer is checked on JDK 21.",
     "verification": "Compile and run the model-answer code on JDK 21 (and a stress run for the race it must prevent); content validator for rubrics.",
     "complexity": "medium",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "phase": "7D",
     "status": "confirmed",
     "dependsOn": []
@@ -351,13 +352,14 @@
       "B",
       "E"
     ],
-    "evidence": "Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool. The group that raised this gap did not read the projects; the review found the project material above, so the gap is narrowed from a missing topic to the absence of learner-authored tests and of deterministic interleaving tools (jcstress, Lincheck or a scripted scheduler). Corrected after the independent model review (docs/PART6_2_REPORT.md).",
+    "evidence": "Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool. The group that raised this gap did not read the projects; the review found the project material above, so the gap is narrowed from a missing topic to the absence of learner-authored tests and of deterministic interleaving tools (jcstress, Lincheck or a scripted scheduler). Corrected after the independent model review (docs/PART6_2_REPORT.md). Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed: the open testing-integration-008 asks how to force a race deterministically (latches, barriers, forced interleaving), so written recall and communication exist. Still missing: any test the learner writes and runs.",
     "inspected": [
       "primer:testing/async-reliability",
       "primer:concurrency/memory-model",
       "question:testing-async-005",
       "question:testing-async-006",
-      "visualizer:java-thread-interleaving"
+      "visualizer:java-thread-interleaving",
+      "question:testing-integration-008"
     ],
     "priority": "medium",
     "rationale": "Important rather than essential at Senior. Races are explained and forced in four projects, but the learner never writes a test that provokes one, and no material shows how to make a race fail deterministically.",
@@ -369,7 +371,7 @@
     "acceptance": "A lesson with a worked example that turns a flaky race into a deterministic failing test, and an executable exercise whose negatives include a sleep-based test.",
     "verification": "Run the worked example on JDK 21 for 10,000 iterations to confirm the stress version fails intermittently and the scripted version fails every time.",
     "complexity": "medium",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "phase": "7D",
     "status": "confirmed",
     "dependsOn": []

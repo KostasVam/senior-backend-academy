@@ -138,3 +138,14 @@ They can also explain performance method, readiness, supply chain and privacy at
 - New standalone projects other than the conditional ledger.
 - A Kubernetes environment.
 - Production-grade authentication services.
+
+## Delivered in Part 7.0
+
+The prerequisites below were delivered in Part 7.0 (`docs/PART7_0_REPORT.md`) and reviewed by separate models. Gap status is recorded in the audit (`audit/competencies/gaps`). This proposal builds on them and does not repeat them.
+
+| Gap                               | Status after 7.0    | Delivered                                                                                                                                                                            | Left for this phase                                                                 |
+| --------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `GAP-PERF-CPU-PROFILING`          | addressed           | lesson `performance-cpu-profiling`; concept `cpu-profiling`; `java-gc-015` to `017`; real JFR recording                                                                              | hands-on profiling in `lru-cache` (`GAP-PROJECT-PROFILING`)                         |
+| `GAP-ARCH-MODERNIZATION-CONCEPTS` | partially addressed | lesson `architecture-incremental-modernization`; concept `incremental-modernization`                                                                                                 | E (implementation), if a suitable exercise is found                                 |
+| `GAP-PROJECT-TRACING-LOGGING`     | addressed           | `event-pipeline` stage `operate` (spec rev 2, template 1.1.0): correlation id, W3C trace-context propagation through the outbox and Kafka, allow-list log redaction, structured logs | none in this phase                                                                  |
+| `GAP-SEC-TENANT-ISOLATION`        | partially addressed | teaching (lesson, questions, RLS reproduction)                                                                                                                                       | the executable `rest-api` tenant-isolation stage (`GAP-SEC-NO-EXECUTABLE-PRACTICE`) |

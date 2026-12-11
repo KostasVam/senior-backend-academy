@@ -75,21 +75,22 @@
     ],
     "concepts": [
       "authentication-and-authorization",
-      "tls-handshake"
+      "tls-handshake",
+      "oauth-and-openid-connect"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
-      "C": "introduced",
-      "D": "introduced",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
-      "F": "introduced",
-      "G": "introduced",
+      "F": "mentioned",
+      "G": "assessed",
       "H": "introduced",
-      "I": "missing",
+      "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-IDENTITY-TRUST",
       "GAP-INCIDENT-KEY-ROTATION",
@@ -127,15 +128,15 @@
       "security-principles"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "mentioned",
-      "C": "introduced",
-      "D": "introduced",
+      "A": "taught",
+      "B": "taught",
+      "C": "assessed",
+      "D": "assessed",
       "E": "missing",
       "F": "missing",
-      "G": "introduced",
+      "G": "assessed",
       "H": "missing",
-      "I": "missing",
+      "I": "assessed",
       "J": "external"
     },
     "confidence": "inspected",
@@ -177,11 +178,11 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
-      "F": "missing",
+      "F": "assessed",
       "G": "assessed",
       "H": "introduced",
       "I": "assessed",
@@ -328,7 +329,7 @@
       "I": "missing",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-SEC-SUPPLY-CHAIN-MISSING"
     ],

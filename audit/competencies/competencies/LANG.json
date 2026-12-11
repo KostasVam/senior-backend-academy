@@ -345,7 +345,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-PROJECT-PROFILING"
     ],
@@ -434,7 +434,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
       "GAP-LANG-PYTHON-ASYNCIO-PRACTICE"

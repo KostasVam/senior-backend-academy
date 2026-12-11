@@ -1608,4 +1608,54 @@ export default defineKnowledge([
       fingerprint: 'e5d279c4c2ef8d3b',
     },
   },
+  {
+    id: 'cpu-profiling',
+    title: 'CPU profiling (sampling, self and total time, flame graphs)',
+    aliases: ['profiler', 'flame graph', 'sampling profiler', 'JFR', 'async-profiler', 'hot path', 'self time', 'inclusive time', 'off-CPU'],
+    domain: 'java',
+    summary:
+      'A sampling profiler records the call stacks of running threads at intervals, so the share of samples in a method estimates the share of CPU time spent there. Self time shows the leaf that was running; total time shows the paths that lead to it. A CPU profile does not show time spent waiting.',
+    modules: [{ module: 'java-jvm', subtopic: 'gc-diagnostics' }],
+    objectives: [
+      {
+        id: 'cp-sampling',
+        level: 2,
+        text: 'Explain how a sampling profiler works, how it differs from instrumentation, and what its overhead and sampling bias mean for the results.',
+        relevance: 'expected',
+      },
+      {
+        id: 'cp-read',
+        level: 3,
+        text: 'Read a CPU profile or flame graph using self and total time, find the code path you own that causes the cost, and choose a change to try first.',
+        relevance: 'essential',
+      },
+      {
+        id: 'cp-off-cpu',
+        level: 3,
+        text: 'Recognise when latency is caused by waiting that a CPU profile cannot show, and choose evidence that can: blocking events, wall-clock profiles, thread dumps or traces.',
+        relevance: 'essential',
+      },
+    ],
+    prerequisites: ['jvm-memory-areas'],
+    related: ['garbage-collection', 'executors-thread-pools'],
+    resources: [{ kind: 'primer', id: 'java-jvm/gc-diagnostics' }],
+    assessments: [
+      { kind: 'question', id: 'java-gc-015', objective: 'cp-read', dimensions: ['application'] },
+      { kind: 'question', id: 'java-gc-016', objective: 'cp-off-cpu', dimensions: ['mechanism', 'troubleshooting', 'transfer', 'communication'] },
+      { kind: 'question', id: 'java-gc-017', objective: 'cp-sampling', dimensions: ['recognition', 'mechanism'] },
+    ],
+    readings: [
+      { title: 'JDK 21 tools: jfr', url: 'https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html', kind: 'official' },
+      { title: 'Brendan Gregg: Flame Graphs', url: 'https://www.brendangregg.com/flamegraphs.html', kind: 'article' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'Objectives and assessment mapping checked by an independent model. No human expert review.',
+      fingerprint: '7c44e8bd77a35119',
+    },
+  },
 ])

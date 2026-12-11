@@ -880,7 +880,8 @@
     ],
     "teaches": "Normal forms, deliberate denormalization, constraints in the schema, NULL semantics.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Informal 1NF-3NF, deliberate denormalization, constraints in the schema, NULL logic; half is windows and CTEs."
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
@@ -891,7 +892,7 @@
     ],
     "teaches": "Functional dependencies, update, insert and delete anomalies and the split of one table into three, with a recall item on anomalies.",
     "mode": "guided",
-    "limits": "Normalization part only; key and type choices are not covered.",
+    "limits": "Normalization part: dependencies, anomalies, 2NF/3NF, denormalization with ownership. Key and money/time type choices are not here.",
     "confidence": "semantic"
   },
   {
@@ -902,7 +903,8 @@
     ],
     "teaches": "Tables, keys, bags versus sets and what a table promises about rows and columns.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Tables, bags, keys, surrogate versus natural keys, NULL. Its worked example is join fan-out, not modelling."
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
@@ -915,19 +917,18 @@
     ],
     "teaches": "Open answer on storing category-specific attributes: EAV, JSON, wide table, table per category and a hybrid with GIN indexes and validation; rubric graded.",
     "mode": "independent",
-    "limits": "Self-assessed; the only open modelling question.",
+    "limits": "Open modelling case; self-assessed against a rubric covering EAV, JSON, wide table, hybrid, indexing, validation, evolution.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-009",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Match five bad rows to PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL and CHECK, including NULL behaviour of unique and check.",
     "mode": "independent",
-    "limits": "Matching recognition.",
-    "confidence": "semantic"
+    "limits": "Matching five bad rows to constraints.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
@@ -937,52 +938,38 @@
     ],
     "teaches": "A composite-key table mixing student and course facts causes update, insertion and deletion anomalies; second normal form.",
     "mode": "independent",
-    "limits": "Multi-select recognition.",
+    "limits": "Multi-select on one stated table; anomaly names and 2NF as options.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-013",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "A SQL table is a bag with no row order unless a key and ORDER BY are declared.",
     "mode": "independent",
-    "limits": "Multi-select recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select on what a table promises.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-ops-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "PostgreSQL partitioned tables require the partition key in every primary key or unique constraint because there are no global indexes.",
     "mode": "independent",
-    "limits": "Boolean.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-DB-RELATIONAL-MODELING",
-    "resource": "question:databases-tx-007",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Foreign-key columns need an index; what an uncommitted child insert blocks on the parent in PostgreSQL and Oracle.",
-    "mode": "independent",
-    "limits": "Multi-select, expert.",
-    "confidence": "semantic"
+    "limits": "Boolean about partitioned-table unique constraints.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:sysdesign-modeling-006",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Review of a reservation schema against invariants: a plain index does not enforce one active reservation per seat, money must be exact.",
     "mode": "independent",
-    "limits": "Prompt and explanation read; system-design module line-select.",
+    "limits": "Line-select on one reservation schema; the fix is in the explanation.",
     "confidence": "semantic"
   },
   {
@@ -993,19 +980,18 @@
     ],
     "teaches": "Integer minor units versus NUMERIC for multi-currency amounts and what each leaves implicit.",
     "mode": "independent",
-    "limits": "Prompt and explanation read; financial module.",
+    "limits": "Multi-select on integer minor units versus NUMERIC with currency, rounding and wire format; closed.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-006",
-    "dimensions": [
-      "H"
-    ],
+    "dimensions": [],
     "teaches": "Oracle stores an empty string as NULL, PostgreSQL does not; one explicit rule for no value across both.",
     "mode": "independent",
-    "limits": "Single choice.",
-    "confidence": "semantic"
+    "limits": "Single choice predicting two counts on Oracle and PostgreSQL.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-SQL-QUERYING",
@@ -1174,6 +1160,7 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-dedupe",
     "dimensions": [
+      "C",
       "E"
     ],
     "teaches": "Set-based DELETE of case-insensitive duplicates keeping the lowest id.",
@@ -1185,6 +1172,7 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-upsert-counters",
     "dimensions": [
+      "C",
       "E"
     ],
     "teaches": "One-statement merge with ON CONFLICT, aggregating repeated keys first so the batch is safe to retry.",
@@ -1627,7 +1615,8 @@
     ],
     "teaches": "Index cost and benefit, index types, and a worked example of the column order of a composite index for tenant_id equality plus created_at range.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Index cost, types, selectivity and a worked composite-index column order (SQLite plans); no workload-level set design or redundancy review."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -1637,50 +1626,50 @@
     ],
     "teaches": "B-tree, hash, GIN, GiST, BRIN, composite order, partial and covering indexes, selectivity and function-on-column pitfalls.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Types, composite order, partial and covering, selectivity, function-on-column; redundancy only as a pitfall."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-013",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "What an index changes and costs on writes.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "recognitionOnly": true,
+    "limits": "Foundational single choice: what CREATE INDEX does and costs."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Pick GIN, GiST, BRIN, bitmap or B-tree for five access patterns.",
     "mode": "independent",
-    "limits": "Matching recognition.",
-    "confidence": "semantic"
+    "limits": "Matching five access patterns to index types.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-002",
     "dimensions": [
       "D",
-      "G"
+      "F"
     ],
     "teaches": "Index (created_at, tenant_id) reads 21,634 pages for 1,840 rows; create (tenant_id, created_at).",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice over an EXPLAIN (ANALYZE, BUFFERS) exhibit; index chosen from supplied options."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-008",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Complete a partial covering CONCURRENTLY index for latest open orders of a customer.",
     "mode": "independent",
-    "limits": "Fill-blanks with options; not executed.",
+    "limits": "Fill-blanks with fixed options per blank; concurrently, key order, INCLUDE, partial predicate.",
     "confidence": "semantic"
   },
   {
@@ -1691,18 +1680,18 @@
     ],
     "teaches": "Index-only scan still visits the heap until the visibility map is set by vacuum.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Plan plus pg_stat_user_tables exhibit; heap fetches and autovacuum."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-006",
-    "dimensions": [
-      "D",
-      "H"
-    ],
+    "dimensions": [],
     "teaches": "B-tree differences between PostgreSQL and Oracle: NULL entries, skip scan.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "recognitionOnly": true,
+    "limits": "Multi-select of facts about B-tree behaviour on PostgreSQL 17 versus Oracle 19c."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -1712,7 +1701,8 @@
     ],
     "teaches": "A function on the column defeats a plain index; expression index.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice over a plan; expression index fix."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -1722,7 +1712,8 @@
     ],
     "teaches": "Which updates avoid touching indexes (HOT) and why INCLUDE columns and partial predicates matter.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Expert multi-select on HOT updates for a stated index set."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -1732,7 +1723,8 @@
     ],
     "teaches": "When a hash index is justified versus a B-tree.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Two index types only; decision table, no workload."
   },
   {
     "competency": "C-DB-INDEX-DESIGN",
@@ -1742,7 +1734,7 @@
     ],
     "teaches": "Self-check on index-only scans and the visibility map.",
     "mode": "independent",
-    "limits": "Flashcard self-check counts as introduced only.",
+    "limits": "Recall card on why an index-only scan shows large Heap Fetches.",
     "confidence": "semantic"
   },
   {
@@ -1755,7 +1747,8 @@
     ],
     "teaches": "Reading EXPLAIN, estimated versus actual rows, with application and transfer items (join that was fast yesterday, lookup scanning 40 million rows).",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Plan reading routine and join algorithms explained; the worked example is index column order, not diagnosing a slow plan. H is the transfer segment pointing at plans-010."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1765,7 +1758,8 @@
     ],
     "teaches": "EXPLAIN versus EXPLAIN ANALYZE with BUFFERS, join algorithms, stale statistics and correlated columns.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "EXPLAIN versus ANALYZE with BUFFERS, join algorithms, stale statistics, correlated columns."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1776,7 +1770,8 @@
     ],
     "teaches": "Parallel seq scan with rows removed by filter reveals lower(email) predicate on an unusable index.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; plan exhibit supplied."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1787,7 +1782,8 @@
     ],
     "teaches": "Nested loop with misestimated outer rows from correlated columns and per-loop timings; expert multi-select.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Expert multi-select; plan exhibit; closed."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1798,7 +1794,8 @@
     ],
     "teaches": "Heap Fetches equal to row count on an index-only scan.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Plan plus pg_stat_user_tables exhibit; closed."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1809,7 +1806,8 @@
     ],
     "teaches": "Lossy bitmap heap blocks and rows removed by index recheck from work_mem.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; lossy bitmap exhibit."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1820,7 +1818,8 @@
     ],
     "teaches": "Stale statistics after a bulk COPY produce a nested loop over 1.8 million rows; ANALYZE.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; plan plus statistics table."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1832,7 +1831,7 @@
     ],
     "teaches": "Type mismatch from a JDBC numeric bind causes a column cast and a full scan.",
     "mode": "independent",
-    "limits": "Labelled as a transfer item in the lesson.",
+    "limits": "Single choice; DDL, Java and plan exhibits; the lesson labels it the transfer item.",
     "confidence": "semantic"
   },
   {
@@ -1844,7 +1843,8 @@
     ],
     "teaches": "Sort and hash join spills to temp files, read from buffer counts.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Multi-select; temp block arithmetic across plan nodes."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1855,7 +1855,8 @@
     ],
     "teaches": "Index-only scan heap fetches caused by a held-back cleanup horizon.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice with plan, autovacuum log and pg_stat_activity exhibits."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1865,7 +1866,8 @@
     ],
     "teaches": "CTE referenced twice is materialized and the account filter is not pushed down.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; query text only, no plan output."
   },
   {
     "competency": "C-DB-QUERY-PLAN-DIAGNOSIS",
@@ -1875,7 +1877,7 @@
     ],
     "teaches": "Self-check: when nested loop, hash join and merge join fit.",
     "mode": "independent",
-    "limits": "Flashcard self-check counts as introduced only.",
+    "limits": "Recall card on when each join algorithm fits.",
     "confidence": "semantic"
   },
   {
@@ -1991,7 +1993,7 @@
     ],
     "teaches": "Leader and follower replication, lag, replication is availability not backup, consistency models, quorums; application item on read-your-writes on PostgreSQL.",
     "mode": "guided",
-    "limits": "Failover and promotion are not a segment of their own.",
+    "limits": "Leader/follower, sync versus async cost, lag, read-your-writes by routing or log position, quorum. No failover or promotion segment.",
     "confidence": "semantic"
   },
   {
@@ -2002,7 +2004,7 @@
     ],
     "teaches": "Streaming replication is asynchronous by default, replicas lag, synchronous commit costs latency and availability, replication slots hold WAL.",
     "mode": "guided",
-    "limits": "The primer itself states that failover and backup were not verified.",
+    "limits": "Streaming replication, lag, sync commit cost, slot WAL retention; its review limitation says failover and backup were not verified and there is no failover bullet.",
     "confidence": "semantic"
   },
   {
@@ -2016,54 +2018,51 @@
     ],
     "teaches": "Open answer on stale reads from asynchronous replicas: mechanism, read-your-writes, measuring lag with pg_stat_replication, options with costs, LSN tokens, remote_apply, lag-aware routing.",
     "mode": "independent",
-    "limits": "Self-assessed against a detailed rubric.",
+    "limits": "Open answer, self-assessed against a rubric with staff lines; asynchronous lag and routing, not promotion.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "question:databases-ops-003",
     "dimensions": [
-      "D"
+      "A"
     ],
     "teaches": "Commit path with a synchronous standby: WAL flush, ship, standby flush, acknowledge.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Ordering item on the synchronous commit path; recognition of sequence. The explanation covers remote_write/remote_apply and that a waiting commit is already durable locally."
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "question:distsys-consistency-006",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Which mechanisms guarantee read-your-writes on an asynchronous PostgreSQL replica regardless of lag (LSN position tracking).",
     "mode": "independent",
-    "limits": "Prompt and explanation read; distributed-systems module.",
+    "limits": "Multi-select on PostgreSQL read-your-writes mechanisms; lag only, failover excluded by the prompt.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "question:sysdesign-modeling-008",
     "dimensions": [
-      "D",
-      "G",
-      "H"
+      "D"
     ],
     "teaches": "API design for seeing your own order after 201 Created with 30 s replica lag: pass a WAL position token.",
     "mode": "independent",
-    "limits": "Prompt and explanation read; system-design module.",
+    "limits": "Single choice; PostgreSQL LSN token under 30 s lag; same scenario family as databases-ops-002.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "question:infra-delivery-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "A multi-zone primary with a synchronous standby and automatic failover protects against zone loss, not against replicated logical errors.",
     "mode": "independent",
-    "limits": "Prompt and explanation read; infrastructure module.",
-    "confidence": "semantic"
+    "limits": "Foundational single choice: what a zone-redundant synchronous standby does and does not protect against.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
@@ -2075,31 +2074,32 @@
     ],
     "teaches": "Open answer on proving RPO 1 minute and RTO 15 minutes for an asynchronous cross-region standby: RPO is lag at failure, staged exercises.",
     "mode": "independent",
-    "limits": "Prompt, explanation and rubric read; SRE module, self-assessed.",
+    "limits": "Open case on proving RPO/RTO for an async cross-region standby; fencing and failback are staff-level rubric lines; pg_rewind and reconcile detail is in follow-up model answers. Self-assessed.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "question:sysdesign-scaling-008",
     "dimensions": [
+      "C",
       "G",
       "I"
     ],
     "teaches": "Open answer on active-active across regions: RTO and RPO, spectrum from backup-restore to active-active, data as the hard part.",
     "mode": "independent",
-    "limits": "Prompt, explanation and rubric start read; system-design module.",
+    "limits": "Open Staff-framed case on a request for active-active; RTO/RPO, async versus sync cross-region cost, split brain and fencing in rubric lines; replication is one thread of a wider resilience question. Self-assessed.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
     "resource": "comparison:replication-vs-partitioning",
     "dimensions": [
-      "A",
-      "G"
+      "A"
     ],
     "teaches": "Replication gives survival and read capacity; partitioning gives size and write capacity.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Table contrasting replication and partitioning; failsBy mentions a failover promoting a follower missing acknowledged writes; no failover procedure."
   },
   {
     "competency": "C-DB-REPLICATION-FAILOVER",
@@ -2109,7 +2109,8 @@
     ],
     "teaches": "Objectives: describe leader-follower replication, design a lag-tolerant read path, choose quorum sizes.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Registry summary plus objectives for model, lag and quorum; no failover objective. Teaching lives in the resources it lists."
   },
   {
     "competency": "C-DB-RECOVERY-BACKUP",

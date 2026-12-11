@@ -32,6 +32,31 @@ other correct designs.
   transactions, but one order's operations are serialised: `cancelOrder` locks the order row, and
   can only run after the placement committed. Events are keyed by order id, so one order's events
   share a partition and arrive in order. Nothing promises an order between different orders.
+- **Logs and trace context.** Log lines are JSON, one object per line (Spring Boot's structured
+  logging, Logstash layout). `CorrelationFilter` opens a `LogContext` for each HTTP request from
+  its `X-Correlation-Id` (kept when it is 1 to 64 safe characters, else replaced; a received id is
+  a hint for joining lines, not an identity, since a caller can send any id), `traceparent` and
+  `tracestate` (every field, combined with `,`). A valid traceparent continues its trace: this hop gets a new parent-id (`spanId`,
+  what a tracer would record as a span id) and keeps the sender's as `parentSpanId`; a missing or
+  invalid one starts a new trace and drops the tracestate. The ids live in the MDC, so every line
+  carries `correlationId`, `traceId` and `spanId`. `Outbox.append` stores the correlation id,
+  the current traceparent and the received tracestate in the row (V2 migration); the publisher
+  copies them, unchanged, into the record headers `correlation-id`, `traceparent` and
+  `tracestate`; `LoyaltyListener` opens a context from those headers. Both the filter and the
+  listener close it in try-with-resources, which restores the MDC as it was before (empty, on a
+  pool thread). `TraceParent` parses and creates the W3C header by hand. This is trace-context
+  propagation, not tracing: nothing is recorded, timed, exported or sampled.
+- **Redaction by allow-list.** `customerEmail` travels in OrderPlaced but never reaches a log. The
+  listener logs the payload through `LogRedaction`, which keeps only the fields known to be safe
+  (`schemaVersion`, `eventId`, `type`, `orderId`, `amountCents`) and masks every other value,
+  `customerId` included (leaving those fields out would be just as safe). A deny-list ("mask customerEmail") fails open: a field added later, a
+  renamed or nested one, or personal data in free text would be logged. The allow-list fails
+  closed. The Kafka producer listener is configured not to log record contents when a send fails
+  (Spring Kafka's default logs the first 100 characters of the value).
+- **Levels.** INFO for each record handled, a skipped duplicate included, because at-least-once
+  delivery makes duplicates normal; WARN for a failed publication that will be retried; ERROR
+  for a parked event and a dead-lettered record, which need someone to act. The relay's WARN and
+  ERROR lines carry the row's correlation id.
 - **Status.** `GET /pipeline/status`: pending, failed and published outbox rows, the age of the
   oldest pending row, processed events, skipped duplicates and dead-lettered records.
 
@@ -46,5 +71,14 @@ other correct designs.
 - `processed_event` grows forever; a real service would delete old ids after a window longer than
   any possible redelivery.
 - The two services share one PostgreSQL server here; each uses only its own tables.
+- The relay forwards the producer's trace context; it does not act as a hop of its own. The
+  dead-letter log line in `KafkaConfig` is written after the listener's context was closed, so
+  it has no correlation id.
+- The tracestate is forwarded as received (shortened only above 512 characters); its entries are
+  not validated one by one, and this code adds none.
+- Redaction is checked at the default log levels on the paths the tests drive. Personal data can
+  still reach a log through an exception message that quotes its input (a JSON parse error in
+  `OrderEvent.fromJson` or in Spring MVC's request handling) and through DEBUG or TRACE logging
+  of `org.springframework.kafka` or `org.apache.kafka`, which can print whole records.
 - Schema evolution is limited to adding fields (readers ignore unknown ones) and a version number
   that the consumer checks.

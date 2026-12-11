@@ -165,8 +165,6 @@
     ],
     "competencies": [
       "C-DB-SCHEMA-MIGRATION",
-      "C-DEL-MIGRATION-ROLLOUT",
-      "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
       "C-DB-LOCKING-CONTENTION"
     ],
     "roles": [

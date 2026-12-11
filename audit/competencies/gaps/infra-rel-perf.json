@@ -2,7 +2,7 @@
   {
     "phase": "7D",
     "home": "7.0",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "id": "GAP-PERF-CPU-PROFILING",
     "title": "CPU sampling profilers and flame graphs are named but not taught",
@@ -42,7 +42,15 @@
     "verification": "Reviewer checks flame-graph exhibit against real profiler output format and the documented sampling behaviour; question passes the content test suite.",
     "complexity": "medium",
     "limitations": "Cannot give learners a live profiler in the browser; practice is reading recorded output.",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:performance-cpu-profiling",
+      "concept:cpu-profiling",
+      "question:java-gc-015",
+      "question:java-gc-016",
+      "question:java-gc-017"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A and B are taught from a real JFR recording, and H is assessed (016, off-CPU transfer). Hands-on profiling in a project remains with GAP-PROJECT-PROFILING (Part 7D)."
   },
   {
     "phase": "7D",
@@ -109,7 +117,7 @@
       "F",
       "I"
     ],
-    "evidence": "Only distsys-resilience-003 shows a trace and asks the learner to read it, for wasted work rather than latency attribution. No question gives curl timing output, a trace waterfall and asks where 800 ms went, and no open written answer asks the learner to attribute and defend a latency breakdown. The earlier claim that distributed tracing is a gap is rejected for propagation and instrumentation, confirmed only for trace reading and sampling choices.",
+    "evidence": "Only distsys-resilience-003 shows a trace and asks the learner to read it, for wasted work rather than latency attribution. No question gives curl timing output, a trace waterfall and asks where 800 ms went, and no open written answer asks the learner to attribute and defend a latency breakdown. The earlier claim that distributed tracing is a gap is rejected for propagation and instrumentation, confirmed only for trace reading and sampling choices. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. incident-hibernate-n-plus-one gives a trace, per-statement timing and a written notes rubric for an ORM case; lesson the-life-of-a-request has a worked hop-by-hop budget. Missing: network-hop attribution from measured timings, a trace whose cause is DNS, TLS, proxy queueing or connection reuse, and an open written attribution answer.",
     "inspected": [
       "primer:sre/observability",
       "question:sre-observability-002",
@@ -118,7 +126,8 @@
       "question:distsys-resilience-003",
       "lesson:the-life-of-a-request",
       "question:networking-transport-003",
-      "question:networking-transport-018"
+      "question:networking-transport-018",
+      "incident:incident-hibernate-n-plus-one"
     ],
     "priority": "medium",
     "rationale": "Important senior skill whose ingredients exist; reading a latency waterfall and attributing time is what turns them into diagnosis, and it is missing as a single exercise.",
@@ -130,7 +139,7 @@
     "acceptance": "Exhibit has realistic span durations that sum correctly with gaps explained; rubric covers connection setup versus server time versus queueing, sampling bias and next measurement.",
     "verification": "Arithmetic of the exhibit checked by script; rubric reviewed against OpenTelemetry and curl documentation.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "inspected"
   },
   {
     "phase": "7D",
@@ -193,11 +202,10 @@
     ],
     "existing": "testing-async-002 (open, closed versus open load model), testing-async-007 and -008 (virtual users, benchmark review with warm-up, dead code, noise), java-runtime-003 on warm-up.",
     "missing": [
-      "A",
       "E",
       "F"
     ],
-    "evidence": "Coordinated omission, open versus closed load and warm-up are covered. Controlling noise and reporting uncertainty appear as one multi-select option and a rubric line; no question has repeated-run data with variance and asks whether a 5 percent regression is real. Nothing is executable: no benchmark or load-generator exercise exists.",
+    "evidence": "Coordinated omission, open versus closed load and warm-up are covered. Controlling noise and reporting uncertainty appear as one multi-select option and a rubric line; no question has repeated-run data with variance and asks whether a 5 percent regression is real. Nothing is executable: no benchmark or load-generator exercise exists. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. testing-async-002 (coordinated omission, open arrival model) and testing-async-008 (warm-up, dead-code elimination, JMH forks, error estimates) explain the mechanisms, so A is not missing. Nothing executable and no repeated-run noise diagnosis.",
     "inspected": [
       "question:testing-async-002",
       "question:testing-async-007",
@@ -213,7 +221,7 @@
     "acceptance": "Data exhibit has computed spread; answer discusses variance, run count and effect size, not only mean difference.",
     "verification": "Statistics in the exhibit computed by script and reviewed.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "inspected"
   },
   {
     "phase": "7B",

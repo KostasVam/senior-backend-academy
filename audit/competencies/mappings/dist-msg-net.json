@@ -20,7 +20,7 @@
     ],
     "teaches": "Asks what a caller can conclude from a timed-out POST /transfers: nothing about whether it executed; the answer rationales separate lost request, slow server and lost reply.",
     "mode": "independent",
-    "limits": "Single choice, foundational; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Single choice: what can a caller conclude from a timeout on a payment POST. Applies the unknown-outcome model to a concrete call; handling (idempotency, reconciliation) is only in the explanation.",
     "confidence": "semantic"
   },
   {
@@ -221,19 +221,19 @@
     ],
     "teaches": "Raft terms and majority commit, 2f+1 sizing, split brain prevented by majorities, quorum reads and writes in leaderless stores are overlap and not consensus, plus ZooKeeper and etcd for small coordination state.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Bullets on Raft majority commit, 2f+1, split brain, quorum overlap versus consensus."
   },
   {
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "lesson:distributed-replication-consistency-and-coordination",
     "dimensions": [
       "A",
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "Replication, lag and quorum sections plus a worked example choosing R and W for seven replicas and guided practice growing a consensus cluster to four members.",
     "mode": "guided",
-    "limits": "Leaves out Raft log replication, commit rules and membership changes.",
+    "limits": "Raft log replication, commit rules and membership changes are explicitly left out.",
     "confidence": "semantic"
   },
   {
@@ -244,7 +244,7 @@
     ],
     "teaches": "Numeric: derive R and W for N=5 from two simultaneous requirements (read-write overlap R+W>N and a tolerated failure count).",
     "mode": "independent",
-    "limits": "Quorum arithmetic only.",
+    "limits": "Numeric; one pair of inequalities; closed.",
     "confidence": "semantic"
   },
   {
@@ -255,29 +255,29 @@
     ],
     "teaches": "Numeric: members needed to commit after growing a Raft cluster from 3 to 4, showing it tolerates no more failures.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Foundational numeric; floor(n/2)+1 for a four-node cluster."
   },
   {
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "question:distsys-consensus-002",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "A write to a Raft leader on the minority side of a partition cannot commit; terms and the majority rule decide which leader is valid.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Single choice; Raft minority leader write; described partition, not logs.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "question:distsys-consensus-007",
     "dimensions": [
-      "D"
+      "A"
     ],
     "teaches": "Orders the events from leader crash to a follower safely treating its log as committed (timeout, candidate, vote, leader, commit).",
     "mode": "independent",
-    "limits": "Ordering question.",
+    "limits": "Ordering item; recognition of election and commit sequence. Explanation covers randomised timeouts, leader completeness and no-op commit of old-term entries.",
     "confidence": "semantic"
   },
   {
@@ -289,19 +289,19 @@
     ],
     "teaches": "Reads partition state (LEO, high watermark, ISR) with one slow follower under acks=all and min.insync.replicas=2 to predict what producers and consumers see.",
     "mode": "independent",
-    "limits": "Kafka replication; exhibit supplied.",
+    "limits": "Kafka ISR/high-watermark commit rule, not majority quorums; a partition-state table is supplied.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "question:kafka-replication-008",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Multi-select on losing an availability zone when brokers lack rack awareness: replicas, min.insync.replicas and unclean leader election interplay.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Multi-select; rack awareness and min.insync.replicas; closed."
   },
   {
     "competency": "C-DIST-REPLICATION-QUORUMS",
@@ -314,7 +314,7 @@
     ],
     "teaches": "Open answer on what KRaft changes in the control plane: controller quorum, metadata log, failover and migration; counters \"nothing changes operationally\".",
     "mode": "independent",
-    "limits": "Covers consensus for metadata in Kafka only.",
+    "limits": "Open answer; Raft quorum for Kafka metadata only; majority rule and quorum-lost behaviour in must/senior lines; sizing and placement a staff line. Self-assessed.",
     "confidence": "semantic"
   },
   {
@@ -325,18 +325,7 @@
     ],
     "teaches": "Flashcard: why a deposed Raft leader on the minority side cannot commit.",
     "mode": "independent",
-    "limits": "Self-check card.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-DIST-REPLICATION-QUORUMS",
-    "resource": "comparison:replication-vs-partitioning",
-    "dimensions": [
-      "A"
-    ],
-    "teaches": "Contrasts replication (availability, reads) with partitioning (capacity, writes).",
-    "mode": "guided",
-    "limits": "Summary read only.",
+    "limits": "Recall card on why a deposed minority leader cannot commit; self-checked.",
     "confidence": "semantic"
   },
   {
@@ -382,7 +371,7 @@
     ],
     "teaches": "Boolean on where keys of a removed node go on a ring with one position per node (to the next node, hence virtual nodes).",
     "mode": "independent",
-    "limits": "Recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "True/false: consistent hashing with one position per node and a node removed. Predicts the load shift (one neighbour takes the whole arc); virtual nodes appear only in the explanation.",
     "confidence": "semantic"
   },
   {
@@ -449,12 +438,11 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "lesson:distributed-replication-consistency-and-coordination",
     "dimensions": [
-      "A",
-      "B"
+      "A"
     ],
     "teaches": "Explains Lamport clocks with the clock condition, the converse that does not hold, and the bug of omitting the +1 so a tie-break sorts a receive before its send.",
     "mode": "guided",
-    "limits": "Worked example in the lesson is quorum, not clocks; vector clocks only in the primer.",
+    "limits": "Lamport rule, clock condition, converse and the missing +1 bug are explained in prose; the only worked example is the R/W quorum one; vector clocks only in the primer. Senior scope.",
     "confidence": "semantic"
   },
   {
@@ -465,19 +453,18 @@
     ],
     "teaches": "Lamport clocks versus vector clocks (detecting concurrency) and the pitfall of wall-clock ordering and expiry between machines.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Bullets: Lamport versus vector clocks, wall-clock skew pitfall; no worked example."
   },
   {
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "question:distsys-consensus-003",
     "dimensions": [
-      "D",
-      "F",
-      "G"
+      "D"
     ],
     "teaches": "Expert multi-select: node A clock 200 ms ahead makes last-write-wins keep the older write silently; proposes versions or logical clocks.",
     "mode": "independent",
-    "limits": "Recognition format; strongest item for the observable.",
+    "limits": "Closed multi-select; learner does not write the replacement. Scenario is a described timeline, not logs. Senior scope.",
     "confidence": "semantic"
   },
   {
@@ -488,7 +475,7 @@
     ],
     "teaches": "Line-select: the receive event gets the same Lamport timestamp as its send because max() lacks the +1.",
     "mode": "independent",
-    "limits": "Code is read, not executed. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Line-select over Java code that is read, not run. Closed.",
     "confidence": "semantic"
   },
   {
@@ -499,18 +486,7 @@
     ],
     "teaches": "Compares version vectors entry by entry to decide before, after or concurrent.",
     "mode": "independent",
-    "limits": "Single choice on a program output. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
-    "resource": "question:distsys-consistency-008",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "CRDT merge properties (commutative, associative, idempotent) relate to conflict resolution without ordering.",
-    "mode": "independent",
-    "limits": "Tangential to ordering.",
+    "limits": "Single choice on program output the learner must predict; closed.",
     "confidence": "semantic"
   },
   {
@@ -728,7 +704,7 @@
     ],
     "teaches": "Matches workflow failures (lost event, duplicate, partial failure) to outbox, idempotent consumer, idempotency key, compensation.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of four failures (lost event, duplicate delivery, client retry, half-done booking) to outbox, idempotent consumer, idempotency key and saga. Applies mechanism names to cases; no workflow is designed and compensation is not worked out.",
     "confidence": "semantic"
   },
   {
@@ -795,7 +771,7 @@
     ],
     "teaches": "Matches consumer designs (auto-commit, commit-then-process, process-then-commit, transactions) to the guarantee they give.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of consumer designs (commit-then-process, auto-commit, hand-off to thread pool, and others) to at-most-once, at-least-once guarantees, assuming a crash at any instruction. Reasons about the crash window; no code is written.",
     "confidence": "semantic"
   },
   {
@@ -994,7 +970,7 @@
     ],
     "teaches": "Which ordering a keyed topic provides (per key within a partition, not across partitions) for an order-id key.",
     "mode": "independent",
-    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Multi-select of statements about ordering for an order topic with 12 partitions and key order id. Applies partition-ordering rules to a scenario (partition added, two producers, global order). No topic or key design is produced.",
     "confidence": "semantic"
   },
   {
@@ -1107,7 +1083,7 @@
     ],
     "teaches": "Matches rebalance pain to static membership, cooperative assignment, tuned timeouts or KIP-848.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of four group situations (rolling restart, scale-out, server-side assignment, slow batch) to static membership, cooperative rebalancing, new group protocol and poll-interval setting. Applies mechanisms to cases; no lag or offset evidence is read.",
     "confidence": "semantic"
   },
   {
@@ -1141,7 +1117,7 @@
     ],
     "teaches": "A new group with no committed offset follows auto.offset.reset, so it skips history by default.",
     "mode": "independent",
-    "limits": "Single choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Single choice diagnosing why a new group skips the 7-day history (auto.offset.reset). Reasons from described symptoms to a configuration cause; no metrics or logs are shown.",
     "confidence": "semantic"
   },
   {
@@ -1444,29 +1420,15 @@
   },
   {
     "competency": "C-MSG-BACKPRESSURE-LAG",
-    "resource": "lesson:resilience-circuit-breakers-and-cascading-failure",
-    "dimensions": [
-      "A",
-      "B",
-      "D",
-      "H"
-    ],
-    "teaches": "Queues in front of exhausted resources add latency not capacity; worked example from a 2 s dependency to sustained overload; defences bounded queues, load shedding, backpressure; transfer on backpressure in an ingestion pipeline.",
-    "mode": "guided",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-MSG-BACKPRESSURE-LAG",
     "resource": "question:distsys-resilience-008",
     "dimensions": [
-      "C",
       "D",
-      "G",
-      "I"
+      "G"
     ],
     "teaches": "Open expert: ingestion pipeline with unbounded in-memory queue; bound buffers, reject with a retry hint, shed, jittered client retry, durable intake.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Broker only in the Kafka-lag follow-up."
   },
   {
     "competency": "C-MSG-BACKPRESSURE-LAG",
@@ -1517,16 +1479,6 @@
       "G"
     ],
     "teaches": "Open expert on backpressure and breaker with a down partner.",
-    "mode": "independent",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-MSG-BACKPRESSURE-LAG",
-    "resource": "question:distsys-resilience-007",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Numeric Little law: threads tied up when a dependency stops answering.",
     "mode": "independent",
     "confidence": "semantic"
   },
@@ -1633,13 +1585,12 @@
   {
     "competency": "C-NET-DNS-RESOLUTION",
     "resource": "question:networking-transport-011",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Orders a first lookup through stub resolver, recursive resolver, authoritative server and what gets cached for the TTL.",
     "mode": "independent",
-    "limits": "Ordering question. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Ordering of the steps of a recursive DNS lookup followed by a cached second lookup. Recalls the standard resolution sequence; no stale-record diagnosis or TTL planning for a cutover.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-DNS-RESOLUTION",
@@ -1727,19 +1678,18 @@
     ],
     "teaches": "Two writes on a TCP socket need not arrive as two reads: TCP is a byte stream without framing.",
     "mode": "independent",
-    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "True/false predicting what the receiver sees after two 100-byte writes. Applies the byte-stream property to a concrete case (reads may be merged or split); no window or congestion reasoning.",
     "confidence": "semantic"
   },
   {
     "competency": "C-NET-TCP-BEHAVIOUR",
     "resource": "question:networking-transport-017",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Receiver window versus congestion window and what each protects.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Matching of receiver window, congestion window and related terms to what they are and protect. Definition matching; recognition only.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-TCP-BEHAVIOUR",
@@ -1761,7 +1711,7 @@
     ],
     "teaches": "Packet loss on one multiplexed HTTP/2 connection stalls all streams because TCP orders the byte stream.",
     "mode": "independent",
-    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "True/false: one lost TCP segment under 30 HTTP/2 streams. Predicts transport-level head-of-line blocking; no measurement of latency effects.",
     "confidence": "semantic"
   },
   {
@@ -1788,24 +1738,22 @@
   {
     "competency": "C-NET-TLS-TRUST",
     "resource": "question:networking-transport-001",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Orders the messages of a full TLS 1.3 handshake without resumption or client certificate.",
     "mode": "independent",
-    "limits": "Ordering question. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Ordering of the events of a TLS 1.3 handshake. Recall of the sequence; no certificate failure or trust diagnosis.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-TLS-TRUST",
     "resource": "question:networking-transport-013",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "What TLS gives a client (confidentiality, integrity, server authentication) and what it does not.",
     "mode": "independent",
-    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of what a completed TLS handshake does and does not guarantee. Recognition of properties and misconceptions; no failing handshake or chain is diagnosed.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-TLS-TRUST",
@@ -1858,19 +1806,18 @@
     ],
     "teaches": "Matches six API outcomes to the most precise status code (401 versus 403, 409, 412).",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of outcomes (unauthenticated, forbidden, state conflict, invalid payload and others) to the most precise status code. Applies status semantics to situations; no cache or idempotency behaviour.",
     "confidence": "semantic"
   },
   {
     "competency": "C-NET-HTTP-SEMANTICS",
     "resource": "question:networking-http-002",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Safe and idempotent method properties from RFC 9110 and 5789 including PUT, PATCH, DELETE and retries.",
     "mode": "independent",
-    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of true statements about safe and idempotent methods (PUT, DELETE, PATCH, retry). Recall of method properties; no case is analysed.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-HTTP-SEMANTICS",
@@ -2012,7 +1959,7 @@
     ],
     "teaches": "Which of seven designs follow resource-oriented REST (verbs in URIs, state-changing GET).",
     "mode": "independent",
-    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Multi-select of which of seven API proposals fit resource-oriented REST rules (POST creates with 201 and Location, no GET for cancel, no server-side session state). Judges designs; the learner designs no contract, error format or pagination.",
     "confidence": "semantic"
   },
   {
@@ -2153,13 +2100,12 @@
   {
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:distsys-resilience-009",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "What connect, read, pool-acquisition and overall deadlines each bound; why waiting forever is a defect.",
     "mode": "independent",
-    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Multi-select of true statements about connect, read, pool-acquisition and overall timeouts. Recognition of what each timeout limits; no timeout values are chosen and no retry budget is reasoned.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-TIMEOUTS-RETRIES",
@@ -2187,14 +2133,12 @@
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:distsys-resilience-008",
     "dimensions": [
-      "G",
-      "D",
-      "I",
-      "C"
+      "D"
     ],
     "teaches": "Open expert on overload, bounded queues, shedding and jittered retries.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Retry behaviour of clients only; no timeouts or deadlines."
   },
   {
     "competency": "C-NET-TIMEOUTS-RETRIES",
@@ -2215,7 +2159,7 @@
     ],
     "teaches": "Matches client-side settings to the failures they bound.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of requirements to client settings (connect, read, pool-acquisition, overall deadline). Applies each setting to the failure it bounds; values and retries are not chosen.",
     "confidence": "semantic"
   },
   {
@@ -2294,7 +2238,7 @@
     ],
     "teaches": "What a thread-per-request server does when workers and queue are full.",
     "mode": "independent",
-    "limits": "Single choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Single choice predicting what happens to a request when the bounded worker pool and queue are full. Applies the bounded pool and queue model; no sizing or pool-exhaustion diagnosis from metrics.",
     "confidence": "semantic"
   },
   {
@@ -2339,7 +2283,7 @@
     ],
     "teaches": "Chooses a load-balancing policy (least outstanding requests, power of two choices, consistent hashing, round robin) for four situations.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of four situations to round robin, least outstanding requests, consistent hashing and power of two choices. Chooses a policy from the workload; no failure or routing behaviour traced.",
     "confidence": "semantic"
   },
   {
@@ -2369,13 +2313,12 @@
   {
     "competency": "C-NET-GATEWAY-LOAD-BALANCING",
     "resource": "question:networking-transport-015",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Defines reverse proxy, API gateway, load balancer, layer 4 and layer 7.",
     "mode": "independent",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Matching of reverse proxy, gateway, L4, L7 and forward proxy to definitions. Definition matching; recognition only.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-NET-GATEWAY-LOAD-BALANCING",

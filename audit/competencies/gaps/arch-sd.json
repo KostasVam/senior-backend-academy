@@ -21,7 +21,7 @@
       "B",
       "E"
     ],
-    "evidence": "DDD is not a missing topic (the earlier report is rejected as stated): about 19 questions cover bounded contexts, context maps, aggregate boundaries, outbox and Spring events. What is missing: primer tactical-ddd has no concept links and no registry concept exists for aggregate, bounded context, ubiquitous language or context mapping (modularity-coupling-cohesion is the only link); there is no lesson; there is no executable exercise (arch-tactical-006 and arch-tactical-001 are fill-in and line-select); subdomain classification (core, supporting, generic) and ubiquitous language are in the primer but no question assesses them. Merged from GAP-TRACK-DDD-HEXAGONAL (DDD and hexagonal architecture are question-and-primer topics without a concept, a worked example or a stage that names them): The registry has no DDD concept; the ferry model stage never uses the words aggregate or bounded context, and rest-api asks only 'does any dependency point outwards'. The reference code contains ports (PaymentGateway, EventPublisher, TimeSource) that no stage asks the learner to define or discuss, so presence of an interface is not evidence of hexagonal coverage. Backlog claims are confirmed for DDD and hexagonal structure; the recognition coverage of aggregate design is adequate.",
+    "evidence": "DDD is not a missing topic (the earlier report is rejected as stated): about 19 questions cover bounded contexts, context maps, aggregate boundaries, outbox and Spring events. What is missing: primer tactical-ddd has no concept links and no registry concept exists for aggregate, bounded context, ubiquitous language or context mapping (modularity-coupling-cohesion is the only link); there is no lesson; there is no executable exercise (arch-tactical-006 and arch-tactical-001 are fill-in and line-select); subdomain classification (core, supporting, generic) and ubiquitous language are in the primer but no question assesses them. Merged from GAP-TRACK-DDD-HEXAGONAL (DDD and hexagonal architecture are question-and-primer topics without a concept, a worked example or a stage that names them): The registry has no DDD concept; the ferry model stage never uses the words aggregate or bounded context, and rest-api asks only 'does any dependency point outwards'. The reference code contains ports (PaymentGateway, EventPublisher, TimeSource) that no stage asks the learner to define or discuss, so presence of an interface is not evidence of hexagonal coverage. Backlog claims are confirmed for DDD and hexagonal structure; the recognition coverage of aggregate design is adequate. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. Stale: arch-boundaries-002 assesses ubiquitous language; the tactical-ddd primer is linked from four (non-DDD) concepts; exercise-py-money-value-object is an executable value-object exercise (E for value objects); ferry-reservation implements a capacity invariant without naming the aggregate. Still missing: registry concepts for aggregate and bounded context, an assessed subdomain classification, an aggregate-invariant exercise.",
     "inspected": [
       "primer:architecture-ddd/tactical-ddd",
       "primer:architecture-ddd/boundaries",
@@ -33,7 +33,9 @@
       "primer:architecture-ddd/styles-evolution",
       "project:ferry-reservation/model",
       "project:ferry-reservation/architecture",
-      "specialization:software-architecture"
+      "specialization:software-architecture",
+      "exercise:exercise-py-money-value-object",
+      "question:arch-boundaries-002"
     ],
     "priority": "medium",
     "rationale": "Senior important competency; assessment is already strong at the open-question level, so the missing part is teaching structure and implementation practice, not the topic itself.",
@@ -48,7 +50,7 @@
     "acceptance": "Concepts exist with objectives mapped to the existing questions; one exercise fails a mutating-getter implementation via negatives.",
     "verification": "Concept registry validation; exercise run against the reference solution and incorrect implementations.",
     "complexity": "medium",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "limitations": "Executable exercises exist only for Python and SQL while the DDD questions are Java."
   },
   {
@@ -67,11 +69,10 @@
     ],
     "existing": "Primer bullets, one lesson paragraph, arch-styles-001 (single), arch-styles-010 (ArchUnit line-select) and open items arch-principles-006, patterns-applied-007 and patterns-applied-002 that argue against over-layering.",
     "missing": [
-      "G",
       "H",
       "E"
     ],
-    "evidence": "Hexagonal is not missing (the earlier report is only partly confirmed) but is recognition-heavy. The only questions that test the dependency rule positively are two auto-graded items; the three open items assess restraint (when layers do not earn their cost). No task asks the learner to place domain, ports, adapters, DTO mapping and transaction boundary for a given service, and no executable exercise exists. The registry has it only as an objective of architecture-basics.",
+    "evidence": "Hexagonal is not missing (the earlier report is only partly confirmed) but is recognition-heavy. The only questions that test the dependency rule positively are two auto-graded items; the three open items assess restraint (when layers do not earn their cost). No task asks the learner to place domain, ports, adapters, DTO mapping and transaction boundary for a given service, and no executable exercise exists. The registry has it only as an objective of architecture-basics. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. The open arch-principles-006 and patterns-applied-007 assess the dependency rule and port ownership, so G is assessed. Still missing: constructing a hexagonal structure for a given service, and any implementation; ferry-reservation has ports that its stages never ask about.",
     "inspected": [
       "question:arch-styles-001",
       "question:arch-styles-010",
@@ -94,7 +95,7 @@
     "acceptance": "Open rubric requires dependency direction, port ownership, mapping and transaction placement; exercise negatives include a core importing infrastructure.",
     "verification": "Rubric review and exercise tests against reference and incorrect implementations.",
     "complexity": "medium",
-    "confidence": "sampled"
+    "confidence": "inspected"
   },
   {
     "id": "GAP-ARCH-ADR-WRITING",
@@ -115,13 +116,14 @@
       "G",
       "I"
     ],
-    "evidence": "The only assessment of ADRs is a recognition question (arch-styles-006) and one rubric item of weight 1 at staff level in arch-styles-003. No sample ADR is shown and no task asks the learner to write one with alternatives and consequences. The registry holds the ADR only inside architecture-basics.",
+    "evidence": "The only assessment of ADRs is a recognition question (arch-styles-006) and one rubric item of weight 1 at staff level in arch-styles-003. No sample ADR is shown and no task asks the learner to write one with alternatives and consequences. The registry holds the ADR only inside architecture-basics. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. ferry-reservation stages ask for four ADRs with guidance on context, decision, alternatives and consequences, but with no sample, rubric or acceptance check: ADRs are asked for but never modelled or assessed.",
     "inspected": [
       "question:arch-styles-006",
       "question:arch-styles-003",
       "flashcard:concept-arch-adr",
       "primer:architecture-ddd/styles-evolution",
-      "concept:architecture-basics"
+      "concept:architecture-basics",
+      "project:ferry-reservation"
     ],
     "priority": "medium",
     "rationale": "Important Senior competency with recognition-only assessment; the smallest effective fix is one worked ADR and one written exercise.",
@@ -154,17 +156,17 @@
     "existing": "Questions arch-styles-002, 004, 005, 007, 009, arch-boundaries-010 and patterns-applied-005; the refactoring lesson; one primer paragraph.",
     "missing": [
       "A",
-      "B",
       "E"
     ],
-    "evidence": "Branch by abstraction, parallel run, expand and contract, change data capture and characterization at system scale appear in questions (arch-styles-004 matching assumes the vocabulary) while the primer names only strangler and the rewrite pitfall and the lesson names branch by abstraction and strangler in one bullet. The registry has no concept for them; refactoring-and-technical-debt covers code-level refactoring. No exercise lets the learner write a characterization test or introduce a seam.",
+    "evidence": "Branch by abstraction, parallel run, expand and contract, change data capture and characterization at system scale appear in questions (arch-styles-004 matching assumes the vocabulary) while the primer names only strangler and the rewrite pitfall and the lesson names branch by abstraction and strangler in one bullet. The registry has no concept for them; refactoring-and-technical-debt covers code-level refactoring. No exercise lets the learner write a characterization test or introduce a seam. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. design-monolith-migration teaches staged data movement, cut-over, rollback by stage, CDC against dual writes, branch by abstraction and a stopping rule in its reference solution, so explanation and a worked plan exist, but only after an attempt at the design. Missing: teaching before the attempt (a registry concept and primer section, parallel run with reconciliation) and any implementation.",
     "inspected": [
       "question:arch-styles-004",
       "question:arch-styles-005",
       "question:arch-boundaries-010",
       "question:arch-styles-009",
       "lesson:engineering-refactoring-and-code-review",
-      "primer:architecture-ddd/styles-evolution"
+      "primer:architecture-ddd/styles-evolution",
+      "design:design-monolith-migration"
     ],
     "priority": "medium",
     "rationale": "Important Senior competencies; assessment is strong at the open level, teaching is thin.",
@@ -175,14 +177,19 @@
     "proposal": "Add a concept for incremental legacy migration techniques and extend the primer with parallel run and CDC (expand and contract is taught by GAP-DB-MIGRATION-PRACTICE and only referenced here); map the six questions to its objectives.",
     "phase": "7D",
     "home": "7.0",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [
       "GAP-DB-MIGRATION-PRACTICE"
     ],
     "acceptance": "Concept objectives cover each technique and every ordering or matching question maps to one.",
     "verification": "Concept registry validation and review of the primer claims against Fowler and Feathers.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:architecture-incremental-modernization",
+      "concept:incremental-modernization"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught before the design attempt. E remains missing: there is no implementation exercise."
   },
   {
     "id": "GAP-SD-STORAGE-BREADTH",

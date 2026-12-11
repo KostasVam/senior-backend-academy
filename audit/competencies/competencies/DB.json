@@ -39,7 +39,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-SCHEMA-DESIGN-PRACTICE"
     ],
@@ -266,7 +266,7 @@
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-INDEX-PLAN-HANDS-ON",
       "GAP-DESIGN-SEARCH-INDEXING"
@@ -307,13 +307,13 @@
       "C": "introduced",
       "D": "assessed",
       "E": "missing",
-      "F": "introduced",
+      "F": "assessed",
       "G": "introduced",
       "H": "assessed",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-INDEX-PLAN-HANDS-ON"
     ],
@@ -325,6 +325,7 @@
     "title": "Plan and execute backward-compatible schema migrations under production traffic",
     "description": "Sequencing expand, backfill and contract steps, understanding lock and rewrite risks of DDL, and keeping application and schema versions compatible during rollout.",
     "observable": "Can write a stepwise migration plan with locking analysis, verification and rollback points, and explain why a naive change would block traffic.",
+    "boundary": "Statement-level analysis of a schema change: the lock and rewrite behaviour of each DDL statement, expand, backfill and contract sequencing, and schema and application version compatibility.",
     "prerequisites": [
       "C-DB-LOCKING-CONTENTION"
     ],
@@ -343,16 +344,18 @@
       "google-sre-book",
       "gitlab-backend"
     ],
-    "concepts": [],
+    "concepts": [
+      "online-schema-migration"
+    ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",
-      "F": "introduced",
+      "F": "assessed",
       "G": "practised",
-      "H": "introduced",
+      "H": "assessed",
       "I": "assessed",
       "J": "external"
     },
@@ -392,18 +395,18 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "missing",
-      "F": "missing",
+      "F": "assessed",
       "G": "practised",
       "H": "assessed",
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-FAILOVER-PROMOTION",
       "GAP-DESIGN-MULTI-REGION",

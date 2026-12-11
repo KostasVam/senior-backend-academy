@@ -279,13 +279,14 @@
       "E",
       "F"
     ],
-    "evidence": "All sixteen SQL exercises are queries; none creates tables or constraints and grades by rejected rows. Key choice (natural versus surrogate, UUID), time and money column types and evolving requirements are not assessed except through the financial module, which was only sampled.",
+    "evidence": "All sixteen SQL exercises are queries; none creates tables or constraints and grades by rejected rows. Key choice (natural versus surrogate, UUID), time and money column types and evolving requirements are not assessed except through the financial module, which was only sampled. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. rest-api/schema has the learner write the V1 migration, and PersistenceTest expects constraint violations (SQLSTATE 23505, 23514, 23503) on PostgreSQL; it is external and learner-reported and covers two tables. Missing: a graded in-Academy DDL exercise, assessed key and type choices.",
     "inspected": [
       "question:databases-sql-008",
       "question:databases-sql-009",
       "question:databases-sql-018",
       "lesson:data-normalization-indexes-and-plans",
-      "exercise:exercise-sql-dedupe"
+      "exercise:exercise-sql-dedupe",
+      "project:rest-api/schema"
     ],
     "priority": "medium",
     "rationale": "Essential Mid skill with solid concept coverage; the missing piece is producing constraints rather than recognising them.",
@@ -297,7 +298,7 @@
     "acceptance": "The exercise grades both rejected and accepted rows, with negatives for missing UNIQUE, CHECK and foreign keys.",
     "verification": "Run the exercise verifier (scripts/verify-exercises.ts) with the reference solution and the negatives.",
     "complexity": "medium",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "roles": [
       "senior"
     ],
@@ -400,13 +401,17 @@
       "A",
       "F"
     ],
-    "evidence": "The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson and no visualizer on migrations. Rehearsal of writing and planning migrations exists (rest-api stage schema, challenge ch-v2-migration, five incompatible-migration design injections, and the migration-standards interview scenario, which concerns standardising the practice across teams). What no resource shows is the failure mode: a DDL statement queued behind a long transaction and blocking later queries, lock_timeout, or a rollback under traffic. Corrected after the independent model review (docs/PART6_2_REPORT.md).",
+    "evidence": "The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson and no visualizer on migrations. Rehearsal of writing and planning migrations exists (rest-api stage schema, challenge ch-v2-migration, five incompatible-migration design injections, and the migration-standards interview scenario, which concerns standardising the practice across teams). What no resource lets the learner do is observe the failure mode: a DDL statement queued behind a long transaction and blocking later queries, read from lock waits, and the effect of lock_timeout. Corrected after the independent model review (docs/PART6_2_REPORT.md). Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): the mechanism is explained and assessed in text (primer databases/migrations, the lock-timeout must line of databases-migrations-003, the options of -001); what was absent is observation: no exhibit of lock waits or blocked sessions, no incident, no executable rehearsal of lock_timeout and retry.",
     "inspected": [
       "primer:databases/migrations",
       "question:databases-migrations-001",
       "question:databases-migrations-003",
       "question:databases-migrations-005",
-      "question:databases-migrations-040"
+      "question:databases-migrations-040",
+      "project:rest-api/schema",
+      "design:design-monolith-migration",
+      "design:design-double-entry-ledger",
+      "interview-scenario:migration-standards"
     ],
     "priority": "high",
     "rationale": "High: essential Senior competency. Written and design-level rehearsal exists, but there is no concept for the mastery model and no scenario showing the failure mode (a DDL statement queued behind a long transaction, blocking all later queries) that causes real migration outages. It is also the prerequisite of GAP-INCIDENT-MIGRATION-LOCK-QUEUE and GAP-DESIGN-MIGRATION-THIN.",
@@ -419,15 +424,21 @@
     "acceptance": "The concept links the primer and the eight questions, a flashcard set exists, and one scenario has the learner reading lock waits and choosing the migration steps.",
     "verification": "Reproduce the lock queue on PostgreSQL 16 and confirm each step runs in milliseconds with lock_timeout set.",
     "complexity": "large",
-    "limitations": "Incidents and projects were not read; one may already cover rehearsal.",
     "roles": [
       "senior"
     ],
     "phase": "7B",
     "home": "7.0",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "lesson:databases-online-schema-migration",
+      "concept:online-schema-migration",
+      "question:databases-migrations-008",
+      "question:databases-migrations-009"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real lock-queue reproduction on PostgreSQL 17.2) and F is assessed (008 reads pg_stat_activity and pg_locks output). Reviewed by a second model; no executable migration exercise, which was not in the missing dimensions."
   },
   {
     "id": "GAP-DB-FAILOVER-PROMOTION",
@@ -447,7 +458,7 @@
       "F",
       "E"
     ],
-    "evidence": "The previously reported gap is partly rejected: lag handling is well covered. What I confirmed missing is promotion mechanics for a relational database: fencing a failed primary, split brain, the loss window after promotion, replication slots and rejoin, client and pool reconnect behaviour. The primer databases/internals-operations says failover was not verified, the replication concept has no failover objective, and no question reads failover logs or replication state. Merged from GAP-TRACK-REPLICATION-CONSENSUS (Replication lag and consensus: concepts and quorum arithmetic are taught; log replication, failover and lag diagnosis are not practised): The lesson states that Raft log replication, commit rules and membership changes are left out. No incident covers replication lag or a failover; no project replicates (rate-limiter, event-pipeline and satellite-telemetry assume one primary or one broker). The backlog item is confirmed in part: the consensus election and quorum content exists, and the missing parts are log replication and a production diagnosis of lag or failover.",
+    "evidence": "The previously reported gap is partly rejected: lag handling is well covered. What I confirmed missing is promotion mechanics for a relational database: fencing a failed primary, split brain, the loss window after promotion, replication slots and rejoin, client and pool reconnect behaviour. The primer databases/internals-operations says failover was not verified, the replication concept has no failover objective, and no question reads failover logs or replication state. Merged from GAP-TRACK-REPLICATION-CONSENSUS (Replication lag and consensus: concepts and quorum arithmetic are taught; log replication, failover and lag diagnosis are not practised): The lesson states that Raft log replication, commit rules and membership changes are left out. No incident covers replication lag or a failover; no project replicates (rate-limiter, event-pipeline and satellite-telemetry assume one primary or one broker). The backlog item is confirmed in part: the consensus election and quorum content exists, and the missing parts are log replication and a production diagnosis of lag or failover. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed. Promotion mechanics (async loss window, fencing, split brain, reconnect) are taught in design injections (design-ticket-booking db-failover, design-url-shortener primary-failover) and sre-incidents-008. What remains: nothing in the databases domain teaches or assesses promotion, no failover log or replication state is read, and nothing is executed.",
     "inspected": [
       "question:databases-ops-002",
       "question:sre-incidents-008",
@@ -458,7 +469,9 @@
       "comparison:replication-vs-partitioning",
       "specialization:distributed-messaging",
       "specialization:database-engineering",
-      "project:rate-limiter"
+      "project:rate-limiter",
+      "design:design-ticket-booking",
+      "design:design-url-shortener"
     ],
     "priority": "medium",
     "rationale": "Important rather than essential; coverage of the most common production failure (stale reads) is good, the promotion window is the remaining Senior expectation.",
@@ -470,14 +483,21 @@
     "acceptance": "An assessed item asks the learner to predict lost commits and client errors during an asynchronous promotion and to name the fencing step.",
     "verification": "Check against PostgreSQL high-availability documentation and a Patroni or managed-service failover walkthrough.",
     "complexity": "medium",
-    "confidence": "sampled",
+    "confidence": "inspected",
     "roles": [
       "senior"
     ],
     "phase": "7A",
     "home": "7.0",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:databases-failover-and-promotion",
+      "question:databases-ops-010",
+      "question:databases-ops-011",
+      "question:databases-ops-012"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): A is taught (lesson with a real asynchronous promotion, lost commit and split brain on PostgreSQL 17.2) and F is assessed (ops-012 reads a log across a failover). E remains missing: learners do not run a failover themselves."
   },
   {
     "id": "GAP-DB-BACKUP-RECOVERY-TEACHING",

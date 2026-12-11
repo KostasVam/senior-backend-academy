@@ -1,0 +1,2115 @@
+[
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Diagnoses a hidden quadratic (ArrayList.contains inside a loop over 300k items), states O(n*m) versus O(n+m) with a HashSet and the memory price.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice on one code fragment; no measurement or profile evidence; the out-of-memory anti-join alternative appears only in the explanation and follow-ups. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-complexity-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses a HashSet over a list for membership under a stated workload and states the cost of each lookup.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "The choice is the single obvious fix; the case where the hash set fails (memory, adversarial hashes) is only in the explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Shows a while loop inside a for loop is O(n) by aggregate (amortized) argument over a monotone left pointer in a sorted-timestamp window.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice; learner picks the bound, does not write the argument. Sorted-input precondition covered only in explanation/follow-up. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges that a tail-recursive walk over a 300k-long parent chain uses O(n) stack because Java has no tail-call elimination, so it overflows.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "True/false (50% guessable) on one fragment; thread stack limits and -Xss only in explanation; OS stack memory not assessed. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes rows produced by 1,000 OFFSET pages (sum of an arithmetic series, 500.5 million) and recognises quadratic total cost of offset pagination.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric with tolerance; database aspects (keyset pagination, index behaviour) are only explained, not assessed, and no DB competency is credited here. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes bytes copied by repeatedly slicing the head off a bytes buffer (about N^2/128, 8.6 GB) and recognises quadratic copying.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric with tolerance; the memoryview/offset fix is only explained. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-011",
+    "dimensions": [],
+    "teaches": "Selects which statements use amortized cost correctly (doubling array, two pointers, hash resize) versus expected and best-case confusions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Statements restate definitions of amortized versus expected cost; recognition of correct usage, not application to new code.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses an explicit stack (ArrayDeque) to replace recursion over a 300,000-deep category chain, rejecting tail-form, memoization and a bigger stack.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice; stack-depth reasoning only. Space complexity of recursion is credited; execution on JDK 17 is by the author, not by the learner. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-complexity-016",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Writes down and solves the recurrence T(n)=2T(n/2)+O(1)=O(n) for a recursive maximum, contrasting with merge sort and binary search recurrences.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Learner selects the recurrence; does not derive it. Only one divide-and-conquer shape is assessed; no Master theorem use. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-patterns-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes an LRU cache: LinkedHashMap with accessOrder=true, removeEldestEntry size()>capacity, wrapped in synchronizedMap because get relinks nodes.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "interaction is fill-blanks but every blank is a choice among given options, so this is not independent recall (no C). Hand-built hash plus doubly linked list is not asked. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:algorithms-patterns-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts LinkedHashMap access-order and removeEldestEntry semantics (get is a structural modification; ConcurrentHashMap copy constructor discards ordering).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Option-based blanks; thread-safety is a single blank, not a locking design. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-002",
+    "dimensions": [],
+    "teaches": "Orders the steps of a k-way merge of sorted segments with a min-heap and the refill-from-same-segment invariant.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering of a stated procedure: recognition of a known sequence; the invariant is only in the explanation. The durable-flush-before-retire step is one item and does not assess OS durability.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-patterns-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Maps five backend problems with constraints (O(1) memory, fixed data, sorted input) to sliding window, prefix sums, two pointers, sort-and-sweep, monotonic stack.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching with constraints in one sentence each; pattern selection but no reasoning written; matching is guessable by elimination (two distractors). Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Selects the paradigm that solves each problem directly and within memory/precondition constraints (positive values, sorted input, immutable data).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Preconditions (positive amounts for window) are in the explanation and follow-up; validity argument is not asked. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the output of a sort-and-sweep interval merge whose end is overwritten rather than max()-ed, exposing the contained-interval edge case.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output on one program; learner does not write the fix or a test. Touching-interval requirement only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts greedy versus DP coin results for denominations 1, 15, 25 and sees why greedy fails (optimal substructure without greedy-choice property).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; no exchange argument or counterexample written by the learner. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-patterns-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluates HyperLogLog claims: mergeable by register-wise max, 12 KB and 0.81% error, summing per-shard counts double counts, no membership, poor intersections, 800 MB exact.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; statements are partly definitional. HyperLogLog only; Count-Min is not covered here (see GAP-CSF-FREQUENCY-SKETCHES). Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-patterns-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Counts transitions of a bottom-up coin DP table (states times transitions, 111,124 checks) and contrasts with exponential plain recursion.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric with 1% tolerance; the count needs the program or careful arithmetic. Recurrence/memory reasoning is in the explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses which pointer moves in a sorted pair-sum scan and why the discarded entry cannot be in any solution (invariant that solutions lie in lo..hi).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Learner selects the move; the invariant argument is in the explanation and is not written. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-patterns-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Diagnoses a memo whose lookup follows the recursive calls (2,692,537 calls unchanged), and the lookup-first fix giving 59 calls.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Evidence is a single call-count number in the prompt, not logs or a profile, so F is not claimed. Single choice. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Matches requirements to structures under constraints: bounded min-heap for top-100, sorted map floor lookup, hash table for exact tokens, BFS for fewest hops, stack for reverse compensation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching, guessable by elimination (two unused entries); no reasoning written. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-structures-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the line (lo = mid) that stops a half-open boundary search from shrinking its range and loops forever; states the invariant and termination rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One-line selection (as GAP-CSF-CORRECTNESS-ARGUMENTS records); the invariant is in the explanation, not produced by the learner. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:algorithms-structures-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts PriorityQueue toString shows heap-array order [1,2,4,5,3] while poll drains in sorted order.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output on Java only; no comparator or concurrency aspects. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Selects near-linear approaches to transitive grouping (union-find with path compression and union by size, or BFS over a bipartite graph) and rejects pairwise, one-hop map, partial sort and label propagation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; alternatives are named in the options, not designed. Normalisation and giant-component hazards only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DISCRETE-MATH-REASONING",
+    "resource": "question:algorithms-structures-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Models shared-contact-detail identity as connected components of a record/value graph and reasons about transitivity.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Graph modelling is given in the explanation hints; the learner picks algorithms rather than building the model. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-structures-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes worst-case binary search probes for a billion keys (floor(log2 10^9)+1 = 30).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric; cache-miss and B-tree discussion only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:algorithms-structures-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the result of two consecutive stable sorts (sort by least significant key first) on a list of orders.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python code, not Java; stability of Python sorted is language-specific. Credited to Java collections only for the comparator/stable-sort idea; weak fit. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-structures-009",
+    "dimensions": [],
+    "teaches": "States that bottom-up heapify is O(n) while n heappush calls are O(n log n).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "True/false on a textbook fact about a library routine; the series argument is only in the explanation.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-structures-011",
+    "dimensions": [],
+    "teaches": "Identifies why array index access is O(1) (address arithmetic) and middle insertion O(n) (shifting).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Choose the correct explanation of well-known costs: recognition of a standard mechanism.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:algorithms-structures-013",
+    "dimensions": [],
+    "teaches": "Matches hash-table vocabulary (bucket, collision, chaining, open addressing) to definitions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Terms matched to definitions: recognition only. No resize, mutable key or contract content.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Matches needs to ordered-structure features: range queries and floor via TreeMap, B-tree for disk-resident billion-key index, hash table for exact lookup.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching with a distractor; B-tree rationale is explanation-only. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:algorithms-structures-016",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts ArrayDeque behaviour mixing push/pop (head) with addLast/offer/pollLast (tail) and peek (head).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; the BFS-becomes-DFS hazard is only in productionImplications. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "question:algorithms-structures-017",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the output of a linked-list reversal that overwrites node.next before saving it (lost tail), and the save-before-overwrite rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output on one Python program; the learner does not write the correct reversal. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses adjacency list over matrix for a sparse 100,000-node, 400,000-edge call graph and states memory and BFS cost.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with numbers given; dense-graph case in explanation only. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-019",
+    "dimensions": [],
+    "teaches": "Recognises that self-balancing trees (AVL, red-black) restore balance by rotations along the insertion path with O(log n) worst case.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Choose the correct description of a mechanism: recognition; no scenario beyond ascending keys.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-021",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Counts nodes in a trie of six words (10 versus 21 letters) and notes the end-of-word flag.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric, exact; only a hand count of a small trie. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "question:algorithms-structures-022",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluates ways to find the longest registered prefix of 40,000 paths: segment trie walk O(L), hash set of shortened prefixes, scan O(N*L), and why a sorted-array floor lookup fails.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; memory trade-off judgement is a distractor, no design written. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:algorithms-structures-023",
+    "dimensions": [],
+    "teaches": "Evaluates standard sorting facts: merge sort worst case and buffer, comparison lower bound, quicksort worst case on sorted input, counting sort outside the bound.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Statements of textbook properties: recognition.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-aggregation-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts computeIfAbsent versus putIfAbsent behaviour: return values, eager argument creation (4 lists), null-mapped keys, null function result stores nothing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; ConcurrentHashMap atomicity only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-aggregation-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes groupingBy with map factory TreeMap::new and summingLong, mapping/toSet, and toMap with Long::sum and LinkedHashMap.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "fill-blanks with provided options, not independent recall (no C); summingInt and null-key pitfalls only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-aggregation-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges that partitioningBy always yields both keys (counting gives 0) while groupingBy omits absent keys, and the NPE this causes on unboxing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "True/false (50% guessable) on one call; API behaviour fact applied to a given expression. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-aggregation-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes downstream collectors: filtering inside groupingBy keeps zero-count groups, flatMapping to toSet, collectingAndThen(maxBy, Optional::get).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "fill-blanks with options, not independent recall; Java 9+ collectors only. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:collections-aggregation-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds that string concatenation without separator (EU1+20 and EU+120) merges two stores in a grouping key; replaces it with a typed record key.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Peripheral fit: the defect is key encoding in a groupingBy, not immutability as such; no competency about composite keys exists, so low weight. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts six remove-while-looping outcomes: CME, silently skipping the last element, CopyOnWriteArrayList snapshot, indexed-loop skip, List.of UnsupportedOperationException, removeIf.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching with a distinct outcome per item, so partly eliminable; single-threaded only. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts Arrays.asList (fixed-size, write-through), unmodifiableList (view) and List.copyOf (copy, null-hostile) behaviour on one array.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; Java 17. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:collections-choice-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Distinguishes read-only views from independent immutable copies when handing out internal state (List.copyOf versus unmodifiableList).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Part of a collections predict-output item; does not ask for an immutable value type or invariant protection. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the line that mutates a key (dueAt) while the object is inside a PriorityQueue so the heap invariant silently breaks.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line selection; remove/re-add and lazy deletion are only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes a three-key Comparator: nullsLast(naturalOrder()), thenComparing with reverseOrder as key comparator (not reversed()), and List.sort in place.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "fill-blanks with options, not independent recall; the subtraction comparator trap is a distractor. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-choice-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts set behaviour: TreeSet uses its comparator for sameness (first element kept), LinkedHashSet insertion order, copying to HashSet loses the comparator.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; one program. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:collections-choice-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Shows a comparator-based set disagrees with equals/hashCode-based HashSet on the same elements (\"ADA\" present in one, absent in the other).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Only the comparator-versus-equals angle; no equals/hashCode writing. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "resource": "question:collections-map-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the effects of mutating a HashMap key after put: get null, containsKey false, size 1, a second put creates a duplicate, orphan entry visible in iteration.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output of one program; no implementation of equals/hashCode and no resize behaviour. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-map-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts TreeMap floorEntry/ceilingKey/headMap behaviour on an effective-dated rate schedule, including null below the first key and exclusive headMap.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output; Java only. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CSF-COMPLEXITY-ANALYSIS",
+    "resource": "question:collections-stream-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Computes characters copied by reduce(\"\", String::concat) over 10,000 strings (about 500 million) and recognises quadratic cost versus Collectors.joining.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric with 10% tolerance. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses mutable reduction (collect/joining) over immutable reduce for a growing container.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Choice is implied by the numeric answer; the fix is only in explanation. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts that Optional.orElse evaluates its argument eagerly (loadDefaultRate runs even when present) while orElseGet runs only when empty.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Optional rather than Stream: closest existing competency; eager evaluation of arguments versus supplier is the transferable point. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts that count() on a SIZED stream may skip map/peek lambdas (counter stays 0) while a filter forces the pipeline to run.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Predict output tied to JDK 9+ behaviour; one program. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluates ordering and side effects in parallel streams: forEach vs forEachOrdered, shared ArrayList race, unordered() for distinct/limit, collect needs no synchronised list, peek not guaranteed.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select; no ForkJoin common pool sizing or measurement. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:collections-stream-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Recognises that parallel forEach into a plain ArrayList races on size and the backing array, and that a collector avoids it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One statement of six; no interleaving constructed. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Classifies methods as pure or not (hidden clock input, static counter, argument mutation, logging) and why streams require stateless, non-interfering lambdas.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Applies a stated definition to seven snippets; borderline between recognition and application. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "question:collections-stream-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds toMap without merge (duplicate key), parallel forEach into ArrayList, and remove-in-for-each in a PR-style helper class; confirms max/reduce/compareTo are fine.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line selection of multiple defects (per-line credit) with a distractor lines; learner does not write fixes. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "question:collections-stream-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Diagnoses ConcurrentModificationException from removing inside a for-each and the removeIf fix.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One of three defects in the item. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "question:collections-stream-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Identifies a data race from a parallel stream writing to a non-thread-safe ArrayList and the collector fix.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One of three defects; no interleaving constructed. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-TEST-CODE-REVIEW-PRACTICE",
+    "resource": "question:collections-stream-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reviews a change (Java 21 analytics helpers) and flags the defects that must be fixed before merge, with distractor lines that are correct.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Finds defects only; no blocking versus optional classification, no written feedback; auto-graded. Closed item with options (auto-graded): no written explanation or independent recall; Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Selects which plugin-side references (thread-local on pool thread, host listener, live thread) pin a class loader and cause Metaspace OOM; static cache island explained.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed multi-select; reference chain is reasoned, no heap dump exhibit is shown (path-to-GC-roots is in prose/follow-up only). Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts class-initialisation order, constant-variable inlining and a superclass constructor seeing default field values.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Class-initialisation facet only; competency observable is warm-up, OOM area and reference chains. Closed single-choice (predict-output). Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Diagnoses NoClassDefFoundError \"Could not initialize class\" from a log excerpt as an earlier failed static initialiser, not a classpath problem.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One short log excerpt, closed single-choice; log is curated, not noisy. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-006",
+    "dimensions": [],
+    "teaches": "Matches data kinds to JVM memory areas (stack, heap, metaspace, code cache, direct memory).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching of terms to areas is recognition; explanation and follow-ups teach guided but learner recalls nothing. Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-007",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Explains stack-less NullPointerException from the log: JIT fast-throw (OmitStackTraceInFastThrow) after a method gets hot, and where to find the original trace.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Two-entry log exhibit, closed single-choice; JIT mechanism is told in the explanation, not derived. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Estimates retained heap of a list of one million boxed Longs (24-byte objects, 4-byte compressed refs, array header) with stated layout assumptions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Numeric answer within tolerance; layout figures are given in the prompt, no JOL/histogram measurement. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "question:java-runtime-011",
+    "dimensions": [],
+    "teaches": "Program versus process versus thread: separate PID, address space and file descriptor table per process.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Recognition of a definition; the competency is diagnosing kills, FD exhaustion and SIGTERM, which this does not touch. Weak fit; no better competency exists. Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "question:java-runtime-018",
+    "dimensions": [],
+    "teaches": "javac class file version versus older runtime: UnsupportedClassVersionError, --release.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single-fact consequence (version number rejected); no reasoning beyond recalling the rule. Competency fit is weak (build/runtime alignment). Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-lang-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts effect of adding a permitted subtype to a sealed hierarchy: exhaustive switch without default fails to compile, default silently absorbs it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Sealed-types facet of domain modelling; competency observable (immutable value type, invariants) is not directly assessed. Closed single-choice; the design lesson (omit default) is stated in the explanation. Senior scope."
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-lang-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the dominated case label in a Java 21 pattern switch over a sealed record hierarchy and orders guarded cases.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select over a snippet; sealed/records facet only. Senior scope."
+  },
+  {
+    "competency": "C-FWK-PROXY-AOP-PITFALLS",
+    "resource": "question:java-lang-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts what reflection sees of annotations: default CLASS retention, @Inherited limited to class level, overriding method loses annotation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Plain reflection, not Spring proxies; transfers conceptually to why interceptors miss annotations but does not show a proxy. Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:java-lang-011",
+    "dimensions": [],
+    "teaches": "Range of a two's complement int and why MIN_VALUE has no positive counterpart.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Choosing the correct statement of a definition is recognition; follow-ups (Math.abs, floorMod) are not asked. Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-CSF-NUMERIC-REPRESENTATION",
+    "resource": "question:java-lang-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts sign extension, unsigned masking and >> versus >>> on a byte holding 0xC8.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Bit-level Java facet; no money/rounding component. Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:java-contracts-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts try-with-resources order: reverse close, body exception primary, close failures suppressed, catch/finally after close.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; does not ask the learner to write leak-free cleanup. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts output when parameter and local variables shadow fields and a block assigns to an enclosing local.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Scope/shadowing is not named in the observable but is the same predict-the-output skill. Closed single-choice. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluates statements on static typing: member access by declared type, int literal range, int overflow before widening, invariance, casts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select over short statements, several are pure rules; generics invariance touches C-LANG-GENERICS only as one option. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts effect of mutation versus reassignment of reference, int and String parameters (pass by value).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; the follow-up (swap experiment) is not required. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts short-circuit evaluation counts, switch fall-through and labelled break.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Control flow is outside the observable list (boxing, pass-by-value, concatenation, overloads); closest competency, no dedicated one. Senior scope."
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-contracts-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Applies private, package-private and protected access rules to an exhibit with a subclass in another package.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Access control as encapsulation facet only; multi-select. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-016",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts dispatch of instance methods, hidden fields, statics and overload selection through a superclass-typed variable.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "resource": "question:java-contracts-017",
+    "dimensions": [],
+    "teaches": "Interface versus abstract class capabilities, default-method evolution.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Statements are rule recognition; no scenario to apply. Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "resource": "question:java-contracts-018",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts == versus equals on literals, constant expressions, new String and intern(), and String immutability.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-functions-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes a decorator factory: three nesting levels, functools.wraps(func), forwarding *args/**kwargs and returning the result.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Blanks are chosen from provided options, so this is not unaided recall (C not claimed). Decorator/closure facet; retry safety only in explanation. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-functions-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts generator laziness and next()/send() semantics, including the TypeError from sending None.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; no pipeline is written. Senior scope."
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts exit order of two context managers and suppression via a truthy __exit__ return.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; competency is Java-flavoured finally, this transfers the concept to Python. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-functions-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds functools.cache on a method as the cause of per-request client leak and zero hit ratio (self is part of the key).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select; symptoms are described in prose, not shown as metrics, so F is not claimed. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-functions-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts argument binding with defaults, *tags, keyword-only parameter and **meta.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-functions-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts eager list comprehension versus lazy single-use generator expression, zip truncation, enumerate start.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; no memory-bounded pipeline written. Senior scope."
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts try/except/else/finally ordering and the return value on each path.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; no exception wrapping or root-cause preservation. Senior scope."
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-functions-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts that a @contextmanager with try/finally around yield cleans up when the body raises and lets the error propagate.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Locates the shallow copy (dict.copy) that lets a nested dict be mutated through every caller.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select; fix (deepcopy, immutability) is explained, not produced. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts rebinding versus mutation of parameters (pass by assignment).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "question:python-object-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges statements on what Python type hints do at runtime: not enforced, protocols structural, Optional is not default, TypedDict is a dict.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select of mostly fact statements; D only for the two statements with code. Maps to the Python half of the observable. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts truthiness of 0, \"0\", [0], {}, None, string immutability and bytes indexing.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts dict.get/setdefault, live keys() view and set algebra.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; collection choice is not asked. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-DATA-MODEL",
+    "resource": "question:python-object-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts class versus instance attribute lookup, shared mutable class attribute and super().__init__.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output. Senior scope."
+  },
+  {
+    "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "resource": "question:python-object-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Selects the lines a static checker (mypy/Pyright) reports, including None-narrowing, list versus tuple, and notes the interpreter would not complain.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-009",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts module caching in sys.modules, import-time side effects and from-import name binding versus module attribute.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; circular imports only in a follow-up. Senior scope."
+  },
+  {
+    "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "resource": "question:python-runtime-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Distinguishes compile-time SyntaxError (whole file, nothing runs) from run-time NameError.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Foundational; tangential to the competency (execution phases). Closed single-choice. Senior scope."
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "question:python-web-002",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Orders an expand-and-contract column rename with rolling deploys: add, dual write, backfill, read new, stop old, drop; autogenerate drops data.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Ordering item, closed; no locking analysis or rollback points asked (follow-ups mention batching and drift). Senior scope."
+  },
+  {
+    "competency": "C-FWK-ORM-PERFORMANCE",
+    "resource": "question:python-web-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the query to change for an N+1 report and picks joinedload versus selectinload per query without altering the mapping.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select; query log is described in prose, not exhibited, so F is not claimed; no test guard written. Senior scope."
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:python-web-005",
+    "dimensions": [],
+    "teaches": "Matches Flask g, FastAPI Depends, Pydantic body, SQLAlchemy Session, Alembic commands to their roles.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Matching of terms is recognition; Python frameworks only, weak fit to a Spring-bean competency. Senior scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-SEC-SECURE-CODING",
+    "resource": "question:python-web-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds SQL injection by f-string, personal data (email) written to logs, and in review of the same snippet a connection leak on the error path.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select with answer lines, no regression test written; fix shown in the explanation. Senior scope."
+  },
+  {
+    "competency": "C-TEST-CODE-REVIEW-PRACTICE",
+    "resource": "question:python-web-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reviews a FastAPI/psycopg PR and selects all must-fix defects (injection, PII log, leaked pooled connection).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "No blocking-versus-optional distinction and no written comment. Senior scope."
+  },
+  {
+    "competency": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "resource": "question:python-web-040",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Recognises that putconn outside finally leaks the pooled connection on any exception and exhausts the pool; with pool.connection() is the fix.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "One facet of a three-defect line-select. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "primer:kafka/producers",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Producer acks, idempotent producers, retries and ordering, send callbacks, delivery.timeout.ms; idempotence does not cover app-level resend after restart.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet summary; no worked example or exercise. Senior scope."
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "primer:kafka/producers",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Partitioner hashes key to partition, hot partitions from skewed keys, retries reordering in flight.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Partition-count change effects not covered here. Senior scope."
+  },
+  {
+    "competency": "C-MSG-BROKER-SELECTION",
+    "resource": "primer:rabbitmq/messaging-models",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Broker versus retained log: competing consumers, ordering, replay, fan-out, backpressure and delivery semantics as selection drivers; decision tied to workload.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Primer bullets and an interview angle; no scenario to decide. Staff-level notes (operational cost, team familiarity) appear only as a remark; competency treated as Senior."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "primer:rabbitmq/messaging-models",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "At-most-once, at-least-once and \"exactly-once\" as at-least-once plus idempotent processing.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Secondary to broker selection. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "primer:rabbitmq/reliability",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Three-link loss chain: publisher confirms, durable queue plus persistent message, consumer manual ack; at-least-once result.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Bullet summary, no worked example. Senior scope."
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "primer:rabbitmq/reliability",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Requeue hot loop on poison message, dead-letter exchange, delay-queue retry, bounded retry count, quorum x-delivery-limit.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Effect on ordering and on-call engineer only touched. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "primer:rabbitmq/routing-topology",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Unroutable messages are silently dropped; mandatory flag or alternate exchange; one consumer per queue.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Routing topology is peripheral to the competency; loss window only. Senior scope."
+  },
+  {
+    "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "resource": "flashcard:concept-algorithms-bfs-vs-dfs",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of when to pick BFS (shortest path, unweighted) versus DFS (cycles, topological order), with memory behaviour of each.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No algorithm is written or proved. Mid scope."
+  },
+  {
+    "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "resource": "flashcard:concept-collections-linkedhashmap-lru",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of building an LRU cache with LinkedHashMap accessOrder and removeEldestEntry, and that get mutates the structure so it needs synchronisation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No code is produced or run. Mid scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "flashcard:concept-collections-orelse-orelseget",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that Optional.orElse evaluates its argument eagerly while orElseGet is lazy, and when this matters.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No snippet is analysed. Mid scope."
+  },
+  {
+    "competency": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "resource": "flashcard:concept-collections-partitioningby",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that partitioningBy always yields both true and false keys while groupingBy creates keys only for present groups.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No snippet is analysed. Mid scope."
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "flashcard:concept-concurrency-deadlock-livelock-starvation",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the distinction between deadlock, livelock and starvation.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No thread dump or symptoms are interpreted, so the diagnosis part of the competency is not practised. Senior scope."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "flashcard:concept-concurrency-interruption",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that shutdownNow only interrupts workers, interruption is cooperative, and the interrupt flag must be restored when InterruptedException cannot be rethrown.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No timeout composition or graceful shutdown design. Senior scope."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "flashcard:concept-concurrency-latch-barrier-semaphore",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of which coordination primitive suits which job: CountDownLatch one-shot gate, CyclicBarrier reusable rendezvous, Semaphore permit pool.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No locking scheme is designed; deadlock freedom not covered. Senior scope."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "flashcard:concept-concurrency-reentrantlock-vs-synchronized",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of when ReentrantLock is worth choosing over synchronized (tryLock, interruptible, fairness, conditions) and the finally-unlock rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No design under a concrete scenario. Senior scope."
+  },
+  {
+    "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "resource": "flashcard:concept-distsys-2pc-in-doubt",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of why two-phase commit blocks: a participant that voted yes stays in doubt holding locks until the coordinator recovers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No workflow design or alternative (saga) is practised. Senior scope."
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "flashcard:concept-distsys-cap-scope",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the precise CAP statement (linearizable versus available during a partition) and that it says nothing about normal operation (PACELC).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No operation-by-operation trade-off is chosen. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "flashcard:concept-distsys-exactly-once",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that exactly-once processing means at-least-once delivery plus an idempotent effect recorded in the same transaction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No scenario is analysed. Mid scope."
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "flashcard:concept-distsys-exactly-once",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the idempotent-consumer mechanism: message id under a unique constraint in the same transaction as the effect.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No consumer is implemented or tested; out-of-order delivery not covered. Senior scope."
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "flashcard:concept-distsys-linearizable-vs-serializable",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what linearizability (single object, real-time recency) and serializability (multi-object transactions, some serial order) each constrain.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No operation-level choice is made. Senior scope."
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "flashcard:concept-distsys-outbox",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the dual-write problem the transactional outbox solves and its at-least-once publication guarantee.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No outbox is implemented; inbox side only implicit via deduplication. Senior scope."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "flashcard:concept-financial-day-count",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that a day-count convention defines the year fraction (ACT/360 gives 365/360 times ACT/365 interest) and must be stored with each accrual.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No accrual is calculated. Senior scope."
+  },
+  {
+    "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "resource": "flashcard:concept-financial-idempotency-key",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what makes an idempotency key a guarantee: caller-chosen before first attempt, unique constraint in the same transaction as the effect, different payload rejected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No scenario or implementation. Senior scope."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "flashcard:concept-financial-idempotency-key",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the ledger posting form of idempotency: key stored with the entries in one transaction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No ledger is designed. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "flashcard:concept-infra-image-container-layer",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the difference between image, container and writable layer and that persistent data belongs in a volume.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No cgroup limits or isolation reasoning. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "resource": "flashcard:concept-infra-surge-unavailable",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the rolling-update bounds (available at least replicas minus maxUnavailable, total at most replicas plus maxSurge) and percentage rounding.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No probes or autoscaling; no rollout is operated or diagnosed. Senior scope."
+  },
+  {
+    "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "resource": "flashcard:concept-java-parent-delegation",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of parent-delegation class loading and that class identity is name plus defining loader.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No loading problem is diagnosed. Senior scope."
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "flashcard:concept-kafka-committed-offset",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that the committed offset is the next record to read (41 processed means commit 42) and how commit order sets delivery semantics.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No lag or rebalance diagnosis. Senior scope."
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "flashcard:concept-kafka-high-watermark",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that the high watermark is the minimum log end offset across the ISR and why consumers read only below it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Kafka-specific; quorums and consensus not covered. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "flashcard:concept-kafka-idempotent-producer-scope",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of which duplicates enable.idempotence prevents (client retries within a session) and which it does not.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No scenario analysed. Mid scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "flashcard:concept-kafka-last-stable-offset",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that a read_committed consumer reads only up to the last stable offset and so stalls behind an open transaction.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No evidence-based diagnosis. Mid scope."
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "flashcard:concept-kafka-leader-epoch",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of how leader epochs let a returning replica truncate uncommitted records (KIP-101).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Kafka-specific; no quorum prediction. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "flashcard:concept-kafka-transaction-scope",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what a Kafka transaction makes atomic (produced records plus input offsets) and what stays outside it, such as HTTP and database writes.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No scenario analysed. Mid scope."
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "flashcard:concept-networking-etag-conditional",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of ETag with If-None-Match (304) and If-Match (412) as cache revalidation and optimistic concurrency.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No request is designed. Mid scope."
+  },
+  {
+    "competency": "C-NET-HTTP-SEMANTICS",
+    "resource": "flashcard:concept-networking-put-vs-patch",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of PUT as idempotent full replacement and PATCH as partial change that is not idempotent by definition, made safe with If-Match or a key.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No API is designed. Mid scope."
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "flashcard:concept-networking-tcp-vs-udp",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what TCP provides over UDP (reliable ordered stream, flow and congestion control), the costs (handshake, head-of-line blocking) and why DNS, media and QUIC use UDP.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No latency effect is measured. Senior scope."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "flashcard:concept-patterns-template-method-vs-strategy",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of choosing Strategy (composition, runtime swap, several axes) over Template Method (inheritance).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect: pattern comparison supports the open/closed and composition parts, not the whole SOLID competency; no code. Mid scope."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "flashcard:concept-patterns-state-vs-strategy",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what separates State from Strategy despite identical structure: who changes the delegate and why.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no design applied. Mid scope."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "flashcard:concept-patterns-wrapper-intent",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of how to tell Adapter, Decorator and Proxy apart by interface and intent.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no code. Mid scope."
+  },
+  {
+    "competency": "C-ARCH-SOLID-DESIGN",
+    "resource": "flashcard:concept-patterns-specification",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the Specification pattern: rules as combinable isSatisfiedBy objects, and when it is overkill.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect; pattern-level. Mid scope."
+  },
+  {
+    "competency": "C-ARCH-HEXAGONAL-LAYERING",
+    "resource": "flashcard:concept-patterns-repository-vs-dao",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of Repository as an aggregate-root collection in domain language versus a CRUD-style DAO.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No architecture is structured. Senior scope."
+  },
+  {
+    "competency": "C-MSG-DELIVERY-SEMANTICS",
+    "resource": "flashcard:concept-rabbitmq-confirm-unroutable",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that a publisher confirm does not mean routed: an unroutable message is confirmed and discarded unless mandatory or an alternate exchange is used.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. RabbitMQ-specific. Mid scope."
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "flashcard:concept-rabbitmq-prefetch-window",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that basic.qos(n) bounds unacknowledged deliveries and that leaked unacked deliveries stall a consumer that still looks connected.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. RabbitMQ-specific. Senior scope."
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "flashcard:concept-redis-async-replication",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that Redis replication is asynchronous so an acknowledged write can be lost on failover, and that WAIT reduces but does not remove the risk.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Redis-specific; no read-your-writes reasoning. Senior scope."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "flashcard:concept-redis-delete-not-set",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of why cache-aside deletes instead of sets after a database write (write-order race) and the TTL backstop.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No design choice made. Senior scope."
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "flashcard:concept-redis-fencing-token",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that a TTL lock is not enough because of pauses and that a monotonically increasing fencing token checked by the resource is needed.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No scenario traced. Senior scope."
+  },
+  {
+    "competency": "C-SD-STORAGE-CHOICES",
+    "resource": "flashcard:concept-redis-miss-storms",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of cache penetration, avalanche and stampede with the matching fixes.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No design choice made. Senior scope."
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "flashcard:concept-redis-safe-lock-release",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall that a lock is released with a compare-and-delete Lua script on the token, not a plain DEL.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Redis-specific. Senior scope."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "flashcard:concept-sre-red-vs-use",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of RED for request-driven services versus USE for resources and when to use each.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No instrumentation is designed. Mid scope."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "flashcard:concept-sysdesign-cache-miss-ratio",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall and quick calculation: a hit ratio falling from 98% to 90% multiplies database load by five, so size the backend for a degraded cache.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Single simple ratio; no full estimate. Mid scope."
+  },
+  {
+    "competency": "C-NET-API-CONTRACT-DESIGN",
+    "resource": "concept:api-pagination",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains why offset pagination skips or repeats items and slows on deep pages, and that keyset pagination continues after the last item with a unique tie-breaker.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Pagination only; errors, idempotency and resource modelling not covered. Senior scope."
+  },
+  {
+    "competency": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "resource": "concept:availability-redundancy",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "States availability as a target over a window in nines, serial composition, and error budget use.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. No SLI selection from user impact. Senior scope."
+  },
+  {
+    "competency": "C-SD-FAILURE-BOUNDARIES",
+    "resource": "concept:availability-redundancy",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "States that serial hard dependencies reduce availability and redundancy across independent failure domains raises it.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. No containment design. Senior scope."
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "concept:circuit-breakers",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains breaker states, thresholds, half-open probes and composition with timeouts, retries and bulkheads.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Covers breakers only; load shedding and retries are separate. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "resource": "concept:container-isolation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains namespaces and cgroups, that exceeding memory gets the process killed while CPU is throttled, and how to read an OOMKilled restart.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Senior scope."
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "concept:financial-invariants",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains double-entry invariants, where they are enforced and why derived balances and immutable entries are used.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Conservation in hot accounts and conversion only as objective text. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "concept:host-resource-monitoring",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains load average versus CPU percent and free versus available memory including page cache.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "concept:lost-update",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains the read-modify-write interleaving of a lost update and remedies: guarded UPDATE, row locks, version check, higher isolation.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Senior scope."
+  },
+  {
+    "competency": "C-CONC-SHARED-STATE-AND-RACES",
+    "resource": "concept:lost-update",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains lost updates from read-modify-write on shared state, at database level.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Database-centred; in-memory races not covered. Mid scope."
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "concept:normalization",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains update, insertion and deletion anomalies, functional dependencies, splitting tables and when to denormalize.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "concept:relational-algebra",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Names the relational algebra operators with their SQL forms and explains bag versus set semantics.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Background to SQL; indirect. Mid scope."
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "concept:relational-integrity",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains primary key, unique, foreign key, not null and check, their enforcement via unique indexes and the cost of foreign keys.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-RELATIONAL-MODELING",
+    "resource": "concept:relational-model",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains tables as typed rows with keys, and SQL bag semantics, no inherent order and NULL.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "concept:request-lifecycle",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Lists the stages of a request (DNS, TCP and TLS, proxy, worker thread, pool, database) and how limits and latency multiply across them.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Framing only; no attribution from evidence. Senior scope."
+  },
+  {
+    "competency": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "resource": "concept:shell-pipelines",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains standard descriptors, redirection, pipes and exit status including pipefail.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. Shell usage; no process or memory behaviour. Mid scope."
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "concept:sql-aggregation-null",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains aggregates, WHERE versus HAVING and NULL semantics including NOT IN.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "concept:sql-dml-basics",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains SELECT clause order, ORDER BY guarantees and INSERT, UPDATE, DELETE with WHERE.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-SQL-QUERYING",
+    "resource": "concept:sql-joins-subqueries",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains join types, ON versus WHERE for outer joins, row multiplication and NOT IN versus NOT EXISTS.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "concept:tcp-flow-congestion",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains receiver window versus congestion window, slow start and why warm connections help.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. One objective only; connection lifecycle not covered. Senior scope."
+  },
+  {
+    "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "resource": "concept:trie",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains tries, prefix queries, lookup cost by key length and the memory cost against hash set or sorted structures.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Mid scope."
+  },
+  {
+    "competency": "C-DB-MVCC-ISOLATION",
+    "resource": "concept:write-skew",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains write skew under snapshot isolation and how it differs from a lost update, with defences.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own. No isolation-level survey. Senior scope."
+  },
+  {
+    "competency": "C-DB-TRANSACTION-INVARIANTS",
+    "resource": "concept:write-skew",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains defences for multi-row rules: SERIALIZABLE with retry, locking the read set, constraints.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Concept registry entry: only its summary and objectives teach, as a short statement, with assessments listed elsewhere; at most introduced-level explanation of the mechanism, no worked example or practice of its own.  Senior scope."
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "question:arch-tactical-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reasons that neither commit-then-publish nor publish-then-commit makes a database commit and a broker publish atomic, and what inconsistency each gives.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "True/false closed question; shows the dual-write problem but the outbox remedy appears only in the explanation. No implementation. Senior scope."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "question:arch-boundaries-009",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Diagnoses from a trace of a failed order request that a header and its lines were split across two services, so the aggregate and its invariants are cut by the boundary; moving the lines back is the fix, not a saga or longer timeout.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single choice with a trace exhibit; self-assessment is automatic, so the learner does not write the reasoning. Mapped to MODULARITY already; the DDD link is the aggregate-boundary lesson (service boundaries should never cut through an aggregate)."
+  },
+  {
+    "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "resource": "exercise:exercise-py-money-value-object",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements an immutable, hashable Money value object: equality by value, frozen fields, currency-checked addition and ordering, with negative cases for mutable and unhashable versions.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python, executable, one tactical building block (value object) only; no aggregate with invariants, no context boundary, no ubiquitous language. Does not meet the 'aggregate exercise' the gap asks for. Read prompt, solution, explanation and first negative case."
+  },
+  {
+    "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "resource": "question:arch-styles-010",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds why an ArchUnit dependency-rule test stays green: the package pattern '..domain' matches only the exact package, so subpackages are never checked; prove rules by making them fail once.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Single line-select on one fitness-function mistake; the learner does not design fitness functions or plan structural change. Mapped to HEXAGONAL already."
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "exercise:exercise-py-retry-backoff",
+    "dimensions": [
+      "E"
+    ],
+    "teaches": "Implements a retry decorator with exponential backoff, a retry_on filter, immediate propagation of non-retryable exceptions and the last error propagating, with an injected sleep so tests run instantly.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python, executable, retries only: no jitter, delay cap, deadline, retry budget, idempotency check, circuit breaker, bulkhead or load shedding (the explanation lists jitter, cap, deadline and idempotency as what production adds). Already mapped to three other competencies. Read prompt, starter, solution, tests, hints, explanation and the first negative case."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": [
+      "F"
+    ],
+    "teaches": "Reads a trace, per-statement timings and latency by response size to attribute a slow endpoint to repeated database round trips, and rules out pool exhaustion with numbers.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Cause is an ORM N+1 (application-to-database round trips), not DNS, TLS, proxy or connection reuse. Only partly on target for network latency; C-FWK-ORM-PERFORMANCE is the specific home. Senior scope."
+  },
+  {
+    "competency": "C-CONC-CONCURRENCY-TESTING",
+    "resource": "question:testing-integration-008",
+    "dimensions": [
+      "C",
+      "D",
+      "I"
+    ],
+    "teaches": "Open question on forcing a race deterministically (latches, barriers, forced interleaving) rather than sleeping and hoping.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Learner writes an explanation, not a test; no executed race test is authored."
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "flashcard:concept-python-gather-exceptions",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of how asyncio.gather handles a failing child and what happens to the siblings (not cancelled by default).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Python only; single fact recall."
+  },
+  {
+    "competency": "C-CONC-LOCKING-DESIGN",
+    "resource": "question:java-gc-004",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Diagnosis from GC evidence where contention/lock-related behaviour is part of the scenario.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Secondary link; primary competency is JVM memory. Single-choice."
+  },
+  {
+    "competency": "C-NET-TIMEOUTS-RETRIES",
+    "resource": "question:patterns-creational-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: per-call timeout, bounded retries with capped exponential backoff and jitter, a total budget, and timing every attempt.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; single dependency, no multi-tier chain arithmetic."
+  },
+  {
+    "competency": "C-REL-RESILIENCE-PATTERNS",
+    "resource": "question:patterns-creational-010",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: wraps a dependency with timeouts, bounded retries and their composition; rubric checks order and retry safety.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; one dependency; no breaker state machine."
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "lesson:distributed-hot-partitions",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Per-partition lag, why more consumers do not help a hot key, and the asymmetry that tells skew from a capacity shortage or a stuck record; worked numeric example.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Kafka only; no producer throttling or downstream bottleneck case."
+  }
+]

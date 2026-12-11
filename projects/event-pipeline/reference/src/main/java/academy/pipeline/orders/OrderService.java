@@ -26,8 +26,17 @@ public class OrderService {
     /** Places an order and records OrderPlaced. Returns the new order's id. */
     @Transactional
     public UUID placeOrder(String customerId, long amountCents) {
+        return placeOrder(customerId, null, amountCents);
+    }
+
+    /**
+     * Places an order with an optional e-mail address for the customer, which travels in the
+     * OrderPlaced event only (it is not stored with the order). Returns the new order's id.
+     */
+    @Transactional
+    public UUID placeOrder(String customerId, String customerEmail, long amountCents) {
         UUID id = UUID.randomUUID();
-        OrderEvent event = OrderEvent.placed(id, customerId, amountCents); // validates the input
+        OrderEvent event = OrderEvent.placed(id, customerId, customerEmail, amountCents); // validates the input
         jdbc.sql("insert into customer_order (id, customer_id, amount_cents, status) values (:id, :customer, :amount, 'PLACED')")
                 .param("id", id)
                 .param("customer", customerId)

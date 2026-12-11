@@ -30,6 +30,17 @@ public class OrderService {
      */
     @Transactional
     public UUID placeOrder(String customerId, long amountCents) {
+        return placeOrder(customerId, null, amountCents);
+    }
+
+    /**
+     * Places an order with an optional e-mail address for the customer, which travels in the
+     * OrderPlaced event only (it need not be stored with the order). Returns the new order's id.
+     *
+     * @throws IllegalArgumentException if the customer id, the e-mail address or the amount is invalid
+     */
+    @Transactional
+    public UUID placeOrder(String customerId, String customerEmail, long amountCents) {
         // Stage "outbox": insert the order (status PLACED) and append OrderEvent.placed(...) to the
         // outbox, so that both are committed together or not at all.
         throw new UnsupportedOperationException("TODO: placeOrder");

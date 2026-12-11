@@ -634,4 +634,166 @@ export default defineQuestions('databases', 'migrations', [
     estimatedSeconds: 90,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'databases-migrations-008',
+    tags: ['lock-queue', 'pg-stat-activity', 'pg-locks', 'lock-timeout', 'diagnosis', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Reading a lock queue during a migration',
+    prompt:
+      'During a release, the API starts timing out on every request that touches `orders`. The migration running at that moment is `ALTER TABLE orders ADD COLUMN note text`. An on-call engineer captured the two views below.\n\nExplain what is happening, which session is the root cause and why the readers are waiting although they only read. Say what you do now, and what you change so the next migration cannot cause this.',
+    exhibits: [
+      {
+        id: 'activity',
+        kind: 'table',
+        title: 'pg_stat_activity with pg_blocking_pids (PostgreSQL 17)',
+        columns: ['pid', 'application_name', 'state', 'wait_event_type', 'wait_event', 'query', 'blocked_by'],
+        rows: [
+          ['108', 'reporting', 'idle in transaction', 'Client', 'ClientRead', 'select count(*) from orders', '{}'],
+          ['115', 'migration', 'active', 'Lock', 'relation', 'alter table orders add column note text', '{108}'],
+          ['122', 'api', 'active', 'Lock', 'relation', 'select * from orders where id = $1', '{115}'],
+          ['129', 'api', 'active', 'Lock', 'relation', 'select count(*) from orders where customer_id = $1', '{115}'],
+        ],
+        caption: 'Adapted from a local reproduction (docs/verification/part7/migration-lock-queue.md): the state and wait event of pid 108 and the API queries were changed; the lock modes and the blocked_by chain are as observed.',
+      },
+      {
+        id: 'locks',
+        kind: 'table',
+        title: 'pg_locks on orders',
+        columns: ['pid', 'mode', 'granted'],
+        rows: [
+          ['108', 'AccessShareLock', 't'],
+          ['115', 'AccessExclusiveLock', 'f'],
+          ['122', 'AccessShareLock', 'f'],
+          ['129', 'AccessShareLock', 'f'],
+        ],
+      },
+    ],
+    rubric: [
+      { id: 'root', text: 'Identifies pid 108, the session idle in transaction holding AccessShareLock, as the head of the chain, and the migration as waiting for AccessExclusiveLock', weight: 3, level: 'must' },
+      { id: 'queue', text: 'Explains that the readers wait behind the queued AccessExclusiveLock request (blocked_by 115), not behind pid 108: their own lock is compatible with what 108 holds, but a lock request does not jump ahead of an earlier conflicting request', weight: 3, level: 'must' },
+      { id: 'now', text: 'Restores service quickly: cancel the migration (pg_cancel_backend 115) so the readers proceed, or end the idle transaction if it is safe; then retry the migration later', weight: 2, level: 'must' },
+      { id: 'timeout', text: 'Prevents a repeat with lock_timeout of a few seconds on every DDL statement plus retry with backoff, so the worst case is a failed attempt rather than a stalled table', weight: 2, level: 'must' },
+      { id: 'idle', text: 'Removes the cause: idle_in_transaction_session_timeout for application and reporting roles, and a pre-flight check for long or idle transactions before DDL', weight: 2, level: 'senior' },
+      { id: 'duration', text: 'Notes that the outage lasts as long as the blocking transaction, not as long as the DDL itself, which is catalog-only', weight: 1, level: 'senior' },
+    ],
+    redFlags: [
+      'Says the readers are blocked by the reporting session',
+      'Proposes to restart the database or kill all connections as the standard response',
+      'Says ADD COLUMN rewrites the table and is therefore slow',
+    ],
+    explanation:
+      '**Read the chain from `blocked_by`.** The two API sessions are blocked by pid 115, the migration. The migration is blocked by pid 108, a reporting session that read `orders` and then left its transaction open (`idle in transaction`). Until it commits or rolls back, it keeps its `AccessShareLock`.\n\n**Why readers wait.** `ACCESS SHARE` (the readers) does not conflict with `ACCESS SHARE` (pid 108), so without the migration they would run. But they conflict with the `ACCESS EXCLUSIVE` lock the migration has requested, and PostgreSQL grants lock requests in order: a later request does not overtake an earlier, conflicting one that is still waiting. So the catalog-only `ALTER` turns one forgotten transaction into a table-wide stall that lasts as long as that transaction.\n\n**Now.** Cancel the migration (`SELECT pg_cancel_backend(115)`): the queue disappears and the readers proceed at once. Ending pid 108 with `pg_terminate_backend(108)` also clears it, but terminating someone else\'s session needs more care. Retry the migration later.\n\n**Next time.**\n\n- Run every DDL statement with `SET lock_timeout = \'3s\'` (or similar) and retry with backoff. A blocked attempt then fails after a few seconds instead of holding the queue.\n- Set `idle_in_transaction_session_timeout` for application and reporting roles.\n- Before a migration, check `pg_stat_activity` for long-running or idle transactions on the table.',
+    productionImplications:
+      'This is the most common way a fast migration becomes an outage. The fix is procedural, not technical: a migration tool or wrapper that sets lock_timeout, retries a bounded number of times and alerts if it keeps failing, and session timeouts that stop transactions being left open. Dashboards that show lock waits per table make the chain visible in seconds.',
+    misconceptions: [
+      {
+        claim: 'The readers are blocked by the long transaction.',
+        correction: 'Their lock is compatible with the long transaction. They wait behind the migration\'s queued exclusive request.',
+      },
+      {
+        claim: 'A catalog-only ALTER TABLE cannot cause an outage.',
+        correction: 'Once it holds the lock it is quick. Waiting for the lock is what blocks everyone behind it.',
+      },
+    ],
+    modelAnswer:
+      'The readers are not blocked by the long transaction directly. Pid 108 read the table and left its transaction open, so it still holds an access share lock. The migration needs an access exclusive lock, which conflicts with that, so it waits. The API reads need only access share, which would be compatible with 108, but PostgreSQL queues lock requests and a new request does not jump over an earlier conflicting one, so they wait behind the migration. That is what blocked by 115 shows. The whole table is frozen for as long as 108 stays open, although the alter itself is catalog-only.\n\nRight now I cancel the migration, which removes the queued exclusive request, and the reads go through immediately. Then I find out who owns 108 and end it, and retry the migration.\n\nTo prevent it, every DDL statement gets a lock timeout of a few seconds with a retry loop, so the worst case is a failed attempt, not a stalled table. I also set an idle in transaction session timeout for the application and reporting roles, and the migration job checks for long or idle transactions on the table before it starts.',
+    followUps: [
+      {
+        prompt: 'You set lock_timeout to 3 seconds, and the migration now fails every attempt during business hours. What does that tell you, and what do you do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Some transaction on the table regularly lasts longer than 3 seconds, or the table is never free of conflicting locks',
+          'Find it in pg_stat_activity (xact_start, state, query) at the times of the failed attempts',
+          'Fix or shorten the long transactions, or schedule the migration in a quieter window',
+          'Do not simply raise lock_timeout to minutes: that reintroduces the stall it was set to prevent',
+        ],
+        modelAnswer:
+          'It tells me the table is rarely free of long transactions, so the timeout is doing its job: it fails the migration instead of freezing traffic. I look at pg stat activity at the times of the failures to find which transactions stay open, usually a report or a job that holds a transaction around slow work, and I fix that. Until then I run the migration in a quieter window with retries. I would not raise the timeout to minutes, because then a blocked attempt stalls the table again.',
+      },
+    ],
+    prerequisites: ['PostgreSQL lock modes', 'Transactions and MVCC'],
+    references: [
+      { title: 'PostgreSQL documentation: Explicit Locking, Table-Level Locks', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Client Connection Defaults (lock_timeout, idle_in_transaction_session_timeout)', url: 'https://www.postgresql.org/docs/17/runtime-config-client.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: System Information Functions (pg_blocking_pids)', url: 'https://www.postgresql.org/docs/17/functions-info.html', kind: 'official' },
+    ],
+    versions: [{ tech: 'PostgreSQL', range: '9.6+', note: 'pg_blocking_pids and idle_in_transaction_session_timeout exist from 9.6; the exhibit was reproduced on 17.2.' }],
+    estimatedSeconds: 480,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims', 'versions'],
+      limitations: 'Rubric and explanation checked by an independent model against the PostgreSQL 17 documentation; the exhibit is adapted from a local reproduction, with the changes stated in its caption. No human expert review.',
+      fingerprint: '9cda1b3f351b3926',
+    },
+  },
+  {
+    id: 'databases-migrations-009',
+    tags: ['foreign-key', 'not-valid', 'validate-constraint', 'lock-modes', 'transfer', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Adding a foreign key to two busy tables',
+    prompt:
+      'PostgreSQL 17. `order_line.order_id` should reference `orders.id`. Both tables are large and receive inserts and updates all day; reads are even more frequent. A colleague proposes one migration: `ALTER TABLE order_line ADD CONSTRAINT order_line_order_fk FOREIGN KEY (order_id) REFERENCES orders(id)`.\n\nWhat does this statement lock, on which tables, and what will users notice? Propose a safer sequence and say what each step locks.',
+    rubric: [
+      { id: 'both-tables', text: 'States that adding a foreign key takes SHARE ROW EXCLUSIVE on both the referencing and the referenced table', weight: 3, level: 'must' },
+      { id: 'effect', text: 'Concludes that writes to both tables are blocked while it waits and while it validates every existing row, but reads continue', weight: 3, level: 'must' },
+      { id: 'not-valid', text: 'Splits it: ADD CONSTRAINT ... NOT VALID (brief lock, enforced for new and updated rows from then on), then VALIDATE CONSTRAINT separately', weight: 3, level: 'must' },
+      { id: 'validate-locks', text: 'Says VALIDATE CONSTRAINT holds only SHARE UPDATE EXCLUSIVE on the referencing table (and ROW SHARE on the referenced one), so normal reads and writes continue during the scan', weight: 2, level: 'must' },
+      { id: 'timeout', text: 'Still uses lock_timeout and retry on the NOT VALID step, because it must wait for running writers on both tables', weight: 2, level: 'senior' },
+      { id: 'orphans', text: 'Checks for and resolves orphan rows before validating, since VALIDATE fails on the first violating row', weight: 1, level: 'senior' },
+      { id: 'index', text: 'Considers an index on order_line.order_id (created concurrently), which the constraint does not create but deletes on orders and updates of orders.id need', weight: 1, level: 'senior' },
+    ],
+    redFlags: [
+      'Says the statement only affects order_line',
+      'Claims NOT VALID means the constraint is not enforced at all',
+      'Assumes PostgreSQL creates an index on the referencing column',
+    ],
+    explanation:
+      '**One statement.** Adding a foreign key takes `SHARE ROW EXCLUSIVE` on **both** tables and then checks every existing `order_line` row. That mode conflicts with `ROW EXCLUSIVE`, which every `INSERT`, `UPDATE` and `DELETE` takes, but not with `ACCESS SHARE`. So reads go on, while writes to both tables stop until the scan finishes, and the statement first has to wait for any running writer, with new writers queueing behind it. A local reproduction showed exactly this: the `ALTER` waited for a transaction that had updated `orders`, a reader of either table completed at once, and an insert into `order_line` waited behind the `ALTER`.\n\n**Safer sequence.**\n\n1. `SET lock_timeout = \'3s\'`; `ALTER TABLE order_line ADD CONSTRAINT order_line_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) NOT VALID`. The lock is the same, but it is held only for a moment because no rows are checked. New and updated rows are checked from now on, so no new orphans can appear. Retry on timeout.\n2. Find and fix existing orphans: `order_line` rows whose `order_id` has no `orders` row. Because step 1 stops new ones, this clean-up is final.\n3. `ALTER TABLE order_line VALIDATE CONSTRAINT order_line_order_fk`. This takes `SHARE UPDATE EXCLUSIVE` on `order_line` and `ROW SHARE` on `orders`, so ordinary reads and writes continue while it scans.\n4. If it does not exist yet, `CREATE INDEX CONCURRENTLY` on `order_line(order_id)`: PostgreSQL does not create it, and without it every delete or key update on `orders` scans `order_line`.\n\nThis is the same pattern as for `NOT NULL` via a check constraint: enforce for new data cheaply, then validate old data under a weaker lock.',
+    productionImplications:
+      'Foreign keys are often added late, when tables are already large. The two-step form is the default for any constraint on a busy table, and the lock on the referenced table is easy to forget: a migration on a child table can stall writes to the parent, which may be a different team\'s hot path.',
+    misconceptions: [
+      {
+        claim: 'Adding a foreign key only locks the table that declares it.',
+        correction: 'The referenced table is locked in SHARE ROW EXCLUSIVE mode too, so its writers wait.',
+      },
+    ],
+    modelAnswer:
+      'The single statement takes a share row exclusive lock on both order line and orders, and then checks every existing row. That mode lets reads continue but conflicts with the row exclusive lock that every insert, update and delete takes, so writes to both tables stop for the duration of the scan, and before that the statement waits for any writer that is already running, with new writers queueing behind it.\n\nWith a lock timeout of a few seconds and a retry, I would first add the constraint as not valid. That takes the same lock but only for a moment, because it checks nothing, and from then on new and changed rows are checked, so no new orphans appear. Then I would find the existing orphan rows and fix them. Then I validate the constraint as a separate step. Validation takes share update exclusive on order line and row share on orders, so reads and writes continue while it scans. Finally I make sure there is an index on order line order id, built concurrently, because PostgreSQL does not create one and deletes on orders would otherwise scan order line.',
+    followUps: [
+      {
+        prompt: 'VALIDATE CONSTRAINT fails halfway with a violation. What state is the database in?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The constraint still exists as NOT VALID and is still enforced for new and updated rows',
+          'Nothing about existing rows has changed; validation is all or nothing',
+          'Fix the orphan rows and run VALIDATE CONSTRAINT again',
+        ],
+        modelAnswer:
+          'The constraint stays in place but marked not valid. It is still enforced for new and changed rows, so the protection added in the first step is kept. Validation itself changed nothing, so I fix the orphan rows it reported and run validate again.',
+      },
+    ],
+    prerequisites: ['PostgreSQL lock modes', 'Foreign keys'],
+    references: [
+      { title: 'PostgreSQL documentation: ALTER TABLE (ADD table_constraint, VALIDATE CONSTRAINT, lock notes)', url: 'https://www.postgresql.org/docs/17/sql-altertable.html', kind: 'official' },
+      { title: 'PostgreSQL documentation: Explicit Locking, Table-Level Locks', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official' },
+    ],
+    versions: [{ tech: 'PostgreSQL', range: '12+', note: 'The lock modes are documented for current versions and were observed on 17.2 (docs/verification/part7/failover-and-fk.md).' }],
+    estimatedSeconds: 480,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims', 'versions'],
+      limitations: 'Lock modes checked by an independent model against the PostgreSQL 17 ALTER TABLE notes and explicit-locking table, and match the local foreign-key reproduction. No human expert review.',
+      fingerprint: 'a144e38b527e5c49',
+    },
+  },
 ])

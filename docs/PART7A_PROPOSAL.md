@@ -147,3 +147,14 @@ After Part 7A, a learner can:
 - Turning the Studio into a different product.
 - New interaction kinds beyond what a design needs.
 - Reaching 32 by count.
+
+## Delivered in Part 7.0
+
+The prerequisites below were delivered in Part 7.0 (`docs/PART7_0_REPORT.md`) and reviewed by separate models. Gap status is recorded in the audit (`audit/competencies/gaps`). This proposal builds on them and does not repeat them.
+
+| Gap                               | Status after 7.0    | Delivered                                                                                                                     | Left for this phase                                              |
+| --------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GAP-DB-FAILOVER-PROMOTION`       | partially addressed | lesson `databases-failover-and-promotion`; `databases-ops-010` to `012`; reproduction on PostgreSQL 17.2                      | promotion and fencing as design decisions in the planned designs |
+| `GAP-SEC-TENANT-ISOLATION`        | partially addressed | lesson `security-tenant-isolation`; `security-identity-013`, `-015`, `-017`; RLS reproduction                                 | tenant isolation as a design (after the 7D executable stage)     |
+| `GAP-SEC-OAUTH-OIDC-THIN`         | addressed           | lesson `security-oauth-and-oidc`; concept `oauth-and-openid-connect`; `security-identity-010`, `-011`, `-016`, `-018`, `-019` | identity-provider design only                                    |
+| `GAP-SEC-KEY-ROTATION-NOT-TAUGHT` | addressed           | lesson `security-signing-key-rotation`; `security-identity-012`, `-014`                                                       | none                                                             |

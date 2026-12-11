@@ -105,7 +105,7 @@
     ],
     "teaches": "Match requirements to Set-Cookie attributes (Secure, HttpOnly, SameSite, Max-Age, Domain, Path).",
     "mode": "independent",
-    "limits": "Recognition by matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of cookie requirements to Secure, HttpOnly, SameSite and scope attributes. Applies cookie attributes to requirements; no token lifecycle, rotation or session design.",
     "confidence": "semantic"
   },
   {
@@ -208,30 +208,30 @@
     ],
     "teaches": "OAuth 2.0 as delegation not authentication, authorization code flow with PKCE for browser and mobile clients, client credentials for machine-to-machine, OpenID Connect ID token for who logged in, no implicit or password grants and no tokens in URLs (RFC 9700), mTLS and zero trust between services.",
     "mode": "guided",
-    "limits": "A few bullets: no redirect URI matching, scopes, audience design, token confusion or OIDC nonce; no lesson or registry concept covers OAuth.",
+    "limits": "Bullets: OAuth is delegation, code with PKCE, client credentials, OIDC ID token, implicit/password grants, no tokens in URLs, JWT validation rules. No redirect URI matching, scope design or nonce.",
     "confidence": "semantic"
   },
   {
     "competency": "C-SEC-OAUTH-OIDC",
     "resource": "question:security-identity-001",
     "dimensions": [
+      "A",
       "B"
     ],
     "teaches": "Order the steps of the authorization code flow with PKCE; the explanation walks through front channel and back channel, the code verifier and challenge, and state.",
     "mode": "independent",
-    "limits": "Ordering item (recognition); the explanation is the only walk-through of the flow.",
+    "limits": "Ordering item; the explanation is the only full walk-through (front and back channel, verifier, challenge, state). Redirect URI exact matching only in productionImplications.",
     "confidence": "semantic"
   },
   {
     "competency": "C-SEC-OAUTH-OIDC",
     "resource": "question:security-identity-002",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Review a resource server's JWT validation and select the measures that fix it: pin the algorithm, fetch keys only from the configured key set (no jku from the token), reject a wrong aud.",
     "mode": "independent",
-    "limits": "Multi-select with an exhibit; recognition, the learner does not write the validator.",
+    "limits": "Multi-select over a code exhibit; learner does not write the validator. Covers algorithm confusion, jku key fetch and missing aud.",
     "confidence": "semantic"
   },
   {
@@ -243,19 +243,21 @@
     ],
     "teaches": "Explain why strict mutual TLS in a mesh authenticates the calling workload but not the end user, so a downstream service must still validate the user's token.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Single choice on mTLS in a mesh versus user tokens.",
     "confidence": "semantic"
   },
   {
     "competency": "C-SEC-OAUTH-OIDC",
     "resource": "question:security-identity-003",
     "dimensions": [
+      "C",
       "D",
-      "G"
+      "G",
+      "I"
     ],
     "teaches": "Refresh-token rotation and family revocation, opaque tokens with introspection and token exchange as alternatives to local JWT validation.",
     "mode": "independent",
-    "limits": "Open question about revocation; OAuth flow choice is not its focus.",
+    "limits": "Open case on revocation within 60 s: shorter tokens, denylist, introspection, token exchange, refresh rotation; flow selection and redirect handling not covered. Self-assessed.",
     "confidence": "semantic"
   },
   {
@@ -266,7 +268,7 @@
     ],
     "teaches": "Self-check on what PKCE adds to the authorization code flow.",
     "mode": "independent",
-    "limits": "Flashcard self-check; not linked to a registry concept for OAuth.",
+    "limits": "Recall card on what PKCE adds; not linked from the authn/authz concept resources.",
     "confidence": "semantic"
   },
   {
@@ -277,7 +279,7 @@
     ],
     "teaches": "Self-check on who each of access, refresh and ID token is for.",
     "mode": "independent",
-    "limits": "Flashcard self-check; not linked to a registry concept for OAuth.",
+    "limits": "Recall card on access, refresh and ID token audiences; linked to authentication-and-authorization, which has no OAuth objective.",
     "confidence": "semantic"
   },
   {
@@ -340,13 +342,12 @@
   {
     "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
     "resource": "question:security-identity-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "401 is about missing or invalid authentication, 403 about an authenticated caller who lacks permission.",
     "mode": "independent",
-    "limits": "True/false; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "True/false: 401 versus 403 for an authenticated user not allowed to read a report. Recognition of the authentication versus authorization distinction; no enforcement or tenant isolation reasoning.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
@@ -473,17 +474,6 @@
     "teaches": "A per-process in-memory nonce counter repeats nonces across replicas and restarts under AES-GCM, losing both confidentiality and authentication.",
     "mode": "independent",
     "limits": "Single choice; no item asks the learner to design nonce handling.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-SEC-KEYS-SECRETS",
-    "resource": "question:security-crypto-002",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Match requirements to HMAC, signature, AEAD, ECDHE and certificate.",
-    "mode": "independent",
-    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -641,13 +631,12 @@
   {
     "competency": "C-SEC-THREAT-MODELLING",
     "resource": "question:security-crypto-009",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Classify an in-transit modification of a payment request as an integrity failure and name the control family.",
     "mode": "independent",
-    "limits": "Single choice; CIA classification only. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Single choice classifying a tampering case as an integrity failure. Classification by confidentiality, integrity, availability; no system is modelled and no threats ranked.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-SEC-SECURE-CODING",
@@ -751,7 +740,7 @@
     ],
     "teaches": "Match XSS, CSRF, SSRF, CORS and replay to output encoding, CSRF token, destination control, allow-origin and timestamp plus nonce.",
     "mode": "independent",
-    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "Matching of five attacks (stored XSS, CSRF, SSRF, CORS, replay) to the most direct control. Applies controls to attack cases; no code is reviewed or written.",
     "confidence": "semantic"
   },
   {
@@ -833,18 +822,19 @@
     ],
     "teaches": "CI pipeline supply-chain risks: pin third-party actions by commit SHA, never run fork code in pull_request_target with secrets, OIDC instead of long-lived cloud keys, narrow GITHUB_TOKEN permissions; the explanation and productionImplications teach the hardening checklist.",
     "mode": "independent",
-    "limits": "Recognition item; covers pipeline hardening only, not dependency inventory, vulnerability triage or provenance.",
+    "limits": "Closed multi-select; pinned actions, pull_request_target, OIDC, token permissions; no dependency inventory, advisories or provenance.",
     "confidence": "semantic"
   },
   {
     "competency": "C-SEC-SUPPLY-CHAIN-SECURITY",
     "resource": "question:infra-containers-003",
     "dimensions": [
+      "C",
       "G"
     ],
     "teaches": "Open image-build restructuring question with one staff-level rubric line on supply chain: scanning in CI, deploy by immutable digest, SBOM or signing, an owner and policy for base-image updates.",
     "mode": "independent",
-    "limits": "Supply chain is a single rubric line of a container build question.",
+    "limits": "Open image-build restructuring; supply chain is one staff rubric line (scan, digest, SBOM or signing, owner) plus an expert follow-up on base-image patching across forty services. Self-assessed. Staff-flavoured and narrow.",
     "confidence": "semantic"
   },
   {
@@ -855,7 +845,7 @@
     ],
     "teaches": "Build-time credentials leak into image layers and provenance; use secret mounts.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Line-select over a Dockerfile; secrets in layers and ENV.",
     "confidence": "semantic"
   },
   {
@@ -866,18 +856,7 @@
     ],
     "teaches": "Rebuilding an unchanged Dockerfile can install different package versions because apt resolves against the current index; pinning trades reproducibility for maintenance.",
     "mode": "independent",
-    "limits": "Single choice.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-SEC-SUPPLY-CHAIN-SECURITY",
-    "resource": "concept:package-management",
-    "dimensions": [
-      "A"
-    ],
-    "teaches": "Registry objectives on repositories, package index, dependencies and why unpinned builds are not reproducible.",
-    "mode": "guided",
-    "limits": "Operating-system packages in containers; no language dependency management, lockfiles or advisories.",
+    "limits": "Single choice; apt index moves between builds; pinning trade-off.",
     "confidence": "semantic"
   },
   {
@@ -1162,13 +1141,12 @@
   {
     "competency": "C-TEST-TEST-DOUBLES",
     "resource": "question:testing-strategy-002",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Name fake, stub, mock and dummy by the situation described (Meszaros and Fowler definitions).",
     "mode": "independent",
-    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
-    "confidence": "semantic"
+    "limits": "Matching of four situations to dummy, stub, mock, fake terms. Meszaros and Fowler terminology; no test is written and over-mocking not judged.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-TEST-TEST-DOUBLES",
@@ -1236,7 +1214,7 @@
     ],
     "teaches": "Testcontainers versus in-memory databases, WireMock for faults, slice tests, rollback-per-test hiding commit-time behaviour, consumer-driven contract tests with Pact and where they sit in the pipeline, shared containers and data isolation.",
     "mode": "guided",
-    "limits": "Java ecosystem; no worked example; messaging and event contracts are not covered.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1247,7 +1225,7 @@
     ],
     "teaches": "A bullet that consumer-driven contract tests fail the provider's build before a breaking change, plus compatible versus breaking changes.",
     "mode": "guided",
-    "limits": "Contract testing is a single bullet in an API design lesson.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1261,19 +1239,18 @@
     ],
     "teaches": "Open question on proving a seat cannot be booked twice: test against PostgreSQL in a container, competing transactions on separate threads, deterministic interleaving, mechanism check, the test must fail when the protection is removed.",
     "mode": "independent",
-    "limits": "Self-assessed; java and Testcontainers specifics are described, not executed by the learner.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
     "resource": "question:testing-integration-001",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Choose Testcontainers PostgreSQL with Flyway migrations over H2 for repository tests, because the defects were native-query dialect and DDL.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1285,19 +1262,18 @@
     ],
     "teaches": "Consumer-driven contract verified in the provider pipeline catches a renamed field that WireMock stubs and provider-only tests missed.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
     "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
     "resource": "question:testing-integration-007",
-    "dimensions": [
-      "B"
-    ],
+    "dimensions": [],
     "teaches": "Order the Pact workflow with a broker: consumer test, publish, provider verification, results, can-i-deploy, record deployment.",
     "mode": "independent",
-    "limits": "Ordering item (recognition); the explanation is the main walk-through.",
-    "confidence": "semantic"
+    "limits": "Closed boolean/ordering/matching item; checks a fact or sequence, not application.",
+    "confidence": "semantic",
+    "recognitionOnly": true
   },
   {
     "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
@@ -1308,7 +1284,7 @@
     ],
     "teaches": "Identify the test line that hides a missing @Transactional because the test-managed transaction keeps the entity attached.",
     "mode": "independent",
-    "limits": "Line-select.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1319,7 +1295,7 @@
     ],
     "teaches": "Wire a PostgreSQL Testcontainer into a Spring Boot test so the container starts before the context.",
     "mode": "independent",
-    "limits": "Fill-in-the-blanks completion; not executed.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1331,7 +1307,7 @@
     ],
     "teaches": "Diagnose a slow integration suite and connection exhaustion from the Spring context cache key varying with @MockitoBean sets.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1342,7 +1318,7 @@
     ],
     "teaches": "A stub HTTP server catches client mapping defects that a mocked client cannot.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1356,7 +1332,7 @@
     ],
     "teaches": "Open question mapping three incidents (native SQL on H2, partner field type change, duplicate Kafka delivery) to a real-database test, a contract or verified stub test and a redelivery consumer test.",
     "mode": "independent",
-    "limits": "Self-assessed.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1368,7 +1344,7 @@
     ],
     "teaches": "Classify changes as compatible or breaking for existing JSON and Protobuf clients.",
     "mode": "independent",
-    "limits": "Multi-select; contract compatibility, not contract testing.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1379,7 +1355,7 @@
     ],
     "teaches": "Self-check on putting each check at the lowest level that can fail for the risk.",
     "mode": "independent",
-    "limits": "Flashcard self-check; counts as introduced only.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1390,7 +1366,7 @@
     ],
     "teaches": "Self-check on why one @MockitoBean combination starts a new Spring context.",
     "mode": "independent",
-    "limits": "Flashcard self-check; counts as introduced only.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1452,7 +1428,7 @@
     ],
     "teaches": "Full line coverage can leave the false outcome of an if never executed.",
     "mode": "independent",
-    "limits": "True/false. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
+    "limits": "True/false on a snippet: 100% line coverage with one if and no else does not mean both outcomes ran. Shows why coverage hides unchecked behaviour; property-based and mutation techniques are not asked about.",
     "confidence": "semantic"
   },
   {
@@ -1647,7 +1623,7 @@
     ],
     "teaches": "Test failure paths of a consumer: poison messages to a dead-letter topic, transient downstream failure with back-off, rebalance during processing, duplicate delivery and idempotency of the handler; load, stress, soak and spike tests.",
     "mode": "guided",
-    "limits": "Bullets; no fault-injection tooling, staging experiments or game-days, and no worked example.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1658,7 +1634,7 @@
     ],
     "teaches": "WireMock to test timeouts, retries and error handling against slow, faulty or malformed responses, which a mocked client interface cannot show.",
     "mode": "guided",
-    "limits": "One bullet.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1669,7 +1645,7 @@
     ],
     "teaches": "A stub HTTP server catches mapping defects and can simulate delays and faults that a Mockito mock of the client structurally cannot.",
     "mode": "independent",
-    "limits": "The tested defect is mapping, not fault behaviour.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1682,7 +1658,7 @@
     ],
     "teaches": "Open question whose third incident (fee charged twice when a Kafka message was redelivered) must be owned by a consumer test that delivers the same message twice.",
     "mode": "independent",
-    "limits": "Self-assessed; one incident of three.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1695,7 +1671,7 @@
     ],
     "teaches": "Open question judging a load test with a deliberate database failover: closed-loop coordinated omission, open arrival-rate model, treating the failover as its own scenario with a recovery objective.",
     "mode": "independent",
-    "limits": "Load-test methodology; the failover is not a designed fault-injection experiment.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1706,7 +1682,7 @@
     ],
     "teaches": "A staff-level rubric line says to test each fail-open or fail-closed choice with fault injection because default exception handling is accidental.",
     "mode": "independent",
-    "limits": "One rubric line in a resilience design question.",
+    "limits": "Senior scope; see competency limits.",
     "confidence": "semantic"
   },
   {
@@ -1717,7 +1693,7 @@
     ],
     "teaches": "Implement a retry decorator against a fake function that fails n times, with sleeps recorded.",
     "mode": "independent",
-    "limits": "The harness injects the failures; the learner implements the retry, not the failure test.",
+    "limits": "Exercise body not read in full in Part 7.0; retained as D. Learner does not inject faults.",
     "confidence": "semantic"
   },
   {
@@ -1778,17 +1754,6 @@
     "teaches": "A handful of end-to-end tests drive key journeys to prove wiring; they do not replace lower levels.",
     "mode": "independent",
     "limits": "Single choice.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-TEST-TEST-LEVELS-STRATEGY",
-    "resource": "question:testing-strategy-004",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Full line coverage does not mean both outcomes of an if were executed.",
-    "mode": "independent",
-    "limits": "True/false. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1924,17 +1889,6 @@
   },
   {
     "competency": "C-TEST-CODE-REVIEW-PRACTICE",
-    "resource": "question:leadership-collab-002",
-    "dimensions": [
-      "I"
-    ],
-    "teaches": "Behavioural open question on mentoring through review feedback, including difficult feedback.",
-    "mode": "independent",
-    "limits": "Behavioural story; borderline for this competency and unverifiable by the Academy.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-TEST-CODE-REVIEW-PRACTICE",
     "resource": "question:spring-web-040",
     "dimensions": [
       "D",
@@ -1967,17 +1921,6 @@
     "teaches": "Review a resource server's token validation for security defects.",
     "mode": "independent",
     "limits": "Multi-select review.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-TEST-CODE-REVIEW-PRACTICE",
-    "resource": "flashcard:concept-leadership-review-comments",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Self-check on what makes a review comment useful: about the code, with reasons, with its weight stated.",
-    "mode": "independent",
-    "limits": "Flashcard self-check; counts as introduced only.",
     "confidence": "semantic"
   }
 ]

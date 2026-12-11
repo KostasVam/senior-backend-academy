@@ -17,6 +17,10 @@ public class Outbox {
     /**
      * Inserts the event as a PENDING row of the outbox table (see the schema in V1). It must
      * become part of the caller's transaction: decide how to make sure it never runs on its own.
+     *
+     * <p>Stage "operate": also store the current operation's correlation id, traceparent and
+     * tracestate ({@code LogContext.correlationId()}, {@code currentTraceparent()},
+     * {@code currentTracestate()}; null when there is no context) in the columns added by V2.
      */
     public void append(OrderEvent event) {
         throw new UnsupportedOperationException("TODO: append");

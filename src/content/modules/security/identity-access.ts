@@ -744,4 +744,837 @@ export default defineQuestions('security', 'identity-access', [
     estimatedSeconds: 60,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', fingerprint: 'a0b446e667f0c5f4', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Least privilege read against the NIST glossary and the OWASP Authorization cheat sheet. Database role details not executed.' },
   },
+  {
+    id: 'security-identity-010',
+    tags: ['oauth2', 'openid-connect', 'pkce', 'client-credentials', 'grant-selection'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Three clients, one identity provider: choosing the flows',
+    prompt:
+      'Your company runs an OpenID Connect provider and an `orders-api` that accepts JWT access tokens. Three new clients need access:\n\n1. **A web application with a backend**: server-rendered pages, a Java backend that can keep secrets, and users who sign in and then see their orders.\n2. **A mobile app** for iOS and Android, used by the same customers.\n3. **A nightly reconciliation job** that reads all orders of the previous day. No user is involved.\n\nFor each client, say which OAuth 2.0 grant or OpenID Connect flow it uses, what it sends and checks during the flow, which tokens it receives, and where it keeps them. Name the grants you would refuse to use and why.',
+    rubric: [
+      { id: 'web-code', text: 'Web app: authorization code flow as a confidential client that authenticates at the token endpoint, with PKCE and state (and nonce for OIDC); tokens stay on the server and the browser only holds a session cookie. Grader note: code flow with client authentication and nonce, PKCE recommended, is also acceptable (RFC 9700 2.1.1 lets confidential OIDC clients rely on nonce)', weight: 3, level: 'must' },
+      { id: 'mobile-pkce', text: 'Mobile app: a public client using authorization code with PKCE (S256) in the system browser or another external user agent, with no client secret shipped in the app', weight: 3, level: 'must' },
+      { id: 'job-cc', text: 'Nightly job: client credentials grant, acting on its own behalf, with a narrow scope and an access token whose audience is orders-api; no user tokens and no refresh token', weight: 3, level: 'must' },
+      { id: 'refused', text: 'Refuses the implicit grant and the resource owner password credentials grant, with a reason for each', weight: 2, level: 'must' },
+      { id: 'redirect', text: 'Registers redirect URIs per client and expects the authorization server to match them exactly; for mobile, a claimed https link or a private-use scheme based on a domain the company controls', weight: 2, level: 'senior' },
+      { id: 'token-roles', text: 'States which token is for what: the ID token tells the client who signed in and is not sent to the API; the access token is for orders-api; the refresh token goes only to the authorization server', weight: 2, level: 'senior' },
+      { id: 'refresh', text: 'Handles refresh tokens per client: kept server-side for the web app; for the mobile app in the platform\'s secure storage and either rotated or sender-constrained', weight: 2, level: 'senior' },
+      { id: 'job-credential', text: 'Strengthens the job\'s credential: private-key JWT or mutual TLS client authentication, or workload identity, instead of a long-lived shared secret', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Puts a client secret into the mobile app binary and treats it as confidential',
+      'Uses the password grant so that the mobile app can show its own login form',
+      'Runs the nightly job with a refresh token copied from an administrator\'s session',
+      'Sends the ID token to orders-api as proof of access',
+      'Uses the implicit flow for any of the three clients',
+    ],
+    explanation:
+      'The choice follows from two questions: **can the client keep a secret** (confidential or public client, RFC 6749 section 2.1), and **is a user present** on whose behalf it acts?\n\n- **Web app with a backend** (confidential, user present): the authorization code flow. The browser only carries the short-lived code; the backend exchanges it at the token endpoint and authenticates itself there. RFC 9700 recommends PKCE for confidential clients too, because it stops authorization code injection, which client authentication alone does not. With OpenID Connect the backend sends a `nonce`, checks it in the ID token, and checks `state` on the callback. Tokens stay in the backend; the browser gets an `HttpOnly`, `Secure` session cookie.\n- **Mobile app** (public, user present): the same flow, as a public client. RFC 8252 requires native apps to use an external user agent, such as the system browser, rather than an embedded web view, and requires PKCE. A secret in an app binary is not a secret: anyone can extract it. RFC 9700 requires refresh tokens for public clients to be sender-constrained or rotated.\n- **Nightly job** (confidential, no user): the client credentials grant. RFC 6749 says it is for a client acting on its own behalf and must only be used by confidential clients; a refresh token should not be issued. Give the job its own client with only a read scope for orders.\n\n**Refused.** The implicit grant returned tokens in the URL fragment of the front channel; RFC 9700 says clients should not use it. The resource owner password credentials grant gives the user\'s password to the client; RFC 9700 says it must not be used.',
+    productionImplications:
+      'Register one client per application and environment, each with its own redirect URIs and scopes, so that a leak is contained and logs say which client acted. Use a maintained OAuth or OIDC library and check its defaults: PKCE with S256, state and nonce validation, exact redirect URIs. For the job, prefer a credential that cannot simply be copied, such as private-key JWT client authentication or the platform\'s workload identity, and alert when the job\'s client is used outside its schedule. Test the negative cases: a code redeemed twice, a mismatching redirect URI, a token from the job used against an endpoint it has no scope for.',
+    misconceptions: [
+      {
+        claim: 'PKCE is only for mobile apps and single-page apps.',
+        correction: 'RFC 9700 recommends it for confidential clients as well, because it binds the code to the session that started the flow and stops code injection.',
+      },
+      {
+        claim: 'Client credentials is the simple flow, so a web app can use it and pass the user id along.',
+        correction: 'Client credentials carries no user at all. The API would have to trust whatever user id the client claims, which turns the client into a confused deputy.',
+      },
+      {
+        claim: 'An app store binary can keep a client secret if it is obfuscated.',
+        correction: 'Anything shipped to a device can be extracted. Native apps are public clients (RFC 8252), and PKCE is what protects their flow.',
+      },
+    ],
+    modelAnswer:
+      'I decide by two questions: can the client keep a secret, and is a user involved.\n\nThe web app has a backend, so it is a confidential client with a user. It uses the authorization code flow: the backend redirects to the provider with client id, exact redirect URI, scope openid plus the orders scope, state, nonce and a PKCE challenge. On the callback it checks state, redeems the code at the token endpoint with its client authentication and the PKCE verifier, validates the ID token including the nonce, and creates its own session. The browser only gets a secure, HttpOnly session cookie; access and refresh tokens stay in the backend.\n\nThe mobile app cannot keep a secret, so it is a public client: the same code flow with PKCE S256, run in the system browser, with a claimed https redirect. It stores the refresh token in the platform keystore, and the provider rotates it on every use.\n\nThe nightly job has no user, so it uses client credentials with its own client registration, a read-only orders scope and an access token whose audience is orders-api. No refresh token: it simply asks again. I would authenticate it with a private-key JWT or workload identity rather than a shared secret.\n\nI would refuse the implicit grant, which puts tokens into the browser front channel, and the password grant, which hands user passwords to a client; RFC 9700 deprecates both.',
+    followUps: [
+      {
+        prompt: 'A fourth client appears: a single-page application with no backend of its own. What changes?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The SPA is a public client: authorization code with PKCE, no secret',
+          'Tokens in the browser are reachable by injected scripts; keep access tokens short-lived and in memory rather than in localStorage',
+          'A backend-for-frontend that holds the tokens and gives the browser a session cookie removes them from the browser',
+          'Refresh tokens for a public client must be rotated or sender-constrained',
+        ],
+        modelAnswer:
+          'The SPA is a public client, so it uses the authorization code flow with PKCE and no client secret, exactly like the mobile app. The new problem is where tokens live: anything the page holds can be read by a script injected into it, so tokens should be short-lived and kept in memory rather than in localStorage, and refresh tokens must be rotated or sender-constrained. The stronger option is to add a small backend-for-frontend: it runs the flow as a confidential client, keeps the tokens server-side and gives the browser only an HttpOnly session cookie, which turns the SPA into the web-app case.',
+      },
+      {
+        prompt: 'The nightly job must now act for a specific customer who requested a report. Is client credentials still right?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Client credentials carries no user; the API cannot tell that the customer authorised this',
+          'Options: token exchange (RFC 8693) from a token the customer obtained, or a stored, scoped grant recorded when the customer requested the report',
+          'The API must authorise against the customer\'s data, not the job\'s broad scope',
+          'Audit must show both the job and the customer',
+        ],
+        modelAnswer:
+          'Not by itself. With client credentials the token says only "this is the reconciliation job", so orders-api would have to trust a customer id that the job supplies, and a bug in the job could read any customer. When the customer requests the report, I would record that request with the customer\'s identity, and have the job obtain a token that carries both identities, for example through token exchange from the customer\'s token, with a narrow scope and audience. orders-api then authorises against that customer\'s data, and the audit log shows the job as the actor and the customer as the subject.',
+      },
+    ],
+    prerequisites: ['OAuth 2.0 roles', 'HTTP redirects', 'Access and refresh tokens'],
+    versions: [],
+    references: [
+      { title: 'RFC 6749: The OAuth 2.0 Authorization Framework', url: 'https://www.rfc-editor.org/rfc/rfc6749', kind: 'spec', locator: 'Sections 2.1 (client types), 4.1 (authorization code), 4.4 (client credentials)' },
+      { title: 'RFC 9700: Best Current Practice for OAuth 2.0 Security', url: 'https://www.rfc-editor.org/rfc/rfc9700', kind: 'spec', locator: 'Sections 2.1, 2.1.1, 2.1.2, 2.2.2 and 2.4' },
+      { title: 'RFC 8252: OAuth 2.0 for Native Apps', url: 'https://www.rfc-editor.org/rfc/rfc8252', kind: 'spec', locator: 'Sections 5, 6, 7 and 8.4' },
+      { title: 'RFC 7636: Proof Key for Code Exchange by OAuth Public Clients', url: 'https://www.rfc-editor.org/rfc/rfc7636', kind: 'spec' },
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec', locator: 'Section 3.1 (Authorization Code Flow)' },
+    ],
+    estimatedSeconds: 480,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'b729fa4b6342f2ae',
+    },
+  },
+  {
+    id: 'security-identity-011',
+    tags: ['jwt', 'resource-server', 'token-validation', 'jwks', 'key-rotation'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'What a resource server checks before it trusts an access token',
+    prompt:
+      '`orders-api` receives JWT access tokens in the `Authorization: Bearer` header. The configured issuer is `https://id.example.test`, which signs with RS256 and publishes its keys at the `jwks_uri` named in its discovery document. The provider also issues ID tokens and access tokens for other APIs with the same keys.\n\nFrom memory, list the checks `orders-api` performs before it uses any claim, and justify each one. Then say exactly what it does when a token arrives with a `kid` that is not in its cached key set.',
+    rubric: [
+      { id: 'alg', text: 'Accepts only algorithms on a configured allow-list (RS256 here), each bound to its key; the header alg can only select within that list and never adds to it; rejects "none"', weight: 3, level: 'must' },
+      { id: 'key', text: 'Takes the key only from the configured key set of the expected issuer, selected by kid; never from jku, x5u or an embedded jwk in the token', weight: 3, level: 'must' },
+      { id: 'claims', text: 'Checks iss for an exact match, aud contains orders-api, exp and nbf with a small bounded clock skew', weight: 3, level: 'must' },
+      { id: 'unknown-kid', text: 'On an unknown kid: at most one rate-limited refetch of the configured key set; if the kid is still unknown, reject with 401; never accept the token, skip verification or try a key from the header', weight: 3, level: 'must' },
+      { id: 'typ', text: 'Checks the token type (typ at+jwt, RFC 9068) or an equivalent claim so that an ID token or a token of another kind is not accepted as an access token', weight: 2, level: 'senior' },
+      { id: 'authz', text: 'Only then authorises: required scope for the endpoint (403 with insufficient_scope if missing) and object-level checks; 401 for any validation failure', weight: 2, level: 'senior' },
+      { id: 'fail-closed', text: 'Makes every check fail closed and use claims only after all checks pass; does not log the token itself', weight: 1, level: 'senior' },
+      { id: 'operate', text: 'Operates it: key set cached with a TTL, metrics on rejections by reason and kid, negative tests in CI for wrong aud, wrong iss, alg none, HS256 and expired tokens', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Lets the alg header choose an algorithm that is not on the configured allow-list, or that does not match the key',
+      'Fetches the key from a URL named in the token',
+      'Accepts a token whose kid is unknown because the issuer claim looks right',
+      'Skips signature verification when the key set cannot be fetched',
+      'Treats a valid signature as permission to call this API without an audience check',
+    ],
+    explanation:
+      'Until the signature has been verified, **everything in the token is attacker input**, including the header. The resource server therefore decides from its own configuration which issuer, which keys and which algorithms it trusts, and uses the token only as a lookup key into that configuration.\n\n1. **Parse** the token; reject malformed input.\n2. **Algorithm**: the header `alg` must be on a configured allow-list (RS256 here) and match the algorithm bound to the key; the header can select within the list but never widen it. RFC 8725 requires libraries to let callers specify the allowed algorithms and to use no others, and each key to be used with exactly one algorithm. RFC 9068 requires rejecting `alg: none`.\n3. **Key**: select by `kid` from the cached JWK Set of the configured issuer. RFC 8725 warns that blindly following `jku` or `x5u` enables server-side request forgery and should be limited to allow-listed locations; in practice a resource server uses only the configured `jwks_uri`.\n4. **Signature** with that key and the configured algorithm.\n5. **Type**: where the issuer follows RFC 9068, the `typ` header of a JWT access token must be `at+jwt` (or `application/at+jwt`); this is what stops an ID token, signed by the same keys, from being accepted as an access token. Many providers issue JWT access tokens that do not follow RFC 9068 (`typ: JWT`); then check an equivalent distinguishing claim and rely on a distinct `aud`.\n6. **Claims**: `iss` exactly equals the configured issuer; `aud` contains this API (RFC 7519 requires rejection when `aud` is present and does not name the recipient; RFC 9068 makes `aud` required for JWT access tokens and requires rejecting a token without this API in it); `exp` in the future and `nbf` in the past, with a small leeway for clock skew, "usually no more than a few minutes" per RFC 7519.\n7. **Authorisation**: scopes for the endpoint, then object-level checks. RFC 7519 section 7.2: if any step fails, the JWT must be rejected.\n\n**Unknown `kid`.** A new `kid` usually means the issuer has rotated keys, so the server refetches the key set from the configured `jwks_uri`, once and subject to a rate limit (otherwise random `kid` values become a way to flood the provider). If the key is still not there, the token is rejected with 401. There is no fallback that accepts it.',
+    productionImplications:
+      'Use the resource-server support of a maintained framework and read what it checks by default: issuer, signature and expiry usually are; audience and type often have to be configured. Emit a metric for every rejection with its reason and kid, so that a rotation problem shows up as "unknown kid k2" rather than as a vague rise in 401s. Keep the clock skew small and the hosts synchronised. Put the negative cases in automated tests: wrong audience, wrong issuer, alg none, HS256 signed with the public key, an ID token, an expired token, an unknown kid.',
+    misconceptions: [
+      {
+        claim: 'If the signature is valid, the token is good for this API.',
+        correction: 'The signature says who issued it. Audience and type say whether it was issued as an access token for this API; both must be checked.',
+      },
+      {
+        claim: 'When the kid is unknown, it is safer to fetch the key from the jku header than to fail the request.',
+        correction: 'The jku header is chosen by whoever made the token. An attacker points it at their own key set. Refetch only the configured key set, then reject.',
+      },
+      {
+        claim: 'Expiry is checked exactly to the second, so clock skew does not matter.',
+        correction: 'Servers disagree about time. RFC 7519 allows a small leeway; without one, tokens fail at random near nbf and exp, and with a large one expired tokens live on.',
+      },
+    ],
+    modelAnswer:
+      'Nothing in the token is trusted until the signature is checked, so everything comes from configuration. First I parse it and check the algorithm against an allow-list: RS256 only, bound to the key, and never none. The header may only pick within that list; letting it widen the list enables algorithm confusion. Then I look up the key by kid in the cached key set from the configured issuer\'s jwks_uri, never from jku, x5u or an embedded key, and verify the signature. Next the type: if the provider follows RFC 9068, a JWT access token carries typ at+jwt, which keeps its ID tokens, signed with the same keys, from being accepted here; otherwise I check an equivalent claim and rely on a distinct audience. Then the claims: iss exactly equals our issuer, aud contains orders-api so tokens for other APIs are refused, exp and nbf with a skew of a minute or so. Any failure means 401. Only then do I authorise: the scope for the endpoint, giving 403 if it is missing, and the object-level check.\n\nIf the kid is unknown, it is probably a key rotation, so I refetch the configured key set once, rate-limited so random kids cannot hammer the provider. If the kid is still not found, the token is rejected with 401. I never accept it, never skip verification and never take a key from the token, and I count these rejections by kid so a broken rotation is visible.',
+    followUps: [
+      {
+        prompt: 'The identity provider\'s key set endpoint is down for ten minutes. What does orders-api do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Keeps using the cached key set; tokens signed with known keys still validate',
+          'Tokens with an unknown kid are rejected, not accepted',
+          'Serves the cache beyond its TTL while refresh fails, within a bound, rather than discarding it',
+          'Alerts on refresh failures',
+        ],
+        modelAnswer:
+          'It keeps validating with the key set it already has, because nothing about those keys changed. A sensible cache keeps serving the last good key set past its TTL while refreshes fail, up to a bound, and raises an alert. Tokens whose kid is not in the cache are rejected with 401 until the endpoint is back: an outage of the key set endpoint must never become a reason to skip verification.',
+      },
+      {
+        prompt: 'Why is the type check needed when the audience check already exists?',
+        difficulty: 'expert',
+        keyPoints: [
+          'An ID token is addressed to a client: its aud is the client_id',
+          'If an API and a client share an identifier, or an API accepts several audiences, the audience check alone may pass',
+          'Explicit typing (RFC 8725, RFC 9068) makes the kind of token part of what is signed and checked',
+          'Defence in depth against token confusion between different JWT uses from the same issuer',
+        ],
+        modelAnswer:
+          'The audience check stops most confusion, but it depends on identifiers never overlapping. An ID token\'s audience is the client id; if an API was registered with the same identifier as a client, or accepts a list of audiences, an ID token could pass. Explicit typing makes the kind of token part of the signed header: RFC 9068 requires access tokens to carry typ at+jwt and resource servers to reject other values, and RFC 8725 recommends explicit typing for new JWT uses. It is a cheap second barrier against using one kind of token where another is expected.',
+      },
+    ],
+    prerequisites: ['JWT structure', 'Digital signatures', 'OAuth 2.0 access tokens'],
+    versions: [],
+    references: [
+      { title: 'RFC 8725: JSON Web Token Best Current Practices', url: 'https://www.rfc-editor.org/rfc/rfc8725', kind: 'spec', locator: 'Sections 3.1, 3.8, 3.9, 3.10 and 3.11' },
+      { title: 'RFC 7519: JSON Web Token (JWT)', url: 'https://www.rfc-editor.org/rfc/rfc7519', kind: 'spec', locator: 'Sections 4.1.3-4.1.5 and 7.2' },
+      { title: 'RFC 9068: JWT Profile for OAuth 2.0 Access Tokens', url: 'https://www.rfc-editor.org/rfc/rfc9068', kind: 'spec', locator: 'Sections 2.1 and 4' },
+      { title: 'RFC 7517: JSON Web Key (JWK)', url: 'https://www.rfc-editor.org/rfc/rfc7517', kind: 'spec', locator: 'Section 4.5 (kid) and 5 (JWK Set)' },
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2, section 10.1.1 Rotation of Asymmetric Signing Keys', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec' },
+    ],
+    estimatedSeconds: 420,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: '223c568820e34808',
+    },
+  },
+  {
+    id: 'security-identity-012',
+    tags: ['key-rotation', 'jwks', 'incident-response', 'caching', 'jwt'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Users get 401 on some instances after a signing key rotation',
+    prompt:
+      'The in-house `auth-service` signs access tokens (RS256, 15-minute lifetime) and publishes its public keys as a JWK Set. Twelve `orders-api` instances validate tokens locally. Each instance caches the key set for 60 minutes and refetches it only when its cache expires; the instances started at different times, so their caches expire at different minutes.\n\nA scheduled rotation was released at 10:00. The exhibit shows what happened.\n\nDiagnose the incident: why did only some requests fail, why did the failures fade out slowly, and why was there a second kind of failure? Then state the procedure that rotates a signing key without rejecting valid tokens, and what you would do right now, at 10:20. The on-call engineer suggests "accept tokens with an unknown kid for the next hour"; respond to that too.',
+    exhibits: [
+      {
+        id: 'timeline',
+        kind: 'table',
+        title: 'Rotation timeline (times are on the same day)',
+        columns: ['Time', 'Event'],
+        rows: [
+          ['09:00-09:59', 'Each orders-api instance last refreshed its key set at some minute in this hour. The key set contained only k1.'],
+          ['10:00', 'Release: auth-service adds k2 to the key set and signs every new token with k2 from the same moment.'],
+          ['10:01', '401 rate on orders-api jumps from 0.1% to 61%. Logs on most instances: "no key found for kid=k2".'],
+          ['10:05', 'Release step 2: k1 is removed from the key set as "cleanup".'],
+          ['10:06-10:15', 'A few instances that refreshed after 10:05 log "no key found for kid=k1" for tokens issued before 10:00.'],
+          ['10:20', '401 rate 38% and falling in steps.'],
+          ['10:58', '401 rate back to 0.1%.'],
+        ],
+        caption: 'Token lifetime 15 minutes; key set cache TTL 60 minutes; no refetch on unknown kid.',
+      },
+    ],
+    rubric: [
+      { id: 'cause', text: 'Identifies the cause: signing with k2 started before the verifiers\' caches could contain it; each instance recovered only when its own cache expired, so the error rate fell in steps over up to 60 minutes', weight: 3, level: 'must' },
+      { id: 'old-key', text: 'Explains the second failure: k1 was removed while tokens signed with it were still valid (up to 10:15), so instances that refreshed after 10:05 rejected them', weight: 2, level: 'must' },
+      { id: 'procedure', text: 'Gives the overlap procedure: publish k2; wait at least the longest verifier cache TTL; sign with k2; keep k1 published until the longest-lived k1 token has expired, plus skew; then remove k1', weight: 3, level: 'must' },
+      { id: 'reject-unknown', text: 'Rejects the suggestion: a token whose key cannot be found is never accepted, and verification is never skipped or delegated to a key named in the token', weight: 3, level: 'must' },
+      { id: 'refetch', text: 'Adds a verifier fix: on an unknown kid, one rate-limited refetch of the configured key set before rejecting, which would have shortened this incident without weakening verification', weight: 2, level: 'senior' },
+      { id: 'mitigate', text: 'Proposes a working mitigation at 10:20: keeps signing with k2 and forces every instance to refetch the current key set (rolling restart or cache flush); does not switch back to k1 without a forced refetch, which would break the instances that cached only k2', weight: 2, level: 'senior' },
+      { id: 'monitor', text: 'Adds monitoring: rejections by reason and kid, alerting on unknown-kid rejections, and a check that all verifiers have the new key before signing switches', weight: 2, level: 'senior' },
+      { id: 'compromise', text: 'Distinguishes this scheduled rotation from a compromised key, where removing the key at once and cutting sessions is the correct, accepted cost', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Accepts tokens with an unknown kid, or skips signature verification, to stop the errors',
+      'Fetches keys from a jku or x5u URL in the token to find k2',
+      'Blames clients and asks users to log in again without fixing the order of the steps',
+      'Proposes a shorter cache TTL as the only fix, still switching signing at the moment of publishing',
+      'Removes old keys immediately in every rotation, scheduled or not',
+    ],
+    explanation:
+      '**What happened.** A verifier can only check a k2 signature if its cached key set contains k2. At 10:00 no instance had refreshed since k2 was published, yet every new token was signed with k2. Each instance recovered only when its own 60-minute cache expired, which is why the error rate fell in steps and ended at 10:58. Requests that happened to reach a refreshed instance worked, which made the failure look random.\n\n**The second failure.** Tokens signed with k1 just before 10:00 were valid until 10:15. Removing k1 at 10:05 meant that any instance refreshing after 10:05 had k2 but no k1 and rejected those tokens.\n\n**The procedure.** Rotation is an overlap, ordered by the two time constants of the system, the verifier cache TTL and the token lifetime:\n\n1. Publish k2 in the key set while still signing with k1.\n2. Wait at least the longest cache TTL of any verifier, with a margin, so that every verifier has k2.\n3. Start signing with k2.\n4. Keep k1 published until the longest-lived token signed with k1 has expired, plus clock skew.\n5. Remove k1.\n\nOpenID Connect Core section 10.1.1 describes publishing keys in the JWK Set at `jwks_uri`, signalling the signing key with `kid`, refetching the set on an unfamiliar `kid` and keeping retired keys for a while. It lets the signer switch at its discretion and relies on that refetch. The wait for the cache TTL is the extra step that protects verifiers that do not refetch, such as these instances.\n\n**Verifier side.** On an unknown `kid`, refetch the configured key set once, with a rate limit, then reject if the key is still missing. That alone would have shortened this incident to seconds, but it does not replace the ordering: an issuer cannot rely on every verifier implementing it.\n\n**The suggestion.** Accepting tokens with an unknown `kid` means accepting tokens nobody can verify, which is the same as accepting forged ones. It is never an option, whatever the outage.\n\n**Right now (10:20).** Every token signed with k1 was issued before 10:00 and expired by 10:15 (10:17 with skew), so no valid k1 token remains. The fix is to keep signing with k2 and force every instance to refetch the current key set, by a rolling restart or a cache flush; republishing k1 is unnecessary. Switching signing back to k1 would not end the incident: instances that refreshed after 10:05 cache only k2, do not refetch on an unknown kid, and would reject every new k1 token until their next cache expiry. Then fix the procedure for the next rotation. (At 10:58 the incident has already ended on its own.)\n\n**A compromised key is different.** If k1 had been stolen, removing it at once would be correct, and the sessions that break are the accepted cost of stopping forged tokens.',
+    productionImplications:
+      'Automate rotation as a state machine with the waits derived from configuration (maximum cache TTL across verifiers, maximum token lifetime, skew) instead of a runbook someone executes from memory. Many identity providers publish the next key well before it is used; check whether yours does and what your verifiers\' cache TTLs are, including third-party consumers you do not control. Count rejections by reason and kid on every verifier and alert on unknown-kid rejections; after publishing a key, confirm that verifiers report it before signing switches. Rehearse emergency rotation separately, because its rules are the opposite: speed over continuity.',
+    misconceptions: [
+      {
+        claim: 'Publishing the new key and signing with it in the same release is safe because the key is in the key set.',
+        correction: 'The key set is cached by every verifier. A key is usable only after every cache that matters has refreshed, which takes up to the cache TTL.',
+      },
+      {
+        claim: 'The old key can be removed as soon as the new one is used for signing.',
+        correction: 'Tokens already signed with the old key stay valid until they expire. Remove the old key only after the longest of them has expired.',
+      },
+      {
+        claim: 'Refetching on an unknown kid makes the waiting period unnecessary.',
+        correction: 'It helps verifiers that implement it, within its rate limit. The issuer still has to publish first, because it cannot know that every verifier refetches.',
+      },
+    ],
+    modelAnswer:
+      'The root cause is the order of the steps. At 10:00 the service started signing with k2 at the same moment it published k2, but every orders-api instance had a cached key set with only k1 and would not refetch until its 60-minute cache expired. So each instance rejected k2 tokens until its own cache refreshed; requests that hit already refreshed instances worked, which is why it looked partial, and the error rate fell in steps until the last cache expired at about 10:58. The second failure came from removing k1 at 10:05: tokens signed with k1 before 10:00 were valid until 10:15, and instances that refreshed after 10:05 no longer had the key for them.\n\nRight now, at 10:20, every k1 token has already expired, so I would keep signing with k2 and force every instance to refetch the key set with a rolling restart; k1 is no longer needed. Switching back to k1 would just move the outage to the instances that cached only k2 after 10:05. The procedure is: publish k2 while still signing with k1; wait at least the longest cache TTL of any verifier, plus a margin; start signing with k2; keep k1 published until the last token signed with it has expired, plus clock skew; then remove k1. On the verifier side, an unknown kid should trigger one rate-limited refetch of the configured key set, and if the key is still not there, the token is rejected.\n\nTo the on-call suggestion: no. A token whose key we cannot find is a token we cannot verify, and accepting it means accepting forgeries. I would add metrics on rejections by kid and an alert on unknown-kid rejections, and automate the rotation with the waits computed from configuration. If k1 had been compromised, the answer would be different: remove it immediately and accept that sessions break.',
+    followUps: [
+      {
+        prompt: 'The signing key k1 is found in a public repository. How does the procedure change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Treat every token signed with k1 as possibly forged',
+          'Remove k1 from the key set at once and start signing with a new key without waiting',
+          'Accept that sessions break; make verifiers refetch now (restart or forced refresh) instead of waiting for TTLs',
+          'Revoke refresh tokens or sessions as needed, look for misuse in logs, fix how the key leaked',
+        ],
+        modelAnswer:
+          'Then continuity is no longer the goal. Anyone who holds k1 can mint valid-looking tokens, so I remove k1 from the key set immediately and sign with a new key at once, without the overlap. I force the verifiers to refetch now, by restart or a cache flush, rather than waiting for TTLs, and accept that users must sign in again. I revoke sessions and refresh tokens issued around the exposure if they could have been obtained with forged tokens, search the logs for tokens signed with k1 that do not match issued ones, and fix the leak itself: the key should have been in a KMS or HSM and never in a repository.',
+      },
+      {
+        prompt: 'Your API is one of forty consumers of the provider\'s key set, several run by partners. How does the provider choose the waiting time before signing with a new key?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The wait must cover the slowest verifier, which the provider does not control',
+          'Publish the cache policy (Cache-Control on the key set) and the rotation schedule',
+          'Publish the next key long before use, for example days, so that any reasonable cache has it',
+          'Observe: log which clients fetched the key set since publication, and watch for rejections reported by consumers',
+        ],
+        modelAnswer:
+          'The waiting time has to cover the slowest verifier, and with partners the provider cannot see their caches. So it makes the slowest case explicit: it serves the key set with a Cache-Control lifetime that states the intended cache period, documents the rotation schedule, and publishes the next key much earlier than any cache lifetime, days rather than minutes. It can also watch the key set endpoint to see which consumers have fetched since the new key appeared. Then the switch is boring, because by the time signing changes, every verifier that follows the published policy already has the key.',
+      },
+    ],
+    prerequisites: ['JWT signatures', 'JWK Sets', 'Caching with a TTL'],
+    versions: [],
+    references: [
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2, section 10.1.1 Rotation of Asymmetric Signing Keys', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec' },
+      { title: 'RFC 7517: JSON Web Key (JWK)', url: 'https://www.rfc-editor.org/rfc/rfc7517', kind: 'spec', locator: 'Section 4.5: kid used to choose among keys during key rollover' },
+      { title: 'RFC 8725: JSON Web Token Best Current Practices', url: 'https://www.rfc-editor.org/rfc/rfc8725', kind: 'spec', locator: 'Section 3.10: do not blindly follow jku or x5u' },
+      { title: 'OWASP Secrets Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html', kind: 'official', locator: 'Rotation and revocation; immediate revocation of exposed keys' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'c68cca1b316c3443',
+    },
+  },
+  {
+    id: 'security-identity-013',
+    tags: ['multi-tenancy', 'tenant-isolation', 'row-level-security', 'caching', 'negative-testing'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Reviewing a multi-tenant invoicing design for isolation leaks',
+    prompt:
+      'You review the design of a B2B invoicing service used by about 2,000 companies (tenants). The design document says:\n\n1. The single-page app sends `X-Tenant-Id` with every request. Access tokens identify the user only. A user may belong to several tenants.\n2. Repositories expose `findById(id)`. Controllers add `AND tenant_id = ?` "where the data is sensitive".\n3. Invoice numbers are chosen by customers and protected by `UNIQUE (invoice_number)`.\n4. Redis caches `invoice:{id}` and the monthly dashboard under `dashboard:{yyyy-mm}`.\n5. "Export to CSV" puts `{ "invoiceIds": [...], "email": "..." }` on a shared queue; a worker loads the invoices by id with a service account and mails the file.\n6. Search uses one OpenSearch index `invoices`; the UI adds the tenant filter to the query it sends.\n7. Request bodies are logged in full. Each tenant\'s administrators may view logs in the log platform filtered by the `tenant` field, which is taken from `X-Tenant-Id`.\n8. Invoice PDFs are stored as `invoices/{invoiceId}.pdf` in one bucket; the app hands out presigned URLs valid for seven days.\n9. PostgreSQL row-level security is planned "as a safety net": the app connects as `invoicing`, the role that owns the tables, and runs `SET app.tenant_id = ...` at the start of each request on its pooled connections.\n10. Rate limits are per IP address; one tenant\'s nightly bulk import slows every other tenant.\n\nFind at least four places where one tenant can see or affect another tenant\'s data. For each, propose a **structural** control, one that does not depend on every developer remembering a filter. Then describe the negative tests you would require.',
+    rubric: [
+      { id: 'tenant-source', text: 'Derives the tenant from the authenticated principal (a token claim or a membership check for the selected tenant), treating X-Tenant-Id only as a selector that is verified server-side', weight: 3, level: 'must' },
+      { id: 'leaks', text: 'Names at least four distinct leak places from the design with the mechanism of each (for example missing filters, global cache key, untenanted job payload, client-side search filter, global unique constraint, guessable object keys)', weight: 3, level: 'must' },
+      { id: 'controls', text: 'Gives a structural control for each: tenant-scoped repositories, tenant in every cache key plus authorisation before use, tenant in job payloads from the producer\'s verified context and re-checked by the worker, a server-enforced search filter or per-tenant index or alias, tenant-prefixed object keys with short-lived URLs issued after authorisation', weight: 3, level: 'must' },
+      { id: 'negative-tests', text: 'Requires negative tests that act as tenant A and try to read, update, list, search, export and download tenant B\'s data, expecting a refusal and no data, through the real API, role and pooled connections', weight: 3, level: 'must' },
+      { id: 'rls', text: 'Fixes the RLS plan: the table owner bypasses RLS unless FORCE ROW LEVEL SECURITY, so use a non-owner role without BYPASSRLS; set the tenant per transaction with SET LOCAL, not per session on a pool; add WITH CHECK for writes; notes that the request role can change the setting itself, so RLS catches forgotten filters, not injection or compromised code', weight: 2, level: 'senior' },
+      { id: 'uniqueness', text: 'Changes UNIQUE (invoice_number) to UNIQUE (tenant_id, invoice_number), explaining the existence leak and the cross-tenant denial', weight: 2, level: 'senior' },
+      { id: 'limits', text: 'Adds per-tenant limits on requests, concurrency and queue work so that one tenant cannot starve the others', weight: 2, level: 'senior' },
+      { id: 'logs', text: 'Fixes logging: tenant field from the verified context, no full bodies with personal data, tenant administrators limited to their own events', weight: 1, level: 'senior' },
+      { id: 'inventory', text: 'Makes isolation checkable: an inventory of tenant-scoped tables, caches, topics and indexes, and automated checks (for example every tenant table has RLS enabled, forced and a policy) in CI', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Accepts X-Tenant-Id as the tenant because the user is authenticated',
+      'Relies on the UI to add the tenant filter to search or queries',
+      'Treats row-level security as sufficient while the application connects as the table owner',
+      'Proposes code review as the only control against missing tenant filters',
+      'Considers random UUIDs a substitute for authorisation checks',
+    ],
+    explanation:
+      'Tenant isolation fails wherever data is reached by a key that does not include the tenant, or where the tenant comes from something the client controls. The design has both problems in many places.\n\n- **Tenant source (1, 7).** The header is chosen by the client. A user of tenant A sends `X-Tenant-Id: B`. The OWASP Multi-Tenant Security cheat sheet says client-supplied tenant identifiers are only selectors that need server-side verification. Control: resolve the tenant from the token and check membership for the selected tenant in middleware, then carry it in a request-scoped context.\n- **Queries (2).** Filters added "where sensitive" will be forgotten somewhere. Control: repositories that require the tenant context for every method (`findById(tenant, id)` or a scoped repository built per request), with RLS underneath as a second layer.\n- **Uniqueness (3).** A global unique key tells tenant A that tenant B already used a number, and lets A block B\'s numbering. Control: `UNIQUE (tenant_id, invoice_number)`. PostgreSQL documents that unique checks bypass row security, so RLS does not hide this.\n- **Cache (4).** `dashboard:{yyyy-mm}` is shared by all tenants: whoever loads it first decides what everyone sees. Control: tenant in every key of tenant-scoped values, and authorisation before serving a cached object.\n- **Queue and job (5).** The worker trusts ids in a message and reads with a broad service account. Control: tenant and requesting user in the payload, set by the producer from its verified context; the worker re-establishes the tenant context and re-authorises before loading.\n- **Search (6).** A filter added by the UI is a client control. Control: the server adds a mandatory tenant filter, or uses per-tenant indexes or filtered aliases.\n- **Logs (7).** Full bodies leak personal data, and the tenant field is client-chosen, so tenant administrators can be shown other tenants\' events.\n- **Object storage (8).** Keys without a tenant prefix and week-long presigned URLs: a URL that leaks keeps working. Control: tenant-prefixed keys, URLs issued only after authorisation, with minutes of validity.\n- **RLS plan (9).** The owner role bypasses RLS unless the table has `FORCE ROW LEVEL SECURITY`, and a session-level `SET` on a pooled connection is inherited by the next request. Control: a non-owner request role without `BYPASSRLS`, `SET LOCAL` in each transaction, `USING` and `WITH CHECK` policies. The owner bypass and the session-level leak were observed on PostgreSQL 17.2 (docs/verification/part7/tenant-rls.md). The setting is not secret: any SQL the request role runs can change it, so RLS of this kind protects against missing filters, not against injection or compromised code. Combine it with parameterised queries and least-privilege roles; for a stronger boundary use per-tenant roles, or a separate schema or database.\n- **Noisy neighbour (10).** Per-IP limits do not reflect tenants. Control: per-tenant limits for requests, concurrency and queued work.\n\n**Negative tests** prove the boundary: with two seeded tenants, act as A and attempt every read, write, list, search, export and download of B\'s objects, expecting 404 or 403 and no B data, running through the same role and pooled connections the application uses.',
+    productionImplications:
+      'Isolation regressions arrive with new features: a new cache, a new topic, a new index. Keep an inventory of tenant-scoped stores and make adding one require its isolation control and its negative test. Check deployed reality, not only configuration: the database role the application actually uses, whether every tenant table has RLS enabled and forced (pg_class and pg_policies), and whether cache keys contain the tenant. Alert on cross-tenant denials, which show both bugs and probing. Decide per data class whether shared tables are enough or whether some tenants need their own schema or database.',
+    misconceptions: [
+      {
+        claim: 'Random UUIDs make cross-tenant access practically impossible.',
+        correction: 'Identifiers leak through URLs, logs, exports and support tickets. Unguessable ids reduce enumeration; they do not replace an authorisation check.',
+      },
+      {
+        claim: 'Row-level security makes application-level tenant filters unnecessary.',
+        correction: 'RLS is a second layer. It is bypassed by owners and BYPASSRLS roles, does not cover caches, queues, search or files, and does not hide unique-constraint violations.',
+      },
+      {
+        claim: 'Once the user is authenticated, the tenant header can be trusted.',
+        correction: 'Authentication says who the user is, not which tenants they belong to. The selected tenant must be checked against the user\'s memberships on the server.',
+      },
+    ],
+    modelAnswer:
+      'The root problem is that the tenant comes from a header the client sets, and much of the data is reached by keys without a tenant. I would fix the source first: middleware resolves the user from the token, checks that the user is a member of the tenant selected in X-Tenant-Id, and stores the tenant in a request-scoped context that everything else reads.\n\nThen the leaks. Queries: filters added "where sensitive" will be missed, so repositories take the tenant from that context on every method. Uniqueness: the global unique number lets one tenant learn about and block another\'s numbers, so it becomes unique per tenant. Cache: the dashboard key has no tenant, so tenants can see each other\'s dashboards; every tenant-scoped key gets the tenant, and objects are authorised before they are served. Export job: the worker loads ids from a message with a broad account, so the producer puts the tenant and user into the payload from its verified context and the worker re-checks before loading. Search: the tenant filter must be added on the server, or each tenant gets its own index or alias. Files: tenant-prefixed keys and presigned URLs issued after an authorisation check, valid for minutes. Logs: tenant field from the verified context and no full bodies.\n\nThe RLS plan does not work as written: the owner role bypasses RLS unless the table is forced, and a session-level SET on a pool leaks into the next request. I would use a non-owner role, FORCE ROW LEVEL SECURITY, SET LOCAL per transaction and policies with WITH CHECK, knowing that this catches a forgotten filter but not injected SQL, which could set another tenant itself. Per-tenant rate and concurrency limits fix the noisy neighbour.\n\nFinally negative tests: with two tenants seeded, act as tenant A and try to read, change, list, search, export and download tenant B\'s data through the real API and connection pool, and expect refusals and no B data.',
+    followUps: [
+      {
+        prompt: 'How would you test that the database layer cannot leak even if a developer forgets the repository and writes raw SQL?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Integration tests run as the real request role, through the pool',
+          'Run a raw SELECT without any tenant filter after setting tenant A and assert that no B rows come back',
+          'Run with no tenant set and assert zero rows (fail closed)',
+          'Assert in CI that every tenant table has relrowsecurity and relforcerowsecurity and at least one policy, and that the role is not superuser or BYPASSRLS',
+        ],
+        modelAnswer:
+          'I would test the second layer on its own. Integration tests connect as the real request role through the real pool, set tenant A with SET LOCAL in a transaction, and run raw queries with no tenant filter against every tenant table: no row of tenant B may come back, and inserting or moving a row into tenant B must fail. The same query with no tenant set must return nothing. A schema check in CI reads pg_class and pg_policies to make sure every tenant table has RLS enabled and forced and has a policy, and pg_roles to make sure the request role is neither superuser nor BYPASSRLS. Then a forgotten filter in raw SQL is still caught by the database.',
+      },
+      {
+        prompt: 'Three large tenants ask for their own database. What do you gain and what does it cost?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Stronger boundary: separate credentials and network access, separate backups, restore and deletion per tenant, no noisy neighbour on the database',
+          'Cost: more databases to migrate, monitor and back up; routing by tenant; cross-tenant reporting needs a pipeline',
+          'A hybrid model is common: shared tables for small tenants, dedicated databases for large or regulated ones',
+          'Isolation outside the database (caches, queues, search, files) still has to be solved',
+        ],
+        modelAnswer:
+          'A database per tenant gives the strongest boundary the database can offer: separate credentials and network access, backups and restores per tenant, deletion by dropping a database, and no noisy neighbour at the database level. It costs operations: every migration runs on every database, monitoring and backups multiply, requests must be routed to the right database, and reporting across tenants needs a pipeline. So I would use a hybrid: shared tables with RLS for the many small tenants, dedicated databases for the three large or regulated ones, with tenant routing in one place. And I would remind them that caches, queues, search and files still need their own isolation in either model.',
+      },
+    ],
+    prerequisites: ['Authentication and authorization', 'Object-level authorization', 'Caching and message queues'],
+    versions: [{ tech: 'PostgreSQL', range: '17', note: 'RLS bypass by owners without FORCE, SET LOCAL scope and unique-constraint behaviour verified on 17.2; see docs/verification/part7/tenant-rls.md.' }],
+    references: [
+      { title: 'OWASP Multi-Tenant Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html', kind: 'official' },
+      { title: 'OWASP Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html', kind: 'official', locator: 'Deny by default; validate permissions on every request; create unit and integration test cases for authorization logic' },
+      { title: 'PostgreSQL 17 documentation: Row Security Policies', url: 'https://www.postgresql.org/docs/17/ddl-rowsecurity.html', kind: 'official' },
+    ],
+    estimatedSeconds: 900,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review. RLS reproduced on PostgreSQL 17.2; BYPASSRLS and no-policy deny not executed.',
+      fingerprint: 'a9db61a97cbb52b4',
+    },
+  },
+  {
+    id: 'security-identity-014',
+    tags: ['secret-rotation', 'zero-downtime', 'envelope-encryption', 'kms', 'api-keys'],
+    difficulty: 'intermediate',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Rotating a database password, an API key and a master key',
+    prompt:
+      'Answer from memory, step by step.\n\n1. Twenty instances of a service connect to PostgreSQL with a password delivered by a secret manager. How do you rotate it without a single failed request?\n2. A payment provider allows two active API keys per account. How do you rotate the key?\n3. Your data is protected with envelope encryption: each record has a data key, stored wrapped (encrypted) by a master key in a KMS. The master key gets a new version. What happens to the existing data, what do you do about it, and when may the old master key version be disabled?',
+    rubric: [
+      { id: 'two-valid', text: 'Uses two valid credentials at once: never changes the credential that is in use; creates a second database user or a second key first', weight: 3, level: 'must' },
+      { id: 'order', text: 'Orders the steps: create the new credential, deliver it to all consumers (rollout or reload), verify that nothing uses the old one, then revoke it', weight: 3, level: 'must' },
+      { id: 'rewrap', text: 'Explains that existing wrapped data keys stay readable while the old master key version is enabled; to retire the old version, re-wrap each data key (unwrap with the old version, wrap with the new one, inside the KMS where supported); the data itself is not re-encrypted', weight: 3, level: 'must' },
+      { id: 'disable-old', text: 'Keeps the old master key version enabled until every wrapped data key (including backups) has been re-wrapped, and checks this before disabling it', weight: 2, level: 'senior' },
+      { id: 'verify', text: 'Names how to verify the old credential is unused: database session view and login logs, the provider\'s last-used information, error rates after disabling first', weight: 2, level: 'senior' },
+      { id: 'pool', text: 'Notes that pooled connections opened with the old password stay open; a maximum connection lifetime retires them before the old user is removed', weight: 1, level: 'senior' },
+      { id: 'compromise', text: 'Distinguishes compromise: if a data key or the data was exposed, re-wrapping is not enough and the data must be re-encrypted under new data keys', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Changes the password of the database user in use and restarts all instances at once',
+      'Revokes the old key before checking that no consumer still uses it',
+      'Re-encrypts all data when only the master key was rotated on schedule',
+      'Claims existing data becomes unreadable the moment the master key gets a new version',
+      'Disables the old master key version as soon as the new one exists',
+    ],
+    explanation:
+      '**The rule for any shared credential:** for a while, both the old and the new one must be valid. A credential that is changed in place breaks every consumer that has not yet received the new value.\n\n1. **Database password.** Create a second database user (or a second password where the database supports two) with the same grants. Store its credentials in the secret manager. Roll the instances or let them reload, so that new connections use the new user. Existing pooled connections stay authenticated as before, so wait until the pool\'s maximum lifetime has retired them. Check the database\'s session view and login logs for the old user; when nothing uses it, disable it, watch for errors, then drop it. Alternating between two users makes this repeatable.\n2. **API key.** Create the second key, deploy it to all consumers, confirm through the provider\'s usage information and your own logs that only the new key is used, then revoke the old key. The OWASP Secrets Management cheat sheet describes this dual-credential pattern: introduce the new credential, migrate consumers during a bounded overlap, then revoke.\n3. **Master key rotation.** A data key encrypts the record; the master key only wraps the data key. After the master key gets a new version, new data keys are wrapped with it. **Nothing happens to existing data**: its wrapped data keys stay readable as long as the old version is enabled, and many KMS products keep old versions for exactly that reason. Re-wrapping is needed when you want to **retire or disable the old version**, or when that version is suspected compromised: each wrapped data key is unwrapped with the old version and wrapped with the new one, inside the KMS where it offers such an operation. The data itself is untouched. Only when every wrapped key, including those in backups that must remain readable, is re-wrapped may the old version be disabled.\n\n**Compromise changes the plan.** If a data key or the plaintext was exposed, re-wrapping protects nothing: the data must be re-encrypted under new data keys. If credentials leaked, revocation is immediate, even if it costs an outage.',
+    productionImplications:
+      'Rotation that is never practised fails when it is urgent. Automate both credential rotations on a schedule, with the verification step as a gate, and alert when an old credential is still used after the overlap. Make applications reload credentials without a redeploy where possible, and set connection pool lifetimes shorter than the overlap. For envelope encryption, store the master key version with each wrapped data key so that a background job can find and re-wrap the old ones, and track its progress as a metric before you disable anything.',
+    misconceptions: [
+      {
+        claim: 'Rotating the master key means re-encrypting all the data.',
+        correction: 'Existing data stays readable while the old version is enabled. Only the wrapped data keys are re-encrypted, and only when the old version is to be retired or is compromised. That is the point of envelope encryption: rotation touches small keys, not terabytes.',
+      },
+      {
+        claim: 'Restarting the service is enough to rotate a credential.',
+        correction: 'A restart only changes what the service uses. The old credential stays valid until it is revoked at the database or provider.',
+      },
+    ],
+    modelAnswer:
+      'All three follow the same idea: overlap, then remove. For the database, I never change the password of the user in use. I create a second user with the same grants, put its credentials into the secret manager and roll the instances, so new connections use the new user. Pooled connections opened with the old user stay open until the pool\'s maximum lifetime retires them, so I wait for that, then check the database\'s session view and login logs. When the old user has no sessions, I disable it, watch errors, and later drop it or keep it for the next rotation.\n\nFor the API key it is the same: create the second key, deploy it everywhere, confirm through the provider\'s usage data and our logs that only the new key is used, then revoke the old one.\n\nFor the master key, the data is encrypted with data keys and only the data keys are wrapped by the master key. New data keys get wrapped with the new version, and existing data stays readable as long as the old version is enabled. To retire the old version, I re-wrap the existing data keys: unwrap each with the old version and wrap it with the new one, inside the KMS if it supports that. The data is never re-encrypted. I keep the old version enabled until every wrapped key, including in backups we must be able to read, has been re-wrapped, and only then disable it. If a data key itself had leaked, re-wrapping would not help; that data would need new data keys.',
+    followUps: [
+      {
+        prompt: 'The database supports only one password per user and you cannot create a second user. What now?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'There is no true overlap; existing connections survive, new ones fail until consumers have the new value',
+          'Make consumers able to pick up the new value quickly and retry authentication failures',
+          'Change the password and push the new value in one coordinated step; test the pending value first',
+          'Push for a model with two users or dynamic credentials',
+        ],
+        modelAnswer:
+          'Then there is no real overlap, and the goal is to make the gap as short and harmless as possible. Existing connections keep working after the password change, so only new connections are at risk. I would make the consumers read the secret at connection time and retry an authentication failure after re-reading it, then change the password and update the secret in one automated step, testing the new value before promoting it, as the OWASP cheat sheet advises. And I would treat this as a reason to move to two alternating users or to dynamic credentials.',
+      },
+    ],
+    prerequisites: ['Secrets managers', 'Connection pools', 'Envelope encryption'],
+    versions: [],
+    references: [
+      { title: 'OWASP Secrets Management Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html', kind: 'official', locator: 'Section 2.4.1 (rotation patterns, dual-credential overlap) and 9.2 Remediation' },
+    ],
+    estimatedSeconds: 360,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review. KMS behaviour from knowledge only.',
+      fingerprint: 'd394cdfbcbfee60a',
+    },
+  },
+  {
+    id: 'security-identity-015',
+    tags: ['multi-tenancy', 'tenant-isolation', 'row-level-security', 'data-modelling'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Choosing a tenant storage model and making it hold',
+    prompt:
+      'A SaaS product has about 2,000 small tenants and three large tenants in a regulated industry. The large tenants want their data restorable and deletable on their own, and one of them generates as much load as all small tenants together.\n\nFrom memory: compare a shared table with a tenant column, a schema per tenant and a database per tenant. Recommend a model for this mix. Then explain what has to be true for PostgreSQL row-level security to protect the shared tables: which roles bypass it, how the tenant reaches the policy on pooled connections, and what policies must say about writes.',
+    rubric: [
+      { id: 'compare', text: 'Compares the three models on isolation strength, operational cost (migrations, backups, connections), per-tenant restore and deletion, and noisy-neighbour risk', weight: 3, level: 'must' },
+      { id: 'recommend', text: 'Recommends a model for the stated mix (typically shared tables for small tenants and dedicated databases for the large ones) and justifies it', weight: 2, level: 'must' },
+      { id: 'bypass', text: 'States that superusers and BYPASSRLS roles always bypass RLS and table owners bypass it unless FORCE ROW LEVEL SECURITY; the application uses a non-owner role', weight: 3, level: 'must' },
+      { id: 'set-local', text: 'Sets the tenant per transaction (SET LOCAL or set_config with is_local true) so that it does not survive on a pooled connection, and makes a missing tenant match no rows', weight: 3, level: 'must' },
+      { id: 'with-check', text: 'Uses WITH CHECK (or a policy whose USING also applies to writes) so rows cannot be inserted into or moved to another tenant', weight: 2, level: 'senior' },
+      { id: 'second-layer', text: 'Positions RLS as a second layer behind tenant-scoped repositories, and notes what it does not cover: unique-constraint covert channels, caches, queues, search, files, and SQL run as the request role, which can change the tenant setting itself', weight: 2, level: 'senior' },
+      { id: 'schema-caveats', text: 'Knows schema-per-tenant caveats: search_path handling, grants per schema, migrations multiplied by the number of schemas', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims RLS protects data even when the application connects as the table owner',
+      'Sets the tenant with a session-level SET on pooled connections',
+      'Chooses a database per tenant for 2,000 small tenants without weighing the operational cost',
+      'Writes a policy that treats a missing tenant setting as "all tenants"',
+    ],
+    explanation:
+      '**The three models.** The OWASP Multi-Tenant Security cheat sheet lists separate databases, separate schemas, shared tables with row-level security, and hybrids.\n\n- **Shared tables**: cheapest to run, one migration, one pool; isolation depends on every query path being scoped, on policy coverage and on negative tests. A heavy tenant shares every resource.\n- **Schema per tenant**: a namespace boundary, but it depends on grants, role separation and `search_path` handling; thousands of schemas multiply migrations and catalogue size.\n- **Database per tenant**: the strongest boundary, with separate credentials and network access, per-tenant backup, restore and deletion, and no database-level noisy neighbour; the most expensive to operate and route.\n\nFor 2,000 small tenants and three large regulated ones a **hybrid** fits: shared tables for the small tenants, dedicated databases for the large ones, with tenant routing in one place.\n\n**Making RLS hold** (PostgreSQL 17 documentation; the owner, FORCE, SET LOCAL, WITH CHECK and unique-constraint cases were executed in docs/verification/part7/tenant-rls.md, the BYPASSRLS rule was not):\n\n- Superusers and roles with `BYPASSRLS` always bypass row security; **table owners** normally do too, unless the table has `FORCE ROW LEVEL SECURITY`. In the experiment the owner saw all four rows of two tenants until `FORCE` was set. Serve requests with a non-owner role.\n- A policy such as `tenant_id = current_setting(\'app.tenant_id\', true)` reads a setting. Set it with `SET LOCAL` inside the transaction: in the experiment a session-level `SET` stayed on the connection and the next "request" saw the previous tenant\'s rows. With no tenant set, the setting is `NULL` or, after a reset in the same session, an empty string; no tenant row matches, but a row whose tenant is the empty string would, so add `CHECK (tenant_id <> \'\')` or compare with `nullif(..., \'\')`.\n- `WITH CHECK` governs the rows a command may write. A policy with only `USING` uses the same expression for writes; with an explicit `WITH CHECK`, an insert or update into another tenant fails with "new row violates row-level security policy".\n- Unique and foreign-key checks bypass row security; a global unique column lets one tenant detect another\'s values.\n- The setting is not secret: any SQL the request role runs can change it (in the experiment the request role set it itself). RLS keyed on it protects against missing filters, not against injection or compromised code; combine it with parameterised queries and least-privilege roles, and use per-tenant roles, a schema or a database where a stronger boundary is needed.',
+    productionImplications:
+      'Whatever the model, write down which data classes live where and why, and test each boundary. For RLS, check the deployed role (not just configuration) for superuser and BYPASSRLS, list tenant tables without RLS enabled, forced and covered by a policy, and run negative tests through the real pool. For dedicated databases, automate migrations and backups per database from day one, and keep a tenant directory so that moving a tenant to its own database is a routine operation.',
+    misconceptions: [
+      {
+        claim: 'Enabling RLS on a table protects it from the application.',
+        correction: 'Not if the application connects as the owner or a BYPASSRLS role. FORCE ROW LEVEL SECURITY and a dedicated request role are needed.',
+      },
+      {
+        claim: 'A database per tenant is always the safest choice.',
+        correction: 'It is the strongest database boundary, but with thousands of tenants the operational load can create its own failures; caches, queues and search still need isolation.',
+      },
+    ],
+    modelAnswer:
+      'Shared tables are the cheapest: one schema, one migration, one pool, but isolation depends on every query being scoped and the largest tenant competes with everyone. Schema per tenant adds a namespace boundary, but needs careful grants and search_path handling, and two thousand schemas make every migration slow. A database per tenant is the strongest boundary, with separate credentials, per-tenant backup, restore and deletion and no shared database load, but it is the most expensive to run. For this mix I would go hybrid: shared tables for the small tenants and their own databases for the three large regulated ones, which also removes the noisy neighbour.\n\nFor the shared tables, RLS is a second layer behind tenant-scoped repositories, and it only holds under conditions. Superusers and BYPASSRLS roles always bypass it, and the table owner bypasses it unless the table has FORCE ROW LEVEL SECURITY, so the application uses a separate non-owner role. The policy reads the tenant from a setting, which must be set with SET LOCAL in each transaction; a plain SET stays on the pooled connection and the next request inherits the previous tenant. With nothing set, the policy matches no rows. Policies need WITH CHECK, or a USING that also applies to writes, so nobody can insert into or move rows to another tenant. And RLS does not cover unique constraints, caches, queues, search or files, nor injected SQL, which could set another tenant itself.',
+    followUps: [
+      {
+        prompt: 'A tenant must be moved from the shared tables to its own database without downtime. Outline the steps.',
+        difficulty: 'expert',
+        keyPoints: [
+          'Copy the tenant\'s rows, then catch up with change data capture or logical replication filtered by tenant',
+          'Brief write freeze for that tenant only, final catch-up, switch the tenant directory entry',
+          'Verify counts and checksums, then delete the tenant\'s rows from the shared tables',
+          'Caches, search indexes and object storage must follow the move',
+        ],
+        modelAnswer:
+          'I would copy the tenant\'s rows into the new database, then keep it in sync by streaming that tenant\'s changes, for example through logical replication or change data capture filtered by tenant id. When the lag is small, I freeze writes for that one tenant for a few seconds, apply the last changes, and switch the tenant\'s entry in the routing directory so requests go to the new database. After verifying row counts and checksums, I delete the tenant\'s rows from the shared tables. Caches, search entries and stored files also need to point to the new location, and the move must be tested with the same negative cross-tenant tests as before.',
+      },
+    ],
+    prerequisites: ['Relational schemas and roles', 'Connection pooling', 'Authorization'],
+    versions: [{ tech: 'PostgreSQL', range: '17', note: 'Owner bypass without FORCE, SET LOCAL scope, WITH CHECK errors and unique-constraint behaviour executed on 17.2.' }],
+    references: [
+      { title: 'PostgreSQL 17 documentation: Row Security Policies', url: 'https://www.postgresql.org/docs/17/ddl-rowsecurity.html', kind: 'official' },
+      { title: 'OWASP Multi-Tenant Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html', kind: 'official', locator: 'Isolation models; PostgreSQL row-level security' },
+    ],
+    estimatedSeconds: 480,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review. RLS reproduced on PostgreSQL 17.2; BYPASSRLS and no-policy deny not executed.',
+      fingerprint: '32edf277dacb2075',
+    },
+  },
+  {
+    id: 'security-identity-016',
+    tags: ['oauth2', 'openid-connect', 'jwt', 'sessions', 'authentication'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'OAuth, OpenID Connect, JWT and sessions in one design note',
+    prompt:
+      'A design note for a new web application says:\n\n> "We use JWTs, so we do not need OAuth or OpenID Connect. Users sign in with an external provider via OAuth, and the access token we get back proves to our backend who the user is. We will keep that access token in the browser instead of having a server session."\n\nWhich correction is accurate?',
+    options: [
+      {
+        id: 'layers',
+        text: 'JWT is only a format. The OAuth access token is for calling an API, not proof of login; the OpenID Connect ID token, addressed to the client, is. A server session can then keep the user signed in.',
+        rationale:
+          'Correct. Each term answers a different question: format (JWT), access to an API (OAuth), authentication of the user to the client (OpenID Connect), and how the application remembers the signed-in user (session or tokens).',
+      },
+      {
+        id: 'same',
+        text: 'OAuth and OpenID Connect are two names for one protocol, so the access token and the ID token are interchangeable, and either one can prove to the backend who the user is.',
+        rationale:
+          'OpenID Connect is an identity layer on top of OAuth 2.0. The ID token is addressed to the client and describes the authentication; the access token is addressed to a resource server. Using one in place of the other is token confusion.',
+      },
+      {
+        id: 'jwt-replaces',
+        text: 'The note is right: a signed JWT replaces OAuth, because once tokens are signed by the provider, no separate protocol is needed to obtain or check them.',
+        rationale:
+          'A format does not say how a token is obtained, by whom, for whom, or how the user consented. OAuth and OpenID Connect define those flows; JWT is one way to encode the tokens they issue.',
+      },
+      {
+        id: 'opposite',
+        text: 'OpenID Connect is an alternative to OAuth that issues no access tokens, so the team must choose one of the two before deciding on sessions.',
+        rationale:
+          'OpenID Connect runs on OAuth 2.0 flows and also returns an access token, for example for the userinfo endpoint. It is not an alternative to OAuth.',
+      },
+    ],
+    answer: 'layers',
+    explanation:
+      'Four terms that are often merged answer four different questions:\n\n- **OAuth 2.0** is a framework for **delegated authorisation**: a client obtains an access token to call a resource server. RFC 6749 describes access tokens as credentials to access protected resources, usually opaque to the client. An access token says what the bearer may do at an API, not who signed in to the client.\n- **OpenID Connect** is an identity layer on top of OAuth 2.0. It adds the **ID token**, a JWT with claims about the authentication of the user, whose audience is the client. The client validates it (issuer, audience, signature, expiry, nonce) to learn who signed in.\n- **JWT** (RFC 7519) is a **format** for claims, signed or encrypted. Access tokens may be JWTs or opaque strings; ID tokens are always JWTs.\n- A **server session** is how an application keeps the signed-in state after authentication. A web app with a backend usually creates its own session after validating the ID token, keeps provider tokens on the server, and gives the browser only a session cookie.\n\nSo the note confuses three things: it treats a format as a protocol, it uses an access token as proof of identity, and it moves tokens into the browser without considering where they are exposed.',
+    productionImplications:
+      'Write the four questions into design reviews: how is the user authenticated (OIDC, validated ID token), how are API calls authorised (access tokens with the right audience and scopes), how is the signed-in state kept (session or tokens, and where), and what format the tokens use. Teams that skip this tend to accept ID tokens at APIs, or to treat any provider access token as a login, which lets a token issued to another client log a user into yours.',
+    misconceptions: [
+      {
+        claim: 'Signing in "with OAuth" means the access token identifies the user to our application.',
+        correction: 'Plain OAuth does not define authentication. OpenID Connect does, through the ID token addressed to your client.',
+      },
+      {
+        claim: 'JWTs and sessions are competing protocols.',
+        correction: 'A JWT is a format; a session is a server-side record. An application can use both: validate an ID token once, then keep a session.',
+      },
+    ],
+    modelAnswer:
+      'The note mixes up layers. JWT is just a token format. OAuth is delegated authorisation: the access token is for calling an API and need not even be readable by the client, so it does not prove to our backend who signed in. OpenID Connect sits on top of OAuth and adds the ID token, addressed to our client, which we validate to know who the user is. After that, a server session with a cookie is a perfectly good way to keep the user signed in, and it keeps the provider tokens out of the browser.',
+    followUps: [
+      {
+        prompt: 'Why is it dangerous to log a user in because they present a valid access token from the provider?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The access token may have been issued to a different client',
+          'A malicious client that obtained a user\'s access token could replay it to log in as that user',
+          'The ID token\'s audience binds the authentication to your client; nonce binds it to your request',
+          'Validate the ID token, not an access token, for login',
+        ],
+      },
+    ],
+    prerequisites: ['HTTP sessions and cookies', 'Basic OAuth 2.0 roles'],
+    versions: [],
+    references: [
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec', locator: 'Section 1 (identity layer on OAuth 2.0), 2 (ID Token), 3.1.3.7 (ID Token Validation)' },
+      { title: 'RFC 6749: The OAuth 2.0 Authorization Framework', url: 'https://www.rfc-editor.org/rfc/rfc6749', kind: 'spec', locator: 'Section 1.4 Access Token' },
+      { title: 'RFC 7519: JSON Web Token (JWT)', url: 'https://www.rfc-editor.org/rfc/rfc7519', kind: 'spec' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'f3b832257d18126c',
+    },
+  },
+  {
+    id: 'security-identity-017',
+    tags: ['multi-tenancy', 'tenant-isolation', 'row-level-security', 'authorization'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Making tenant isolation structural in an invoicing service',
+    prompt:
+      'An invoicing service for about 2,000 companies takes the tenant from an `X-Tenant-Id` header sent by the browser, exposes `findById(id)` repositories with tenant filters added by hand "where sensitive", protects invoice numbers with `UNIQUE (invoice_number)`, and plans PostgreSQL row-level security. Access tokens identify the user; a user may belong to several tenants.\n\nWhich changes are **structural** tenant controls, that is, controls that do not depend on every developer remembering a filter? Select all that apply.',
+    options: [
+      {
+        id: 'context',
+        text: 'Resolve the tenant in middleware from the validated token and a membership check for the selected tenant, keep it in a request-scoped context, and let no layer read a tenant id from the request.',
+        rationale:
+          'Structural. The header becomes a selector that is verified on the server, and every later layer gets the tenant from one trusted place.',
+      },
+      {
+        id: 'scoped-repo',
+        text: 'Replace `findById(id)` with repository methods that take the tenant from that context, so a query without a tenant cannot be written through the repository.',
+        rationale: 'Structural. The type signature, not a developer\'s memory, puts the tenant into every query.',
+      },
+      {
+        id: 'scoped-unique',
+        text: 'Change `UNIQUE (invoice_number)` to `UNIQUE (tenant_id, invoice_number)`.',
+        rationale:
+          'Structural. A global unique key tells one tenant that another already uses a number and lets it block that number; unique checks bypass row security, so RLS would not hide this.',
+      },
+      {
+        id: 'rls',
+        text: 'Add row-level security under the repositories, served by a non-owner role without BYPASSRLS, with FORCE ROW LEVEL SECURITY and the tenant set by `SET LOCAL` in each transaction.',
+        rationale:
+          'Structural, as a second layer: a forgotten filter still returns only the current tenant\'s rows. It does not stop injected SQL, which could set another tenant itself.',
+      },
+      {
+        id: 'regex',
+        text: 'Validate `X-Tenant-Id` against a strict UUID pattern before it is used in any query.',
+        rationale: 'Format validation proves the value is well formed, not that the user belongs to that tenant. Any valid id of another tenant passes.',
+      },
+      {
+        id: 'uuid',
+        text: 'Switch invoice ids from sequential numbers to random UUIDs so that other tenants\' ids cannot be guessed.',
+        rationale: 'Ids leak through URLs, logs and exports. Unguessable ids make enumeration harder; they are not an authorization check.',
+      },
+      {
+        id: 'checklist',
+        text: 'Add "tenant filter present?" to the code review checklist for every new query and endpoint.',
+        rationale: 'Useful, but it still relies on people noticing every omission, which is exactly what a structural control removes.',
+      },
+    ],
+    answer: ['context', 'scoped-repo', 'scoped-unique', 'rls'],
+    explanation:
+      'A structural control makes the safe path the only easy path: the tenant arrives from one trusted source and is built into types, keys and policies, so forgetting it is impossible or harmless.\n\n- **Tenant context from the principal.** The OWASP Multi-Tenant Security cheat sheet says client-supplied tenant identifiers are selectors that need server-side verification. Middleware checks membership and stores the tenant once.\n- **Scoped repositories** take the tenant from that context on every method.\n- **Tenant-scoped uniqueness** removes a covert channel that row-level security cannot close, because PostgreSQL documents that unique checks bypass row security.\n- **Row-level security** is a second layer behind the repositories. It holds against a forgotten filter only with a non-owner request role without BYPASSRLS, FORCE ROW LEVEL SECURITY and `SET LOCAL` per transaction (docs/verification/part7/tenant-rls.md), and it does not stop SQL running as the request role from setting another tenant.\n\nFormat checks, unguessable ids and review checklists are worth having, but none of them decides which tenant a request may reach.',
+    productionImplications:
+      'Pair each structural control with a negative test that would fail if it were removed: a request for another tenant\'s invoice, a duplicate number across tenants, a raw query without a filter run through the real request role and pool. Check the deployed database too: the request role\'s attributes in pg_roles and RLS flags and policies in pg_class and pg_policies.',
+    misconceptions: [
+      {
+        claim: 'Validating the tenant header makes it trustworthy.',
+        correction: 'Validation checks the shape of the value. Only a membership check against the authenticated user decides whether the user may act in that tenant.',
+      },
+      {
+        claim: 'With row-level security in place, a global unique constraint is harmless.',
+        correction: 'Unique checks bypass row security, so the error message still reveals that another tenant uses the value.',
+      },
+    ],
+    modelAnswer:
+      'The structural ones are the tenant context resolved from the token plus a membership check, repositories that require that context, uniqueness per tenant, and row-level security underneath with a non-owner role, FORCE and SET LOCAL. Validating the header\'s format does not make it the user\'s tenant, UUIDs only make ids harder to guess, and a review checklist still depends on people catching every omission.',
+    followUps: [
+      {
+        prompt: 'Which negative test would fail if someone removed the membership check from the middleware?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Authenticate as a user who belongs only to tenant A',
+          'Send a request with X-Tenant-Id set to tenant B',
+          'Expect 403 or 404 and no tenant B data',
+          'Run it through the real API, not a unit test of the repository',
+        ],
+      },
+    ],
+    prerequisites: ['Object-level authorization', 'Relational constraints'],
+    versions: [],
+    references: [
+      { title: 'OWASP Multi-Tenant Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Row Security Policies', url: 'https://www.postgresql.org/docs/17/ddl-rowsecurity.html', kind: 'official' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'bf276175c16c5c23',
+    },
+  },
+  {
+    id: 'security-identity-018',
+    tags: ['oauth2', 'openid-connect', 'id-token', 'access-token', 'refresh-token'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'Who each token is for',
+    prompt:
+      'A web application with a backend signs a user in with OpenID Connect and then calls `orders-api`. Match each artefact of the flow with the description of who it is addressed to and what it is for. Two descriptions match nothing.',
+    left: [
+      { id: 'id-token', text: 'ID token' },
+      { id: 'access-token', text: 'Access token' },
+      { id: 'refresh-token', text: 'Refresh token' },
+      { id: 'auth-code', text: 'Authorization code' },
+    ],
+    right: [
+      { id: 'client', text: 'Addressed to the client (its aud is the client id); the client validates it once to learn who signed in and does not forward it' },
+      { id: 'api', text: 'Addressed to a resource server (its aud names the API); sent as a bearer credential on API calls and validated by that API' },
+      { id: 'as', text: 'Presented only to the authorization server\'s token endpoint to obtain new access tokens; never sent to an API' },
+      { id: 'one-time', text: 'A short-lived, one-time reference returned through the browser and exchanged at the token endpoint, with the PKCE verifier' },
+      { id: 'everywhere', text: 'Accepted by every service of the provider, because the provider\'s signature proves it is valid everywhere' },
+      { id: 'browser-storage', text: 'Kept in the browser\'s localStorage so that each API can read the user\'s profile from it directly' },
+    ],
+    pairs: { 'id-token': 'client', 'access-token': 'api', 'refresh-token': 'as', 'auth-code': 'one-time' },
+    explanation:
+      'Each artefact has one intended recipient, and checking that recipient is what prevents token confusion.\n\n- The **ID token** is defined by OpenID Connect as a token with claims about the authentication of the user; the client must reject it if its `aud` does not contain the client id. It is not an API credential.\n- The **access token** is a credential for protected resources (RFC 6749 section 1.4). RFC 9700 says access tokens should be audience-restricted to a specific resource server, and that server must refuse tokens for another audience.\n- The **refresh token** is used only with the authorization server and is never sent to resource servers (RFC 6749 section 1.5).\n- The **authorization code** is the one-time result of the front channel, exchanged at the token endpoint; with PKCE the exchange also needs the verifier.\n\nA signature only says who issued a token, so "valid everywhere" is exactly the mistake audience checks exist to stop.',
+    productionImplications:
+      'Configure each API with its own audience and make the resource server check it, together with the token type where the issuer marks it. Keep refresh tokens out of every request path except the token endpoint, and keep ID tokens out of API calls; a log line or proxy that sees refresh tokens is a leak.',
+    misconceptions: [
+      {
+        claim: 'Any token signed by our identity provider can be used with any of our APIs.',
+        correction: 'The signature proves the issuer, not the recipient. Audience restriction makes a token valid only where it was meant to be used.',
+      },
+    ],
+    modelAnswer:
+      'The ID token is for the client: its audience is the client id, and the client validates it to learn who signed in. The access token is for the API named in its audience and is sent as a bearer token. The refresh token only ever goes to the authorization server to get new access tokens. The authorization code is a one-time value from the redirect, exchanged at the token endpoint with the PKCE verifier.',
+    followUps: [
+      {
+        prompt: 'Why does the backend not simply forward the ID token to orders-api to save one token?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Its audience is the client, so orders-api must reject it',
+          'An API that accepted ID tokens would accept ID tokens issued to any client of the provider',
+          'Explicit typing (typ at+jwt in RFC 9068) is a second barrier',
+        ],
+      },
+    ],
+    prerequisites: ['OAuth 2.0 roles', 'OpenID Connect sign-in'],
+    versions: [],
+    references: [
+      { title: 'RFC 6749: The OAuth 2.0 Authorization Framework', url: 'https://www.rfc-editor.org/rfc/rfc6749', kind: 'spec', locator: 'Sections 1.4 and 1.5' },
+      { title: 'RFC 9700: Best Current Practice for OAuth 2.0 Security', url: 'https://www.rfc-editor.org/rfc/rfc9700', kind: 'spec', locator: 'Section 2.3 (access token privilege restriction)' },
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec', locator: 'Sections 2 and 3.1.3.7' },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'd632716c59765bc7',
+    },
+  },
+  {
+    id: 'security-identity-019',
+    tags: ['oauth2', 'pkce', 'csrf', 'openid-connect', 'redirect-uri'],
+    difficulty: 'intermediate',
+    format: 'match-concepts',
+    interaction: 'matching',
+    title: 'What each protection in the code flow is for',
+    prompt:
+      'Match each protection in the authorization code flow with OpenID Connect to the attack it is primarily designed to stop. Two attacks are stopped by none of the four.',
+    left: [
+      { id: 'pkce', text: 'PKCE (S256)' },
+      { id: 'state', text: 'state' },
+      { id: 'nonce', text: 'nonce' },
+      { id: 'exact-redirect', text: 'Exact redirect-URI matching' },
+    ],
+    right: [
+      { id: 'code-theft', text: 'A one-time grant intercepted on its way through the browser is exchanged for tokens by someone other than the party that requested it' },
+      { id: 'csrf', text: 'A login the victim never started is completed in the victim\'s browser, attaching the victim\'s session to the attacker\'s account' },
+      { id: 'id-replay', text: 'A sign-in result produced for another session is accepted by the client as proof of the current login' },
+      { id: 'redirect-theft', text: 'The provider sends the result of a genuine login to a location the attacker chose' },
+      { id: 'audience', text: 'An access token issued for one API is replayed by that API against a second API' },
+      { id: 'refresh-copy', text: 'A long-lived credential copied from a user\'s device keeps obtaining new access tokens for the thief' },
+    ],
+    pairs: { pkce: 'code-theft', state: 'csrf', nonce: 'id-replay', 'exact-redirect': 'redirect-theft' },
+    explanation:
+      'Each parameter closes a different gap in a flow whose front channel runs through the browser.\n\n- **PKCE** (RFC 7636): the client keeps a random verifier and sends only its S256 hash. A code obtained by anyone else cannot be redeemed without the verifier, and an injected code fails because it is bound to another session\'s verifier.\n- **state**: a one-time value tied to the browser session; RFC 9700 names it as CSRF protection, and notes that PKCE also provides this when the authorization server enforces it.\n- **nonce** (OpenID Connect): associates the ID token with the client session and mitigates replay; the client must check that the ID token carries the value it sent.\n- **Exact redirect-URI matching** (RFC 9700 requires exact string matching): without it, a crafted URI makes the server deliver the code to the attacker.\n\nThe two leftover attacks are real but are fixed elsewhere: an access token replayed at a second API is stopped by audience restriction and the audience check at each resource server, and a copied refresh token by refresh-token rotation with reuse detection or by sender-constrained tokens (RFC 9700 2.2.2).',
+    productionImplications:
+      'A maintained OAuth or OIDC library does all four, but only if they are configured: S256 rather than plain, state and nonce checked, and every redirect URI registered exactly per environment. Add negative tests: a callback with a wrong state, an ID token with a wrong nonce, a code redeemed with a wrong verifier, an authorization request with an unregistered redirect URI.',
+    misconceptions: [
+      {
+        claim: 'PKCE is the protection against stolen tokens in the browser.',
+        correction: 'PKCE protects the authorization code. Tokens kept in the page are exposed to injected scripts regardless; keeping them on a backend addresses that.',
+      },
+    ],
+    modelAnswer:
+      'PKCE stops a stolen or injected authorization code from being redeemed by someone who did not start the flow, because the token endpoint needs the verifier. State ties the callback to the session that started it, against cross-site request forgery. The nonce ties the ID token to this sign-in, so an ID token from another login cannot be replayed. Exact redirect matching stops the server from sending the code to an attacker\'s URI.',
+    followUps: [
+      {
+        prompt: 'Why is the PKCE method plain weaker than S256?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'With plain the challenge equals the verifier',
+          'Anyone who sees the authorization request then has the verifier',
+          'With S256 only a hash is exposed and the verifier cannot be derived from it',
+        ],
+      },
+    ],
+    prerequisites: ['Authorization code flow', 'Cross-site request forgery'],
+    versions: [],
+    references: [
+      { title: 'RFC 7636: Proof Key for Code Exchange by OAuth Public Clients', url: 'https://www.rfc-editor.org/rfc/rfc7636', kind: 'spec' },
+      { title: 'RFC 9700: Best Current Practice for OAuth 2.0 Security', url: 'https://www.rfc-editor.org/rfc/rfc9700', kind: 'spec', locator: 'Sections 2.1 and 4.7.1' },
+      { title: 'OpenID Connect Core 1.0 incorporating errata set 2', url: 'https://openid.net/specs/openid-connect-core-1_0.html', kind: 'spec', locator: 'Section 2 (nonce) and 3.1.3.7' },
+    ],
+    estimatedSeconds: 75,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-11',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Independent model review in three passes against fetched sources (RFC 6749, 9700, 8725, 9068, OIDC Core, OWASP, PostgreSQL 17 docs); RFC 7636, 7519 and 8252 from knowledge. No human review.',
+      fingerprint: 'efe2c550fa29c050',
+    },
+  },
 ])

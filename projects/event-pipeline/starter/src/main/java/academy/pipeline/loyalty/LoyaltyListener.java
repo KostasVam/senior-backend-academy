@@ -1,5 +1,6 @@
 package academy.pipeline.loyalty;
 
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +20,11 @@ public class LoyaltyListener {
     }
 
     @KafkaListener(id = ID, topics = "${pipeline.topic}", autoStartup = "${pipeline.consumer.auto-startup:true}")
-    public void onMessage(String payload) {
-        processor.apply(payload);
+    public void onMessage(ConsumerRecord<String, String> record) {
+        // Stage "operate": handle the record in the context its headers carry (LogContext.open,
+        // with every tracestate header combined with ","; closed before the method returns), and log one line per record: "event applied" or
+        // "duplicate event skipped", with the record's key (as "key") and the payload passed
+        // through LogRedaction.redactPayload. Choose the level, and say why.
+        processor.apply(record.value());
     }
 }

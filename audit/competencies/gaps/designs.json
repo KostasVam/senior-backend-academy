@@ -134,7 +134,7 @@
       "D",
       "H"
     ],
-    "evidence": "Tenancy appears as one bullet in several security or scaling sections and in one slow-handler injection (job-scheduler). No scenario asks the learner to choose an isolation model (shared schema, schema or database per tenant, cell) or to contain a flooding tenant across storage, cache, queue and background jobs.",
+    "evidence": "Tenancy appears as one bullet in several security or scaling sections and in one slow-handler injection (job-scheduler). No scenario asks the learner to choose an isolation model (shared schema, schema or database per tenant, cell) or to contain a flooding tenant across storage, cache, queue and background jobs. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): narrowed on the resilience side: design-notification-platform sms-provider-degraded treats isolation under a degraded dependency (per-provider bulkheads, breaker on latency, ramped recovery). Missing: isolation by tenant (shared schema, schema or database per tenant, cells).",
     "inspected": [
       "design:design-job-scheduler",
       "design:design-notification-platform",

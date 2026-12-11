@@ -132,7 +132,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-SCHEMA-EVOLUTION",
       "GAP-TEST-CONTRACT-INTEGRATION-NO-EXECUTION",
@@ -275,7 +275,7 @@
       "I": "introduced",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-TEST-FAULT-INJECTION-MISSING",
       "GAP-TEST-WRITE-TESTS-NO-PRACTICE"
@@ -336,6 +336,7 @@
     "title": "Review code effectively for correctness, design, tests and risk",
     "description": "Review changes for correctness, clarity, tests, security and operational impact within a timely, respectful process, giving actionable feedback and making sound approval decisions.",
     "observable": "Reviews a change finding substantive defects and design issues, distinguishes blocking from optional comments, and leaves feedback that the author can act on.",
+    "boundary": "What a reviewer finds in a change (correctness, test adequacy, security, operational risk, design problems) and the approval decision. How feedback is given belongs to C-LEAD-REVIEW.",
     "prerequisites": [
       "C-TEST-TEST-DESIGN"
     ],
@@ -371,7 +372,6 @@
     },
     "confidence": "sampled",
     "gaps": [
-      "GAP-LEAD-FEEDBACK-PRACTICE",
       "GAP-STAFF-WORKPLACE-EVIDENCE"
     ],
     "next": "Add a written review-a-diff exercise with seeded defects, including security and test gaps."

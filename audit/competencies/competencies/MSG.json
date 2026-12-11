@@ -367,6 +367,7 @@
     "title": "Manage backpressure and consumer lag across producers, brokers and downstream dependencies",
     "description": "Recognizes that queues hide overload, and applies bounded buffers, throttling, consumer scaling and load shedding. Reasons about when scaling consumers helps and when a downstream bottleneck makes it worse.",
     "observable": "Given growing lag, determines whether to add consumers, throttle producers or fix a downstream dependency, and justifies the choice.",
+    "boundary": "Flow control where the buffer is a durable broker: reading per-partition lag and choosing between more consumers (capped by partitions), producer throttling and fixing the downstream bottleneck.",
     "prerequisites": [],
     "related": [
       "C-MSG-CONSUMER-GROUPS-OFFSETS"
@@ -396,8 +397,8 @@
       "E": "mentioned",
       "F": "practised",
       "G": "practised",
-      "H": "assessed",
-      "I": "assessed",
+      "H": "introduced",
+      "I": "introduced",
       "J": "n/a"
     },
     "confidence": "sampled",

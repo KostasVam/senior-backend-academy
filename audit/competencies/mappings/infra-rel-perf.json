@@ -8,7 +8,7 @@
     ],
     "teaches": "Kernel boundary, file descriptors and their limits, SIGTERM/SIGKILL and graceful shutdown with a worked example of a container killed on every deploy, and CPU scheduling with limits.",
     "mode": "guided",
-    "limits": "Read by segment structure and key passages, not every line. No coverage of the OOM killer outside the JVM lesson.",
+    "limits": "Senior scope. Covers syscalls, descriptors and limits, signals and PID 1, scheduling and CPU limits; the one worked example is the PID 1 SIGTERM case. No OOM killer mechanism (memory limit only mentioned in one sentence), no worked example on descriptors, and no shell tools beyond /proc/<pid>/fd and limits.",
     "confidence": "semantic"
   },
   {
@@ -458,12 +458,11 @@
     "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
     "resource": "question:databases-migrations-001",
     "dimensions": [
-      "D",
-      "G"
+      "D"
     ],
     "teaches": "Expand-and-contract column rename so every running and rollback version stays compatible with the schema.",
     "mode": "independent",
-    "limits": "Ordering; lives in the databases module.",
+    "limits": "Mixed-version compatibility only.",
     "confidence": "semantic"
   },
   {
@@ -474,7 +473,8 @@
     ],
     "teaches": "Which schema changes the previous application version survives during a rolling release.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Mixed-version compatibility only."
   },
   {
     "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
@@ -1017,17 +1017,6 @@
   },
   {
     "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
-    "resource": "question:sre-incidents-004",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Ranks postmortem actions by whether they change the system for an incident caused by a manual migration.",
-    "mode": "independent",
-    "limits": "Single choice.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
     "resource": "question:java-gc-012",
     "dimensions": [
       "D",
@@ -1074,7 +1063,6 @@
     "competency": "C-REL-POSTMORTEM-LEARNING",
     "resource": "question:sre-incidents-004",
     "dimensions": [
-      "B",
       "D"
     ],
     "teaches": "Chooses the action that changes the system (migrations only through the pipeline with an automated lock check) over reminders, wiki notes and retraining.",
@@ -1112,12 +1100,11 @@
       "A",
       "B",
       "D",
-      "F",
       "H"
     ],
     "teaches": "Breaker states and settings, timeout plus bulkhead nesting, queue growth when a dependency slows to 2 seconds, a worked example to sustained overload, retry multiplication, backpressure transfer.",
     "mode": "guided",
-    "limits": "Read by structure and key passages.",
+    "limits": "Read in full. Breaker states, settings and decoration order (Resilience4j defaults), Little's law, queue growth, retry multiplication and budgets, admission control, metastable states and recovery, with two worked examples and a one-line mention of bulkheads, load shedding and backpressure. No executable work. Bulkhead sizing, deadline propagation configuration and shedding policy are described, not practised. Transfer segments reuse rabbitmq-reliability-007 and distsys-resilience-008.",
     "confidence": "semantic"
   },
   {
@@ -1128,43 +1115,21 @@
     ],
     "teaches": "Deadlines, bounded jittered retries on idempotent calls, breakers, bulkheads, backpressure and load shedding.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Bullet primer covering timeouts and deadlines, retries with jitter and budget, multiplication across layers, breaker states, bulkhead, backpressure, load shedding and fail-open versus fail-closed. No numbers beyond the 27 and 64 examples."
   },
   {
     "competency": "C-REL-RESILIENCE-PATTERNS",
     "resource": "question:distsys-resilience-004",
     "dimensions": [
       "C",
+      "D",
       "G",
       "I"
     ],
     "teaches": "Open answer: fail open or fail closed per check in a payment gateway using cost of wrong allow versus wrong reject and reversibility.",
     "mode": "independent",
-    "limits": "Self-assessed; lives in distributed-systems.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-REL-RESILIENCE-PATTERNS",
-    "resource": "question:distsys-resilience-008",
-    "dimensions": [
-      "C",
-      "G",
-      "I"
-    ],
-    "teaches": "Open answer: bounded queues, 429/503 with Retry-After, idempotent device retries with jitter, durability, for an ingestion pipeline that falls over under load.",
-    "mode": "independent",
-    "limits": "Self-assessed; expert.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-REL-RESILIENCE-PATTERNS",
-    "resource": "question:distsys-resilience-002",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Retries multiply across four layers (3 x 4 x 2 and so on) so one failing dependency receives a storm.",
-    "mode": "independent",
-    "limits": "Numeric.",
+    "limits": "Open case, self-assessed. Fail open or closed for token validation, rate limit, fraud score and idempotency lookup, with rubric items on attack surface and fault injection.",
     "confidence": "semantic"
   },
   {
@@ -1176,18 +1141,7 @@
     ],
     "teaches": "A breaker never opens at night because minimumNumberOfCalls is not reached within the window.",
     "mode": "independent",
-    "limits": "Single choice.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-REL-RESILIENCE-PATTERNS",
-    "resource": "question:distsys-resilience-007",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Little law: threads held by a dependency that stops answering, with retries doubling the wait.",
-    "mode": "independent",
-    "limits": "Numeric.",
+    "limits": "Single choice with a configuration table plus traffic figures stated in the prompt (30 calls a minute at night against minimumNumberOfCalls 100). No breaker metrics or logs are shown.",
     "confidence": "semantic"
   },
   {
@@ -1201,7 +1155,7 @@
     ],
     "teaches": "Open answer: a fixed pool with unbounded queue turned a slow partner into an outage; bound the queue, reject, add timeouts, choose a rejection policy.",
     "mode": "independent",
-    "limits": "Self-assessed; lives in concurrency.",
+    "limits": "Open case, self-assessed. Unbounded queue behind newFixedThreadPool, bounded queue plus rejection policy, timeouts, stale-work dropping, isolation and metrics; Staff items: sizing and edge propagation.",
     "confidence": "semantic"
   },
   {
@@ -1557,21 +1511,8 @@
   },
   {
     "competency": "C-PERF-THREAD-DUMP-SATURATION",
-    "resource": "lesson:os-kernel-signals-and-scheduling",
-    "dimensions": [
-      "A",
-      "B"
-    ],
-    "teaches": "Deadlock conditions, worked example of two transfers blocking each other, reading a deadlock report, transfer to a service that stops at month-end.",
-    "mode": "guided",
-    "limits": "Read by structure only.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-PERF-THREAD-DUMP-SATURATION",
     "resource": "question:java-gc-004",
     "dimensions": [
-      "B",
       "D",
       "F"
     ],
@@ -1647,7 +1588,7 @@
     ],
     "teaches": "Hops of a request on a new connection with TLS 1.3, a latency budget and what a full connection pool does to it.",
     "mode": "guided",
-    "limits": "Read by structure only.",
+    "limits": "Hop-by-hop round trips, a worked 150 versus 70 ms budget, full pool with Little law. Leaves out HTTP/2, QUIC, TLS resumption, packet loss, slow start.",
     "confidence": "semantic"
   },
   {
@@ -1658,7 +1599,8 @@
     ],
     "teaches": "A fresh connection transfers slowly because the congestion window restarts in slow start; reuse the connection.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; slow-start explanation and remedy; no exhibit."
   },
   {
     "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
@@ -1669,7 +1611,8 @@
     ],
     "teaches": "Sporadic connection resets traced to a 60 second load balancer idle timeout against a pooled client, from sorted log lines.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; settings table plus client log lines."
   },
   {
     "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
@@ -1679,29 +1622,8 @@
     ],
     "teaches": "First request after a quiet period hangs because a NAT gateway forgot the mapping.",
     "mode": "independent",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
-    "resource": "question:sre-incidents-011",
-    "dimensions": [
-      "D",
-      "F"
-    ],
-    "teaches": "Immediate refusal from another machine with a loopback-only listener, using ss -ltn.",
-    "mode": "independent",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
-    "resource": "question:sre-incidents-010",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Chooses dig, ss, curl and tcpdump by the question each answers.",
-    "mode": "independent",
-    "limits": "Matching.",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice; NAT silent drop; symptoms in prose."
   },
   {
     "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
@@ -1712,7 +1634,8 @@
     ],
     "teaches": "Reads a trace in which downstream work continues after the gateway has answered 504, a deadline-propagation problem.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "Single choice with a trace exhibit and timeout table; the finding is wasted downstream work and missing deadline propagation, not network latency."
   },
   {
     "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
@@ -1812,22 +1735,24 @@
       "A",
       "C",
       "D",
+      "G",
       "I"
     ],
     "teaches": "Open answer: judges a closed-loop load test; open arrival-rate model, latency from intended send time, full distributions, errors alongside latency.",
     "mode": "independent",
-    "limits": "Self-assessed.",
+    "limits": "Open, self-assessed; Staff-framed headroom and failover lines in the rubric; follow-up on merging histograms.",
     "confidence": "semantic"
   },
   {
     "competency": "C-PERF-BENCHMARK-DESIGN",
     "resource": "question:testing-async-008",
     "dimensions": [
+      "A",
       "D"
     ],
     "teaches": "Reviews a hand-written Java benchmark used as a CI gate: warm-up, dead-code elimination, noise on shared VMs.",
     "mode": "independent",
-    "limits": "Multi-select.",
+    "limits": "Multi-select code review of a hand-written benchmark; follow-up on 412 +/- 38 versus 431 +/- 41 ns/op.",
     "confidence": "semantic"
   },
   {
@@ -1839,19 +1764,7 @@
     ],
     "teaches": "Sizes a closed-model load test from Little law for a target request rate.",
     "mode": "independent",
-    "limits": "Numeric.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-PERF-BENCHMARK-DESIGN",
-    "resource": "question:java-runtime-003",
-    "dimensions": [
-      "A",
-      "D"
-    ],
-    "teaches": "Open answer on JIT warm-up (interpreter, C1, C2) and non-JIT warm-up, why readiness must wait.",
-    "mode": "independent",
-    "limits": "Self-assessed.",
+    "limits": "Foundational numeric; worked solution in the explanation.",
     "confidence": "semantic"
   },
   {

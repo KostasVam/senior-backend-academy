@@ -63,17 +63,18 @@
     "existing": "Lesson and primer on Lamport and vector clocks, three questions (consensus-003, 005, 006) and the LWW pitfall in the consistency primer.",
     "missing": [
       "C",
-      "D",
       "E",
       "H",
       "I"
     ],
-    "evidence": "Read consensus-003 (expert multi-select), 005 (line-select) and 006 (single choice). All use options; none asks the learner to propose a version or sequence-number replacement. Vector clocks and conflict resolution have no worked example or code exercise.",
+    "evidence": "Read consensus-003 (expert multi-select), 005 (line-select) and 006 (single choice). All use options; none asks the learner to propose a version or sequence-number replacement. Vector clocks and conflict resolution have no worked example or code exercise. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): corrected: distsys-consensus-003, -005 and -006 are applied closed items, so D is assessed. Two projects (rate-limiter/refill, satellite-telemetry/store) implement wall-clock defences but no logical or vector clocks.",
     "inspected": [
       "question:distsys-consensus-003",
       "question:distsys-consensus-005",
       "question:distsys-consensus-006",
-      "lesson:distributed-replication-consistency-and-coordination"
+      "lesson:distributed-replication-consistency-and-coordination",
+      "project:rate-limiter/refill",
+      "project:satellite-telemetry/store"
     ],
     "priority": "medium",
     "rationale": "Important Senior competency whose only assessment is recognition, which the rules classify as G4; wall-clock ordering errors are common but narrower than idempotency or consistency.",
@@ -85,7 +86,7 @@
     "acceptance": "A learner implements vector comparison and explains in writing how skew breaks an ordering assumption.",
     "verification": "Exercise tests with concurrent, before and after cases; rubric reviewed against Lamport and Dynamo sources.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "inspected"
   },
   {
     "phase": "7A",

@@ -91,6 +91,8 @@ export const competency = z.strictObject({
   description: z.string().min(30),
   /** What a learner who has it can be seen to do. */
   observable: z.string().min(20),
+  /** Where this competency ends and an overlapping one begins (Part 7.0 consolidation). */
+  boundary: z.string().min(30).optional(),
   prerequisites: z.array(competencyId),
   related: z.array(competencyId),
   importance,
@@ -115,17 +117,25 @@ export const competency = z.strictObject({
   next: z.string(),
 })
 
-export const mapping = z.strictObject({
-  competency: competencyId,
-  /** `<kind>:<id>` as listed in generated/inventory.json. */
-  resource: z.string().regex(/^[a-z-]+:.+$/),
-  dimensions: z.array(dimension).min(1),
-  /** What the resource actually teaches or assesses for this competency. */
-  teaches: z.string().min(15),
-  mode: z.enum(['guided', 'independent']),
-  limits: z.string().optional(),
-  confidence: z.enum(['semantic', 'automated']),
-})
+export const mapping = z
+  .strictObject({
+    competency: competencyId,
+    /** `<kind>:<id>` as listed in generated/inventory.json. */
+    resource: z.string().regex(/^[a-z-]+:.+$/),
+    /** Empty only for a recognition-only item, which supports no dimension state. */
+    dimensions: z.array(dimension),
+    /** What the resource actually teaches or assesses for this competency. */
+    teaches: z.string().min(15),
+    mode: z.enum(['guided', 'independent']),
+    limits: z.string().optional(),
+    confidence: z.enum(['semantic', 'automated']),
+    /** The item only checks recognition of a term, definition or fact (Part 7.0). */
+    recognitionOnly: z.boolean().optional(),
+  })
+  .refine(
+    (m) => (m.recognitionOnly ? m.dimensions.length === 0 : m.dimensions.length > 0),
+    'a recognition-only mapping has no dimensions; any other mapping has at least one',
+  )
 
 export const GAP_TYPES = {
   G1: 'Missing topic',

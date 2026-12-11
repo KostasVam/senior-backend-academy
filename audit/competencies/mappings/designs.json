@@ -280,8 +280,7 @@
     "competency": "C-SD-TRADEOFF-COMMUNICATION",
     "resource": "design:design-monolith-migration",
     "dimensions": [
-      "G",
-      "I"
+      "G"
     ],
     "teaches": "Four decision records (strangler against rewrite, modular monolith against extraction, shared database against CDC, dual write against log-based capture) written before and revised after failure injections, assessed against decision rubrics.",
     "mode": "independent",
@@ -426,7 +425,7 @@
     ],
     "teaches": "Event time decides state and arrival time decides nothing; reconstructing event time from station clock plus message second; late data that must not move a vessel backwards.",
     "mode": "independent",
-    "limits": "Wall-clock and event-time reasoning, not logical clocks.",
+    "limits": "Per-vessel event-time ordering from source timestamps (second reconstructed against the station clock); no clock skew detection, no logical or version clocks. Ordering, data-model, consistency and injection parts read; not every line of the file.",
     "confidence": "semantic"
   },
   {
@@ -607,23 +606,28 @@
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
     "resource": "design:design-monolith-migration",
     "dimensions": [
-      "G",
-      "D"
+      "A",
+      "B",
+      "D",
+      "F",
+      "G"
     ],
     "teaches": "Strangler facade routing, couplings the diagram does not show (batch, reports, direct readers, stored procedures), shadow comparison, one writer per dataset at every stage, and rollback that ends at data cut-over.",
     "mode": "independent",
-    "limits": "Reasoning only; no characterisation tests are written.",
+    "limits": "Reasoning and drawing only; no characterization tests or seams are written. Injections give narrative symptoms (consumer failing, stale read model, lag, duplicate delivery) with a reference diagnosis and recovery, not logs or metric exhibits. Same reading scope as the evolution entry; the 'approval-delivered-twice' and 'new-service-slow' injections and studio statements were not read in full.",
     "confidence": "semantic"
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
     "resource": "design:design-monolith-migration",
     "dimensions": [
+      "A",
+      "B",
       "G"
     ],
     "teaches": "Incremental sequencing with reversible steps, a justified stopping point and the cost of stalling or continuing.",
     "mode": "independent",
-    "limits": "Time horizon is stated, not experienced.",
+    "limits": "Design studio; the learner draws and writes, then compares with the reference. Time is stated, not experienced; a rewrite is mentioned as a failed prior attempt. Read: problem, functional, non-functional, scaling, data model, consistency, failure, monitoring, variants, two of four injections, follow-ups; not read in full: capacity steps detail, checks, the other two injections, studio statements. Long reference text was read up to about 2,000 characters per field in places.",
     "confidence": "semantic"
   },
   {
@@ -717,7 +721,7 @@
     ],
     "teaches": "Synchronous replication so an acknowledged sale survives failover, and what happens to holds and payments in flight when the primary fails.",
     "mode": "independent",
-    "limits": "Within one region.",
+    "limits": "Contains the db-failover injection (async loss of sold seats, synchronous quorum, fence the old primary, promote the most advanced WAL position, fail fast and pause admission, reconnect with jitter). One region; narrative symptoms, not logs. Replication, failover and injection parts read, not the whole file.",
     "confidence": "semantic"
   },
   {
@@ -725,11 +729,12 @@
     "resource": "design:design-url-shortener",
     "dimensions": [
       "G",
-      "D"
+      "D",
+      "H"
     ],
     "teaches": "A replication-lag injection: a new link not found on a replica, and fallback to the primary without sending all traffic there.",
     "mode": "independent",
-    "limits": "Within one region.",
+    "limits": "primary-failover injection: async promotion loses the last second of links, id sequence can be reissued after promotion, premature promotion yields two primaries; replication-lag injection: new link 404, negative-cache persistence, bounded primary fall-back. Narrative symptoms, no logs.",
     "confidence": "semantic"
   },
   {
@@ -748,22 +753,24 @@
     "competency": "C-REL-RESILIENCE-PATTERNS",
     "resource": "design:design-notification-platform",
     "dimensions": [
+      "D",
       "G"
     ],
     "teaches": "Provider breakers and failover, shedding marketing under slow providers, and treatment of requests that timed out.",
     "mode": "independent",
-    "limits": "Reasoning only.",
+    "limits": "Reasoning only. The sms-provider-degraded injection (latency 200 ms to 8 s, 15% timeouts, secondary contracted for 150/s) covers timeouts from the lane objective, per-provider breaker with latency, failover capacity, bulkheads per provider and lane, unknown outcome of timed-out sends and ramped recovery; a failure-handling section adds backpressure and fallbacks. Read those sections and the keyword hits, not the rest.",
     "confidence": "semantic"
   },
   {
     "competency": "C-REL-RESILIENCE-PATTERNS",
     "resource": "design:design-job-scheduler",
     "dimensions": [
+      "D",
       "G"
     ],
     "teaches": "A slow-downstream injection: per-target concurrency limits so one slow handler cannot delay unrelated jobs.",
     "mode": "independent",
-    "limits": "Reasoning only.",
+    "limits": "Reasoning only. The slow-handler injection gives arithmetic (174 runs/s at 30 s is about 5,200 in flight against 2,350 slots), then bulkhead per target, timeouts, per-target breaker, async completion and overlap policy; no log or metric exhibit and no tenant-isolation model. Read the slow-handler injection and keyword hits only, not the other 58 KB of the scenario.",
     "confidence": "semantic"
   },
   {
@@ -836,18 +843,6 @@
     "confidence": "semantic"
   },
   {
-    "competency": "C-DEL-MIGRATION-ROLLOUT",
-    "resource": "design:design-monolith-migration",
-    "dimensions": [
-      "G",
-      "D"
-    ],
-    "teaches": "Small reversible steps, shadow traffic, canary stages by partner, cut-over windows outside batch and month-end, and rehearsed rollback.",
-    "mode": "independent",
-    "limits": "Communication and rollout politics are not exercised.",
-    "confidence": "semantic"
-  },
-  {
     "competency": "C-DEL-AMBIGUITY",
     "resource": "design:design-bank-transfer",
     "dimensions": [
@@ -869,17 +864,6 @@
     "teaches": "Latency budget, feature memory and model-serving size at a target utilisation, and the cost of exactness against approximate counters.",
     "mode": "independent",
     "limits": "Single numeric answers.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-STAFF-MODERNIZATION",
-    "resource": "design:design-monolith-migration",
-    "dimensions": [
-      "G"
-    ],
-    "teaches": "Staff-level judgment criteria on the end state and the stopping point, with transition and stalling costs, and a follow-up on whether to extract servicing and the ledger next.",
-    "mode": "independent",
-    "limits": "Multi-quarter, cross-team execution is outside what a design exercise can show.",
     "confidence": "semantic"
   },
   {

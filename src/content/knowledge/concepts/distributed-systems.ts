@@ -2265,6 +2265,18 @@ export default defineKnowledge([
         text: 'Choose read and write quorum sizes so that every read overlaps every successful write, and state how many failures the choice tolerates.',
         relevance: 'expected',
       },
+      {
+        id: 'rep-failover',
+        level: 3,
+        text: 'Predict what is lost and what clients observe when an asynchronous standby is promoted, and estimate the recovery point from write rate and lag.',
+        relevance: 'expected',
+      },
+      {
+        id: 'rep-fencing',
+        level: 4,
+        text: 'Design a failover that cannot produce two writable primaries, using fencing or leader leases, and bring the old primary back on the new timeline.',
+        relevance: 'advanced',
+      },
     ],
     prerequisites: ['distributed-system-model'],
     related: ['consistency-models', 'coordination-basics', 'append-only-log'],
@@ -2306,6 +2318,30 @@ export default defineKnowledge([
         objective: 'rep-quorum',
         dimensions: ['application'],
       },
+      {
+        kind: 'question',
+        id: 'databases-ops-011',
+        objective: 'rep-failover',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-ops-012',
+        objective: 'rep-failover',
+        dimensions: ['mechanism', 'application', 'troubleshooting'],
+      },
+      {
+        kind: 'question',
+        id: 'databases-ops-010',
+        objective: 'rep-fencing',
+        dimensions: ['mechanism', 'application', 'communication'],
+      },
+      {
+        kind: 'question',
+        id: 'kafka-replication-002',
+        objective: 'rep-fencing',
+        dimensions: ['mechanism', 'transfer'],
+      },
     ],
     readings: [
       {
@@ -2328,12 +2364,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-11',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'PostgreSQL 16 warm-standby page fetched (async delay typically under a second, loss proportional to delay, synchronous commit waits for standby WAL write); Dynamo paper text checked for R + W > N. Kafka replication claims (followers do not serve consumers by default, ISR) not re-fetched. Not run: any PostgreSQL or Kafka cluster.',
-      fingerprint: 'effe831231829bf1',
+      limitations: 'The failover and fencing objectives and their assessments were checked by an independent model in two passes; the rest of the concept keeps its earlier review scope. No human expert review.',
+      fingerprint: '843572c32023b24c',
     },
   },
   {

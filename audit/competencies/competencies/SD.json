@@ -192,6 +192,7 @@
     "title": "Scale a design by partitioning, replication and load distribution while handling skew",
     "description": "Identify the bottleneck, then choose among vertical scaling, read replicas, sharding, queues and caches, choosing partition keys and rebalancing approaches that avoid hot spots and cross-partition invariants.",
     "observable": "Proposes a scaling path for a stated growth curve, picks a partition key with reasons, predicts the hot-key and cross-shard problems and says when the simpler option is enough.",
+    "boundary": "Choosing whether and how to scale: mechanism selection (vertical, replicas, caches, sharding), the growth path, and when the simpler option suffices. The partition scheme itself belongs to C-DIST-PARTITIONING-SKEW.",
     "prerequisites": [
       "C-SD-CAPACITY-ESTIMATION",
       "C-SD-STORAGE-CHOICES"
@@ -219,7 +220,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
@@ -242,6 +243,7 @@
     "title": "Design failure boundaries so partial failure, overload and dependency outages stay contained",
     "description": "Place timeouts, retries, circuit breakers, bulkheads, rate limits and degradation modes so one failing component does not cascade, and define what the system does when a dependency is down.",
     "observable": "Walks a design component by component naming failure modes, blast radius and the degraded behaviour users see, and identifies retry amplification or shared-pool risks.",
+    "boundary": "Walks a whole design, decides which dependencies are hard or optional, where boundaries sit, the blast radius of each failure and the degraded behaviour users see. Configuring the mechanisms belongs to C-REL-RESILIENCE-PATTERNS and C-NET-TIMEOUTS-RETRIES.",
     "prerequisites": [
       "C-SD-REQUIREMENTS-INVARIANTS"
     ],
@@ -269,14 +271,14 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
-      "E": "implementation",
+      "E": "missing",
       "F": "introduced",
       "G": "practised",
-      "H": "assessed",
+      "H": "introduced",
       "I": "assessed",
       "J": "external"
     },
@@ -319,7 +321,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "taught",
+      "B": "introduced",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",
@@ -390,6 +392,7 @@
     "title": "Compare architectural alternatives and communicate a design and its trade-offs clearly",
     "description": "Present at least two viable options with the criteria used to choose, the risks accepted and the signals that would reverse the decision, adapting depth and framing to the audience.",
     "observable": "Explains a design top-down, states why alternatives were rejected, responds to challenges by reasoning from first principles and records the decision for later readers.",
+    "boundary": "Comparing technical alternatives against explicit criteria and explaining and defending a design to an audience. Decision governance and the record belong elsewhere.",
     "prerequisites": [
       "C-SD-REQUIREMENTS-INVARIANTS"
     ],

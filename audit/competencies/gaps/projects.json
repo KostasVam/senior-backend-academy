@@ -20,7 +20,7 @@
       "E",
       "I"
     ],
-    "evidence": "No reference artifact propagates a correlation id or trace context: satellite-telemetry reference code has no logging calls; event-pipeline logs only in KafkaConfig and OutboxRelay; no acceptance test checks a log line or header. Question sre-observability-002 (traces stop at a Kafka topic) and sre-observability-009 (span across an executor) assess the idea; nothing implements it. The production-engineering track states it has no tracing lesson or exercise, which this inspection confirms. Merged from GAP-REL-INSTRUMENTATION-PRACTICE (No executable practice for instrumentation, retries or breakers): All implementation items are completions or reviews that are not executed. The executable exercises in the Academy are SQL and Python only, and none covers a metrics counter with labels, correlation-id propagation, or a retry helper with tests. Projects may cover resilience; not audited here.",
+    "evidence": "No reference artifact propagates a correlation id or trace context: satellite-telemetry reference code has no logging calls; event-pipeline logs only in KafkaConfig and OutboxRelay; no acceptance test checks a log line or header. Question sre-observability-002 (traces stop at a Kafka topic) and sre-observability-009 (span across an executor) assess the idea; nothing implements it. The production-engineering track states it has no tracing lesson or exercise, which this inspection confirms. Merged from GAP-REL-INSTRUMENTATION-PRACTICE (No executable practice for instrumentation, retries or breakers): All implementation items are completions or reviews that are not executed. The executable exercises in the Academy are SQL and Python only, and none covers a metrics counter with labels, correlation-id propagation, or a retry helper with tests. Projects may cover resilience; not audited here. Part 7.0 audit closure (audit/competencies/reconciliation-7-0.md): corrected: exercise-py-retry-backoff is an executable retry exercise (retries only), and rate-limiter/failure runs FailureTest (timeout bound, fail-open and fail-closed). Still missing: any correlation or trace-context propagation and structured logging in a project; executable breaker, bulkhead or shedding practice.",
     "inspected": [
       "project:satellite-telemetry",
       "project:event-pipeline",
@@ -32,7 +32,9 @@
       "question:sre-observability-007",
       "question:sre-observability-009",
       "question:distsys-resilience-005",
-      "question:distsys-resilience-006"
+      "question:distsys-resilience-006",
+      "exercise:exercise-py-retry-backoff",
+      "project:rate-limiter/failure"
     ],
     "priority": "medium",
     "rationale": "Observability is an essential mid-level competency; metrics are present, so the missing part is the cross-boundary correlation that the questions say is the common failure. Not critical because the tracing idea is already taught and asked.",
@@ -42,13 +44,17 @@
     "proposal": "Extend event-pipeline (outbox row, Kafka header, consumer log) to carry a trace id end to end, with one test that the consumer sees the id of the originating request.",
     "phase": "7D",
     "home": "7.0",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "The outbox row stores the id, the relayed record carries it as a header and the consumer logs or exposes it; a test asserts it.",
     "verification": "Run the extended reference and the incorrect variants; verify naming against the W3C Trace Context text.",
     "complexity": "small",
     "confidence": "inspected",
-    "limitations": "A full OpenTelemetry stack (collector, backend) is not proposed; that would be unnecessary complexity."
+    "limitations": "A full OpenTelemetry stack (collector, backend) is not proposed; that would be unnecessary complexity.",
+    "delivered": [
+      "project:event-pipeline/operate"
+    ],
+    "statusNote": "Part 7.0 delivery (docs/PART7_0_REPORT.md): event-pipeline spec rev 2, template 1.1.0. E is delivered (correlation and trace-context propagation, structured logs and redaction, with tests and three incorrect variants, verified by content:projects --run); I is delivered as self-reviewed written deliverables. Propagation only: no span recording, export or tracing backend. Reviewed by second models in three rounds."
   },
   {
     "id": "GAP-PROJECT-SELF-REPORTED-WRITING",

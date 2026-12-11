@@ -1,0 +1,23 @@
+{
+  "group": "p7-0-independent-review",
+  "method": "An independent model (Opus) re-reviewed the unreviewed final corrections of Part 6.2 against the content, read three system-design lessons in full, and assessed the seven overlap sets plus one newly found set. Its findings are in audit/competencies/reconciliation-7-0.md.",
+  "inspected": [
+    "lesson:resilience-circuit-breakers-and-cascading-failure",
+    "lesson:distributed-systems-basics",
+    "lesson:distributed-hot-partitions",
+    "lesson:money-in-software",
+    "question:distsys-resilience-008",
+    "question:patterns-creational-010",
+    "exercise:exercise-py-top-k",
+    "project:rate-limiter/refill",
+    "project:satellite-telemetry/store",
+    "question:infra-delivery-003",
+    "question:leadership-ownership-002",
+    "exercise:exercise-sql-never-paid",
+    "exercise:exercise-sql-revenue-per-customer",
+    "exercise:exercise-sql-running-balance",
+    "exercise:exercise-sql-longest-streak",
+    "exercise:exercise-sql-dedupe",
+    "exercise:exercise-sql-upsert-counters"
+  ]
+}

@@ -8,7 +8,7 @@
     "teaches": "Defines coupling, cohesion, separation of concerns and the signs of poor design (shotgun surgery, god class, feature envy); frames principles as lowering the cost of the next change.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Bullet-form primer; no worked example of reshaping a boundary."
+    "limits": "Bullet primer defining coupling, cohesion, separation of concerns, SOLID and design smells. No worked example of reshaping a boundary. Its own review notes coupling and cohesion are guidance, not verified against a source."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -19,7 +19,7 @@
     "teaches": "Boundaries from language and capability rather than tables; shared database and chatty services as coupling signs; a context boundary does not require a network boundary.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Primer bullets only."
+    "limits": "Bullet primer. Names shared database, chatty services and a context boundary that need not be a network boundary as coupling signs; no worked example."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -31,18 +31,17 @@
     "teaches": "Worked treatment of encapsulation, interfaces and contracts, injection versus dependency inversion and the direction of source dependencies.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Object-level coupling; module and service level coupling are not walked through."
+    "limits": "Class-level only: encapsulation, interfaces and contracts, injection versus inversion, direction of source dependencies. The two worked examples (dispatch trace, injecting a Clock) show a hidden dependency made visible and substitutable, not a module or service boundary being reshaped. Senior module-level coupling is not walked through. Read encapsulation, contracts, dependencies and Clock worked-example segments; dispatch-table and trace-dispatch segments skimmed only."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
     "resource": "question:arch-principles-007",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Names low cohesion and tight coupling in a utility class that reads another entity internals.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Single choice that checks use of the terms coupling and cohesion on a short description. Recognition only.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -53,19 +52,18 @@
     "teaches": "Judges whether identical code in two modules is one piece of knowledge (DRY) or incidental duplication; coupling cost of a premature shared helper.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Multi-select; applied reasoning but auto-graded."
+    "limits": "Multi-select, auto-graded. Applies DRY-as-knowledge and the coupling cost of a shared helper to one scenario; the correct set is partly argued in the option rationales."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
     "resource": "question:arch-boundaries-006",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Reads change-coupling and call-frequency data (exhibit) to decide which modules belong together and which are extraction candidates.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Exhibit is supplied; the learner does not gather or compute the metrics."
+    "limits": "Multi-select over an exhibit table of change coupling, synchronous calls and shared tables per module pair. The exhibit is supplied; the learner does not collect or compute the metrics. Auto-graded."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -77,7 +75,7 @@
     "teaches": "Reads a trace of a failed request after a split and concludes that an aggregate was cut across services, so the boundary is wrong.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice with exhibit."
+    "limits": "Single choice with a trace exhibit. The root cause (aggregate split across two services) is one of five options; the learner does not write the diagnosis."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -88,7 +86,7 @@
     "teaches": "Computes the availability cost (about 259 minutes a month) of a checkout that synchronously calls five services; links boundary placement to failure coupling.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Assumes independent failures."
+    "limits": "Numeric calculation (0.999^6, about 259 minutes per 30 days) under an independence assumption that the explanation itself flags as optimistic and pessimistic. Links boundary placement to failure coupling but the arithmetic is the task."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -103,7 +101,7 @@
     "teaches": "Open case: rejects entity services over a shared schema, draws boundaries by capability and context, assigns data ownership, keeps hard invariants inside one boundary (rubric-graded).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed against a rubric."
+    "limits": "Open case, self-assessed against a rubric of 12 criteria. Covers capability boundaries, shared-schema critique, data ownership, invariants kept inside one boundary, incremental path and team alignment (Staff items: sequence, organisation, trade-offs)."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -112,18 +110,19 @@
       "C",
       "D",
       "G",
-      "H",
       "I"
     ],
     "teaches": "Open code review: dependency inversion is about direction across a boundary, not an interface per class; criteria for abstractions worth keeping and cost of those that are not.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open code review, self-assessed. Strong on restraint (when an abstraction earns its cost); the positive task of drawing a module boundary is not asked."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
     "resource": "question:arch-styles-003",
     "dimensions": [
+      "C",
+      "D",
       "G",
       "H",
       "I"
@@ -131,7 +130,7 @@
     "teaches": "Open comparison of modular monolith, replica isolation and selective extraction for a 24-engineer team; names enforcement (architecture tests, module schemas).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open comparison of modular monolith, selective extraction and microservices for a 24-engineer team, self-assessed. Names enforcement (architecture tests, module schemas) and staff-level items (delivery risk, evidence, ADR) as rubric lines of low weight."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -143,7 +142,7 @@
     "teaches": "Recall card: distributed monolith and its causes (shared database, shared domain library, long synchronous chains, boundaries around entities).",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Flashcard self-check counts only as introduced for C."
+    "limits": "Single recall card; self-checked, so C is only a self-assessed recall. Names causes (shared database, shared domain library, long synchronous chains, entity-shaped boundaries) but shows no reshaping of a boundary."
   },
   {
     "competency": "C-ARCH-SOLID-DESIGN",
@@ -177,7 +176,7 @@
     "teaches": "Matches review findings to SRP, OCP, LSP and ISP.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Matching of five code-review findings to the SOLID principles (SRP, OCP, LSP, ISP among those used). Needs reading each case to decide which principle is violated. No code is written and no judgement about when a principle is over-applied, which the competency also asks for."
   },
   {
     "competency": "C-ARCH-SOLID-DESIGN",
@@ -274,7 +273,7 @@
     "teaches": "Entities, value objects, aggregates and roots, domain events, domain versus application services, repositories, anemic model; Vernon aggregate rules of thumb.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Bullet primer; carries no concept link in the registry."
+    "limits": "Bullet primer: entities, value objects, aggregates and Vernon rules, domain events, services, repositories, anemic model. It is referenced by four non-DDD concepts (encapsulation-and-abstraction, optimistic-locking, a Spring transaction concept, a Python concept) but by no concept that names aggregate or bounded context."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -285,7 +284,7 @@
     "teaches": "Bounded context, ubiquitous language, context mapping patterns, anti-corruption layer, core, generic and supporting subdomains, database ownership.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Bullet primer."
+    "limits": "Bullet primer. Covers bounded context, ubiquitous language, context-map patterns, ACL, core/generic/supporting subdomains, database ownership. Not linked to any DDD registry concept (only modularity-coupling-cohesion and architecture-basics)."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -297,7 +296,7 @@
     "teaches": "Recall card: identity decides entity versus value object; the same concept may differ per context.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Self-check only."
+    "limits": "Single recall card; self-check only. Tactical building blocks, with a note that the same concept can differ per context."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -309,41 +308,38 @@
     "teaches": "Recall card: domain event inside a context versus integration event as published contract.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Self-check only."
+    "limits": "Single recall card on domain versus integration event; self-check only. Bears on what crosses a context boundary, not on drawing contexts."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-boundaries-002",
     "dimensions": [
-      "D",
-      "H"
+      "D"
     ],
     "teaches": "Recognises one Policy class with 140 fields as three bounded contexts and links them by explicit hand-offs rather than a shared model.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice."
+    "limits": "Single choice. The answer (separate bounded contexts linked by explicit hand-offs) is the textbook response; also assesses that ubiquitous language is per context."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-boundaries-003",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Matches situations to context-mapping patterns (anti-corruption layer, conformist, shared kernel, open host service).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Matching of five situations to context-mapping pattern names, two distractors. Recognition only.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-boundaries-011",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "True or false: a bounded context is a model boundary, not a deployment unit.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Boolean; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "True or false on bounded context versus deployment unit. Recognition only.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -358,30 +354,28 @@
     "teaches": "Open case on a lending monolith: contexts for application, decision, contract, servicing, collections; loan and customer differ per context; sole write ownership of data.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed; subdomain classification is not asked."
+    "limits": "Open case, self-assessed. Subdomain classification (core, supporting, generic) is not asked; ubiquitous language is covered only as 'loan means different things'."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-tactical-001",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Finds the getter that leaks the aggregate mutable list and breaks the credit-limit invariant.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Line-select."
+    "limits": "Line-select on a Java snippet; the defect (getter returning the live internal list) is found by reading code. Two follow-ups on JPA field access and a creditLimit snapshot are not assessed."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-tactical-002",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Places rules into value object, aggregate root, domain service, application service or domain event.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Matching of six rules to building blocks (value object, aggregate method, domain service, application service, domain event, repository), two distractors. Recognition only.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -396,18 +390,18 @@
     "teaches": "Open redesign of an oversized Customer aggregate from invariants into order, credit line and stock item referencing by id, with eventual consistency and compensation.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open redesign of an oversized Customer aggregate, self-assessed. Requires invariant-driven split, reference by id, eventual consistency with compensation and reliable events (Staff item: pragmatic exception)."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-tactical-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Completes a subscription aggregate: guard for the seat invariant, reference by id, defensive copy, equality by id.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Fill-in-the-blanks, not executed."
+    "limits": "Fill-in-the-blanks in Java, not executed; every blank is chosen from four options."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -419,19 +413,18 @@
     "teaches": "Chooses a RoomDaySchedule aggregate so the no-overlap invariant is enforced with optimistic locking and limited contention.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice."
+    "limits": "Single choice. Sizing an aggregate (room-day) so the no-overlap invariant is enforced with optimistic locking under READ COMMITTED; distractors cover check-then-insert, FOR UPDATE and event cleanup."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-tactical-008",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Spring Data domain events: nothing is published without save, the listener runs after commit and its repository call needs a new transaction.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Expert multi-select, framework specific."
+    "limits": "Multi-select on Spring Data domain events, framework specific (AbstractAggregateRoot, @TransactionalEventListener, Spring Modulith)."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
@@ -442,19 +435,18 @@
     "teaches": "Layered versus hexagonal and clean architecture: domain at the centre, infrastructure plugs in through interfaces the core defines; pitfall of hexagonal diagrams over annotated domain classes.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Two bullets plus one pitfall."
+    "limits": "Two bullets on layered versus hexagonal and clean, plus a pitfall on hexagonal diagrams with annotated domain classes; the rest of the primer is styles, CQRS, event sourcing, strangler, ADRs."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
     "resource": "lesson:programming-object-oriented-design",
     "dimensions": [
-      "A",
-      "B"
+      "A"
     ],
     "teaches": "Paragraph on ports and adapters: the core owns the port, a JPA adapter implements it; an application service importing the JPA repository inverts the dependency the wrong way.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "One paragraph inside a larger lesson."
+    "limits": "One paragraph (and a production bullet on architecture tests) on ports and adapters: the core owns the port, a JPA adapter implements it, an application service importing the JPA repository inverts the dependency the wrong way. The worked examples are dispatch tracing and injecting a Clock."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
@@ -465,19 +457,18 @@
     "teaches": "Chooses the change (port in the core, adapter does entity mapping) that aligns source dependencies with a hexagonal claim.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice with code exhibit."
+    "limits": "Single choice with a code exhibit. Follow-ups on driving versus driven ports and on when the mapping layer is not worth its cost are not assessed. The explanation shows the port interface code."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
     "resource": "question:arch-styles-010",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Diagnoses an ArchUnit rule that passes because the package pattern matches only one package; prove rules by making them fail once.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Line-select; a rule is read, not written."
+    "limits": "Line-select on an ArchUnit test; a rule is read, not written."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
@@ -485,12 +476,13 @@
     "dimensions": [
       "C",
       "D",
+      "G",
       "I"
     ],
     "teaches": "Open: ports at I/O boundaries own the abstraction and adapters implement it; single-implementation internal interfaces are ceremony.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed; critique of over-layering rather than structuring."
+    "limits": "Open code review, self-assessed. Positive material (the policy owns the port, adapters implement it, keep ports to I/O) appears in rubric and follow-ups but only as a critique of over-abstraction; the learner does not place domain, ports and adapters for a service."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
@@ -504,19 +496,20 @@
     "teaches": "Open: judges layers, models and mappers of an internal admin tool by the problem they solve; keeps API DTOs and boundary validation.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed; argues for restraint, the positive structuring case is not assessed."
+    "limits": "Open case, self-assessed. Argues for restraint (keep API DTOs and boundary validation, drop pointless layers); the positive structuring case, with a complex domain, appears only in a follow-up (approval rules and audit later) and is not rubric-assessed."
   },
   {
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
     "resource": "question:patterns-applied-002",
     "dimensions": [
+      "C",
       "D",
       "I"
     ],
     "teaches": "Open code review of a hand-written DAO and Unit of Work over JPA: the persistence context already is a unit of work and identity map; Repository per aggregate root.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed; persistence adapter design, not full hexagonal structure."
+    "limits": "Open code review of a hand-written DAO and Unit of Work over JPA, self-assessed. Concerns persistence-adapter design (repository per aggregate root, domain-owned port when justified); a service is not structured end to end."
   },
   {
     "competency": "C-ARCH-MONOLITH-MICROSERVICES",
@@ -619,13 +612,12 @@
   {
     "competency": "C-ARCH-MONOLITH-MICROSERVICES",
     "resource": "question:arch-boundaries-011",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "A bounded context is not a deployment unit; several contexts can be modules of one application.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "True/false check that bounded contexts can live in one deployable. Supports the modular-monolith idea but asks for no decision from team, data or operations constraints; recognition only.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-DATA-OWNERSHIP",
@@ -713,17 +705,6 @@
   },
   {
     "competency": "C-ARCH-DATA-OWNERSHIP",
-    "resource": "question:arch-tactical-005",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Publishing before commit does not make state and event atomic.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked."
-  },
-  {
-    "competency": "C-ARCH-DATA-OWNERSHIP",
     "resource": "question:arch-styles-008",
     "dimensions": [
       "D",
@@ -773,25 +754,12 @@
   {
     "competency": "C-ARCH-ADR-DECISIONS",
     "resource": "question:arch-styles-006",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Selects what belongs in an ADR and in the ADR practice (context, alternatives, consequences, supersede instead of edit).",
+    "dimensions": [],
+    "teaches": "Recognises what an ADR contains (context, consequences, alternatives) and that reversal is by a superseding record.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Multi-select; recognition only."
-  },
-  {
-    "competency": "C-ARCH-ADR-DECISIONS",
-    "resource": "question:arch-styles-003",
-    "dimensions": [
-      "G",
-      "I"
-    ],
-    "teaches": "Open recommendation whose rubric includes recording the decision with alternatives and measurable outcomes in an ADR (weight 1, staff level).",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "ADR is one low-weight rubric line; no ADR is written."
+    "limits": "Multi-select recognition only; no ADR is written. Senior scope.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -802,7 +770,7 @@
     "teaches": "Strangler Fig, fitness functions, technical debt as a trade, big-bang rewrite pitfall.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Bullet primer."
+    "limits": "Bullets on Strangler Fig, fitness functions, ADRs and debt as a trade; fitness functions are one clause with no example."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -814,7 +782,7 @@
     "teaches": "Refactoring definition, characterization tests first, small releasable steps, debt as a trade with interest; worked refactoring of a pricing function.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Code-level; architecture-scale evolution appears only as one production bullet."
+    "limits": "Code scale. The worked example is a Python price function with characterization tests and two extractions, run and verified. Architecture-scale evolution (branch by abstraction, strangler) is one production bullet; debt is a trade with interest, with classification left to the registry. Read in full."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -826,7 +794,7 @@
     "teaches": "Recall card: technical debt quadrant (deliberate or inadvertent, prudent or reckless).",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Self-check only."
+    "limits": "Single recall card on the debt quadrant (deliberate or inadvertent, prudent or reckless); a taxonomy, not a prioritisation method."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -837,7 +805,7 @@
     "teaches": "Orders a Strangler Fig extraction so every step is verifiable and reversible.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering of six steps; auto-graded. The sequence is the canonical strangler sequence, so some of it can be recalled rather than derived."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -848,7 +816,7 @@
     "teaches": "Orders a branch-by-abstraction replacement of a tax engine with a dark toggle.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering of six steps for branch by abstraction with a toggle; auto-graded and close to the textbook sequence."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -859,7 +827,7 @@
     "teaches": "Orders characterisation tests then small extractions before introducing Strategy into an untested class.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering of six steps for introducing Strategy into an untested class; code-scale, auto-graded."
   },
   {
     "competency": "C-ARCH-ARCHITECTURAL-EVOLUTION",
@@ -874,7 +842,7 @@
     "teaches": "Open response to a proposed 18-month rewrite: separate the platform upgrade from architecture, safety net first, incremental path.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open rewrite-versus-refactor case, self-assessed. Includes upgrade facts for Spring Boot 3, measures and when a rewrite is justified; does not require an actual sequenced plan with rollback points beyond incremental slices."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -886,7 +854,7 @@
     "teaches": "Characterization tests, seams, small steps; branch by abstraction and strangler named for large migrations; worked pricing refactor.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Strangler and branch by abstraction only named."
+    "limits": "Characterization tests are taught and shown at function scale; seam appears only in a production bullet; branch by abstraction and strangler are named in one bullet. No system-scale characterization or seam exercise."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -897,7 +865,7 @@
     "teaches": "Strangler Fig with facade, rewrite versus incremental migration.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Bullet."
+    "limits": "Strangler Fig with facade and the big-bang rewrite pitfall only; branch by abstraction, parallel run, CDC and expand-contract are not in the primer."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -908,18 +876,17 @@
     "teaches": "Orders facade, new service dark, data backfill, mirrored traffic comparison, cut-over.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering; auto-graded; canonical strangler sequence."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
     "resource": "question:arch-styles-004",
-    "dimensions": [
-      "D"
-    ],
+    "dimensions": [],
     "teaches": "Matches strangler fig, branch by abstraction, parallel run, change data capture and expand and contract.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Matching of five situations to technique names (strangler, branch by abstraction, parallel run, CDC, expand and contract) with two distractors. Recognition only. The explanation is a useful five-line definition of each technique, which is teaching rather than assessment.",
+    "recognitionOnly": true
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -930,7 +897,7 @@
     "teaches": "Branch by abstraction step order with a toggle.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering of branch-by-abstraction steps; auto-graded, close to the textbook sequence."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -942,7 +909,7 @@
     "teaches": "Outbox or CDC to keep a new service in step during the migration.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice."
+    "limits": "Single choice among outbox/CDC, post-commit API call, XA, reading the legacy table and polling by updated_at; requirements (no lost updates, per-key order, seconds) are stated."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -957,7 +924,7 @@
     "teaches": "Open: modernise an Oracle order system integrated through tables: inventory access, contracts, strangler, characterization of PL/SQL and triggers, CDC.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open case (Oracle order system integrated through tables), self-assessed. Requires consumer inventory, explicit contracts, strangler with one system of record, characterization of PL/SQL and triggers, CDC and write-back ownership; sequencing and organisation are Staff-level rubric lines."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -972,7 +939,7 @@
     "teaches": "Open: rewrite versus refactor of a Java 8 and Spring Boot 1.5 monolith; characterization tests, upgrade path, incremental replacement.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Open case, self-assessed (see evolution entry). Characterisation tests, platform-versus-architecture separation, strangler slices and when a rewrite is justified."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -983,7 +950,7 @@
     "teaches": "Characterization tests then incremental Strategy introduction.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Ordering."
+    "limits": "Ordering at class scale (characterization tests, extraction, Strategy); not a system migration."
   },
   {
     "competency": "C-SD-REQUIREMENTS-INVARIANTS",
@@ -1130,7 +1097,7 @@
     "teaches": "Peak requests per second from a daily volume and peak factor.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Numeric. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Numeric estimate of peak requests per second from a daily volume and a peak factor. The learner produces the number and no options are shown, but assumptions are fixed by the prompt; no storage or bandwidth, and no design decision follows from the number."
   },
   {
     "competency": "C-SD-CAPACITY-ESTIMATION",
@@ -1163,7 +1130,7 @@
     "teaches": "Peak outbound bandwidth for an image-heavy mobile app.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Numeric. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Numeric estimate of peak outbound bandwidth in Gbps from users, images per day, image size and peak factor, with a byte-to-bit conversion. Assumptions are given; the CDN decision is only in the explanation and follow-ups, not graded."
   },
   {
     "competency": "C-SD-CAPACITY-ESTIMATION",
@@ -1291,7 +1258,7 @@
     "teaches": "Fits keys and structures to access patterns (time-series key, both orientations of a graph, split counter).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked."
+    "limits": "Matching of five access patterns (time series, follow graph, hot counter, leaderboard, full text) to key or structure layouts. Chooses a layout from the access pattern, but no schema or API is written and evolution is not covered."
   },
   {
     "competency": "C-SD-DATA-API-MODELLING",
@@ -1551,10 +1518,10 @@
       "A",
       "B"
     ],
-    "teaches": "Why one key overloads one partition, worked sizing of a hot partition and two fixes, guided practice (structure read, not full body).",
+    "teaches": "Partition key choice by ordering scope, hot-key load formula and lag signature, why extra consumers or partitions do not help, salting with its order and read cost, tenant isolation, cutover instead of in-place repartitioning; worked numeric example.",
     "mode": "guided",
-    "confidence": "automated",
-    "limits": "Kafka-flavoured examples."
+    "confidence": "semantic",
+    "limits": "Kafka-centred; covers key choice and skew only: no scaling-path selection (vertical, replicas, cache, shard), no cross-shard invariants; same evidence counts for C-DIST-PARTITIONING-SKEW."
   },
   {
     "competency": "C-SD-SCALING-PARTITIONING",
@@ -1698,10 +1665,10 @@
       "A",
       "B"
     ],
-    "teaches": "Breaker states, how a slow dependency exhausts callers, queue growth, worked examples, backpressure transfer (section titles read).",
+    "teaches": "Thread demand by Little's law, unbounded queue growth and goodput collapse, retry multiplication across tiers and retry budgets, one breaker per dependency (shared-breaker counterexample), bulkheads, shedding, metastable recovery; two worked numeric examples.",
     "mode": "guided",
-    "confidence": "automated",
-    "limits": "Body not read in full."
+    "confidence": "semantic",
+    "limits": "One caller and one dependency; no component-by-component walk of a whole design or blast-radius map; user-visible degradation covered in one production bullet; Senior scope."
   },
   {
     "competency": "C-SD-FAILURE-BOUNDARIES",
@@ -1710,36 +1677,10 @@
       "A",
       "B"
     ],
-    "teaches": "Availability of dependency chains with a worked example of reaching 99.95 percent; Little law section read.",
+    "teaches": "Partial failure, fail-open, fail-closed or degrade per dependency, failure domains; worked example decides hard versus optional dependencies with defaults and computes the availability ceiling against a target.",
     "mode": "guided",
-    "confidence": "automated",
-    "limits": "Body not read in full."
-  },
-  {
-    "competency": "C-SD-FAILURE-BOUNDARIES",
-    "resource": "exercise:exercise-py-retry-backoff",
-    "dimensions": [
-      "E"
-    ],
-    "teaches": "Implements a retry decorator with exponential backoff, non-retryable exceptions and propagation.",
-    "mode": "independent",
     "confidence": "semantic",
-    "limits": "No jitter, timeout or breaker."
-  },
-  {
-    "competency": "C-SD-FAILURE-BOUNDARIES",
-    "resource": "question:patterns-creational-010",
-    "dimensions": [
-      "C",
-      "D",
-      "G",
-      "H",
-      "I"
-    ],
-    "teaches": "Open LLD of retry, circuit breaker and timeout decorators: order, retry safety, breaker state machine.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-assessed."
+    "limits": "Level-2 overview: containment mechanisms named, not explained; no retry amplification or shared pools; availability arithmetic assumes independence."
   },
   {
     "competency": "C-SD-FAILURE-BOUNDARIES",
@@ -1860,10 +1801,10 @@
       "A",
       "B"
     ],
-    "teaches": "Why money needs exact decimals, rounding modes, worked three-way split without losing a cent, guided practice (section titles read).",
+    "teaches": "Why money needs exact decimals, rounding modes, worked three-way split without losing a cent, guided practice.",
     "mode": "guided",
     "confidence": "semantic",
-    "limits": "Body verified by the independent model review."
+    "limits": "Worked example covers exact representation and allocation conservation only; no ledger, concurrency, retry or reconciliation example."
   },
   {
     "competency": "C-SD-FINANCIAL-CORRECTNESS",

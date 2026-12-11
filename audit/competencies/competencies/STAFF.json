@@ -245,8 +245,8 @@
     "coverage": {
       "A": "introduced",
       "B": "introduced",
-      "C": "introduced",
-      "D": "introduced",
+      "C": "assessed",
+      "D": "assessed",
       "E": "n/a",
       "F": "missing",
       "G": "introduced",
