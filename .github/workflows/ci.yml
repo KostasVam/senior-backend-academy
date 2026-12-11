@@ -135,13 +135,22 @@ jobs:
         run: npx supabase test db
       - name: API tests against the local stack (concurrency, lost responses, isolation)
         run: npm run test:cloud
-      - name: Code Lab isolation and policies with sync configured in the build (Chromium, Firefox)
+      - name: Read the local stack's public configuration
+        run: |
+          npx supabase status -o env > "$RUNNER_TEMP/stack.env"
+          . "$RUNNER_TEMP/stack.env"
+          echo "VITE_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+      - name: Code Lab isolation, policies and multi-device sync with sync configured (Chromium, Firefox)
         run: |
           npx playwright install --with-deps chromium firefox
-          npx playwright test tests/e2e/security.spec.ts tests/e2e/isolation.spec.ts
+          npx playwright test tests/e2e/security.spec.ts tests/e2e/isolation.spec.ts tests/e2e/sync.spec.ts
         env:
           PW_CHANNEL: ''
-          VITE_SUPABASE_URL: http://127.0.0.1:54321
+      - name: No privileged credential in the configured build
+        run: |
+          . "$RUNNER_TEMP/stack.env"
+          FORBIDDEN_VALUES="$(printf '%s\n' "$SECRET_KEY" "$SERVICE_ROLE_KEY" "$DB_URL" "$JWT_SECRET")" npm run check:secrets
       - name: Stop the local stack
         if: always()
         run: npx supabase stop --no-backup

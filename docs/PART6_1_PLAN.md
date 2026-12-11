@@ -54,7 +54,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | Done |
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | Done |
 | P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | Done |
-| P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | |
+| P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | Done |
 | P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | |
 
 ## P6.1.1 decisions
@@ -341,6 +341,54 @@ Offline. It imports no Supabase code: every action loads the signed-in modules o
 - Resolution unit tests, and an integration test of every screen state and of the conflicts route.
 - The accessibility (axe) and smoke e2e suites pass on Chromium.
 
+## P6.1.9 decisions and results
+
+**Multi-device end-to-end** (`tests/e2e/sync.spec.ts`)
+- Two browser contexts act as two devices of one learner, against the local stack. The spec runs
+  only when the build is configured for it, as in the CI cloud job.
+- Each device gets its own session from the local authentication API, stored where the app keeps
+  it. GitHub sign-in itself needs a real OAuth app and is not automated.
+
+Where each scenario is covered:
+
+| Scenario | Where |
+| --- | --- |
+| A (second device), B and K (offline on both), C (note conflict, resolved), F (reset elsewhere), G (sign-out keeps the local profile), H (another tab) | End to end |
+| D (project merge), E (deletion), I (lost response), J (newer version) | Engine unit tests (`syncEngine.test.ts`) and tests against the local database (`tests/cloud`) |
+| L (Code Lab isolation with sync configured) | `security.spec.ts` and `isolation.spec.ts`, which the cloud job runs with the configured build in Chromium and Firefox |
+
+**Credentials in the build** (`scripts/check-dist-secrets.ts`, `npm run check:secrets`)
+- Fails on secret keys, non-`anon` JWTs, connection strings with a password for a non-local host,
+  and any value given in `FORBIDDEN_VALUES`.
+- The CI cloud job passes the local stack's secret key, service-role key, JWT secret and database
+  URL in `FORBIDDEN_VALUES`.
+- Checked against a planted leak: the check fails as it should.
+
+**Performance** (`docs/perf/part6_1-local.md`)
+- Local-only start-up matches Part 6 within noise: one more request and 5 KiB of compressed JS.
+- No sync or Supabase code loads, and no other origin is contacted.
+
+**Storage** (`tests/unit/syncSize.test.ts`, synthetic histories)
+
+| History | Size |
+| --- | --- |
+| New learner (golden fixture) | 10 KiB |
+| 2,400 answers, 200 notes, 10 designs, 3 projects | 1.9 MiB |
+| 10,000 answers, 1,000 notes, 40 designs, 10 projects | 8.1 MiB |
+
+A three-way merge of 2,400 answers takes about 50 ms.
+
+**Known limit: snapshot size**
+- The 5 MiB limit is reached at about 6,500 answers, at the fixture's average of about 540 bytes
+  per answer plus two events.
+- Beyond it the progress stays on the device, the learner is told, and nothing is cut.
+- A remedy is a compressed envelope (a new `syncFormat`) or incremental sync. It needs an owner
+  decision, because it changes the cloud format and the server-side checks.
+
+**Free tier**
+- The cloud copy plus up to 7 backups means about 8 full copies per learner: about 16 MB for the
+  2,400-answer history, against 500 MB.
+
 ## Continuation point
 
-The next package is P6.1.9 (multi-device end-to-end tests, performance and storage measurements).
+The next package is P6.1.10 (documentation, privacy notice, report and release proposal).

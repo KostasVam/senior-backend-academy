@@ -23,6 +23,7 @@
     "content:links": "node scripts/check-links.ts",
     "content:projects": "node scripts/projects.ts",
     "perf:startup": "node scripts/measure-startup.ts",
+    "check:secrets": "node scripts/check-dist-secrets.ts",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build"
   },
