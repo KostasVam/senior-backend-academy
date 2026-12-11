@@ -34,6 +34,8 @@ export interface SyncStatus {
   account?: ProfileAccount
   /** A first sign-in on this device, waiting for the learner's choice of profile. */
   firstSignIn?: ProfileAccount
+  /** The learner turned sync on for the open account profile. */
+  enabled?: boolean
   lastSyncAt?: number
   revision?: number
   conflicts: number

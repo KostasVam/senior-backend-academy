@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { cn } from '@/ui/cn'
 import { Icon } from '@/ui/Icon'
+import { SyncIndicator } from '@/features/sync/SyncIndicator'
 import { Button, Kbd } from '@/ui/primitives'
 import { useHotkeys } from '@/ui/useHotkeys'
 import { startBackgroundWork } from './background'
@@ -155,8 +156,9 @@ export function Shell() {
         {/* A fade at the bottom shows that the list continues below the fold (Settings, More). */}
         <div aria-hidden="true" className="pointer-events-none sticky bottom-0 -mb-3 h-8 bg-linear-to-t from-surface to-transparent" />
       </nav>
-      <div className="border-t border-line px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1 border-t border-line px-3 py-2">
         <ThemeToggle />
+        <SyncIndicator />
       </div>
     </div>
   )
@@ -171,6 +173,7 @@ export function Shell() {
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-surface px-3 lg:hidden">
         <Button variant="ghost" size="sm" icon="menu" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} />
         <span className="flex-1 truncate text-sm font-semibold">Senior Backend Academy</span>
+        <SyncIndicator />
         <Button variant="ghost" size="sm" icon="search" aria-label="Search" onClick={() => setSearchOpen(true)} />
       </header>
       {menuOpen && (

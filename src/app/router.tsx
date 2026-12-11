@@ -23,6 +23,7 @@ const Bookmarks = page(() => import('@/features/bookmarks/BookmarksPage'), 'Book
 const Analytics = page(() => import('@/features/analytics/AnalyticsPage'), 'AnalyticsPage')
 const Scoring = page(() => import('@/features/analytics/ScoringPage'), 'ScoringPage')
 const Settings = page(() => import('@/features/settings/SettingsPage'), 'SettingsPage')
+const SyncConflicts = page(() => import('@/features/sync/ConflictsPage'), 'ConflictsPage')
 const Labs = page(() => import('@/features/lab/LabListPage'), 'LabListPage')
 const Lab = page(() => import('@/features/lab/LabPage'), 'LabPage')
 const Incidents = page(() => import('@/features/incident/IncidentListPage'), 'IncidentListPage')
@@ -81,6 +82,7 @@ export const routes = [
           { path: 'analytics', element: <Analytics /> },
           { path: 'analytics/scoring', element: <Scoring /> },
           { path: 'settings', element: <Settings /> },
+          { path: 'sync/conflicts', element: <SyncConflicts /> },
           { path: 'lab', element: <Labs /> },
           { path: 'lab/:id', element: full(<Lab />) },
           { path: 'incidents', element: <Incidents /> },

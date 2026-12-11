@@ -169,6 +169,7 @@ async function report(outcome: SyncOutcome): Promise<void> {
       const { generation, sync } = await currentAdapter().adapter.readForSync()
       const pending = sync.meta ? generation !== sync.meta.syncedGeneration : false
       setSyncStatus({
+        enabled: true,
         state: pending ? 'pending' : 'up-to-date',
         revision: outcome.revision,
         lastSyncAt: sync.meta?.lastSyncAt,

@@ -5,6 +5,8 @@ import { buildExport, ImportError, mergeSnapshots, parseImport, type ImportPrevi
 import type { Theme } from '@/domain/types'
 import { formatDate, formatDateTime } from '@/ui/labels'
 import { Button, Callout, Card, CardHeader, Field, Input, PageHeader, Segmented, Select } from '@/ui/primitives'
+import { useSyncStatus } from '@/app/sync/status'
+import { CloudSyncCard } from '@/features/sync/CloudSyncCard'
 import { OfflineCard } from './OfflineCard'
 
 const APP_VERSION = '3.0.0'
@@ -36,6 +38,9 @@ export function SettingsPage() {
   }, [preview])
   const [message, setMessage] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState('')
+  // In a synced profile, replacing or deleting everything must also reset the cloud copy:
+  // otherwise the next sync would bring the old history back (docs/SYNC_ARCHITECTURE.md, section 10).
+  const synced = useSyncStatus((s) => s.account !== undefined && s.enabled === true)
 
   const exportProgress = () => {
     flushWrites()
@@ -60,13 +65,35 @@ export function SettingsPage() {
   const applyImport = async (mode: 'replace' | 'merge') => {
     if (!preview) return
     flushWrites()
-    const next = mode === 'replace' ? preview.snapshot : mergeSnapshots(currentSnapshot(), preview.snapshot)
-    await replaceAllData(next)
+    try {
+      if (mode === 'replace' && synced) {
+        const { replaceEverywhere } = await import('@/app/sync/actions')
+        await replaceEverywhere(preview.snapshot)
+      } else {
+        await replaceAllData(mode === 'replace' ? preview.snapshot : mergeSnapshots(currentSnapshot(), preview.snapshot))
+      }
+    } catch (error) {
+      setMessage({ tone: 'bad', text: `The import did not complete: ${error instanceof Error ? error.message : String(error)} Your progress is unchanged.` })
+      return
+    }
     setPreview(null)
-    setMessage({ tone: 'ok', text: mode === 'replace' ? 'Progress replaced with the imported file.' : 'Imported progress merged with the progress already here.' })
+    const replaced = synced ? 'Progress replaced with the imported file, here and in the cloud. A cloud backup of the previous version was kept.' : 'Progress replaced with the imported file.'
+    setMessage({ tone: 'ok', text: mode === 'replace' ? replaced : 'Imported progress merged with the progress already here.' })
   }
 
   const deleteAll = async () => {
+    if (synced) {
+      try {
+        const { resetCloud } = await import('@/app/sync/actions')
+        await resetCloud({ keepBackup: true, clearLocal: true })
+      } catch (error) {
+        setMessage({ tone: 'bad', text: `Nothing was deleted: ${error instanceof Error ? error.message : String(error)}` })
+        return
+      }
+      setConfirmDelete('')
+      setMessage({ tone: 'info', text: 'All progress was deleted here and in the cloud (a final cloud backup was kept). Sync is off until you turn it on again.' })
+      return
+    }
     await replaceAllData({ ...emptySnapshot(), settings: { ...settings } })
     setConfirmDelete('')
     setMessage({ tone: 'info', text: 'All progress was deleted. Settings were kept.' })
@@ -150,7 +177,8 @@ export function SettingsPage() {
                 </li>
               </ul>
               <p className="mt-2">
-                <strong>Merge</strong> keeps everything here and adds what is new in the file. <strong>Replace</strong> discards the progress in this browser first.
+                <strong>Merge</strong> keeps everything here and adds what is new in the file. <strong>Replace</strong> discards the progress in this browser first
+                {synced ? ', and resets the cloud copy (keeping a cloud backup) so that the file becomes the history on every device' : ''}.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="primary" onClick={() => void applyImport('merge')}>
@@ -167,7 +195,7 @@ export function SettingsPage() {
 
           <div className="border-t border-line pt-4">
             <h3 className="text-sm font-semibold">Delete all progress</h3>
-            <p className="mt-1 text-[13px] text-muted">Removes attempts, sessions, bookmarks, notes and design workspaces from this browser. Export first if you might want them back. Type DELETE to confirm.</p>
+            <p className="mt-1 text-[13px] text-muted">Removes attempts, sessions, bookmarks, notes and design workspaces from this browser{synced ? ', and resets the cloud copy so that other devices do not bring them back' : ''}. Export first if you might want them back. Type DELETE to confirm.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Input className="max-w-40" value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} aria-label="Type DELETE to confirm" placeholder="DELETE" />
               <Button variant="danger" icon="trash" disabled={confirmDelete !== 'DELETE'} onClick={() => void deleteAll()}>
@@ -178,16 +206,18 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <CloudSyncCard />
+
       <OfflineCard />
 
       <Card>
         <CardHeader title="About and privacy" />
         <div className="space-y-2 p-4 text-[13px]">
           <p>
-            Senior Backend Academy is a static site. It has no server, no accounts and no analytics. All progress stays in this browser until you export it. Code you write in the Code Lab runs inside this tab, on engines served by this site. Free-text answers are never graded automatically.
+            Senior Backend Academy is a static site. It has no analytics. By default all progress stays in this browser until you export it. Where the site offers cloud sync, signing in is optional, and nothing is uploaded until you turn sync on (see Cloud sync above). Code you write in the Code Lab runs inside this tab, on engines served by this site. Free-text answers are never graded automatically.
           </p>
           <p>
-            If this site is published (for example on GitHub Pages), <strong>anyone with the address can open it</strong>, even when the source repository is private. There is no login, because a client-side password on a static site would not protect anything. Do not
+            If this site is published (for example on GitHub Pages), <strong>anyone with the address can open it</strong>, even when the source repository is private. The optional sign-in protects your synced progress, not the site: there is no password on the site itself, because a client-side password on a static site would not protect anything. Do not
             put confidential information in notes if the site is public: notes stay in your browser, but the site itself is not access-controlled.
           </p>
           <p>

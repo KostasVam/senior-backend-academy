@@ -8,6 +8,7 @@ import { mergeSnapshots } from '@/domain/persistence/exportImport'
 import { authClient } from './auth'
 import * as recovery from './recovery'
 import { supabaseRemote, type BackupInfo } from './remote'
+import { resolveConflict, type Resolution } from './resolve'
 import { exclusive, startScheduler, stopScheduler, syncNow } from './scheduler'
 import { signOut } from './session'
 import { setSyncStatus } from './status'
@@ -48,7 +49,7 @@ export async function resetCloud(options: { keepBackup: boolean; clearLocal: boo
   const p = profile()
   stopScheduler()
   await exclusive(p, () => recovery.resetCloud(currentAdapter().adapter, remote(), { ...options, empty }))
-  setSyncStatus({ state: 'disabled', conflicts: 0, revision: undefined, message: undefined })
+  setSyncStatus({ enabled: false, state: 'disabled', conflicts: 0, revision: undefined, message: undefined })
 }
 
 /**
@@ -67,7 +68,23 @@ export async function deleteCloudData(): Promise<void> {
   const p = profile()
   stopScheduler()
   await exclusive(p, () => recovery.deleteCloudData(currentAdapter().adapter, remote()))
-  setSyncStatus({ state: 'disabled', conflicts: 0, revision: undefined, lastSyncAt: undefined, message: undefined })
+  setSyncStatus({
+    enabled: false,
+    state: 'disabled',
+    conflicts: 0,
+    revision: undefined,
+    lastSyncAt: undefined,
+    message: undefined,
+  })
+}
+
+/** Applies the learner's choice for one conflict; the next sync uploads it. */
+export async function resolve(key: string, choice: Resolution): Promise<void> {
+  const p = profile()
+  await exclusive(p, () => resolveConflict(currentAdapter().adapter, key, choice))
+  const { sync } = await currentAdapter().adapter.readForSync()
+  setSyncStatus({ conflicts: sync.conflicts.length, state: sync.conflicts.length ? 'conflict' : 'pending' })
+  if (!sync.conflicts.length) void syncNow()
 }
 
 /**

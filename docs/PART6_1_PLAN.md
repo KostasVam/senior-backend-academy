@@ -53,7 +53,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | Done |
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | Done |
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | Done |
-| P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | |
+| P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | Done |
 | P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | |
 | P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | |
 
@@ -303,6 +303,44 @@ wiring is in P6.1.8.
 - Against the local stack: restore keeps later attempts and reaches the second device; reset stops
   the stale device; cloud deletion; account deletion, checked with the admin client.
 
+## P6.1.8 decisions
+
+**Settings > Cloud sync** (`src/features/sync/CloudSyncCard.tsx`) sits between "Your data" and
+Offline. It imports no Supabase code: every action loads the signed-in modules on demand. It shows:
+- A site without a configuration says so, and points to export and import.
+- Before sign-in: what is stored, what is not, who can read it (including the database
+  operator), "not end-to-end encrypted", and the learner's controls (`SyncPrivacy.tsx`).
+- A first sign-in shows the profile choice with a summary of the local data.
+- An account profile shows its state in words, the last sync and the revision, a link to the
+  conflicts, and consent before the first upload ("Upload and turn on sync").
+- After a reset from another device: "Upload this device's progress" or "Keep it only here".
+- Backups: list, download as a portable file, merge, restore (with an inline confirmation).
+- Reset and deletion, each confirmed by typing a word; sign-out, optionally removing the local
+  copy.
+
+**Settings import and deletion**
+- In a synced profile, "Replace" uses `replaceEverywhere`, and "Delete everything" resets the
+  cloud with `clearLocal`.
+- Without this, the next sync would bring the old history back.
+- The About text no longer says "no accounts". The Code Lab text no longer says the app has no
+  server; it still says code is never sent to one.
+
+**Indicator** (`SyncIndicator.tsx`)
+- It appears in the sidebar footer and in the mobile header, for a signed-in profile only.
+- It shows an icon with text (never colour alone) and is announced politely.
+- It links to the conflicts or to Settings.
+
+**Conflict review** (`#/sync/conflicts`, `ConflictsPage.tsx`, `src/app/sync/resolve.ts`)
+- Each conflict shows both versions of the fields in conflict.
+- Choices: keep this device's version, keep the other device's, use the combined version (when
+  the merge proposed one), keep both (stories, and notes combined into one), or decide later.
+- A choice that discards this device's version stores a local backup first.
+- A delete-versus-edit choice of "delete" writes a tombstone.
+
+**Tests**
+- Resolution unit tests, and an integration test of every screen state and of the conflicts route.
+- The accessibility (axe) and smoke e2e suites pass on Chromium.
+
 ## Continuation point
 
-The next package is P6.1.8 (the interface).
+The next package is P6.1.9 (multi-device end-to-end tests, performance and storage measurements).

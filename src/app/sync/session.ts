@@ -78,10 +78,15 @@ async function restore(): Promise<void> {
   }
   const { sync } = await currentAdapter().adapter.readForSync()
   if (!sync.meta?.enabled) {
-    setSyncStatus({ state: valid === 'offline' ? 'offline' : 'disabled', conflicts: sync.conflicts.length })
+    setSyncStatus({
+      enabled: false,
+      state: valid === 'offline' ? 'offline' : 'disabled',
+      conflicts: sync.conflicts.length,
+    })
     return
   }
   setSyncStatus({
+    enabled: true,
     state: valid === 'offline' ? 'offline' : 'pending',
     lastSyncAt: sync.meta.lastSyncAt,
     revision: sync.meta.revision,
@@ -96,7 +101,10 @@ async function restore(): Promise<void> {
  */
 export async function enableSync(): Promise<void> {
   const outcome = await syncNow({ consent: true })
-  if (outcome && outcome.kind !== 'auth-required' && outcome.kind !== 'needs-consent') startScheduler()
+  if (outcome && outcome.kind !== 'auth-required' && outcome.kind !== 'needs-consent') {
+    setSyncStatus({ enabled: true })
+    startScheduler()
+  }
 }
 
 /** Stops syncing this profile. Local progress and the cloud copy are both kept. */
@@ -108,7 +116,7 @@ export async function disableSync(): Promise<void> {
     if (!sync.meta) break
     if (await adapter.commitSync(generation, { meta: { ...sync.meta, enabled: false }, pending: undefined })) break
   }
-  setSyncStatus({ state: 'disabled', message: undefined })
+  setSyncStatus({ enabled: false, state: 'disabled', message: undefined })
 }
 
 export async function signIn(): Promise<void> {
@@ -138,6 +146,7 @@ export async function signOut(removeLocalCopy: boolean): Promise<void> {
   await leaveAccount(removeLocalCopy)
   setSyncStatus({
     account: undefined,
+    enabled: undefined,
     state: 'local-only',
     message: undefined,
     conflicts: 0,
