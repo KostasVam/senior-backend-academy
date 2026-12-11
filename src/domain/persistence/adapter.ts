@@ -3,7 +3,18 @@
  * IndexedDB implementation can be swapped for the in-memory one in tests and
  * when the browser refuses persistent storage (some private-browsing modes).
  */
-import type { Attempt, DesignWorkspace, ItemState, LearningEvent, ProjectWorkspace, SessionRecord, Settings, Story } from '@/domain/types'
+import type { Tombstone } from '@/domain/sync/merge'
+import type { SyncPatch, SyncRecords } from '@/domain/sync/state'
+import type {
+  Attempt,
+  DesignWorkspace,
+  ItemState,
+  LearningEvent,
+  ProjectWorkspace,
+  SessionRecord,
+  Settings,
+  Story,
+} from '@/domain/types'
 
 /** Version of the persisted data shape. Bump it together with a migration in migrations.ts. */
 export const DATA_VERSION = 5
@@ -31,17 +42,29 @@ export interface PersistenceAdapter {
   /** Events are immutable, like attempts. */
   putEvents(events: readonly LearningEvent[]): Promise<void>
   putSession(session: SessionRecord): Promise<void>
-  deleteSession(id: string): Promise<void>
+  /** Deletes; the tombstone (kept in the sync store, never exported) stops a stale device restoring it. */
+  deleteSession(id: string, tombstone?: Tombstone): Promise<void>
   putItemState(state: ItemState): Promise<void>
   putDesign(workspace: DesignWorkspace): Promise<void>
-  deleteDesign(id: string): Promise<void>
+  deleteDesign(id: string, tombstone?: Tombstone): Promise<void>
   putProject(workspace: ProjectWorkspace): Promise<void>
-  deleteProject(id: string): Promise<void>
+  deleteProject(id: string, tombstone?: Tombstone): Promise<void>
   /** Stories are few and small, so the whole list is written at once. */
-  putStories(stories: readonly Story[]): Promise<void>
+  putStories(stories: readonly Story[], tombstones?: readonly Tombstone[]): Promise<void>
   putSettings(settings: Settings): Promise<void>
   /** Replaces all data in one transaction. */
   replaceAll(snapshot: Snapshot): Promise<void>
   /** Keeps a copy of the data as it was before a migration (the last two are retained). */
   backup(raw: unknown): Promise<void>
+  /**
+   * Part 6.1. Reads learner data, the write generation and the sync state in one consistent
+   * read. Every learner-data write above increments the generation in the same transaction.
+   */
+  readForSync(): Promise<{ snapshot: Snapshot; generation: number; sync: SyncRecords }>
+  /**
+   * Writes sync state and, when `snapshot` is given, replaces the learner data with it, all in one
+   * transaction, and only if no learner write happened since `expectedGeneration` was read.
+   * Returns false (writing nothing) when one did. Sync writes do not change the generation.
+   */
+  commitSync(expectedGeneration: number, sync: SyncPatch, snapshot?: Snapshot): Promise<boolean>
 }

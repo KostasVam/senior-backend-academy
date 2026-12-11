@@ -14,12 +14,25 @@ import { loadContent, loadMeta, buildIndex, type ContentIndex, type MetaIndex } 
 import { projectMeta } from '@/content/meta'
 import { now } from '@/domain/clock'
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
-import { IndexedDbAdapter } from '@/domain/persistence/idb'
+import { databaseName, IndexedDbAdapter } from '@/domain/persistence/idb'
+import { tombstoneFor } from '@/domain/sync/merge'
+import { activeProfile } from './profile'
 import { MemoryAdapter } from '@/domain/persistence/memory'
 import { migrateSnapshot } from '@/domain/persistence/migrations'
 import { derive, type Derived } from '@/domain/replay'
 import { timedAsync } from '@/domain/perf'
-import { DEFAULT_SETTINGS, type Attempt, type DesignWorkspace, type ItemState, type LearningEvent, type ProjectWorkspace, type SessionRecord, type Settings, type Story, type Theme } from '@/domain/types'
+import {
+  DEFAULT_SETTINGS,
+  type Attempt,
+  type DesignWorkspace,
+  type ItemState,
+  type LearningEvent,
+  type ProjectWorkspace,
+  type SessionRecord,
+  type Settings,
+  type Story,
+  type Theme,
+} from '@/domain/types'
 
 export interface AppState {
   status: 'loading' | 'ready' | 'error'
@@ -65,11 +78,28 @@ export const useApp = create<AppState>(() => ({
 }))
 
 let adapter: PersistenceAdapter = new MemoryAdapter()
+/** The local profile open now: undefined for the anonymous profile, otherwise the account id. */
+let openProfileId: string | undefined
+
+/** The adapter of the open profile, for the sync engine. */
+export function currentAdapter(): { adapter: PersistenceAdapter; profile: string | undefined } {
+  return { adapter, profile: openProfileId }
+}
+
+const inFlight = new Set<Promise<void>>()
 
 function persist(write: Promise<void>): void {
-  write.catch((error: unknown) => {
+  const tracked = write.catch((error: unknown) => {
     useApp.setState({ saveError: error instanceof Error ? error.message : 'The browser refused to save.' })
   })
+  inFlight.add(tracked)
+  void tracked.finally(() => inFlight.delete(tracked))
+}
+
+/** Flushes debounced writes and waits until every write started so far has finished. */
+export async function writesSettled(): Promise<void> {
+  flushWrites()
+  while (inFlight.size) await Promise.all([...inFlight])
 }
 
 function applySnapshot(snapshot: Snapshot): void {
@@ -102,7 +132,9 @@ export function currentSnapshot(): Snapshot {
 
 export function applyTheme(theme: Theme): void {
   if (typeof document === 'undefined') return
-  const dark = theme === 'dark' || (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
+  const dark =
+    theme === 'dark' ||
+    (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
   try {
     localStorage.setItem('sba-theme', theme)
@@ -145,15 +177,19 @@ export function ensureContent(): Promise<ContentIndex | null> {
 }
 
 /** Loads start-up content and stored progress. Safe to call more than once in tests with explicit arguments. */
-export async function bootstrap(options: { adapter?: PersistenceAdapter; content?: ContentIndex } = {}): Promise<void> {
+export async function bootstrap(
+  options: { adapter?: PersistenceAdapter; content?: ContentIndex; profile?: string } = {},
+): Promise<void> {
   try {
     const meta = options.content ? metaOf(options.content) : await timedAsync('content', loadMeta)
     const stored = await timedAsync('persistence', async () => {
       if (options.adapter) {
         adapter = options.adapter
+        openProfileId = options.profile
       } else {
+        openProfileId = activeProfile()
         try {
-          adapter = await IndexedDbAdapter.open()
+          adapter = await IndexedDbAdapter.open(databaseName(openProfileId))
         } catch {
           adapter = new MemoryAdapter()
         }
@@ -169,7 +205,13 @@ export async function bootstrap(options: { adapter?: PersistenceAdapter; content
     }
     applySnapshot(snapshot)
     applyTheme(snapshot.settings.theme)
-    useApp.setState({ status: 'ready', meta, content: options.content ?? useApp.getState().content, storage: adapter.kind, error: null })
+    useApp.setState({
+      status: 'ready',
+      meta,
+      content: options.content ?? useApp.getState().content,
+      storage: adapter.kind,
+      error: null,
+    })
   } catch (error) {
     useApp.setState({ status: 'error', error: error instanceof Error ? error.message : String(error) })
   }
@@ -233,6 +275,7 @@ export function saveSession(session: SessionRecord): SessionRecord {
 }
 
 export function deleteSession(id: string): void {
+  const removed = useApp.getState().sessions[id]
   useApp.setState((s) => {
     const { [id]: _removed, ...rest } = s.sessions
     return { sessions: rest }
@@ -242,7 +285,7 @@ export function deleteSession(id: string): void {
     clearTimeout(pending.timer)
     pendingWrites.delete(`session:${id}`)
   }
-  persist(adapter.deleteSession(id))
+  persist(adapter.deleteSession(id, removed && tombstoneFor('session', removed, now())))
 }
 
 function patchItemState(itemId: string, patch: Partial<Omit<ItemState, 'itemId' | 'updatedAt'>>): void {
@@ -265,7 +308,9 @@ export function setReport(itemId: string, text: string, rev?: number): void {
   const previous = useApp.getState().itemState[itemId] ?? { itemId, bookmarked: false, updatedAt: 0 }
   const { report: _old, ...rest } = previous
   const trimmed = text.trim()
-  const next: ItemState = trimmed ? { ...rest, report: { text: trimmed, at: now(), ...(rev !== undefined && { rev }) }, updatedAt: now() } : { ...rest, updatedAt: now() }
+  const next: ItemState = trimmed
+    ? { ...rest, report: { text: trimmed, at: now(), ...(rev !== undefined && { rev }) }, updatedAt: now() }
+    : { ...rest, updatedAt: now() }
   useApp.setState((s) => ({ itemState: { ...s.itemState, [itemId]: next } }))
   persist(adapter.putItemState(next))
 }
@@ -285,6 +330,7 @@ export function saveDesign(workspace: DesignWorkspace): DesignWorkspace {
 }
 
 export function deleteDesign(id: string): void {
+  const removed = useApp.getState().designs[id]
   useApp.setState((s) => {
     const { [id]: _removed, ...rest } = s.designs
     return { designs: rest }
@@ -294,7 +340,7 @@ export function deleteDesign(id: string): void {
     clearTimeout(pending.timer)
     pendingWrites.delete(`design:${id}`)
   }
-  persist(adapter.deleteDesign(id))
+  persist(adapter.deleteDesign(id, removed && tombstoneFor('design', removed, now())))
 }
 
 export function saveProject(workspace: ProjectWorkspace): ProjectWorkspace {
@@ -309,6 +355,7 @@ export function saveProject(workspace: ProjectWorkspace): ProjectWorkspace {
 
 /** Removes a project workspace. Its learning events stay: raw history is never discarded. */
 export function deleteProject(id: string): void {
+  const removed = useApp.getState().projects[id]
   useApp.setState((s) => {
     const { [id]: _removed, ...rest } = s.projects
     return { projects: rest }
@@ -318,20 +365,35 @@ export function deleteProject(id: string): void {
     clearTimeout(pending.timer)
     pendingWrites.delete(`project:${id}`)
   }
-  persist(adapter.deleteProject(id))
+  persist(adapter.deleteProject(id, removed && tombstoneFor('project', removed, now())))
 }
 
 /** Creates or replaces a story. */
 export function saveStory(story: Story): Story {
   const next = { ...story, updatedAt: now() }
-  useApp.setState((s) => ({ stories: s.stories.some((x) => x.id === next.id) ? s.stories.map((x) => (x.id === next.id ? next : x)) : [...s.stories, next] }))
-  schedule('stories', () => persist(adapter.putStories(useApp.getState().stories)))
+  useApp.setState((s) => ({
+    stories: s.stories.some((x) => x.id === next.id)
+      ? s.stories.map((x) => (x.id === next.id ? next : x))
+      : [...s.stories, next],
+  }))
+  schedule('stories', writeStories)
   return next
 }
 
+/** Story deletions waiting for the debounced story write, which records their tombstones. */
+let deletedStories: ReturnType<typeof tombstoneFor>[] = []
+
 export function deleteStory(id: string): void {
+  const removed = useApp.getState().stories.find((x) => x.id === id)
+  if (removed) deletedStories.push(tombstoneFor('story', removed, now()))
   useApp.setState((s) => ({ stories: s.stories.filter((x) => x.id !== id) }))
-  schedule('stories', () => persist(adapter.putStories(useApp.getState().stories)))
+  schedule('stories', writeStories)
+}
+
+function writeStories(): void {
+  const tombstones = deletedStories
+  deletedStories = []
+  persist(adapter.putStories(useApp.getState().stories, tombstones))
 }
 
 /** Patch the settings. An explicit `undefined` clears an optional setting. */
@@ -348,13 +410,34 @@ export function updateSettings(patch: { [K in keyof Settings]?: Settings[K] | un
 export async function replaceAllData(snapshot: Snapshot): Promise<void> {
   for (const { timer } of pendingWrites.values()) clearTimeout(timer)
   pendingWrites.clear()
+  deletedStories = []
   await adapter.replaceAll(snapshot)
   applySnapshot(snapshot)
   applyTheme(snapshot.settings.theme)
 }
 
+/**
+ * Shows what is stored now, after a sync applied changes in this tab or another one. Pending
+ * debounced writes are flushed first, so they are part of what is stored.
+ */
+export async function reloadFromStorage(): Promise<void> {
+  await writesSettled()
+  const { snapshot } = await adapter.readForSync()
+  applySnapshot(snapshot)
+}
+
 export function emptySnapshot(): Snapshot {
-  return { dataVersion: DATA_VERSION, attempts: [], sessions: [], itemState: [], designs: [], stories: [], events: [], projects: [], settings: { ...DEFAULT_SETTINGS } }
+  return {
+    dataVersion: DATA_VERSION,
+    attempts: [],
+    sessions: [],
+    itemState: [],
+    designs: [],
+    stories: [],
+    events: [],
+    projects: [],
+    settings: { ...DEFAULT_SETTINGS },
+  }
 }
 
 // --- hooks -----------------------------------------------------------------
@@ -378,7 +461,9 @@ export function useContentIfLoaded(): ContentIndex | null {
   return useApp((s) => s.content)
 }
 
-let derivedCache: { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived } | undefined
+let derivedCache:
+  | { content: MetaIndex; attempts: Attempt[]; interviewDate: string | undefined; bucket: number; value: Derived }
+  | undefined
 
 /** Progress derived from the attempt history. Recomputed when attempts change, and every ten minutes. */
 export function getDerived(): Derived {
@@ -387,7 +472,14 @@ export function getDerived(): Derived {
   const t = now()
   const bucket = Math.floor(t / 600_000)
   const c = derivedCache
-  if (c && c.content === s.meta && c.attempts === s.attempts && c.interviewDate === s.settings.interviewDate && c.bucket === bucket) return c.value
+  if (
+    c &&
+    c.content === s.meta &&
+    c.attempts === s.attempts &&
+    c.interviewDate === s.settings.interviewDate &&
+    c.bucket === bucket
+  )
+    return c.value
   const value = derive(s.meta, s.attempts, s.settings.interviewDate, t)
   derivedCache = { content: s.meta, attempts: s.attempts, interviewDate: s.settings.interviewDate, bucket, value }
   return value

@@ -47,7 +47,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | --- | --- | --- |
 | P6.1.0 | Baseline audit, architecture, threat model, this plan | Done |
 | P6.1.1 | Pure sync domain: three-way merge, tombstones, settings split, envelope; unit and property tests | Done |
-| P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | |
+| P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | Done |
 | P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | |
 | P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | |
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | |
@@ -80,6 +80,31 @@ until they are listed.
 **Conflicts.** The merge result keeps this device's copy, or the edited copy for delete against
 edit. The conflict holds the other copy and a proposed combination of the compatible changes.
 
+## P6.1.2 decisions
+
+**The data version stays 5.** The portable snapshot is unchanged. The `sync` store, the `generation`
+counter and the profile record are device-side state that exports never include. The golden
+exports of versions 1 to 5 still import unchanged, and no new fixture is needed.
+
+**Store changes**
+- IndexedDB moves to structure version 4, adding the `sync` store. Older structures upgrade in
+  place and keep every record (tested from structure versions 1, 2 and 3).
+- Every learner-data write increments `kv.generation` in its own transaction.
+- `readForSync` reads the data, the generation and the sync state in one read transaction.
+- `commitSync` writes a sync result in one transaction. It aborts if the generation moved,
+  because that means a learner write happened in between.
+
+**Store behaviour (`src/app/store.ts`)**
+- Deletions of sessions, designs, projects and stories record content-hash tombstones.
+- `writesSettled()` waits for debounced and in-flight writes.
+- `reloadFromStorage()` shows what is stored after a sync, whether that sync ran in this tab or
+  another.
+
+**Profiles**
+- `src/app/profile.ts` reads `localStorage['sba-profile']`. A damaged or unknown record falls back
+  to the anonymous profile.
+- `bootstrap` opens `databaseName(activeProfile())`.
+
 ## Continuation point
 
-The next package is P6.1.2.
+The next package is P6.1.3.
