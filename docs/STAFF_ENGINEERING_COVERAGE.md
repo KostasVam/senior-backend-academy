@@ -48,11 +48,16 @@ Terms: **taught** means a primer, lesson or question explanation develops it bey
 | Technical debt prioritisation | Taught and assessed | `question:leadership-delivery-003`, `question:leadership-ownership-004`, `lesson:engineering-refactoring-and-code-review`, `flashcard:concept-arch-technical-debt-quadrant`. Single-team scope (`GAP-STAFF-PORTFOLIO`). |
 | Business impact | Mentioned, assessed in narrative | `question:leadership-collab-007` (translate to money, customers, risk, time), "measured result" rubric lines, `question:sre-incidents-008`. Taught as one primer bullet. |
 | Engineering productivity | Mentioned only | `question:leadership-ownership-004` (supplied numbers), DORA named in `question:infra-delivery-008`. No diagnosis from data (`GAP-DEL-OUTCOME-METRICS`). |
-| Technical risk | Taught and assessed | `question:leadership-ownership-006`, `-002`, `question:leadership-delivery-005`, `question:sre-incidents-008`. No risk register is produced (`GAP-DEL-PLANNING-EXERCISES`). |
+| Technical risk | Taught and assessed at team scope | `question:leadership-ownership-006`, `-002`, `question:leadership-delivery-005`, `question:sre-incidents-008`. No risk register is produced (`GAP-DEL-PLANNING-EXERCISES`). |
 | Organizational adoption | Assessed once, taught inside that answer | `question:leadership-collab-003`, `interview-scenario:migration-standards`. No adoption plan (`GAP-STAFF-ADOPTION-PLAN`); real adoption is external. |
 | Long-term platform evolution | Partly taught | System evolution is taught well (`design:design-monolith-migration`, `question:arch-styles-009`, `question:arch-boundaries-010`). Platform scope and internal users are mentioned only (`question:infra-delivery-003`, `design:design-notification-platform`; `GAP-STAFF-PLATFORM-STRATEGY`). |
 
-What the staff rubric levels mean in the leadership questions. 23 of the 139 rubric lines are staff-level. They ask for follow-through (a durable record, a lasting mechanism, a second owner, a systemic fix), not for multi-team scope. A learner who satisfies all of them has still described single-team behaviour. The catalogue records that difficulty is not seniority, and the audit does not relabel these lines to raise apparent Staff coverage.
+What the staff rubric levels mean in the leadership questions. 23 of the 139 rubric lines are staff-level. Most ask for follow-through (a durable record, a lasting mechanism, a second owner, a systemic fix), not for multi-team scope. A few are explicitly cross-team:
+- `systemic-learning`: spreading the lesson to other teams;
+- `systemic`: planning dependencies across teams;
+- `exceptions` and `measure`, in the multi-team standards question.
+
+A learner who satisfies the rest has still described single-team behaviour. The catalogue records that difficulty is not seniority, and the audit does not relabel these lines to raise apparent Staff coverage.
 
 Story Bank and mock interview. The Story Bank holds the learner's own five-part stories (situation, task, action, result, reflection) against ten themes. Its checks count words (length, share of action, first person versus "we", a digit in the result); it cannot judge whether a story is true or good, and rehearsals record only duration. The mock interview picks one leadership question as the behavioural block and gives it follow-ups in fixed order (up to three, 120 seconds each); it does not adapt to the answer. Both are rehearsal tools for interviews and are not a record of experience.
 

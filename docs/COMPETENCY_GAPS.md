@@ -15,15 +15,15 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 
 | Gap type | Gaps |
 | --- | --- |
-| G1 Missing topic | 38 |
+| G1 Missing topic | 35 |
 | G2 Tested but not taught | 6 |
 | G3 Taught but not assessed | 9 |
-| G4 Recognition only | 28 |
+| G4 Recognition only | 29 |
 | G5 Theory without implementation | 33 |
 | G6 Theory without production diagnosis | 28 |
 | G7 Happy-path bias | 10 |
 | G8 Insufficient transfer | 14 |
-| G9 Missing architectural judgment | 11 |
+| G9 Missing architectural judgment | 12 |
 | G10 Missing Staff-level scope | 13 |
 | G11 Weak review provenance | 2 |
 | G12 Duplicate or redundant coverage | 0 |
@@ -32,12 +32,12 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 
 ## High
 
-### GAP-CONC-LOCKING-DESIGN-ASSESSMENT: Locking and memory-model competencies are assessed by recognition only; no learner designs a locking scheme
+### GAP-CONC-LOCKING-DESIGN-ASSESSMENT: No question asks for a locking design or a happens-before explanation; locking choices appear only in project work
 
 - **Types:** G4 Recognition only, G9 Missing architectural judgment
 - **Competencies:** C-CONC-LOCKING-DESIGN (Design locking schemes that are correct, deadlock-free and appropriately scoped); C-CONC-SHARED-STATE-AND-RACES (Identify shared mutable state and prevent data races and lost updates in application code); C-CONC-ATOMICITY-VISIBILITY (Reason about atomicity, visibility and ordering under the memory model, including volatile and atomics)
 - **Roles:** mid, senior
-- **Existing coverage:** The densest part of the catalogue: concurrency lesson with worked lost-update example, memory-model and locks-atomics primers, java-thread-interleaving visualizer, and roughly 25 questions that include expert StampedLock and a numeric lock-ceiling estimate.
+- **Existing coverage:** The densest part of the catalogue: concurrency lesson with worked lost-update example, memory-model and locks-atomics primers, java-thread-interleaving visualizer, and roughly 25 questions that include expert StampedLock and a numeric lock-ceiling estimate. Project work: ferry-reservation task locking-adr (choose pessimistic or optimistic locking for the expected contention) and the lru-cache concurrency stage (implement ConcurrentLruCache and choose the lock scope).
 - **Missing dimensions:** C Independent recall, G Design judgment, I Communication
 - **Evidence:** Of the 39 concurrency questions, the open ones are executors-002/008 and coordination-003/009; none asks the learner to design or justify a locking scheme, choose among synchronized, atomics, immutability and confinement, or explain happens-before and safe publication unaided. The locks-atomics and memory-model modules have no open question at all (all items read are single, multi, line-select, ordering, matching, boolean or numeric). The competency LOCKING-DESIGN says "design locking schemes".
 - **Inspected:** `question:concurrency-locks-001`, `question:concurrency-locks-003`, `question:concurrency-locks-004`, `question:concurrency-locks-006`, `question:concurrency-locks-008`, `question:concurrency-locks-009`, `question:concurrency-locks-040`, `question:concurrency-jmm-001`, `question:concurrency-jmm-003`, `question:concurrency-jmm-005`, `question:concurrency-jmm-006`, `question:concurrency-jmm-008`, `lesson:concurrency-synchronization-and-thread-pools`, `primer:concurrency/locks-atomics`, `primer:concurrency/memory-model` (confidence: sampled)
@@ -184,7 +184,7 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Missing dimensions:** G Design judgment, D Applied reasoning, I Communication
 - **Evidence:** Security sections treat threats as bullets inside other designs. No scenario asks for a threat model, a token design with lifetimes and revocation, signing-key rotation or a trust-boundary decomposition as the principal task.
 - **Inspected:** `design:design-monolith-migration`, `design:design-ticket-booking`, `design:design-payment-processing`, `design:design-job-scheduler`, `design:design-interest-accrual-engine`, `design:design-vessel-tracking` (confidence: sampled)
-- **Why this priority:** The security family has strong coverage elsewhere in the question bank but no design-level practice; token and trust design is a common senior interview and review task.
+- **Why this priority:** High: the security family has strong coverage in the question bank but no design-level practice of trust boundaries, token lifetime and key rotation, which the role matrix expects of a Senior engineer designing services.
 - **Intervention:** add-design. Add an identity and access management scenario focused on trust boundaries, token lifetime and revocation, key rotation and a written threat model, not on protocol recitation.
 - **Phase:** 7A; depends on GAP-SEC-OAUTH-OIDC-THIN, GAP-SEC-KEY-ROTATION-NOT-TAUGHT
 - **Done when:** Scenario with variants for session, token and delegated flows; a key-compromise injection; threat-model rubric.
@@ -207,16 +207,16 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Verification:** Capture outputs from a reproduced lab and check commands against man pages. Authoring complexity: medium.
 - **Limitations:** Depends on the incident audit; the diagnostics lesson belongs to another family.
 
-### GAP-DB-MIGRATION-PRACTICE: Schema migration has no registry concept and nothing the learner rehearses
+### GAP-DB-MIGRATION-PRACTICE: Schema migration has no registry concept, and lock queueing under traffic is never observed
 
-- **Types:** G1 Missing topic, G5 Theory without implementation, G6 Theory without production diagnosis
+- **Types:** G6 Theory without production diagnosis
 - **Competencies:** C-DB-SCHEMA-MIGRATION (Plan and execute backward-compatible schema migrations under production traffic)
 - **Roles:** senior
-- **Existing coverage:** primer databases/migrations and eight questions including an open migration plan with a detailed rubric and a line-select migration review.
-- **Missing dimensions:** A Explanation, E Implementation, F Diagnosis
-- **Evidence:** The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson, no visualizer and no exercise on migrations. The open question grades a written plan but the learner never observes lock queues, runs a backfill or rolls back; interview-scenario:migration-standards exists but was not read.
+- **Existing coverage:** primer databases/migrations and eight questions including an open migration plan with a detailed rubric and a line-select migration review. Rehearsal exists: rest-api stage schema (the learner writes the V1 Flyway migration; Hibernate-owned schema is rejected by tests), challenge ch-v2-migration (expand and contract across V2 and V3 while an old instance runs; no tests), and incompatible-migration injections in five designs (double-entry-ledger amount-column-change: expand, dual write, backfill, contract on a large table).
+- **Missing dimensions:** A Explanation, F Diagnosis
+- **Evidence:** The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson and no visualizer on migrations. Rehearsal of writing and planning migrations exists (rest-api stage schema, challenge ch-v2-migration, five incompatible-migration design injections, and the migration-standards interview scenario, which concerns standardising the practice across teams). What no resource shows is the failure mode: a DDL statement queued behind a long transaction and blocking later queries, lock_timeout, or a rollback under traffic. Corrected after the independent model review (docs/PART6_2_REPORT.md).
 - **Inspected:** `primer:databases/migrations`, `question:databases-migrations-001`, `question:databases-migrations-003`, `question:databases-migrations-005`, `question:databases-migrations-040` (confidence: inspected)
-- **Why this priority:** Essential Senior competency with strong written assessment but no concept for the mastery model and no practised scenario, which is where lock-queue outages actually occur.
+- **Why this priority:** High: essential Senior competency. Written and design-level rehearsal exists, but there is no concept for the mastery model and no scenario showing the failure mode (a DDL statement queued behind a long transaction, blocking all later queries) that causes real migration outages. It is also the prerequisite of GAP-INCIDENT-MIGRATION-LOCK-QUEUE and GAP-DESIGN-MIGRATION-THIN.
 - **Intervention:** add-concept, add-incident, add-lesson. Add a schema-migration concept and lesson linking the primer and questions, and a lock-queue incident or project stage where the learner observes blocked queries and applies lock_timeout and expand and contract.
 - **Phase:** 7B
 - **Done when:** The concept links the primer and the eight questions, a flashcard set exists, and one scenario has the learner reading lock waits and choosing the migration steps.
@@ -336,7 +336,7 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Roles:** senior
 - **Existing coverage:** Heap analysis is taught well (java-gc-003 open answer, dominator tree, rising-floor reading in java-gc-013, JFR old-object samples). async-profiler and JFR appear only as bullets in model answers.
 - **Missing dimensions:** A Explanation, B Worked example, F Diagnosis, H Transfer
-- **Evidence:** Grepped all content for flame graph, async-profiler, cProfile, py-spy, pprof, perf record and sampling bias: async-profiler is named only as a one-line follow-up in model answers (java-gc-011 and a JIT question) and the gc primer is silent on CPU profiling. No exhibit shows profiler output, no explanation of sampling, safepoint bias or inclusive versus self time. Python profiling is absent.
+- **Evidence:** Grepped all content for flame graph, async-profiler, cProfile, py-spy, pprof, perf record and sampling bias: async-profiler is named only as a one-line follow-up in model answers (java-gc-011, a JIT question and java-jvm reading-drills) and the gc primer is silent on CPU profiling. No exhibit shows profiler output, no explanation of sampling, safepoint bias or inclusive versus self time. Python profiling is absent.
 - **Inspected:** `primer:java-jvm/gc-diagnostics`, `question:java-gc-003`, `question:java-gc-011`, `question:java-gc-013` (confidence: inspected)
 - **Why this priority:** Profiling a hot path is an essential senior skill and the competency is essential; the heap half is solid but the CPU half that most latency and cost investigations start with is absent.
 - **Intervention:** add-concept, improve-primer, add-transfer-question. Add a concept and primer section for sampling CPU profilers (flame graphs, self versus inclusive time, safepoint bias, allocation profiling with JFR) and one reading-drill question with a text flame-graph exhibit and an open rubric.
@@ -372,21 +372,21 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Inspected:** `question:security-attacks-006`, `question:security-attacks-001`, `question:security-attacks-008`, `question:security-identity-005`, `question:security-identity-002`, `lesson:security-input-and-injection`, `exercise:exercise-py-token-bucket`, `exercise:exercise-py-retry-backoff`, `project:rest-api`, `project:rest-api/create-and-read`, `project:satellite-telemetry/contract` (confidence: inspected)
 - **Why this priority:** Four of the essential or senior competencies in this family are normally expected at mid level and have no implementation dimension at all; the Academy already has an executable exercise format with incorrect implementations that fits small security tasks well.
 - **Intervention:** add-code-exercise. Add four to six small Python exercises using the existing cases and negatives format: verify a signed webhook (HMAC over timestamp and body, constant-time compare, tolerance window, replay set), confine a user-supplied file name to a base directory, build an ORDER BY from an allow-list, check object ownership and tenant scoping in a repository function with cross-tenant negatives, and validate JWT claims (issuer, audience, expiry, algorithm) with an injected clock.
-- **Phase:** 7D
+- **Phase:** 7D; depends on GAP-SEC-TENANT-ISOLATION
 - **Done when:** Each exercise has a runnable reference solution, at least two negatives that model a real vulnerability and fail, and states the vulnerability class it removes; at least one exercise per listed competency.
 - **Verification:** Run the exercise verification script: the solution passes all cases and each negative fails; review the negatives against the OWASP cheat sheets. Authoring complexity: medium.
 - **Limitations:** The exercise runner and harness were not read; Python-only tasks cannot cover Java frameworks such as Spring Security.
 
-### GAP-SEC-TENANT-ISOLATION: Tenant isolation and structural access control are not taught
+### GAP-SEC-TENANT-ISOLATION: Tenant isolation is taught in fragments; no structural treatment across data, caches, queues and jobs
 
-- **Types:** G1 Missing topic, G4 Recognition only
+- **Types:** G4 Recognition only, G9 Missing architectural judgment
 - **Competencies:** C-SEC-AUTHZ-TENANT-ISOLATION (Enforce authorization and tenant isolation at every layer, preventing broken access control)
 - **Roles:** senior, staff
-- **Existing coverage:** Object-level authorization (BOLA) and RBAC versus ABAC are taught in the identity primer and assessed by recognition questions. Tenant scoping, row-level security and negative cross-tenant tests appear only as sentences in the productionImplications of two questions.
-- **Missing dimensions:** A Explanation, B Worked example, C Independent recall, D Applied reasoning, E Implementation, G Design judgment, H Transfer, I Communication
-- **Evidence:** Searched the security modules, primers, lessons and concept registry for tenant isolation. The competency description requires isolation through queries, caches, queues and background jobs, designing a tenant-scoped data access approach and writing tests that attempt cross-tenant access; none of these is taught or assessed. security-identity-005 is a single line-select item about one missing ownership check.
-- **Inspected:** `question:security-identity-005`, `question:security-identity-006`, `question:security-identity-004`, `primer:security/identity-access`, `concept:authentication-and-authorization`, `lesson:security-core-principles` (confidence: inspected)
-- **Why this priority:** Essential Senior competency whose central topic (cross-tenant isolation across layers) is missing; broken access control is the first item in the OWASP ranking the primer cites.
+- **Existing coverage:** Object-level authorization (BOLA) and RBAC versus ABAC are taught in the identity primer and assessed by recognition questions. Tenant scoping, row-level security and negative cross-tenant tests appear only as sentences in the productionImplications of two questions. Further fragments found by the review: design-job-scheduler (tenant-scoped jobs, registered targets, per-tenant quotas, a noisy-neighbour injection with a per-target bulkhead), distsys-scaling-006 (open: tenant placement, dedicated shards, online tenant moves) and the identity-access key points on tenant-scoped data-access APIs.
+- **Missing dimensions:** B Worked example, C Independent recall, E Implementation, H Transfer, I Communication
+- **Evidence:** Searched the security modules, primers, lessons and concept registry, and after the review also designs and other modules. Fragments exist: design-job-scheduler (tenant-scoped jobs, per-tenant quotas, a noisy-neighbour injection), distsys-scaling-006 (tenant placement and moves), identity-access key points on tenant-scoped data access, and two productionImplications sentences. No resource treats isolation structurally across queries, caches, queues, jobs and indexes, or asks for tests that attempt cross-tenant access; security-identity-005 is a single line-select item about one missing ownership check. This gap, GAP-DESIGN-TENANT-ISOLATION (7A) and the tenant stage of GAP-SEC-NO-EXECUTABLE-PRACTICE (7D) form one strand. Corrected after the independent model review (docs/PART6_2_REPORT.md).
+- **Inspected:** `question:security-identity-005`, `question:security-identity-006`, `question:security-identity-004`, `primer:security/identity-access`, `concept:authentication-and-authorization`, `lesson:security-core-principles`, `design:design-job-scheduler`, `question:distsys-scaling-006` (confidence: inspected)
+- **Why this priority:** High: essential Senior competency and the first OWASP category; the fragments do not add up to a method the learner can apply. Teaching comes first in the strand (this gap), then the design, then the executable stage.
 - **Intervention:** extend-concept, improve-primer, add-written-exercise. Add an objective on structural tenant isolation to the authentication-and-authorization concept, a primer section on tenant-scoped data access (scoped repositories, request-scoped tenant context, row-level security as second layer, tenant in cache keys, queue messages and job payloads), and a written exercise reviewing a multi-tenant design for isolation leaks with a rubric.
 - **Phase:** 7A
 - **Done when:** A learner can list at least four places a tenant boundary can leak (query, cache key, queue message, background job, search index, log) and describe one structural control for each, assessed by an open question with a rubric.
@@ -407,7 +407,7 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Done when:** The worked example shows the order of steps and why each is safe, and security-crypto-003 rubric items on rotation are all covered by taught material.
 - **Verification:** Review the steps against the OWASP Secrets Management cheat sheet and a managed secret store documentation; walk through the example against a staged database. Authoring complexity: small.
 
-### GAP-TEST-WRITE-TESTS-NO-PRACTICE: Learners never write tests: case derivation is recognition only and there is no tests-as-answer practice
+### GAP-TEST-WRITE-TESTS-NO-PRACTICE: Learners never write a test in a graded stage or exercise; case derivation is recognition only
 
 - **Types:** G4 Recognition only, G5 Theory without implementation
 - **Competencies:** C-TEST-TEST-DESIGN (Design focused, behaviour-oriented test cases using partitions, boundaries and meaningful assertions); C-TEST-TEST-DOUBLES (Isolate units with appropriate test doubles without over-mocking); C-TEST-PROPERTY-MUTATION-TESTING (Strengthen test suites with property-based and mutation testing); C-TEST-DETERMINISM-FLAKY-TESTS (Keep tests deterministic and diagnose and eliminate flaky tests); C-TEST-FAILURE-INJECTION-TESTING (Test failure behaviour through fault injection and degraded-dependency scenarios); C-TEST-INTEGRATION-CONTRACT-TESTING (Verify integrations with real dependencies and consumer-driven contract tests); C-CONC-CONCURRENCY-TESTING (Test concurrent code for races and liveness with deterministic, stress and fault-injection techniques)
@@ -481,8 +481,8 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Evidence:** Branch by abstraction, parallel run, expand and contract, change data capture and characterization at system scale appear in questions (arch-styles-004 matching assumes the vocabulary) while the primer names only strangler and the rewrite pitfall and the lesson names branch by abstraction and strangler in one bullet. The registry has no concept for them; refactoring-and-technical-debt covers code-level refactoring. No exercise lets the learner write a characterization test or introduce a seam.
 - **Inspected:** `question:arch-styles-004`, `question:arch-styles-005`, `question:arch-boundaries-010`, `question:arch-styles-009`, `lesson:engineering-refactoring-and-code-review`, `primer:architecture-ddd/styles-evolution` (confidence: sampled)
 - **Why this priority:** Important Senior competencies; assessment is strong at the open level, teaching is thin.
-- **Intervention:** add-concept, improve-primer. Add a concept for incremental legacy migration techniques and extend the primer with parallel run, expand and contract and CDC; map the six questions to its objectives.
-- **Phase:** 7D
+- **Intervention:** add-concept, improve-primer. Add a concept for incremental legacy migration techniques and extend the primer with parallel run and CDC (expand and contract is taught by GAP-DB-MIGRATION-PRACTICE and only referenced here); map the six questions to its objectives.
+- **Phase:** 7D; depends on GAP-DB-MIGRATION-PRACTICE
 - **Done when:** Concept objectives cover each technique and every ordering or matching question maps to one.
 - **Verification:** Concept registry validation and review of the primer claims against Fowler and Feathers. Authoring complexity: small.
 
@@ -596,16 +596,16 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Verification:** Reproduce the dumps from a small Java 21 program and check the incident evidence against real jcmd output. Authoring complexity: medium.
 - **Limitations:** No incident was read; the incident auditors may find an existing lab that already does this.
 
-### GAP-CONC-CONCURRENCY-TESTING: Nothing teaches how to test concurrent code for races and liveness
+### GAP-CONC-CONCURRENCY-TESTING: Learners never author a concurrency test, and deterministic interleaving is not taught
 
-- **Types:** G1 Missing topic
+- **Types:** G4 Recognition only, G5 Theory without implementation
 - **Competencies:** C-CONC-CONCURRENCY-TESTING (Test concurrent code for races and liveness with deterministic, stress and fault-injection techniques)
 - **Roles:** senior
-- **Existing coverage:** The testing module teaches asynchronous test hygiene: no sleeps, latches, injected clocks, flaky-test causes, load and stress testing; the memory-model primer warns that "it worked in testing" proves nothing.
-- **Missing dimensions:** A Explanation, B Worked example, D Applied reasoning, E Implementation, F Diagnosis
-- **Evidence:** Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool.
+- **Existing coverage:** The testing module teaches asynchronous test hygiene: no sleeps, latches, injected clocks, flaky-test causes, load and stress testing; the memory-model primer warns that "it worked in testing" proves nothing. The projects explain forced races in context: ferry-reservation stage concurrency (task how-forced: how each supplied test forces two requests onto the contested row), lru-cache experiment remove-the-lock (repeat the stress tests, classify the failures, "a run that passes proves nothing"), and the forced-overlap tests of rate-limiter and rest-api.
+- **Missing dimensions:** B Worked example, E Implementation
+- **Evidence:** Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool. The group that raised this gap did not read the projects; the review found the project material above, so the gap is narrowed from a missing topic to the absence of learner-authored tests and of deterministic interleaving tools (jcstress, Lincheck or a scripted scheduler). Corrected after the independent model review (docs/PART6_2_REPORT.md).
 - **Inspected:** `primer:testing/async-reliability`, `primer:concurrency/memory-model`, `question:testing-async-005`, `question:testing-async-006`, `visualizer:java-thread-interleaving` (confidence: sampled)
-- **Why this priority:** Important rather than essential at Senior, and often learnt on the job; but the topic is absent entirely, so this is a true missing topic.
+- **Why this priority:** Important rather than essential at Senior. Races are explained and forced in four projects, but the learner never writes a test that provokes one, and no material shows how to make a race fail deterministically.
 - **Intervention:** add-lesson, add-code-exercise. Add a lesson on testing concurrent code: repeat and stress with many threads and a start latch, widen race windows with injected yields, deterministic interleaving through a scripted scheduler, liveness checks with timeouts and thread-dump capture, and fault injection for rejection and cancellation. Add one exercise that makes a racy counter fail deterministically with scripted interleavings.
 - **Phase:** 7D
 - **Done when:** A lesson with a worked example that turns a flaky race into a deterministic failing test, and an executable exercise whose negatives include a sleep-based test.
@@ -642,7 +642,7 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Verification:** Diff defects verified by running or reading the code; rubric reviewed against the lesson's guidance. Authoring complexity: small.
 - **Limitations:** Real mentoring outcomes and the reception of feedback cannot be observed.
 
-### GAP-LEAD-ARCH-REVIEW-PRACTICE: Architecture review is practised on the learner's own work, not on someone else's design
+### GAP-LEAD-ARCH-REVIEW-PRACTICE: Others' designs are reviewed only in short open answers; no full design document is reviewed
 
 - **Types:** G5 Theory without implementation, G10 Missing Staff-level scope
 - **Competencies:** C-LEAD-ARCH-REVIEW (Run an architecture review that finds material risk and respects team ownership)
@@ -1090,7 +1090,7 @@ The prioritized gap register of the Part 6.2 audit. Priorities are categorical a
 - **Evidence:** Every plan question is a recognition item over a pasted EXPLAIN output; the learner never runs EXPLAIN, compares plans before and after a change, or designs a minimal index set from a workload (the Senior observable), and redundant-index review is only a primer pitfall. plans-008 (fill-blanks with options) is the closest design item.
 - **Inspected:** `question:databases-plans-002`, `question:databases-plans-003`, `question:databases-plans-008`, `question:databases-plans-009`, `primer:databases/indexing-plans`, `lesson:data-normalization-indexes-and-plans` (confidence: sampled)
 - **Why this priority:** Essential competencies with strong diagnosis material; the gap is verification by measurement and workload-level design.
-- **Intervention:** add-code-exercise, add-written-exercise. Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, optionally verified with EXPLAIN on generated data in the browser database.
+- **Intervention:** add-code-exercise, add-written-exercise. Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, verified with EXPLAIN on generated data in the SQL Code Lab, which runs PostgreSQL (PGlite) in the browser.
 - **Phase:** 7D
 - **Done when:** The learner measures a plan before and after, and an open item grades redundant versus useful indexes.
 - **Verification:** Run EXPLAIN on the reference data and confirm the plan shape is stable across runs. Authoring complexity: medium.

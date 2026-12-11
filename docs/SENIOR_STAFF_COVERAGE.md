@@ -21,41 +21,56 @@ the competency catalogue in `docs/COMPETENCY_FRAMEWORK.md`. The detailed records
   (organizational application) is "requires external professional experience" wherever it
   applies: 93 competencies. The Academy can rehearse that dimension but not observe it.
 - **How confident each record is.**
-  - *Inspected* means the auditor read all the resources behind the record.
-  - *Sampled* means the record rests partly on a sample or on excerpt-level reading (see
+  - *Inspected* means every resource behind the record was read, at least as an excerpt of its
+    prompt, answer and rubric. Long prompts, explanations and exhibits may have been cut at a
+    length limit, which each group's method below states.
+  - *Sampled* means the record rests on a subset of the relevant resources (see
     "What was inspected").
   - No record is automated-only.
   - Mappings marked `automated` (from concept links or titles only) are never counted as
     coverage.
-- **Who reviewed it.** Model agents did the audit, and a separate model reviewed it
-  (`docs/PART6_2_REPORT.md`). No human has reviewed it.
+- **Who reviewed it.** Model agents did the audit. A separate model reviewed it, and its
+  findings and the corrections are listed in `docs/PART6_2_REPORT.md`. No human has reviewed it.
+- **Rules the data must satisfy.** `npm run audit:competencies` rejects:
+  - a closed question (single, multiple choice, boolean, matching, ordering, line selection,
+    numeric) counted as independent recall (C);
+  - implementation (E) from anything but a project or an exercise;
+  - a mapped dimension whose state is missing or not applicable;
+  - a strong state (taught, assessed, practised, implementation) with no mapping that supports
+    it.
+
+  These rules were added after the review found the data broke them.
 
 ## Findings
 
 ### Overall
 
 The Academy explains and assesses well:
-- 112 of 164 competencies are substantively taught.
-- 142 of 165 have applied-reasoning assessment.
-- 111 of 162 have written answers checked against a rubric.
+- 110 of 164 competencies are substantively taught.
+- 135 of 165 have applied-reasoning assessment. This includes closed scenario questions.
+- 107 of 163 have written answers that the learner self-assesses against a rubric. The
+  application grades none of them.
 
 It is weaker in four places:
 
 | Area | Count | Notes |
 | --- | --- | --- |
-| Executable practice (E) | 35 of 120 applicable | |
-| Realistic diagnosis (F) | 22 of 138 applicable | Diagnosis is strong where it exists, in the ten incidents. |
-| Worked examples (B) | 61 of 159 substantive | |
-| Transfer to a sufficiently different context (H) | 49 of 153 | |
+| Executable practice (E) | 38 of 120 applicable | Many are partial; each mapping states its limits. |
+| Realistic diagnosis (F) | 21 of 138 applicable | Diagnosis is strong where it exists, in the ten incidents. |
+| Worked examples (B) | 58 of 159 substantive | |
+| Transfer to a sufficiently different context (H) | 43 of 155 | |
 
-Many competencies are assessed only by recognition items (single choice, matching, ordering).
-The audit records those as introduced, not as independent recall.
+Many competencies are assessed mostly by recognition items (single choice, matching, ordering).
+Those items never count as independent recall (C). Independent recall comes only from open
+questions, fill-in items, flashcards and practical work, and the validator enforces this.
 
 ### By role
 
 - **Senior.** Essential Senior material (databases, messaging, concurrency, Spring, reliability)
   is broadly present. The confirmed gaps are mostly in practice, not in topics:
-  - running a migration under traffic (`GAP-DB-MIGRATION-PRACTICE`);
+  - seeing a migration block production (`GAP-DB-MIGRATION-PRACTICE`). Writing a migration
+    and planning expand and contract are already rehearsed in `rest-api` and five design
+    injections;
   - writing tests (`GAP-TEST-WRITE-TESTS-NO-PRACTICE`);
   - designing locks (`GAP-CONC-LOCKING-DESIGN-ASSESSMENT`);
   - profiling (`GAP-PERF-CPU-PROFILING`);
@@ -65,12 +80,18 @@ The audit records those as introduced, not as independent recall.
   32 of the 81 essential competencies carry at least one high-priority gap. None was judged
   critical, because every essential topic has at least some teaching and assessment.
 - **Lead.** Decisions, disagreement, influence and review are taught and assessed, but only as
-  narrated answers. The learner never writes an RFC, a stakeholder note or review feedback, and
-  never reviews someone else's design (`GAP-LEAD-*`).
-- **Staff.** Modernization, build versus buy and standards have reasoning coverage. Strategy,
+  narrated answers. The learner never writes an RFC, a stakeholder note or review feedback. Others'
+  designs are reviewed only in short open answers, never as a full document (`GAP-LEAD-*`).
+- **Staff.** Build versus buy and standards are assessed at reasoning level. Modernization is
+  taught but assessed only at team or Senior scope. Strategy,
   organizational constraints, adoption, platform scope, cost and portfolio are missing or only
-  mentioned (`GAP-STAFF-*`). All 23 "staff" rubric lines in the leadership questions describe
-  follow-through within one team. The audit did not relabel them. The organizational outcomes
+  mentioned (`GAP-STAFF-*`). After the review, seven Staff competencies were lowered to
+  "introduced": portfolio, adoption, risk and reliability, modernization, developer
+  productivity, cost, and organizational communication. Their assessments are at team or Senior
+  scope. Most of the 23 "staff" rubric
+  lines in the leadership questions describe follow-through within one team. A few are explicitly
+  cross-team: spreading a lesson to other teams, planning dependencies across teams, and the
+  exceptions and measures of a multi-team standard. The audit did not relabel them. The organizational outcomes
   of Staff work need workplace evidence (`GAP-STAFF-WORKPLACE-EVIDENCE`).
 
 ### Previously reported gaps, re-checked against the content
@@ -102,11 +123,25 @@ Two capstones do not fit their tracks:
 
 These were not fixed, to keep the catalogue stable for this audit. They are recorded for the
 next revision:
-- **Too broad, cover two things each:**
+- **Too broad:**
   - `C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY` (saga recovery and multi-region);
   - `C-LANG-PYTHON-EXECUTION-AND-ITERATION`;
-  - `C-SEC-SECURE-CODING`.
-- **Strongly overlapping:** `C-REL-ROOT-CAUSE-ANALYSIS` and `C-REL-POSTMORTEM-LEARNING`.
+  - `C-SEC-SECURE-CODING`;
+  - `C-SD-OPERABILITY-SECURITY-COST` (three capabilities);
+  - `C-STAFF-RISK-RELIABILITY`;
+  - `C-REL-RESILIENCE-PATTERNS` (seven mechanisms).
+- **Overlapping across families.** Shared mappings count in both families of each set, so the
+  dimension tables count that coverage twice. The review found:
+  - `C-REL-ROOT-CAUSE-ANALYSIS` and `C-REL-POSTMORTEM-LEARNING`;
+  - `C-NET-TIMEOUTS-RETRIES`, `C-REL-RESILIENCE-PATTERNS` and `C-SD-FAILURE-BOUNDARIES`;
+  - `C-CONC-BACKPRESSURE-AND-OVERLOAD` and `C-MSG-BACKPRESSURE-LAG`;
+  - `C-LEAD-REVIEW` and `C-TEST-CODE-REVIEW-PRACTICE`;
+  - `C-PERF-THREAD-DUMP-SATURATION` and `C-CONC-DEADLOCK-DIAGNOSIS`;
+  - `C-LEAD-DECISIONS`, `C-ARCH-ADR-DECISIONS` and `C-SD-TRADEOFF-COMMUNICATION`;
+  - `C-DEL-MIGRATION-ROLLOUT`, `C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK` and
+    `C-DB-SCHEMA-MIGRATION`.
+
+  The next catalogue revision should merge each set or state the boundary in `families.json`.
 - **Caching:** caching strategy is part of `C-SD-STORAGE-CHOICES` rather than a competency of its
   own.
 - **Missing concepts:** several competencies have no concept in the registry. Examples are
@@ -233,15 +268,15 @@ Summary per question of the specification (section 49). Each line counts compete
 
 | Question | Dimension | States counted | Competencies | Not inspected |
 | --- | --- | --- | --- | --- |
-| Substantively taught | A Explanation | Substantively taught | 112 of 164 | 0 |
-| Worked example available | B Worked example | Substantively taught | 61 of 159 | 0 |
-| Independently recalled or explained | C Independent recall | Independently assessed | 110 of 157 | 0 |
-| Applied reasoning | D Applied reasoning | Independently assessed or Practised in a realistic scenario | 142 of 165 | 0 |
-| Implementation opportunity | E Implementation | Implementation opportunity available | 35 of 120 | 0 |
-| Diagnosis in a realistic scenario | F Diagnosis | Practised in a realistic scenario | 22 of 138 | 0 |
-| Design judgment | G Design judgment | Independently assessed or Practised in a realistic scenario | 82 of 148 | 0 |
-| Transfer | H Transfer | Independently assessed or Practised in a realistic scenario | 49 of 153 | 0 |
-| Written communication | I Communication | Independently assessed or Practised in a realistic scenario | 111 of 162 | 0 |
+| Substantively taught | A Explanation | Substantively taught | 110 of 164 | 0 |
+| Worked example available | B Worked example | Substantively taught | 58 of 159 | 0 |
+| Independently recalled or explained | C Independent recall | Independently assessed | 101 of 157 | 0 |
+| Applied reasoning | D Applied reasoning | Independently assessed or Practised in a realistic scenario | 135 of 165 | 0 |
+| Implementation opportunity | E Implementation | Implementation opportunity available | 38 of 120 | 0 |
+| Diagnosis in a realistic scenario | F Diagnosis | Practised in a realistic scenario | 21 of 138 | 0 |
+| Design judgment | G Design judgment | Independently assessed or Practised in a realistic scenario | 79 of 149 | 0 |
+| Transfer | H Transfer | Independently assessed or Practised in a realistic scenario | 43 of 155 | 0 |
+| Written communication | I Communication | Independently assessed or Practised in a realistic scenario | 107 of 163 | 0 |
 | Requires external experience | J Organizational application | Requires external professional experience | 93 of 93 | 0 |
 
 Essential competencies with at least one gap of high or critical priority: 32 of 81. Tested-but-not-taught gaps (G2): 6. Mapping deficiencies (G13): 0 open; the gaps withdrawn during consolidation are listed in the Part 6.2 report.
@@ -250,14 +285,14 @@ Number of competencies in each coverage state, per dimension. States are categor
 
 | State | A Explanation | B Worked example | C Independent recall | D Applied reasoning | E Implementation | F Diagnosis | G Design judgment | H Transfer | I Communication | J Organizational application |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Not applicable | 1 | 6 | 8 | 0 | 45 | 27 | 17 | 12 | 3 | 72 |
-| Missing | 0 | 4 | 4 | 0 | 48 | 44 | 17 | 22 | 38 | 0 |
-| Mentioned only | 7 | 7 | 0 | 0 | 37 | 0 | 0 | 0 | 0 | 0 |
-| Introduced | 45 | 87 | 43 | 23 | 0 | 72 | 49 | 82 | 13 | 0 |
-| Substantively taught | 112 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Independently assessed | 0 | 0 | 110 | 142 | 0 | 0 | 49 | 49 | 107 | 0 |
-| Practised in a realistic scenario | 0 | 0 | 0 | 0 | 0 | 22 | 33 | 0 | 4 | 0 |
-| Implementation opportunity available | 0 | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 0 | 0 |
+| Not applicable | 1 | 6 | 8 | 0 | 45 | 27 | 16 | 10 | 2 | 72 |
+| Missing | 0 | 3 | 4 | 0 | 48 | 39 | 14 | 22 | 35 | 0 |
+| Mentioned only | 6 | 7 | 0 | 0 | 34 | 0 | 0 | 0 | 0 | 0 |
+| Introduced | 48 | 91 | 52 | 30 | 0 | 78 | 56 | 90 | 21 | 0 |
+| Substantively taught | 110 | 58 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Independently assessed | 0 | 0 | 101 | 135 | 0 | 0 | 47 | 43 | 103 | 0 |
+| Practised in a realistic scenario | 0 | 0 | 0 | 0 | 0 | 21 | 32 | 0 | 4 | 0 |
+| Implementation opportunity available | 0 | 0 | 0 | 0 | 38 | 0 | 0 | 0 | 0 | 0 |
 | Requires external professional experience | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
 | Not yet inspected | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 

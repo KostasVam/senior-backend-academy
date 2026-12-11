@@ -45,8 +45,7 @@
     "scope": "Relational modelling, SQL, constraints, transactions, MVCC and isolation, locking, indexes and plans, migrations, replication and failover, backup and recovery, and data integrity.",
     "boundaries": "Caching belongs to SD and PERF; Kafka storage to MSG.",
     "sources": [
-      "gitlab-backend",
-      "google-sre-book"
+      "gitlab-backend"
     ]
   },
   {
@@ -54,9 +53,9 @@
     "title": "Distributed systems",
     "scope": "Partial failure, consistency and availability, partitioning, replication, consensus and quorums, logical clocks, coordination, leases and fencing, idempotency, recovery and multi-region trade-offs.",
     "sources": [
-      "google-sre-book",
-      "dropbox-ladder"
-    ]
+      "google-sre-book"
+    ],
+    "boundaries": "The SRE book source supports the topic boundary only (its table of contents was read)."
   },
   {
     "id": "MSG",

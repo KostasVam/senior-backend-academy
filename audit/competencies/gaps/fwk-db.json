@@ -365,7 +365,7 @@
       "add-code-exercise",
       "add-written-exercise"
     ],
-    "proposal": "Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, optionally verified with EXPLAIN on generated data in the browser database.",
+    "proposal": "Add a workload exercise: five queries and a table, learner proposes indexes and justifies write cost, verified with EXPLAIN on generated data in the SQL Code Lab, which runs PostgreSQL (PGlite) in the browser.",
     "acceptance": "The learner measures a plan before and after, and an open item grades redundant versus useful indexes.",
     "verification": "Run EXPLAIN on the reference data and confirm the plan shape is stable across runs.",
     "complexity": "medium",
@@ -379,22 +379,19 @@
   },
   {
     "id": "GAP-DB-MIGRATION-PRACTICE",
-    "title": "Schema migration has no registry concept and nothing the learner rehearses",
+    "title": "Schema migration has no registry concept, and lock queueing under traffic is never observed",
     "types": [
-      "G1",
-      "G5",
       "G6"
     ],
     "competencies": [
       "C-DB-SCHEMA-MIGRATION"
     ],
-    "existing": "primer databases/migrations and eight questions including an open migration plan with a detailed rubric and a line-select migration review.",
+    "existing": "primer databases/migrations and eight questions including an open migration plan with a detailed rubric and a line-select migration review. Rehearsal exists: rest-api stage schema (the learner writes the V1 Flyway migration; Hibernate-owned schema is rejected by tests), challenge ch-v2-migration (expand and contract across V2 and V3 while an old instance runs; no tests), and incompatible-migration injections in five designs (double-entry-ledger amount-column-change: expand, dual write, backfill, contract on a large table).",
     "missing": [
       "A",
-      "E",
       "F"
     ],
-    "evidence": "The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson, no visualizer and no exercise on migrations. The open question grades a written plan but the learner never observes lock queues, runs a backfill or rolls back; interview-scenario:migration-standards exists but was not read.",
+    "evidence": "The competency has concepts: [] and the primer is linked from no concept; there are no flashcards, no lesson and no visualizer on migrations. Rehearsal of writing and planning migrations exists (rest-api stage schema, challenge ch-v2-migration, five incompatible-migration design injections, and the migration-standards interview scenario, which concerns standardising the practice across teams). What no resource shows is the failure mode: a DDL statement queued behind a long transaction and blocking later queries, lock_timeout, or a rollback under traffic. Corrected after the independent model review (docs/PART6_2_REPORT.md).",
     "inspected": [
       "primer:databases/migrations",
       "question:databases-migrations-001",
@@ -403,7 +400,7 @@
       "question:databases-migrations-040"
     ],
     "priority": "high",
-    "rationale": "Essential Senior competency with strong written assessment but no concept for the mastery model and no practised scenario, which is where lock-queue outages actually occur.",
+    "rationale": "High: essential Senior competency. Written and design-level rehearsal exists, but there is no concept for the mastery model and no scenario showing the failure mode (a DDL statement queued behind a long transaction, blocking all later queries) that causes real migration outages. It is also the prerequisite of GAP-INCIDENT-MIGRATION-LOCK-QUEUE and GAP-DESIGN-MIGRATION-THIN.",
     "interventions": [
       "add-concept",
       "add-incident",

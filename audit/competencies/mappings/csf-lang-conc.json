@@ -42,7 +42,6 @@
     "competency": "C-CSF-COMPLEXITY-ANALYSIS",
     "resource": "question:algorithms-complexity-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric answer with no options: total copies of a doubling array (2^20-1), leading to amortized O(1) and contrasting growth by a constant amount.",
@@ -53,7 +52,6 @@
     "competency": "C-CSF-COMPLEXITY-ANALYSIS",
     "resource": "question:algorithms-complexity-003",
     "dimensions": [
-      "C",
       "D",
       "H"
     ],
@@ -91,7 +89,6 @@
     "competency": "C-CSF-COMPLEXITY-ANALYSIS",
     "resource": "question:algorithms-complexity-012",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Contrasts doubling and fixed-chunk growth and separates amortized from expected cost (multi-select).",
@@ -243,7 +240,6 @@
     "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
     "resource": "question:algorithms-structures-014",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Lookup cost in an unbalanced BST fed sorted keys (height, not log n).",
@@ -255,7 +251,6 @@
     "competency": "C-CSF-DATA-STRUCTURE-SELECTION",
     "resource": "question:collections-choice-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Middle insertion cost for ArrayList versus LinkedList (both quadratic in total); refutes \"linked list insertion is O(1)\".",
@@ -426,7 +421,6 @@
     "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
     "resource": "question:algorithms-patterns-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Orders the steps of binary search on the answer with a monotone feasibility check.",
@@ -438,8 +432,7 @@
     "competency": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
     "resource": "question:algorithms-patterns-006",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes a sliding-log rate limiter (half-open window, popleft, do not count rejected requests).",
     "mode": "independent",
@@ -528,7 +521,6 @@
     "competency": "C-CSF-DISCRETE-MATH-REASONING",
     "resource": "question:sysdesign-estimation-010",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric, no options: birthday-bound collision chance for 100,000 random 7-character codes.",
@@ -539,11 +531,11 @@
     "competency": "C-CSF-DISCRETE-MATH-REASONING",
     "resource": "question:sysdesign-modeling-010",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Chooses the complete induction argument for the doubling-copy formula.",
     "mode": "independent",
-    "limits": "Recognition of a proof, not writing one.",
+    "limits": "Recognition of a proof, not writing one. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -562,8 +554,7 @@
     "dimensions": [
       "A",
       "B",
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Why money needs exact decimals, rounding modes, splitting 100.00 three ways without losing a cent, with worked example, guided double-to-cents rounding and an allocate application.",
     "mode": "guided",
@@ -648,7 +639,6 @@
     "competency": "C-CSF-NUMERIC-REPRESENTATION",
     "resource": "question:java-contracts-010",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Expert: IEEE comparison versus Double.equals/compare total order for NaN and signed zero in records.",
@@ -761,7 +751,6 @@
     "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
     "resource": "question:algorithms-patterns-011",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Compares bucketing designs for percentage rollout: stable, even, monotone when p rises, seeded per flag, floorMod; Python hash() is randomised per process.",
@@ -773,11 +762,11 @@
     "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
     "resource": "question:algorithms-structures-012",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Properties a table hash must provide (deterministic, fixed range, even spread, collisions unavoidable).",
     "mode": "independent",
-    "limits": "Recognition format.",
+    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -836,7 +825,7 @@
     "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
     "resource": "exercise:exercise-py-top-k",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Hash-map counting and top-k selection.",
     "mode": "independent",
@@ -873,7 +862,6 @@
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
     "resource": "question:algorithms-complexity-014",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Cache lines, array scan versus list, false sharing of per-thread counters (multi-select).",
@@ -885,18 +873,17 @@
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
     "resource": "question:algorithms-complexity-013",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Orders access latency from registers to the network.",
     "mode": "independent",
-    "limits": "Ordering is recognition.",
+    "limits": "Ordering is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
     "resource": "question:concurrency-locks-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: throughput ceiling is the lower of the lock ceiling (1/2 ms) and the CPU ceiling after splitting a global lock (Amdahl-style).",
@@ -999,7 +986,6 @@
     "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
     "resource": "question:java-runtime-012",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What threads of one process share (address space, descriptors, statics) and own (stack, registers) (multi-select).",
@@ -1021,7 +1007,6 @@
     "competency": "C-CSF-OS-PROCESS-MEMORY-MODEL",
     "resource": "question:python-runtime-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Expert multi-select on fork, spawn and forkserver: what children inherit, locks held by other threads, copy-on-write and refcount writes.",
@@ -1080,11 +1065,11 @@
     "competency": "C-CSF-OS-FILES-IO-DURABILITY",
     "resource": "question:java-runtime-016",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches descriptors 0, 1, 2 and lowest-free allocation.",
     "mode": "independent",
-    "limits": "Matching is recognition.",
+    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1158,22 +1143,22 @@
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
     "resource": "question:networking-transport-023",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Which IPv4 addresses are private, loopback or link-local (multi-select).",
     "mode": "independent",
-    "limits": "Recognition format.",
+    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
     "resource": "question:networking-transport-019",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "What NAT rewrites and stores, and why no inbound connection reaches private hosts.",
     "mode": "independent",
-    "limits": "Recognition format.",
+    "limits": "Recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1202,11 +1187,11 @@
     "competency": "C-CSF-NETWORK-FOUNDATIONS",
     "resource": "question:sre-incidents-010",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches dig, ss, curl and tcpdump to the question each answers.",
     "mode": "independent",
-    "limits": "Matching is recognition.",
+    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1250,7 +1235,6 @@
     "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
     "resource": "question:java-lang-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Boxed Integer cache identity (127 versus 128), unboxing null, boxed map keys.",
@@ -1377,7 +1361,6 @@
     "competency": "C-LANG-EQUALITY-HASH-CONTRACTS",
     "resource": "question:java-contracts-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Symmetry and transitivity of equals between a class and a subclass, getClass versus instanceof, HashSet.contains asymmetry.",
@@ -1491,7 +1474,6 @@
     "competency": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
     "resource": "question:collections-choice-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Matches six collections to the iteration order each guarantees (hash unspecified, linked insertion, tree comparator, enum ordinal, heap, deque).",
@@ -1666,11 +1648,11 @@
     "competency": "C-LANG-GENERICS-AND-TYPE-SAFETY",
     "resource": "question:java-lang-007",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Field.getGenericType keeps the declared type argument even though instances are erased.",
     "mode": "independent",
-    "limits": "True/false recognition.",
+    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2151,7 +2133,6 @@
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "question:java-gc-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Matches Parallel, ZGC, G1 and Serial to four workloads.",
@@ -2174,11 +2155,11 @@
     "competency": "C-LANG-JVM-EXECUTION-AND-MEMORY",
     "resource": "question:java-gc-014",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "A managed-memory leak is reachable but unused objects.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Auto-graded recognition format. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2262,7 +2243,6 @@
     "competency": "C-LANG-PYTHON-DATA-MODEL",
     "resource": "question:python-object-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Orders CPython attribute resolution: data descriptor, instance dict, non-data descriptor, __getattr__.",
@@ -2389,7 +2369,6 @@
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "question:python-runtime-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What the GIL does and does not give (multi-select).",
@@ -2413,7 +2392,6 @@
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "question:python-runtime-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: thread-pool ceiling is the lower of the Little’s-law limit (32/0.25 s) and the GIL limit.",
@@ -2425,8 +2403,7 @@
     "resource": "question:python-runtime-006",
     "dimensions": [
       "C",
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes bounded asyncio fetching with Semaphore(20), per-request timeout and gather.",
     "mode": "independent",
@@ -2437,7 +2414,6 @@
     "competency": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
     "resource": "question:python-runtime-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Fire-and-forget create_task may be garbage collected.",
@@ -2727,7 +2703,6 @@
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "question:concurrency-jmm-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Join, thread start and executor edges give happens-before without volatile.",
@@ -2739,29 +2714,28 @@
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "question:concurrency-jmm-005",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Visibility through two different monitors is not guaranteed.",
     "mode": "independent",
-    "limits": "True/false recognition.",
+    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "question:concurrency-jmm-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches five safe-read situations to submit, latch, volatile, final and collection rules.",
     "mode": "independent",
-    "limits": "Matching is recognition.",
+    "limits": "Matching is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-CONC-ATOMICITY-VISIBILITY",
     "resource": "question:concurrency-jmm-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What volatile does and does not cover (references, mutable fields, long tearing).",
@@ -2887,11 +2861,11 @@
     "competency": "C-CONC-LOCKING-DESIGN",
     "resource": "question:concurrency-locks-007",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Orders wait, notifyAll and reacquire on a monitor.",
     "mode": "independent",
-    "limits": "Ordering is recognition.",
+    "limits": "Ordering is recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2982,7 +2956,6 @@
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
     "resource": "question:concurrency-locks-010",
     "dimensions": [
-      "C",
       "D",
       "F"
     ],
@@ -3088,7 +3061,6 @@
     "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
     "resource": "question:collections-map-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Slow mapping function in ConcurrentHashMap.computeIfAbsent blocks other updates to the same bin; atomic once per key.",
@@ -3100,7 +3072,6 @@
     "competency": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
     "resource": "question:collections-map-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Per-endpoint counters: merge, LongAdder values with computeIfAbsent and synchronized HashMap lose no increments; get-then-put does.",
@@ -3278,7 +3249,6 @@
     "competency": "C-CONC-EXECUTORS-AND-SIZING",
     "resource": "question:distsys-resilience-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: 600 req/s at a 2 s timeout ties up 2,400 threads (Little’s law).",
@@ -3358,7 +3328,6 @@
     "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
     "resource": "question:concurrency-executors-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Predicts shutdownNow: interrupts the running task, returns never-started tasks, rejects new submissions.",
@@ -3371,8 +3340,7 @@
     "resource": "question:concurrency-executors-006",
     "dimensions": [
       "C",
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes a CompletableFuture fan-out with an 800 ms per-partner timeout and unavailable fallback.",
     "mode": "independent",
@@ -3541,7 +3509,6 @@
     "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
     "resource": "question:distsys-resilience-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: threads tied up when a dependency stops answering.",
@@ -3563,7 +3530,6 @@
     "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
     "resource": "question:distsys-resilience-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: retry multiplication across four hops (72 calls to the bank).",
@@ -3670,11 +3636,11 @@
     "competency": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
     "resource": "question:concurrency-coordination-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "JDK 21 virtual threads are not time-sliced.",
     "mode": "independent",
-    "limits": "True/false recognition.",
+    "limits": "True/false recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {

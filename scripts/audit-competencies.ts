@@ -339,9 +339,38 @@ function validate(data: AuditData, entries: Entry[], conceptIds: Set<string>, er
     if (c.confidence === 'not-inspected' && inspected)
       errors.push(`${c.id}: coverage states set but confidence is not-inspected`)
   }
+  // Rules between mappings and states, added after the independent model review:
+  // E comes only from projects and exercises, and is 'implementation' exactly when one is mapped;
+  // C (independent recall) never comes from a closed question; a mapped dimension is never
+  // missing or n/a; a strong state needs a semantic mapping on that dimension.
+  const byRef = new Map(entries.map((e) => [e.ref, e]))
+  const closed = new Set(['single', 'multi', 'matching', 'line-select', 'ordering', 'boolean', 'numeric'])
+  const implementing = (ref: string) => ref.startsWith('project:') || ref.startsWith('exercise:')
+  const byCompetency = new Map(data.competencies.map((c) => [c.id, c]))
   for (const m of data.mappings) {
     if (!competencyIds.has(m.competency)) errors.push(`mapping: unknown competency ${m.competency}`)
     if (!refs.has(m.resource)) errors.push(`mapping ${m.competency}: unknown resource ${m.resource}`)
+    const where = `mapping ${m.competency} <- ${m.resource}`
+    if (m.dimensions.includes('E') && !implementing(m.resource))
+      errors.push(`${where}: dimension E needs a project or exercise`)
+    const entry = byRef.get(m.resource)
+    if (m.dimensions.includes('C') && entry?.kind === 'question' && closed.has(entry.interaction ?? ''))
+      errors.push(`${where}: a closed question is recognition, not independent recall (C)`)
+    const c = byCompetency.get(m.competency)
+    for (const d of m.dimensions)
+      if (c && (c.coverage[d] === 'missing' || c.coverage[d] === 'n/a'))
+        errors.push(`${where}: dimension ${d} is mapped but its state is ${c.coverage[d]}`)
+  }
+  const strong = new Set(['taught', 'assessed', 'practised', 'implementation'])
+  for (const c of data.competencies) {
+    const own = data.mappings.filter((m) => m.competency === c.id && m.confidence === 'semantic')
+    for (const [d, s] of Object.entries(c.coverage) as [keyof typeof c.coverage, string][]) {
+      if (strong.has(s) && !own.some((m) => m.dimensions.includes(d)))
+        errors.push(`${c.id}: ${d} is ${s} but no semantic mapping supports it`)
+    }
+    const implemented = own.some((m) => m.dimensions.includes('E') && implementing(m.resource))
+    if (implemented !== (c.coverage.E === 'implementation'))
+      errors.push(`${c.id}: E is ${c.coverage.E} but ${implemented ? 'a' : 'no'} project or exercise implements it`)
   }
   for (const g of data.gaps) {
     for (const id of g.competencies) if (!competencyIds.has(id)) errors.push(`${g.id}: unknown competency ${id}`)

@@ -26,7 +26,7 @@
     "perf:startup": "node scripts/measure-startup.ts",
     "check:secrets": "node scripts/check-dist-secrets.ts",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run content:validate && npm run audit:competencies -- --check && npm run build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

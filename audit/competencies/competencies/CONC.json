@@ -33,7 +33,7 @@
       "F": "introduced",
       "G": "introduced",
       "H": "assessed",
-      "I": "missing",
+      "I": "introduced",
       "J": "n/a"
     },
     "confidence": "sampled",
@@ -300,7 +300,7 @@
       "C": "introduced",
       "D": "assessed",
       "E": "missing",
-      "F": "missing",
+      "F": "introduced",
       "G": "introduced",
       "H": "introduced",
       "I": "missing",
@@ -429,12 +429,12 @@
       "test-case-design"
     ],
     "coverage": {
-      "A": "mentioned",
-      "B": "missing",
+      "A": "introduced",
+      "B": "introduced",
       "C": "missing",
       "D": "introduced",
       "E": "mentioned",
-      "F": "missing",
+      "F": "introduced",
       "G": "missing",
       "H": "missing",
       "I": "missing",

@@ -188,7 +188,7 @@
       "design:design-vessel-tracking"
     ],
     "priority": "high",
-    "rationale": "The security family has strong coverage elsewhere in the question bank but no design-level practice; token and trust design is a common senior interview and review task.",
+    "rationale": "High: the security family has strong coverage in the question bank but no design-level practice of trust boundaries, token lifetime and key rotation, which the role matrix expects of a Senior engineer designing services.",
     "interventions": [
       "add-design"
     ],

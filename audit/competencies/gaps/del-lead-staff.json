@@ -156,7 +156,7 @@
     "dependsOn": [],
     "confidence": "inspected",
     "id": "GAP-LEAD-ARCH-REVIEW-PRACTICE",
-    "title": "Architecture review is practised on the learner's own work, not on someone else's design",
+    "title": "Others' designs are reviewed only in short open answers; no full design document is reviewed",
     "types": [
       "G5",
       "G10"

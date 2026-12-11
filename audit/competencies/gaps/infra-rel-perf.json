@@ -21,7 +21,7 @@
       "F",
       "H"
     ],
-    "evidence": "Grepped all content for flame graph, async-profiler, cProfile, py-spy, pprof, perf record and sampling bias: async-profiler is named only as a one-line follow-up in model answers (java-gc-011 and a JIT question) and the gc primer is silent on CPU profiling. No exhibit shows profiler output, no explanation of sampling, safepoint bias or inclusive versus self time. Python profiling is absent.",
+    "evidence": "Grepped all content for flame graph, async-profiler, cProfile, py-spy, pprof, perf record and sampling bias: async-profiler is named only as a one-line follow-up in model answers (java-gc-011, a JIT question and java-jvm reading-drills) and the gc primer is silent on CPU profiling. No exhibit shows profiler output, no explanation of sampling, safepoint bias or inclusive versus self time. Python profiling is absent.",
     "inspected": [
       "primer:java-jvm/gc-diagnostics",
       "question:java-gc-003",

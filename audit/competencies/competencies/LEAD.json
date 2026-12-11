@@ -117,7 +117,7 @@
       "D": "assessed",
       "E": "n/a",
       "F": "n/a",
-      "G": "n/a",
+      "G": "introduced",
       "H": "introduced",
       "I": "assessed",
       "J": "external"
@@ -250,7 +250,7 @@
     "coverage": {
       "A": "introduced",
       "B": "introduced",
-      "C": "assessed",
+      "C": "introduced",
       "D": "assessed",
       "E": "n/a",
       "F": "n/a",
@@ -341,13 +341,13 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "taught",
+      "B": "introduced",
       "C": "assessed",
       "D": "assessed",
       "E": "n/a",
       "F": "n/a",
       "G": "practised",
-      "H": "assessed",
+      "H": "introduced",
       "I": "practised",
       "J": "external"
     },

@@ -101,11 +101,11 @@
     "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
     "resource": "question:networking-http-010",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Match requirements to Set-Cookie attributes (Secure, HttpOnly, SameSite, Max-Age, Domain, Path).",
     "mode": "independent",
-    "limits": "Recognition by matching.",
+    "limits": "Recognition by matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -124,7 +124,6 @@
     "competency": "C-SEC-AUTHN-SESSIONS-TOKENS",
     "resource": "question:security-crypto-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Name the real difference between salted SHA-256 and Argon2id for an attacker holding the credentials table: cost per guess, not collisions, secrecy of the salt or reversibility.",
@@ -216,8 +215,7 @@
     "competency": "C-SEC-OAUTH-OIDC",
     "resource": "question:security-identity-001",
     "dimensions": [
-      "B",
-      "C"
+      "B"
     ],
     "teaches": "Order the steps of the authorization code flow with PKCE; the explanation walks through front channel and back channel, the code verifier and challenge, and state.",
     "mode": "independent",
@@ -228,7 +226,6 @@
     "competency": "C-SEC-OAUTH-OIDC",
     "resource": "question:security-identity-002",
     "dimensions": [
-      "C",
       "D",
       "F"
     ],
@@ -333,7 +330,6 @@
     "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
     "resource": "question:security-identity-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Choose RBAC, ABAC, ReBAC or scopes for four access requirements.",
@@ -345,11 +341,11 @@
     "competency": "C-SEC-AUTHZ-TENANT-ISOLATION",
     "resource": "question:security-identity-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "401 is about missing or invalid authentication, 403 about an authenticated caller who lacks permission.",
     "mode": "independent",
-    "limits": "True/false; recognition.",
+    "limits": "True/false; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -450,7 +446,6 @@
     "competency": "C-SEC-KEYS-SECRETS",
     "resource": "question:security-crypto-012",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Choose a secrets manager with workload identity and rotation over ENV in a Dockerfile, repository or wiki.",
@@ -462,7 +457,6 @@
     "competency": "C-SEC-KEYS-SECRETS",
     "resource": "question:security-crypto-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Order the steps of envelope encryption with a KMS: generate data key, encrypt locally, store wrapped key, unwrap later, decrypt.",
@@ -485,11 +479,11 @@
     "competency": "C-SEC-KEYS-SECRETS",
     "resource": "question:security-crypto-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Match requirements to HMAC, signature, AEAD, ECDHE and certificate.",
     "mode": "independent",
-    "limits": "Matching; recognition.",
+    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -507,7 +501,6 @@
     "competency": "C-SEC-KEYS-SECRETS",
     "resource": "question:security-crypto-011",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Encoding, hashing and encryption are not interchangeable for protecting national ids that must be read back.",
@@ -541,8 +534,7 @@
     "competency": "C-SEC-KEYS-SECRETS",
     "resource": "question:security-attacks-006",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Complete a webhook verification: timestamp window in both directions, HMAC over timestamp and body compared in constant time, and event deduplication.",
     "mode": "independent",
@@ -624,7 +616,6 @@
     "competency": "C-SEC-THREAT-MODELLING",
     "resource": "question:security-attacks-010",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "The first step of threat modelling is to model components, flows and trust boundaries before choosing controls such as firewall rules.",
@@ -651,11 +642,11 @@
     "competency": "C-SEC-THREAT-MODELLING",
     "resource": "question:security-crypto-009",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Classify an in-transit modification of a payment request as an integrity failure and name the control family.",
     "mode": "independent",
-    "limits": "Single choice; CIA classification only.",
+    "limits": "Single choice; CIA classification only. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -711,7 +702,6 @@
     "competency": "C-SEC-SECURE-CODING",
     "resource": "question:security-attacks-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Escaping at save does not make data safe for every later output context (HTML, attributes, script, URL, JSON).",
@@ -746,8 +736,7 @@
     "competency": "C-SEC-SECURE-CODING",
     "resource": "question:security-attacks-006",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Webhook verification completed with timestamp window, constant-time HMAC compare and deduplication.",
     "mode": "independent",
@@ -758,11 +747,11 @@
     "competency": "C-SEC-SECURE-CODING",
     "resource": "question:security-attacks-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Match XSS, CSRF, SSRF, CORS and replay to output encoding, CSRF token, destination control, allow-origin and timestamp plus nonce.",
     "mode": "independent",
-    "limits": "Matching; recognition.",
+    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -840,7 +829,6 @@
     "resource": "question:infra-delivery-007",
     "dimensions": [
       "A",
-      "C",
       "D"
     ],
     "teaches": "CI pipeline supply-chain risks: pin third-party actions by commit SHA, never run fork code in pull_request_target with secrets, OIDC instead of long-lived cloud keys, narrow GITHUB_TOKEN permissions; the explanation and productionImplications teach the hardening checklist.",
@@ -1015,7 +1003,6 @@
     "competency": "C-TEST-TEST-DESIGN",
     "resource": "question:testing-strategy-010",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Choose the smallest input set that covers every equivalence class of a shipping-fee rule, including the invalid class.",
@@ -1027,7 +1014,6 @@
     "competency": "C-TEST-TEST-DESIGN",
     "resource": "question:testing-strategy-011",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Select boundary inputs on both sides of each edge that expose a > versus >= defect at the free-shipping threshold.",
@@ -1039,7 +1025,6 @@
     "competency": "C-TEST-TEST-DESIGN",
     "resource": "question:testing-strategy-009",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Recognise a well-structured test (arrange-act-assert, one behaviour, own data, behaviour name) among four.",
@@ -1087,7 +1072,6 @@
     "resource": "question:testing-async-003",
     "dimensions": [
       "D",
-      "E",
       "H"
     ],
     "teaches": "Complete a service and test using an injected Clock so that the expiry boundary is tested deterministically.",
@@ -1111,7 +1095,6 @@
     "competency": "C-TEST-TEST-DESIGN",
     "resource": "question:testing-strategy-013",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Fix a bug test-first: failing test, fix, keep the test.",
@@ -1180,11 +1163,11 @@
     "competency": "C-TEST-TEST-DOUBLES",
     "resource": "question:testing-strategy-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Name fake, stub, mock and dummy by the situation described (Meszaros and Fowler definitions).",
     "mode": "independent",
-    "limits": "Matching; recognition.",
+    "limits": "Matching; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1309,8 +1292,7 @@
     "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
     "resource": "question:testing-integration-007",
     "dimensions": [
-      "B",
-      "C"
+      "B"
     ],
     "teaches": "Order the Pact workflow with a broker: consumer test, publish, provider verification, results, can-i-deploy, record deployment.",
     "mode": "independent",
@@ -1333,8 +1315,7 @@
     "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
     "resource": "question:testing-integration-005",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Wire a PostgreSQL Testcontainer into a Spring Boot test so the container starts before the context.",
     "mode": "independent",
@@ -1467,18 +1448,17 @@
     "competency": "C-TEST-PROPERTY-MUTATION-TESTING",
     "resource": "question:testing-strategy-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Full line coverage can leave the false outcome of an if never executed.",
     "mode": "independent",
-    "limits": "True/false.",
+    "limits": "True/false. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-TEST-PROPERTY-MUTATION-TESTING",
     "resource": "question:testing-strategy-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Match property-based, mutation, characterization, BDD and TDD to the situation each addresses.",
@@ -1559,8 +1539,7 @@
     "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
     "resource": "question:testing-async-003",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Make time-dependent code testable with an injected Clock and test exactly at the expiry boundary.",
     "mode": "independent",
@@ -1642,7 +1621,7 @@
     "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
     "resource": "exercise:exercise-py-token-bucket",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Implement a rate limiter that receives its clock as a parameter and is driven by a fake clock in the test harness.",
     "mode": "independent",
@@ -1653,7 +1632,7 @@
     "competency": "C-TEST-DETERMINISM-FLAKY-TESTS",
     "resource": "exercise:exercise-py-retry-backoff",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Implement a retry decorator that takes sleep as a parameter so the harness can run it instantly and record the delays.",
     "mode": "independent",
@@ -1734,7 +1713,7 @@
     "competency": "C-TEST-FAILURE-INJECTION-TESTING",
     "resource": "exercise:exercise-py-retry-backoff",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Implement a retry decorator against a fake function that fails n times, with sleeps recorded.",
     "mode": "independent",
@@ -1794,7 +1773,6 @@
     "competency": "C-TEST-TEST-LEVELS-STRATEGY",
     "resource": "question:testing-strategy-012",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A handful of end-to-end tests drive key journeys to prove wiring; they do not replace lower levels.",
@@ -1806,11 +1784,11 @@
     "competency": "C-TEST-TEST-LEVELS-STRATEGY",
     "resource": "question:testing-strategy-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Full line coverage does not mean both outcomes of an if were executed.",
     "mode": "independent",
-    "limits": "True/false.",
+    "limits": "True/false. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1923,7 +1901,6 @@
     "competency": "C-TEST-CODE-REVIEW-PRACTICE",
     "resource": "question:arch-principles-009",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Respond to a 2,400-line pull request (rename, upgrade, feature) by asking for a split rather than skimming or approving on green tests.",

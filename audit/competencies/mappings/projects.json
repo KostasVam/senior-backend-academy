@@ -255,7 +255,7 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "project:rest-api/create-and-read",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Constructor injection of a service into a controller; layers service/web/persistence.",
     "mode": "independent",
@@ -310,7 +310,7 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "project:rate-limiter/refill",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Lagging clock must add no tokens and never move stored time back; server clock versus injected clock; TimeSourceTest uses two manual clocks and Redis TIME.",
     "mode": "independent",
@@ -530,7 +530,7 @@
     "competency": "C-CONC-CONCURRENCY-TESTING",
     "resource": "project:ferry-reservation/concurrency",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Learner explains, per test, which row is contested and how the test forces two requests to meet; forcing is by locks, latches and a controlled clock.",
     "mode": "guided",
@@ -640,7 +640,7 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "project:satellite-telemetry/store",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Event time versus ingestion time; lateness judged by ingestion time so every delivery gets the same answer; out-of-order arrivals queried in event-time order; arrival-time and wall-clock variants rejected.",
     "mode": "independent",

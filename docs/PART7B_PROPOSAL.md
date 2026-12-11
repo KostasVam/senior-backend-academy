@@ -4,6 +4,7 @@
 approves a separate implementation specification.
 
 Evidence:
+
 - `docs/INCIDENT_COVERAGE.md`, which audits all 10 incidents and the 9 candidates;
 - `docs/COMPETENCY_GAPS.md`;
 - `audit/competencies/`.
@@ -14,6 +15,7 @@ Evidence:
 mitigations and fixes.
 
 **But the set is narrow and leaves leadership untaught.**
+
 - All ten run on a Java stack.
 - Each has complete, consistent evidence and a single root cause.
 - Seven of the ten are triggered by a release.
@@ -27,61 +29,62 @@ mitigations and fixes.
 Add the incident-leadership layer once, enrich the six basic incidents, and add new incidents in
 three waves. Each new incident is added only after the teaching it depends on exists.
 
-**Treat 19 as a ceiling, not a quota.** A verified set of 14 to 16 incidents is better than an
-unverified 19.
+**Treat 19 as a ceiling, not a quota.** A verified set is better than an unverified 19. Waves 1
+and 2 add three incidents each, so stopping after either gives 13 or 16 incidents.
 
 ## Work, in order
 
 ### 1. Shared layers
 
-| Gap | Work |
-| --- | --- |
-| `GAP-INCIDENT-LEADERSHIP-LAYER` (high) | An optional leadership track on the lab. It covers taking or assigning incident command, a timed stakeholder update, a business-impact estimate, recovery prioritization and follow-up owners. It is written as deliverables against a rubric and works for any lab incident. The register merges the earlier incident-command gap into this one. |
-| `GAP-INCIDENT-BASIC-NOT-ENRICHED` (medium) | Bring the lab layer to `incident-hibernate-n-plus-one`, `incident-hikari-pool-exhaustion`, `incident-k8s-oomkilled`, `incident-kafka-rebalance-loop`, `incident-outbox-publishing-stall` and `incident-redis-cache-stampede`. |
-| `GAP-REL-RCA-POSTMORTEM-WRITING` (medium) | A written causal analysis and postmortem, checked against the reference postmortem with a rubric. |
+| Gap                                        | Work                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GAP-INCIDENT-LEADERSHIP-LAYER` (high)     | An optional leadership track on the lab. It covers taking or assigning incident command, a timed stakeholder update, a business-impact estimate, recovery prioritization and follow-up owners. It is written as deliverables against a rubric and works for any lab incident. The register merges the earlier incident-command gap into this one. |
+| `GAP-INCIDENT-BASIC-NOT-ENRICHED` (medium) | Bring the lab layer to `incident-hibernate-n-plus-one`, `incident-hikari-pool-exhaustion`, `incident-k8s-oomkilled`, `incident-kafka-rebalance-loop`, `incident-outbox-publishing-stall` and `incident-redis-cache-stampede`.                                                                                                                     |
+| `GAP-REL-RCA-POSTMORTEM-WRITING` (medium)  | A written causal analysis and postmortem, checked against the reference postmortem with a rubric.                                                                                                                                                                                                                                                 |
 
 ### 2. Prerequisite teaching
 
 The teaching must exist before the incident that relies on it.
 
-| Gap | Teaching | Enables |
-| --- | --- | --- |
-| `GAP-DB-MIGRATION-PRACTICE` (high) | A concept and lesson on online schema migration: lock levels of DDL, lock queueing, expand and contract, backfills | `GAP-INCIDENT-MIGRATION-LOCK-QUEUE`; also `GAP-DESIGN-MIGRATION-THIN` in 7A |
-| `GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE` | A worked thread-dump reading for starvation and deadlock | `GAP-INCIDENT-THREAD-POOL-STARVATION` |
-| `GAP-DIST-LEASES-FENCING-PRACTICE` | A worked interleaving of a paused lease holder, and an open question | `GAP-INCIDENT-LEASE-FENCING` |
-| `GAP-MSG-SCHEMA-EVOLUTION-CDC` | Rollout order of producer and consumer, and compatibility modes in practice | `GAP-INCIDENT-SCHEMA-EVOLUTION` |
-| `GAP-DB-BACKUP-RECOVERY-TEACHING` | Backup and point-in-time recovery in the databases domain | `GAP-INCIDENT-DATA-INTEGRITY-RECOVERY` |
-| `GAP-NET-DIAGNOSIS-EVIDENCE` (high) | Evidence exhibits with real `dig`, `ss`, `curl -v` and `tcpdump` output | `GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS` |
-| `GAP-SEC-KEY-ROTATION-NOT-TAUGHT` (high) | Zero-downtime key rotation (overlap window, key ids, caches) | `GAP-INCIDENT-KEY-ROTATION`; also the identity design in 7A |
-| `GAP-DB-FAILOVER-PROMOTION` (in 7A) | Promotion and split brain | `GAP-INCIDENT-REPLICATION-FAILOVER` |
+| Gap                                      | Teaching                                                                                                                                                                                                                                                                                               | Enables                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `GAP-DB-MIGRATION-PRACTICE` (high)       | A concept and lesson on online schema migration: lock levels of DDL, lock queueing, expand and contract, backfills. This is the single home of expand and contract; `GAP-ARCH-MODERNIZATION-CONCEPTS` (7D) refers to it. Writing a migration is already rehearsed in `rest-api` and design injections. | `GAP-INCIDENT-MIGRATION-LOCK-QUEUE`; also `GAP-DESIGN-MIGRATION-THIN` in 7A |
+| `GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE`   | A worked thread-dump reading for starvation and deadlock                                                                                                                                                                                                                                               | `GAP-INCIDENT-THREAD-POOL-STARVATION`                                       |
+| `GAP-DIST-LEASES-FENCING-PRACTICE`       | A worked interleaving of a paused lease holder, and an open question                                                                                                                                                                                                                                   | `GAP-INCIDENT-LEASE-FENCING`                                                |
+| `GAP-MSG-SCHEMA-EVOLUTION-CDC`           | Rollout order of producer and consumer, and compatibility modes in practice                                                                                                                                                                                                                            | `GAP-INCIDENT-SCHEMA-EVOLUTION`                                             |
+| `GAP-DB-BACKUP-RECOVERY-TEACHING`        | Backup and point-in-time recovery in the databases domain                                                                                                                                                                                                                                              | `GAP-INCIDENT-DATA-INTEGRITY-RECOVERY`                                      |
+| `GAP-NET-DIAGNOSIS-EVIDENCE` (high)      | Evidence exhibits with real `dig`, `ss`, `curl -v` and `tcpdump` output                                                                                                                                                                                                                                | `GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS`                                        |
+| `GAP-SEC-KEY-ROTATION-NOT-TAUGHT` (high) | Zero-downtime key rotation (overlap window, key ids, caches)                                                                                                                                                                                                                                           | `GAP-INCIDENT-KEY-ROTATION`; also the identity design in 7A                 |
+| `GAP-DB-FAILOVER-PROMOTION` (in 7A)      | Promotion and split brain                                                                                                                                                                                                                                                                              | `GAP-INCIDENT-REPLICATION-FAILOVER`                                         |
 
 **Smaller diagnostic items.** Each is one or two evidence-based questions or a worked example:
 
-| Gap | Item |
-| --- | --- |
-| `GAP-MSG-CONSUMER-GROUP-DIAGNOSIS` | Rebalance and lag from consumer logs |
-| `GAP-NET-TLS-CERT-MTLS` | Certificate expiry and mutual TLS failures |
-| `GAP-NET-POOL-METRICS` | Pool sizing across tiers from metrics |
+| Gap                                 | Item                                              |
+| ----------------------------------- | ------------------------------------------------- |
+| `GAP-MSG-CONSUMER-GROUP-DIAGNOSIS`  | Rebalance and lag from consumer logs              |
+| `GAP-NET-TLS-CERT-MTLS`             | Certificate expiry and mutual TLS failures        |
+| `GAP-NET-POOL-METRICS`              | Pool sizing across tiers from metrics             |
 | `GAP-FWK-STARTUP-FAILURE-DIAGNOSIS` | Dependency-injection failures from startup output |
-| `GAP-DB-LOCK-DIAGNOSIS` | `pg_locks` and the deadlock log |
-| `GAP-MSG-REPLAY-REPROCESSING` | A worked replay decision after a consumer defect |
+| `GAP-DB-LOCK-DIAGNOSIS`             | `pg_locks` and the deadlock log                   |
+| `GAP-MSG-REPLAY-REPROCESSING`       | A worked replay decision after a consumer defect  |
 
 ### 3. New incidents, in waves
 
-| Wave | Incident | Gap | Why here |
-| --- | --- | --- | --- |
-| 1 | Thread pool starvation | `GAP-INCIDENT-THREAD-POOL-STARVATION` | Two essential competencies; reproducible locally. The thread dump distinguishes it from `incident-hikari-pool-exhaustion`. |
-| 1 | Kafka hot partition | `GAP-INCIDENT-PARTITION-SKEW` | Cheap and distinct |
-| 1 | Distributed lock lease expiration | `GAP-INCIDENT-LEASE-FENCING` | Fencing; reproducible with an injected clock |
-| 2 | Database migration blocks production | `GAP-INCIDENT-MIGRATION-LOCK-QUEUE` | Essential Senior competency with no incident today |
-| 2 | Breaking event schema deployment | `GAP-INCIDENT-SCHEMA-EVOLUTION` | Use the silent mis-defaulting variant with a replay decision, to avoid duplicating `incident-outbox-publishing-stall` |
-| 2 | Stale reads after failover | `GAP-INCIDENT-REPLICATION-FAILOVER` | Hardest evidence to author: replication log positions |
-| 3 | Silent data corruption | `GAP-INCIDENT-DATA-INTEGRITY-RECOVERY` | The best carrier for the leadership layer; the largest effort |
-| 3 | JWT signing-key rotation outage | `GAP-INCIDENT-KEY-ROTATION` | Adds a security incident |
-| 3 | DNS resolution failure | `GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS` | The highest verification risk |
+| Wave | Incident                             | Gap                                    | Why here                                                                                                                   |
+| ---- | ------------------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Thread pool starvation               | `GAP-INCIDENT-THREAD-POOL-STARVATION`  | Two essential competencies; reproducible locally. The thread dump distinguishes it from `incident-hikari-pool-exhaustion`. |
+| 1    | Kafka hot partition                  | `GAP-INCIDENT-PARTITION-SKEW`          | Cheap and distinct                                                                                                         |
+| 1    | Distributed lock lease expiration    | `GAP-INCIDENT-LEASE-FENCING`           | Fencing; reproducible with an injected clock                                                                               |
+| 2    | Database migration blocks production | `GAP-INCIDENT-MIGRATION-LOCK-QUEUE`    | Essential Senior competency with no incident today                                                                         |
+| 2    | Breaking event schema deployment     | `GAP-INCIDENT-SCHEMA-EVOLUTION`        | Use the silent mis-defaulting variant with a replay decision, to avoid duplicating `incident-outbox-publishing-stall`      |
+| 2    | Stale reads after failover           | `GAP-INCIDENT-REPLICATION-FAILOVER`    | Hardest evidence to author: replication log positions                                                                      |
+| 3    | Silent data corruption               | `GAP-INCIDENT-DATA-INTEGRITY-RECOVERY` | The best carrier for the leadership layer; the largest effort                                                              |
+| 3    | JWT signing-key rotation outage      | `GAP-INCIDENT-KEY-ROTATION`            | Adds a security incident                                                                                                   |
+| 3    | DNS resolution failure               | `GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS`   | The highest verification risk                                                                                              |
 
 **After wave 3.** If capacity allows, three further incidents widen the set beyond its current
 pattern:
+
 - an incident on a Python stack;
 - an incident with ambiguous evidence, where the right move is to decide under uncertainty;
 - a security incident beyond the rotation of a leaked secret.
@@ -95,6 +98,7 @@ incident on table bloat, and should come only after the waves above.
 ## Objectives
 
 After Part 7B, a learner can:
+
 - diagnose failures in concurrency, partitioning, coordination, schema changes, replication and
   data integrity;
 - verify recovery;
@@ -103,6 +107,7 @@ After Part 7B, a learner can:
 ## Acceptance criteria
 
 **Every new or enriched incident has:**
+
 - consistent exhibits (metrics, logs, and traces where relevant);
 - at least one misleading but explainable signal;
 - graded mitigations with their side effects;
@@ -110,6 +115,7 @@ After Part 7B, a learner can:
 - a reference postmortem.
 
 **The leadership layer:**
+
 - applies to at least three incidents;
 - states plainly that it rehearses incident leadership and does not demonstrate it.
 

@@ -35,7 +35,7 @@
       "E": "mentioned",
       "F": "introduced",
       "G": "introduced",
-      "H": "n/a",
+      "H": "introduced",
       "I": "introduced",
       "J": "n/a"
     },
@@ -82,7 +82,7 @@
       "F": "introduced",
       "G": "introduced",
       "H": "n/a",
-      "I": "n/a",
+      "I": "introduced",
       "J": "n/a"
     },
     "confidence": "inspected",
@@ -272,7 +272,7 @@
       "F": "missing",
       "G": "introduced",
       "H": "missing",
-      "I": "missing",
+      "I": "introduced",
       "J": "external"
     },
     "confidence": "sampled",

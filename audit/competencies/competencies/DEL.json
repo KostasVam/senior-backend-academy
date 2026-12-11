@@ -254,11 +254,11 @@
       "deployment-strategies"
     ],
     "coverage": {
-      "A": "taught",
+      "A": "introduced",
       "B": "taught",
       "C": "assessed",
       "D": "assessed",
-      "E": "implementation",
+      "E": "mentioned",
       "F": "introduced",
       "G": "practised",
       "H": "assessed",
@@ -305,7 +305,7 @@
       "C": "assessed",
       "D": "assessed",
       "E": "n/a",
-      "F": "practised",
+      "F": "introduced",
       "G": "n/a",
       "H": "introduced",
       "I": "assessed",

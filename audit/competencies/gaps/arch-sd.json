@@ -169,9 +169,11 @@
       "add-concept",
       "improve-primer"
     ],
-    "proposal": "Add a concept for incremental legacy migration techniques and extend the primer with parallel run, expand and contract and CDC; map the six questions to its objectives.",
+    "proposal": "Add a concept for incremental legacy migration techniques and extend the primer with parallel run and CDC (expand and contract is taught by GAP-DB-MIGRATION-PRACTICE and only referenced here); map the six questions to its objectives.",
     "phase": "7D",
-    "dependsOn": [],
+    "dependsOn": [
+      "GAP-DB-MIGRATION-PRACTICE"
+    ],
     "acceptance": "Concept objectives cover each technique and every ordering or matching question maps to one.",
     "verification": "Concept registry validation and review of the primer claims against Fowler and Feathers.",
     "complexity": "small",

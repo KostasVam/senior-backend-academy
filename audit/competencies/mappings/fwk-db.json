@@ -50,7 +50,6 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "question:spring-container-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Prototype bean injected into a singleton resolves once and shares mutable state; fix with ObjectProvider.",
@@ -62,7 +61,6 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "question:spring-container-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Orders constructor, setter injection, @PostConstruct, afterPropertiesSet, auto-proxy post-processing and application runners.",
@@ -74,7 +72,6 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "question:spring-container-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "How Spring narrows candidates: qualifier, then @Primary, then parameter name.",
@@ -86,7 +83,6 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "question:spring-container-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Auto-configuration is processed after user configuration, so @ConditionalOnMissingBean backs off for an application DataSource.",
@@ -120,7 +116,7 @@
     "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
     "resource": "question:spring-container-007",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Complete the AutoConfiguration, imports-file registration and ConditionalOnMissingBean of an internal starter.",
     "mode": "independent",
@@ -195,7 +191,6 @@
     "competency": "C-FWK-PROXY-AOP-PITFALLS",
     "resource": "question:spring-container-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What a class-based proxy can and cannot intercept: final methods run on the proxy instance with null fields, package-private methods in Spring 6, proxy-target-class effects.",
@@ -219,7 +214,6 @@
     "competency": "C-FWK-PROXY-AOP-PITFALLS",
     "resource": "question:spring-transactions-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "REQUIRES_NEW on a method called from the same bean is ignored; move to another bean or use TransactionTemplate.",
@@ -286,7 +280,6 @@
     "competency": "C-FWK-TRANSACTION-PROPAGATION",
     "resource": "question:spring-transactions-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Match requirements to REQUIRES_NEW, NESTED, MANDATORY, NOT_SUPPORTED; NESTED needs savepoints and works with JDBC transactions, not JPA by default.",
@@ -323,7 +316,6 @@
     "competency": "C-FWK-TRANSACTION-PROPAGATION",
     "resource": "question:spring-transactions-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A checked exception leaving a transactional method commits by default; rollbackFor or unchecked exceptions change that.",
@@ -359,7 +351,6 @@
     "competency": "C-FWK-TRANSACTION-PROPAGATION",
     "resource": "question:spring-transactions-008",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Commit sequence: interceptor, BEFORE_COMMIT listener, flush, database commit, AFTER_COMMIT listener, connection release.",
@@ -395,8 +386,7 @@
     "competency": "C-FWK-TRANSACTION-PROPAGATION",
     "resource": "question:spring-jpa-011",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Retry up to three times with the retry coordinator outside the transaction and @Version on the entity.",
     "mode": "independent",
@@ -484,7 +474,6 @@
     "competency": "C-FWK-PERSISTENCE-CONTEXT",
     "resource": "question:spring-jpa-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A managed entity changed inside a transaction is updated at flush without save().",
@@ -496,7 +485,6 @@
     "competency": "C-FWK-PERSISTENCE-CONTEXT",
     "resource": "question:spring-jpa-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What a setter does for managed, detached, transient and removed entities.",
@@ -687,7 +675,7 @@
     "competency": "C-FWK-ORM-PERFORMANCE",
     "resource": "exercise:exercise-sql-keyset-page",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Write a keyset-pagination query without OFFSET for the next page of a feed.",
     "mode": "independent",
@@ -740,7 +728,6 @@
     "competency": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
     "resource": "question:spring-web-009",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Constraint annotations on a request record are ignored because the @RequestBody parameter lacks @Valid; map the violation to a consistent 400.",
@@ -935,7 +922,6 @@
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-009",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Match five bad rows to PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL and CHECK, including NULL behaviour of unique and check.",
@@ -947,7 +933,6 @@
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-018",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A composite-key table mixing student and course facts causes update, insertion and deletion anomalies; second normal form.",
@@ -959,11 +944,11 @@
     "competency": "C-DB-RELATIONAL-MODELING",
     "resource": "question:databases-sql-013",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "A SQL table is a bag with no row order unless a key and ORDER BY are declared.",
     "mode": "independent",
-    "limits": "Multi-select recognition.",
+    "limits": "Multi-select recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1133,7 +1118,8 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-never-paid",
     "dimensions": [
-      "E"
+      "E",
+      "C"
     ],
     "teaches": "Write an anti-join query over customers and orders without losing customers who have no orders.",
     "mode": "independent",
@@ -1144,7 +1130,8 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-revenue-per-customer",
     "dimensions": [
-      "E"
+      "E",
+      "C"
     ],
     "teaches": "Left join with aggregates keeping zero-revenue customers.",
     "mode": "independent",
@@ -1165,7 +1152,8 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-running-balance",
     "dimensions": [
-      "E"
+      "E",
+      "C"
     ],
     "teaches": "Running balance with a deterministic tiebreaker.",
     "mode": "independent",
@@ -1175,7 +1163,8 @@
     "competency": "C-DB-SQL-QUERYING",
     "resource": "exercise:exercise-sql-longest-streak",
     "dimensions": [
-      "E"
+      "E",
+      "C"
     ],
     "teaches": "Gaps-and-islands longest streak with duplicate logins on one day.",
     "mode": "independent",
@@ -1400,7 +1389,6 @@
     "competency": "C-DB-MVCC-ISOLATION",
     "resource": "question:databases-tx-002",
     "dimensions": [
-      "C",
       "D",
       "H"
     ],
@@ -1413,7 +1401,6 @@
     "competency": "C-DB-MVCC-ISOLATION",
     "resource": "question:databases-tx-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Readers do not wait for writers in both engines; a plain SELECT returns the last committed version.",
@@ -1558,7 +1545,6 @@
     "competency": "C-DB-LOCKING-CONTENTION",
     "resource": "question:databases-tx-010",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A second UPDATE on a locked row waits until the first transaction ends, not until the statement ends.",
@@ -1657,7 +1643,6 @@
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-013",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "What an index changes and costs on writes.",
@@ -1668,7 +1653,6 @@
     "competency": "C-DB-INDEX-DESIGN",
     "resource": "question:databases-plans-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Pick GIN, GiST, BRIN, bitmap or B-tree for five access patterns.",
@@ -1692,7 +1676,6 @@
     "resource": "question:databases-plans-008",
     "dimensions": [
       "D",
-      "E",
       "G"
     ],
     "teaches": "Complete a partial covering CONCURRENTLY index for latest open orders of a customer.",
@@ -1911,7 +1894,6 @@
     "competency": "C-DB-SCHEMA-MIGRATION",
     "resource": "question:databases-migrations-001",
     "dimensions": [
-      "C",
       "D",
       "G"
     ],
@@ -2133,7 +2115,6 @@
     "competency": "C-DB-RECOVERY-BACKUP",
     "resource": "question:sre-incidents-002",
     "dimensions": [
-      "C",
       "D",
       "G"
     ],
@@ -2215,7 +2196,7 @@
     "competency": "C-DB-RECOVERY-BACKUP",
     "resource": "exercise:exercise-sql-reconciliation",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Full outer join comparison of a ledger against bank lines to find missing and mismatched records.",
     "mode": "independent",

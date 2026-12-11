@@ -76,8 +76,8 @@
       "B": "taught",
       "C": "introduced",
       "D": "assessed",
-      "E": "mentioned",
-      "F": "missing",
+      "E": "implementation",
+      "F": "introduced",
       "G": "introduced",
       "H": "assessed",
       "I": "missing",
@@ -127,7 +127,7 @@
       "E": "mentioned",
       "F": "missing",
       "G": "assessed",
-      "H": "assessed",
+      "H": "introduced",
       "I": "assessed",
       "J": "n/a"
     },
@@ -255,7 +255,7 @@
       "E": "implementation",
       "F": "introduced",
       "G": "assessed",
-      "H": "assessed",
+      "H": "introduced",
       "I": "assessed",
       "J": "n/a"
     },
@@ -341,7 +341,7 @@
       "E": "missing",
       "F": "practised",
       "G": "assessed",
-      "H": "assessed",
+      "H": "introduced",
       "I": "assessed",
       "J": "n/a"
     },

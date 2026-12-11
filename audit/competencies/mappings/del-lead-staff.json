@@ -51,11 +51,11 @@
     "competency": "C-DEL-AMBIGUITY",
     "resource": "question:sysdesign-estimation-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Restate \"fast and always available\" as a measurable non-functional requirement with a measure, a place and a number.",
     "mode": "independent",
-    "limits": "Single-choice recognition; supports recall only weakly.",
+    "limits": "Single-choice recognition; supports recall only weakly. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -338,7 +338,7 @@
     "competency": "C-DEL-MIGRATION-ROLLOUT",
     "resource": "project:rest-api/schema",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Learner writes the first versioned Flyway migration with constraints and learns never to edit an applied migration.",
     "mode": "independent",
@@ -386,7 +386,6 @@
     "competency": "C-DEL-OWNERSHIP",
     "resource": "incident:incident-retry-storm-cascade",
     "dimensions": [
-      "F",
       "I"
     ],
     "teaches": "Incident lab with written postmortem fields (impact, contributing factors, detection, corrective and preventive actions with owner and verification, follow-up) compared with a reference.",
@@ -535,7 +534,6 @@
     "competency": "C-LEAD-REVIEW",
     "resource": "question:arch-principles-009",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Respond to a 2,400-line pull request mixing a rename, an upgrade and a feature: ask for it to be split.",
@@ -668,11 +666,11 @@
     "competency": "C-LEAD-RFC",
     "resource": "question:leadership-collab-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Which practices make a cross-team proposal succeed: problem first, alternatives including doing nothing, who decides and when comments close, impact per consumer; no recommendation and hidden risks hurt.",
     "mode": "independent",
-    "limits": "Multiple-choice recognition; follow-up on a silent consuming team is not graded.",
+    "limits": "Multiple-choice recognition; follow-up on a silent consuming team is not graded. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -691,11 +689,11 @@
     "competency": "C-LEAD-RFC",
     "resource": "question:arch-styles-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "What belongs in an ADR and how the ADR log is kept (append-only, superseded not edited); follow-up on keeping ADRs from becoming bureaucracy.",
     "mode": "independent",
-    "limits": "Multiple-choice recognition.",
+    "limits": "Multiple-choice recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -945,11 +943,11 @@
     "competency": "C-LEAD-DEPENDENCIES",
     "resource": "question:leadership-collab-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Impact per consuming team and a period producing both event formats make a cross-team proposal agreeable.",
     "mode": "independent",
-    "limits": "Multiple-choice recognition.",
+    "limits": "Multiple-choice recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {

@@ -18,17 +18,19 @@ isolation and identity are never the main problem of any design.
 
 ## Recommendation in one paragraph
 
-Enrich before adding. First bring the Studio layer to four basic designs, then add three new
-designs (multi-region, multi-tenant, identity), each after the concept work it depends on, then
-consider three more (observability, search, feature flags). Extend four existing designs instead
-of creating the candidates that overlap them. The audit supports **22 to 24 designs** as an
-interim target, not 32.
+Enrich before adding. First bring the Studio layer to four of the twelve basic designs, then add
+three new designs (multi-region, multi-tenant, identity), each after the concept work it depends
+on, then consider three more (observability, search, feature flags). Extend existing designs
+instead of creating the candidates that overlap them. The audit supports **up to 22 designs** (16
+plus the six new ones) as an interim target, not 32. Any further design needs a gap that the
+next audit finds.
 
 ## Work, in order
 
 ### 1. Enrich existing designs (`GAP-DESIGN-BASIC-NOT-ENRICHED`, high)
 
-Add the Studio layer to the twelve basic designs, in this order:
+Add the Studio layer to four of the twelve basic designs first, in this order. The other eight
+follow only if the first four show the layer is worth its cost:
 
 1. `design-job-scheduler`, which carries leases and fencing.
 2. `design-rate-limiter`, the thinnest basic design. The API-gateway candidate becomes an extension
@@ -37,6 +39,7 @@ Add the Studio layer to the twelve basic designs, in this order:
 4. `design-idempotency-service`.
 
 While doing so:
+
 - Add migration and rollout considerations to the follow-ups and injections of each design
   touched (`GAP-DESIGN-MIGRATION-THIN`). This depends on the migration concept of
   `GAP-DB-MIGRATION-PRACTICE` (Part 7B).
@@ -45,34 +48,48 @@ While doing so:
   (`GAP-DESIGN-REVIEW-PROVENANCE`).
 
 Extensions in place of new designs:
+
 - The workflow-engine candidate extends `design-order-management`.
 - The data-migration candidate extends `design-monolith-migration`.
 - The ferry-reservation candidate adds follow-ups to `design-ticket-booking`.
 
 ### 2. Prerequisite teaching (before the new designs)
 
-| Gap | What to add | Needed by |
-| --- | --- | --- |
-| `GAP-DB-FAILOVER-PROMOTION` | Promotion, fencing of the old primary and split brain for a relational database, in the databases concepts; one open question | Multi-region design; the replication incident of Part 7B |
-| `GAP-DIST-WORKFLOW-MULTIREGION` | Worked saga recovery states; multi-region trade-offs (active-passive and active-active, RPO and RTO) | Multi-region design |
-| `GAP-SEC-TENANT-ISOLATION` | Tenant isolation and structural access control: concept extension, primer and a written exercise | Multi-tenant design |
-| `GAP-SEC-OAUTH-OIDC-THIN` | OAuth 2.0 and OIDC concept and lesson (authorization code with PKCE, token types, validation) | Identity design |
+| Gap                             | What to add                                                                                                                   | Needed by                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `GAP-DB-FAILOVER-PROMOTION`     | Promotion, fencing of the old primary and split brain for a relational database, in the databases concepts; one open question | Multi-region design; the replication incident of Part 7B |
+| `GAP-DIST-WORKFLOW-MULTIREGION` | Worked saga recovery states; multi-region trade-offs (active-passive and active-active, RPO and RTO)                          | Multi-region design                                      |
+| `GAP-SEC-TENANT-ISOLATION`      | Tenant isolation and structural access control: concept extension, primer and a written exercise                              | Multi-tenant design                                      |
+| `GAP-SEC-OAUTH-OIDC-THIN`       | OAuth 2.0 and OIDC concept and lesson (authorization code with PKCE, token types, validation)                                 | Identity design                                          |
 
 The identity design also depends on `GAP-SEC-KEY-ROTATION-NOT-TAUGHT`, which is scheduled in
 Part 7B. If 7A goes first, that teaching moves here.
 
+The tenant-isolation strand spans three gaps, in this order:
+
+1. Teaching: `GAP-SEC-TENANT-ISOLATION` (here).
+2. The design: `GAP-DESIGN-TENANT-ISOLATION` (here).
+3. The executable `rest-api` stage, within `GAP-SEC-NO-EXECUTABLE-PRACTICE` (Part 7D), which
+   depends on the teaching.
+
+Cross-phase dependencies are listed in `docs/PART6_2_REPORT.md` (recommended order). Three
+prerequisites belong to other phases: migration teaching (7B), key rotation (7B) and tracing in a
+project (7D). They should be done before the 7A items that need them, whichever phase is
+scheduled first.
+
 ### 3. New designs
 
-| Design | Gap | Priority | Notes |
-| --- | --- | --- | --- |
-| Multi-region application | `GAP-DESIGN-MULTI-REGION` | High | Non-financial domain. Region failure as a new injection kind (a code change to the closed list of 19 kinds). |
-| Multi-tenant SaaS platform | `GAP-DESIGN-TENANT-ISOLATION` | High | Noisy neighbours, quotas, per-tenant data isolation. |
-| Identity and access management | `GAP-DESIGN-IDENTITY-TRUST` | High | Needs a security-focused review. |
-| Observability platform | `GAP-DESIGN-OBSERVABILITY-PLATFORM` | Medium | Cardinality and sampling. Depends on `GAP-PROJECT-TRACING-LOGGING` (Part 7D). |
-| Search and indexing | `GAP-DESIGN-SEARCH-INDEXING` | Medium | Also partly closes `GAP-SD-STORAGE-BREADTH`. |
-| Feature flags and configuration rollout | `GAP-DESIGN-ROLLOUT-CONFIG` | Medium to low | Small; configuration distribution and rollout safety. |
+| Design                                  | Gap                                 | Priority      | Notes                                                                                                        |
+| --------------------------------------- | ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| Multi-region application                | `GAP-DESIGN-MULTI-REGION`           | High          | Non-financial domain. Region failure as a new injection kind (a code change to the closed list of 19 kinds). |
+| Multi-tenant SaaS platform              | `GAP-DESIGN-TENANT-ISOLATION`       | High          | Noisy neighbours, quotas, per-tenant data isolation.                                                         |
+| Identity and access management          | `GAP-DESIGN-IDENTITY-TRUST`         | High          | Needs a security-focused review.                                                                             |
+| Observability platform                  | `GAP-DESIGN-OBSERVABILITY-PLATFORM` | Medium        | Cardinality and sampling. Depends on `GAP-PROJECT-TRACING-LOGGING` (Part 7D).                                |
+| Search and indexing                     | `GAP-DESIGN-SEARCH-INDEXING`        | Medium        | Also partly closes `GAP-SD-STORAGE-BREADTH`.                                                                 |
+| Feature flags and configuration rollout | `GAP-DESIGN-ROLLOUT-CONFIG`         | Medium to low | Small; configuration distribution and rollout safety.                                                        |
 
 Deferred, with reasons in `docs/SYSTEM_DESIGN_COVERAGE.md` section 7:
+
 - Distributed cache.
 - Large file processing.
 - Real-time collaboration.
@@ -85,22 +102,24 @@ Deferred, with reasons in `docs/SYSTEM_DESIGN_COVERAGE.md` section 7:
 
 These are smaller items, mostly open questions and worked examples:
 
-| Gap | Item |
-| --- | --- |
-| `GAP-SD-PARTITIONING-OPEN-DESIGN` | An open question asking for a partitioning scheme with rebalancing and hot keys |
-| `GAP-SD-OPERABILITY-SECURITY-COST` | A review rubric section for operability, security and cost, applied to every enriched design, plus a short concept |
-| `GAP-SD-STORAGE-BREADTH` | Primer and transfer questions for document, search, object and time-series stores |
-| `GAP-SD-ESTIMATION-ASSUMPTIONS` | Estimation items where the learner states the assumptions |
-| `GAP-NET-API-VERSIONING-DEPRECATION` | A worked example and an open question on versioning and deprecation |
-| `GAP-NET-API-DESIGN-INTEGRATED` | One written API design exercise combining resources, errors, pagination and retries |
+| Gap                                  | Item                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `GAP-SD-PARTITIONING-OPEN-DESIGN`    | An open question asking for a partitioning scheme with rebalancing and hot keys                                    |
+| `GAP-SD-OPERABILITY-SECURITY-COST`   | A review rubric section for operability, security and cost, applied to every enriched design, plus a short concept |
+| `GAP-SD-STORAGE-BREADTH`             | Primer and transfer questions for document, search, object and time-series stores                                  |
+| `GAP-SD-ESTIMATION-ASSUMPTIONS`      | Estimation items where the learner states the assumptions                                                          |
+| `GAP-NET-API-VERSIONING-DEPRECATION` | A worked example and an open question on versioning and deprecation                                                |
+| `GAP-NET-API-DESIGN-INTEGRATED`      | One written API design exercise combining resources, errors, pagination and retries                                |
 
 ## Objectives
 
 After Part 7A, a learner can:
+
 - Design for regional failure with explicit RPO and RTO.
 - Contain tenants from one another.
 - Reason about identity and trust boundaries.
-- Practise design judgment with invariants and decisions on eight designs instead of four.
+- Practise design judgment with invariants and decisions on up to 14 designs instead of four:
+  the four existing Studio designs, four enriched designs and up to six new ones.
 
 ## Acceptance criteria
 

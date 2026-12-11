@@ -19,7 +19,8 @@ are paraphrased; no framework is reproduced.
 | SFIA 9 levels of responsibility and five skill pages | Generic attributes of seniority (autonomy, influence, complexity, knowledge) | Read; licence restricts copying, so cited for the idea only |
 | StaffEng (Will Larson) | Staff archetypes and what Staff engineers spend time on | Read |
 | Dropbox career framework IC4–IC6 | A second ladder whose Staff scope differs from Monzo's | Read |
-| Google SRE book (table of contents), Google code review guide, OWASP ASVS 5.0 chapters, NIST SSDF | Topic boundaries of the technical families | Structure read; chapter bodies not read |
+| Google SRE book (table of contents), Google code review guide, OWASP ASVS 5.0 chapters | Topic boundaries of the technical families | Structure read; chapter bodies not read |
+| NIST SSDF (SP 800-218) | Topic boundaries of secure development | PDF text extracted locally; the four practice groups (PO, PS, PW, RV) confirmed |
 | SWEBOK v4 | Intended as a topic reference | **Not accessible** (403); not cited |
 
 ## Seniority is several dimensions, not one
@@ -48,7 +49,10 @@ The last four rows need real-world evidence. They map to gap type G14 and covera
 These are synthesized, illustrative expectations, not universal job definitions. "Lead" is
 treated as a **role** (technical lead of a team or effort) rather than a level: Monzo says
 explicitly that Senior and tech lead are not synonymous, and some engineers hold a lead role below
-Senior.
+Senior. The Lead column therefore lists what the role adds wherever it is held; it can
+co-occur with Senior. The catalogue's `expectedFrom: lead` means "expected of whoever holds the
+lead role", not a level between Senior and Staff. Time horizons are illustrative, not taken from a
+source.
 
 | Aspect | Mid-level (baseline) | Senior | Lead (role) | Staff |
 | --- | --- | --- | --- | --- |
@@ -57,7 +61,7 @@ Senior.
 | Autonomy | Needs some direction | Delivers from unclear requirements | Turns goals into a plan for others | Chooses which problems are worth solving |
 | Decision responsibility | Local implementation choices | Design of a feature or service, with trade-offs explained | Decisions binding the team; escalation path | Decisions and standards that bind several teams |
 | Scope | Task | Project or system | Team or effort | Area, several teams or the organization (varies by company) |
-| Operational ownership | Fixes defects in own code | Owns the reliability of what they build; leads incident resolution in their area | Owns the team's on-call health and follow-ups | Reduces whole classes of incident; reliability strategy |
+| Operational ownership | Fixes defects in own code | Owns the reliability of what they build; resolves incidents in their area, and may lead one | Owns the team's on-call health and follow-ups | Reduces whole classes of incident; reliability strategy |
 | Communication | Explains own work | Explains risk to non-engineers; writes design proposals | Facilitates decisions; resolves disagreement | Writes strategy others adopt; represents engineering to the business |
 | Technical influence | Own code | Code review and mentoring in the team | The team's practices and standards | Standards, guardrails and platforms across teams |
 | Time horizon | Days to weeks | Weeks to a quarter | A quarter to a half | Quarters to years |
@@ -141,6 +145,7 @@ The audit does not relabel any question to raise apparent Staff coverage.
   opportunity available, requires external professional experience, not yet inspected. They are
   not a linear scale and are never summed into a percentage.
 - **Gaps** use the types G1–G14 of the specification and are recorded in
-  `audit/competencies/gaps.json`.
-- **Audit confidence** says how each record was established: inspected, sampled, automated only,
-  or not inspected.
+  `audit/competencies/gaps/*.json`.
+- **Audit confidence** says how each record was established: inspected (every resource behind
+  it read, at least as an excerpt of prompt, answer and rubric), sampled (a subset read), automated only, or not
+  inspected.

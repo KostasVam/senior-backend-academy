@@ -37,12 +37,12 @@
     "competency": "C-ARCH-MODULARITY-COUPLING",
     "resource": "question:arch-principles-007",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Names low cohesion and tight coupling in a utility class that reads another entity internals.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Single choice; recognition only."
+    "limits": "Single choice; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-MODULARITY-COUPLING",
@@ -172,12 +172,12 @@
     "competency": "C-ARCH-SOLID-DESIGN",
     "resource": "question:arch-principles-003",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches review findings to SRP, OCP, LSP and ISP.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only."
+    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-SOLID-DESIGN",
@@ -327,23 +327,23 @@
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-boundaries-003",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches situations to context-mapping patterns (anti-corruption layer, conformist, shared kernel, open host service).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only."
+    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-boundaries-011",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "True or false: a bounded context is a model boundary, not a deployment unit.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Boolean; recognition."
+    "limits": "Boolean; recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -376,12 +376,12 @@
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
     "resource": "question:arch-tactical-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Places rules into value object, aggregate root, domain service, application service or domain event.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only."
+    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-DDD-BOUNDED-CONTEXTS",
@@ -460,7 +460,6 @@
     "competency": "C-ARCH-HEXAGONAL-LAYERING",
     "resource": "question:arch-styles-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Chooses the change (port in the core, adapter does entity mapping) that aligns source dependencies with a hexagonal claim.",
@@ -621,12 +620,12 @@
     "competency": "C-ARCH-MONOLITH-MICROSERVICES",
     "resource": "question:arch-boundaries-011",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "A bounded context is not a deployment unit; several contexts can be modules of one application.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Boolean."
+    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-DATA-OWNERSHIP",
@@ -655,7 +654,6 @@
     "competency": "C-ARCH-DATA-OWNERSHIP",
     "resource": "question:arch-boundaries-005",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "A private schema with a dedicated role satisfies database-per-service even on a shared cluster; hardware is not the point.",
@@ -717,12 +715,12 @@
     "competency": "C-ARCH-DATA-OWNERSHIP",
     "resource": "question:arch-tactical-005",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Publishing before commit does not make state and event atomic.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Boolean."
+    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-DATA-OWNERSHIP",
@@ -776,7 +774,6 @@
     "competency": "C-ARCH-ADR-DECISIONS",
     "resource": "question:arch-styles-006",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Selects what belongs in an ADR and in the ADR practice (context, alternatives, consequences, supersede instead of edit).",
@@ -906,7 +903,6 @@
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
     "resource": "question:arch-styles-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Orders facade, new service dark, data backfill, mirrored traffic comparison, cut-over.",
@@ -918,12 +914,12 @@
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
     "resource": "question:arch-styles-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches strangler fig, branch by abstraction, parallel run, change data capture and expand and contract.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching; recognition only."
+    "limits": "Matching; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-ARCH-LEGACY-MODERNIZATION",
@@ -1028,7 +1024,6 @@
     "competency": "C-SD-REQUIREMENTS-INVARIANTS",
     "resource": "question:sysdesign-estimation-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Restates fast and always available as a measurable SLO-style requirement.",
@@ -1130,18 +1125,17 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-001",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Peak requests per second from a daily volume and peak factor.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Numeric."
+    "limits": "Numeric. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Disk capacity for a retained, replicated event store with a fill limit.",
@@ -1153,7 +1147,6 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Instance count that survives loss of a zone at 75 percent utilisation.",
@@ -1165,18 +1158,17 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-005",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Peak outbound bandwidth for an image-heavy mobile app.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Numeric."
+    "limits": "Numeric. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-006",
     "dimensions": [
-      "C",
       "D",
       "F"
     ],
@@ -1189,7 +1181,6 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Tail-latency amplification across 50 parallel shards.",
@@ -1201,7 +1192,6 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-scaling-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Database read load after a cache hit-ratio improvement.",
@@ -1225,7 +1215,6 @@
     "competency": "C-SD-CAPACITY-ESTIMATION",
     "resource": "question:sysdesign-estimation-011",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Fan-out failure probability by the complement rule.",
@@ -1297,12 +1286,12 @@
     "competency": "C-SD-DATA-API-MODELLING",
     "resource": "question:sysdesign-modeling-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Fits keys and structures to access patterns (time-series key, both orientations of a graph, split counter).",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Matching."
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked."
   },
   {
     "competency": "C-SD-DATA-API-MODELLING",
@@ -1429,7 +1418,6 @@
     "competency": "C-SD-STORAGE-CHOICES",
     "resource": "question:sysdesign-scaling-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Matches symptom to cache, replica, shard or pooler.",
@@ -1606,7 +1594,6 @@
     "competency": "C-SD-SCALING-PARTITIONING",
     "resource": "question:sysdesign-modeling-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Computes write load on one partition under a skewed tenant: 7,700 versus 2,000 capacity.",
@@ -1686,7 +1673,6 @@
     "competency": "C-SD-SCALING-PARTITIONING",
     "resource": "question:redis-locks-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Which rate limiter enforces a strict rolling-window bound.",
@@ -1698,7 +1684,7 @@
     "competency": "C-SD-SCALING-PARTITIONING",
     "resource": "exercise:exercise-py-token-bucket",
     "dimensions": [
-      "E"
+      "D"
     ],
     "teaches": "Implements a token bucket with an injected clock.",
     "mode": "independent",
@@ -1787,7 +1773,6 @@
     "competency": "C-SD-FAILURE-BOUNDARIES",
     "resource": "question:sysdesign-estimation-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Size a fleet to survive a lost zone.",
@@ -1799,7 +1784,6 @@
     "competency": "C-SD-FAILURE-BOUNDARIES",
     "resource": "question:sysdesign-estimation-006",
     "dimensions": [
-      "C",
       "D",
       "F"
     ],
@@ -1812,7 +1796,6 @@
     "competency": "C-SD-FAILURE-BOUNDARIES",
     "resource": "question:sysdesign-estimation-011",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Probability a fan-out page fails.",
@@ -1879,8 +1862,8 @@
     ],
     "teaches": "Why money needs exact decimals, rounding modes, worked three-way split without losing a cent, guided practice (section titles read).",
     "mode": "guided",
-    "confidence": "automated",
-    "limits": "Body not read in full."
+    "confidence": "semantic",
+    "limits": "Body verified by the independent model review."
   },
   {
     "competency": "C-SD-FINANCIAL-CORRECTNESS",

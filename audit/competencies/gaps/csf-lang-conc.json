@@ -233,7 +233,7 @@
   },
   {
     "id": "GAP-CONC-LOCKING-DESIGN-ASSESSMENT",
-    "title": "Locking and memory-model competencies are assessed by recognition only; no learner designs a locking scheme",
+    "title": "No question asks for a locking design or a happens-before explanation; locking choices appear only in project work",
     "types": [
       "G4",
       "G9"
@@ -247,7 +247,7 @@
       "mid",
       "senior"
     ],
-    "existing": "The densest part of the catalogue: concurrency lesson with worked lost-update example, memory-model and locks-atomics primers, java-thread-interleaving visualizer, and roughly 25 questions that include expert StampedLock and a numeric lock-ceiling estimate.",
+    "existing": "The densest part of the catalogue: concurrency lesson with worked lost-update example, memory-model and locks-atomics primers, java-thread-interleaving visualizer, and roughly 25 questions that include expert StampedLock and a numeric lock-ceiling estimate. Project work: ferry-reservation task locking-adr (choose pessimistic or optimistic locking for the expected contention) and the lru-cache concurrency stage (implement ConcurrentLruCache and choose the lock scope).",
     "missing": [
       "C",
       "G",
@@ -328,9 +328,10 @@
   },
   {
     "id": "GAP-CONC-CONCURRENCY-TESTING",
-    "title": "Nothing teaches how to test concurrent code for races and liveness",
+    "title": "Learners never author a concurrency test, and deterministic interleaving is not taught",
     "types": [
-      "G1"
+      "G4",
+      "G5"
     ],
     "competencies": [
       "C-CONC-CONCURRENCY-TESTING"
@@ -338,15 +339,12 @@
     "roles": [
       "senior"
     ],
-    "existing": "The testing module teaches asynchronous test hygiene: no sleeps, latches, injected clocks, flaky-test causes, load and stress testing; the memory-model primer warns that \"it worked in testing\" proves nothing.",
+    "existing": "The testing module teaches asynchronous test hygiene: no sleeps, latches, injected clocks, flaky-test causes, load and stress testing; the memory-model primer warns that \"it worked in testing\" proves nothing. The projects explain forced races in context: ferry-reservation stage concurrency (task how-forced: how each supplied test forces two requests onto the contested row), lru-cache experiment remove-the-lock (repeat the stress tests, classify the failures, \"a run that passes proves nothing\"), and the forced-overlap tests of rate-limiter and rest-api.",
     "missing": [
-      "A",
       "B",
-      "D",
-      "E",
-      "F"
+      "E"
     ],
-    "evidence": "Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool.",
+    "evidence": "Read primer testing/async-reliability and questions testing-async-005/006: they concern assertions swallowed in callbacks and latch misuse, not provoking races. grep for jcstress, stress test, race detector, deterministic scheduler and Lincheck over the concurrency, java-jvm and python modules, primers, lessons and concepts finds only the testing primer (load and stress at system level). The visualizer shows interleavings but is not a testing tool. The group that raised this gap did not read the projects; the review found the project material above, so the gap is narrowed from a missing topic to the absence of learner-authored tests and of deterministic interleaving tools (jcstress, Lincheck or a scripted scheduler). Corrected after the independent model review (docs/PART6_2_REPORT.md).",
     "inspected": [
       "primer:testing/async-reliability",
       "primer:concurrency/memory-model",
@@ -355,7 +353,7 @@
       "visualizer:java-thread-interleaving"
     ],
     "priority": "medium",
-    "rationale": "Important rather than essential at Senior, and often learnt on the job; but the topic is absent entirely, so this is a true missing topic.",
+    "rationale": "Important rather than essential at Senior. Races are explained and forced in four projects, but the learner never writes a test that provokes one, and no material shows how to make a race fail deterministically.",
     "interventions": [
       "add-lesson",
       "add-code-exercise"

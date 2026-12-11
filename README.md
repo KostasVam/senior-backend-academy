@@ -256,7 +256,8 @@ npm run dev          # http://localhost:5173
 | `npm run content:report`   | Validate, then regenerate [docs/COVERAGE.md](docs/COVERAGE.md)         |
 | `npm run content:snippets` | Run every code exhibit that declares an expected output and compare it |
 | `npm run content:links`    | Check every reference URL                                              |
-| `npm run check`            | typecheck, lint, test, content validation and build, in that order     |
+| `npm run audit:competencies` | Validate the competency audit (`audit/competencies/`) and regenerate its tables (`-- --check` to verify only) |
+| `npm run check`            | typecheck, lint, test, content validation, the competency audit check and build, in that order |
 
 Playwright uses an installed browser: Edge by default on Windows (`PW_CHANNEL=chrome` to
 switch). Elsewhere, run `npx playwright install chromium` and set `PW_CHANNEL=` to an
@@ -301,7 +302,11 @@ docs/             ALGORITHMS.md, CONTENT_GUIDE.md, COVERAGE.md and FOUNDATIONS.m
                   LEARNING_SCIENCE.md, ACCESSIBILITY.md, PERFORMANCE.md, USABILITY_INSPECTION.md,
                   PART4_PLAN.md, PART4_REPORT.md, PART4_1_PLAN.md, PART5_CONTRACT.md, PART5_PLAN.md,
                   PART5_REPORT.md, PART5_1_PLAN.md, PART5_1_REPORT.md, PART6_READINESS.md,
-                  PROJECTS_ARCHITECTURE.md, PART6_PLAN.md, PART6_REPORT.md, BACKLOG.md, ROADMAP.md
+                  PROJECTS_ARCHITECTURE.md, PART6_PLAN.md, PART6_REPORT.md, BACKLOG.md, ROADMAP.md,
+                  HOW_TO_USE_THE_ACADEMY.md, the Part 6.2 competency audit (COMPETENCY_FRAMEWORK.md,
+                  SENIOR_STAFF_COVERAGE.md, COMPETENCY_GAPS.md, PART6_2_REPORT.md and the coverage
+                  documents) and the PART7A-D proposals
+audit/            the competency audit data (not used by the application)
 ```
 
 Key decisions:

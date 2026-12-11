@@ -16,11 +16,11 @@
     "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
     "resource": "question:distsys-resilience-012",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Asks what a caller can conclude from a timed-out POST /transfers: nothing about whether it executed; the answer rationales separate lost request, slow server and lost reply.",
     "mode": "independent",
-    "limits": "Single choice, foundational; recognition only.",
+    "limits": "Single choice, foundational; recognition only. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -173,7 +173,6 @@
     "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
     "resource": "question:distsys-consistency-002",
     "dimensions": [
-      "C",
       "F"
     ],
     "teaches": "Matches symptoms such as seeing old data after a write or comments before the post to the missing guarantee (read-your-writes, monotonic reads, consistent prefix).",
@@ -241,7 +240,6 @@
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "question:distsys-consensus-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: derive R and W for N=5 from two simultaneous requirements (read-write overlap R+W>N and a tolerated failure count).",
@@ -253,7 +251,6 @@
     "competency": "C-DIST-REPLICATION-QUORUMS",
     "resource": "question:distsys-consensus-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: members needed to commit after growing a Raft cluster from 3 to 4, showing it tolerates no more failures.",
@@ -370,7 +367,6 @@
     "competency": "C-DIST-PARTITIONING-SKEW",
     "resource": "question:distsys-scaling-001",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Program output: share of keys changing owner when a modulo-sharded cluster grows from 4 to 5 nodes, motivating consistent hashing.",
@@ -382,11 +378,11 @@
     "competency": "C-DIST-PARTITIONING-SKEW",
     "resource": "question:distsys-scaling-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Boolean on where keys of a removed node go on a ring with one position per node (to the next node, hence virtual nodes).",
     "mode": "independent",
-    "limits": "Recognition.",
+    "limits": "Recognition. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -475,7 +471,6 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "question:distsys-consensus-003",
     "dimensions": [
-      "C",
       "D",
       "F",
       "G"
@@ -489,23 +484,22 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "question:distsys-consensus-005",
     "dimensions": [
-      "C",
-      "E"
+      "D"
     ],
     "teaches": "Line-select: the receive event gets the same Lamport timestamp as its send because max() lacks the +1.",
     "mode": "independent",
-    "limits": "Code is read, not executed.",
+    "limits": "Code is read, not executed. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "question:distsys-consensus-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Compares version vectors entry by entry to decide before, after or concurrent.",
     "mode": "independent",
-    "limits": "Single choice on a program output.",
+    "limits": "Single choice on a program output. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -545,7 +539,6 @@
     "competency": "C-DIST-LEASES-FENCING",
     "resource": "question:distsys-consensus-008",
     "dimensions": [
-      "C",
       "D",
       "G"
     ],
@@ -592,7 +585,6 @@
     "dimensions": [
       "C",
       "D",
-      "E",
       "G",
       "I"
     ],
@@ -676,8 +668,7 @@
     "competency": "C-DIST-IDEMPOTENT-OPERATIONS",
     "resource": "concept:idempotency",
     "dimensions": [
-      "A",
-      "E"
+      "A"
     ],
     "teaches": "Objectives from definition through implementing keys and consumer deduplication to designing across HTTP and messaging (scope, storage, replay, expiry).",
     "mode": "guided",
@@ -733,11 +724,11 @@
     "competency": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
     "resource": "question:distsys-txmsg-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches workflow failures (lost event, duplicate, partial failure) to outbox, idempotent consumer, idempotency key, compensation.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -800,19 +791,18 @@
     "competency": "C-MSG-DELIVERY-SEMANTICS",
     "resource": "question:kafka-delivery-004",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches consumer designs (auto-commit, commit-then-process, process-then-commit, transactions) to the guarantee they give.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-MSG-DELIVERY-SEMANTICS",
     "resource": "question:kafka-producers-003",
     "dimensions": [
-      "D",
-      "C"
+      "D"
     ],
     "teaches": "What the idempotent producer prevents by itself (broker-side duplicates from retries per producer session) and what it does not.",
     "mode": "independent",
@@ -932,7 +922,6 @@
     "resource": "question:kafka-consumers-040",
     "dimensions": [
       "D",
-      "E",
       "F"
     ],
     "teaches": "Expert code review of a ledger credit consumer: close from another thread, commit placement and missing deduplication of non-idempotent credit.",
@@ -1001,11 +990,11 @@
     "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
     "resource": "question:kafka-producers-005",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Which ordering a keyed topic provides (per key within a partition, not across partitions) for an order-id key.",
     "mode": "independent",
-    "limits": "Multiple choice.",
+    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1114,11 +1103,11 @@
     "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
     "resource": "question:kafka-consumers-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches rebalance pain to static membership, cooperative assignment, tuned timeouts or KIP-848.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1148,11 +1137,11 @@
     "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
     "resource": "question:kafka-consumers-005",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "A new group with no committed offset follows auto.offset.reset, so it skips history by default.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Single choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1204,7 +1193,6 @@
     "competency": "C-MSG-OUTBOX-INBOX",
     "resource": "question:distsys-txmsg-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Orders one order through outbox row, relay publish, inbox check and effect.",
@@ -1216,8 +1204,7 @@
     "competency": "C-MSG-OUTBOX-INBOX",
     "resource": "question:distsys-txmsg-005",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes a polling relay: select by state not position, no skip, ordering of the relay per key.",
     "mode": "independent",
@@ -1268,7 +1255,6 @@
     "dimensions": [
       "A",
       "B",
-      "C",
       "D"
     ],
     "teaches": "Which proposed Avro changes pass a BACKWARD check; explains reader versus writer schema, that the mode encodes deployment order, and FULL or FORWARD for many independent consumers.",
@@ -1324,7 +1310,6 @@
     "competency": "C-MSG-RETRY-DLQ-POISON",
     "resource": "question:kafka-delivery-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Matches failures (poison message, transient outage, ordering-critical record) to dead-letter topic, retry topic or blocking retry.",
@@ -1404,7 +1389,6 @@
     "competency": "C-MSG-REPLAY-RECOVERY",
     "resource": "question:kafka-operations-003",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Compacted topic and a consumer that was away: tombstones, delete.retention.ms and what a late reader still sees; erasure.",
@@ -1573,7 +1557,6 @@
     "competency": "C-MSG-BROKER-SELECTION",
     "resource": "question:rabbitmq-models-002",
     "dimensions": [
-      "C",
       "D",
       "G"
     ],
@@ -1651,11 +1634,11 @@
     "competency": "C-NET-DNS-RESOLUTION",
     "resource": "question:networking-transport-011",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Orders a first lookup through stub resolver, recursive resolver, authoritative server and what gets cached for the TTL.",
     "mode": "independent",
-    "limits": "Ordering question.",
+    "limits": "Ordering question. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1730,7 +1713,6 @@
     "competency": "C-NET-TCP-BEHAVIOUR",
     "resource": "question:networking-transport-004",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: new outbound connections per second before ephemeral ports run out given TIME_WAIT and the port range.",
@@ -1741,22 +1723,22 @@
     "competency": "C-NET-TCP-BEHAVIOUR",
     "resource": "question:networking-transport-006",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Two writes on a TCP socket need not arrive as two reads: TCP is a byte stream without framing.",
     "mode": "independent",
-    "limits": "Boolean.",
+    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-NET-TCP-BEHAVIOUR",
     "resource": "question:networking-transport-017",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Receiver window versus congestion window and what each protects.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1775,11 +1757,11 @@
     "competency": "C-NET-TCP-BEHAVIOUR",
     "resource": "question:networking-transport-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Packet loss on one multiplexed HTTP/2 connection stalls all streams because TCP orders the byte stream.",
     "mode": "independent",
-    "limits": "Boolean.",
+    "limits": "Boolean. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1807,22 +1789,22 @@
     "competency": "C-NET-TLS-TRUST",
     "resource": "question:networking-transport-001",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Orders the messages of a full TLS 1.3 handshake without resumption or client certificate.",
     "mode": "independent",
-    "limits": "Ordering question.",
+    "limits": "Ordering question. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-NET-TLS-TRUST",
     "resource": "question:networking-transport-013",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "What TLS gives a client (confidentiality, integrity, server authentication) and what it does not.",
     "mode": "independent",
-    "limits": "Multiple choice.",
+    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1872,22 +1854,22 @@
     "competency": "C-NET-HTTP-SEMANTICS",
     "resource": "question:networking-http-001",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches six API outcomes to the most precise status code (401 versus 403, 409, 412).",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
     "competency": "C-NET-HTTP-SEMANTICS",
     "resource": "question:networking-http-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Safe and idempotent method properties from RFC 9110 and 5789 including PUT, PATCH, DELETE and retries.",
     "mode": "independent",
-    "limits": "Multiple choice.",
+    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -1966,8 +1948,7 @@
     "dimensions": [
       "A",
       "B",
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Resources and sub-resources, offset versus cursor pagination with a worked example, JSON pitfalls, contracts and problem details, boundary validation; applications on keyset paging and error responses.",
     "mode": "guided",
@@ -2027,11 +2008,11 @@
     "competency": "C-NET-API-CONTRACT-DESIGN",
     "resource": "question:networking-http-009",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Which of seven designs follow resource-oriented REST (verbs in URIs, state-changing GET).",
     "mode": "independent",
-    "limits": "Multiple choice.",
+    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2093,7 +2074,6 @@
     "competency": "C-NET-API-VERSIONING",
     "resource": "question:networking-api-002",
     "dimensions": [
-      "C",
       "H"
     ],
     "teaches": "Multi-select on changes that existing REST and gRPC clients survive.",
@@ -2154,7 +2134,6 @@
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:distsys-resilience-002",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: calls reaching a bank API from one tap through four hops each retrying.",
@@ -2165,7 +2144,6 @@
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:distsys-resilience-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric Little law: threads held when a tax service stops answering with a 2 s timeout.",
@@ -2176,11 +2154,11 @@
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:distsys-resilience-009",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "What connect, read, pool-acquisition and overall deadlines each bound; why waiting forever is a defect.",
     "mode": "independent",
-    "limits": "Multiple choice.",
+    "limits": "Multiple choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2211,7 +2189,8 @@
     "dimensions": [
       "G",
       "D",
-      "I"
+      "I",
+      "C"
     ],
     "teaches": "Open expert on overload, bounded queues, shedding and jittered retries.",
     "mode": "independent",
@@ -2232,11 +2211,11 @@
     "competency": "C-NET-TIMEOUTS-RETRIES",
     "resource": "question:networking-transport-007",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Matches client-side settings to the failures they bound.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2278,8 +2257,7 @@
     "competency": "C-NET-POOLING-CAPACITY",
     "resource": "question:networking-transport-008",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Pricing client that handshakes on every call and can hang: no connection reuse and missing timeouts.",
     "mode": "independent",
@@ -2302,7 +2280,6 @@
     "competency": "C-NET-POOLING-CAPACITY",
     "resource": "question:distsys-resilience-007",
     "dimensions": [
-      "C",
       "D"
     ],
     "teaches": "Numeric: threads needed when a call goes from 40 ms to a 2 s timeout at 600 rps.",
@@ -2313,11 +2290,11 @@
     "competency": "C-NET-POOLING-CAPACITY",
     "resource": "question:distsys-resilience-011",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "What a thread-per-request server does when workers and queue are full.",
     "mode": "independent",
-    "limits": "Single choice.",
+    "limits": "Single choice. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2358,11 +2335,11 @@
     "competency": "C-NET-GATEWAY-LOAD-BALANCING",
     "resource": "question:distsys-scaling-002",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Chooses a load-balancing policy (least outstanding requests, power of two choices, consistent hashing, round robin) for four situations.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2393,11 +2370,11 @@
     "competency": "C-NET-GATEWAY-LOAD-BALANCING",
     "resource": "question:networking-transport-015",
     "dimensions": [
-      "C"
+      "D"
     ],
     "teaches": "Defines reverse proxy, API gateway, load balancer, layer 4 and layer 7.",
     "mode": "independent",
-    "limits": "Matching.",
+    "limits": "Matching. D was assigned mechanically after the review removed C from this closed question; not individually checked.",
     "confidence": "semantic"
   },
   {
@@ -2449,8 +2426,7 @@
     "competency": "C-NET-STREAMING-PROTOCOLS",
     "resource": "question:networking-api-005",
     "dimensions": [
-      "B",
-      "E"
+      "B"
     ],
     "teaches": "Completes the SSE wire format so a browser reconnects after 5 s and resumes from the last event id.",
     "mode": "independent",

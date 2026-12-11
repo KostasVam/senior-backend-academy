@@ -45,14 +45,16 @@
     "limitations": "The exercise runner and harness were not read; Python-only tasks cannot cover Java frameworks such as Spring Security.",
     "confidence": "inspected",
     "phase": "7D",
-    "dependsOn": []
+    "dependsOn": [
+      "GAP-SEC-TENANT-ISOLATION"
+    ]
   },
   {
     "id": "GAP-SEC-TENANT-ISOLATION",
-    "title": "Tenant isolation and structural access control are not taught",
+    "title": "Tenant isolation is taught in fragments; no structural treatment across data, caches, queues and jobs",
     "types": [
-      "G1",
-      "G4"
+      "G4",
+      "G9"
     ],
     "competencies": [
       "C-SEC-AUTHZ-TENANT-ISOLATION"
@@ -61,28 +63,27 @@
       "senior",
       "staff"
     ],
-    "existing": "Object-level authorization (BOLA) and RBAC versus ABAC are taught in the identity primer and assessed by recognition questions. Tenant scoping, row-level security and negative cross-tenant tests appear only as sentences in the productionImplications of two questions.",
+    "existing": "Object-level authorization (BOLA) and RBAC versus ABAC are taught in the identity primer and assessed by recognition questions. Tenant scoping, row-level security and negative cross-tenant tests appear only as sentences in the productionImplications of two questions. Further fragments found by the review: design-job-scheduler (tenant-scoped jobs, registered targets, per-tenant quotas, a noisy-neighbour injection with a per-target bulkhead), distsys-scaling-006 (open: tenant placement, dedicated shards, online tenant moves) and the identity-access key points on tenant-scoped data-access APIs.",
     "missing": [
-      "A",
       "B",
       "C",
-      "D",
       "E",
-      "G",
       "H",
       "I"
     ],
-    "evidence": "Searched the security modules, primers, lessons and concept registry for tenant isolation. The competency description requires isolation through queries, caches, queues and background jobs, designing a tenant-scoped data access approach and writing tests that attempt cross-tenant access; none of these is taught or assessed. security-identity-005 is a single line-select item about one missing ownership check.",
+    "evidence": "Searched the security modules, primers, lessons and concept registry, and after the review also designs and other modules. Fragments exist: design-job-scheduler (tenant-scoped jobs, per-tenant quotas, a noisy-neighbour injection), distsys-scaling-006 (tenant placement and moves), identity-access key points on tenant-scoped data access, and two productionImplications sentences. No resource treats isolation structurally across queries, caches, queues, jobs and indexes, or asks for tests that attempt cross-tenant access; security-identity-005 is a single line-select item about one missing ownership check. This gap, GAP-DESIGN-TENANT-ISOLATION (7A) and the tenant stage of GAP-SEC-NO-EXECUTABLE-PRACTICE (7D) form one strand. Corrected after the independent model review (docs/PART6_2_REPORT.md).",
     "inspected": [
       "question:security-identity-005",
       "question:security-identity-006",
       "question:security-identity-004",
       "primer:security/identity-access",
       "concept:authentication-and-authorization",
-      "lesson:security-core-principles"
+      "lesson:security-core-principles",
+      "design:design-job-scheduler",
+      "question:distsys-scaling-006"
     ],
     "priority": "high",
-    "rationale": "Essential Senior competency whose central topic (cross-tenant isolation across layers) is missing; broken access control is the first item in the OWASP ranking the primer cites.",
+    "rationale": "High: essential Senior competency and the first OWASP category; the fragments do not add up to a method the learner can apply. Teaching comes first in the strand (this gap), then the design, then the executable stage.",
     "interventions": [
       "extend-concept",
       "improve-primer",
@@ -407,7 +408,7 @@
   },
   {
     "id": "GAP-TEST-WRITE-TESTS-NO-PRACTICE",
-    "title": "Learners never write tests: case derivation is recognition only and there is no tests-as-answer practice",
+    "title": "Learners never write a test in a graded stage or exercise; case derivation is recognition only",
     "types": [
       "G4",
       "G5"

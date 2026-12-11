@@ -18,11 +18,11 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Phase    | Title                                                                  | Status   |
 | -------- | ---------------------------------------------------------------------- | -------- |
 | Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured |
-| Part 6.2 | Senior and Staff engineering competency coverage audit                  | In progress (`docs/PART6_2_PLAN.md`) |
-| Part 7A  | Advanced System Design scenarios                                        | Proposed |
-| Part 7B  | Advanced Production Incident scenarios                                  | Proposed |
-| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed |
-| Part 7D  | Advanced Performance, Reliability and Architecture                      | Proposed |
+| Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); awaiting the owner's review |
+| Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification |
+| Part 7B  | Advanced Production Incident scenarios                                  | Proposed (`docs/PART7B_PROPOSAL.md`); needs an approved specification |
+| Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification |
+| Part 7D  | Advanced Performance, Reliability and Architecture                      | Proposed (`docs/PART7D_PROPOSAL.md`); needs an approved specification |
 
 ## Part 6.1 — Optional authentication, cross-device cloud synchronization and backups
 
@@ -56,6 +56,20 @@ thin or only tested, never taught.
 
 **Starting point.** The gaps already stated in the tracks and in `docs/BACKLOG.md`. An audit
 describes coverage; it does not certify anyone.
+
+**Outcome.** Done against `v3.1.0` content. The outputs are:
+- 165 competencies in 18 families;
+- 1,584 mappings and 112 gaps with priorities and phases;
+- four Part 7 proposals and a daily-use guide;
+- an independent model review, whose findings were corrected.
+
+See `docs/PART6_2_REPORT.md`. The reassessed content targets replace the planning figures below:
+- up to 22 designs;
+- a verified 13 to 16 incidents, with 19 as a ceiling;
+- at most 2 visualizers;
+- 1 conditional project.
+
+The order of Part 7 is by prerequisite, not by letter; the report proposes one.
 
 ## Part 7A — Advanced System Design scenarios
 

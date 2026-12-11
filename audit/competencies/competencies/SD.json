@@ -32,7 +32,7 @@
       "C": "assessed",
       "D": "assessed",
       "E": "n/a",
-      "F": "missing",
+      "F": "introduced",
       "G": "practised",
       "H": "assessed",
       "I": "assessed",
@@ -219,7 +219,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "taught",
+      "B": "introduced",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
@@ -269,8 +269,8 @@
       "availability-redundancy"
     ],
     "coverage": {
-      "A": "taught",
-      "B": "taught",
+      "A": "introduced",
+      "B": "introduced",
       "C": "assessed",
       "D": "assessed",
       "E": "implementation",

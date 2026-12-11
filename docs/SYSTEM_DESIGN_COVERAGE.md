@@ -386,7 +386,9 @@ Suggested order if resources are limited: enrich the job scheduler and the rate 
 
 - Prose was read selectively (section 1). Quality ratings in the matrix for criteria 5, 6, 12 and 13 rely on the opening of each reference text and on rubric criteria; they are not claims that every statement was checked.
 - Concept links and review status come from the inventory, which is generated.
-- Ratings are the auditing model's judgment. They have not been checked by a second reviewer.
+- Ratings are the auditing model's judgment. A separate model reviewed the audit as a whole
+  (`docs/PART6_2_REPORT.md`) and checked the design mappings and gaps it sampled, not every
+  rating. No human has reviewed them.
 - The candidate evaluations are about educational fit and authoring effort. Nothing was tested against the diagram model or the injection list beyond what is stated.
 
 ## 10. Gap register

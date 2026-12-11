@@ -114,8 +114,9 @@ reach stays "Not assessed". It counts as independent evidence like any other ans
 - Do not read and then count it as learning. Opening pages is logged as activity, never as
   evidence. Answer something afterwards.
 
-Roughly 18 hours after studying a lesson, an answer on its concept counts as a delayed check. An
-answer given sooner still counts as practice, but not as delayed evidence.
+An answer given within 18 hours of studying a lesson counts as practice, not as independent
+evidence. A delayed check needs at least a week since an earlier independent correct answer on
+the same concept.
 
 ### When should visualizers be used?
 
@@ -266,7 +267,8 @@ as done and what you skipped. If you miss days, do not catch up: nothing is over
 | 5 | Return to the same concepts a week later with "Check again" in "Due for review". |
 
 Caveat: Today ranks "Foundations refresh" below repair and due reviews, and it is not among the
-"Preferred activities" you can tick. The reasons are in the workflow findings (expert inspection) that accompany this guide. If foundations is your
+"Preferred activities" you can tick. The reasons are in `docs/BACKLOG.md`, section "From the Part 6.2 audit", finding F1. That
+section holds the findings of an expert inspection of the learning workflow. If foundations is your
 priority, use Foundations and a domain Test Out directly rather than waiting for Today.
 
 ### C. Senior interview preparation

@@ -434,8 +434,7 @@
     "competency": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
     "resource": "question:infra-delivery-002",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes maxSurge 2, maxUnavailable 0 and minReadySeconds for a service with no spare capacity.",
     "mode": "independent",
@@ -595,8 +594,7 @@
     "competency": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
     "resource": "question:infra-containers-008",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Finds credentials leaking through build arguments, a copied credentials file and a layer; deleting later does not remove them.",
     "mode": "independent",
@@ -732,7 +730,6 @@
     "resource": "question:sre-observability-007",
     "dimensions": [
       "D",
-      "E",
       "F"
     ],
     "teaches": "Finds sum-before-rate and label-mismatch defects in recording and alerting rules.",
@@ -755,8 +752,7 @@
     "competency": "C-REL-OBSERVABILITY-SIGNALS",
     "resource": "question:sre-observability-009",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Completes an OpenTelemetry span with makeCurrent, context wrap for the executor hand-off, recordException and setStatus.",
     "mode": "independent",
@@ -900,7 +896,6 @@
     "resource": "question:sre-observability-007",
     "dimensions": [
       "D",
-      "E",
       "F"
     ],
     "teaches": "Spots the recording and alerting rule errors that cause false pages at every deploy and a ratio dividing a series by itself.",
@@ -1080,7 +1075,6 @@
     "resource": "question:sre-incidents-004",
     "dimensions": [
       "B",
-      "C",
       "D"
     ],
     "teaches": "Chooses the action that changes the system (migrations only through the pipeline with an automated lock check) over reminders, wiki notes and retraining.",
@@ -1875,7 +1869,6 @@
     "resource": "question:sre-targets-005",
     "dimensions": [
       "B",
-      "C",
       "D"
     ],
     "teaches": "Pod count for next year peak with one of three zones lost and 80 percent usable throughput: 45 pods.",
