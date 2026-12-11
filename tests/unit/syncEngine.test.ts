@@ -73,6 +73,16 @@ class FakeCloud {
     }
   }
 
+  /** A backup restore: an earlier payload committed as a new revision of the same epoch. */
+  restore(payload: unknown) {
+    this.row = { ...this.row!, revision: this.row!.revision + 1, payload: structuredClone(payload) }
+  }
+
+  deleteAll() {
+    this.row = null
+    this.ops.clear()
+  }
+
   reset() {
     this.row = {
       revision: (this.row?.revision ?? 0) + 1,
@@ -307,5 +317,36 @@ describe('sync engine', () => {
     expect(await sync(a, cloud, { consent: true })).toMatchObject({ kind: 'too-large' })
     expect(cloud.row).toBeNull()
     expect((await a.load()).itemState[0]!.note!.length).toBe(5_300_000)
+  })
+
+  it('after the cloud copy is deleted, a synced device keeps its notes and asks first', async () => {
+    const cloud = new FakeCloud()
+    const a = new MemoryAdapter(golden())
+    await sync(a, cloud, { consent: true })
+    cloud.deleteAll()
+    expect(await sync(a, cloud)).toEqual({ kind: 'epoch-changed', remoteEpoch: 0 })
+    expect(cloud.row).toBeNull()
+    expect((await a.load()).designs).toHaveLength(golden().designs.length)
+    expect(await sync(a, cloud, { consent: true })).toMatchObject({ kind: 'up-to-date', revision: 1 })
+    expect((await a.load()).designs).toHaveLength(golden().designs.length)
+  })
+
+  it('a restored record is not deleted again by another device’s old tombstone', async () => {
+    const cloud = new FakeCloud()
+    const a = new MemoryAdapter(golden())
+    const b = new MemoryAdapter(empty())
+    await sync(a, cloud, { consent: true })
+    await sync(b, cloud, { consent: true })
+    const backup = structuredClone(cloud.row!.payload)
+    const design = golden().designs[0]!
+    await a.deleteDesign(design.id, tombstoneFor('design', design, 9))
+    await sync(a, cloud)
+    await sync(b, cloud)
+    expect((await b.load()).designs.map((d) => d.id)).not.toContain(design.id)
+    cloud.restore(backup)
+    await sync(b, cloud)
+    await sync(a, cloud)
+    expect((await b.load()).designs.map((d) => d.id)).toContain(design.id)
+    expect((await a.load()).designs.map((d) => d.id)).toContain(design.id)
   })
 })

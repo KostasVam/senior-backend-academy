@@ -77,6 +77,28 @@ export function tombstoneFor(kind: DeletableKind, record: unknown, at: number): 
   return { kind, id: recordKey(kind, record), hash: contentHash(record), at }
 }
 
+/**
+ * The local tombstones that still apply when merging with a base. With a base, a deletion made since
+ * then is detected from the base itself; a tombstone for a record the base did not hold matters
+ * only while the cloud still carries it. When the cloud no longer carries it, the cloud copy was
+ * restored on purpose (a backup restore), and the local tombstone must not delete the record again.
+ */
+export function tombstonesStillApplying(
+  local: readonly Tombstone[],
+  remote: readonly Tombstone[],
+  base: Snapshot,
+): Tombstone[] {
+  const inRemote = new Set(remote.map((t) => `${t.kind}\u0000${t.id}\u0000${t.hash}`))
+  const inBase = new Set(
+    (Object.keys(COLLECTION) as RecordKind[]).flatMap((kind) =>
+      ((base[COLLECTION[kind]] ?? []) as unknown[]).map((r) => `${kind}\u0000${recordKey(kind, r)}`),
+    ),
+  )
+  return local.filter(
+    (t) => inRemote.has(`${t.kind}\u0000${t.id}\u0000${t.hash}`) || inBase.has(`${t.kind}\u0000${t.id}`),
+  )
+}
+
 export type ConflictReason =
   /** The same attempt or event id carries different, incompatible content on the two sides. */
   | 'integrity'

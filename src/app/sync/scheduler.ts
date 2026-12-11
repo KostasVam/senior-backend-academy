@@ -139,6 +139,28 @@ export async function syncNow(options: { consent?: boolean } = {}): Promise<Sync
   return outcome
 }
 
+/**
+ * Runs a recovery step (restore, reset, deletion) while no sync round runs for this profile:
+ * waits for the profile's lock, then shows what is stored afterwards.
+ */
+export async function exclusive<T>(profile: string, step: () => Promise<T>): Promise<T> {
+  if (timer) clearTimeout(timer)
+  timer = undefined
+  const run = async () => {
+    await writesSettled()
+    try {
+      return await step()
+    } finally {
+      if (currentAdapter().profile === profile) {
+        await showStored()
+        channel?.postMessage({ profile })
+      }
+    }
+  }
+  if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(`sba-sync:${profile}`, run)
+  return run()
+}
+
 /** Shows the outcome, and schedules a bounded retry when the service did not answer. */
 async function report(outcome: SyncOutcome): Promise<void> {
   if (outcome.kind !== 'retry-later') retries = 0

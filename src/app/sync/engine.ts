@@ -11,7 +11,7 @@
 import { DATA_VERSION, type PersistenceAdapter, type Snapshot } from '@/domain/persistence/adapter'
 import { buildEnvelope, envelopeBytes, readEnvelope, type CloudEnvelope } from '@/domain/sync/envelope'
 import { sameValue } from '@/domain/sync/canonical'
-import { mergeSnapshots3, type Conflict, type Tombstone } from '@/domain/sync/merge'
+import { mergeSnapshots3, tombstonesStillApplying, type Conflict, type Tombstone } from '@/domain/sync/merge'
 import { splitSettings } from '@/domain/sync/settings'
 import { DEFAULT_SETTINGS } from '@/domain/types'
 import type { PendingPush, SyncMeta, SyncRecords } from '@/domain/sync/state'
@@ -150,9 +150,13 @@ export async function syncOnce(
       return failure(error)
     }
     const firstSync = meta.revision === 0
-    if (cloud && cloud.epoch !== meta.epoch && !firstSync && !options.consent) {
-      await adapter.commitSync(read.generation, { meta: { ...meta, epochMismatch: cloud.epoch } })
-      return { kind: 'epoch-changed', remoteEpoch: cloud.epoch }
+    // The cloud copy was reset (a new epoch) or deleted (no row) after this device last synced.
+    // Merging against the old base would read that as "everything was deleted there", so stop.
+    const cloudReplaced = !firstSync && (cloud ? cloud.epoch !== meta.epoch : true)
+    if (cloudReplaced && !options.consent) {
+      const remoteEpoch = cloud?.epoch ?? 0
+      await adapter.commitSync(read.generation, { meta: { ...meta, epochMismatch: remoteEpoch } })
+      return { kind: 'epoch-changed', remoteEpoch }
     }
     let remoteSnapshot: Snapshot
     let remoteTombstones: Tombstone[] = []
@@ -167,7 +171,7 @@ export async function syncOnce(
       remoteSnapshot = env.snapshot
       remoteTombstones = env.tombstones
     }
-    const epochChangedWithConsent = !!cloud && cloud.epoch !== meta.epoch && !firstSync
+    const epochChangedWithConsent = cloudReplaced
     // A reset cleared the cloud's tombstones; this device's old ones and its base no longer apply.
     const localTombstones = epochChangedWithConsent ? [] : read.sync.tombstones
 
@@ -177,6 +181,7 @@ export async function syncOnce(
       const b = readEnvelope(read.sync.base)
       if (b.ok) base = b.snapshot
     }
+    const applying = base ? tombstonesStillApplying(localTombstones, remoteTombstones, base) : localTombstones
     const unchangedCloud = !!cloud && !firstSync && cloud.revision === meta.revision && cloud.epoch === meta.epoch
     const localChanged = read.generation !== meta.syncedGeneration
     if (unchangedCloud && !localChanged) {
@@ -187,7 +192,13 @@ export async function syncOnce(
     }
     const merged = unchangedCloud
       ? { snapshot: read.snapshot, tombstones: read.sync.tombstones, conflicts: [] as Conflict[] }
-      : mergeSnapshots3({ base, local: read.snapshot, remote: remoteSnapshot, localTombstones, remoteTombstones })
+      : mergeSnapshots3({
+          base,
+          local: read.snapshot,
+          remote: remoteSnapshot,
+          localTombstones: applying,
+          remoteTombstones,
+        })
     const conflicts = combineConflicts(read.sync.conflicts, merged.conflicts)
     // Device settings (theme, last export) stay on the device: the cloud copy carries shared ones only.
     const shared = { ...DEFAULT_SETTINGS, ...splitSettings(merged.snapshot.settings).shared }

@@ -52,7 +52,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | Done |
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | Done |
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | Done |
-| P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | |
+| P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | Done |
 | P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | |
 | P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | |
 | P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | |
@@ -264,6 +264,45 @@ meanwhile (the generation check). Otherwise it starts the round again.
   and the size limit.
 - Against the local stack, the tests cover two devices racing and a lost response.
 
+## P6.1.7 decisions
+
+**Restore** (`src/app/sync/recovery.ts`)
+- `restore_backup` commits the backup as a new revision. The database backs up the current
+  snapshot first, and the device stores its own snapshot in its local backup store.
+- Attempts and events recorded after the backup are kept, on this device and on the others. A
+  restore brings back records; it never discards raw learning history.
+- "Merge a backup" instead merges it into this device's progress with no base, and the next sync
+  uploads the result.
+
+**Reset** advances the epoch and turns sync off on this device. The learner can keep a final
+cloud backup, and can also empty this device (settings are kept, after a local backup). Other
+devices stop with "Action required".
+
+**Deletion**
+- Deleting cloud data removes progress, backups and operation records. The device keeps its copy
+  and sync is off.
+- Deleting the account removes everything the account owns in the cloud (foreign keys from
+  `auth.users`), then returns to the anonymous profile. The local copy is removed only on request.
+
+**Import in a synced profile.** "Replace" becomes `replaceEverywhere`: a confirmed reset that keeps
+a backup, then upload of the imported file as the new history. "Merge" goes through ordinary
+sync. "Delete all data" in a synced profile becomes a reset with `clearLocal`. The Settings
+wiring is in P6.1.8.
+
+**Two defects found and fixed in the engine**
+- **A deleted cloud copy.** When the cloud row is missing (deleted from another device), a
+  device that had synced would have merged against its old base. The merge would have read
+  "everything was deleted" and removed its unchanged notes, designs and projects. Now this is
+  treated like a new epoch: the device stops and asks.
+- **Old tombstones after a restore.** A device's old tombstones would have deleted a restored
+  record again. With a base, a local tombstone now applies only while the cloud still carries it,
+  or when the base held the record (`tombstonesStillApplying`).
+
+**Tests**
+- Unit tests cover both defects.
+- Against the local stack: restore keeps later attempts and reaches the second device; reset stops
+  the stale device; cloud deletion; account deletion, checked with the admin client.
+
 ## Continuation point
 
-The next package is P6.1.7 (backups, restore, reset and deletion).
+The next package is P6.1.8 (the interface).

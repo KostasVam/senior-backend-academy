@@ -28,6 +28,8 @@ export type RemoteErrorCode =
   | 'snapshot_too_large'
   | 'data_version_downgrade'
   | 'invalid_payload'
+  | 'backup_not_found'
+  | 'nothing_to_reset'
   | 'auth'
   | 'network'
   | 'unknown'
@@ -44,6 +46,30 @@ export class RemoteError extends Error {
 export interface Remote {
   pull(): Promise<RemoteSnapshot | null>
   push(request: PushRequest): Promise<{ revision: number; epoch: number }>
+}
+
+/** One cloud backup, as listed (without its payload). */
+export interface BackupInfo {
+  id: string
+  revision: number
+  epoch: number
+  dataVersion: number
+  reason: string
+  counts: Record<string, number>
+  sizeBytes: number
+  createdAt: string
+}
+
+/** The recovery and deletion functions (docs/SYNC_ARCHITECTURE.md, section 10). */
+export interface RecoveryRemote extends Remote {
+  listBackups(): Promise<BackupInfo[]>
+  getBackup(
+    id: string,
+  ): Promise<{ info: Pick<BackupInfo, 'id' | 'revision' | 'epoch' | 'dataVersion' | 'createdAt'>; payload: unknown }>
+  restoreBackup(id: string, expectedRevision: number, opId: string): Promise<{ revision: number; epoch: number }>
+  resetProgress(expectedEpoch: number, keepBackup: boolean): Promise<{ revision: number; epoch: number }>
+  deleteCloudData(): Promise<void>
+  deleteAccount(): Promise<void>
 }
 
 const SERVER_CODES: readonly RemoteErrorCode[] = [
@@ -76,8 +102,76 @@ export function classify(error: { message?: string; code?: string; status?: numb
   return new RemoteError('unknown', 'The sync service refused the request.')
 }
 
-export function supabaseRemote(client: SupabaseClient): Remote {
+export function supabaseRemote(client: SupabaseClient): RecoveryRemote {
+  const call = async <T>(fn: string, args?: Record<string, unknown>): Promise<T> => {
+    const { data, error, status } = await client.rpc(fn, args)
+    if (error) throw classify({ ...error, status })
+    return data as T
+  }
+  type Rev = { revision: number; epoch: number }[]
+  const first = (rows: Rev | null) => {
+    const row = rows?.[0]
+    if (!row) throw new RemoteError('unknown', 'The sync service returned no revision.')
+    return { revision: Number(row.revision), epoch: row.epoch }
+  }
   return {
+    async listBackups() {
+      const rows = await call<
+        | {
+            id: string
+            revision: number
+            epoch: number
+            data_version: number
+            reason: string
+            counts: Record<string, number> | null
+            size_bytes: number
+            created_at: string
+          }[]
+        | null
+      >('list_backups')
+      return (rows ?? []).map((r) => ({
+        id: r.id,
+        revision: Number(r.revision),
+        epoch: r.epoch,
+        dataVersion: r.data_version,
+        reason: r.reason,
+        counts: r.counts ?? {},
+        sizeBytes: r.size_bytes,
+        createdAt: r.created_at,
+      }))
+    },
+    async getBackup(id) {
+      const rows = await call<
+        | { id: string; revision: number; epoch: number; data_version: number; payload: unknown; created_at: string }[]
+        | null
+      >('get_backup', { p_id: id })
+      const r = rows?.[0]
+      if (!r) throw new RemoteError('backup_not_found')
+      return {
+        info: {
+          id: r.id,
+          revision: Number(r.revision),
+          epoch: r.epoch,
+          dataVersion: r.data_version,
+          createdAt: r.created_at,
+        },
+        payload: r.payload,
+      }
+    },
+    async restoreBackup(id, expectedRevision, opId) {
+      return first(
+        await call<Rev>('restore_backup', { p_id: id, p_expected_revision: expectedRevision, p_op_id: opId }),
+      )
+    },
+    async resetProgress(expectedEpoch, keepBackup) {
+      return first(await call<Rev>('reset_progress', { p_expected_epoch: expectedEpoch, p_keep_backup: keepBackup }))
+    },
+    async deleteCloudData() {
+      await call('delete_cloud_data')
+    },
+    async deleteAccount() {
+      await call('delete_my_account')
+    },
     async pull() {
       const { data, error, status } = await client.rpc('pull_snapshot')
       if (error) throw classify({ ...error, status })
