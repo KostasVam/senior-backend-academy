@@ -54,7 +54,9 @@ selects it; this list does not schedule anything. Priorities are editorial judge
 | Item | Educational value | Priority | Depends on |
 | --- | --- | --- | --- |
 | Configure and verify production sync (Supabase project, GitHub OAuth app, repository variables, two-device check) | Makes the implemented sync available to learners | High | The owner's accounts and decisions (`docs/CLOUD_SYNC_SETUP.md`) |
-| A cloud snapshot larger than 5 MiB, reached at about 6,500 answers: a compressed envelope (new `syncFormat`) or incremental sync | Heavy learners keep syncing | Medium | An owner decision; changes the cloud format and server checks (`docs/PART6_1_REPORT.md`) |
+| Proactive snapshot-size warning: tell the learner when the cloud snapshot nears 5 MiB (for example at 80 %), with its size and the export option, before sync stops | Avoids a surprise stop for heavy learners; the 5 MiB limit was accepted for v3.1.0 | Medium | The engine already computes `envelopeBytes`; Settings card text |
+| Browser tests for the sync scenarios not yet covered end to end: H (authentication expiry and re-authentication), both devices offline (B), D, E, user switching (G), backup preview and restore (L) | Closes the gaps listed in `docs/PART6_1_REPORT.md` | Medium | The local-stack e2e harness (`tests/e2e/sync.spec.ts`) |
+| Deferred: compressed envelope or incremental sync, to lift the 5 MiB limit | Heavy learners keep syncing | Deferred | An owner decision; changes the cloud format and server checks |
 | Confirm GitHub's default OAuth scopes on the real consent screen | Accurate privacy text | Medium | The production OAuth app |
 | A browser test of the real GitHub sign-in redirect | Covers PKCE end to end; the tests now inject a session | Low | A test OAuth app and account |
 | An independent human security review of the sync implementation | Only AI models and automated tests reviewed it | Medium | A reviewer |

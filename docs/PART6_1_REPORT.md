@@ -12,7 +12,7 @@ commit that adds this report, one per package (P6.1.0 to P6.1.10), each pushed t
 | Verified in CI | Yes: the `cloud` job runs the local stack, the database and API tests, the multi-device end-to-end tests, and the isolation and policy checks in Chromium and Firefox, with sync configured in the build |
 | Production configured | **No.** No Supabase project, GitHub OAuth app or repository variable has been created. The deployed site is local-only. |
 | Production verified | **No.** `docs/CLOUD_SYNC_SETUP.md` lists the manual two-device check needed first. |
-| Release | `v3.1.0`, approved by the owner. The version is set to 3.1.0 in `package.json` and in Settings > About. The tag follows once CI has passed. |
+| Release | **`v3.1.0`, published 2026-12-11.** It was approved by the owner. The tag is at `10263dc` ("Release 3.1.0"), and CI run 48825098164 passed all four jobs, deploy included. On the live site, Settings > About shows "Version 3.1.0", the policy has `connect-src 'self'`, Cloud sync reads "Not available on this site", and no request goes to another origin. The release is at https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.1.0 |
 
 Production cloud sync must not be described as working until the owner has configured it and
 completed the check in `docs/CLOUD_SYNC_SETUP.md`, step 6.
@@ -100,20 +100,45 @@ completed the check in `docs/CLOUD_SYNC_SETUP.md`, step 6.
 | `npm run check` (lint, types, unit and integration tests) | Passes: 1,533 tests |
 | `npx supabase test db` (pgTAP) | 58 of 58 |
 | `npm run test:cloud` (API against the local stack) | 14 of 14 |
-| Multi-device end-to-end (`tests/e2e/sync.spec.ts`, local stack) | 6 of 6: scenarios A, B with K, C, F, G and H |
+| Multi-device end-to-end (`tests/e2e/sync.spec.ts`, local stack) | 6 of 6. See the scenario table below for what each test covers. |
 | Security, isolation and accessibility with sync configured | Pass in Chromium and Firefox. Accessibility runs in Chromium. |
 | Full Playwright suite, local-only build | 85 passed. The 6 multi-device tests are skipped without a local stack; they run in the CI `cloud` job, which passed at `4325a51` (run of P6.1.9). |
 | `npm run check:secrets` on the configured build | Passes. A planted secret key and remote connection string were detected, as they should be. |
 | Project artifacts | Unchanged: `git diff 9a4883a -- projects build/projects.ts build/archive.ts scripts/projects.ts` is empty, and `content:projects` passes in CI |
 
-How the specification's scenarios are covered:
+How the specification's scenarios (section 51) are covered. This table was reconciled at
+Part 6.2. An earlier version mislabelled scenarios G, H and L, and overstated B.
 
-| Scenarios | Coverage |
-| --- | --- |
-| A, B, C, F, G, H, K | End to end in a browser |
-| A to G and I to K | `tests/unit/syncEngine.test.ts`, with an in-memory model of the database functions |
-| Concurrency, lost response, restore, reset and deletion | `tests/cloud`, against the real functions |
-| L (Code Lab isolation with sync configured) | The isolation probe in the CI `cloud` job |
+Three kinds of evidence:
+- **Browser:** end to end in two browser contexts against the local stack.
+- **Unit:** `tests/unit/syncEngine.test.ts`, the engine against an in-memory model of the
+  database functions, plus `syncAccount` and `syncResolve` tests.
+- **Database/API:** `supabase/tests` (pgTAP) and `tests/cloud`, against the real functions on the
+  local stack.
+
+| Scenario | Browser | Unit | Database/API |
+| --- | --- | --- | --- |
+| A, ordinary synchronization | Yes | Yes | Yes (two devices converge) |
+| B, independent offline study | **Partly:** one device offline, the other online | Yes: both offline | Yes: concurrent pushes |
+| C, concurrent note editing | Yes, including resolution | Yes | No |
+| D, project workspace conflicts | No | Yes | No |
+| E, stale device after deletion | No | Yes | No |
+| F, cloud reset | Yes | Yes | Yes |
+| G, account switching (user A out, user B in) | **Partly:** sign-out back to the local profile only, no second user | Yes: a profile of another account is never pushed; profiles stay separate | Yes: RLS keeps users apart |
+| H, authentication expiration | **No** | **No** for re-authentication. Only the "Sign in again" state is rendered (`tests/integration/cloudSync.test.tsx`). | No |
+| I, interrupted synchronization | No | Yes | Yes |
+| J, incompatible versions | No | Yes | Yes: `data_version_downgrade` |
+| K, cloud unavailable | Yes | Yes | No |
+| L, backup recovery | **No** (preview and restore in the interface are not tested in a browser) | Yes: a restored record survives old tombstones | Yes: restore keeps later attempts and reaches the second device |
+
+Code Lab isolation with sync configured is a separate requirement, not scenario L. It is covered
+by the isolation probe and the policy checks in the CI `cloud` job, in Chromium and Firefox.
+
+The browser suite also includes one additional test: another tab of the same device showing what a
+sync applied.
+
+**Remaining test gaps:** H (expiry and re-authentication), the browser parts of B, D, E, G and L,
+and preview and restore in the interface. They are listed in `docs/BACKLOG.md`.
 
 **Not automated**
 - The real GitHub sign-in redirect needs a GitHub OAuth app. The tests create sessions through
@@ -140,6 +165,21 @@ All were found and fixed before their package's commit, and each now has a test:
    connection string. The scan now flags only non-local hosts, and checks the CI stack's real
    values literally.
 
+## Production acceptance requirements
+
+None of these has been verified, because production is not configured. Each must pass on the real
+project before production sync may be described as operational (`docs/CLOUD_SYNC_SETUP.md`,
+step 6):
+
+1. **Real GitHub sign-in.** The PKCE redirect, the code exchange and the scopes requested on the
+   real consent screen.
+2. **Real two-device synchronization**, including a conflict and a reset seen from the other
+   device.
+3. **Backup recovery in production:** list, preview (download), restore and merge.
+4. **Account deletion in production.** It uses the undocumented security-definer pattern noted
+   below.
+5. **Authentication expiry and re-authentication** on a real session (scenario H, untested).
+
 ## Known limits
 
 **Snapshot size**
@@ -152,8 +192,9 @@ All were found and fixed before their package's commit, and each now has a test:
   | 10,000 answers | 8.1 MiB |
 
 - Beyond the limit, progress stays on the device, the learner is told, and nothing is cut.
-- A compressed envelope or incremental sync would lift the limit. Either changes the cloud format
-  and the server checks, and needs an owner decision (BACKLOG).
+- **The owner accepted this limit for the initial release (Part 6.2).** Compression and
+  incremental sync are deferred. A proactive warning as the snapshot nears the limit is recorded
+  as a targeted improvement (BACKLOG).
 
 **Sessions and policy**
 - **The session is in `localStorage`.** A static site cannot use HttpOnly cookies. Script

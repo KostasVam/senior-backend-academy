@@ -15,7 +15,9 @@ import { join } from 'node:path'
 import { readLocalStack } from '../cloud/globalSetup.ts'
 
 // Never against a hosted project: only a stack on this machine.
-const configured = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.VITE_SUPABASE_URL ?? '') && !!process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+const configured =
+  /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(process.env.VITE_SUPABASE_URL ?? '') &&
+  !!process.env.VITE_SUPABASE_PUBLISHABLE_KEY
 test.skip(!configured, 'Needs a build configured for the local Supabase stack.')
 test.describe.configure({ mode: 'serial' })
 
@@ -115,7 +117,7 @@ test.describe('cloud sync across devices', () => {
     await expect.poll(() => attempts(b.page)).toBe(v5.data.attempts.length)
   })
 
-  test('B and K: answers made offline on both devices all arrive, once each', async () => {
+  test('K, and B in part: answers made while one device is offline and the other online all arrive, once each', async () => {
     await a.context.setOffline(true)
     await importFile(
       a.page,
@@ -141,7 +143,7 @@ test.describe('cloud sync across devices', () => {
     await expect.poll(() => attempts(b.page)).toBe(v5.data.attempts.length + 2)
   })
 
-  test('H: another tab of the same device shows what a sync applied', async () => {
+  test('Additional: another tab of the same device shows what a sync applied', async () => {
     const second = await a.context.newPage()
     await second.goto('./#/settings')
     await expect(second.getByText(/\d+ attempts recorded\./)).toBeVisible()
@@ -194,7 +196,7 @@ test.describe('cloud sync across devices', () => {
     expect(await attempts(b.page)).toBe(v5.data.attempts.length + 3)
   })
 
-  test('G: signing out returns to the device’s own local profile, which was never uploaded', async () => {
+  test('Part of G: signing out returns to the device’s own local profile, which was never uploaded', async () => {
     await b.page.getByRole('button', { name: 'Sign out' }).click()
     await expect(b.page.getByText('Signed out.')).toBeVisible()
     await expect(indicator(b.page)).toHaveCount(0)

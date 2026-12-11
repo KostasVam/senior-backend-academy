@@ -1,7 +1,7 @@
 # Roadmap
 
-Stable baseline: `v3.0.0` (Part 6, 2026-12-11; `docs/PART6_REPORT.md`). Earlier baselines:
-`v2.0.0` (Part 5.1) and `v1.0.0`.
+Stable baseline: `v3.1.0` (Part 6.1, 2026-12-11; tag at `10263dc`; `docs/PART6_1_REPORT.md`).
+Earlier baselines: `v3.0.0` (Part 6), `v2.0.0` (Part 5.1) and `v1.0.0`.
 
 The phases below were proposals recorded at the close of Part 6. Part 6.1 has since been
 specified and implemented (see its section). **The others are not authorised.** Each needs its
@@ -17,8 +17,8 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 
 | Phase    | Title                                                                  | Status   |
 | -------- | ---------------------------------------------------------------------- | -------- |
-| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Implemented, not released |
-| Part 6.2 | Senior and Staff engineering competency coverage audit                  | Proposed |
+| Part 6.1 | Optional authentication, cross-device cloud synchronization and backups | Released in `v3.1.0`; production sync not configured |
+| Part 6.2 | Senior and Staff engineering competency coverage audit                  | In progress (`docs/PART6_2_PLAN.md`) |
 | Part 7A  | Advanced System Design scenarios                                        | Proposed |
 | Part 7B  | Advanced Production Incident scenarios                                  | Proposed |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed |
@@ -36,9 +36,14 @@ backed up.
 - bounded cloud backups, restore, reset and deletion;
 - the Code Lab kept in a runner document that cannot reach the cloud service.
 
-**Not yet done.** The production Supabase project and GitHub OAuth app are not configured
-(`docs/CLOUD_SYNC_SETUP.md`), so the deployed site stays local-only. The release `v3.1.0` is
-proposed and awaits the owner's approval.
+**Released** as `v3.1.0` on 2026-12-11.
+
+**Not yet done**
+- The production Supabase project and GitHub OAuth app are not configured
+  (`docs/CLOUD_SYNC_SETUP.md`), so the deployed site stays local-only.
+- Production sync must not be described as operational until the production acceptance
+  requirements in `docs/PART6_1_REPORT.md` pass.
+- An independent security review is separate work.
 
 **Deferred by its specification.** Other providers (Google Drive, Firebase), end-to-end
 encryption, realtime collaborative editing and social features.

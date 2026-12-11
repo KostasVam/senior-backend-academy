@@ -349,13 +349,10 @@ Offline. It imports no Supabase code: every action loads the signed-in modules o
 - Each device gets its own session from the local authentication API, stored where the app keeps
   it. GitHub sign-in itself needs a real OAuth app and is not automated.
 
-Where each scenario is covered:
-
-| Scenario | Where |
-| --- | --- |
-| A (second device), B and K (offline on both), C (note conflict, resolved), F (reset elsewhere), G (sign-out keeps the local profile), H (another tab) | End to end |
-| D (project merge), E (deletion), I (lost response), J (newer version) | Engine unit tests (`syncEngine.test.ts`) and tests against the local database (`tests/cloud`) |
-| L (Code Lab isolation with sync configured) | `security.spec.ts` and `isolation.spec.ts`, which the cloud job runs with the configured build in Chromium and Firefox |
+Where each scenario is covered: see the reconciled table in `docs/PART6_1_REPORT.md`,
+Verification. It was corrected at Part 6.2: in the specification, G is account switching, H is
+authentication expiry and L is backup recovery. The first version of this section mislabelled
+them.
 
 **Credentials in the build** (`scripts/check-dist-secrets.ts`, `npm run check:secrets`)
 - Fails on secret keys, non-`anon` JWTs, connection strings with a password for a non-local host,
