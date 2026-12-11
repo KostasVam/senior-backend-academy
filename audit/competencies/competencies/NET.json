@@ -1,0 +1,467 @@
+[
+  {
+    "id": "C-NET-DNS-RESOLUTION",
+    "family": "NET",
+    "title": "Diagnose DNS resolution, caching and TTL behaviour in service connectivity problems",
+    "description": "Understands recursive and authoritative resolution, caching layers, TTLs and client-side resolver behaviour, including negative caching and runtime DNS caches. Connects DNS to failover and deployment cutovers.",
+    "observable": "Explains why traffic still reaches an old address after a record change and identifies each cache involved.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Explains resolution steps and uses lookup tools.",
+      "senior": "Diagnoses stale or failing resolution including runtime and platform caches and plans TTL for cutovers.",
+      "lead": "Ensures cutover plans account for DNS behaviour across dependent teams.",
+      "staff": "Guides organization-wide naming and discovery approaches and their failure characteristics."
+    },
+    "sources": [
+      "google-sre-book",
+      "owasp-asvs-5"
+    ],
+    "concepts": [
+      "dns-resolution",
+      "network-diagnostic-tools"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-TCP-BEHAVIOUR",
+    "family": "NET",
+    "title": "Explain TCP connection lifecycle, flow and congestion control, and their effect on latency and failures",
+    "description": "Covers handshakes, teardown states, retransmission, windows, slow start and head-of-line effects, and how they appear in application latency, resets and timeouts. Recognizes ephemeral port and TIME_WAIT limits.",
+    "observable": "Interprets a packet or socket-state summary to explain connection resets or throughput limits.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes the handshake and basic states.",
+      "senior": "Relates TCP mechanisms to observed latency, resets and exhaustion and chooses suitable diagnostic evidence.",
+      "lead": "Helps the team form hypotheses in network incidents and agree what evidence to collect.",
+      "staff": "Advises on network-level constraints in platform and architecture decisions and keeps the guidance credible and practical."
+    },
+    "sources": [
+      "google-sre-book"
+    ],
+    "concepts": [
+      "tcp-connection",
+      "tcp-flow-congestion",
+      "network-layers-and-ethernet",
+      "ip-addressing-and-routing"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-TLS-TRUST",
+    "family": "NET",
+    "title": "Reason about TLS handshakes, certificates and trust failures in service-to-service traffic",
+    "description": "Explains negotiation, certificate chains, validation, SNI, expiry, and mutual TLS, and diagnoses certificate and handshake errors. Understands termination points and their security implications.",
+    "observable": "Diagnoses a handshake failure from the error and certificate details and states where TLS terminates in a given path.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Explains what the handshake provides.",
+      "senior": "Diagnoses trust and expiry failures, chooses termination points and handles rotation safely.",
+      "lead": "Ensures certificate lifecycle ownership and expiry monitoring are in place.",
+      "staff": "Shapes organization identity and transport-security approach, such as mTLS adoption, with an honest view of its operating cost."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "tls-handshake",
+      "reverse-proxy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-HTTP-SEMANTICS",
+    "family": "NET",
+    "title": "Apply HTTP semantics for methods, status codes, caching, and idempotency in API behaviour",
+    "description": "Uses safe and idempotent methods, status codes, headers, conditional requests and caching directives correctly, and understands connection reuse across HTTP versions. Avoids encoding application errors in misleading statuses.",
+    "observable": "Reviews an endpoint and identifies incorrect method, status, or retry-safety choices and their consequences for clients and proxies.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses methods and status codes correctly in routine endpoints.",
+      "senior": "Designs behaviour for retries, caching and partial failure using HTTP semantics and explains consequences for intermediaries.",
+      "lead": "Sets and reviews conventions for the team API surface.",
+      "staff": "Defines organization API conventions and the reasoning behind them so teams apply them consistently."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "http-semantics",
+      "idempotency",
+      "http-cookies",
+      "http-sessions"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-API-CONTRACT-DESIGN",
+    "family": "NET",
+    "title": "Design REST resource models and RPC contracts with consistent errors, pagination and idempotency",
+    "description": "Models resources and operations, defines error formats, pagination and bulk behaviour, and selects between REST, RPC and event interfaces for a use case. Considers client ergonomics and long-term evolvability.",
+    "observable": "Produces an API design for a described domain with resource model, error contract, pagination strategy and retry behaviour, and justifies the trade-offs.",
+    "prerequisites": [
+      "C-NET-HTTP-SEMANTICS"
+    ],
+    "related": [
+      "C-NET-API-VERSIONING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Implements endpoints to an existing API guideline.",
+      "senior": "Designs coherent contracts including failure, pagination and idempotency, and defends the style chosen.",
+      "lead": "Leads API design review in the team and mediates consumer needs.",
+      "staff": "Owns API standards and governance across teams and balances consistency against local needs."
+    },
+    "sources": [
+      "gitlab-backend",
+      "owasp-asvs-5"
+    ],
+    "concepts": [
+      "rest-resource-design",
+      "api-contracts-and-errors",
+      "api-pagination",
+      "idempotency"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-API-VERSIONING",
+    "family": "NET",
+    "title": "Evolve APIs compatibly and manage versioning and deprecation across consumers",
+    "description": "Distinguishes breaking and non-breaking changes, applies tolerant-reader and expand-contract approaches, and runs deprecation with consumer visibility. Chooses a versioning mechanism with awareness of the cost of each.",
+    "observable": "Classifies a proposed API change, chooses a compatible path, and states how consumers are migrated and tracked.",
+    "prerequisites": [
+      "C-NET-API-CONTRACT-DESIGN"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Makes additive changes and follows deprecation notices.",
+      "senior": "Plans compatible evolution and consumer migration for changes that would otherwise break clients.",
+      "lead": "Coordinates the migration timeline across dependent teams and communicates risk.",
+      "staff": "Establishes versioning and deprecation policy and tooling, such as contract testing, and evaluates whether it reduces breakage."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "api-contracts-and-errors",
+      "interfaces-and-contracts"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-TIMEOUTS-RETRIES",
+    "family": "NET",
+    "title": "Set timeouts, deadlines and retries so failures stay bounded across service calls",
+    "description": "Chooses connect, read and overall timeouts, propagates deadlines, and applies retries with backoff and budgets only to safe operations. Understands how mis-set timeouts create retry storms and thread exhaustion.",
+    "observable": "Sets a timeout and retry policy for a call chain and demonstrates that the worst-case total latency and load amplification are acceptable.",
+    "prerequisites": [],
+    "related": [
+      "C-NET-POOLING-CAPACITY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies timeouts from the team standard.",
+      "senior": "Derives timeout and retry values from latency data and dependency chains, and avoids amplification.",
+      "lead": "Reviews call-chain budgets with the owning teams.",
+      "staff": "Sets timeout, retry-budget and resilience standards for platform clients and checks they hold in practice."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "timeouts",
+      "retries-backoff",
+      "circuit-breakers",
+      "cascading-failure"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-POOLING-CAPACITY",
+    "family": "NET",
+    "title": "Size and troubleshoot connection and thread pools between clients, servers and proxies",
+    "description": "Relates pool sizes, keep-alive, server thread pools and database connections through queueing behaviour. Diagnoses exhaustion, leaks and idle-connection resets between layers.",
+    "observable": "Explains from pool metrics why requests queue and chooses sizes and idle timeouts consistent across client, proxy and server.",
+    "prerequisites": [],
+    "related": [
+      "C-NET-TIMEOUTS-RETRIES"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads pool metrics and tunes values from guidance.",
+      "senior": "Sizes pools from concurrency and latency and diagnoses exhaustion and mismatched idle timeouts.",
+      "lead": "Coordinates capacity assumptions across dependent services.",
+      "staff": "Defines platform defaults and guardrails for connection management and verifies them at fleet scale."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "db-connection-pool",
+      "server-thread-pool",
+      "latency-throughput",
+      "reverse-proxy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-GATEWAY-LOAD-BALANCING",
+    "family": "NET",
+    "title": "Explain load balancing, reverse proxies and gateways and their effect on routing and failure",
+    "description": "Compares L4 and L7 balancing, algorithms, health checks, sticky behaviour and draining. Understands gateway responsibilities such as authentication and rate limiting and how they become failure points.",
+    "observable": "Predicts how traffic is distributed and what happens during a deploy or instance failure for a given balancing and health check setup.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes balancing and health checks.",
+      "senior": "Chooses balancing and health-check behaviour for rollout and failure scenarios and accounts for gateway limits.",
+      "lead": "Aligns teams on routing and gateway ownership.",
+      "staff": "Sets edge and traffic-management architecture and guardrails and decides what belongs in shared infrastructure."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "reverse-proxy",
+      "rate-limiting",
+      "deployment-strategies"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-STREAMING-PROTOCOLS",
+    "family": "NET",
+    "title": "Choose and operate streaming and long-lived connection options such as SSE, WebSockets and gRPC streams",
+    "description": "Compares polling, server-sent events, WebSockets and RPC streaming on connection cost, proxies, backpressure and reconnection. Handles resumption and delivery gaps.",
+    "observable": "Selects a streaming mechanism for a feature and describes reconnection, ordering and capacity handling.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "specialist",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses an existing streaming endpoint.",
+      "senior": "Selects and designs streaming with reconnect, backpressure and proxy behaviour in mind.",
+      "lead": "Ensures operability and capacity assumptions are agreed for long-lived connections.",
+      "staff": "Advises where realtime platforms are warranted and decides shared versus feature-specific implementations."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "http-semantics",
+      "latency-throughput"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "family": "NET",
+    "title": "Diagnose network failures with layered evidence from metrics, tools and packet-level data",
+    "description": "Forms hypotheses across DNS, routing, TCP, TLS and application layers and picks tools that distinguish them. Separates network causes from slow dependencies and local resource exhaustion.",
+    "observable": "Given symptoms, narrows to a layer using targeted commands and interpreted output, and states the next experiment.",
+    "prerequisites": [
+      "C-NET-TCP-BEHAVIOUR"
+    ],
+    "related": [
+      "C-NET-DNS-RESOLUTION",
+      "C-NET-TLS-TRUST"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Runs standard diagnostic commands and reports results.",
+      "senior": "Leads layered diagnosis in production and interprets evidence to isolate the layer at fault.",
+      "lead": "Coordinates multi-team diagnosis and keeps hypotheses and evidence organized in an incident.",
+      "staff": "Improves organization diagnostic capability through tooling, observability and shared knowledge, and measures time to isolate."
+    },
+    "sources": [
+      "google-sre-book"
+    ],
+    "concepts": [
+      "network-diagnostic-tools",
+      "host-resource-monitoring",
+      "tcp-connection",
+      "dns-resolution"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

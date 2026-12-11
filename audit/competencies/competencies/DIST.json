@@ -1,0 +1,357 @@
+[
+  {
+    "id": "C-DIST-PARTIAL-FAILURE-MODEL",
+    "family": "DIST",
+    "title": "Reason about partial failure and unknown outcomes in networked systems",
+    "description": "Recognizing that a timeout does not tell whether the operation happened, and that nodes, clocks and networks can fail independently and partially.",
+    "observable": "Can enumerate what a caller can and cannot conclude from a failed or timed-out call and design handling for each possibility.",
+    "prerequisites": [],
+    "related": [
+      "C-DIST-IDEMPOTENT-OPERATIONS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Treats remote calls as failable and applies team timeout and retry defaults.",
+      "senior": "Designs operations whose correctness does not depend on knowing the outcome of a failed call and tests the failure paths.",
+      "lead": "Reviews cross-service designs for unstated reliability assumptions.",
+      "staff": "Establishes shared failure-model vocabulary and design principles so independent teams compose reliably."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "distributed-system-model",
+      "timeouts",
+      "availability-redundancy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "family": "DIST",
+    "title": "Choose and justify consistency and availability trade-offs for specific operations",
+    "description": "Distinguishing consistency models (linearizable, session, eventual), understanding CAP and latency trade-offs, and mapping them to business requirements per operation.",
+    "observable": "Can say which guarantee an operation needs, what anomaly users would see under a weaker one, and what the choice costs in availability or latency.",
+    "prerequisites": [
+      "C-DIST-PARTIAL-FAILURE-MODEL"
+    ],
+    "related": [
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Knows the names of the models and where the product relies on them.",
+      "senior": "Selects a model per operation with explicit user-visible consequences and communicates the trade-off to product partners.",
+      "lead": "Resolves disagreements between teams about guarantees across service boundaries.",
+      "staff": "Defines which consistency guarantees the platform offers and what services may assume, balancing cost and complexity across the organization."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "consistency-models",
+      "availability-redundancy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-REPLICATION-QUORUMS",
+    "family": "DIST",
+    "title": "Explain replication strategies, quorums and consensus well enough to predict behaviour under failure",
+    "description": "Understanding leader-based and leaderless replication, quorum overlap, and the role and limits of consensus protocols in leader election and metadata.",
+    "observable": "Can compute whether a read and write quorum overlap, and explain what happens when a minority or majority of nodes is lost or partitioned.",
+    "prerequisites": [
+      "C-DIST-CONSISTENCY-AVAILABILITY"
+    ],
+    "related": [
+      "C-DIST-LEASES-FENCING",
+      "C-DB-REPLICATION-FAILOVER"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Understands that replicas and quorums exist and how to configure the defaults.",
+      "senior": "Evaluates a storage or coordination system against its guarantees, and sizes clusters and quorum settings with failure scenarios in mind.",
+      "lead": "Guides the team through operating or choosing replicated infrastructure.",
+      "staff": "Sets selection criteria for coordination and replicated storage across the organization, and remains able to judge vendor claims technically."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "replication",
+      "coordination-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-PARTITIONING-SKEW",
+    "family": "DIST",
+    "title": "Design partitioning schemes and handle rebalancing and hot keys",
+    "description": "Choosing partition keys and strategies (hash, range, consistent hashing), anticipating skew, cross-partition operations and resharding costs.",
+    "observable": "Can select a key for an access pattern, predict hot spots and describe a safe path to repartition live data.",
+    "prerequisites": [],
+    "related": [
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses the partition key chosen by the design.",
+      "senior": "Chooses and validates keys against realistic distributions, and designs for cross-partition queries and resharding.",
+      "lead": "Plans and coordinates resharding or key-change projects across owners.",
+      "staff": "Establishes data-distribution strategy and tooling for platform-scale growth, evaluated with measured skew and cost."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "hash-partitioning",
+      "hot-partitions",
+      "kafka-partitions-ordering"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-TIME-ORDERING-CLOCKS",
+    "family": "DIST",
+    "title": "Apply logical clocks and ordering reasoning instead of trusting wall-clock time",
+    "description": "Understanding clock skew, happens-before, Lamport and vector clocks, versioning and conflict detection and resolution.",
+    "observable": "Can show how clock skew breaks an ordering assumption and propose a version or logical-clock based alternative.",
+    "prerequisites": [
+      "C-DIST-PARTIAL-FAILURE-MODEL"
+    ],
+    "related": [
+      "C-DIST-CONSISTENCY-AVAILABILITY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Avoids using local timestamps for ordering when told why.",
+      "senior": "Spots wall-clock dependencies in designs and replaces them with sequence numbers, versions or logical clocks.",
+      "lead": "Reviews multi-writer designs for ordering and conflict handling.",
+      "staff": "Defines conflict-resolution and ordering conventions for shared data and events, keeping them practical for teams."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "coordination-basics",
+      "append-only-log"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-LEASES-FENCING",
+    "family": "DIST",
+    "title": "Use leases, leader election and fencing tokens safely under pauses and partitions",
+    "description": "Understanding why a lock holder may act after losing its lease, and how fencing tokens, TTLs and storage-side checks restore safety.",
+    "observable": "Can find the interleaving where two actors both believe they hold a lock and show how a fencing token prevents the damage.",
+    "prerequisites": [
+      "C-DIST-PARTIAL-FAILURE-MODEL",
+      "C-DIST-TIME-ORDERING-CLOCKS"
+    ],
+    "related": [
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Identifies unsafe distributed-lock usage and designs lease-based coordination with resource-side protection.",
+      "lead": "Ensures the team avoids ad hoc locking and uses vetted coordination mechanisms.",
+      "staff": "Provides shared coordination primitives or guidance and makes the safe path the easy path across teams."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "coordination-basics",
+      "distributed-system-model"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-IDEMPOTENT-OPERATIONS",
+    "family": "DIST",
+    "title": "Make retried requests and operations safe with idempotency keys and deduplication",
+    "description": "Designing idempotency keys, deduplication, conditional writes and safe retries so repeated delivery does not duplicate effects.",
+    "observable": "Can show the duplicate-effect scenario in a flow and implement a deduplication mechanism with defined scope, storage and expiry.",
+    "prerequisites": [
+      "C-DIST-PARTIAL-FAILURE-MODEL"
+    ],
+    "related": [
+      "C-DB-TRANSACTION-INVARIANTS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies the idempotency-key pattern prescribed for an endpoint.",
+      "senior": "Designs end-to-end idempotency across retries, queues and external calls and tests it with failure injection.",
+      "lead": "Aligns teams on a consistent idempotency contract for shared APIs and events.",
+      "staff": "Establishes platform idempotency conventions and verification so money-moving and critical flows are safe by default."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "idempotency",
+      "retries-backoff",
+      "delivery-guarantees",
+      "transactional-outbox"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+    "family": "DIST",
+    "title": "Design multi-step cross-service workflows that recover correctly from failure and multi-region constraints",
+    "description": "Using sagas, compensation, reconciliation and recovery protocols for operations spanning services, and understanding latency and consistency trade-offs of multi-region deployment.",
+    "observable": "Can lay out each step of a workflow with its failure, compensation and reconciliation path, and state what multi-region deployment changes.",
+    "prerequisites": [
+      "C-DIST-IDEMPOTENT-OPERATIONS",
+      "C-DIST-CONSISTENCY-AVAILABILITY"
+    ],
+    "related": [
+      "C-DIST-PARTITIONING-SKEW"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Designs a recoverable workflow with explicit failure states, reconciliation and operational visibility.",
+      "lead": "Coordinates workflow ownership and recovery responsibilities across the involved teams.",
+      "staff": "Sets organization-wide patterns and trade-off guidance for cross-service consistency and multi-region strategy, tied to business risk and cost."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "reconciliation",
+      "transactional-outbox",
+      "financial-invariants",
+      "cascading-failure"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

@@ -1,0 +1,435 @@
+[
+  {
+    "id": "C-DB-RELATIONAL-MODELING",
+    "family": "DB",
+    "title": "Model data relationally with keys, normalization and constraints that make invalid states unrepresentable",
+    "description": "Deriving tables from the domain, choosing keys, normalizing and denormalizing deliberately, and encoding invariants as database constraints.",
+    "observable": "Can critique a schema, identify the anomalies it permits and propose constraints or restructuring that enforce the invariants.",
+    "prerequisites": [],
+    "related": [
+      "C-DB-SQL-QUERYING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Builds tables and constraints from a given design.",
+      "senior": "Designs schemas for evolving requirements, picks types (such as money and time) correctly and pushes invariants into the database where practical.",
+      "lead": "Reviews schema changes across the team and ensures the model supports cross-service data ownership.",
+      "staff": "Sets data-modelling standards and reviews critical domain models so data integrity holds as systems and teams multiply."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "relational-model",
+      "relational-integrity",
+      "normalization",
+      "money-representation",
+      "financial-invariants"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-SQL-QUERYING",
+    "family": "DB",
+    "title": "Write and review correct SQL including joins, aggregation, NULL semantics and set-based data changes",
+    "description": "Expressing queries and bulk modifications precisely, understanding logical evaluation order, three-valued logic and duplicate-producing joins.",
+    "observable": "Can predict the result of a non-trivial query on given data, and find the bug in a query that returns wrong or duplicated rows.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Writes and tests routine queries correctly.",
+      "senior": "Reasons about correctness at edge cases (NULLs, duplicates, empty sets) and writes set-based changes that are safe to retry.",
+      "lead": "Reviews data-access code for correctness and sets team query-review expectations.",
+      "staff": "Raises query-quality practices through shared tooling or standards, and stays credible by reasoning correctly about hard cases."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "sql-dml-basics",
+      "sql-joins-subqueries",
+      "sql-aggregation-null",
+      "boolean-logic",
+      "relational-algebra"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "n/a",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-TRANSACTION-INVARIANTS",
+    "family": "DB",
+    "title": "Use transactions and constraints to protect business invariants under concurrent access",
+    "description": "Applying atomicity and durability guarantees and combining them with constraints, conditional updates and retry logic to keep invariants true.",
+    "observable": "Can show a concurrent interleaving that violates an invariant, and implement a fix with the appropriate mechanism and failure handling.",
+    "prerequisites": [
+      "C-DB-RELATIONAL-MODELING"
+    ],
+    "related": [
+      "C-DB-MVCC-ISOLATION",
+      "C-DB-LOCKING-CONTENTION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Wraps related changes in a transaction and handles basic errors.",
+      "senior": "Chooses between constraints, atomic updates, locking and version checks for an invariant, and designs retries for serialization and deadlock failures.",
+      "lead": "Coordinates invariant ownership when several services or teams touch the same data.",
+      "staff": "Establishes data-integrity patterns and verification (reconciliation, invariant checks) for critical domains across the organization."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "transaction-acid",
+      "lost-update",
+      "optimistic-locking",
+      "financial-invariants"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-MVCC-ISOLATION",
+    "family": "DB",
+    "title": "Explain snapshot visibility and isolation levels and reason about concurrent transaction outcomes",
+    "description": "Understanding multi-version concurrency control, read anomalies, write skew and what each isolation level in the chosen engine does and does not prevent.",
+    "observable": "Can determine the outcome of two or more interleaved transactions at a given isolation level and identify which anomaly applies.",
+    "prerequisites": [
+      "C-DB-TRANSACTION-INVARIANTS"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Knows the standard anomalies and the default level in use.",
+      "senior": "Predicts anomalies for concrete interleavings, understands engine-specific behaviour and picks levels with explicit justification.",
+      "lead": "Guides teams in choosing isolation and handling serialization failures consistently.",
+      "staff": "Sets guidance on isolation and anomaly handling for shared platforms and remains able to analyze hard edge cases when standards are challenged."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "mvcc",
+      "isolation-levels",
+      "write-skew",
+      "lost-update"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-LOCKING-CONTENTION",
+    "family": "DB",
+    "title": "Diagnose lock waits, deadlocks and contention and design access patterns that avoid them",
+    "description": "Understanding row, table and metadata locks, lock ordering, long-running transactions and queue-style access, and reading lock information from the engine.",
+    "observable": "Can identify the blocker and victim from lock views or logs, explain how the conflict arose, and change ordering, scope or pattern to remove it.",
+    "prerequisites": [
+      "C-DB-MVCC-ISOLATION"
+    ],
+    "related": [
+      "C-DB-SCHEMA-MIGRATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Recognizes a deadlock from the error and retries.",
+      "senior": "Traces blocking chains in production, designs consistent lock ordering and chooses between pessimistic and optimistic approaches.",
+      "lead": "Coordinates remediation across code owners and sets team practice for transaction duration.",
+      "staff": "Defines platform patterns for hot rows and queues, and drives adoption of contention monitoring across services."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "row-locking",
+      "deadlock",
+      "optimistic-locking"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-INDEX-DESIGN",
+    "family": "DB",
+    "title": "Design indexes for access patterns and weigh their read benefit against write and storage cost",
+    "description": "Choosing index types, column order, covering and partial indexes for real query shapes, and understanding when an index will not be used.",
+    "observable": "Can propose an index for a query set, predict whether the planner will use it, and justify the write-cost trade-off.",
+    "prerequisites": [
+      "C-DB-SQL-QUERYING"
+    ],
+    "related": [
+      "C-DB-QUERY-PLAN-DIAGNOSIS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Adds an index suggested by a plan.",
+      "senior": "Designs a minimal index set from workload analysis and reviews existing indexes for redundancy and bloat.",
+      "lead": "Owns index hygiene for the team services and reviews schema proposals for access-pattern fit.",
+      "staff": "Sets indexing and capacity guidance for shared databases and weighs it against system-wide cost."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "database-indexes",
+      "balanced-search-trees"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-QUERY-PLAN-DIAGNOSIS",
+    "family": "DB",
+    "title": "Diagnose slow queries from execution plans, statistics and runtime evidence",
+    "description": "Reading plans, join strategies and row estimates, spotting stale statistics and plan regressions, and verifying a fix with measurement.",
+    "observable": "Can identify the plan node that causes a slow query, explain why the planner chose it, and demonstrate an improvement.",
+    "prerequisites": [
+      "C-DB-INDEX-DESIGN"
+    ],
+    "related": [
+      "C-FWK-ORM-PERFORMANCE"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Runs EXPLAIN and applies a known fix.",
+      "senior": "Compares estimated and actual rows, diagnoses statistics or parameter-sensitivity issues and validates under production-like data.",
+      "lead": "Establishes slow-query review and monitoring practice for the team.",
+      "staff": "Drives database performance standards and tooling across services based on observed incident and cost patterns."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "query-execution-plans",
+      "database-indexes",
+      "latency-throughput"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-SCHEMA-MIGRATION",
+    "family": "DB",
+    "title": "Plan and execute backward-compatible schema migrations under production traffic",
+    "description": "Sequencing expand, backfill and contract steps, understanding lock and rewrite risks of DDL, and keeping application and schema versions compatible during rollout.",
+    "observable": "Can write a stepwise migration plan with locking analysis, verification and rollback points, and explain why a naive change would block traffic.",
+    "prerequisites": [
+      "C-DB-LOCKING-CONTENTION"
+    ],
+    "related": [
+      "C-DB-RECOVERY-BACKUP"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Implements a migration following established procedures and understands basic rollback considerations.",
+      "senior": "Designs and executes a backward-compatible migration under production traffic, understands locking risks, validates correctness and prepares a recovery strategy.",
+      "lead": "Coordinates the migration across involved services and engineers, manages dependencies, defines rollout stages and communicates operational risk.",
+      "staff": "Develops a broader migration strategy or standard, addresses adoption barriers, creates reusable guardrails and evaluates measurable outcomes over time."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-REPLICATION-FAILOVER",
+    "family": "DB",
+    "title": "Reason about replication lag, failover and read-your-writes consequences for application correctness",
+    "description": "Understanding leader-follower replication, synchronous versus asynchronous trade-offs, stale reads, split brain and data loss windows during failover.",
+    "observable": "Can predict what an application observes during lag or promotion, and adjust read routing or write handling accordingly.",
+    "prerequisites": [],
+    "related": [
+      "C-DIST-REPLICATION-QUORUMS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Knows that replicas lag and avoids reading critical data from them.",
+      "senior": "Designs read routing and failure handling around lag and promotion windows and states the RPO and RTO implications.",
+      "lead": "Aligns failover expectations across teams and runs failover exercises.",
+      "staff": "Sets multi-service data-availability posture, including recovery objectives, and weighs cost against risk with leadership."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "replication",
+      "consistency-models",
+      "availability-redundancy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-DB-RECOVERY-BACKUP",
+    "family": "DB",
+    "title": "Design and verify backup, point-in-time recovery and data-integrity checks",
+    "description": "Defining recovery objectives, choosing backup and archiving strategies, and proving recoverability and detecting corruption or silent data drift.",
+    "observable": "Can state RPO and RTO for a system, describe a restore procedure, and show how restores and reconciliations are tested.",
+    "prerequisites": [],
+    "related": [
+      "C-DB-REPLICATION-FAILOVER",
+      "C-DB-SCHEMA-MIGRATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows the runbook to take or restore a backup.",
+      "senior": "Defines recovery objectives with stakeholders, rehearses restores and explains why replication alone is not a backup.",
+      "lead": "Ensures the team owns tested recovery procedures and integrity checks for its data.",
+      "staff": "Sets organization-level recovery standards and verification cadence, and prioritizes investment based on data criticality."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "storage-and-durability",
+      "reconciliation"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

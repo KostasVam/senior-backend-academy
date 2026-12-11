@@ -17,6 +17,7 @@
     "test:db": "supabase test db",
     "content:validate": "node scripts/content.ts validate",
     "content:report": "node scripts/content.ts report",
+    "audit:competencies": "node scripts/audit-competencies.ts",
     "content:fingerprint": "node scripts/content.ts fingerprint",
     "content:snippets": "node scripts/verify-snippets.ts",
     "content:exercises": "node scripts/verify-exercises.ts",

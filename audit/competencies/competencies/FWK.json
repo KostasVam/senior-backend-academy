@@ -1,0 +1,294 @@
+[
+  {
+    "id": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "family": "FWK",
+    "title": "Explain dependency injection and the container lifecycle to predict bean wiring and startup behaviour",
+    "description": "Understanding how a DI container constructs, wires, scopes and destroys objects, including circular dependencies, scope mismatches and initialization order.",
+    "observable": "Can predict which bean is injected, when it is created and destroyed, and fix a scope-mismatch or circular-dependency failure from the startup error.",
+    "prerequisites": [],
+    "related": [
+      "C-FWK-PROXY-AOP-PITFALLS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses constructor injection and standard scopes correctly in established services.",
+      "senior": "Diagnoses wiring, scope and initialization-order problems independently and chooses injection styles that keep components testable.",
+      "lead": "Sets wiring and module-boundary conventions for the team and reviews for hidden container coupling.",
+      "staff": "Defines framework-usage guardrails across teams and keeps them credible by understanding container internals well enough to judge exceptions."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "dependency-injection-and-inversion",
+      "application-configuration"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-PROXY-AOP-PITFALLS",
+    "family": "FWK",
+    "title": "Reason about proxy-based AOP and why annotations silently fail on self-invocation and non-public methods",
+    "description": "Knowing that cross-cutting behaviour (transactions, caching, security, async) is usually applied through proxies, and what that implies for call paths, final classes and visibility.",
+    "observable": "Can explain why an annotated method is not intercepted for a given call path and restructure the code or choose a different mechanism to fix it.",
+    "prerequisites": [
+      "C-FWK-DI-CONTAINER-LIFECYCLE"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Recognizes that an annotation did not take effect when shown the symptom.",
+      "senior": "Predicts interception behaviour from the call graph and proxy type, and designs code so that cross-cutting behaviour is not accidentally bypassed.",
+      "lead": "Establishes review checks and tests that catch bypassed proxies before release.",
+      "staff": "Chooses organization-wide approaches to cross-cutting concerns (proxy, aspect, explicit decorator) and records the trade-offs so teams avoid silent failures."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "spring-transaction-boundaries",
+      "dependency-injection-and-inversion"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-TRANSACTION-PROPAGATION",
+    "family": "FWK",
+    "title": "Define transaction boundaries and propagation so that rollback, commit and side effects behave as intended",
+    "description": "Placing transaction scope at the correct layer and understanding propagation, rollback rules, read-only hints and the effect of external calls inside a transaction.",
+    "observable": "Can determine whether a given service call commits, rolls back or participates in an outer transaction, and identify a transaction that is too wide or too narrow.",
+    "prerequisites": [
+      "C-FWK-PROXY-AOP-PITFALLS"
+    ],
+    "related": [
+      "C-DB-TRANSACTION-INVARIANTS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies the team convention for transactional service methods.",
+      "senior": "Designs boundaries around business invariants, keeps remote calls and long work out of transactions, and handles partial-failure and after-commit side effects.",
+      "lead": "Aligns boundary and propagation conventions across the services a team owns and resolves disagreements using failure scenarios.",
+      "staff": "Sets platform-level transaction and outbox patterns that make correct behaviour the default and reduces incident classes organization-wide."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "spring-transaction-boundaries",
+      "transaction-acid",
+      "transactional-outbox"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-PERSISTENCE-CONTEXT",
+    "family": "FWK",
+    "title": "Explain the ORM persistence context, entity states and flush behaviour to predict what SQL is issued and when",
+    "description": "Understanding managed, detached and removed entity states, dirty checking, flush timing, identity guarantees, cascading and merge semantics.",
+    "observable": "Can predict the statements and ordering produced by a code path, and explain surprising updates, stale data or LazyInitializationException.",
+    "prerequisites": [
+      "C-FWK-TRANSACTION-PROPAGATION"
+    ],
+    "related": [
+      "C-FWK-ORM-PERFORMANCE"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses repositories and entities following examples and fixes simple lazy-loading errors.",
+      "senior": "Reasons about state transitions and flush ordering, and avoids leaking entities across transaction or layer boundaries.",
+      "lead": "Decides how the team models aggregates and entity boundaries and mentors others through persistence-context bugs.",
+      "staff": "Defines when the ORM is the right abstraction at all for a domain and sets standards that limit blast radius of its failure modes."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-ORM-PERFORMANCE",
+    "family": "FWK",
+    "title": "Diagnose and remove ORM-induced performance problems such as N+1 queries, over-fetching and unbounded result sets",
+    "description": "Detecting excess queries or memory use caused by lazy loading, fetch strategies, entity-level reads and batch operations, and choosing projections, joins or batching.",
+    "observable": "Can find the query count and shape behind a slow endpoint, fix it with an appropriate fetch or projection strategy, and add a guard against regression.",
+    "prerequisites": [
+      "C-FWK-PERSISTENCE-CONTEXT"
+    ],
+    "related": [
+      "C-DB-QUERY-PLAN-DIAGNOSIS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Fixes an identified N+1 using a team-approved pattern.",
+      "senior": "Finds ORM-induced regressions from logs and plans, picks fetch strategies for the access pattern and verifies the improvement under realistic data volume.",
+      "lead": "Introduces query-count assertions and review practices into the team workflow.",
+      "staff": "Drives cross-team tooling or defaults (query budgets, detection in CI) and judges where to bypass the ORM, based on measured outcomes."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "query-execution-plans",
+      "db-connection-pool",
+      "api-pagination"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-BOUNDARY-VALIDATION-CONFIG",
+    "family": "FWK",
+    "title": "Design request validation and externalized configuration that fail fast and stay safe across environments",
+    "description": "Placing validation at trust boundaries with clear error responses, and managing typed configuration, profiles, defaults and secrets without environment-specific code paths.",
+    "observable": "Can point to where input is validated and rejected, and detect and fix configuration that is unsafe, ambiguous or untestable.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Adds bean validation and typed properties following existing patterns.",
+      "senior": "Separates syntactic, semantic and business validation, fails startup on invalid configuration, and keeps environment differences explicit and reviewable.",
+      "lead": "Sets validation and configuration conventions for the team and handles rollout of config changes safely.",
+      "staff": "Establishes configuration and validation standards that reduce environment drift and misconfiguration incidents across services."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "request-validation",
+      "application-configuration",
+      "environment-variables",
+      "secrets-management"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-FWK-FRAMEWORK-TRADEOFFS",
+    "family": "FWK",
+    "title": "Evaluate framework choices and magic against explicit alternatives, and contain framework coupling",
+    "description": "Weighing convenience, hidden behaviour, upgrade cost and testability of framework features, and deciding where to isolate domain logic from framework APIs.",
+    "observable": "Can argue for or against a framework feature for a given case with concrete failure modes and upgrade costs, and structure code so the framework can be tested or replaced at its edges.",
+    "prerequisites": [
+      "C-FWK-DI-CONTAINER-LIFECYCLE"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Makes and documents a framework-usage decision for a service, including what is left to the framework and what is explicit.",
+      "lead": "Guides the team through major upgrades or framework migrations and balances delivery pressure against coupling.",
+      "staff": "Decides platform framework direction and upgrade strategy across teams, with measurable cost and risk criteria."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "architecture-basics",
+      "dependency-injection-and-inversion"
+    ],
+    "coverage": {
+      "A": "n/a",
+      "B": "n/a",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "n/a",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

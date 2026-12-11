@@ -1,0 +1,360 @@
+[
+  {
+    "id": "C-PERF-PERF-METHODOLOGY",
+    "family": "PERF",
+    "title": "Investigate performance problems with a measure-first, hypothesis-driven method",
+    "description": "Covers defining the goal, establishing baselines, isolating one variable at a time, and recognising bottleneck shifts and misleading averages.",
+    "observable": "Frames a performance question, picks the measurement, and refuses unsupported optimisation claims.",
+    "prerequisites": [],
+    "related": [
+      "C-PERF-BENCHMARK-DESIGN"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Takes a baseline measurement and verifies that a change helped.",
+      "senior": "Leads an investigation from symptom to bottleneck, choosing measurements that discriminate between hypotheses.",
+      "lead": "Sets measurement discipline in the team and challenges unsupported optimisation work.",
+      "staff": "Establishes performance practice and budgets across teams so regressions are caught by design."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "latency-throughput",
+      "time-space-tradeoff"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-PROFILE-CPU-HEAP",
+    "family": "PERF",
+    "title": "Profile CPU and heap to find hot paths and allocation problems in a running service",
+    "description": "Covers sampling profilers, flame graphs, allocation profiling and heap histograms or dumps, and interpreting results with their sampling biases.",
+    "observable": "Reads a flame graph and heap analysis to name the dominant cost and a fix, and states the profiler limits.",
+    "prerequisites": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "related": [
+      "C-PERF-GC-BEHAVIOUR-TUNING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Runs a profiler as instructed and reports the top frames.",
+      "senior": "Chooses and interprets profilers, accounting for bias, and locates leaks and hot allocation sites.",
+      "lead": "Brings profiling into team debugging and review practice.",
+      "staff": "Provides continuous-profiling capability and guidance so teams can self-serve."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "managed-memory-leak",
+      "jvm-memory-areas",
+      "memory-hierarchy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "family": "PERF",
+    "title": "Diagnose garbage-collection pauses and sizing problems and tune only with evidence",
+    "description": "Covers generational and concurrent collectors, GC logs, allocation rate, pause versus throughput trade-offs and heap sizing in containers.",
+    "observable": "Explains a latency spike from GC logs and proposes a change with an expected, testable effect.",
+    "prerequisites": [
+      "C-PERF-PROFILE-CPU-HEAP"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Recognises GC symptoms and reads basic GC logs.",
+      "senior": "Attributes pauses to allocation or sizing and prefers reducing allocation to flag changes where possible.",
+      "lead": "Reviews tuning proposals for evidence and risk.",
+      "staff": "Sets runtime configuration baselines and guidance for many services."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "garbage-collection",
+      "jvm-memory-areas",
+      "managed-memory-leak"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-THREAD-DUMP-SATURATION",
+    "family": "PERF",
+    "title": "Diagnose thread-pool, connection-pool and lock saturation from metrics, logs and thread dumps",
+    "description": "Covers reading thread dumps, identifying blocked and waiting threads, pool exhaustion, lock contention and the queueing it causes.",
+    "observable": "Identifies the contended resource from a set of thread dumps and pool metrics and proposes a fix and a safeguard.",
+    "prerequisites": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "related": [
+      "C-PERF-QUEUEING-TAIL-LATENCY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Collects thread dumps and notes blocked or waiting threads.",
+      "senior": "Traces a stall to its cause such as pool starvation, lock order or slow downstream, and fixes it safely.",
+      "lead": "Drives the diagnosis across several services during an incident.",
+      "staff": "Introduces bounded pools, backpressure and saturation visibility as standards."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "server-thread-pool",
+      "executors-thread-pools",
+      "db-connection-pool",
+      "deadlock"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "family": "PERF",
+    "title": "Attribute request latency to network, connection and dependency causes",
+    "description": "Covers connection reuse, handshakes, DNS, congestion and retransmission effects, and attributing time across hops with traces and diagnostic tools.",
+    "observable": "Breaks down a slow request into its components and identifies a network or connection-management cause.",
+    "prerequisites": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "related": [
+      "C-PERF-QUEUEING-TAIL-LATENCY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses basic tools to check connectivity and timing of a call.",
+      "senior": "Pinpoints connection, DNS or protocol-level causes of latency and fixes configuration or design.",
+      "lead": "Aligns teams on shared client and connection settings.",
+      "staff": "Defines network and client standards that bound latency across services."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "tcp-flow-congestion",
+      "tcp-connection",
+      "tls-handshake",
+      "dns-resolution",
+      "network-diagnostic-tools"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "family": "PERF",
+    "title": "Explain throughput, utilisation and tail latency using queueing and saturation",
+    "description": "Covers latency percentiles, coordinated omission, how latency grows near saturation, and the effect of fan-out and retries on the tail.",
+    "observable": "Predicts how latency responds to rising load and explains why averages hide user-visible slowness.",
+    "prerequisites": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "related": [
+      "C-PERF-THREAD-DUMP-SATURATION",
+      "C-PERF-CAPACITY-COST-TRADEOFFS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads percentile charts and knows that averages mislead.",
+      "senior": "Reasons quantitatively about utilisation, queues and fan-out to explain and prevent tail latency.",
+      "lead": "Sets latency targets with the team and challenges designs that ignore saturation.",
+      "staff": "Shapes service-level latency budgets and load-shedding policy across dependent systems."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "latency-throughput",
+      "cascading-failure",
+      "rate-limiting"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-BENCHMARK-DESIGN",
+    "family": "PERF",
+    "title": "Design and interpret benchmarks and load tests that are valid for the question asked",
+    "description": "Covers realistic workload and data, warm-up, steady state, controlling noise, open versus closed load models and reporting uncertainty.",
+    "observable": "Critiques a benchmark for validity flaws and designs one that supports a decision.",
+    "prerequisites": [
+      "C-PERF-PERF-METHODOLOGY"
+    ],
+    "related": [
+      "C-PERF-QUEUEING-TAIL-LATENCY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Runs an existing load test and reports results accurately.",
+      "senior": "Designs representative tests and states what they do and do not show.",
+      "lead": "Establishes team practice for pre-release performance validation.",
+      "staff": "Provides shared benchmarking infrastructure and standards that make results comparable."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "latency-throughput",
+      "deterministic-tests"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "family": "PERF",
+    "title": "Plan capacity and weigh cost against performance and headroom",
+    "description": "Covers demand forecasting, headroom for failure and peaks, autoscaling limits, and the cost impact of over-provisioning versus optimisation.",
+    "observable": "Produces a capacity estimate with stated assumptions and compares optimisation with scaling out on cost and risk.",
+    "prerequisites": [
+      "C-PERF-QUEUEING-TAIL-LATENCY"
+    ],
+    "related": [
+      "C-DB-QUERY-PLAN-DIAGNOSIS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads utilisation data and flags approaching limits.",
+      "senior": "Forecasts capacity for owned services and chooses between optimisation and more capacity with reasons.",
+      "lead": "Plans capacity with product and dependent teams and tracks cost trends.",
+      "staff": "Sets cost-performance strategy and tracks it across services over multiple planning cycles."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "time-space-tradeoff",
+      "availability-redundancy",
+      "host-resource-monitoring"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

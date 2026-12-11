@@ -1,0 +1,181 @@
+[
+  {
+    "id": "CSF",
+    "title": "Computer science foundations",
+    "scope": "Discrete mathematics, data structures, algorithms and complexity, computer architecture, operating systems, memory, networking foundations and numerical representation, as used in backend work.",
+    "boundaries": "Money arithmetic and floating point belong here; protocol behaviour (TCP, HTTP) belongs to NET.",
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ]
+  },
+  {
+    "id": "LANG",
+    "title": "Programming and language expertise",
+    "scope": "Java and the JVM, Python, collections, generics, type systems, language contracts, error handling, resource management and runtime behaviour.",
+    "boundaries": "Concurrency primitives belong to CONC; garbage-collection tuning to PERF.",
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder",
+      "sfia-9"
+    ]
+  },
+  {
+    "id": "CONC",
+    "title": "Concurrency and parallelism",
+    "scope": "Thread safety, races, atomicity, visibility, locking, executors, asynchronous execution, cancellation, backpressure, virtual threads and testing concurrent code.",
+    "boundaries": "Distributed coordination belongs to DIST.",
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ]
+  },
+  {
+    "id": "FWK",
+    "title": "Backend frameworks",
+    "scope": "Dependency injection, the Spring lifecycle and proxies, transaction propagation, the Hibernate persistence context, ORM performance, validation, configuration and framework trade-offs.",
+    "boundaries": "Database engine behaviour belongs to DB.",
+    "sources": [
+      "gitlab-backend"
+    ]
+  },
+  {
+    "id": "DB",
+    "title": "Database engineering",
+    "scope": "Relational modelling, SQL, constraints, transactions, MVCC and isolation, locking, indexes and plans, migrations, replication and failover, backup and recovery, and data integrity.",
+    "boundaries": "Caching belongs to SD and PERF; Kafka storage to MSG.",
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ]
+  },
+  {
+    "id": "DIST",
+    "title": "Distributed systems",
+    "scope": "Partial failure, consistency and availability, partitioning, replication, consensus and quorums, logical clocks, coordination, leases and fencing, idempotency, recovery and multi-region trade-offs.",
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "MSG",
+    "title": "Messaging and event-driven architecture",
+    "scope": "Kafka and RabbitMQ, delivery guarantees, consumer groups and rebalancing, ordering and offsets, outbox and inbox, CDC, schema evolution, retries, poison messages, dead letters, replay and backpressure.",
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ]
+  },
+  {
+    "id": "NET",
+    "title": "Networking and API engineering",
+    "scope": "DNS, TCP, TLS and HTTP, REST and RPC, API contracts and versioning, gateways, connection pooling, timeouts, load balancing, streaming and diagnosing network failures.",
+    "sources": [
+      "google-sre-book",
+      "owasp-asvs-5"
+    ]
+  },
+  {
+    "id": "ARCH",
+    "title": "Software architecture",
+    "scope": "Modularity, coupling and cohesion, SOLID, DDD and bounded contexts, hexagonal architecture, modular monoliths and microservices, data ownership, ADRs, architectural evolution and legacy modernization.",
+    "boundaries": "Whole-system design under requirements belongs to SD; cross-team architecture strategy to STAFF.",
+    "sources": [
+      "sfia-9",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "SD",
+    "title": "System design",
+    "scope": "Clarifying requirements and invariants, capacity estimation, data and API modelling, storage choices, scalability, reliability and failure boundaries, operational complexity, alternatives and communicating a design.",
+    "boundaries": "Domain correctness of financial systems (ledgers, reconciliation) is treated as design invariants here.",
+    "sources": [
+      "monzo-interview",
+      "monzo-framework",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "SEC",
+    "title": "Security and privacy engineering",
+    "scope": "Authentication, authorization, OAuth and OIDC, tokens, sessions, keys and secrets, threat modelling, secure coding, dependency and supply-chain security, tenant isolation, privacy-aware design and security incident response.",
+    "sources": [
+      "owasp-asvs-5",
+      "nist-ssdf",
+      "sfia-9"
+    ]
+  },
+  {
+    "id": "TEST",
+    "title": "Testing and software quality",
+    "scope": "Unit, integration, contract, property-based and mutation testing, concurrency and failure testing, test design and determinism, flaky tests, performance tests, quality strategy and code review.",
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ]
+  },
+  {
+    "id": "INFRA",
+    "title": "Infrastructure and cloud",
+    "scope": "Linux, containers, Kubernetes, resource limits and autoscaling, CI/CD, deployment strategies and rollback, infrastructure as code, configuration and secrets, and managed services.",
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "REL",
+    "title": "Production engineering and reliability",
+    "scope": "Metrics, logs and traces, SLIs, SLOs and error budgets, alerting, incident response, root-cause analysis, mitigation and recovery verification, postmortems, resilience, disaster recovery and operational readiness.",
+    "boundaries": "Incident leadership as a people skill belongs to LEAD.",
+    "sources": [
+      "google-sre-book",
+      "monzo-framework",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "PERF",
+    "title": "Performance engineering",
+    "scope": "Profiling, CPU and heap analysis, garbage collection, thread dumps, database and network latency, throughput and tail latency, benchmark methodology, queueing and saturation, capacity planning and cost-performance trade-offs.",
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ]
+  },
+  {
+    "id": "DEL",
+    "title": "Delivery and technical ownership",
+    "scope": "Working through ambiguous requirements, estimation, risk, sequencing and incremental delivery, technical debt, migration and rollout planning, ownership, operational follow-through and measuring outcomes.",
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ]
+  },
+  {
+    "id": "LEAD",
+    "title": "Technical leadership and communication",
+    "scope": "Mentoring, leading code review, technical disagreement, stakeholder communication, RFCs, architecture review, influence without authority, decision-making, cross-team dependencies, facilitation and incident leadership.",
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng"
+    ]
+  },
+  {
+    "id": "STAFF",
+    "title": "Staff-level strategy and organizational impact",
+    "scope": "Technical vision and architecture strategy, platform strategy, cross-team modernization, governance and standards, developer productivity, cost, build versus buy, portfolio prioritization, technical risk, long-term reliability strategy and driving adoption with measurable outcomes.",
+    "boundaries": "Most of this family needs workplace evidence (dimension J); the Academy can at most rehearse it.",
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "dropbox-ladder",
+      "sfia-9"
+    ]
+  }
+]

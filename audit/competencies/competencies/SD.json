@@ -1,0 +1,411 @@
+[
+  {
+    "id": "C-SD-REQUIREMENTS-INVARIANTS",
+    "family": "SD",
+    "title": "Turn a vague brief into explicit requirements, non-functional targets and invariants",
+    "description": "Ask the questions that bound a design: users, scale, consistency and latency expectations, failure tolerance and the facts that must never be violated. Record assumptions and out-of-scope items so the design can be judged against them.",
+    "observable": "Given a one-line product request, produces a short list of functional requirements, quantified non-functional targets, named invariants and open assumptions before proposing any component.",
+    "prerequisites": [],
+    "related": [
+      "C-SD-CAPACITY-ESTIMATION",
+      "C-SD-TRADEOFF-COMMUNICATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Clarifies a well-scoped feature and lists the obvious functional and non-functional needs when prompted.",
+      "senior": "Drives clarification unprompted, quantifies targets, separates invariants from preferences and records assumptions that would change the design.",
+      "lead": "Ensures the team agrees the requirements and invariants before design starts and keeps them visible as the design evolves.",
+      "staff": "Frames ambiguous, cross-team problems so competing requirements and unstated invariants surface early and shape the choice of problem to solve."
+    },
+    "sources": [
+      "monzo-interview",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "requirements-and-nfrs",
+      "financial-invariants"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-CAPACITY-ESTIMATION",
+    "family": "SD",
+    "title": "Estimate load, storage and bandwidth and use the numbers to drive design decisions",
+    "description": "Derive request rates, peak factors, data volume, growth and fan-out from stated assumptions with back-of-envelope arithmetic, then identify which resource becomes the bottleneck first.",
+    "observable": "Computes QPS, storage per year and read/write ratio from assumptions, states the margin of error and says which design choice the result changes.",
+    "prerequisites": [
+      "C-SD-REQUIREMENTS-INVARIANTS"
+    ],
+    "related": [
+      "C-SD-SCALING-PARTITIONING"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Performs the arithmetic correctly with given assumptions and sanity-checks orders of magnitude.",
+      "senior": "Chooses defensible assumptions, accounts for peaks, skew and growth, and uses the estimate to accept or reject an approach.",
+      "lead": "Validates estimates against production data and load tests and teaches the team to do the same.",
+      "staff": "Builds cost and capacity models that inform multi-year platform investment and checks them against real usage over time."
+    },
+    "sources": [
+      "monzo-interview",
+      "sfia-9"
+    ],
+    "concepts": [
+      "latency-throughput"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "n/a",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "n/a",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-DATA-API-MODELLING",
+    "family": "SD",
+    "title": "Model data and APIs from access patterns, ownership and evolution needs",
+    "description": "Design entities, keys, relationships and API resources around the queries, write paths and consumers the system must serve, including pagination, error semantics and compatibility over time.",
+    "observable": "Produces a schema and API sketch that serves the stated access patterns, names the owner of each piece of data and explains how a field or endpoint can change without breaking clients.",
+    "prerequisites": [
+      "C-SD-REQUIREMENTS-INVARIANTS"
+    ],
+    "related": [
+      "C-SD-STORAGE-CHOICES",
+      "C-SD-FINANCIAL-CORRECTNESS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Models a well-understood domain in a normalized schema and a conventional resource API.",
+      "senior": "Derives the model from access patterns and invariants, anticipates compatibility and migration needs and justifies denormalization or event-shaped APIs.",
+      "lead": "Aligns models across the services a team owns and reviews others' contracts for coupling and evolvability.",
+      "staff": "Sets conventions and guardrails for data and API design across teams and judges when a shared model is worth its coordination cost."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "api-contracts-and-errors",
+      "api-pagination",
+      "rest-resource-design",
+      "normalization"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-STORAGE-CHOICES",
+    "family": "SD",
+    "title": "Choose storage technologies and caching layers against access patterns and consistency needs",
+    "description": "Compare relational, key-value, document, log and search stores and cache placement by consistency, query flexibility, operational burden and failure behaviour, rather than by familiarity or fashion.",
+    "observable": "Selects a store for each data set with stated reasons and downsides, and explains cache invalidation, staleness and stampede risks for any cache introduced.",
+    "prerequisites": [
+      "C-SD-DATA-API-MODELLING"
+    ],
+    "related": [
+      "C-SD-SCALING-PARTITIONING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses the team's standard stores correctly and can describe why a cache helps and what it risks.",
+      "senior": "Weighs alternatives against requirements, names what is given up with each choice and chooses the simplest store that meets the invariants.",
+      "lead": "Guides the team's storage decisions, challenges unjustified new technology and plans operational ownership of what is adopted.",
+      "staff": "Defines which storage options an organization supports, evaluates build, buy or managed trade-offs and sets the criteria for exceptions."
+    },
+    "sources": [
+      "monzo-interview",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "replication",
+      "consistency-models",
+      "time-space-tradeoff"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-SCALING-PARTITIONING",
+    "family": "SD",
+    "title": "Scale a design by partitioning, replication and load distribution while handling skew",
+    "description": "Identify the bottleneck, then choose among vertical scaling, read replicas, sharding, queues and caches, choosing partition keys and rebalancing approaches that avoid hot spots and cross-partition invariants.",
+    "observable": "Proposes a scaling path for a stated growth curve, picks a partition key with reasons, predicts the hot-key and cross-shard problems and says when the simpler option is enough.",
+    "prerequisites": [
+      "C-SD-CAPACITY-ESTIMATION",
+      "C-SD-STORAGE-CHOICES"
+    ],
+    "related": [
+      "C-SD-FAILURE-BOUNDARIES"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Understands replicas, caching and sharding at the concept level and applies a given scheme.",
+      "senior": "Selects the scaling mechanism the numbers justify, designs partition keys and anticipates resharding and skew costs.",
+      "lead": "Sequences scaling work so it ships incrementally with measurable checkpoints and avoids premature distribution.",
+      "staff": "Shapes platform-level scaling approaches that several teams adopt and weighs them against organizational cost."
+    },
+    "sources": [
+      "monzo-interview",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "hash-partitioning",
+      "hot-partitions",
+      "replication",
+      "rate-limiting"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-FAILURE-BOUNDARIES",
+    "family": "SD",
+    "title": "Design failure boundaries so partial failure, overload and dependency outages stay contained",
+    "description": "Place timeouts, retries, circuit breakers, bulkheads, rate limits and degradation modes so one failing component does not cascade, and define what the system does when a dependency is down.",
+    "observable": "Walks a design component by component naming failure modes, blast radius and the degraded behaviour users see, and identifies retry amplification or shared-pool risks.",
+    "prerequisites": [
+      "C-SD-REQUIREMENTS-INVARIANTS"
+    ],
+    "related": [
+      "C-SD-SCALING-PARTITIONING",
+      "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Adds timeouts and retries to calls and understands why unbounded retries are dangerous.",
+      "senior": "Reasons about blast radius, designs graceful degradation and shows how the design behaves when each dependency fails or slows.",
+      "lead": "Ensures failure behaviour is tested and reviewed for the team's services and that dependencies' failure modes are agreed.",
+      "staff": "Establishes resilience standards and shared patterns across services and learns from cross-team incidents to update them."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "cascading-failure",
+      "circuit-breakers",
+      "timeouts",
+      "retries-backoff",
+      "availability-redundancy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-FINANCIAL-CORRECTNESS",
+    "family": "SD",
+    "title": "Preserve money and ledger invariants in design through conservation, immutability and reconciliation",
+    "description": "Treat balances, double-entry conservation, auditability and external reconciliation as design constraints, choosing append-only records, exact monetary representation and detection of drift between systems.",
+    "observable": "Designs a ledger or balance feature that cannot lose or create money under concurrency and retries, and specifies how discrepancies with an external system are detected and repaired.",
+    "prerequisites": [
+      "C-SD-REQUIREMENTS-INVARIANTS"
+    ],
+    "related": [
+      "C-DIST-DISTRIBUTED-WORKFLOW-RECOVERY",
+      "C-SD-DATA-API-MODELLING"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Represents money exactly and applies given double-entry rules.",
+      "senior": "Designs for conservation and auditability end to end, including concurrency, reversal and reconciliation, and explains what regulators or auditors would ask.",
+      "lead": "Owns correctness reviews for money-moving changes and the operational processes for resolving discrepancies.",
+      "staff": "Shapes organization-wide financial data standards and controls with risk, audit and regulatory stakeholders."
+    },
+    "sources": [
+      "monzo-framework",
+      "monzo-interview"
+    ],
+    "concepts": [
+      "financial-invariants",
+      "reconciliation",
+      "money-representation",
+      "decimal-arithmetic"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-OPERABILITY-SECURITY-COST",
+    "family": "SD",
+    "title": "Account for operability, security and cost in a design and evaluate its operational complexity",
+    "description": "Assess what the design costs to run, monitor, secure, migrate and change, including observability hooks, trust boundaries, data sensitivity and the staffing the architecture implies.",
+    "observable": "Annotates a design with its monitoring signals, runbook-worthy failure cases, trust boundaries and approximate cost drivers, and removes or defers components whose operational cost exceeds their benefit.",
+    "prerequisites": [
+      "C-SD-FAILURE-BOUNDARIES"
+    ],
+    "related": [
+      "C-SD-TRADEOFF-COMMUNICATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Adds logging and metrics to a design and notes obvious security needs.",
+      "senior": "Treats operability, security and cost as first-class design inputs and argues for the simpler architecture when it is sufficient.",
+      "lead": "Ensures the team can run what it builds, with readiness criteria and on-call implications agreed up front.",
+      "staff": "Weighs operational complexity across a portfolio of systems and steers the organization toward sustainable, supportable architectures."
+    },
+    "sources": [
+      "monzo-interview",
+      "dropbox-ladder",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "application-logging",
+      "security-principles"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SD-TRADEOFF-COMMUNICATION",
+    "family": "SD",
+    "title": "Compare architectural alternatives and communicate a design and its trade-offs clearly",
+    "description": "Present at least two viable options with the criteria used to choose, the risks accepted and the signals that would reverse the decision, adapting depth and framing to the audience.",
+    "observable": "Explains a design top-down, states why alternatives were rejected, responds to challenges by reasoning from first principles and records the decision for later readers.",
+    "prerequisites": [
+      "C-SD-REQUIREMENTS-INVARIANTS"
+    ],
+    "related": [
+      "C-SD-OPERABILITY-SECURITY-COST"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes a chosen design and its main components coherently.",
+      "senior": "Frames decisions as trade-offs against explicit criteria, handles objections and adjusts to the audience.",
+      "lead": "Leads design discussions to a recorded decision and brings dissenting views into the outcome.",
+      "staff": "Communicates strategy-level designs to executives and peers across teams and makes decisions durable through documentation and shared principles."
+    },
+    "sources": [
+      "monzo-interview",
+      "dropbox-ladder",
+      "staffeng"
+    ],
+    "concepts": [
+      "architecture-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "n/a",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

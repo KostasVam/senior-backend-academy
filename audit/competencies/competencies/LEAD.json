@@ -1,0 +1,420 @@
+[
+  {
+    "id": "C-LEAD-MENTORING",
+    "family": "LEAD",
+    "title": "Mentor engineers by diagnosing growth needs and giving actionable, timely feedback",
+    "description": "Help others improve through pairing, feedback and stretch assignments matched to their level, while leaving them the ownership and the learning.",
+    "observable": "Gives specific, behaviour-focused feedback, agrees a growth goal with a mentee, and can point to what the mentee now does independently.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-REVIEW"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Helps teammates with questions and onboarding tasks.",
+      "senior": "Mentors less experienced engineers in the team through review, pairing and explanation.",
+      "lead": "Plans growth for several engineers, delegates work with appropriate support and raises the capability of the team.",
+      "staff": "Mentors and sponsors senior engineers, creates opportunities for them and grows engineers across teams; StaffEng lists mentorship and sponsorship as common to all archetypes."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-REVIEW",
+    "family": "LEAD",
+    "title": "Lead code review that raises quality, shares knowledge and stays respectful",
+    "description": "Review changes for correctness, design and maintainability, prioritise comments, teach through them and set team norms for review size, speed and tone.",
+    "observable": "Writes review comments that are specific, prioritised and explained, distinguishes blocking from optional, and proposes team review norms.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-MENTORING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reviews peers' code and responds constructively to feedback.",
+      "senior": "Reviews for design and correctness across layers, and teaches the author in the process.",
+      "lead": "Sets review standards and turnaround for the team and handles disputes over review outcomes.",
+      "staff": "Helps establish review practice and tooling across teams without becoming a bottleneck."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "code-review"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-DISAGREEMENT",
+    "family": "LEAD",
+    "title": "Resolve technical disagreement with evidence, structure and a clear decision path",
+    "description": "Surface the real points of difference, bring data or experiments, separate preference from principle, and reach or force a decision that people will commit to even if they disagreed.",
+    "observable": "Facilitates a disagreement by restating positions, naming the decision criteria, proposing an experiment or tie-break, and recording the outcome.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-DECISIONS",
+      "C-LEAD-INFLUENCE"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Disagrees respectfully with evidence and accepts the decision.",
+      "senior": "Argues a technical position with evidence, changes their mind when warranted and commits to the outcome.",
+      "lead": "Facilitates disagreements in the team, owns the decision when consensus fails and keeps relationships intact.",
+      "staff": "Resolves disagreement between teams where nobody has authority over both, using shared goals and escalation only as a last resort."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-STAKEHOLDER-COMM",
+    "family": "LEAD",
+    "title": "Explain technical risk, trade-offs and status to non-engineering stakeholders",
+    "description": "Translate technical issues into consequences, options and recommendations that a product or business audience can act on, and tailor detail and frequency to the audience.",
+    "observable": "Writes or says a short update that states the decision needed, the options with consequences and a recommendation, without jargon.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-RFC",
+      "C-DEL-RISK"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Explains own work and progress clearly.",
+      "senior": "Explains risk and trade-offs to product and business partners and writes design proposals.",
+      "lead": "Represents the team's plans and constraints to stakeholders and negotiates scope and timing.",
+      "staff": "Represents engineering to the business on a strategic question and shapes the decision rather than only informing it."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-RFC",
+    "family": "LEAD",
+    "title": "Write an RFC or design proposal that frames the problem, alternatives and decision",
+    "description": "Produce a concise written proposal stating context, goals and non-goals, alternatives considered, the recommendation, risks and rollout, and collect and incorporate review feedback.",
+    "observable": "Drafts a proposal that a reviewer can evaluate without a meeting: problem, options with trade-offs, recommendation, risks and open questions.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-ARCH-REVIEW",
+      "C-LEAD-DECISIONS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Contributes to design documents and writes small proposals.",
+      "senior": "Writes design proposals for a project that make trade-offs and rejected alternatives explicit.",
+      "lead": "Ensures significant team decisions are written down, reviewed and findable, and coaches others to write them.",
+      "staff": "Writes proposals that set direction for several teams and are adopted as reference, including a clear statement of what is not being solved."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng"
+    ],
+    "concepts": [
+      "architecture-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-ARCH-REVIEW",
+    "family": "LEAD",
+    "title": "Run an architecture review that finds material risk and respects team ownership",
+    "description": "Examine a proposed or existing design against requirements, failure modes and operational concerns, ask the questions that expose weak assumptions and give feedback the owner can act on.",
+    "observable": "Reviews a design and returns a short list of ranked concerns with reasons and suggested checks, distinguishing must-fix from advice.",
+    "prerequisites": [
+      "C-LEAD-RFC"
+    ],
+    "related": [
+      "C-LEAD-DECISIONS"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Comments on designs in their area.",
+      "senior": "Reviews designs for correctness, failure handling and operability beyond their own code.",
+      "lead": "Runs design reviews for the team's work and decides when a design needs wider input.",
+      "staff": "Reviews cross-team designs, spots systemic issues such as shared failure domains and keeps reviews light enough to be useful."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "architecture-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-INFLUENCE",
+    "family": "LEAD",
+    "title": "Influence without authority by building credibility, alignment and coalitions",
+    "description": "Get others to adopt an approach without managerial power, by understanding their incentives, building trust through reliable delivery, securing early supporters and making adoption easy.",
+    "observable": "Describes how they got an idea adopted by another team, including whose concerns they addressed and what they changed in response.",
+    "prerequisites": [
+      "C-LEAD-STAKEHOLDER-COMM"
+    ],
+    "related": [
+      "C-LEAD-DISAGREEMENT",
+      "C-STAFF-ADOPTION-OUTCOMES"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Shares ideas with the team.",
+      "senior": "Persuades peers and neighbouring teams on technical questions through evidence and demonstrated results.",
+      "lead": "Aligns a team and its dependencies behind a plan using relationships and shared goals.",
+      "staff": "Builds alignment across organizational boundaries and sustains it over time; scope differs by company, from a team's domain at GitLab to an area at Monzo to several teams at Dropbox."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-DECISIONS",
+    "family": "LEAD",
+    "title": "Make and record decisions under uncertainty, with reversibility and ownership explicit",
+    "description": "Choose between options with incomplete information by stating criteria, deciding who decides, matching process to the reversibility of the decision, and recording rationale so it can be revisited.",
+    "observable": "Presents a decision with criteria, options, the reversible versus one-way classification, the decider and a record of rationale and review trigger.",
+    "prerequisites": [],
+    "related": [
+      "C-LEAD-RFC",
+      "C-LEAD-DISAGREEMENT"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Makes local implementation choices and explains them.",
+      "senior": "Decides a feature or service design with trade-offs explained and revisits it when evidence changes.",
+      "lead": "Takes decisions that bind the team, sets the escalation path and records decisions and their rationale.",
+      "staff": "Sets decision standards that bind several teams, such as which decisions need review, and keeps a durable decision record."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "staffeng",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "architecture-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-DEPENDENCIES",
+    "family": "LEAD",
+    "title": "Coordinate cross-team dependencies and commitments so work is not blocked",
+    "description": "Identify what the team needs from others and what others need from it, negotiate interfaces and dates, surface conflicts early and track commitments to completion.",
+    "observable": "Maintains a dependency list with owners, dates and fallback plans and can describe how a blocked dependency was resolved without escalation.",
+    "prerequisites": [
+      "C-DEL-RISK"
+    ],
+    "related": [
+      "C-DEL-SEQUENCING"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Knows who to ask when blocked.",
+      "senior": "Manages dependencies of their own project and communicates changes to affected teams.",
+      "lead": "Owns the team's dependency graph and negotiates commitments with other leads.",
+      "staff": "Reshapes how teams depend on each other, for example through clearer interfaces, platform ownership or sequencing of programmes."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-LEAD-INCIDENT-LEADERSHIP",
+    "family": "LEAD",
+    "title": "Lead an incident response by coordinating people, communication and decisions",
+    "description": "Act as incident lead or facilitator: assign roles, keep a shared timeline, decide on mitigation with imperfect information, communicate status and run a blameless review. The technical diagnosis itself belongs to REL.",
+    "observable": "Opens an incident with clear roles, states the current hypothesis and next action at intervals, communicates impact and ETA to stakeholders and leads a blameless follow-up.",
+    "prerequisites": [],
+    "related": [
+      "C-DEL-OWNERSHIP"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Follows the incident process and reports findings to the lead.",
+      "senior": "Leads the response to incidents in their own area and communicates clearly under pressure.",
+      "lead": "Coordinates larger incidents across the team and other teams, delegates investigation and drives the postmortem actions.",
+      "staff": "Leads or coaches response to multi-team or major incidents, and improves the incident process and its learning loop."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  }
+]

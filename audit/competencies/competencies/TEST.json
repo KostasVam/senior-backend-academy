@@ -1,0 +1,357 @@
+[
+  {
+    "id": "C-TEST-TEST-DESIGN",
+    "family": "TEST",
+    "title": "Design focused, behaviour-oriented test cases using partitions, boundaries and meaningful assertions",
+    "description": "Derive cases from requirements and risk using equivalence classes, boundaries and error paths, and write assertions that fail for the right reason and document intent.",
+    "observable": "Given a function or endpoint, lists a minimal set of cases that cover partitions, boundaries and failure modes and rejects assertions that merely mirror the implementation.",
+    "prerequisites": [],
+    "related": [
+      "C-TEST-TEST-DOUBLES",
+      "C-TEST-TEST-LEVELS-STRATEGY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Writes clear unit tests for given behaviour including edge cases.",
+      "senior": "Chooses cases by risk, keeps tests resilient to refactoring and critiques weak or tautological tests.",
+      "lead": "Sets the team's expectations for test quality in review.",
+      "staff": "Defines test-quality guidance and exemplars that teams adopt and measures their effect on defects."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "test-case-design",
+      "test-coverage",
+      "regression-tests"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-TEST-DOUBLES",
+    "family": "TEST",
+    "title": "Isolate units with appropriate test doubles without over-mocking",
+    "description": "Choose between stubs, fakes, mocks and real collaborators, avoid coupling tests to implementation details and recognize when mocking hides defects.",
+    "observable": "Refactors an over-mocked test to use a fake or real component, and explains what each double can and cannot verify.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-TEST-TEST-LEVELS-STRATEGY"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses the team's mocking tools to isolate a unit.",
+      "senior": "Selects doubles deliberately and spots tests that pass while the real integration is broken.",
+      "lead": "Guides the team away from brittle mock-heavy suites.",
+      "staff": "Establishes test-seam and fake-provider conventions at the architecture level."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "test-doubles",
+      "python-pytest-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "n/a",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-INTEGRATION-CONTRACT-TESTING",
+    "family": "TEST",
+    "title": "Verify integrations with real dependencies and consumer-driven contract tests",
+    "description": "Test persistence, messaging and service boundaries against realistic dependencies (for example containers) and use contract tests so independent services can change without silently breaking each other.",
+    "observable": "Writes an integration test that exercises a real database and migration, and sets up a contract check that fails when a provider changes a response a consumer relies on.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-TEST-TEST-LEVELS-STRATEGY",
+      "C-TEST-FAILURE-INJECTION-TESTING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Runs and extends existing integration tests.",
+      "senior": "Builds fast, isolated integration and contract tests, and chooses where each boundary needs them.",
+      "lead": "Establishes contract-testing practice between the team's services and its neighbours.",
+      "staff": "Standardizes integration-test infrastructure and contract practice across teams, weighing its cost against deployment independence."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-eng-practices"
+    ],
+    "concepts": [
+      "test-levels",
+      "api-contracts-and-errors"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-PROPERTY-MUTATION-TESTING",
+    "family": "TEST",
+    "title": "Strengthen test suites with property-based and mutation testing",
+    "description": "Express invariants as generated-input properties, shrink failures to minimal cases and use mutation analysis to judge whether tests detect real defects rather than only executing code.",
+    "observable": "Writes a property that finds a defect an example test missed, and interprets surviving mutants to add or strengthen tests.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-CONC-CONCURRENCY-TESTING"
+    ],
+    "importance": "specialist",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads and runs existing property-based tests.",
+      "senior": "Chooses properties for suitable domains and uses mutation results to improve test strength rather than chase a score.",
+      "lead": "Applies the techniques selectively to high-risk modules the team owns.",
+      "staff": "Introduces the techniques where they pay off across the organization and avoids mandating them as a metric."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "property-based-testing",
+      "test-coverage"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-DETERMINISM-FLAKY-TESTS",
+    "family": "TEST",
+    "title": "Keep tests deterministic and diagnose and eliminate flaky tests",
+    "description": "Control time, randomness, ordering, shared state and external dependencies, and find the root cause of intermittent failures instead of retrying or ignoring them.",
+    "observable": "Reproduces a flaky test, identifies the source (shared state, time, async race, environment) and fixes it structurally while explaining why retries would hide the problem.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-CONC-CONCURRENCY-TESTING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Fixes a flaky test once the cause has been located.",
+      "senior": "Diagnoses intermittent failures independently and designs tests that are independent and repeatable.",
+      "lead": "Treats flakiness as team debt, tracks it and protects trust in the pipeline.",
+      "staff": "Creates organization-wide detection, quarantine policy and reliability targets for CI."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "deterministic-tests",
+      "regression-tests"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-FAILURE-INJECTION-TESTING",
+    "family": "TEST",
+    "title": "Test failure behaviour through fault injection and degraded-dependency scenarios",
+    "description": "Verify timeouts, retries, fallbacks, partial outages and recovery by injecting faults in tests and staging, and confirm that failure behaviour matches the design.",
+    "observable": "Writes a test that simulates a dependency timeout or duplicate delivery and checks that the system degrades and recovers as designed.",
+    "prerequisites": [
+      "C-TEST-INTEGRATION-CONTRACT-TESTING"
+    ],
+    "related": [
+      "C-TEST-TEST-LEVELS-STRATEGY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Adds failure-path cases to existing tests.",
+      "senior": "Designs fault-injection tests for the service's critical dependencies and interprets the findings.",
+      "lead": "Plans game-days or equivalent verification with the owners of connected systems.",
+      "staff": "Establishes a resilience-testing program and shared tooling, with outcomes measured against incidents."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "retries-backoff",
+      "timeouts",
+      "circuit-breakers"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-TEST-LEVELS-STRATEGY",
+    "family": "TEST",
+    "title": "Define a risk-based quality strategy balancing test levels, speed and confidence",
+    "description": "Allocate tests across unit, integration and end-to-end levels, use coverage as a diagnostic rather than a target and decide the pipeline gates and release evidence a change needs.",
+    "observable": "Critiques a test pyramid or suite for a service, proposes where to add or delete tests and explains what remaining risk is accepted.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-TEST-INTEGRATION-CONTRACT-TESTING",
+      "C-TEST-CODE-REVIEW-PRACTICE"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows the team's testing approach and adds tests at the right level.",
+      "senior": "Shapes the test strategy for a service by risk, cost and feedback speed and challenges coverage-driven metrics.",
+      "lead": "Owns the quality approach for the team's area and its evolution.",
+      "staff": "Sets quality strategy and engineering standards across teams, measuring outcomes such as escaped defects and feedback time."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-eng-practices"
+    ],
+    "concepts": [
+      "test-levels",
+      "test-coverage",
+      "regression-tests"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-TEST-CODE-REVIEW-PRACTICE",
+    "family": "TEST",
+    "title": "Review code effectively for correctness, design, tests and risk",
+    "description": "Review changes for correctness, clarity, tests, security and operational impact within a timely, respectful process, giving actionable feedback and making sound approval decisions.",
+    "observable": "Reviews a change finding substantive defects and design issues, distinguishes blocking from optional comments, and leaves feedback that the author can act on.",
+    "prerequisites": [
+      "C-TEST-TEST-DESIGN"
+    ],
+    "related": [
+      "C-TEST-TEST-LEVELS-STRATEGY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Gives useful comments and responds well to feedback on own changes.",
+      "senior": "Reviews others' work for design, risk and test adequacy and keeps changes small and reviewable.",
+      "lead": "Shapes review norms, mentors reviewers and arbitrates review disagreements.",
+      "staff": "Defines review standards and automation that raise code health across teams without becoming a bottleneck."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "code-review"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

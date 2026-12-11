@@ -1,0 +1,457 @@
+[
+  {
+    "id": "C-STAFF-VISION",
+    "family": "STAFF",
+    "title": "Set a technical vision and architecture strategy that others can use to decide",
+    "description": "Define where an area's systems should go over the next years, why, and which trade-offs are intentional, in a form that guides local decisions and survives changes of people.",
+    "observable": "Writes a vision or strategy with diagnosis of the current state, guiding principles, concrete choices and what it rules out, and shows how a team would use it to decide.",
+    "prerequisites": [],
+    "related": [
+      "C-STAFF-PORTFOLIO",
+      "C-STAFF-MODERNIZATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "staff",
+    "expectations": {
+      "mid": "Follows the architecture direction and raises mismatches.",
+      "senior": "Designs a service or project consistently with the area's direction and proposes local improvements.",
+      "lead": "Translates the direction into a team plan and keeps it current as facts change.",
+      "staff": "Owns direction for a domain (the Architect archetype) or for several teams; scope varies, with Dropbox Staff setting multi-team multi-year strategy and Monzo placing multi-team architecture at Senior Staff."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "architecture-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-PLATFORM-STRATEGY",
+    "family": "STAFF",
+    "title": "Decide what belongs in a shared platform and how its users are served",
+    "description": "Judge when shared capabilities justify a platform team, define its scope and interfaces, and balance standardisation against team autonomy and the platform's own operational cost.",
+    "observable": "Argues for or against a platform capability by naming its users, the cost of each team solving it separately, the interface and the support burden.",
+    "prerequisites": [],
+    "related": [
+      "C-STAFF-VISION",
+      "C-STAFF-STANDARDS"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Uses platform capabilities correctly and gives feedback from the user side.",
+      "lead": "Aligns the team's roadmap with platform dependencies and contributes needs.",
+      "staff": "Shapes what platforms offer and how they are adopted, treating internal users as customers; a Staff role at the platform or at the consuming side differs by archetype."
+    },
+    "sources": [
+      "staffeng",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-MODERNIZATION",
+    "family": "STAFF",
+    "title": "Plan and drive a cross-team modernization or migration over multiple quarters",
+    "description": "Break a long, cross-team change such as replacing a legacy system or runtime into funded, verifiable steps, keep the old and new running together, and sustain momentum and ownership until the old system is retired.",
+    "observable": "Presents a staged modernization plan with milestones, how each team participates, interim value, exit criteria for the legacy system and the risks of stalling halfway.",
+    "prerequisites": [
+      "C-DEL-MIGRATION-ROLLOUT"
+    ],
+    "related": [
+      "C-STAFF-VISION",
+      "C-STAFF-ADOPTION-OUTCOMES"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Executes a migration for their own services and reports obstacles.",
+      "lead": "Coordinates a team's part of a larger migration and its dependencies.",
+      "staff": "Drives the whole effort across teams and quarters, including finding sponsors and handling the work no team owns (glue work); the Solver archetype may move on once it is contained."
+    },
+    "sources": [
+      "staffeng",
+      "dropbox-ladder",
+      "monzo-framework"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-STANDARDS",
+    "family": "STAFF",
+    "title": "Define engineering standards and guardrails that change behaviour with low friction",
+    "description": "Turn repeated problems into standards, templates, linters or paved paths, decide how strict they should be and handle exceptions so that safe behaviour is the easy default.",
+    "observable": "Describes a repeated problem, the standard or automated guardrail that addresses it, how exceptions are handled and how compliance and effect will be observed.",
+    "prerequisites": [
+      "C-LEAD-DECISIONS"
+    ],
+    "related": [
+      "C-STAFF-PLATFORM-STRATEGY",
+      "C-STAFF-ADOPTION-OUTCOMES"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Follows the standards and flags where they do not fit.",
+      "lead": "Applies and enforces team standards and proposes updates.",
+      "staff": "Sets standards and guardrails across teams and proves their value, preferring automation to policy documents."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-DEV-PRODUCTIVITY",
+    "family": "STAFF",
+    "title": "Diagnose and improve developer productivity using evidence about where time is lost",
+    "description": "Find bottlenecks such as slow builds, flaky tests, unclear ownership or review latency, choose interventions with measurable payoff and avoid optimising what is easy to measure instead of what matters.",
+    "observable": "Identifies the largest source of lost developer time from data and interviews, proposes an intervention with an expected effect, and later reports whether it changed.",
+    "prerequisites": [],
+    "related": [
+      "C-STAFF-COST",
+      "C-DEL-OUTCOMES"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Fixes friction in their own area, such as a flaky test or slow script.",
+      "lead": "Improves the team's tooling and process and measures cycle time.",
+      "staff": "Identifies systemic friction across teams and secures investment, with measurable effect; Dropbox and Monzo both frame impact, not activity, as the test."
+    },
+    "sources": [
+      "staffeng",
+      "dropbox-ladder",
+      "monzo-framework"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-COST",
+    "family": "STAFF",
+    "title": "Reason about infrastructure and engineering cost as a design constraint",
+    "description": "Estimate and attribute the cost of systems, compare the cost of options including operational and people costs, and decide where to optimise or accept spend.",
+    "observable": "Compares two designs by total cost (infrastructure, operations and engineering time) at expected and growth load and states what would change the answer.",
+    "prerequisites": [],
+    "related": [
+      "C-STAFF-BUILD-BUY",
+      "C-STAFF-PORTFOLIO"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Is aware of the cost of their service and avoids waste.",
+      "lead": "Considers cost in design and sizing and acts on cost regressions.",
+      "staff": "Sets a cost target for systems and makes trade-offs of cost against reliability and speed explicit; at Staff cost work often spans teams and shared services."
+    },
+    "sources": [
+      "staffeng",
+      "sfia-9"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-BUILD-BUY",
+    "family": "STAFF",
+    "title": "Evaluate build versus buy and technology choices against strategy and total cost of ownership",
+    "description": "Compare building, adopting open source and buying a managed service across fit, lock-in, operational burden, security and exit cost, and choose a technology governance stance.",
+    "observable": "Produces a decision record that compares the options on explicit criteria, names lock-in and exit cost, and recommends with the conditions under which it would be revisited.",
+    "prerequisites": [
+      "C-LEAD-DECISIONS"
+    ],
+    "related": [
+      "C-STAFF-COST",
+      "C-STAFF-PLATFORM-STRATEGY"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Evaluates a library or service for their task.",
+      "lead": "Chooses and justifies technologies for a project with a clear comparison.",
+      "staff": "Leads technology choices for the team's area and records them."
+    },
+    "sources": [
+      "staffeng",
+      "dropbox-ladder",
+      "sfia-9"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-PORTFOLIO",
+    "family": "STAFF",
+    "title": "Prioritize technical investments across a portfolio of competing work",
+    "description": "Compare candidate technical projects by impact, cost, risk and urgency, choose what not to do, and explain the choice to people whose work is deferred.",
+    "observable": "Ranks a set of candidate investments with explicit criteria, states what is being deprioritised and the reasoning, and defines review points.",
+    "prerequisites": [],
+    "related": [
+      "C-STAFF-VISION",
+      "C-STAFF-RISK-RELIABILITY"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Prioritizes their own tasks.",
+      "lead": "Prioritizes work within a project and argues for it with trade-offs.",
+      "staff": "Prioritizes the team's backlog between delivery, debt and operations."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-RISK-RELIABILITY",
+    "family": "STAFF",
+    "title": "Define technical risk management and long-term reliability strategy",
+    "description": "Identify systemic technical risk, such as single points of failure, aging dependencies and shared failure domains, and set a multi-quarter strategy that reduces whole classes of incident.",
+    "observable": "Analyses patterns across incidents and near misses, proposes a prioritised reliability programme with leading indicators and explains the residual risk accepted.",
+    "prerequisites": [
+      "C-DEL-RISK",
+      "C-DEL-OWNERSHIP"
+    ],
+    "related": [
+      "C-STAFF-PORTFOLIO",
+      "C-LEAD-INCIDENT-LEADERSHIP"
+    ],
+    "importance": "important",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Fixes the causes of incidents in their own service.",
+      "lead": "Owns the reliability of what they build and acts on postmortem findings.",
+      "staff": "Owns the team's reliability roadmap and tracks follow-ups."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-ADOPTION-OUTCOMES",
+    "family": "STAFF",
+    "title": "Drive adoption of a change and demonstrate measurable outcomes",
+    "description": "Get a technical change used across teams by lowering the cost of adopting, finding sponsors and early users, tracking adoption and outcomes, and adjusting when the change is not working.",
+    "observable": "Presents an adoption plan with target users, obstacles, support, adoption and outcome measures, and evidence of what changed after rollout.",
+    "prerequisites": [
+      "C-DEL-OUTCOMES",
+      "C-LEAD-INFLUENCE"
+    ],
+    "related": [
+      "C-STAFF-STANDARDS",
+      "C-STAFF-MODERNIZATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Adopts changes introduced by others.",
+      "lead": "Introduces a change in their own team and shows its effect.",
+      "staff": "Drives adoption inside the team's area and with neighbouring teams."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-STAFF-ORG-COMM",
+    "family": "STAFF",
+    "title": "Communicate strategy and navigate organizational constraints to get decisions made",
+    "description": "Write and present strategy for executives and engineers, understand the organization's constraints, incentives and timing, and adapt the approach rather than only the technology.",
+    "observable": "Writes a one-page strategy summary for a non-technical decision-maker and explains how constraints such as headcount, deadlines and politics shaped the recommended approach.",
+    "prerequisites": [
+      "C-LEAD-STAKEHOLDER-COMM"
+    ],
+    "related": [
+      "C-STAFF-VISION",
+      "C-LEAD-INFLUENCE"
+    ],
+    "importance": "essential",
+    "expectedFrom": "staff",
+    "expectations": {
+      "senior": "Explains their work to peers.",
+      "lead": "Explains risk to non-engineers and writes design proposals.",
+      "staff": "Facilitates decisions in the team and represents it to others."
+    },
+    "sources": [
+      "staffeng",
+      "monzo-framework",
+      "sfia-9"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  }
+]

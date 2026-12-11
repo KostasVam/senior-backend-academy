@@ -1,0 +1,403 @@
+[
+  {
+    "id": "C-REL-OBSERVABILITY-SIGNALS",
+    "family": "REL",
+    "title": "Instrument a service with metrics, structured logs and traces that make failures diagnosable",
+    "description": "Covers choosing what to measure, metric types and cardinality, log structure and correlation identifiers, and distributed trace propagation.",
+    "observable": "Adds instrumentation that lets a new failure be located across services, and avoids high-cardinality or sensitive-data mistakes.",
+    "prerequisites": [],
+    "related": [
+      "C-REL-SLI-SLO-ERROR-BUDGETS",
+      "C-REL-ALERTING-DESIGN"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Adds metrics and structured log lines to new code following team conventions.",
+      "senior": "Decides what a service must expose to be diagnosable, including correlation across hops, and controls cost and cardinality.",
+      "lead": "Sets instrumentation expectations for the team and checks them in design and review.",
+      "staff": "Defines telemetry standards and shared tooling so signals are consistent and usable across services."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "application-logging",
+      "host-resource-monitoring"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-SLI-SLO-ERROR-BUDGETS",
+    "family": "REL",
+    "title": "Define SLIs and SLOs from user impact and use error budgets to guide decisions",
+    "description": "Covers choosing indicators that reflect user experience, setting objectives, computing burn and trading reliability against change velocity.",
+    "observable": "Proposes SLIs and SLOs for a service, computes remaining budget, and explains what to do when the budget is spent.",
+    "prerequisites": [
+      "C-REL-OBSERVABILITY-SIGNALS"
+    ],
+    "related": [
+      "C-REL-ALERTING-DESIGN"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads SLO dashboards and understands what the objectives mean for the service.",
+      "senior": "Derives meaningful indicators and targets with stakeholders and uses budget burn to prioritise reliability work.",
+      "lead": "Negotiates objectives with product and partner teams and holds the team to the resulting policy.",
+      "staff": "Establishes an objective and error-budget practice across services and evaluates whether it changes outcomes."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "availability-redundancy",
+      "latency-throughput"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-ALERTING-DESIGN",
+    "family": "REL",
+    "title": "Design alerts that are actionable, symptom-based and low in noise",
+    "description": "Covers paging on user-visible symptoms, burn-rate alerting, thresholds and windows, alert fatigue, and linking alerts to runbooks.",
+    "observable": "Reviews an alert set, removes noisy or cause-based pages and adds a symptom alert with a runbook.",
+    "prerequisites": [
+      "C-REL-OBSERVABILITY-SIGNALS"
+    ],
+    "related": [
+      "C-REL-SLI-SLO-ERROR-BUDGETS",
+      "C-REL-INCIDENT-RESPONSE-MITIGATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Responds to alerts and improves a runbook after use.",
+      "senior": "Designs and tunes alerts for the owned service so that each page is actionable and reflects user impact.",
+      "lead": "Manages on-call load and alert quality across the team.",
+      "staff": "Sets alerting principles and measures paging quality across the organisation."
+    },
+    "sources": [
+      "google-sre-book"
+    ],
+    "concepts": [
+      "application-logging",
+      "host-resource-monitoring"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "family": "REL",
+    "title": "Respond to a production incident by stabilising first, forming hypotheses and verifying recovery",
+    "description": "Covers triage, mitigating before diagnosing, rollback and traffic shedding, hypothesis-driven investigation and confirming that recovery is real and complete.",
+    "observable": "Handles a simulated incident by choosing safe mitigations, narrowing causes from evidence and verifying recovery with signals.",
+    "prerequisites": [
+      "C-REL-OBSERVABILITY-SIGNALS"
+    ],
+    "related": [
+      "C-REL-ROOT-CAUSE-ANALYSIS",
+      "C-REL-POSTMORTEM-LEARNING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows the incident process, gathers evidence and executes assigned mitigations.",
+      "senior": "Diagnoses independently across services and stack layers, prefers reversible mitigations and verifies recovery against user-facing signals.",
+      "lead": "Coordinates responders, communication and decisions during an incident.",
+      "staff": "Improves incident practice across teams, such as roles, tooling and escalation, and handles incidents that cross organisational boundaries."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "cascading-failure",
+      "network-diagnostic-tools",
+      "application-logging"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "family": "REL",
+    "title": "Establish root and contributing causes from evidence without stopping at the first trigger",
+    "description": "Covers timeline reconstruction, distinguishing trigger, cause and amplifier, testing hypotheses against data and avoiding single-cause and blame-based explanations.",
+    "observable": "Writes a causal account of an incident that separates trigger from latent conditions and identifies which claims are evidenced.",
+    "prerequisites": [
+      "C-REL-INCIDENT-RESPONSE-MITIGATION"
+    ],
+    "related": [
+      "C-REL-POSTMORTEM-LEARNING"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Contributes accurate timeline and evidence to an analysis.",
+      "senior": "Leads the analysis of an incident in own area and distinguishes evidence from inference.",
+      "lead": "Guides others through analysis and ensures findings are acted on.",
+      "staff": "Identifies recurring systemic causes across incidents and directs investment at them."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "cascading-failure"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-POSTMORTEM-LEARNING",
+    "family": "REL",
+    "title": "Write and run blameless postmortems that produce prioritised, owned follow-up actions",
+    "description": "Covers blameless framing, useful structure, action quality and ownership, and tracking whether actions reduce recurrence.",
+    "observable": "Produces a postmortem with impact, causes, detection and response gaps, and actions that are specific and owned.",
+    "prerequisites": [
+      "C-REL-ROOT-CAUSE-ANALYSIS"
+    ],
+    "related": [
+      "C-REL-OPERATIONAL-READINESS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Takes part in and contributes to a postmortem.",
+      "senior": "Authors postmortems and drives their actions to completion.",
+      "lead": "Facilitates postmortems and keeps a team learning culture.",
+      "staff": "Aggregates lessons across teams and changes standards or investment priorities accordingly."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "code-review"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-RESILIENCE-PATTERNS",
+    "family": "REL",
+    "title": "Apply timeouts, retries, circuit breakers, load shedding and bulkheads without creating retry storms",
+    "description": "Covers deadline propagation, bounded and jittered retries, idempotency requirements, breakers, isolation of resource pools and graceful degradation.",
+    "observable": "Configures resilience for a dependency call and predicts how the settings behave under slow and failing dependencies.",
+    "prerequisites": [],
+    "related": [
+      "C-REL-INCIDENT-RESPONSE-MITIGATION",
+      "C-REL-DISASTER-RECOVERY-RESTORE"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses existing resilience libraries with sensible defaults.",
+      "senior": "Chooses settings from dependency behaviour and prevents cascading failure, including interactions between layers of retries.",
+      "lead": "Aligns services on a consistent resilience policy and reviews the interactions across them.",
+      "staff": "Defines platform-level resilience defaults and failure-testing practice across many services."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "circuit-breakers",
+      "retries-backoff",
+      "timeouts",
+      "cascading-failure",
+      "rate-limiting",
+      "idempotency"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-DISASTER-RECOVERY-RESTORE",
+    "family": "REL",
+    "title": "Plan and verify backup, restore and regional recovery against stated RPO and RTO",
+    "description": "Covers recovery objectives, backup consistency, restore testing, failover runbooks and the difference between redundancy and recoverability.",
+    "observable": "Derives recovery requirements, finds untested assumptions in a plan and shows evidence that a restore works.",
+    "prerequisites": [],
+    "related": [
+      "C-REL-OPERATIONAL-READINESS",
+      "C-REL-RESILIENCE-PATTERNS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows and exercises a documented restore procedure.",
+      "senior": "Designs and tests recovery for owned data and services against explicit objectives.",
+      "lead": "Coordinates recovery exercises across dependent services.",
+      "staff": "Sets organisation-level recovery objectives, tiers and testing cadence."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "replication",
+      "storage-and-durability",
+      "availability-redundancy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-REL-OPERATIONAL-READINESS",
+    "family": "REL",
+    "title": "Assess whether a service is ready for production before launch and during change",
+    "description": "Covers readiness reviews, capacity and dependency checks, runbooks, ownership, rollback and on-call handover.",
+    "observable": "Runs a readiness review of a new service and identifies missing monitoring, runbook, capacity or ownership items.",
+    "prerequisites": [
+      "C-REL-SLI-SLO-ERROR-BUDGETS",
+      "C-REL-ALERTING-DESIGN"
+    ],
+    "related": [
+      "C-REL-DISASTER-RECOVERY-RESTORE"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Completes readiness checklist items for owned work.",
+      "senior": "Leads readiness for an owned service and judges which gaps block launch.",
+      "lead": "Ensures launches across the team meet readiness expectations and records accepted risks.",
+      "staff": "Defines the readiness standard and review process used across teams."
+    },
+    "sources": [
+      "google-sre-book",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "application-logging"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

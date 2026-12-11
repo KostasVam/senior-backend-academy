@@ -1,0 +1,399 @@
+[
+  {
+    "id": "C-SEC-AUTHN-SESSIONS-TOKENS",
+    "family": "SEC",
+    "title": "Design authentication with sound credential, session and token handling",
+    "description": "Choose and configure password storage, multi-factor options, server-side sessions and bearer tokens, including cookie attributes, expiry, revocation and the limits of JWTs.",
+    "observable": "Selects session or token mechanisms for a scenario, configures cookie and expiry settings, explains how a stolen token is revoked and spots flaws such as unsigned or non-expiring tokens.",
+    "prerequisites": [],
+    "related": [
+      "C-SEC-OAUTH-OIDC",
+      "C-SEC-KEYS-SECRETS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Implements login with a vetted library and correct password hashing.",
+      "senior": "Chooses between sessions and tokens with reasons, handles revocation, rotation and replay, and reviews others' authentication code for flaws.",
+      "lead": "Sets the team's authentication approach and reviews changes for security regressions.",
+      "staff": "Defines the organization's identity and session architecture and the standards that services follow."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "nist-ssdf"
+    ],
+    "concepts": [
+      "password-storage",
+      "http-sessions",
+      "http-cookies",
+      "authentication-and-authorization",
+      "hashing-and-macs"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-OAUTH-OIDC",
+    "family": "SEC",
+    "title": "Apply OAuth 2.0 and OpenID Connect flows correctly and diagnose their misuse",
+    "description": "Select the right grant, understand the roles of authorization server, client and resource server, and validate tokens, redirect URIs, scopes, audiences and PKCE so delegated access is not abusable.",
+    "observable": "Picks a flow for a web, mobile or service client, lists the validations a resource server must perform and explains attacks such as redirect manipulation or token confusion.",
+    "prerequisites": [
+      "C-SEC-AUTHN-SESSIONS-TOKENS"
+    ],
+    "related": [
+      "C-SEC-AUTHZ-TENANT-ISOLATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Integrates a standard OIDC login using a vetted library.",
+      "senior": "Chooses flows and scopes deliberately, validates tokens fully and diagnoses broken integrations and misconfigurations.",
+      "lead": "Guides teams integrating with the identity provider and reviews the trust assumptions between services.",
+      "staff": "Shapes federation and service-to-service identity strategy and its adoption across the organization."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "sfia-9"
+    ],
+    "concepts": [
+      "authentication-and-authorization",
+      "tls-handshake"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-AUTHZ-TENANT-ISOLATION",
+    "family": "SEC",
+    "title": "Enforce authorization and tenant isolation at every layer, preventing broken access control",
+    "description": "Model roles, permissions and ownership checks, enforce them server-side on every object access and ensure one tenant cannot read or affect another through queries, caches, queues or background jobs.",
+    "observable": "Reviews an endpoint for missing object-level checks, designs a tenant-scoped data access approach and writes tests that attempt cross-tenant access.",
+    "prerequisites": [
+      "C-SEC-AUTHN-SESSIONS-TOKENS"
+    ],
+    "related": [
+      "C-SEC-OAUTH-OIDC",
+      "C-SEC-PRIVACY-BY-DESIGN"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies the team's role checks correctly to new endpoints.",
+      "senior": "Designs authorization models, finds object-level and cross-tenant flaws and makes isolation structural rather than per-query.",
+      "lead": "Ensures access-control patterns and tests are consistent across the team's services.",
+      "staff": "Sets isolation and authorization architecture and guardrails (policy engines, row-level security, shared libraries) across teams."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "nist-ssdf"
+    ],
+    "concepts": [
+      "authentication-and-authorization",
+      "security-principles"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-KEYS-SECRETS",
+    "family": "SEC",
+    "title": "Manage cryptographic keys and secrets through their lifecycle including rotation and compromise",
+    "description": "Store, distribute, rotate and revoke secrets and keys using managed facilities and envelope encryption, and choose the correct cryptographic primitive for hashing, MACs, encryption and signatures.",
+    "observable": "Moves a hard-coded secret into managed storage, designs rotation without downtime, selects the right primitive for a need and describes the response to a leaked key.",
+    "prerequisites": [],
+    "related": [
+      "C-SEC-AUTHN-SESSIONS-TOKENS",
+      "C-SEC-SECURITY-INCIDENT-RESPONSE"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses the team's secret store and avoids committing credentials.",
+      "senior": "Designs rotation and revocation, applies envelope encryption sensibly and avoids misuse of cryptographic primitives.",
+      "lead": "Owns secret hygiene and rotation readiness across the team's services.",
+      "staff": "Establishes key-management standards and tooling and measures their adoption and rotation compliance."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "nist-ssdf"
+    ],
+    "concepts": [
+      "secrets-management",
+      "encryption-and-signatures",
+      "hashing-and-macs",
+      "password-storage"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-THREAT-MODELLING",
+    "family": "SEC",
+    "title": "Threat-model a system to find, rank and mitigate realistic attacks",
+    "description": "Identify assets, trust boundaries, entry points and attacker capabilities, enumerate threats with a structured method and choose mitigations proportionate to risk.",
+    "observable": "Produces a data-flow-based threat list for a feature, ranks threats by likelihood and impact and ties each to a mitigation, accepted risk or detection.",
+    "prerequisites": [],
+    "related": [
+      "C-SEC-SECURE-CODING",
+      "C-SEC-AUTHZ-TENANT-ISOLATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Takes part in a threat-modelling session and contributes obvious threats.",
+      "senior": "Leads a threat model for a feature or service and turns findings into tracked work.",
+      "lead": "Embeds threat modelling into the team's design process and reviews others' models.",
+      "staff": "Applies threat modelling to systems and platforms spanning teams and sets the risk criteria the organization uses."
+    },
+    "sources": [
+      "nist-ssdf",
+      "owasp-asvs-5",
+      "monzo-interview"
+    ],
+    "concepts": [
+      "security-principles"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-SECURE-CODING",
+    "family": "SEC",
+    "title": "Write and review code that resists injection, unsafe input handling and common web vulnerabilities",
+    "description": "Validate and encode input at boundaries, use parameterized queries, handle deserialization, file and URL inputs safely and avoid leaking sensitive data in errors and logs.",
+    "observable": "Identifies injection, SSRF, unsafe deserialization and data-leak flaws in code, fixes them with the correct control rather than blacklisting and adds a regression test.",
+    "prerequisites": [],
+    "related": [
+      "C-SEC-THREAT-MODELLING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses parameterized queries and framework validation and fixes flagged flaws.",
+      "senior": "Recognizes vulnerability classes in review, chooses structural defences and keeps secrets out of logs.",
+      "lead": "Raises the team's secure-coding baseline through review practice and shared libraries.",
+      "staff": "Drives secure-by-default frameworks and paved roads so whole vulnerability classes are eliminated."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "nist-ssdf"
+    ],
+    "concepts": [
+      "injection-and-input-validation",
+      "request-validation",
+      "json-and-serialization"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-SUPPLY-CHAIN-SECURITY",
+    "family": "SEC",
+    "title": "Manage dependency and build supply-chain risk",
+    "description": "Keep dependencies inventoried, pinned and patched, assess vulnerable-component exposure and secure the build and deployment pipeline with provenance, least-privilege credentials and verified artifacts.",
+    "observable": "Triages a vulnerability advisory by actual reachability, upgrades safely, and identifies pipeline weaknesses such as unpinned actions or over-privileged build tokens.",
+    "prerequisites": [
+      "C-SEC-KEYS-SECRETS"
+    ],
+    "related": [
+      "C-SEC-SECURITY-INCIDENT-RESPONSE"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies dependency updates and respects the team's scanning results.",
+      "senior": "Prioritizes vulnerabilities by exposure, hardens the build pipeline and judges whether a new dependency is worth its risk.",
+      "lead": "Owns the team's patching cadence and dependency policy.",
+      "staff": "Defines organization-wide supply-chain controls such as SBOMs and provenance, balancing security with developer productivity."
+    },
+    "sources": [
+      "nist-ssdf",
+      "owasp-asvs-5"
+    ],
+    "concepts": [
+      "package-management",
+      "container-images"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-PRIVACY-BY-DESIGN",
+    "family": "SEC",
+    "title": "Design systems that minimize, protect and delete personal data",
+    "description": "Classify personal data, collect and retain only what is needed, restrict access and propagation, support deletion and export, and account for logs, backups and analytics copies.",
+    "observable": "Maps where personal data lives in a design, justifies each field, designs deletion across stores and replicas and identifies unintended copies in logs and events.",
+    "prerequisites": [
+      "C-SEC-AUTHZ-TENANT-ISOLATION"
+    ],
+    "related": [
+      "C-SEC-KEYS-SECRETS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows data-handling rules for fields marked sensitive.",
+      "senior": "Designs data minimization, retention and deletion into the architecture and anticipates exposure through side channels.",
+      "lead": "Coordinates privacy requirements with product, legal and affected teams.",
+      "staff": "Sets data-classification and retention standards and works with compliance on organization-wide obligations."
+    },
+    "sources": [
+      "nist-ssdf",
+      "sfia-9"
+    ],
+    "concepts": [
+      "security-principles",
+      "application-logging"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-SEC-SECURITY-INCIDENT-RESPONSE",
+    "family": "SEC",
+    "title": "Respond to security incidents through containment, forensics, remediation and learning",
+    "description": "Detect and triage suspected compromise, contain it, preserve evidence, rotate affected credentials, communicate appropriately and drive durable fixes through a blameless review.",
+    "observable": "Given a leaked credential or suspicious access pattern, sequences containment, scoping and rotation steps, preserves logs and states what to communicate to whom.",
+    "prerequisites": [
+      "C-SEC-KEYS-SECRETS"
+    ],
+    "related": [
+      "C-SEC-SUPPLY-CHAIN-SECURITY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows the incident runbook and supplies information requested.",
+      "senior": "Scopes the blast radius, performs containment and rotation and contributes root-cause findings.",
+      "lead": "Coordinates the technical response and communication across affected teams during an incident.",
+      "staff": "Builds the detection, readiness and response capability and uses incident patterns to drive security investment."
+    },
+    "sources": [
+      "nist-ssdf",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "secrets-management"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "n/a",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

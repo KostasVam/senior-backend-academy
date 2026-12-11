@@ -1,0 +1,448 @@
+[
+  {
+    "id": "C-CSF-COMPLEXITY-ANALYSIS",
+    "family": "CSF",
+    "title": "Analyse time and space complexity of code and data-structure operations, including amortized and recursive cases",
+    "description": "Derive asymptotic cost from loops, recursion and data-structure operations, and relate it to input growth and memory trade-offs.",
+    "observable": "Given a code fragment or API, states its worst-case, average and amortized cost, solves a simple recurrence, and predicts which input growth will make it unusable.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-DATA-STRUCTURE-SELECTION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Reads simple loops and standard-library operations and states their Big-O cost.",
+      "senior": "Analyses nested, recursive and amortized code, distinguishes worst from typical cost, and predicts where cost will bite at production data sizes.",
+      "lead": "Uses complexity reasoning in reviews to reject designs whose cost grows badly, and teaches the team to ask for growth assumptions.",
+      "staff": "Sets guidance on when asymptotic reasoning is sufficient and when constant factors, locality or measurement must decide, across systems with very different scale."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "big-o-notation",
+      "amortized-complexity",
+      "recurrence-relations",
+      "time-space-tradeoff"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-DATA-STRUCTURE-SELECTION",
+    "family": "CSF",
+    "title": "Choose data structures from access patterns, ordering needs and cost, and justify the choice",
+    "description": "Match arrays, linked structures, hash tables, trees, heaps and sets to the operations a workload actually performs.",
+    "observable": "Given a workload (lookups, range scans, top-k, dedup, queue behaviour), picks a structure, states the cost of each operation and names the case where the choice fails.",
+    "prerequisites": [
+      "C-CSF-COMPLEXITY-ANALYSIS"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Picks the standard structure for a clearly described need and explains its basic operation costs.",
+      "senior": "Chooses among structures for mixed or evolving access patterns, accounts for memory and locality, and explains why a tempting alternative is worse.",
+      "lead": "Reviews structure choices in team designs and steers hot paths toward structures that match measured access patterns.",
+      "staff": "Defines shared building blocks and guidance (for example when to use probabilistic or ordered structures) so teams do not re-derive the trade-offs."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "array",
+      "linear-structures",
+      "hash-table",
+      "balanced-search-trees",
+      "binary-search-tree",
+      "heap-priority-queue"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-ALGORITHM-DESIGN-CORRECTNESS",
+    "family": "CSF",
+    "title": "Design and argue the correctness of algorithms using sorting, searching, recursion, dynamic programming, greedy and graph techniques",
+    "description": "Select an algorithmic paradigm for a problem, implement it, and justify correctness with invariants or induction.",
+    "observable": "Solves a problem with a suitable paradigm, states the loop or recursion invariant, identifies edge cases, and explains why a greedy or sliding-window approach is or is not valid.",
+    "prerequisites": [
+      "C-CSF-COMPLEXITY-ANALYSIS"
+    ],
+    "related": [
+      "C-CSF-DATA-STRUCTURE-SELECTION"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Implements standard algorithms correctly and tests boundaries.",
+      "senior": "Selects and adapts algorithms to backend problems (dependency ordering, de-duplication, windows, ranking), arguing correctness informally and bounding cost.",
+      "lead": "Raises the team's bar by requiring invariants or property tests for non-trivial algorithms in review.",
+      "staff": "Recognises when a problem class needs a different approach (approximate, streaming, offline) and sets direction without hand-implementing it."
+    },
+    "sources": [
+      "sfia-9"
+    ],
+    "concepts": [
+      "sorting-algorithms",
+      "searching-algorithms",
+      "recursion",
+      "dynamic-programming",
+      "greedy-algorithms",
+      "graph-traversal",
+      "two-pointers-sliding-window",
+      "loop-invariants"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-DISCRETE-MATH-REASONING",
+    "family": "CSF",
+    "title": "Apply discrete mathematics (sets, relations, graphs, counting, probability, logic) to reason about backend problems",
+    "description": "Use sets, orderings, equivalence, DAGs, combinatorics, probability and boolean logic to model and check system behaviour.",
+    "observable": "Models a dependency or permission problem as a graph or set, computes a collision or failure probability, and reasons correctly about null/three-valued logic and induction-based invariants.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies set and boolean reasoning to concrete queries and conditions.",
+      "senior": "Selects the right formal model (DAG, partial order, probability) for a problem and uses it to expose edge cases or bound risk.",
+      "lead": "Encourages formal reasoning in design reviews where informal arguments have missed cases.",
+      "staff": "Introduces formal or probabilistic reasoning into organisation-wide risk and reliability decisions where it is proportionate."
+    },
+    "sources": [
+      "sfia-9"
+    ],
+    "concepts": [
+      "set-operations",
+      "relations-functions-orders",
+      "graph-fundamentals",
+      "counting-and-collisions",
+      "probability-basics",
+      "boolean-logic",
+      "loop-invariants-and-induction"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-NUMERIC-REPRESENTATION",
+    "family": "CSF",
+    "title": "Predict and prevent errors from integer, floating-point, decimal and monetary representation",
+    "description": "Understand two's complement, overflow, IEEE 754 error, decimal precision and scale, rounding modes and money as minor units.",
+    "observable": "Predicts overflow or precision loss in a computation, chooses an exact representation and rounding rule for money, and explains where rounding must occur and how remainders are allocated.",
+    "prerequisites": [],
+    "related": [
+      "C-LANG-JAVA-VALUE-SEMANTICS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Knows not to use binary floating point for money and uses the project's decimal type correctly.",
+      "senior": "Chooses representations and rounding policy across code, API and database, and finds precision and overflow defects in review.",
+      "lead": "Ensures a consistent money and numeric policy across the team's services and tests its edge cases.",
+      "staff": "Establishes organisation-wide numeric and currency conventions and guards against divergent rounding in integrations."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "binary-representation",
+      "floating-point",
+      "decimal-arithmetic",
+      "money-representation",
+      "rounding-modes"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "family": "CSF",
+    "title": "Reason about hash functions, collisions and hash-based grouping and partitioning",
+    "description": "Explain what makes a hash function suitable, estimate collision likelihood, and see how hashing drives de-duplication, grouping and partition assignment including rebalancing and skew.",
+    "observable": "Estimates collision probability, chooses between modulo and consistent hashing for a sharded workload, and predicts hot-key skew.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-DATA-STRUCTURE-SELECTION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses hash-based grouping and de-duplication correctly.",
+      "senior": "Selects hashing schemes for partitioning, predicts skew and rebalancing cost and states when a hash is the wrong tool.",
+      "lead": "Guides teams on partition-key choices and their long-term rebalancing consequences.",
+      "staff": "Sets partitioning and keying conventions for shared platforms where migration is expensive."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "hash-function",
+      "hash-aggregation",
+      "hash-partitioning",
+      "hot-partitions",
+      "counting-and-collisions"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-HARDWARE-MEMORY-BEHAVIOUR",
+    "family": "CSF",
+    "title": "Explain how CPU, cache hierarchy and memory ordering affect program performance and correctness",
+    "description": "Relate locality, pipelines, branch prediction, cache coherence and memory ordering to observed speed and to unsynchronised-code surprises.",
+    "observable": "Explains why two equal-complexity loops differ in speed, and why unsynchronised multicore code can show stale or reordered values.",
+    "prerequisites": [],
+    "related": [
+      "C-CONC-ATOMICITY-VISIBILITY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Uses the memory hierarchy and ordering model to explain performance and visibility effects and to decide when they matter.",
+      "staff": "Judges when hardware-level effects justify specialised designs and prevents premature micro-optimisation across teams."
+    },
+    "sources": [
+      "sfia-9"
+    ],
+    "concepts": [
+      "memory-hierarchy",
+      "cpu-pipelines",
+      "multicore-memory-ordering"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-OS-PROCESS-MEMORY-MODEL",
+    "family": "CSF",
+    "title": "Explain processes, threads, virtual memory, system calls and scheduling and apply them to backend behaviour",
+    "description": "Understand address spaces, the stack and heap, page faults, kernel/user transitions and CPU scheduling as they surface in services and containers.",
+    "observable": "Explains why a process is killed or slows under memory pressure or CPU limits, and what a thread, a syscall or a page fault costs.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-HARDWARE-MEMORY-BEHAVIOUR"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes processes, threads and virtual memory at a conceptual level.",
+      "senior": "Connects OS behaviour (paging, scheduling, CPU throttling, syscalls) to service symptoms and picks the right diagnostic.",
+      "lead": "Builds shared operational understanding in the team through reviews and incident analysis.",
+      "staff": "Shapes platform resource-model standards where OS-level behaviour drives reliability or cost across services."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "process",
+      "thread",
+      "virtual-memory",
+      "stack-and-heap",
+      "system-call",
+      "kernel-user-space",
+      "cpu-scheduling"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-OS-FILES-IO-DURABILITY",
+    "family": "CSF",
+    "title": "Reason about files, descriptors, the page cache, durability and signals in service operation",
+    "description": "Understand file descriptors and their limits, permissions, the page cache, fsync-level durability and signal-based shutdown.",
+    "observable": "Diagnoses descriptor exhaustion, states what must be flushed for data to survive a crash, and designs graceful handling of termination signals.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-OS-PROCESS-MEMORY-MODEL"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Handles files, permissions and shutdown signals correctly in routine tasks.",
+      "senior": "Reasons about durability guarantees and descriptor limits, and diagnoses I/O or shutdown-related incidents.",
+      "lead": "Ensures services in the team shut down cleanly and treat durability explicitly.",
+      "staff": "Defines durability and shutdown expectations in shared platform standards."
+    },
+    "sources": [
+      "sfia-9",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "file-descriptor",
+      "files-and-directories",
+      "file-permissions",
+      "storage-and-durability",
+      "unix-signals"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CSF-NETWORK-FOUNDATIONS",
+    "family": "CSF",
+    "title": "Explain IP addressing, routing, network layers and address translation well enough to reason about connectivity",
+    "description": "Understand layered networking, IP subnets and routing, NAT and the basic diagnostic tools that underpin application-level networking.",
+    "observable": "Reads an address and subnet, explains how a packet is routed or translated, and chooses a tool to localise a connectivity fault by layer.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Describes the layers and basic addressing.",
+      "senior": "Localises connectivity problems by layer and explains NAT and routing effects on services.",
+      "lead": "Guides the team through network-related incidents and environment design questions.",
+      "staff": "Sets network-reasoning expectations for platform and multi-environment design."
+    },
+    "sources": [
+      "sfia-9"
+    ],
+    "concepts": [
+      "ip-addressing-and-routing",
+      "network-layers-and-ethernet",
+      "nat",
+      "network-diagnostic-tools"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

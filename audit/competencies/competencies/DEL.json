@@ -1,0 +1,343 @@
+[
+  {
+    "id": "C-DEL-AMBIGUITY",
+    "family": "DEL",
+    "title": "Turn ambiguous requirements into explicit assumptions, questions and a testable scope",
+    "description": "Clarify a vague request by separating facts from assumptions, asking the questions that change the design, and agreeing a scope with acceptance criteria. Includes noticing unstated non-functional requirements.",
+    "observable": "Given a one-line request, produces a list of open questions ranked by design impact, a stated set of assumptions and a scope with acceptance criteria that others can test.",
+    "prerequisites": [],
+    "related": [
+      "C-DEL-RISK",
+      "C-DEL-SEQUENCING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Asks clarifying questions about a well-defined task and records the answers.",
+      "senior": "Starts from unclear requirements, finds the questions that would change the design, and converges on a scope with the product owner without waiting for a perfect specification.",
+      "lead": "Turns a team goal into scoped work items for several people and keeps the assumptions visible as they are validated or overturned.",
+      "staff": "Finds the real problem behind an ill-defined area-wide request, may reframe it, and decides which version is worth solving; differs by company, since Dropbox expects this at Staff while Monzo spreads it across levels by scope."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "requirements-and-nfrs"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-ESTIMATE",
+    "family": "DEL",
+    "title": "Estimate work as ranges with explicit uncertainty and the risks that drive it",
+    "description": "Produce estimates that state a range, the assumptions behind it and the unknowns most likely to move it, and update them as evidence arrives. Includes recognising when estimation is being used as a commitment.",
+    "observable": "Gives a range with a confidence statement and top three risks for a piece of work, breaks it down to expose unknowns, and revises the forecast with reasons when facts change.",
+    "prerequisites": [
+      "C-DEL-AMBIGUITY"
+    ],
+    "related": [
+      "C-DEL-RISK",
+      "C-DEL-SEQUENCING"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Estimates own tasks and flags when they are slipping.",
+      "senior": "Estimates a project with ranges and named risks, and revises openly instead of absorbing slippage silently.",
+      "lead": "Aggregates estimates across people and dependencies into a plan, negotiates scope against dates and reports forecast changes early.",
+      "staff": "Shapes how a group of teams forecasts and plans (for example what is commitment versus forecast), and checks over time whether estimates were calibrated."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-SEQUENCING",
+    "family": "DEL",
+    "title": "Slice and sequence delivery incrementally so value is shipped and risk is retired early",
+    "description": "Break a large change into independently shippable increments ordered by risk and value, behind flags or compatible interfaces, so that each step can be released, measured and reversed.",
+    "observable": "Takes a large feature and produces an ordered list of small releasable increments, saying what each proves or de-risks and how each can be rolled back.",
+    "prerequisites": [
+      "C-DEL-AMBIGUITY"
+    ],
+    "related": [
+      "C-DEL-MIGRATION-ROLLOUT",
+      "C-DEL-RISK"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Delivers small, reviewable changes inside a plan someone else made.",
+      "senior": "Plans incremental delivery of a project, putting the riskiest assumptions first and avoiding long-lived branches and big-bang releases.",
+      "lead": "Orders work across several engineers and teams so integration happens continuously and nobody is blocked on a late dependency.",
+      "staff": "Sets delivery practices that make incremental change the default across teams (for example flag and compatibility conventions) and judges when a multi-quarter effort should be re-sliced."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-RISK",
+    "family": "DEL",
+    "title": "Identify, rank and mitigate technical and delivery risks, including through time-boxed spikes",
+    "description": "Surface what could go wrong, rank by likelihood and impact, and choose mitigations such as spikes, prototypes, fallbacks or scope cuts. Distinguishes risks to accept from risks to remove.",
+    "observable": "Maintains a ranked risk list for a project with a mitigation or explicit acceptance for each, and runs a spike that answers a stated question within a time box.",
+    "prerequisites": [
+      "C-DEL-AMBIGUITY"
+    ],
+    "related": [
+      "C-DEL-ESTIMATE",
+      "C-DEL-MIGRATION-ROLLOUT"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Raises concerns about own tasks and helps run a spike.",
+      "senior": "Anticipates technical and operational risks of a project, designs spikes to resolve the largest unknowns and informs stakeholders in terms of consequences.",
+      "lead": "Owns the risk register for the team's work, including dependencies on other teams, and decides when to escalate.",
+      "staff": "Identifies risks that span teams or accumulate over years (single points of failure, unowned systems), and makes them visible to leadership with options."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-DEBT",
+    "family": "DEL",
+    "title": "Decide when to incur, record and repay technical debt with a justification others accept",
+    "description": "Treat technical debt as a deliberate trade-off: recognise it, record its interest, and argue for or against paying it down relative to feature work. Includes refactoring safely in small steps.",
+    "observable": "Describes a piece of debt with its cost, the trigger for repaying it and a proposal that fits alongside planned work, and carries out a refactoring behind tests without behaviour change.",
+    "prerequisites": [
+      "C-DEL-SEQUENCING"
+    ],
+    "related": [
+      "C-DEL-OUTCOMES"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Refactors the code they touch and flags debt.",
+      "senior": "Distinguishes deliberate from accidental debt, weighs the cost of delay and makes a case for repayment tied to delivery or reliability outcomes.",
+      "lead": "Keeps a debt backlog for the team and protects a sustainable share of capacity for it.",
+      "staff": "Identifies debt that crosses team boundaries and funds it through a roadmap or a shared programme, measuring whether the cost fell."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "refactoring-and-technical-debt"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-MIGRATION-ROLLOUT",
+    "family": "DEL",
+    "title": "Plan a migration or rollout with stages, verification, rollback and communication",
+    "description": "Design a staged change to a production system, such as a schema, service or dependency replacement, with progressive exposure, checks at each stage, a tested rollback or roll-forward and stakeholder notice.",
+    "observable": "Writes a rollout plan that lists stages, success and abort criteria, what is verified between stages, who is told what, and how recovery works if a stage fails.",
+    "prerequisites": [
+      "C-DEL-SEQUENCING",
+      "C-DEL-RISK"
+    ],
+    "related": [
+      "C-DEL-OWNERSHIP"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Executes a migration following the team's procedure and knows how to roll it back.",
+      "senior": "Designs a migration that is safe under production traffic, validates data and prepares recovery.",
+      "lead": "Sequences the migration across services and people, defines the rollout stages and communicates the operational risk.",
+      "staff": "Turns repeated migrations into a standard with reusable guardrails, drives adoption and measures whether incidents fell."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "deployment-strategies"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-OWNERSHIP",
+    "family": "DEL",
+    "title": "Own a service end to end, including alerts, follow-ups and operational health",
+    "description": "Take responsibility for the behaviour of what the team ships in production: understand its dependencies, keep alerts actionable, close incident action items and keep documentation and handover current.",
+    "observable": "Shows a service's runbook, alerts and open action items in good order, and can describe its dependencies, failure modes and last incident's follow-through.",
+    "prerequisites": [],
+    "related": [
+      "C-DEL-OUTCOMES",
+      "C-DEL-DEBT"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Fixes defects in own code and responds to alerts for it.",
+      "senior": "Owns the reliability of what they build, leads incident resolution in their area and ensures follow-up actions are completed, not just recorded.",
+      "lead": "Owns the team's on-call health, follow-up backlog and handover quality, and balances it against delivery.",
+      "staff": "Reduces whole classes of incident across teams and clarifies ownership of orphaned or shared systems."
+    },
+    "sources": [
+      "monzo-framework",
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  },
+  {
+    "id": "C-DEL-OUTCOMES",
+    "family": "DEL",
+    "title": "Define and measure engineering and product outcomes instead of activity",
+    "description": "Choose a few measures that show whether delivery improved the system or the user outcome, such as lead time, change failure, incident rate or adoption, and use them to adjust plans without gaming them.",
+    "observable": "Proposes outcome measures for a project before it starts, reports on them afterwards and explains what changed in the plan as a result.",
+    "prerequisites": [
+      "C-DEL-OWNERSHIP"
+    ],
+    "related": [
+      "C-DEL-DEBT"
+    ],
+    "importance": "important",
+    "expectedFrom": "lead",
+    "expectations": {
+      "mid": "Understands how their work is measured.",
+      "senior": "Links a project to an outcome, checks it after release and reports honestly when the result was not achieved.",
+      "lead": "Sets the team's measures, avoids vanity metrics and uses the data in planning and retrospectives.",
+      "staff": "Defines measures that several teams can adopt, watches for perverse incentives and shows results at the level leadership uses to decide (Monzo frames impact as the main driver of level)."
+    },
+    "sources": [
+      "monzo-framework",
+      "dropbox-ladder"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "n/a",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.7"
+  }
+]

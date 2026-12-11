@@ -1,0 +1,354 @@
+[
+  {
+    "id": "C-INFRA-LINUX-PROCESS-RESOURCES",
+    "family": "INFRA",
+    "title": "Explain Linux process, memory, file-descriptor and signal behaviour as it affects a running service",
+    "description": "Covers processes, signals and graceful shutdown, file descriptors, permissions, virtual memory pressure and the OOM killer, and basic host inspection from the shell.",
+    "observable": "Diagnoses a service killed by SIGKILL or the OOM killer, a file-descriptor exhaustion, or a missed SIGTERM shutdown using shell tools and explains the cause.",
+    "prerequisites": [],
+    "related": [
+      "C-INFRA-CONTAINER-RUNTIME-LIMITS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses standard shell tools to inspect processes, descriptors and memory of a service and follows a runbook to explain what they show.",
+      "senior": "Reasons from kernel mechanisms to the observed failure, such as descriptor limits, swap or OOM kills, and fixes the cause rather than raising a limit blindly.",
+      "lead": "Ensures the team has shared host-level diagnostic practice and that services shut down and restart safely.",
+      "staff": "Sets platform defaults, limits and shutdown conventions across services so that host-level failure modes are rare and diagnosable."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "unix-signals",
+      "file-descriptor",
+      "process",
+      "virtual-memory",
+      "host-resource-monitoring",
+      "file-permissions"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-CONTAINER-RUNTIME-LIMITS",
+    "family": "INFRA",
+    "title": "Reason about container isolation, images and cgroup resource limits and their effect on application behaviour",
+    "description": "Covers namespaces and cgroups, image layering and provenance, CPU throttling and memory limits, and how the JVM or Python runtime sees container limits.",
+    "observable": "Explains why a container is throttled or OOM-killed despite apparent headroom, and sets requests, limits and runtime flags accordingly.",
+    "prerequisites": [
+      "C-INFRA-LINUX-PROCESS-RESOURCES"
+    ],
+    "related": [
+      "C-INFRA-K8S-WORKLOAD-OPERATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Builds and runs a container image and reads its resource configuration.",
+      "senior": "Chooses limits and runtime settings from measured behaviour, anticipates throttling and heap-sizing interactions, and keeps images small and reproducible.",
+      "lead": "Agrees sizing and image conventions across the team services and reviews limit changes for risk.",
+      "staff": "Defines base-image, sizing and provenance standards for many teams and measures their effect on cost and incidents."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "container-images",
+      "container-isolation",
+      "cpu-scheduling",
+      "jvm-memory-areas"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-K8S-WORKLOAD-OPERATION",
+    "family": "INFRA",
+    "title": "Operate a service on Kubernetes including probes, rollout, scheduling and autoscaling behaviour",
+    "description": "Covers deployments, readiness, liveness and startup probes, disruption budgets, requests versus limits, horizontal autoscaling signals and common failure modes such as crash loops and evictions.",
+    "observable": "Configures probes and autoscaling for a service and diagnoses a crash loop, a stuck rollout or an autoscaler oscillation from cluster state and events.",
+    "prerequisites": [
+      "C-INFRA-CONTAINER-RUNTIME-LIMITS"
+    ],
+    "related": [
+      "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Deploys and inspects a workload using existing manifests and reads pod status and logs.",
+      "senior": "Designs probe, resource and scaling settings so that failures degrade safely, and diagnoses orchestration problems independently.",
+      "lead": "Coordinates cluster-facing changes such as probe or scaling policy across the services of several engineers.",
+      "staff": "Shapes platform capabilities and paved paths so teams get safe defaults, and judges where the orchestrator abstraction leaks."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "deployment-strategies",
+      "host-resource-monitoring",
+      "reverse-proxy"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-CICD-PIPELINE-DESIGN",
+    "family": "INFRA",
+    "title": "Design a CI/CD pipeline that is fast, reproducible and safe to promote through environments",
+    "description": "Covers build reproducibility, test staging, artifact immutability and promotion, pipeline security and flakiness, and trunk-based or branch-based integration trade-offs.",
+    "observable": "Structures a pipeline with immutable artifacts and gates, and diagnoses slow, flaky or non-reproducible builds.",
+    "prerequisites": [],
+    "related": [
+      "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+      "C-INFRA-CONFIG-SECRETS-MANAGEMENT"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Maintains and extends an existing pipeline and fixes broken builds.",
+      "senior": "Designs the pipeline for the team service, balancing speed, confidence and supply-chain safety, and removes recurring sources of flakiness.",
+      "lead": "Owns pipeline health for the team and sequences changes to avoid blocking engineers.",
+      "staff": "Sets organisation-wide delivery pipeline standards and tracks lead time and change-failure outcomes."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "git-version-control",
+      "package-management",
+      "regression-tests"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-DEPLOYMENT-STRATEGIES-ROLLBACK",
+    "family": "INFRA",
+    "title": "Choose a deployment strategy and rollback plan for a change given its risk and reversibility",
+    "description": "Covers rolling, blue-green and canary releases, feature flags, schema and data compatibility between versions, and verifying a release against health signals.",
+    "observable": "Selects a strategy for a given change, defines promotion and abort criteria, and explains why a rollback may be unsafe after a data change.",
+    "prerequisites": [
+      "C-INFRA-CICD-PIPELINE-DESIGN"
+    ],
+    "related": [
+      "C-INFRA-K8S-WORKLOAD-OPERATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Executes a release following the established strategy and performs a documented rollback.",
+      "senior": "Plans a backward-compatible rollout with explicit abort criteria and a tested recovery path, accounting for in-flight requests and mixed versions.",
+      "lead": "Coordinates multi-service rollouts, stages and communication of operational risk.",
+      "staff": "Establishes rollout and rollback standards and guardrails, such as progressive delivery defaults, and evaluates their measured effect."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "deployment-strategies",
+      "application-configuration"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY",
+    "family": "INFRA",
+    "title": "Manage infrastructure as code so environments are reproducible and drift is controlled",
+    "description": "Covers declarative provisioning, state and plan review, module reuse, environment parity and handling of drift and destructive changes.",
+    "observable": "Reviews an infrastructure change plan, identifies destructive or order-dependent effects, and keeps environments consistent.",
+    "prerequisites": [],
+    "related": [
+      "C-INFRA-CONFIG-SECRETS-MANAGEMENT"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Makes small reviewed changes to existing infrastructure definitions.",
+      "senior": "Authors and reviews infrastructure changes with attention to blast radius, state handling and safe sequencing.",
+      "lead": "Organises ownership of shared infrastructure definitions and review practice in the team.",
+      "staff": "Defines shared modules, policy checks and governance so many teams provision safely and consistently."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "git-version-control",
+      "environment-variables"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-CONFIG-SECRETS-MANAGEMENT",
+    "family": "INFRA",
+    "title": "Handle configuration and secrets safely across environments and the application lifecycle",
+    "description": "Covers separation of config from code, environment-specific overrides, secret storage, rotation and exposure paths such as logs, images and process listings.",
+    "observable": "Moves a hard-coded credential into managed secret storage, plans rotation, and spots leakage paths in a deployment.",
+    "prerequisites": [],
+    "related": [
+      "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Reads configuration and secrets from approved sources and avoids committing credentials.",
+      "senior": "Designs configuration and rotation so a leaked or changed value can be handled without outage, and reviews exposure paths.",
+      "lead": "Ensures team practice and incident readiness for credential exposure.",
+      "staff": "Sets organisation-wide secret lifecycle and configuration standards and drives adoption."
+    },
+    "sources": [
+      "owasp-asvs-5",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "secrets-management",
+      "application-configuration",
+      "environment-variables"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-INFRA-MANAGED-SERVICES-TRADEOFFS",
+    "family": "INFRA",
+    "title": "Evaluate managed cloud services against self-operation for cost, control, limits and failure modes",
+    "description": "Covers what a managed database, queue or cache removes from operational load, what limits and failure semantics it adds, and lock-in and cost considerations.",
+    "observable": "Compares a managed service with self-hosting for a concrete need and states the operational responsibilities that remain.",
+    "prerequisites": [],
+    "related": [
+      "C-INFRA-IAC-ENVIRONMENT-CONSISTENCY"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses a managed service according to its documentation and understands its stated limits.",
+      "senior": "Weighs control, failure semantics, quotas and cost for a team decision and plans for service limits.",
+      "lead": "Aligns the team and dependent teams on a service choice and its operational ownership.",
+      "staff": "Frames build-versus-buy and platform choices across teams with cost, risk and exit options in view."
+    },
+    "sources": [
+      "google-sre-book",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "availability-redundancy",
+      "storage-and-durability"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

@@ -1,0 +1,385 @@
+[
+  {
+    "id": "C-ARCH-MODULARITY-COUPLING",
+    "family": "ARCH",
+    "title": "Evaluate modularity, coupling and cohesion and reshape boundaries accordingly",
+    "description": "Identifies change-driving forces, hidden coupling through shared data or time, and cohesion problems, and proposes boundary changes. Uses dependency direction and public surfaces to keep modules independently changeable.",
+    "observable": "Reviews a codebase or diagram, names the coupling that slows change, and proposes a boundary change with its cost.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Applies module boundaries and spots obvious coupling in reviews.",
+      "senior": "Diagnoses structural coupling and designs boundaries that localize change, with trade-offs stated.",
+      "lead": "Guides the team in keeping structure healthy during delivery and schedules corrective work.",
+      "staff": "Sets structural principles and fitness checks across teams and addresses coupling between teams, not only code."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "modularity-coupling-cohesion",
+      "interfaces-and-contracts",
+      "dependency-injection-and-inversion"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-SOLID-DESIGN",
+    "family": "ARCH",
+    "title": "Apply SOLID and dependency inversion pragmatically and recognize when they are over-applied",
+    "description": "Uses SOLID principles to explain design problems and fixes, while judging cost: abstraction without a change force is a liability. Ties dependency inversion to testability and replaceable infrastructure.",
+    "observable": "Critiques a design using SOLID, proposes a minimal improvement, and explains when not to introduce an abstraction.",
+    "prerequisites": [],
+    "related": [
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Applies principles in code and explains them with examples.",
+      "senior": "Judges when a principle pays off and avoids speculative abstraction.",
+      "lead": "Coaches the team to apply principles with judgement in reviews.",
+      "staff": "Keeps guidance proportionate and avoids dogma in standards across teams."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "solid-principles",
+      "dependency-injection-and-inversion",
+      "interfaces-and-contracts"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-DDD-BOUNDED-CONTEXTS",
+    "family": "ARCH",
+    "title": "Model domains with bounded contexts, aggregates and ubiquitous language",
+    "description": "Identifies contexts and their language, chooses aggregates around invariants and transaction boundaries, and defines context relationships such as anti-corruption layers. Applies DDD where domain complexity justifies it.",
+    "observable": "Draws context boundaries for a domain, identifies aggregate invariants, and states what crosses each boundary and how.",
+    "prerequisites": [
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Implements entities and aggregates in an existing model.",
+      "senior": "Derives contexts and aggregates from invariants and team reality, and decides where DDD is not worth its cost.",
+      "lead": "Facilitates domain modelling with the team and domain experts and aligns ownership.",
+      "staff": "Aligns context boundaries with organization structure and strategy, and sustains the shared language across teams."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "modularity-coupling-cohesion"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-HEXAGONAL-LAYERING",
+    "family": "ARCH",
+    "title": "Structure services with hexagonal or layered architecture that isolates domain from infrastructure",
+    "description": "Separates domain logic from adapters for persistence, messaging and transport using ports, and enforces dependency direction. Judges when layering ceremony pays off.",
+    "observable": "Restructures a service so core logic is testable without infrastructure and explains where each dependency sits.",
+    "prerequisites": [
+      "C-ARCH-SOLID-DESIGN"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows the established structure when adding features.",
+      "senior": "Designs and enforces the structure and recognizes when it is excessive for a small service.",
+      "lead": "Keeps structure consistent across the team services and addresses erosion.",
+      "staff": "Chooses a small number of supported service templates and ensures they enable rather than constrain teams."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "dependency-injection-and-inversion",
+      "interfaces-and-contracts",
+      "modularity-coupling-cohesion"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-MONOLITH-MICROSERVICES",
+    "family": "ARCH",
+    "title": "Decide between modular monolith and microservices from team, data and operational constraints",
+    "description": "Weighs deployment independence, team autonomy and failure isolation against distributed complexity, latency, consistency and operational load. Recognizes that a well-structured modular monolith is often the right default.",
+    "observable": "Recommends an architecture style for a scenario, naming forces for and against and the signals that would change the decision.",
+    "prerequisites": [
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "related": [
+      "C-ARCH-DATA-OWNERSHIP"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Explains the trade-offs between the styles.",
+      "senior": "Makes and defends a decision using team structure, scaling needs and operability, including revisit triggers.",
+      "lead": "Leads the team through the decision and its migration cost.",
+      "staff": "Sets direction across a portfolio of systems and guards against both premature splitting and stagnation."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder",
+      "sfia-9"
+    ],
+    "concepts": [
+      "modularity-coupling-cohesion",
+      "cascading-failure"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-DATA-OWNERSHIP",
+    "family": "ARCH",
+    "title": "Establish data ownership and integration boundaries between services",
+    "description": "Assigns each dataset a single owner, avoids shared-database coupling, and selects integration through APIs, events or replicated read models. Handles cross-service consistency and reporting needs explicitly.",
+    "observable": "Resolves a shared-table situation by proposing owner, access path and migration steps, and states the consistency consequences.",
+    "prerequisites": [
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "related": [
+      "C-ARCH-MONOLITH-MICROSERVICES",
+      "C-ARCH-LEGACY-MODERNIZATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Respects service data boundaries when implementing features.",
+      "senior": "Designs integration that preserves ownership and states resulting consistency and failure behaviour.",
+      "lead": "Negotiates ownership between teams and sequences changes to remove shared access.",
+      "staff": "Sets data-ownership principles and platform patterns, such as data products or event backbones, and weighs their organization cost."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "interfaces-and-contracts",
+      "transactional-outbox"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-ADR-DECISIONS",
+    "family": "ARCH",
+    "title": "Capture and communicate architectural decisions and trade-offs in decision records",
+    "description": "Writes concise records of context, options, decision and consequences, and builds shared understanding. Revisits decisions when assumptions change.",
+    "observable": "Writes a decision record for a real trade-off that a newcomer can follow, including rejected options and review triggers.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Contributes context and reads decision records.",
+      "senior": "Authors records for significant decisions and gathers input before deciding.",
+      "lead": "Makes records a team habit and ensures decisions have owners and review dates.",
+      "staff": "Establishes decision-making and review practice across teams, with proportionate rigor and attention to adoption."
+    },
+    "sources": [
+      "staffeng",
+      "dropbox-ladder",
+      "sfia-9"
+    ],
+    "concepts": [],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "n/a",
+      "F": "n/a",
+      "G": "not-inspected",
+      "H": "n/a",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-ARCHITECTURAL-EVOLUTION",
+    "family": "ARCH",
+    "title": "Plan incremental architectural evolution and manage technical debt deliberately",
+    "description": "Breaks large changes into reversible steps, uses fitness functions or tests to protect qualities, and treats debt as a prioritized trade-off. Balances feature delivery with structural health.",
+    "observable": "Turns an architectural goal into a sequenced plan with checkpoints, rollback points and measures of progress.",
+    "prerequisites": [
+      "C-ARCH-MODULARITY-COUPLING"
+    ],
+    "related": [
+      "C-ARCH-LEGACY-MODERNIZATION"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Carries out refactoring steps within a plan.",
+      "senior": "Plans incremental change with interim states that stay shippable and explains debt trade-offs to stakeholders.",
+      "lead": "Negotiates capacity for structural work and keeps the plan on track across the team.",
+      "staff": "Frames multi-quarter direction, secures sponsorship, and measures outcomes of structural investment."
+    },
+    "sources": [
+      "staffeng",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "refactoring-and-technical-debt"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-ARCH-LEGACY-MODERNIZATION",
+    "family": "ARCH",
+    "title": "Modernize legacy systems using strangler, seams and characterization tests",
+    "description": "Introduces seams, characterizes existing behaviour, and routes functionality progressively to new implementations while data and traffic move safely. Decides when to rewrite, replace or leave alone.",
+    "observable": "Plans a migration away from a legacy component with an intermediate architecture, verification of behavioural equivalence and a cutover and rollback plan.",
+    "prerequisites": [
+      "C-ARCH-ARCHITECTURAL-EVOLUTION"
+    ],
+    "related": [
+      "C-ARCH-DATA-OWNERSHIP"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Implements steps of a migration plan and writes characterization tests.",
+      "senior": "Designs a staged migration with verification and rollback, and argues the case against a big-bang rewrite.",
+      "lead": "Coordinates the migration across teams and manages interim operational burden.",
+      "staff": "Decides modernization priorities across the portfolio, builds the business case, and sets reusable migration guardrails."
+    },
+    "sources": [
+      "staffeng",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "refactoring-and-technical-debt",
+      "deployment-strategies"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

@@ -1,0 +1,433 @@
+[
+  {
+    "id": "C-LANG-JAVA-VALUE-SEMANTICS",
+    "family": "LANG",
+    "title": "Predict Java behaviour of primitives, boxing, references, parameter passing, strings and overload resolution",
+    "description": "Know how values and references are copied, how boxing and string immutability behave and how overloads are chosen.",
+    "observable": "Predicts the output of code involving boxed comparison, pass-by-value of references, string concatenation in loops and overloads, and fixes the defects.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-NUMERIC-REPRESENTATION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Avoids common value-vs-reference mistakes in routine code.",
+      "senior": "Anticipates subtle semantics (cache of boxed values, null unboxing, overload ambiguity) and removes them in review.",
+      "lead": "Establishes team conventions that make these pitfalls unlikely.",
+      "staff": "Chooses language-level guardrails (linters, static analysis) that remove classes of defects across repositories."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "java-primitives-and-boxing",
+      "values-references-and-parameter-passing",
+      "java-strings",
+      "variables-types-and-scope",
+      "functions-and-control-flow"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-EQUALITY-HASH-CONTRACTS",
+    "family": "LANG",
+    "title": "Implement and verify equals, hashCode and comparison contracts and predict their effect on collections",
+    "description": "Honour equality, hash and ordering contracts, including mutable keys, and explain how HashMap uses them.",
+    "observable": "Writes a correct equals/hashCode pair, shows how a mutable key or broken contract loses entries, and explains HashMap bucket and resize behaviour.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Implements equals and hashCode correctly for ordinary value classes.",
+      "senior": "Diagnoses lost-entry and inconsistent-ordering defects, and reasons about HashMap internals when performance or correctness is questioned.",
+      "lead": "Insists on contract verification for shared domain types.",
+      "staff": "Sets domain-type conventions (immutable value objects, generated equality) across codebases."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "object-equality-hashing",
+      "java-hashmap",
+      "interfaces-and-contracts",
+      "hash-table"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-JAVA-COLLECTIONS-BEHAVIOUR",
+    "family": "LANG",
+    "title": "Select collections and predict their ordering, mutation, null and thread-safety behaviour",
+    "description": "Know implementations of lists, sets and maps, comparator rules, iteration and fail-fast behaviour and unmodifiable versus immutable views.",
+    "observable": "Chooses a collection for a requirement, predicts iteration order and failure on concurrent modification, and writes a consistent comparator.",
+    "prerequisites": [
+      "C-LANG-EQUALITY-HASH-CONTRACTS"
+    ],
+    "related": [
+      "C-CSF-DATA-STRUCTURE-SELECTION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses common collections correctly.",
+      "senior": "Chooses implementations for ordering, uniqueness and performance needs and spots misuse such as inconsistent comparators or leaked mutable views.",
+      "lead": "Reviews API surfaces for collection leakage and sets team norms.",
+      "staff": "Guides library-level conventions (defensive copies, immutable returns) for shared modules."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "set-data-structure",
+      "java-hashmap",
+      "sorting-algorithms",
+      "linear-structures",
+      "concurrent-hash-map"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-GENERICS-AND-TYPE-SAFETY",
+    "family": "LANG",
+    "title": "Use generics, wildcards and type hints to express contracts, and know what the runtime enforces",
+    "description": "Understand erasure, variance and wildcards in Java, and the fact that Python type hints are not runtime-enforced.",
+    "observable": "Designs a generic API with correct bounds, explains a heap-pollution or erasure issue, and states what a Python checker versus the interpreter enforces.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses parameterised types and annotations correctly.",
+      "senior": "Designs type-safe generic APIs and explains erasure limits and variance pitfalls.",
+      "lead": "Reviews API type design for clarity and misuse resistance.",
+      "staff": "Sets typing and static-checking strategy across language ecosystems."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "java-generics",
+      "python-type-hints",
+      "interfaces-and-contracts"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+    "family": "LANG",
+    "title": "Model domain types with immutability, encapsulation and composition rather than inheritance where appropriate",
+    "description": "Use records, immutable classes, encapsulation, interfaces and composition to keep invariants local and safe to share.",
+    "observable": "Converts a mutable class into an immutable value type, protects an invariant behind an interface, and explains when composition beats inheritance.",
+    "prerequisites": [],
+    "related": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Follows established modelling patterns and encapsulates state.",
+      "senior": "Chooses immutability and composition deliberately and explains the invariants and thread-safety benefits.",
+      "lead": "Reviews models for leaking state and fragile hierarchies.",
+      "staff": "Sets modelling guidelines that make unsafe sharing hard across teams."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "java-records-and-immutability",
+      "encapsulation-and-abstraction",
+      "inheritance-polymorphism-composition",
+      "interfaces-and-contracts",
+      "python-classes-and-dataclasses"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-ERROR-AND-RESOURCE-HANDLING",
+    "family": "LANG",
+    "title": "Handle errors and release resources correctly using exceptions, try-with-resources and context managers",
+    "description": "Understand checked and unchecked exceptions, finally semantics, suppressed exceptions, resource lifetimes and Python context managers.",
+    "observable": "Writes cleanup that is leak-free on every path, preserves the root cause when wrapping, and predicts the outcome of a finally block that throws or returns.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses try-with-resources or context managers and avoids swallowed exceptions.",
+      "senior": "Designs error-handling strategy across layers, preserves causes and avoids leaks on all paths.",
+      "lead": "Sets and enforces error-handling conventions in the team.",
+      "staff": "Defines error taxonomy and resource-handling standards that support consistent operations and diagnostics."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "java-exceptions",
+      "python-exceptions-and-context-managers"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-STREAMS-AND-FUNCTIONAL-STYLE",
+    "family": "LANG",
+    "title": "Use streams, lambdas and functional constructs correctly, including laziness, side effects and parallelism pitfalls",
+    "description": "Apply pure functions, higher-order functions, Optional and lazy stream pipelines and know when they hurt.",
+    "observable": "Predicts when a stream runs and which elements are evaluated, avoids side effects in pipelines and explains why parallel streams are risky in a shared pool.",
+    "prerequisites": [],
+    "related": [
+      "C-CONC-EXECUTORS-AND-SIZING"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Writes straightforward stream pipelines.",
+      "senior": "Reasons about laziness, statefulness and parallel hazards and chooses clarity over cleverness.",
+      "lead": "Sets review standards for stream usage.",
+      "staff": "Provides guidance on functional style and parallelism across codebases."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "java-streams",
+      "functional-programming-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-JVM-EXECUTION-AND-MEMORY",
+    "family": "LANG",
+    "title": "Explain JVM class loading, JIT, memory areas, garbage collection reachability and managed-memory leaks",
+    "description": "Understand compilation to bytecode, class loading, JIT warm-up, heap and non-heap regions, GC generations and how leaks occur in managed languages.",
+    "observable": "Explains warm-up latency, which memory area an OutOfMemoryError refers to, and finds a reference chain that prevents collection.",
+    "prerequisites": [],
+    "related": [
+      "C-CSF-OS-PROCESS-MEMORY-MODEL"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes heap, stack and GC basics.",
+      "senior": "Diagnoses memory and class-loading problems from symptoms and evidence, separating heap, metaspace and native memory.",
+      "lead": "Guides the team's runtime-diagnostic practice.",
+      "staff": "Sets runtime and memory standards where JVM behaviour affects fleet-wide cost or reliability."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "java-compilation-and-class-loading",
+      "jvm-memory-areas",
+      "garbage-collection",
+      "managed-memory-leak",
+      "stack-and-heap"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-PYTHON-DATA-MODEL",
+    "family": "LANG",
+    "title": "Predict Python behaviour of names, mutability, scope, built-in types and class definitions",
+    "description": "Understand name binding, mutable defaults, aliasing, scope rules, core collection semantics and dataclass behaviour.",
+    "observable": "Predicts and fixes defects from shared mutable defaults, aliasing and late-binding closures, and picks suitable built-in collections.",
+    "prerequisites": [],
+    "related": [
+      "C-LANG-JAVA-VALUE-SEMANTICS"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Writes idiomatic Python avoiding common pitfalls.",
+      "senior": "Applies the data model to design safe interfaces and diagnose aliasing and scope defects.",
+      "lead": "Maintains team Python conventions.",
+      "staff": "Sets language-choice and style guidance where Python is used alongside other stacks."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "python-names-and-mutability",
+      "python-functions-and-scope",
+      "python-built-in-types",
+      "python-classes-and-dataclasses"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-LANG-PYTHON-EXECUTION-AND-ITERATION",
+    "family": "LANG",
+    "title": "Explain how CPython runs code and use iteration, generators, modules and its concurrency models appropriately",
+    "description": "Understand imports and module execution, lazy iteration and generators, and the threads, processes and asyncio trade-offs under the GIL.",
+    "observable": "Chooses threads, processes or asyncio for a workload with reasons, writes a memory-bounded generator pipeline and explains import-time side effects.",
+    "prerequisites": [],
+    "related": [
+      "C-CONC-VIRTUAL-THREADS-AND-MODELS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses generators and modules correctly.",
+      "senior": "Chooses a concurrency model by workload and explains GIL consequences.",
+      "lead": "Reviews Python services for import and concurrency hazards.",
+      "staff": "Guides runtime-choice decisions across polyglot platforms."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "python-iteration-and-generators",
+      "python-modules-and-execution",
+      "python-concurrency-models",
+      "python-pytest-basics"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

@@ -1,0 +1,427 @@
+[
+  {
+    "id": "C-CONC-SHARED-STATE-AND-RACES",
+    "family": "CONC",
+    "title": "Identify shared mutable state and prevent data races and lost updates in application code",
+    "description": "Recognise when threads share state, find check-then-act and read-modify-write races and remove them through confinement, immutability or synchronisation.",
+    "observable": "Points to the race in a code fragment, constructs an interleaving that breaks it and chooses the minimal correct fix.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Avoids obvious sharing and uses provided thread-safe constructs.",
+      "senior": "Finds subtle races in unfamiliar code and picks confinement, immutability or locking by trade-off.",
+      "lead": "Reviews concurrent code and teaches the team to reason in interleavings.",
+      "staff": "Sets concurrency-safety patterns and defaults (immutability, ownership rules) used across services."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "shared-mutable-state",
+      "thread",
+      "synchronization"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-ATOMICITY-VISIBILITY",
+    "family": "CONC",
+    "title": "Reason about atomicity, visibility and ordering under the memory model, including volatile and atomics",
+    "description": "Understand happens-before, why non-atomic compound actions fail, and when volatile or atomic variables suffice.",
+    "observable": "Explains why a flag is never observed or a counter loses increments, and decides between volatile, an atomic class and a lock.",
+    "prerequisites": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Applies happens-before reasoning to real code and chooses the weakest correct primitive.",
+      "staff": "Sets standards that keep teams from lock-free cleverness without need, and escalates expert review where it is warranted."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "multicore-memory-ordering",
+      "shared-mutable-state",
+      "synchronization"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-LOCKING-DESIGN",
+    "family": "CONC",
+    "title": "Design locking schemes that are correct, deadlock-free and appropriately scoped",
+    "description": "Choose lock granularity, ordering and primitives (monitors, semaphores, conditions) and keep critical sections small without breaking invariants.",
+    "observable": "Designs a lock hierarchy, justifies granularity and explains why a given approach cannot deadlock.",
+    "prerequisites": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses locks correctly in simple cases.",
+      "senior": "Designs locking for multi-resource invariants, states ordering rules and measures contention.",
+      "lead": "Reviews locking designs and challenges avoidable shared locks.",
+      "staff": "Directs teams toward share-nothing or message-passing designs where locking complexity would be unsafe at scale."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "synchronization",
+      "deadlock",
+      "shared-mutable-state"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "family": "CONC",
+    "title": "Diagnose deadlock, livelock and starvation from thread dumps and symptoms",
+    "description": "Recognise the conditions for deadlock, read a thread dump to find the cycle and apply a prevention or recovery approach.",
+    "observable": "Given a thread dump, identifies the blocked threads and lock cycle, and proposes a fix and detection.",
+    "prerequisites": [
+      "C-CONC-LOCKING-DESIGN"
+    ],
+    "related": [
+      "C-CONC-EXECUTORS-AND-SIZING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Recognises a hang and collects a thread dump.",
+      "senior": "Finds the lock cycle or starvation cause from dumps and metrics and fixes the root cause.",
+      "lead": "Leads the live diagnosis and ensures learnings change the design.",
+      "staff": "Drives organisation-wide diagnostic tooling and runbook standards for hangs."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "deadlock",
+      "synchronization",
+      "row-locking"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-CONCURRENT-COLLECTIONS-COMPOUND-ACTIONS",
+    "family": "CONC",
+    "title": "Use concurrent collections and atomic compound operations correctly",
+    "description": "Understand what concurrent maps guarantee per operation versus across operations, and use atomic compute and putIfAbsent patterns.",
+    "observable": "Replaces a check-then-put on a concurrent map with an atomic operation and explains what iteration consistency is guaranteed.",
+    "prerequisites": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Uses a concurrent map instead of an unsynchronised one.",
+      "senior": "Identifies compound-action races even in thread-safe collections and chooses atomic operations or external locking.",
+      "lead": "Reviews shared cache and registry code.",
+      "staff": "Standardises shared-cache patterns and their safe usage."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "concurrent-hash-map",
+      "java-hashmap",
+      "shared-mutable-state"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-EXECUTORS-AND-SIZING",
+    "family": "CONC",
+    "title": "Configure executors and thread pools and diagnose their saturation, queueing and shutdown behaviour",
+    "description": "Understand pool queues, rejection, sizing for CPU- versus I/O-bound work, request-thread pools and orderly shutdown.",
+    "observable": "Sizes a pool with reasoning, predicts behaviour when the queue fills and diagnoses saturation from metrics and thread dumps.",
+    "prerequisites": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "related": [
+      "C-CONC-BACKPRESSURE-AND-OVERLOAD"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses managed executors with standard configuration.",
+      "senior": "Sizes and bounds pools by workload, separates bulkheads and diagnoses saturation and starvation incidents.",
+      "lead": "Owns pool configuration conventions for the team's services.",
+      "staff": "Sets platform defaults and guardrails for concurrency resources and their observability."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "executors-thread-pools",
+      "server-thread-pool",
+      "cpu-scheduling",
+      "latency-throughput"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "family": "CONC",
+    "title": "Compose asynchronous work with timeouts, cancellation and graceful shutdown",
+    "description": "Handle futures and async composition, propagate cancellation and deadlines, avoid leaked tasks and shut down cleanly on signals.",
+    "observable": "Implements a deadline-bounded fan-out that cancels outstanding work and drains in-flight tasks on shutdown.",
+    "prerequisites": [],
+    "related": [
+      "C-CONC-BACKPRESSURE-AND-OVERLOAD"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Uses async APIs provided by the framework.",
+      "senior": "Designs cancellation, timeout and error propagation through async chains and avoids orphaned work.",
+      "lead": "Sets team patterns for deadlines and shutdown.",
+      "staff": "Defines cross-service deadline and shutdown conventions."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "sync-async-communication",
+      "timeouts",
+      "unix-signals",
+      "executors-thread-pools"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "family": "CONC",
+    "title": "Apply bounded queues, load shedding and backpressure to prevent overload and cascading failure",
+    "description": "Understand queueing, the effect of unbounded buffers, and mechanisms (bounded queues, rate limits, rejection) that keep a service stable under overload.",
+    "observable": "Explains why an unbounded queue turns overload into latency and memory failure, and chooses a shedding or throttling strategy.",
+    "prerequisites": [
+      "C-CONC-EXECUTORS-AND-SIZING"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Designs bounded, observable pipelines and chooses between blocking, dropping and rejecting.",
+      "lead": "Ensures overload behaviour is designed and tested in the team's services.",
+      "staff": "Sets organisation-wide overload and capacity-protection standards."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "latency-throughput",
+      "cascading-failure",
+      "rate-limiting",
+      "executors-thread-pools"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-VIRTUAL-THREADS-AND-MODELS",
+    "family": "CONC",
+    "title": "Choose among platform threads, virtual threads, async and process-based concurrency models for a workload",
+    "description": "Compare thread-per-request, event-loop, virtual-thread and multi-process models, including pinning, blocking and runtime limits like the GIL.",
+    "observable": "Chooses a model for an I/O-heavy and a CPU-heavy service with reasons, and identifies what would break the choice.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Selects and justifies a concurrency model and understands its operational and limit-handling consequences.",
+      "lead": "Leads evaluation of adopting a new model in a service.",
+      "staff": "Directs runtime and model strategy across platforms, weighing migration cost and risk."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "python-concurrency-models",
+      "thread",
+      "executors-thread-pools",
+      "process"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-CONC-CONCURRENCY-TESTING",
+    "family": "CONC",
+    "title": "Test concurrent code for races and liveness with deterministic, stress and fault-injection techniques",
+    "description": "Design tests that expose interleaving-dependent defects, control timing deterministically and avoid flaky concurrency tests.",
+    "observable": "Writes a test that reliably reproduces a known race, controls schedulers or latches instead of sleeps and explains the limits of stress testing.",
+    "prerequisites": [
+      "C-CONC-SHARED-STATE-AND-RACES"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "senior": "Builds meaningful concurrency tests and identifies what testing cannot prove.",
+      "lead": "Sets team practice for concurrency tests and flake handling.",
+      "staff": "Introduces tooling and review requirements for concurrent components across teams."
+    },
+    "sources": [
+      "google-eng-practices",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "deterministic-tests",
+      "shared-mutable-state",
+      "test-case-design"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "not-inspected"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]

@@ -1,0 +1,429 @@
+[
+  {
+    "id": "C-MSG-DELIVERY-SEMANTICS",
+    "family": "MSG",
+    "title": "Reason about delivery guarantees and what at-least-once means for application correctness",
+    "description": "Distinguishes at-most-once, at-least-once and effectively-once processing, and where duplicates and losses originate in producers, brokers and consumers. Chooses commit and acknowledgement points to match the guarantee the business needs.",
+    "observable": "Given a producer, broker and consumer configuration, states which failures cause loss or duplication and which acknowledgement or commit placement closes the gap.",
+    "prerequisites": [],
+    "related": [
+      "C-MSG-IDEMPOTENT-CONSUMERS"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Explains the delivery guarantees and identifies where a given consumer can see duplicates.",
+      "senior": "Selects acknowledgement, commit and producer settings for a stated guarantee and predicts the outcome of crashes at each step.",
+      "lead": "Ensures the team documents the delivery contract of each flow and reviews failure-mode analysis before launch.",
+      "staff": "Sets organization-wide defaults and guidance for delivery semantics so teams do not each rediscover the exactly-once misconception."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "message-queue",
+      "idempotency"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "family": "MSG",
+    "title": "Preserve business invariants when messages are delivered more than once or out of order",
+    "description": "Designs consumers whose effects are safe under redelivery, using natural keys, deduplication stores or conditional updates. Accounts for the interaction between deduplication scope, retention and transactions.",
+    "observable": "Implements a consumer that applies a payment event once despite redelivery, and explains why a naive check-then-act deduplication still fails under concurrency.",
+    "prerequisites": [
+      "C-MSG-DELIVERY-SEMANTICS"
+    ],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Adds a deduplication check to a consumer following an established pattern.",
+      "senior": "Designs deduplication that is atomic with the business effect and bounded in retention, and tests it under redelivery and concurrent consumers.",
+      "lead": "Coordinates idempotency conventions across services in a flow and verifies them with fault injection in releases.",
+      "staff": "Establishes shared idempotency libraries or standards and the review criteria that make duplicate-safety a default across teams."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "idempotency",
+      "transactional-outbox",
+      "message-queue"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "family": "MSG",
+    "title": "Design Kafka topics, keys and partitioning to meet ordering and throughput needs",
+    "description": "Explains how the append-only log, partitions and keys determine ordering scope, parallelism and hot-key risk. Chooses partition counts and keys with awareness of later repartitioning cost.",
+    "observable": "Chooses a partition key for an entity-ordered flow, and predicts what ordering is lost when partitions are added or keys skew.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Describes partitions and per-partition ordering and uses a given key correctly.",
+      "senior": "Selects keys and partition counts from ordering and throughput requirements and anticipates skew and repartitioning consequences.",
+      "lead": "Guides the team to topic and key conventions and reviews capacity and retention plans.",
+      "staff": "Defines topic design and ownership standards across the platform and weighs shared-cluster versus per-domain trade-offs."
+    },
+    "sources": [
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "kafka-partitions-ordering",
+      "append-only-log",
+      "hash-partitioning",
+      "consumer-groups-offsets"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "family": "MSG",
+    "title": "Diagnose consumer group rebalancing, lag and offset-commit behaviour",
+    "description": "Understands group membership, partition assignment, rebalance triggers, and how commit timing relates to processing. Reads lag and rebalance signals to find slow handlers, poll-interval violations and rebalance storms.",
+    "observable": "Explains from lag and logs why a group is repeatedly rebalancing and which configuration or code change stops it without causing loss.",
+    "prerequisites": [
+      "C-MSG-DELIVERY-SEMANTICS"
+    ],
+    "related": [
+      "C-MSG-BACKPRESSURE-LAG"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Reads lag metrics and explains what a rebalance is.",
+      "senior": "Diagnoses rebalance storms and stuck partitions and tunes poll, session and commit settings with their trade-offs.",
+      "lead": "Ensures lag and rebalance alerting exist and are owned, and leads incident response for stuck consumers.",
+      "staff": "Shapes platform consumer defaults and guidance such as cooperative rebalancing and static membership, and evaluates their fleet-wide effect."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "consumer-groups-offsets",
+      "kafka-partitions-ordering"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-OUTBOX-INBOX",
+    "family": "MSG",
+    "title": "Apply the transactional outbox and inbox patterns to avoid dual-write inconsistency",
+    "description": "Recognizes that writing to a database and publishing to a broker are not atomic and uses an outbox, relay or CDC, plus an inbox on the consumer side. Understands relay ordering, duplication and cleanup.",
+    "observable": "Replaces a dual write with an outbox and explains the failure windows that remain, and how the relay and consumer tolerate them.",
+    "prerequisites": [
+      "C-MSG-DELIVERY-SEMANTICS"
+    ],
+    "related": [
+      "C-MSG-IDEMPOTENT-CONSUMERS",
+      "C-MSG-CDC-SCHEMA-EVOLUTION"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows an existing outbox implementation and explains why it exists.",
+      "senior": "Designs and implements an outbox with relay, ordering and retention choices and justifies it against alternatives such as CDC.",
+      "lead": "Drives adoption across the services in a workflow and agrees on event ownership and failure handling.",
+      "staff": "Provides a reusable, supported mechanism and decides when teams should adopt it versus other integration patterns."
+    },
+    "sources": [
+      "gitlab-backend",
+      "monzo-framework"
+    ],
+    "concepts": [
+      "transactional-outbox",
+      "idempotency",
+      "message-queue"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "family": "MSG",
+    "title": "Evolve event schemas and change-data-capture streams without breaking consumers",
+    "description": "Applies compatibility rules and schema registries to evolve event contracts, and understands what exposing database changes through CDC couples consumers to. Plans rollout order of producers and consumers.",
+    "observable": "Classifies a schema change as backward, forward or breaking, picks a rollout order, and explains the coupling risk of publishing raw table changes.",
+    "prerequisites": [],
+    "related": [
+      "C-MSG-OUTBOX-INBOX"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Makes additive schema changes using the team convention.",
+      "senior": "Plans compatible evolution, including multi-version consumers, and chooses between domain events and raw CDC for a given integration.",
+      "lead": "Sets a compatibility process for the teams sharing streams and coordinates deprecation.",
+      "staff": "Defines the organization contract and governance model for event schemas and balances autonomy against discoverability and control."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "json-and-serialization",
+      "interfaces-and-contracts"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-RETRY-DLQ-POISON",
+    "family": "MSG",
+    "title": "Design retry, dead-letter and poison-message handling that does not stall or amplify load",
+    "description": "Separates transient from permanent failures, applies backoff and bounded retries, and uses retry topics or dead-letter queues with ownership and alerting. Avoids head-of-line blocking and retry storms.",
+    "observable": "Designs the handling path for a message that always fails and states what it does to ordering, throughput and the on-call engineer.",
+    "prerequisites": [],
+    "related": [
+      "C-MSG-DELIVERY-SEMANTICS",
+      "C-MSG-REPLAY-RECOVERY"
+    ],
+    "importance": "essential",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Configures retries and a dead-letter queue to an established template.",
+      "senior": "Chooses retry topology and failure classification per flow and balances ordering against availability.",
+      "lead": "Establishes who triages the dead-letter queue and the runbooks and alerts that go with it.",
+      "staff": "Standardizes failure-handling conventions and tooling across teams and measures their effectiveness over incidents."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "retries-backoff",
+      "message-queue",
+      "circuit-breakers"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-REPLAY-RECOVERY",
+    "family": "MSG",
+    "title": "Plan safe event replay, reprocessing and recovery from consumer or broker failure",
+    "description": "Uses retained logs to rebuild state or fix defects, and understands what replay does to side effects, ordering and downstream systems. Covers retention, compaction and offset resets.",
+    "observable": "Describes how to reprocess a day of events after a consumer bug without double-charging customers or flooding downstream services.",
+    "prerequisites": [
+      "C-MSG-IDEMPOTENT-CONSUMERS"
+    ],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Follows a runbook to reset offsets.",
+      "senior": "Designs replay with side-effect isolation, throttling and verification, and recognizes when retention prevents it.",
+      "lead": "Leads coordinated replay operations across dependent teams.",
+      "staff": "Builds replayability into platform and event design principles and agrees retention and recovery objectives."
+    },
+    "sources": [
+      "gitlab-backend",
+      "google-sre-book"
+    ],
+    "concepts": [
+      "append-only-log",
+      "consumer-groups-offsets"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-BACKPRESSURE-LAG",
+    "family": "MSG",
+    "title": "Manage backpressure and consumer lag across producers, brokers and downstream dependencies",
+    "description": "Recognizes that queues hide overload, and applies bounded buffers, throttling, consumer scaling and load shedding. Reasons about when scaling consumers helps and when a downstream bottleneck makes it worse.",
+    "observable": "Given growing lag, determines whether to add consumers, throttle producers or fix a downstream dependency, and justifies the choice.",
+    "prerequisites": [],
+    "related": [
+      "C-MSG-CONSUMER-GROUPS-OFFSETS"
+    ],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Scales consumers following a runbook.",
+      "senior": "Diagnoses the real bottleneck behind lag and applies bounded queues or shedding with explicit trade-offs.",
+      "lead": "Aligns teams on capacity and overload behaviour for shared flows.",
+      "staff": "Sets overload and capacity principles for asynchronous platforms and ensures they are tested and observable."
+    },
+    "sources": [
+      "google-sre-book",
+      "gitlab-backend"
+    ],
+    "concepts": [
+      "latency-throughput",
+      "message-queue",
+      "cascading-failure"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  },
+  {
+    "id": "C-MSG-BROKER-SELECTION",
+    "family": "MSG",
+    "title": "Choose between Kafka, RabbitMQ and other messaging models for a workload",
+    "description": "Compares log-based streaming with queue-based brokering on routing, replay, ordering, consumer model and operational cost. Decides when messaging is the wrong integration tool.",
+    "observable": "Recommends a broker for a described workload, naming the properties that drive the choice and the ones given up.",
+    "prerequisites": [],
+    "related": [],
+    "importance": "important",
+    "expectedFrom": "senior",
+    "expectations": {
+      "mid": "Explains the main differences between a log and a queue.",
+      "senior": "Justifies a broker choice from workload requirements, including routing, replay, ordering and operations.",
+      "lead": "Facilitates the team decision and records it with its trade-offs.",
+      "staff": "Sets the organization position on messaging technologies and manages consolidation and migration costs."
+    },
+    "sources": [
+      "gitlab-backend",
+      "dropbox-ladder"
+    ],
+    "concepts": [
+      "message-queue",
+      "append-only-log"
+    ],
+    "coverage": {
+      "A": "not-inspected",
+      "B": "not-inspected",
+      "C": "not-inspected",
+      "D": "not-inspected",
+      "E": "not-inspected",
+      "F": "not-inspected",
+      "G": "not-inspected",
+      "H": "not-inspected",
+      "I": "not-inspected",
+      "J": "n/a"
+    },
+    "confidence": "not-inspected",
+    "gaps": [],
+    "next": "Semantic audit in P6.2.4"
+  }
+]
