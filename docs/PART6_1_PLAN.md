@@ -48,7 +48,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.0 | Baseline audit, architecture, threat model, this plan | Done |
 | P6.1.1 | Pure sync domain: three-way merge, tombstones, settings split, envelope; unit and property tests | Done |
 | P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | Done |
-| P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | |
+| P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | Done |
 | P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | |
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | |
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | |
@@ -105,6 +105,45 @@ exports of versions 1 to 5 still import unchanged, and no new fixture is needed.
   to the anonymous profile.
 - `bootstrap` opens `databaseName(activeProfile())`.
 
+## P6.1.3 decisions
+
+**Schema** (`supabase/migrations/20261211000000_progress_sync.sql`)
+- Tables: `progress` (one row per user), `backups` and `sync_ops`.
+- Every table has row-level security with the owner policy `user_id = (select auth.uid())`.
+- The default privileges are revoked. `anon` has no privilege on any table or function.
+
+**Functions**
+- The public functions are all `security invoker`: `push_snapshot`, `pull_snapshot`,
+  `list_backups`, `get_backup`, `restore_backup`, `reset_progress` and `delete_cloud_data`. Each
+  sets `search_path = ''`.
+- The only `security definer` function is `delete_my_account`. It takes no argument, deletes only
+  `auth.uid()`, and only `authenticated` may execute it.
+- Helpers live in a `private` schema that PostgREST does not expose.
+
+**Rules that hold even for direct writes**
+- Triggers stop any write that moves the revision back, changes the owner, lowers the epoch or
+  downgrades the data version.
+- Retention triggers keep at most 7 backups (and at most 30 days, though never the newest) and at
+  most 50 operation ids.
+- A `CHECK` constraint caps each snapshot and backup at 5 MiB.
+
+**Verified on the local stack (Supabase CLI 3.6.0)**
+- `npx supabase test db`: 58 pgTAP assertions.
+- `npm run test:cloud`: 8 API tests, covering:
+  - anonymous refusal;
+  - cross-user reads, forged inserts, updates and deletes;
+  - the private helpers not being exposed;
+  - three concurrent writers, of which exactly one wins;
+  - a retried operation with a lost response being applied once;
+  - an epoch reset and a downgrade refused;
+  - the size limit;
+  - account deletion.
+- CI job `cloud`: the same tests on a local stack in GitHub Actions. Deployment now also waits
+  for this job.
+
+**Deviation from the original plan.** The local stack disables Realtime, Storage, Studio, the
+mail catcher and Edge Functions, because sync uses none of them.
+
 ## Continuation point
 
-The next package is P6.1.3.
+The next package is P6.1.4 (Code Lab isolation). It is the gate before authentication.
