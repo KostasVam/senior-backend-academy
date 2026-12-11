@@ -1,6 +1,7 @@
 # Backlog
 
-Work that is known and deliberately not done, collected at the end of Part 5.1 (2026-12-08).
+Work that is known and deliberately not done, collected at the end of Part 5.1 (2026-12-08)
+and reconciled with Part 6 at release `v3.0.0` (2026-12-11).
 None of it is a release requirement. An item enters a part only when that part's specification
 selects it; this list does not schedule anything. Priorities are editorial judgements:
 
@@ -47,8 +48,29 @@ selects it; this list does not schedule anything. Priorities are editorial judge
 | Load full content per module, so an item opened in the first seconds on a slow connection does not wait for all of it            | Faster first question on slow networks (the remaining P5.1.1 trade-off)                  | Medium   | Content repository split; most pages read one index (`docs/PART5_1_PLAN.md`, P5.1.1 decisions) |
 | A test of a real update between two deployed builds in a browser                                                                 | Confirms the offline worker's update behaviour end to end; it is tested in isolation now | Medium   | Two deployable builds in CI                                                                    |
 | Other browsers (Firefox, Safari) in the automated suite                                                                          | Coverage beyond Chromium                                                                 | Medium   | Playwright browsers in CI                                                                      |
-| Design and incident attempts record `uncertain` as their confidence; the contract asks for the confidence chosen before feedback | Calibration for labs                                                                     | Low      | A decision, because it changes replayed scores (`docs/PART6_READINESS.md`)                     |
-| Classify files under `public/` in `LICENSE-CONTENT.md`                                                                           | Licensing clarity                                                                        | Low      | Owner decision                                                                                 |
+
+## Engineering projects and specializations (from Part 6)
+
+| Item                                                                                                                         | Educational value                                                         | Priority | Depends on                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| Projects deferred by the Part 6 specification (section 47): HashMap, authentication service, idempotency service, job orchestrator, double-entry ledger, vessel tracking, earth-observation processing, CDC outbox | More systems to build; each extends a track that now relies on question practice | Medium   | The project contract (`docs/PROJECTS_ARCHITECTURE.md`); one project at a time, verified like the six |
+| Lessons for topics that the tracks practise only through questions: Spring transactions, Hibernate, JVM tuning, asyncio, MVCC, replication and consensus details, DDD, hexagonal architecture, tracing, timetabling | The tracks state these gaps; lessons would teach what is now only tested | High     | Registry concepts and lessons, reviewed as usual |
+| A long-form writing exercise for Staff communication                                                                         | The Staff extension has no way to practise written decisions beyond ADRs  | Medium   | A self-assessed writing format with a rubric                   |
+| A re-review of the specialization fixes                                                                                      | The fixes after the two model reviews were checked only by the validator  | Medium   | A further review pass                                          |
+| Project experiments on more than one machine and platform (macOS, other Linux distributions)                                | The quoted figures are one run on one machine                             | Low      | Access to other platforms                                      |
+| Whether `foundations: include` should reserve a place in the daily plan (open since P6.6)                                    | Foundation activities can be crowded out by new concepts                  | Low      | A planner decision (`docs/ALGORITHMS.md`, section 16)          |
+| Cloud and Kubernetes challenges, multi-language versions of projects, benchmark tooling                                       | Deferred by the Part 6 specification                                      | Low      | Later specifications                                           |
+
+## Resolved in Part 6
+
+- **Engineering projects** (previously out of scope): six projects with verified reference
+  implementations (`docs/PART6_REPORT.md`).
+- **Specialisation tracks** (previously out of scope): ten tracks and the Staff engineering
+  extension.
+- **Design and incident confidence:** attempts record the confidence chosen before the
+  reveal or the debrief, from data version 5 (P6.1; `docs/ALGORITHMS.md`, section 4).
+- **Licensing of `public/`:** classified as software (MIT) in `LICENSE-CONTENT.md`, together
+  with `projects/` (P6.2).
 
 ## Out of scope for the Academy as it stands
 
@@ -57,9 +79,7 @@ decision and its own specification.
 
 | Item                             | Why it is out of scope                                                                 | Depends on                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| New engineering projects         | Part 6 (`docs/PART6_READINESS.md`)                                                     | Part 6 specification                                   |
-| Specialisation tracks            | Part 6                                                                                 | Part 6 specification                                   |
 | Cloud development environments   | No backend or paid services                                                            | A change of constraints                                |
 | Java execution in the browser    | Not provided; Java snippets are verified outside the site (`npm run content:snippets`) | A change of constraints; a JVM in WebAssembly is large |
 | External AI grading              | No external AI dependency; "Copy for AI review" leaves the choice to the learner       | A change of constraints                                |
-| Backend services, accounts, sync | Static, browser-only site                                                              | A change of constraints                                |
+| Backend services, accounts, sync | Static, browser-only site; proposed as Part 6.1 in `docs/ROADMAP.md`, not authorised   | A change of constraints and its own specification      |

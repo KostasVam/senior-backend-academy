@@ -442,11 +442,27 @@ has been a new major version for each part that changes the data version or adds
 area. Part 6 does both (data version 5, and projects with specializations), so a major version
 follows. `v2.0.0` is not changed or overwritten.
 
-**Done.** With the maintainer's confirmation, `package.json` and the version shown in Settings
-are now 3.0.0, and `v3.0.0` is tagged on the commit that makes this change, after its CI and
-deployment succeeded.
+**Done.** With the maintainer's confirmation:
+- `package.json` and the version shown in Settings are now 3.0.0.
+- `v3.0.0` is tagged on `4620e81`, after CI run 48767090721 (check, projects and deploy)
+  succeeded for that commit.
+- The release is https://github.com/KostasVam/senior-backend-academy/releases/tag/v3.0.0.
+
+**Closing documentation, after the tag.** These changes touch documentation only.
+- `docs/BACKLOG.md` and `README.md` were reconciled with Part 6.
+- `docs/ROADMAP.md` records the proposed next phases.
+- The tag was not moved: the application code and content at `v3.0.0` are those of the
+  release, and moving a published tag would rewrite it.
+
+**Checks at the close.**
+- The project files have not changed since `6c3468c`, whose CI run (48751471987) rebuilt and
+  re-ran every artifact on Ubuntu. `npm run content:projects` confirms that every
+  verification record still matches its files.
+- Golden exports of data versions 1 to 5 import, migrate and replay to the same derived state.
+- The Playwright import tests pass.
 
 ## Continuation point
 
-Part 6 is complete as specified. The open items are those
-under Known limitations and Remaining backlog.
+Part 6 is closed, with `v3.0.0` as the stable baseline. The open items are those under Known
+limitations and Remaining backlog. Proposed next phases are in `docs/ROADMAP.md`; none of them
+is authorised.

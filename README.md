@@ -37,12 +37,24 @@ It includes:
   workspace on your device. The Academy never sees your code or contacts your repository;
   what you record is your own report, not graded or verified, and not evidence of
   knowledge. The starter and reference archives are built reproducibly, and their tests
-  are run by the Academy (see `docs/PROJECTS_ARCHITECTURE.md`). Projects so far: an LRU
+  are run by the Academy (see `docs/PROJECTS_ARCHITECTURE.md`). The six projects: an LRU
   cache in Java 21, an equipment REST API with Spring Boot, PostgreSQL and Flyway, a
   token-bucket rate limiter shared through Redis, an event pipeline with a transactional
   outbox, Kafka and an idempotent consumer, a fictional ferry reservation platform whose
   tests force races for the last seat, and a synthetic satellite telemetry pipeline in Python
-  with Kafka and PostgreSQL; all but the first need Docker for their tests.
+  with Kafka and PostgreSQL; all but the first need Docker for their tests. Each project
+  also has a review workbench (performance and failure experiments, decision records with
+  ADR downloads, a self-review rubric, interview defence prompts, a portfolio checklist) and
+  a list of existing questions, exercises, incidents and designs that assess the same
+  knowledge away from your code. The catalogue filters by level, language, technology,
+  domain, effort, concept and prerequisites, and Today can include an optional project
+  block that names one next step.
+- **Specializations:** ten curated tracks (CS foundations, Java, Python, databases,
+  distributed messaging, software architecture, production engineering, financial systems,
+  maritime software, space and telemetry) and a Staff engineering extension. A track orders
+  existing concepts, lessons, labs and project stages, states what it is not, and can set
+  the daily plan's goal. Progress counts only correct independent answers. A track is a
+  learning goal, not a certification.
 - **Learning Roadmap:** one step per subtopic with what to know, what you got wrong (and
   the misconception behind it) and what to read, ordered by your answers: fix, learn,
   strengthen, maintain. It can also be viewed module by module.
@@ -264,16 +276,20 @@ src/
     studio/       System Design Studio stages, register, capacity and decision records
     concepts/     concept evidence, states, Test Out, paths and integration
     persistence/  IndexedDB and memory adapters, migrations, export and import
+    projects/     project workspace, review workbench and the daily plan's project block
+    specializations/ track progress from evidence
   features/       one folder per page
   ui/             primitives, charts (accessible SVG with table alternatives), answer renderers, exhibits
 scripts/          content CLI, snippet verification, link checker, start-up measurement
 build/            the offline service worker template and license texts
 experiments/      real-system experiments behind five visualizers (not part of the site)
+projects/         per project: starter, reference, incorrect implementations and verification.json
 tests/            unit/, integration/, e2e/, fixtures/exports/ (a golden export per data version)
 docs/             ALGORITHMS.md, CONTENT_GUIDE.md, COVERAGE.md and FOUNDATIONS.md (generated),
                   LEARNING_SCIENCE.md, ACCESSIBILITY.md, PERFORMANCE.md, USABILITY_INSPECTION.md,
                   PART4_PLAN.md, PART4_REPORT.md, PART4_1_PLAN.md, PART5_CONTRACT.md, PART5_PLAN.md,
-                  PART5_REPORT.md, PART5_1_PLAN.md, PART5_1_REPORT.md, PART6_READINESS.md, BACKLOG.md
+                  PART5_REPORT.md, PART5_1_PLAN.md, PART5_1_REPORT.md, PART6_READINESS.md,
+                  PROJECTS_ARCHITECTURE.md, PART6_PLAN.md, PART6_REPORT.md, BACKLOG.md, ROADMAP.md
 ```
 
 Key decisions:
@@ -344,6 +360,15 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - structural checks: every reference design passes its own checks
   - incident scoring: every incident's ideal run scores at least 90
   - graph editing
+  - projects: schema, stage dependencies, acceptance coverage, assessment lists, archive
+    safety (secrets, absolute paths, path traversal), and that project work never changes
+    attempts or derived progress
+  - specializations: references, assessability, goal scope, project-stage order, and
+    progress from evidence only; the daily plan's project block
+- **Project artifacts:** `npm run content:projects` checks every archive and that each
+  verification record matches its files; with `--run`, and in CI on Ubuntu, it builds and
+  tests every starter, reference and incorrect implementation (real PostgreSQL, Redis and
+  Kafka through Testcontainers).
 - **Integration tests:** every navigation entry renders, a full practice session, a
   diagnostic run, persistence across a reload with IndexedDB, and keyboard-only
   diagram editing.
@@ -398,6 +423,15 @@ Changing an answer key means bumping `rev`. Fixing wording does not.
   - Free-text answers are self-assessed against a rubric, and self-assessment is capped
     at 85% credit.
   - Structural checks in the lab see only component kinds and connections.
+- **Projects and specializations:**
+  - The Academy cannot see your implementation. Everything you record on a project is your
+    own report: it is never verified, graded or counted as evidence.
+  - Reference implementations were run on Windows 11 and in CI on Ubuntu; other platforms
+    are expected to work but were not tested. Experiment figures in the specifications are
+    one run on one machine.
+  - The projects are small educational systems, not production-ready software.
+  - Some track topics are practised only through questions, without a lesson; the tracks
+    say which. The specialization review fixes were not re-reviewed.
 - **Platform:**
   - There is no sync between devices; use export and import.
   - The site can be installed and works offline once a service worker has stored it
@@ -422,6 +456,11 @@ The repository has two licenses, one for the software and one for the educationa
   explanations, primers, flashcards, system design and incident scenarios, exercise
   descriptions, reference solutions and educational diagrams. You may share and adapt the
   content with attribution, for non-commercial purposes, under the same license.
+
+Engineering projects follow the same split: starter and reference code, build files and
+tests are MIT; the project specifications and the Markdown in the archives are CC BY-NC-SA
+4.0; each archive carries the MIT `LICENSE` and a `NOTICE.md`. The Academy claims no
+ownership of code you write yourself; the starter code you build on stays under MIT.
 
 Much of the content is stored as TypeScript data, so the license depends on what the
 material is, not on its file extension. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) lists
