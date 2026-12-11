@@ -757,3 +757,15 @@ test('Engineering Projects: the review workbench records a bounded failure exper
   })`)
   expect(attempts).toBe(0)
 })
+
+test('Specializations: a track states its limits, shows evidence-only progress and starts a Test Out over a stage', async ({ page }) => {
+  await open(page, '/specializations')
+  await expect(page.getByRole('heading', { level: 1, name: 'Specializations' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(/Completing one is not a professional certification/)).toBeVisible()
+  await page.getByRole('link', { name: 'Maritime software engineering' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Maritime software engineering' })).toBeVisible()
+  await expect(page.getByText('A learning track, not a qualification')).toBeVisible()
+  await expect(page.getByText(/0 of \d+ core concepts answered correctly in independent attempts/)).toBeVisible()
+  await page.getByRole('button', { name: 'Test out of this stage' }).first().click()
+  await expect(page).toHaveURL(/#\/session\//)
+})

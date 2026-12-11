@@ -37,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: '/lessons', label: 'Lessons', icon: 'note', key: 'o' },
       { to: '/modules', label: 'Study Modules', icon: 'modules', key: 'm' },
       { to: '/roadmap', label: 'Learning Roadmap', icon: 'map', key: 'r' },
+      { to: '/specializations', label: 'Specializations', icon: 'track', key: 'x' },
       { to: '/flashcards', label: 'Flashcards', icon: 'flashcards', key: 'f' },
     ],
   },

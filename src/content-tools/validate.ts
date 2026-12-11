@@ -28,6 +28,7 @@ import { validateGlossary } from './glossary'
 import { validateExplorer } from './explorer'
 import { validateVisualizers } from './visualizers'
 import { validateProjects } from './projects'
+import { validateSpecializations } from './specializations'
 import { evaluateChecks, graphProblems } from '@/domain/lab/checks'
 
 export interface Finding {
@@ -182,6 +183,7 @@ function reviewedItems(raw: RawContent): [string, { review?: unknown }][] {
     ...raw.paths.map((p): [string, { review?: unknown }] => [`path:${p.id}`, p]),
     ...raw.visualizers.map((v): [string, { review?: unknown }] => [`visualizer:${v.id}`, v]),
     ...raw.projects.map((p): [string, { review?: unknown }] => [`project:${p.id}`, p]),
+    ...raw.specializations.map((s): [string, { review?: unknown }] => [`specialization:${s.id}`, s]),
   ]
 }
 
@@ -382,6 +384,7 @@ export function validateContent(raw: RawContent, options: { partial?: boolean } 
   if (!options.partial) validateExplorer(raw, add)
   if (!options.partial) validateVisualizers(raw, add)
   if (!options.partial) validateProjects(raw, add)
+  if (!options.partial) validateSpecializations(raw, add)
   validateGoals(raw, add, options)
 
   for (const c of concepts) {

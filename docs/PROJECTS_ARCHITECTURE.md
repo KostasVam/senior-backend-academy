@@ -180,10 +180,11 @@ treat lab confidence as a measure of implementation quality.
 ## Specializations
 
 A `Specialization` content type (`src/domain/content/specialization.ts`) over the shared
-registry: audience, required foundations (concepts or a goal), objectives, ordered stages
-whose steps are existing resource references (concepts, lessons, visualizers, comparisons,
-exercises, designs, incidents, paths, projects), optional advanced concepts, and a capstone
-project. Assessments are not a separate bank: a stage's assessment is the questions already
+registry: audience, foundation concepts, objectives, ordered stages whose steps are existing
+resource references (concepts, lessons, visualizers, comparisons, questions, exercises,
+designs, incidents, projects and project stages) and question-bank subtopics, optional
+advanced concepts, projects, a capstone project, a learning goal for the daily plan and the
+track's stated boundaries. Assessments are not a separate bank: a stage's assessment is the questions already
 mapped to its concepts, and Test Out over them. The validator checks every reference and that
 every core concept has mapped questions. A specialization describes learning goals, never a
 qualification.

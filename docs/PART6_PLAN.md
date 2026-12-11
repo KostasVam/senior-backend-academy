@@ -40,7 +40,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | done        |
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | done        |
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | done        |
-| P6.11   | Ten specialization tracks and the Staff extension                                                         | not started |
+| P6.11   | Ten specialization tracks and the Staff extension                                                         | done        |
 | P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | not started |
 | P6.13   | Release verification                                                                                      | not started |
 
@@ -693,6 +693,55 @@ self-review findings, interview notes); everything new is in `src/domain/project
   certification (now "tested away from your code"); a calculator result of infinity could be
   used as a prediction (disabled), and predictions now say they are in base units. The six
   projects' review records carry the new fingerprints.
+
+## P6.11: Specializations
+
+- **Content type** `src/domain/content/specialization.ts`: kind (`track` or `extension`),
+  audience, foundations, objectives, ordered stages (core registry concepts, steps that reuse
+  the knowledge-path step with one addition, a project step may name a stage as
+  `project/stage`, and question-bank subtopics for topics the registry has no concept for),
+  optional advanced concepts, projects, a suggested capstone, a learning goal and
+  `boundaries`, the track's own statement of what it is not. No concept, question or history
+  is owned by a specialization.
+- **Loading.** Specializations load with the full content (`src/content/specializations/`),
+  never at start-up; the two pages use the full-content wrapper.
+- **Validator** `src/content-tools/specializations.ts`: every concept, step, subtopic, project,
+  project stage and goal exists; no concept is both core and advanced or both foundation and
+  core; every core concept has at least one mapped question (a warning below two), because the
+  assessment is the registry's mapped questions; a track names projects and a capstone; and every
+  core concept is inside the goal's scope, so that choosing the goal makes the daily plan work on
+  the track; and a project stage comes after the project stages it depends on, or its `why`
+  says so ("After the earlier stages of this project ...").
+- **Goals.** Four new goals (`space-telemetry`, `database-engineering`, `software-architecture`,
+  `maritime-software`) scoped to their tracks' core concepts and modules. Six existing goals
+  (`cs-foundations`, `java-backend`, `python-backend`, `financial-systems`,
+  `production-engineering`, `lead-staff`) were widened by the core concepts of the track that
+  uses them; nothing was removed from any goal. A learner with one of those goals sees these
+  concepts in the plan from now on; history is unchanged.
+- **Pages.** `/specializations` (Academy navigation, shortcut `g x`) and
+  `/specializations/<id>`: the limits first, audience, objectives, foundations with Test Out,
+  progress from independent answers only, each stage with its concepts and their evidence,
+  the recommended sequence (study steps marked as not evidence, project steps as built in the
+  learner's environment), question-bank practice and a Test Out over the stage's concepts; the
+  projects with the learner's reported status; "Use as my learning goal" changes the plan's goal
+  only, and asks to set up Today first when there is no plan.
+- **Content.** Ten tracks (computer science and backend foundations, Java, Python, database
+  engineering, distributed systems and messaging, software architecture, production
+  engineering, financial systems, maritime software, space and telemetry) and the Staff
+  engineering extension. Authored by two model agents from a generated catalogue of existing
+  ids, the telemetry track by the coordinator as the exemplar; reviewed by two further model
+  agents, whose findings (overclaimed coverage, `why` texts the item does not support, project
+  stages placed before their dependencies, one wrong practice subtopic) were applied by another
+  model agent and checked by the validator, without a re-review. No human review. Review records
+  are `reviewed` by `second-model` with fingerprints. Thin coverage is stated in the tracks: Spring, Hibernate and JVM tuning (practice
+  questions and incidents only), asyncio, MVCC (no dedicated visualizer), replication and
+  consensus details, Redis beyond rate limiting, DDD and hexagonal architecture (no registry
+  concepts), tracing, timetabling, and long-form writing for Staff communication.
+- **Tests.** `tests/unit/specializations.test.ts` (schema, unknown references, unassessable
+  concepts, track requirements, evidence-only progress with projects as study, project stage
+  routes, ten tracks and one extension, no certification wording); the route test; a Playwright
+  test (limits shown, zero progress, Test Out over a stage starts a session); three pages in the
+  accessibility scan.
 
 ## Limitations recorded at the start
 

@@ -8,8 +8,8 @@ describe('route smoke test', () => {
     await bootApp()
   })
 
-  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan, foundations and (Part 6) engineering projects', () => {
-    expect(NAV).toHaveLength(22)
+  it('has the 12 primary navigation entries of the brief, plus the roadmap, the code lab, the story bank, the skill drills, lessons, concepts, the daily plan, foundations and (Part 6) engineering projects and specializations', () => {
+    expect(NAV).toHaveLength(23)
   })
 
   it('groups the navigation into the Academy, the Engineering Labs and Interview Prep, with unique routes and shortcuts', () => {
@@ -29,7 +29,7 @@ describe('route smoke test', () => {
     expect(screen.getAllByRole('link', { name: new RegExp(NAV[0]!.label) }).length).toBeGreaterThan(0)
   })
 
-  it.each(['/modules/kafka', '/lab/design-url-shortener', '/incidents/incident-redis-cache-stampede', '/question/concurrency-jmm-001', '/projects/lru-cache'])('%s renders a detail page', async (to) => {
+  it.each(['/modules/kafka', '/lab/design-url-shortener', '/incidents/incident-redis-cache-stampede', '/question/concurrency-jmm-001', '/projects/lru-cache', '/specializations/space-telemetry'])('%s renders a detail page', async (to) => {
     renderAt(to)
     expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByText(/Something went wrong on this page|This page could not be loaded/)).not.toBeInTheDocument()
