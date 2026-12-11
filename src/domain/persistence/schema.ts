@@ -381,10 +381,12 @@ export const SettingsSchema = z.object({
           'transfer',
           'module-practice',
           'rehearsal',
+          'project',
         ]),
       ),
       balance: z.enum(['theory', 'balanced', 'practice']),
       paused: z.boolean().optional(),
+      project: z.object({ projectId: z.string().min(1).max(80), minutes: z.number().int().min(5).max(480) }).optional(),
     })
     .optional(),
 })

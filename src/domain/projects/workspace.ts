@@ -420,7 +420,11 @@ export function projectProgress(project: Project, ws: ProjectWorkspace | undefin
 }
 
 /** The stages a stage depends on that the learner has not yet reported implemented. Advisory only. */
-export function unmetDependencies(project: Project, ws: ProjectWorkspace | undefined, stageId: string): ProjectStage[] {
+export function unmetDependencies<S extends Pick<ProjectStage, 'id' | 'dependsOn'>>(
+  project: { stages: readonly S[] },
+  ws: ProjectWorkspace | undefined,
+  stageId: string,
+): S[] {
   const stage = project.stages.find((s) => s.id === stageId)
   if (!stage) return []
   const done = (id: string) => ['implementation-reported', 'self-review-recorded', 'finished'].includes(ws ? stageState(ws, id).status : 'not-started')

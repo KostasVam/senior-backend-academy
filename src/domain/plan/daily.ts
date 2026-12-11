@@ -27,6 +27,9 @@
  *  3. Interview horizon: the day before, no new material and only essential or expected
  *     concepts, rehearsal right after repair; within three days, new material only if
  *     essential; within seven days, only essential or expected concepts.
+ *  3a. Project block (optional, P6.12): one next step on one project, at the length the learner
+ *     chose, after repair and due reviews and before everything else. It gets its own place
+ *     beyond the activity limit; when it does not fit, the plan says so and lists it as optional.
  *  4. Packing: at most 1 activity up to 15 minutes, 2 up to 30, 3 up to 60, 4 beyond, so a
  *     short session stays coherent. An activity is planned only if it fits what is left;
  *     reviews shrink to fit (at least 5 minutes), and a lesson can take what is left (at least
@@ -45,19 +48,21 @@ import {
 } from '@/domain/content/goal'
 import type { LessonMeta, QuestionMeta } from '@/content/meta'
 import { MODULE_IDS, type ModuleId } from '@/domain/content/schema'
-import type { ConceptEvidence } from '@/domain/concepts/evidence'
+import { hasIndependentSuccess, type ConceptEvidence } from '@/domain/concepts/evidence'
 import { conceptActions, type ConceptAction, type ConceptActionTarget } from '@/domain/concepts/next'
 import { conceptState } from '@/domain/concepts/states'
 import type { MasteryReport } from '@/domain/mastery'
 import { derive } from '@/domain/replay'
 import { isDue } from '@/domain/srs'
-import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings } from '@/domain/types'
+import type { Attempt, LearningEvent, PlanActivityKind, PlanSettings, ProjectWorkspace } from '@/domain/types'
+import { projectBlock, type ProjectBlock, type ProjectStep } from '@/domain/projects/plan'
 
 export type PlanTarget =
   | ConceptActionTarget
   | { kind: 'reviews'; count: number }
   | { kind: 'module'; module: ModuleId; subtopic?: string; count: number }
   | { kind: 'mock' }
+  | { kind: 'project'; projectId: string; step: ProjectStep; route: string }
 
 export interface PlanActivity {
   /** Stable for the same target, so actions on it can be recorded and matched later. */
@@ -92,6 +97,7 @@ export const PLAN_KIND_LABEL: Record<PlanActivityKind, string> = {
   transfer: 'Transfer',
   'module-practice': 'Topic practice',
   rehearsal: 'Interview rehearsal',
+  project: 'Project work',
 }
 
 /** Time estimates in minutes. Rough, and shown as such. */
@@ -134,6 +140,10 @@ export interface PlanInput {
   dailyReviewCap: number
   mastery: MasteryReport
   dayStart: number
+  /** The project block's next step and length, when the learner enabled one. */
+  project?: ProjectBlock & { minutes: number }
+  /** The learner chose a project block, but that project is marked finished. */
+  projectFinished?: boolean
 }
 
 const DAY = 24 * 3_600_000
@@ -161,6 +171,8 @@ export function targetKey(target: PlanTarget): string {
       return `practice:${[...target.itemIds].sort().join('+')}`
     case 'concept':
       return `concept:${target.conceptId}`
+    case 'project':
+      return `project:${target.projectId}`
   }
 }
 
@@ -189,6 +201,11 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
   const budget = settings.minutes
   const horizon = horizonOf(goal, input.interviewAt, dayStart)
   const candidates = collectCandidates(input, horizon)
+  if (input.project) {
+    const p = input.project
+    const target: PlanTarget = { kind: 'project', projectId: p.projectId, step: p.step, route: p.route }
+    candidates.push({ key: targetKey(target), kind: 'project', title: p.title, reason: p.reason, minutes: p.minutes, target, rank: 0, level: 0 })
+  }
 
   // Plan actions recorded today, and work postponed on earlier days.
   const today = input.events.filter((e) => e.at >= dayStart && e.at < dayStart + DAY && e.activity)
@@ -212,7 +229,7 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
   const activities: PlanActivity[] = []
   const extra: PlanActivity[] = []
   let left = budget
-  const limit = maxActivities(budget)
+  const limit = maxActivities(budget) + (input.project ? 1 : 0)
   const concepts = new Set<string>()
   const keys = new Set<string>()
   for (const c of ordered) {
@@ -256,6 +273,13 @@ export function buildDailyPlan(input: PlanInput): DailyPlan {
   notes.push(
     `At ${budget} minutes on ${settings.daysPerWeek} ${settings.daysPerWeek === 1 ? 'day' : 'days'} a week, that is about ${Math.round((budget * settings.daysPerWeek) / 6) / 10} hours a week.`,
   )
+  if (input.project && extra.some((a) => a.kind === 'project'))
+    notes.push(
+      `Your ${input.project.minutes}-minute project block did not fit after repair and due reviews, which keep their place. It is listed below; a shorter block, or more minutes, would make room.`,
+    )
+  if (input.project && horizon !== undefined && horizon <= 3)
+    notes.push('The interview is close, so the project block comes after repair, reviews and rehearsal.')
+  if (input.projectFinished) notes.push('The project chosen for your project block is marked finished. Choose another one in the plan settings, or turn the block off.')
   if (extra.length) notes.push('More is listed below in case you have time. None of it is required.')
   return { budget, activities, extra, ...(horizon !== undefined ? { horizonDays: horizon } : {}), notes }
 }
@@ -282,6 +306,8 @@ function orderCandidates(list: Candidate[], settings: PlanSettings, horizon: num
     if (c.kind === 'repair') return 1
     if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 1) return 2
     if (c.kind === 'reviews') return 3
+    // Urgent interview preparation keeps its place: close to the interview the block comes after rehearsal.
+    if (c.kind === 'project') return horizon !== undefined && horizon <= 3 ? 4.5 : 3.5
     if (c.kind === 'rehearsal' && horizon !== undefined && horizon <= 3) return 4
     return 5
   }
@@ -558,6 +584,10 @@ export function activityStatus(
       const done = new Set(attempted(t.itemIds).map((a) => a.itemId))
       return done.size >= t.itemIds.length ? 'done' : done.size ? 'started' : 'todo'
     }
+    case 'project':
+      // Project work happens in the learner's environment: recording progress on the project
+      // today shows it started; the learner marks it done.
+      return today.events.some((e) => e.projectId === t.projectId) ? 'started' : 'todo'
     case 'primer':
     case 'concept':
       // Opening a page is not detected and gives no credit; the learner marks it done.
@@ -604,6 +634,8 @@ export function planForDay(input: {
   interviewDate: string | undefined
   dailyReviewCap: number
   dayStart: number
+  /** The learner's project workspaces, for the optional project block. */
+  projects?: Readonly<Record<string, ProjectWorkspace>>
 }): DailyPlan {
   const before = input.attempts.filter((a) => a.answeredAt < input.dayStart)
   const base = derive(input.content, before, input.interviewDate, input.dayStart)
@@ -626,5 +658,19 @@ export function planForDay(input: {
     dailyReviewCap: input.dailyReviewCap,
     mastery: base.mastery,
     dayStart: input.dayStart,
+    ...projectInput(input.content, base.conceptEvidence, input.settings, input.projects),
   })
+}
+
+function projectInput(
+  content: MetaIndex,
+  evidence: ReadonlyMap<string, ConceptEvidence>,
+  settings: PlanSettings,
+  workspaces: Readonly<Record<string, ProjectWorkspace>> | undefined,
+): Pick<PlanInput, 'project' | 'projectFinished'> {
+  const chosen = settings.project
+  const project = chosen ? content.projectById.get(chosen.projectId) : undefined
+  if (!chosen || !project) return {}
+  const block = projectBlock(project, workspaces?.[project.id], (id) => hasIndependentSuccess(evidence.get(id)))
+  return block ? { project: { ...block, minutes: chosen.minutes } } : { projectFinished: true }
 }

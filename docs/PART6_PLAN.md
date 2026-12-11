@@ -41,7 +41,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | done        |
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | done        |
 | P6.11   | Ten specialization tracks and the Staff extension                                                         | done        |
-| P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | not started |
+| P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | done        |
 | P6.13   | Release verification                                                                                      | not started |
 
 Order follows the specification, with one change recorded here: the confidence correction
@@ -742,6 +742,41 @@ self-review findings, interview notes); everything new is in `src/domain/project
   routes, ten tracks and one extension, no certification wording); the route test; a Playwright
   test (limits shown, zero progress, Test Out over a stage starts a session); three pages in the
   accessibility scan.
+
+## P6.12: Learning integration
+
+- **Daily plan project block** (spec 36; rules in docs/ALGORITHMS.md section 16). Plan settings
+  gain an optional `project: {projectId, minutes}` and the activity kind `project`; both are
+  optional in the persisted schema, so data version 5 stands. The settings form explains the
+  cost: how many of the daily minutes the block takes and that repair and due reviews come
+  first. The six actions of the spec map as follows: continue a project and work on tests are
+  block steps; study a prerequisite is the first step before a project is started; review an
+  experiment and prepare an interview explanation are the self-review and explain steps, which
+  open the stage and the review view; defer is the existing "Tomorrow" action, recorded as
+  `plan-activity-postponed`. No new event type was needed.
+- **Catalogue** (spec 33): filters for level, language, technology, domain, estimated effort,
+  concept practised, prerequisites (all answered correctly, or not) and the learner's own
+  projects; each card shows the prerequisites with their evidence, the reported stage count and
+  the number of independent assessment items. Every project has a starter template, so the
+  "available templates" filter is a sentence, not a control. Project metadata gains the kinds of
+  the assessment items (a few bytes).
+- **Progress** (spec 35): the workspace card adds the project's concepts answered but not yet
+  correctly, the independent assessment items attempted, and a suggested next step (the same
+  rule as the plan block), and says that time spent and ticked boxes are not evidence of
+  competence and that leaving a project loses nothing.
+- **Discovery**: a concept page lists the projects whose objectives practise it and the
+  specializations that include it. Knowledge paths already accepted project steps (P6.1).
+- **Test Out**: from each specialization stage and its foundations (P6.11); the plan block's
+  prerequisite step opens the concept page, which has Test Out.
+- **Delayed review**: the independent assessment items are ordinary questions, exercises,
+  designs and incidents, so their attempts go through the existing spaced-repetition and
+  delayed-check rules. Nothing project-specific schedules them, so project work cannot count
+  as a check.
+- **Not done**: the open question from P6.4 about reserving a place for foundations with
+  `include` is left unchanged; no project-specific dashboard page beyond the workspace card.
+- **Tests**: `tests/unit/projectPlan.test.ts` (each next step, dependency order, budget, repair
+  and reviews first, interview horizon, too long a block, finished project, status from events);
+  Playwright tests for the block and for the catalogue filters.
 
 ## Limitations recorded at the start
 

@@ -39,6 +39,8 @@ export type PrimerMeta = Pick<Primer, 'module' | 'subtopic'> & { review: ReviewM
 /** What the catalogue, search, paths and the daily plan need; the specification loads on demand. */
 export type ProjectMeta = Pick<Project, 'id' | 'rev' | 'title' | 'summary' | 'domain' | 'level' | 'language' | 'technologies' | 'hours' | 'prerequisites' | 'objectives'> & {
   stages: Pick<Project['stages'][number], 'id' | 'title' | 'hours' | 'dependsOn' | 'optional'>[]
+  /** The kinds of the independent assessment items the project links to (P6.10). */
+  assessment: Pick<Project['assessment'][number], 'kind'>[]
   review: ReviewMeta
 }
 
@@ -100,6 +102,7 @@ export function projectMeta(full: LargeContent): ContentMeta {
     projects: full.projects.map((p) => ({
       ...pick(p, ['id', 'rev', 'title', 'summary', 'domain', 'level', 'language', 'technologies', 'hours', 'prerequisites', 'objectives']),
       stages: p.stages.map((s) => pick(s, ['id', 'title', 'hours', 'dependsOn', 'optional'])),
+      assessment: p.assessment.map((a) => ({ kind: a.kind })),
       review: review(p.review),
     })),
   }

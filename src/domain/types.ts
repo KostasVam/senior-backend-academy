@@ -512,6 +512,8 @@ export type PlanActivityKind =
   | 'transfer'
   | 'module-practice'
   | 'rehearsal'
+  /** The optional project block (Part 6, P6.12). Study activity, never evidence. */
+  | 'project'
 
 /** What the daily plan works from. None of it describes the learner's level. */
 export interface PlanSettings {
@@ -529,6 +531,8 @@ export interface PlanSettings {
   balance: 'theory' | 'balanced' | 'practice'
   /** A paused plan shows nothing to do and counts nothing as missed. */
   paused?: boolean
+  /** An optional block of project work within the daily minutes (Part 6, P6.12). */
+  project?: { projectId: string; minutes: number }
 }
 
 export const DEFAULT_PLAN_SETTINGS: PlanSettings = {

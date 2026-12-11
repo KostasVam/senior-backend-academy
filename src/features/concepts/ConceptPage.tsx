@@ -370,6 +370,7 @@ export function ConceptPage() {
                 </div>
               )}
               <ConceptVisualizers conceptId={concept.id} />
+              <ConceptProjects conceptId={concept.id} />
               {concept.resources.length > 0 && (
                 <div>
                   <p className="font-medium">Study material</p>
@@ -526,6 +527,47 @@ function ComparedAndPaths({ conceptId }: { conceptId: string }) {
             </span>
           ))}
         </p>
+      )}
+    </div>
+  )
+}
+
+/** Part 6: the projects that practise a concept and the specializations that include it. Study, not evidence. */
+function ConceptProjects({ conceptId }: { conceptId: string }) {
+  const content = useContent()
+  const projects = content.projects.filter((p) => p.objectives.some((o) => o.concept === conceptId))
+  const tracks = content.specializations.filter((s) => [...s.foundations, ...s.stages.flatMap((st) => st.concepts), ...s.advanced].includes(conceptId))
+  if (!projects.length && !tracks.length) return null
+  return (
+    <div className="space-y-2">
+      {projects.length > 0 && (
+        <div>
+          <p className="font-medium">Engineering projects that practise it</p>
+          <ul className="list-disc space-y-2 pl-5">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <Link to={`/projects/${p.id}`} className="underline">
+                  {p.title}
+                </Link>
+                <span className="text-muted"> · built in your own environment; not evidence of what you know</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {tracks.length > 0 && (
+        <div>
+          <p className="font-medium">Specializations that include it</p>
+          <ul className="list-disc space-y-2 pl-5">
+            {tracks.map((t) => (
+              <li key={t.id}>
+                <Link to={`/specializations/${t.id}`} className="underline">
+                  {t.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )

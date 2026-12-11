@@ -555,6 +555,20 @@ from the interview date for the custom goal.
 - 3 days or fewer: new material only for essential concepts; rehearsal after reviews.
 - 7 days or fewer: only essential or expected concepts.
 
+**Project block (Part 6).** Optional: the learner chooses one project and a length (15, 30,
+45, 60, 90 minutes or custom, 5 to 480). The activity is one next step from the learner's own
+workspace (`src/domain/projects/plan.ts`): before the project is started, a prerequisite concept
+with no correct independent answer, else start; then the first open required stage whose
+dependencies were reported implemented; then running and recording the tests of a stage
+reported implemented without a test run; then a self-review; then preparing to explain the
+design. A project marked finished gives no block, and the plan says so. The block is ordered
+after repair and due reviews, and after rehearsal when the interview is three days away or
+less; it takes its own place beyond the activity limit but still only the minutes that are
+left, and when it does not fit it is listed as optional with a note saying why. It shows as
+started when the learner records project progress that day and as done only when marked; it
+can be replaced or moved to tomorrow like any activity, and these actions are the usual plan
+events. Project work is study and is never evidence.
+
 **Packing.** At most 1 activity for 15 minutes or less, 2 up to 30, 3 up to 60, 4 above, so a
 short session stays one coherent piece of work. An activity is planned only if it fits what is
 left. Reviews shrink to fit (at least 5 minutes, 1.5 minutes an item). A lesson can take what

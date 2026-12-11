@@ -11,6 +11,7 @@ export function useTodayProgress(): PlanProgress | undefined {
   const settings = useApp((s) => s.settings)
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)
+  const projects = useApp((s) => s.projects)
   const plan = settings.plan
   const dayStart = studyDayStart(now())
   const goal = plan?.goalId ? GOAL_BY_ID.get(plan.goalId) : undefined
@@ -28,9 +29,10 @@ export function useTodayProgress(): PlanProgress | undefined {
             interviewDate: settings.interviewDate,
             dailyReviewCap: settings.dailyReviewCap,
             dayStart,
+            projects,
           })
         : undefined,
-    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart],
+    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart, projects],
   )
   if (!daily) return undefined
   const today = {

@@ -14,6 +14,7 @@ import {
   type PlanActivity,
 } from '@/domain/plan/daily'
 import { studyDayStart } from '@/domain/srs'
+import { PROJECT_BLOCK_MINUTES } from '@/domain/projects/plan'
 import { DEFAULT_PLAN_SETTINGS, type LearningEvent, type PlanActivityKind, type PlanSettings } from '@/domain/types'
 import {
   Badge,
@@ -84,6 +85,7 @@ function useStartActivity() {
       if (r.ok) navigate(`/session/${r.session.id}`)
       else setOwn(r.reason)
     } else if (t.kind === 'mock') navigate('/interviews')
+    else if (t.kind === 'project') navigate(t.route)
     else run(t, a.title)
   }
   return { start, error: own ?? error }
@@ -102,7 +104,7 @@ function ActivityRow({
   const [skipping, setSkipping] = useState(false)
   const [reason, setReason] = useState('')
   const closed = status === 'done' || status === 'skipped' || status === 'postponed'
-  const manual = activity.target.kind === 'primer' || activity.target.kind === 'concept'
+  const manual = activity.target.kind === 'primer' || activity.target.kind === 'concept' || activity.target.kind === 'project'
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -168,6 +170,80 @@ function ActivityRow({
         </Callout>
       )}
     </li>
+  )
+}
+
+/** The optional project block: one project, a length within the daily minutes, and what it costs. */
+function ProjectBlockSettings({ settings, onChange }: { settings: PlanSettings; onChange: (next: PlanSettings) => void }) {
+  const projects = useMeta().projects
+  const block = settings.project
+  const [custom, setCustom] = useState(Boolean(block && !(PROJECT_BLOCK_MINUTES as readonly number[]).includes(block.minutes)))
+  const setBlock = (next: PlanSettings['project']) => {
+    const { project: _old, ...rest } = settings
+    onChange(next ? { ...rest, project: next } : rest)
+  }
+  const clamp = (m: number) => Math.min(480, Math.max(5, Math.round(m)))
+  const rest = block ? settings.minutes - block.minutes : settings.minutes
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <p className="text-[13px] font-medium">Project block</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Project" hint="Optional. Work on one engineering project in your own environment, one step at a time.">
+          <Select
+            value={block?.projectId ?? ''}
+            onChange={(e) => setBlock(e.target.value ? { projectId: e.target.value, minutes: block?.minutes ?? Math.min(30, settings.minutes) } : undefined)}
+          >
+            <option value="">No project block</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {block && (
+          <Field label="Block length (minutes)">
+            <div className="flex gap-2">
+              <Select
+                value={custom ? 'custom' : String(block.minutes)}
+                onChange={(e) => {
+                  if (e.target.value === 'custom') setCustom(true)
+                  else {
+                    setCustom(false)
+                    setBlock({ ...block, minutes: Number(e.target.value) })
+                  }
+                }}
+              >
+                {PROJECT_BLOCK_MINUTES.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+                <option value="custom">Custom</option>
+              </Select>
+              {custom && (
+                <Input
+                  type="number"
+                  min={5}
+                  max={480}
+                  aria-label="Custom block length in minutes"
+                  value={block.minutes}
+                  onChange={(e) => Number.isFinite(Number(e.target.value)) && setBlock({ ...block, minutes: clamp(Number(e.target.value)) })}
+                />
+              )}
+            </div>
+          </Field>
+        )}
+      </div>
+      {block && (
+        <p className="text-xs text-muted">
+          {rest >= 0
+            ? `The block takes ${block.minutes} of your ${settings.minutes} minutes, leaving about ${rest} for everything else. Repair and due reviews still come first, so on a day with many reviews the block may not fit; the plan will say so.`
+            : `The block is longer than your ${settings.minutes} daily minutes, so it will only be offered as optional. Shorten it or add minutes.`}{' '}
+          Project work is study in your own environment: it never counts as evidence of what you know.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -272,6 +348,7 @@ function PlanSettingsForm({ settings, onChange }: { settings: PlanSettings; onCh
           ))}
         </div>
       </Collapsible>
+      <ProjectBlockSettings settings={settings} onChange={onChange} />
       <Collapsible title={`Priority technologies (${settings.priorities.length})`} className="sm:col-span-2">
         <div className="grid gap-1.5 sm:grid-cols-3">
           {CURRICULUM.map((m) => (
@@ -294,6 +371,7 @@ export function PlanPage() {
   const settings = useApp((s) => s.settings)
   const attempts = useApp((s) => s.attempts)
   const events = useApp((s) => s.events)
+  const projects = useApp((s) => s.projects)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const plan = settings.plan
@@ -314,9 +392,10 @@ export function PlanPage() {
             interviewDate: settings.interviewDate,
             dailyReviewCap: settings.dailyReviewCap,
             dayStart,
+            projects,
           })
         : undefined,
-    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart],
+    [content, attempts, events, plan, goal, settings.interviewDate, settings.dailyReviewCap, dayStart, projects],
   )
   const today = {
     attempts: attempts.filter((a) => a.answeredAt >= dayStart),

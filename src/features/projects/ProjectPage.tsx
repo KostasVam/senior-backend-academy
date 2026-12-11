@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent } from '@/app/store'
+import { deleteProject, flushWrites, recordEvents, saveProject, useApp, useContent, useDerived } from '@/app/store'
+import { hasIndependentEvidence, hasIndependentSuccess } from '@/domain/concepts/evidence'
+import { projectBlock } from '@/domain/projects/plan'
 import { ASSISTANCE_LEVELS, stageOrder, type AssistanceLevel, type Project } from '@/domain/content/project'
 import { newId, now } from '@/domain/clock'
 import {
@@ -317,6 +319,10 @@ function Overview({
 }
 
 function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: ProjectWorkspace | undefined; apply: Apply; go: (v: View, stage?: string) => void }) {
+  const content = useContent()
+  const derived = useDerived()
+  const history = useApp((s) => s.attempts)
+  const attempted = useMemo(() => new Set(history.map((a) => a.itemId)), [history])
   const [assistance, setAssistance] = useState<AssistanceLevel>('independent')
   const [repo, setRepo] = useState(ws?.repositoryUrl ?? '')
   const [limitations, setLimitations] = useState(ws?.limitations ?? '')
@@ -368,6 +374,12 @@ function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: Proje
   }
 
   const p = projectProgress(project, ws)
+  const tried = [...new Set(project.objectives.map((o) => o.concept))].filter((c) => {
+    const e = derived.conceptEvidence.get(c)
+    return hasIndependentEvidence(e) && !hasIndependentSuccess(e)
+  })
+  const assessed = project.assessment.filter((a) => attempted.has(a.ref.id)).length
+  const next = projectBlock(project, ws)
   const firstOpen = project.stages.find((s) => !s.optional && !['implementation-reported', 'self-review-recorded', 'finished'].includes(stageState(ws, s.id).status))
   return (
     <Card className="space-y-3 p-5">
@@ -409,7 +421,44 @@ function WorkspaceCard({ project, ws, apply, go }: { project: Project; ws: Proje
           </dd>
         </div>
       </dl>
-      <p className="text-xs text-muted">All of this is your own report. The Academy has not seen or checked your implementation.</p>
+      <dl className="grid gap-2 border-t border-line pt-3 text-[13px] sm:grid-cols-2">
+        <div>
+          <dt className="text-muted">Concepts of this project you answered, not yet correctly</dt>
+          <dd className="font-medium">
+            {tried.length
+              ? tried.map((c, i) => (
+                  <span key={c}>
+                    {i > 0 && ', '}
+                    <Link to={`/concepts/${c}`} className="text-accent underline underline-offset-2">
+                      {content.knowledgeById.get(c)?.title ?? c}
+                    </Link>
+                  </span>
+                ))
+              : 'None'}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted">Independent assessment items you have attempted</dt>
+          <dd className="font-medium">
+            {assessed} of {project.assessment.length}
+          </dd>
+        </div>
+        {next && (
+          <div className="sm:col-span-2">
+            <dt className="text-muted">A suggested next step</dt>
+            <dd>
+              <Link to={next.route} className="font-medium text-accent underline underline-offset-2">
+                {next.title}
+              </Link>
+              <span className="text-muted"> · {next.reason}</span>
+            </dd>
+          </div>
+        )}
+      </dl>
+      <p className="text-xs text-muted">
+        All of this is your own report. The Academy has not seen or checked your implementation, and none of it, time spent or boxes ticked, is evidence of
+        engineering competence. Leaving a project and coming back later loses nothing.
+      </p>
       <div className="flex flex-wrap gap-2">
         {firstOpen && !ws.finishedAt && (
           <Button size="sm" variant="primary" onClick={() => go('stages', firstOpen.id)}>
