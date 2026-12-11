@@ -39,7 +39,9 @@ async function page(request) {
     // network is not stored over it: offline, it would ask for files this cache does not hold.
     return await fetch(request)
   } catch {
-    return (await caches.match(index, { ignoreVary: true })) ?? Response.error()
+    // A stored document (the Code Lab runner, runner.html) is served as itself; any other
+    // navigation gets the app, which routes by its hash.
+    return (await caches.match(request, { ignoreVary: true })) ?? (await caches.match(index, { ignoreVary: true })) ?? Response.error()
   }
 }
 

@@ -198,22 +198,26 @@ Review status (what each status means is in [docs/CONTENT_GUIDE.md](docs/CONTENT
 Code you write in the Code Lab runs in your browser. What stops it from reaching beyond
 the tab, and what does not:
 
-- **Enforced by the browser:** the production page carries a Content Security Policy
-  (`connect-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, no `eval`). The engine
-  workers are started from `blob:` URLs so that they inherit it. Requests to other origins,
-  remote scripts and `eval` are refused.
+- **Enforced by the browser:** the engine workers are started by a separate runner document
+  (`runner.html`). Its Content Security Policy is `connect-src 'self'`,
+  `script-src 'self' 'wasm-unsafe-eval'`, with no `eval`. The workers start from `blob:` URLs, so
+  they inherit that policy. Requests to other origins, remote scripts and `eval` are refused. This
+  includes the optional cloud sync service, even when the app itself may contact it.
 - **Enforced by the worker:** once an engine has loaded, its worker deletes `fetch`,
   `XMLHttpRequest`, `WebSocket`, `EventSource`, `indexedDB`, `caches`,
   `navigator.storage`, `Worker`, `BroadcastChannel` and similar APIs from its own scope,
   and package loading is switched off. If the browser does not let it delete one, the
   engine refuses to run code.
-- **Tested:** a Playwright test runs Python that tries each of these routes, with the
-  service worker blocked and allowed, and fails if any request leaves the origin.
+- **Tested:** Playwright tests run Python that tries each of these routes, with the service
+  worker blocked and allowed, in Chromium and Firefox. They fail if any request leaves the
+  origin.
 - **Limits:**
   - GitHub Pages cannot send HTTP headers, so the policy is a `<meta>` tag. It cannot
     set `frame-ancestors` or report violations.
-  - A browser that does not apply a page's policy to `blob:` workers is protected by the
+  - A browser that does not apply a document's policy to `blob:` workers is protected by the
     worker's own clean-up alone.
+  - The runner is a same-origin frame, not an origin boundary. The browser blocks the
+    network; the clean-up and the message checks are done by the application.
   - Same-origin requests stay possible in principle, because the engines load their own
     files; there is nothing on this origin that accepts data.
   - Grading runs in the same tab as your code, so it is not tamper-proof. It is built so

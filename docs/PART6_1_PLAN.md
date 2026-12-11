@@ -49,7 +49,7 @@ can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
 | P6.1.1 | Pure sync domain: three-way merge, tombstones, settings split, envelope; unit and property tests | Done |
 | P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | Done |
 | P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | Done |
-| P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | |
+| P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | Done |
 | P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | |
 | P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | |
 | P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | |
@@ -144,6 +144,45 @@ exports of versions 1 to 5 still import unchanged, and no new fixture is needed.
 **Deviation from the original plan.** The local stack disables Realtime, Storage, Studio, the
 mail catcher and Edge Functions, because sync uses none of them.
 
+## P6.1.4 decisions and results
+
+**Runner document**
+- `runner.html` is a second build entry with its own meta policy, built by `build/csp.ts`. That
+  policy is always `connect-src 'self'`.
+- The app's policy adds the configured sync origin only when `VITE_SUPABASE_URL` is set at build
+  time.
+- `cloudOrigin` accepts only `https://<20-character ref>.supabase.co` or a local stack.
+
+**Engine workers**
+- The engine workers are created by `src/runner/main.ts`, as before from `blob:` module wrappers,
+  so they inherit the runner's policy.
+- The app talks to the runner through `RunnerWorker` (`runnerBridge.ts`), over a
+  `MessageChannel`.
+- Both sides accept only the fixed request and message shapes (`isWorkerRequest`,
+  `isWorkerMessage`). The runner accepts start requests only from its parent, on this origin.
+  Python's runtime URL must be on this site.
+
+**Service worker**
+- It precaches `runner.html`.
+- Offline, it serves a stored document as itself, and the app page for any other navigation.
+
+**Verified locally (Edge/Chromium and Firefox, with and without a sync configuration pointing at
+the local stack)**
+- The runner's policy is `connect-src 'self'` only.
+- **Browser enforcement on its own:** a `blob:` worker started in the runner, with every network
+  API intact, cannot reach the sync service or another site. Both attempts raise `connect-src`
+  violations.
+- **Every route blocked:** the Python probe now tries 16 routes, adding `localStorage`, the sync
+  service and the parent window. All 16 are blocked, with the service worker blocked and allowed.
+- **Full end-to-end suite:** 84 of 85 tests passed in the full Chromium and Firefox run. The
+  failure was the Firefox policy test, which timed out under load and passed when run again
+  alone.
+
+**Not covered**
+- The runner is a same-origin frame, not an origin boundary. Code in the app's own context could
+  still reach the runner and the sync session. The threat model records this.
+- Safari was not tested.
+
 ## Continuation point
 
-The next package is P6.1.4 (Code Lab isolation). It is the gate before authentication.
+The next package is P6.1.5 (authentication).

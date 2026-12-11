@@ -61,7 +61,7 @@ jobs:
         run: npm run build
       - name: Smoke tests (Playwright)
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
           npm run e2e
         env:
           PW_CHANNEL: ''
@@ -135,6 +135,13 @@ jobs:
         run: npx supabase test db
       - name: API tests against the local stack (concurrency, lost responses, isolation)
         run: npm run test:cloud
+      - name: Code Lab isolation and policies with sync configured in the build (Chromium, Firefox)
+        run: |
+          npx playwright install --with-deps chromium firefox
+          npx playwright test tests/e2e/security.spec.ts tests/e2e/isolation.spec.ts
+        env:
+          PW_CHANNEL: ''
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
       - name: Stop the local stack
         if: always()
         run: npx supabase stop --no-backup

@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { LIMITS } from './build/archive.ts'
+import { cloudOrigin, contentSecurityPolicy } from './build/csp.ts'
 import { assemble, type Artifact, type ProjectSpec } from './build/projects.ts'
 
 /**
@@ -128,9 +129,11 @@ function serviceWorker(): Plugin {
       if (this.environment?.name !== 'client') return
       const engine = ENGINE_FILE
       // Project archives are downloaded on request and never stored for offline use (P6.2).
-      const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && file !== 'index.html' && !PROJECT_ARTIFACT.test(file))
+      // The HTML documents are emitted after this hook runs, so they are listed by name.
+      const documents = ['index.html', 'runner.html']
+      const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && !documents.includes(file) && !PROJECT_ARTIFACT.test(file))
       const copied = readdirSync(fileURLToPath(new URL('./public/', import.meta.url)))
-      const files = ['index.html', ...copied, ...emitted].sort()
+      const files = [...documents, ...copied, ...emitted].sort()
       const digest = createHash('sha256').update(files.join('|')).update(read('./build/service-worker.js')).digest('hex').slice(0, 12)
       const source = read('./build/service-worker.js')
         .replace('__VERSION__', digest)
@@ -142,40 +145,23 @@ function serviceWorker(): Plugin {
   }
 }
 
-/**
- * The production page's Content Security Policy, set as a meta tag because GitHub Pages
- * cannot send headers. The code engines' workers are started from `blob:` URLs, so they
- * inherit it: learner code can then reach only this site's own origin.
- *
- * - 'wasm-unsafe-eval' lets the engines compile WebAssembly; it does not allow eval().
- * - Styles allow 'unsafe-inline' for the style attributes and elements that React Flow
- *   and the charts set; scripts do not.
- * - blob: is needed for the engine workers, recorded audio and exported images.
- * Not settable from a meta tag: frame-ancestors, sandbox and reporting.
- */
-export const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "media-src 'self' blob:",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'none'",
-].join('; ')
-
-function contentSecurityPolicy(): Plugin {
+function contentSecurityPolicyPlugin(): Plugin {
+  let appPolicy = contentSecurityPolicy()
   return {
     name: 'content-security-policy',
     // Development needs inline scripts for hot reloading, so the policy is for builds only.
     apply: 'build',
+    configResolved(config) {
+      const origin = cloudOrigin(config.env.VITE_SUPABASE_URL as string | undefined)
+      appPolicy = contentSecurityPolicy(origin ? [origin] : [])
+    },
     transformIndexHtml: {
       order: 'post',
-      handler: (html) => html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`),
+      handler: (html, ctx) => {
+        const policy = ctx.path.endsWith('runner.html') ? contentSecurityPolicy() : appPolicy
+        return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
+      },
     },
   }
 }
@@ -307,7 +293,7 @@ function projectArtifacts(): Plugin {
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicyPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -316,6 +302,8 @@ export default defineConfig({
   worker: { format: 'es', plugins: () => [collectPackages()] },
   build: {
     target: 'es2023',
+    // The app and the Code Lab runner document (Part 6.1).
+    rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), runner: fileURLToPath(new URL('./runner.html', import.meta.url)) } },
     chunkSizeWarningLimit: 900,
   },
   test: {

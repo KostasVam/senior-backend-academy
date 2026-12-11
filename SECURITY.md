@@ -19,24 +19,35 @@ Python (CPython compiled to WebAssembly, Pyodide) in the browser.
 
 | Threat | Protection | Where |
 |---|---|---|
-| Code sends data to another site | Content Security Policy `connect-src 'self'`; the network APIs are deleted from the worker | `vite.config.ts`, `src/features/code/engine/isolate.ts` |
+| Code sends data to another site, including the optional cloud sync service | The workers are started by the Code Lab runner document (`runner.html`), whose own policy is always `connect-src 'self'`, even when the app's policy also allows the sync service; the network APIs are deleted from the worker | `build/csp.ts`, `src/runner/main.ts`, `src/features/code/engine/isolate.ts` |
+| Code reads the sync session or triggers requests through messages | Workers have no `localStorage`, where the sync session is kept; the runner passes on only requests and results of fixed shapes, checked on both sides; no token, snapshot or sync client is ever sent to the runner | `protocol.ts`, `runnerBridge.ts`, `src/runner/main.ts` |
 | Code loads and runs remote scripts | `script-src 'self' 'wasm-unsafe-eval'`, with no `eval`; package loading is switched off | `vite.config.ts`, `python.worker.ts` |
 | Code reads or changes saved progress | `indexedDB`, `caches`, `navigator.storage` and similar APIs are deleted from the worker; the engine refuses to run if any of them stays reachable | `isolate.ts`, both workers |
 | Endless loop or runaway memory | The worker is terminated after ten seconds or when it crashes, and a fresh one is started | `engineClient.ts` |
 | Huge output freezes the page | Printed output is capped at 8,000 characters as it is written; at most 500 rows are sent to the page | `grade.ts`, `sql.worker.ts` |
 | One run affects the next | SQL: `DISCARD ALL` and a full schema reset before every run. Python: builtins, streams, hooks and imported modules are restored | `sqlRun.ts`, `grade.ts` |
 
-A Playwright test (`tests/e2e/smoke.spec.ts`) runs Python that tries each network and
-storage route, with the service worker blocked and allowed. It fails if any route is
-reachable or any request leaves the origin.
+Two sets of Playwright tests check this:
+- `tests/e2e/isolation.spec.ts` runs Python that tries each route: network, storage,
+  `localStorage`, the sync service and the parent window. It runs with the service worker blocked
+  and allowed, and fails if any route is reachable or any request leaves the origin.
+- `tests/e2e/security.spec.ts` checks the runner's policy, and that a worker the runner starts
+  cannot reach the sync service or another site even with its network APIs intact. That shows the
+  browser control on its own, without the deletion of the APIs.
+
+Both sets run in Chromium and Firefox, with and without a sync configuration in the build. A
+build with a sync configuration points at a local stack.
 
 ### Known limits
 
 - **The policy is a `<meta>` tag.** GitHub Pages cannot send HTTP headers, so the policy
   cannot use `frame-ancestors` or violation reporting.
-- **Workers inherit the policy because they start from `blob:` URLs.** A browser that
-  does not apply the page's policy to such workers is protected only by the deletion of
-  the APIs inside the worker.
+- **Workers inherit the runner's policy because they start from `blob:` URLs.** A browser
+  that does not apply a document's policy to such workers is protected only by the deletion
+  of the APIs inside the worker.
+- **The runner is a same-origin frame, not an origin boundary.** The browser enforces the
+  network restriction through the worker's inherited policy. The application enforces the
+  storage restriction (API deletion) and the message checks.
 - **Same-origin requests are allowed.** The engines must load their own files from this
   site. Nothing on this origin accepts or stores data.
 - **Grading is not tamper-proof.** It runs in the same tab and, for Python, in the same

@@ -19,7 +19,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     acceptDownloads: true,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), viewport: { width: 1440, height: 1000 } } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), viewport: { width: 1440, height: 1000 } } },
+    // Part 6.1: the isolation and policy checks also run in Firefox (`npx playwright test --project firefox`).
+    { name: 'firefox', testMatch: /security\.spec\.ts|isolation\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 1000 } } },
+  ],
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',

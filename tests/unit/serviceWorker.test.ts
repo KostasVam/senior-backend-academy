@@ -11,7 +11,7 @@ import workerSource from '../../build/service-worker.js?raw'
 const ENGINE_FILE = new RegExp(/export const ENGINE_FILE = \/(.+)\/$/m.exec(config)![1]!)
 
 const SCOPE = 'https://academy.test/app/'
-const FILES = ['index.html', 'assets/index-old.js', 'assets/LessonsPage-old.js']
+const FILES = ['index.html', 'runner.html', 'assets/index-old.js', 'assets/LessonsPage-old.js']
 
 type Handler = (event: Record<string, unknown>) => void
 
@@ -89,6 +89,7 @@ const at = (path: string) => new URL(path, SCOPE).href
 function network() {
   return new Map([
     [at('index.html'), 'page of build 1'],
+    [at('runner.html'), 'runner of build 1'],
     [at(''), 'page of build 1'],
     [at('assets/index-old.js'), 'code 1'],
     [at('assets/LessonsPage-old.js'), 'lessons 1'],
@@ -118,6 +119,14 @@ describe('offline worker', () => {
     expect(await (await sw.request(at('assets/LessonsPage-old.js')))!.text()).toBe('lessons 1')
     // The newer build's files were not kept, so caches do not accumulate builds.
     expect([...(sw.stores.get('sba-engines-engines-1')?.entries.keys() ?? [])]).toEqual([])
+  })
+
+  it('serves the Code Lab runner document as itself offline, not the app page', async () => {
+    const sw = worker(network())
+    await sw.lifecycle('install')
+    sw.setOnline(false)
+    expect(await (await sw.request(at('runner.html'), { mode: 'navigate' }))!.text()).toBe('runner of build 1')
+    expect(await (await sw.request(at(''), { mode: 'navigate' }))!.text()).toBe('page of build 1')
   })
 
   it('keeps engine files the first time they are used', async () => {
