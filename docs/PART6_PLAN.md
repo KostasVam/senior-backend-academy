@@ -42,7 +42,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | done        |
 | P6.11   | Ten specialization tracks and the Staff extension                                                         | done        |
 | P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | done        |
-| P6.13   | Release verification                                                                                      | not started |
+| P6.13   | Release verification                                                                                      | done        |
 
 Order follows the specification, with one change recorded here: the confidence correction
 (specification section 4) is implemented in P6.1, together with data version 5, so that
@@ -777,6 +777,18 @@ self-review findings, interview notes); everything new is in `src/domain/project
 - **Tests**: `tests/unit/projectPlan.test.ts` (each next step, dependency order, budget, repair
   and reviews first, interview horizon, too long a block, finished project, status from events);
   Playwright tests for the block and for the catalogue filters.
+
+## P6.13: Release verification
+
+- **Required commands, CI and the live check.** All required commands were run, and CI and
+  the live site were checked. The results are in `docs/PART6_REPORT.md`.
+- **Performance.** The start-up measurement was repeated with the Part 6 build, locally (seven
+  scenarios) and on the deployed site (two). The script now also opens the project catalogue
+  and a project page.
+- **Checks extended to Part 6 pages.** The same-origin, offline and 320-pixel reflow checks now
+  cover project views, specialization pages and the plan. The reflow check found that a goal
+  button on the specialization page did not wrap. It was fixed by shortening its label.
+- **Release.** A release identifier, `v3.0.0`, is proposed. It is not tagged.
 
 ## Limitations recorded at the start
 

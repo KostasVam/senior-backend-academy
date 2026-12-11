@@ -241,6 +241,9 @@ async function measuredLoad(context: BrowserContext, base: string, c: Conditions
   for (const [name, hash] of [
     ['openQuestionMs', '/question/kafka-delivery-001'],
     ['openLessonMs', '/lessons/hash-tables-and-hashmap'],
+    // Part 6: the project catalogue and a project page.
+    ['openProjectsMs', '/projects'],
+    ['openProjectMs', '/projects/lru-cache'],
   ] as const) {
     const previous = (await page.evaluate(`document.querySelector('main h1')?.textContent ?? ''`)) as string
     const t0 = Date.now()
@@ -429,6 +432,8 @@ const ROWS: [string, string, (v: number) => string][] = [
   ['heapMiB', 'JS heap after start-up and GC (MiB)', (v) => v.toFixed(1)],
   ['openQuestionMs', 'Then open a question (ms)', (v) => v.toFixed(0)],
   ['openLessonMs', 'Then open a lesson (ms)', (v) => v.toFixed(0)],
+  ['openProjectsMs', 'Then open the project catalogue (ms)', (v) => v.toFixed(0)],
+  ['openProjectMs', 'Then open a project page (ms)', (v) => v.toFixed(0)],
   ['heapStudyMiB', 'JS heap after opening them, with all content loaded (MiB)', (v) => v.toFixed(1)],
   ['totalJsTransfer', 'JS transferred in total by then (KiB)', (v) => (v / 1024).toFixed(0)],
 ]

@@ -102,6 +102,21 @@ start-up. The metadata and the full content are both kept; that is about 2 MiB, 
   most pages read one index (see the plan's decisions).
 - Replay and mastery cost the same as before: they always ran on the same fields.
 
+## Part 6
+
+Measured on 2026-12-11 with the same method (`docs/perf/part6-local.md`, `part6-local.json`,
+`part6-deployed.json`):
+- **Start-up.** 579 KiB of JavaScript before the dashboard is usable, against 559 KiB at
+  `v2.0.0`, with 98 requests. Part 6 has a budget of 50 KiB.
+- **Timings.** Desktop timings are within run-to-run variation. Under slow mobile conditions,
+  the dashboard is usable at 6.4 s instead of 6.2 s, and an item opened in the first seconds
+  waits 14.4 s instead of 13.5 s, because the background content now includes projects and
+  specializations.
+- **Project pages.** After start-up, the project catalogue opens in about 30 ms on desktop and
+  320 ms under slow mobile conditions; a project page in about 30 ms and 530 ms.
+- **Offline storage.** The precache is 406 files, 4.09 MiB with gzip. Project archives
+  (317 KiB) are not precached.
+
 ## Offline storage and start-up
 
 Start-up and offline storage are separate downloads. Start-up needs about 548 KiB of

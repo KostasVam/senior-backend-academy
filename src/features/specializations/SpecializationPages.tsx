@@ -185,14 +185,16 @@ export function SpecializationPage() {
               <Badge tone="accent">Your current learning goal: {goal.title}</Badge>
             ) : plan ? (
               <Button size="sm" variant="primary" onClick={() => updateSettings({ plan: { ...plan, goalId: goal.id } })}>
-                Use “{goal.title}” as my learning goal
+                Use as my learning goal
               </Button>
             ) : (
               <ButtonLink size="sm" to="/plan">
-                Set up Today, then choose “{goal.title}”
+                Set up Today first
               </ButtonLink>
             )}
-            <span className="text-xs text-muted">The goal decides what Today plans. Changing it never changes your history.</span>
+            <span className="text-xs text-muted">
+              The goal is “{goal.title}”. It decides what Today plans; changing it never changes your history.
+            </span>
           </div>
         )}
       </Card>

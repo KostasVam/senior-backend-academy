@@ -14,6 +14,11 @@ async function open(page: Page, hash: string) {
 }
 
 const LAB_PAGES = [
+  // Part 6: projects and their views, and specializations, are same-origin only too.
+  '/projects/rest-api?view=setup',
+  '/projects/satellite-telemetry?view=review',
+  '/projects/event-pipeline?view=assessment',
+  '/specializations/java-backend',
   '/visualizers',
   '/visualizers/request-lifecycle',
   '/visualizers/transactions-isolation',
@@ -69,7 +74,7 @@ test('after one visit the labs open offline, from the service worker cache', asy
   await page.reload()
   await expect.poll(() => page.evaluate('navigator.serviceWorker.controller !== null')).toBe(true)
   await context.setOffline(true)
-  for (const hash of ['/visualizers/hash-tables', '/incidents/incident-jvm-memory-leak', '/paths/bits-to-ledger', '/question/kafka-delivery-001']) {
+  for (const hash of ['/visualizers/hash-tables', '/incidents/incident-jvm-memory-leak', '/paths/bits-to-ledger', '/question/kafka-delivery-001', '/projects/ferry-reservation?stage=reserve', '/specializations/maritime-software']) {
     await page.goto(`./#${hash}`)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -114,6 +119,11 @@ test.describe('at 320 CSS pixels wide (400% zoom)', () => {
     '/projects/event-pipeline?stage=relay',
     '/projects/ferry-reservation?stage=model',
     '/projects/satellite-telemetry?stage=failures',
+    '/projects/rate-limiter?view=review',
+    '/projects/lru-cache?view=assessment',
+    '/specializations',
+    '/specializations/production-engineering',
+    '/plan',
   ]) {
     test(`${hash} reflows without horizontal page scrolling`, async ({ page }) => {
       await open(page, hash)
