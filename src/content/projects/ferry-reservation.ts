@@ -426,6 +426,14 @@ export default defineProject({
     { id: 'inventory-own-transaction', mistake: 'The inventory changes its counters in a transaction of its own (REQUIRES_NEW).', rejectedBy: ['RecoveryTest.aHoldRolledBackBeforeItsCommitLeavesNothingHeld'] },
     { id: 'cancel-keeps-capacity', mistake: 'Cancelling a booking does not return its capacity.', rejectedBy: ['ReservationFlowTest.cancellingReturnsTheCapacity'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'databases-tx-004' }, why: 'What a session sees when it reads a row another session is updating.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'databases-tx-012' }, why: 'Telling write skew from a lost update: the two races a capacity check can suffer.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-sql-double-booking' }, why: 'A self-join that finds rule violations in booking data: detecting a broken invariant after the fact, here time overlap rather than capacity.' },
+    { kind: 'diagnosis', ref: { kind: 'incident', id: 'incident-postgres-deadlocks' }, why: 'Deadlocks in production: read the evidence and find the lock order behind them.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'spring-jpa-004' }, why: 'Preventing a lost update across an edit form: optimistic versions, locks and their costs.' },
+    { kind: 'transfer', ref: { kind: 'design', id: 'design-ticket-booking' }, why: 'Holds, oversell and contention for a much larger inventory at system design scale.' },
+  ],
   resources: [
     { ref: { kind: 'design', id: 'design-ticket-booking' }, why: 'The same inventory problem at system design scale: holds, oversell and contention.' },
     { ref: { kind: 'design', id: 'design-payment-processing' }, why: 'Payments with idempotency keys, timeouts and reconciliation.' },
@@ -512,7 +520,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings (test hang, stage order, sweeper lock order, cancel rules, overclaims) and re-ran all artifacts. Fixes not re-reviewed. PostgreSQL pages and the ADR article fetched. No human review.',
-    fingerprint: '3dd0b1fff7a2f5ff',
+      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings (test hang, stage order, sweeper lock order, cancel rules, overclaims) and re-ran all artifacts. Fixes not re-reviewed. PostgreSQL pages and the ADR article fetched. No human review. Assessment list: 2026-12-11, model-checked.',
+    fingerprint: 'eb9ccf562cbfea24',
   },
 })

@@ -48,6 +48,13 @@ export const CRITERION_KINDS = [
   'performance',
 ] as const
 
+/**
+ * Independent assessment after a project: existing items of six kinds, so that the learner shows
+ * the knowledge somewhere other than in the project's own code.
+ */
+export const ASSESSMENT_KINDS = ['recall', 'mechanism', 'implementation', 'diagnosis', 'trade-off', 'transfer'] as const
+export type AssessmentKind = (typeof ASSESSMENT_KINDS)[number]
+
 /** Review dimensions for the learner's self-review. Projects pick the ones that apply. */
 export const REVIEW_DIMENSIONS = [
   'correctness',
@@ -204,6 +211,11 @@ export const ProjectSchema = z.strictObject({
   incorrect: z
     .array(z.strictObject({ id: LocalId, mistake: ShortText.max(300), rejectedBy: z.array(TestName).min(1) }))
     .min(1),
+  /**
+   * Independent assessment: existing questions, Code Lab exercises, design scenarios and
+   * incidents, at least one of each kind. Answers are ordinary attempts; project work is not.
+   */
+  assessment: z.array(z.strictObject({ kind: z.enum(ASSESSMENT_KINDS), ref: ResourceRefSchema, why: ShortText.max(300) })).min(6),
   /** Existing resources the project builds on. */
   resources: z.array(Linked).default([]),
   /** Self-review: the dimensions that apply and what to look for in each. Guidance, never a score. */

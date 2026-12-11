@@ -82,6 +82,11 @@ met, reported unmet, not applicable), revealed hints and notes; test reports; de
 observations; self-review findings; interview notes; the repository URL; and, when the learner
 finishes, the finish time and the unresolved limitations they recorded.
 
+P6.10 added optional fields only, so the data version did not change: an observation's kind of
+measurement, its structured experiment fields and its predicted and measured values; a
+finding's kind (strength, concern, improvement); and the ticked portfolio items. An older
+build importing a newer export drops these fields.
+
 ## Q4: templates, versioning and licensing
 
 - Each project has a **starter** and a **reference** archive, generated at build time from

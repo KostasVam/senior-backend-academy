@@ -76,6 +76,7 @@ const ROUTES = [
   '/projects/lru-cache?view=acceptance',
   '/projects/lru-cache?view=records',
   '/projects/lru-cache?view=review',
+  '/projects/lru-cache?view=assessment',
   '/projects/rest-api',
   '/projects/rest-api?stage=update-and-retire',
   '/projects/rest-api?view=setup',

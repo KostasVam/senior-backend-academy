@@ -704,3 +704,56 @@ test('Engineering Projects: start the LRU cache, record progress and a test run,
   expect(stored.events).toEqual(['project-hint-viewed', 'project-stage-started', 'project-started', 'project-test-report-recorded'])
   expect(stored.attempts).toBe(0)
 })
+
+test('Engineering Projects: the review workbench records a bounded failure experiment, a finding and the portfolio, and downloads an ADR template', async ({ page }) => {
+  await open(page, '/projects/rate-limiter')
+  await expect(page.getByRole('heading', { level: 1, name: /rate limiter/i })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Start the project' }).click()
+
+  // A failure experiment cannot be saved without the failure and its bound.
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Test runs and records' }).click()
+  await page.getByRole('button', { name: 'Record an observation' }).click()
+  await page.getByLabel('Title').fill('Redis stopped')
+  await page.getByLabel('Actual observed behaviour').fill('Requests were denied for 30 s, then admitted again.')
+  await page.getByRole('button', { name: 'Save the observation' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Say which failure you introduced.')
+  await page.getByLabel('Failure introduced (required)').fill('docker compose stop redis')
+  await page.getByLabel('Bound (required)').fill('Local stack only, 30 seconds.')
+  await page.getByLabel('Business invariants restored').fill('No client exceeded its limit after Redis returned.')
+  await page.getByRole('button', { name: 'Save the observation' }).click()
+  await expect(page.getByText('docker compose stop redis')).toBeVisible()
+  await expect(page.getByText(/Not stated yet: initial system state/)).toBeVisible()
+
+  // The ADR template downloads as Markdown with the Academy's fields.
+  const [adr] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'ADR template (Markdown)' }).click()])
+  expect(adr.suggestedFilename()).toBe('adr-template.md')
+  const text = await (await adr.createReadStream()).toArray()
+  expect(Buffer.concat(text).toString('utf8')).toContain('## Revisit when')
+
+  // Review: a strength, the defence prompts, the portfolio checklist and the review request warning.
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Review and interview' }).click()
+  await page.getByRole('button', { name: 'Record a finding' }).click()
+  await page.getByLabel('Kind').selectOption('strength')
+  await page.getByRole('textbox', { name: 'Finding' }).fill('The failure policy is tested at an exact point.')
+  await page.getByRole('button', { name: 'Save the finding' }).click()
+  await expect(page.getByText('1 strength, 0 open concerns, 0 recommended improvements.')).toBeVisible()
+  await expect(page.getByText('What would change at ten or a hundred times the load or data?')).toBeVisible()
+  await page.getByRole('checkbox', { name: /Clear README/ }).check()
+  await expect(page.getByText(/1 of 14 ticked/)).toBeVisible()
+  await expect(page.getByText(/Do not paste credentials, access tokens, employer code/)).toBeVisible()
+
+  // Independent assessment: six existing items, one of each kind.
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Independent assessment' }).click()
+  for (const kind of ['Conceptual recall', 'Mechanism reasoning', 'Implementation reasoning', 'Failure diagnosis', 'Trade-off analysis', 'Transfer to a different scenario'])
+    await expect(page.getByText(kind, { exact: true })).toBeVisible()
+
+  // Survives a reload; none of it is an attempt.
+  await page.reload()
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Review and interview' }).click()
+  await expect(page.getByRole('checkbox', { name: /Clear README/ })).toBeChecked()
+  const attempts = await page.evaluate<number>(`new Promise((resolve) => {
+    const req = indexedDB.open('senior-backend-academy');
+    req.onsuccess = () => { const r = req.result.transaction('attempts').objectStore('attempts').count(); r.onsuccess = () => resolve(r.result); };
+  })`)
+  expect(attempts).toBe(0)
+})

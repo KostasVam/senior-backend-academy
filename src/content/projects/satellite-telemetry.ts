@@ -456,6 +456,14 @@ export default defineProject({
     { id: 'lateness-by-wall-clock', mistake: 'Lateness is judged against the time of processing instead of the ingestion time.', rejectedBy: ['test_processor.test_lateness_depends_on_the_ingestion_time_not_on_when_it_is_processed'] },
     { id: 'drop-when-queue-full', mistake: 'Ingest skips a message when the producer\'s queue is full.', rejectedBy: ['test_pipeline.test_a_full_producer_queue_makes_ingest_wait_instead_of_dropping'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'kafka-replication-009' }, why: 'Two readers of the same partition: what reading changes, and what it does not.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'kafka-consumers-007' }, why: 'What happens when a member joins a cooperative consumer group: the rebalance you saw in the experiments.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-py-in-order-delivery' }, why: 'Deliver events once and in order per key in the Code Lab, without a broker.' },
+    { kind: 'diagnosis', ref: { kind: 'incident', id: 'incident-kafka-rebalance-loop' }, why: 'A consumer group that keeps rebalancing: diagnose it from lag and logs.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'kafka-operations-006' }, why: 'Choosing a Kafka ecosystem component for each need, and what each adds to operate.' },
+    { kind: 'transfer', ref: { kind: 'design', id: 'design-vessel-tracking' }, why: 'Position reports from ships: ingestion, ordering and late data in another domain.' },
+  ],
   resources: [
     { ref: { kind: 'design', id: 'design-vessel-tracking' }, why: 'Another stream of positions from moving devices, at system design scale.' },
     { ref: { kind: 'incident', id: 'incident-kafka-duplicate-processing' }, why: 'What a missing deduplication looks like in production.' },
@@ -544,7 +552,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings (unstorable messages, starter scope, CLI flags, weak assertions, a variant rejected by accident) and re-ran all artifacts and both experiments. Fixes not re-reviewed. Reference pages fetched. No human review.',
-    fingerprint: '81a9abdfce4241c8',
+      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings (unstorable messages, starter scope, CLI flags, weak assertions, a variant rejected by accident) and re-ran all artifacts and both experiments. Fixes not re-reviewed. Reference pages fetched. No human review. Assessment list: 2026-12-11, model-checked.',
+    fingerprint: '21385144dd296ead',
   },
 })

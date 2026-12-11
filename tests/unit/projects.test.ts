@@ -82,6 +82,14 @@ function project(patch: Partial<ProjectInput> = {}): ProjectInput {
     runner: 'maven',
     incorrect: [{ id: 'off-by-one', mistake: 'Evicts one entry too late.', rejectedBy: ['ToyTest.works'] }],
     selfReview: [{ dimension: 'correctness', prompts: ['Is it right?'] }],
+    assessment: [
+      { kind: 'recall', ref: { kind: 'question', id: 'q1' }, why: 'Recall.' },
+      { kind: 'mechanism', ref: { kind: 'question', id: 'q2' }, why: 'Mechanism.' },
+      { kind: 'implementation', ref: { kind: 'exercise', id: 'e1' }, why: 'Write it.' },
+      { kind: 'diagnosis', ref: { kind: 'incident', id: 'x1' }, why: 'Diagnose it.' },
+      { kind: 'trade-off', ref: { kind: 'question', id: 'q3' }, why: 'Weigh it.' },
+      { kind: 'transfer', ref: { kind: 'design', id: 'd1' }, why: 'Elsewhere.' },
+    ],
     interview: [
       { id: 'i1', prompt: 'Why?', considerations: ['Because.'] },
       { id: 'i2', prompt: 'How?', considerations: ['Like so.'] },
@@ -97,7 +105,7 @@ function project(patch: Partial<ProjectInput> = {}): ProjectInput {
 
 function raw(projects: unknown[]): RawContent {
   return {
-    questions: [{ id: 'q1' }, { id: 'q2' }],
+    questions: [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }],
     knowledge: [
       {
         id: 'c1',
@@ -105,11 +113,11 @@ function raw(projects: unknown[]): RawContent {
         assessments: [{ kind: 'question', id: 'q1', objective: 'explain', dimensions: ['recall'] }],
       },
     ],
-    lessons: [],
+    lessons: [{ id: 'l1' }],
     visualizers: [],
-    exercises: [],
-    designs: [],
-    incidents: [],
+    exercises: [{ id: 'e1' }],
+    designs: [{ id: 'd1' }],
+    incidents: [{ id: 'x1' }],
     primers: [],
     projects,
   } as unknown as RawContent
@@ -125,6 +133,17 @@ describe('project specifications', () => {
   it('accepts a complete specification', () => {
     expect(ProjectSchema.safeParse(project()).success).toBe(true)
     expect(errors([project()])).toEqual([])
+  })
+
+  it('requires an independent assessment of every kind, from assessable items that exist', () => {
+    const base = project().assessment!
+    expect(errors([project({ assessment: base.filter((a) => a.kind !== 'transfer').concat({ kind: 'recall', ref: { kind: 'question', id: 'q2' }, why: 'Again.' }) })])).toEqual(
+      expect.arrayContaining(['independent assessment has no "transfer" item', 'independent assessment lists "question:q2" twice']),
+    )
+    const lesson = base.map((a) => (a.kind === 'transfer' ? { ...a, ref: { kind: 'lesson' as const, id: 'l1' } } : a))
+    expect(errors([project({ assessment: lesson })])).toContain('independent assessment: "lesson" is not an assessable kind')
+    const unknown = base.map((a) => (a.kind === 'diagnosis' ? { ...a, ref: { kind: 'incident' as const, id: 'nope' } } : a))
+    expect(errors([project({ assessment: unknown })])).toContain('independent assessment: unknown incident "nope"')
   })
 
   it('requires every functional requirement and invariant to be decided by an acceptance criterion', () => {

@@ -374,12 +374,20 @@ export interface ProjectObservation {
   expected: string
   observed: string
   explanation: string
+  /** Performance experiments: what kind of measurement it was (P6.10). */
+  scope?: 'microbenchmark' | 'load-test' | 'production'
+  /** The structured fields of the experiment format, by field id (src/domain/projects/review.ts). */
+  details?: Record<string, string>
+  /** Predicted and measured values, both reported by the learner. */
+  metrics?: { name: string; unit: string; predicted?: number; measured?: number }[]
   createdAt: number
   updatedAt: number
 }
 
 export interface ProjectReviewFinding {
   id: string
+  /** Absent on findings recorded before P6.10, which were concerns. */
+  kind?: 'strength' | 'concern' | 'improvement'
   dimension: string
   severity: 'note' | 'minor' | 'major'
   text: string
@@ -408,6 +416,8 @@ export interface ProjectWorkspace {
   interview: Record<string, string>
   /** The learner's own repository. Stored as text; opened only when the learner follows it. */
   repositoryUrl?: string
+  /** Portfolio checklist items the learner ticked (P6.10). The learner's own judgment. */
+  portfolio?: string[]
   referenceViewedAt?: number
   startedAt: number
   updatedAt: number

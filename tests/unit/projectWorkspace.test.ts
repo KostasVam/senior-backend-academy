@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import lru from '@/content/projects/lru-cache'
 import { ProjectWorkspaceSchema } from '@/domain/persistence/schema'
 import { emptyDecisionDraft } from '@/domain/studio/decisions'
+import { findingKind } from '@/domain/projects/review'
 import {
   addFinding,
   addObservation,
@@ -29,7 +30,9 @@ import {
   stageState,
   startProject,
   supersedeProjectDecision,
+  togglePortfolioItem,
   toggleTask,
+  updateFinding,
   unmetDependencies,
   workspaceStatus,
 } from '@/domain/projects/workspace'
@@ -177,9 +180,59 @@ describe('records', () => {
     const ws = startProject(lru, 'independent', T)
     const draft = { kind: 'failure' as const, title: 'No lock', expected: 'Some runs fail', observed: '', explanation: '' }
     expect(() => addObservation(ws, draft, 'o1', T)).toThrow(/observed/)
-    const ok = addObservation(ws, { ...draft, observed: '3 of 10 runs failed', experimentId: 'remove-the-lock' }, 'o1', T)
+    expect(() => addObservation(ws, { ...draft, observed: '3 of 10 runs failed' }, 'o1', T)).toThrow(/which failure/)
+    const details = { failure: 'Removed the lock in put.', bound: 'Ten runs of the random test, locally.' }
+    expect(() => addObservation(ws, { ...draft, observed: '3 of 10 runs failed', details: { failure: details.failure } }, 'o1', T)).toThrow(/bounded/)
+    const ok = addObservation(ws, { ...draft, observed: '3 of 10 runs failed', experimentId: 'remove-the-lock', details }, 'o1', T)
     expect(ok.observations[0]).toMatchObject({ id: 'o1', experimentId: 'remove-the-lock' })
     expect(() => addFinding(ws, { dimension: 'testing', severity: 'minor', status: 'open', text: ' ', resolution: '' }, 'f1', T)).toThrow(ProjectError)
+  })
+})
+
+describe('the review workbench records', () => {
+  const perf = { kind: 'performance' as const, title: 'Throughput', expected: '50,000 ops/s', observed: '41,000 ops/s', explanation: '' }
+
+  it('keep only the fields of the experiment format, without empty ones', () => {
+    const ws = addObservation(startProject(lru, 'independent', T), { ...perf, scope: 'microbenchmark', details: { workload: 'get-heavy, 90% hits', hardware: '  ' } }, 'o1', T)
+    expect(ws.observations[0]).toMatchObject({ scope: 'microbenchmark', details: { workload: 'get-heavy, 90% hits' } })
+    expect(ws.observations[0]!.details).not.toHaveProperty('hardware')
+    expect(() => addObservation(ws, { ...perf, details: { bound: 'x' } }, 'o2', T)).toThrow(/no field bound/)
+    expect(ProjectWorkspaceSchema.safeParse(ws).success).toBe(true)
+  })
+
+  it('keep predicted and measured values as reported numbers, and drop them from failure experiments', () => {
+    const ws = startProject(lru, 'independent', T)
+    const metrics = [{ name: 'Throughput', unit: 'ops/s', predicted: 50_000, measured: 41_000 }, { name: 'p99', unit: 'ms', predicted: 2 }]
+    const done = addObservation(ws, { ...perf, metrics }, 'o1', T)
+    expect(done.observations[0]!.metrics).toEqual(metrics)
+    expect(() => addObservation(ws, { ...perf, metrics: [{ name: 'x', unit: '', measured: Number.NaN }] }, 'o2', T)).toThrow(/numbers only/)
+    expect(() => addObservation(ws, { ...perf, metrics: [{ name: ' ', unit: '' }] }, 'o2', T)).toThrow(/needs a name/)
+    expect(() => addObservation(ws, { ...perf, metrics: Array.from({ length: 21 }, (_, i) => ({ name: `m${i}`, unit: '' })) }, 'o2', T)).toThrow(/At most 20/)
+    const failure = addObservation(
+      ws,
+      { kind: 'failure', title: 'Redis down', expected: '', observed: 'Denied', explanation: '', metrics, scope: 'load-test', details: { failure: 'Stopped Redis', bound: '30 s' } },
+      'o3',
+      T,
+    )
+    expect(failure.observations[0]).not.toHaveProperty('metrics')
+    expect(failure.observations[0]).not.toHaveProperty('scope')
+  })
+
+  it('record the kind of a finding, and read findings without one as concerns', () => {
+    const ws = addFinding(startProject(lru, 'independent', T), { kind: 'strength', dimension: 'testing', severity: 'note', status: 'resolved', text: 'Random test against a model.', resolution: '' }, 'f1', T)
+    expect(ws.review[0]!.kind).toBe('strength')
+    const edited = updateFinding(ws, 'f1', { dimension: 'testing', severity: 'minor', status: 'open', text: 'No test for null keys.', resolution: '' }, T + 1)
+    expect(edited.review[0]).not.toHaveProperty('kind')
+    expect(findingKind(edited.review[0]!)).toBe('concern')
+  })
+
+  it('tick and untick portfolio items, and refuse unknown ones', () => {
+    let ws = togglePortfolioItem(startProject(lru, 'independent', T), 'readme', T)
+    ws = togglePortfolioItem(ws, 'adrs', T)
+    expect(ws.portfolio).toEqual(['readme', 'adrs'])
+    expect(togglePortfolioItem(ws, 'readme', T).portfolio).toEqual(['adrs'])
+    expect(() => togglePortfolioItem(ws, 'stars', T)).toThrow(ProjectError)
+    expect(ProjectWorkspaceSchema.safeParse(ws).success).toBe(true)
   })
 })
 

@@ -364,6 +364,14 @@ export default defineProject({
     { id: 'remove-leaves-node', mistake: 'Removal leaves the node in the recency list.', rejectedBy: ['LruCacheTest.removeDeletesEntry', 'LruCacheTest.indexAndListAgreeAfterRandomOperations'] },
     { id: 'linked-hash-map', mistake: 'Correct behaviour, but delegates recency to LinkedHashMap, against the design rule.', rejectedBy: ['DesignRulesTest.doesNotUseLinkedHashMap'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'algorithms-structures-017' }, why: 'Pointer rewiring in a linked list: the unlink and relink steps behind moving a cache node.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'java-contracts-001' }, why: 'How hash collections find a key, and why a broken equals or hashCode makes entries unreachable.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-py-lru-cache' }, why: 'The same cache in Python in the Code Lab: rebuild the idea in another language rather than recalling your Java.' },
+    { kind: 'diagnosis', ref: { kind: 'question', id: 'concurrency-locks-040' }, why: 'Review a shared cache with statistics and find what its locking gets wrong.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'redis-patterns-007' }, why: 'Invalidating many cached entries at once with a version key: what a cache at service scale needs beyond eviction.' },
+    { kind: 'transfer', ref: { kind: 'incident', id: 'incident-redis-cache-stampede' }, why: 'A cache in production: what happens when many entries expire at once and every miss reaches the database.' },
+  ],
   resources: [
     { ref: { kind: 'lesson', id: 'concurrency-synchronization-and-thread-pools' }, why: 'Critical sections, locks and why reads that change state need the same protection as writes.' },
     { ref: { kind: 'visualizer', id: 'java-thread-interleaving' }, why: 'Watch how two unsynchronised threads interleave and lose an update.' },
@@ -441,7 +449,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, templates and run record; the coordinator fixed its findings, re-ran the artifacts and checked the stage fixes by running partial solutions, without a re-review. Caffeine wiki and arXiv fetched; Oracle Javadoc not. No human review.',
-    fingerprint: '1c2ffca81911d870',
+      'A second model read the specification, templates and run record; the coordinator fixed its findings, re-ran the artifacts and checked the stage fixes by running partial solutions, without a re-review. Caffeine wiki and arXiv fetched; Oracle Javadoc not. No human review. The independent assessment list was added on 2026-12-11 and checked by a second model, findings fixed.',
+    fingerprint: 'c3e77f294bcf28f0',
   },
 })

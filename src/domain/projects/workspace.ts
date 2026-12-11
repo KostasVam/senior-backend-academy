@@ -5,6 +5,7 @@
  */
 import type { AssistanceLevel, Project, ProjectStage } from '@/domain/content/project'
 import { checkDecisionDraft, DecisionError, type DecisionDraft } from '@/domain/studio/decisions'
+import { fieldsFor, PORTFOLIO_ITEMS, REQUIRED_FAILURE_FIELDS } from './review'
 import type {
   AcceptanceReport,
   LearningEvent,
@@ -20,7 +21,7 @@ import type {
 export class ProjectError extends Error {}
 
 /** The limits of the persisted schema, checked here so the UI can say what is wrong. */
-export const PROJECT_LIMITS = { note: 20_000, short: 500, output: 100_000, records: 500, decisions: 200 } as const
+export const PROJECT_LIMITS = { note: 20_000, short: 500, output: 100_000, records: 500, decisions: 200, metrics: 20 } as const
 
 export function startProject(
   project: Pick<Project, 'id' | 'rev' | 'starter'>,
@@ -189,11 +190,48 @@ export function setRepositoryUrl(ws: ProjectWorkspace, text: string, at: number)
 }
 
 export type ObservationDraft = Pick<ProjectObservation, 'kind' | 'title' | 'expected' | 'observed' | 'explanation'> &
-  Partial<Pick<ProjectObservation, 'experimentId' | 'stageId'>>
+  Partial<Pick<ProjectObservation, 'experimentId' | 'stageId' | 'scope' | 'details' | 'metrics'>>
+
+const REQUIRED_MESSAGE: Record<(typeof REQUIRED_FAILURE_FIELDS)[number], string> = {
+  failure: 'Say which failure you introduced.',
+  bound: 'State how the failure was bounded: local services only, for how long or how many times.',
+}
+
+function checkDetails(d: ObservationDraft): Record<string, string> | undefined {
+  const allowed = new Map(fieldsFor(d.kind).map((f) => [f.id, f.label]))
+  const kept: Record<string, string> = {}
+  for (const [id, text] of Object.entries(d.details ?? {})) {
+    const label = allowed.get(id)
+    if (!label) throw new ProjectError(`A ${d.kind} experiment has no field ${id}.`)
+    if (text.trim()) kept[id] = note(text, label)
+  }
+  if (d.kind === 'failure')
+    for (const id of REQUIRED_FAILURE_FIELDS) if (!kept[id]) throw new ProjectError(REQUIRED_MESSAGE[id])
+  return Object.keys(kept).length ? kept : undefined
+}
+
+function checkMetrics(metrics: ObservationDraft['metrics']): ProjectObservation['metrics'] {
+  if (!metrics?.length) return undefined
+  if (metrics.length > PROJECT_LIMITS.metrics) throw new ProjectError(`At most ${PROJECT_LIMITS.metrics} measured values per experiment.`)
+  return metrics.map((m) => {
+    const name = m.name.trim()
+    if (!name) throw new ProjectError('Each measured value needs a name.')
+    for (const n of [m.predicted, m.measured])
+      if (n !== undefined && !Number.isFinite(n)) throw new ProjectError(`${name}: enter numbers only.`)
+    return {
+      name: note(name, 'The name', PROJECT_LIMITS.short),
+      unit: note(m.unit.trim(), 'The unit', 40),
+      ...(m.predicted !== undefined ? { predicted: m.predicted } : {}),
+      ...(m.measured !== undefined ? { measured: m.measured } : {}),
+    }
+  })
+}
 
 function checkObservation(d: ObservationDraft): ObservationDraft {
   if (!d.title.trim()) throw new ProjectError('An observation needs a title.')
   if (!d.observed.trim()) throw new ProjectError('Write what you observed.')
+  const details = checkDetails(d)
+  const metrics = d.kind === 'performance' ? checkMetrics(d.metrics) : undefined
   return {
     kind: d.kind,
     title: note(d.title.trim(), 'The title', PROJECT_LIMITS.short),
@@ -202,6 +240,9 @@ function checkObservation(d: ObservationDraft): ObservationDraft {
     explanation: note(d.explanation, 'The explanation'),
     ...(d.experimentId ? { experimentId: d.experimentId } : {}),
     ...(d.stageId ? { stageId: d.stageId } : {}),
+    ...(d.kind === 'performance' && d.scope ? { scope: d.scope } : {}),
+    ...(details ? { details } : {}),
+    ...(metrics ? { metrics } : {}),
   }
 }
 
@@ -217,7 +258,7 @@ export function updateObservation(ws: ProjectWorkspace, id: string, draft: Obser
     ...ws,
     observations: ws.observations.map((o) => {
       if (o.id !== id) return o
-      const { experimentId: _e, stageId: _s, ...base } = o
+      const { experimentId: _e, stageId: _s, scope: _c, details: _d, metrics: _m, ...base } = o
       return { ...base, ...checked, updatedAt: at }
     }),
     updatedAt: at,
@@ -228,11 +269,18 @@ export function removeObservation(ws: ProjectWorkspace, id: string, at: number):
   return { ...ws, observations: ws.observations.filter((o) => o.id !== id), updatedAt: at }
 }
 
-export type FindingDraft = Pick<ProjectReviewFinding, 'dimension' | 'severity' | 'text' | 'resolution' | 'status'>
+export type FindingDraft = Pick<ProjectReviewFinding, 'dimension' | 'severity' | 'text' | 'resolution' | 'status'> & Pick<Partial<ProjectReviewFinding>, 'kind'>
 
 function checkFinding(d: FindingDraft): FindingDraft {
   if (!d.text.trim()) throw new ProjectError('Describe the finding.')
-  return { dimension: d.dimension, severity: d.severity, status: d.status, text: note(d.text, 'The finding'), resolution: note(d.resolution, 'The resolution') }
+  return {
+    ...(d.kind ? { kind: d.kind } : {}),
+    dimension: d.dimension,
+    severity: d.severity,
+    status: d.status,
+    text: note(d.text, 'The finding'),
+    resolution: note(d.resolution, 'The resolution'),
+  }
 }
 
 export function addFinding(ws: ProjectWorkspace, draft: FindingDraft, id: string, at: number): ProjectWorkspace {
@@ -242,11 +290,27 @@ export function addFinding(ws: ProjectWorkspace, draft: FindingDraft, id: string
 
 export function updateFinding(ws: ProjectWorkspace, id: string, draft: FindingDraft, at: number): ProjectWorkspace {
   if (!ws.review.some((f) => f.id === id)) throw new ProjectError(`No finding has the id ${id}.`)
-  return { ...ws, review: ws.review.map((f) => (f.id === id ? { ...f, ...checkFinding(draft), updatedAt: at } : f)), updatedAt: at }
+  return {
+    ...ws,
+    review: ws.review.map((f) => {
+      if (f.id !== id) return f
+      const { kind: _k, ...base } = f
+      return { ...base, ...checkFinding(draft), updatedAt: at }
+    }),
+    updatedAt: at,
+  }
 }
 
 export function removeFinding(ws: ProjectWorkspace, id: string, at: number): ProjectWorkspace {
   return { ...ws, review: ws.review.filter((f) => f.id !== id), updatedAt: at }
+}
+
+/** Ticks or unticks a portfolio checklist item. The checklist records the learner's own judgment. */
+export function togglePortfolioItem(ws: ProjectWorkspace, itemId: string, at: number): ProjectWorkspace {
+  if (!PORTFOLIO_ITEMS.some((i) => i.id === itemId)) throw new ProjectError(`No portfolio item has the id ${itemId}.`)
+  const current = ws.portfolio ?? []
+  const portfolio = current.includes(itemId) ? current.filter((i) => i !== itemId) : [...current, itemId]
+  return { ...ws, portfolio, updatedAt: at }
 }
 
 export function setInterviewNote(ws: ProjectWorkspace, promptId: string, text: string, at: number): ProjectWorkspace {

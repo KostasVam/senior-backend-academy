@@ -453,6 +453,14 @@ export default defineProject({
     { id: 'hibernate-owns-schema', mistake: 'Hibernate creates and drops the schema; Flyway is off, so the categories are missing too.', rejectedBy: ['PersistenceTest.schemaIsCreatedByVersionedMigrations', 'CreateAndReadTest.createsEquipmentAndReadsItBack'] },
     { id: 'retire-loses-race', mistake: 'DELETE loads and modifies the entity, so a simultaneous second DELETE fails its version check with 409.', rejectedBy: ['UpdateAndRetireTest.concurrentRetirementsAllSucceed'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'networking-http-002' }, why: 'Safe and idempotent methods and what each permits a client or proxy to do.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'spring-transactions-008' }, why: 'What happens between a transactional method returning and its connection going back to the pool.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-sql-keyset-page' }, why: 'Write keyset pagination in SQL and run it in the Code Lab.' },
+    { kind: 'diagnosis', ref: { kind: 'incident', id: 'incident-hibernate-n-plus-one' }, why: 'A slow endpoint in production: find the query pattern behind it from the evidence.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'testing-integration-001' }, why: 'Choosing the database for repository tests: an in-memory substitute or the real engine.' },
+    { kind: 'transfer', ref: { kind: 'design', id: 'design-order-management' }, why: 'The same API and transaction concerns in a larger system with more services and states.' },
+  ],
   resources: [
     { ref: { kind: 'lesson', id: 'data-normalization-indexes-and-plans' }, why: 'Indexes for the list queries and reading their plans.' },
     { ref: { kind: 'visualizer', id: 'transactions-isolation' }, why: 'What concurrent transactions see, and why a version check is needed on top.' },
@@ -539,6 +547,6 @@ export default defineProject({
     checks: ['claims', 'references', 'executed'],
     limitations:
       'A second model read the specification, templates and incorrect variants without running them; the coordinator fixed its findings, added tests and re-ran all artifacts. A later fix made the concurrent-retirement test deterministic (CI showed it could pass by luck). Fixes not re-reviewed. Spring Boot and Testcontainers pages fetched; RFCs and PostgreSQL pages not. No human review.',
-    fingerprint: '352479285d9cc3bd',
+    fingerprint: 'e90eb7e567d693db',
   },
 })

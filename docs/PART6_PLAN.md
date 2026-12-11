@@ -39,7 +39,7 @@ Maven 3.9.10, Python 3.11.2, Node 24.14.0, Docker with `postgres:17`, `redis:7-a
 | P6.7    | Reliable event pipeline (Java 21, PostgreSQL, Kafka)                                                      | done        |
 | P6.8    | Ferry reservation platform (Java 21, Spring Boot, PostgreSQL)                                             | done        |
 | P6.9    | Satellite telemetry pipeline (Python, Kafka, PostgreSQL)                                                  | done        |
-| P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | not started |
+| P6.10   | Review workbench: decisions, performance, failures, self-review, interview, portfolio                     | done        |
 | P6.11   | Ten specialization tracks and the Staff extension                                                         | not started |
 | P6.12   | Daily plan project blocks, paths, Test Out, delayed review, summaries                                     | not started |
 | P6.13   | Release verification                                                                                      | not started |
@@ -627,6 +627,72 @@ P6.3 because the pilot needs them.
   (`projects/satellite-telemetry/verification.json`): reference 28 of 28 passed; starter 25
   failed and 3 generator tests passed (the generator is provided); every incorrect
   implementation failed at least the tests the specification names.
+
+## P6.10: Engineering review workbench
+
+Built on what P6.3 already had (the Studio's decision records with supersession, observations,
+self-review findings, interview notes); everything new is in `src/domain/projects/review.ts`
+(pure) and `src/features/projects/ReviewWorkbench.tsx`.
+
+- **Decision records.** Unchanged semantics: the Studio's record, a revision supersedes and both
+  stay. New: a downloadable ADR template in Markdown with the same ten fields, for the learner's
+  own repository, and an export of the learner's project records as Markdown with superseded
+  ones marked and linked. Both say that the repository's records are authoritative and that the
+  Academy's are learning notes; nothing reads or synchronizes local files.
+- **Performance experiments.** Thirteen structured fields (workload, dataset, hardware,
+  operating system, toolchain, configuration, warm-up, duration, throughput, latency, error
+  rate, resources, limitations), the kind of measurement (microbenchmark, integration load test,
+  production measurement, each explained), and up to twenty predicted and measured values. A
+  prediction can be taken from the Studio's capacity calculators. The comparison is arithmetic
+  on two reported numbers; there is no score and no ranking across machines, and every record
+  says it is self-reported.
+- **Failure experiments.** Ten fields after the Incident Lab's structure: initial state,
+  hypothesis, failure introduced, its bound, evidence, mitigation, application recovery,
+  business invariants restored, unresolved problems, improvements. The failure and its bound are
+  required; the other fields are listed as "not stated yet". Nothing parses or judges pasted
+  evidence.
+- **Self-review.** A rubric for the fourteen dimensions (what each asks, what shows it, common
+  gaps) shown only for the dimensions a project selects, with the principles that there is no
+  score and that more patterns or infrastructure earn nothing. Findings have a kind: demonstrated
+  strength, unresolved concern (with severity and status) or recommended improvement. Findings
+  recorded before P6.10 have no kind and read as concerns.
+- **Interview defence.** Nine questions shared by every project (what was built, why, the
+  alternatives, invariants, failures, testing, remaining trade-offs, scale, production) before
+  the project's own follow-ups with their considerations. Answers use the existing interview
+  notes under reserved `defence-` ids (the validator refuses that prefix for project prompts).
+  "Copy for AI review" reuses the existing component: the specification, the rubric and only the
+  notes the learner ticks, with a warning against credentials, employer code and private
+  repository contents, and a secret-shape check of the selected notes. Nothing is sent.
+- **Portfolio.** An optional fourteen-item checklist ticked by the learner, and how to publish
+  their own implementation themselves (own licence for own code, the starter's MIT notice kept,
+  no ownership claimed, nothing published or created by the Academy).
+- **Independent assessment.** A required `assessment` list in every project: existing items of
+  six kinds (recall, mechanism, implementation, diagnosis, trade-off, transfer), at least one of
+  each, each an assessable kind that resolves. Each project uses questions, a Code Lab exercise,
+  an incident and a design scenario, so the learner shows the knowledge away from the project's
+  code. A new section of the project page lists them with "attempted before"; the overview
+  separates the Academy's tested reference, the learner's reported implementation and knowledge
+  assessed by attempts. Scheduling a delayed assessment is part of P6.12.
+- **Persistence.** Optional fields only (`scope`, `details`, `metrics` on observations, `kind`
+  on findings, `portfolio` on the workspace), so data version 5 and its golden export stand;
+  older records parse unchanged.
+- **Tests.** `tests/unit/projectReview.test.ts` (rubric without levels, field lists, missing
+  fields, comparison, ADR template and export with supersession, review request with and
+  without selected notes, defence ids, portfolio); `tests/unit/projectWorkspace.test.ts`
+  (fields kept and refused, required failure fields, metrics, finding kinds, portfolio);
+  `tests/unit/projects.test.ts` (assessment kinds, duplicates, non-assessable and unknown
+  references); a Playwright test (failure experiment refused without its failure, saved with
+  it, ADR template download, a strength, the portfolio, the assessment list, reload, no
+  attempts); the assessment section in the accessibility scan.
+- **Second-model review** (not a human review), all fixed: an LRU recall question whose
+  description claimed more than the item covers (replaced); the portfolio licensing note said
+  every kept starter file is MIT, while kept Markdown is CC BY-NC-SA 4.0 (corrected); the ferry
+  SQL exercise was described as detecting the project's own invariant (reworded: interval
+  overlap, not capacity); a generic duplicate-cleanup exercise for the event pipeline
+  (replaced by the upsert exercise); "independently assessed" could read as external
+  certification (now "tested away from your code"); a calculator result of infinity could be
+  used as a prediction (disabled), and predictions now say they are in base units. The six
+  projects' review records carry the new fingerprints.
 
 ## Limitations recorded at the start
 

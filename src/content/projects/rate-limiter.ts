@@ -418,6 +418,14 @@ export default defineProject({
     { id: 'always-fail-open', mistake: 'The configured failure policy is ignored and every degraded request is admitted.', rejectedBy: ['FailureTest.failClosedRejectsWhenRedisIsUnreachable'] },
     { id: 'no-script-reload', mistake: 'The script is loaded once and never sent again after NOSCRIPT.', rejectedBy: ['FailureTest.survivesTheLossOfTheScriptCache'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'redis-ha-004' }, why: 'What each Redis persistence setting loses on power failure: the limits of the counters you rely on.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'redis-ha-001' }, why: 'How an acknowledged write disappears during a failover, and what that means for a limiter.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-py-token-bucket' }, why: 'A token bucket with an injected clock in the Code Lab, in another language than the project.' },
+    { kind: 'diagnosis', ref: { kind: 'incident', id: 'incident-retry-storm-cascade' }, why: 'A retry storm that takes down a dependency: where retry limits, timeouts and load shedding would have helped.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'distsys-resilience-004' }, why: 'Fail open or fail closed: the decision your limiter makes when Redis is down, in a payment gateway.' },
+    { kind: 'transfer', ref: { kind: 'design', id: 'design-notification-platform' }, why: 'Provider rate limits, tenant quotas and reserved capacity in a notification system.' },
+  ],
   resources: [
     { ref: { kind: 'lesson', id: 'resilience-circuit-breakers-and-cascading-failure' }, why: 'Load control and what a protective component must not do when its dependency fails.' },
     { ref: { kind: 'lesson', id: 'distributed-hot-partitions' }, why: 'Why one busy key stays on one shard.' },
@@ -500,7 +508,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, artifacts and incorrect variants and recomputed the expected numbers by hand, without running them; the coordinator fixed its findings and re-ran all artifacts. Fixes not re-reviewed. Redis Lua, Stripe and Cloudflare pages fetched; RFC 6585 not. No human review.',
-    fingerprint: 'b1a74d52825562f0',
+      'A second model read the specification, artifacts and incorrect variants and recomputed the expected numbers by hand, without running them; the coordinator fixed its findings and re-ran all artifacts. Fixes not re-reviewed. Redis Lua, Stripe and Cloudflare pages fetched; RFC 6585 not. No human review. Assessment list: 2026-12-11, model-checked.',
+    fingerprint: 'f87ca2c63d0881a7',
   },
 })

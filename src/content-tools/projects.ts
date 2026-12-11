@@ -5,8 +5,8 @@
  * checked by `npm run content:projects` (scripts/projects.ts), which runs them.
  */
 import type { RawContent } from '@/content/repository'
-import { ProjectSchema, stageOrder, type Project } from '@/domain/content/project'
-import { RESOURCE_KINDS } from '@/domain/content/knowledge'
+import { ASSESSMENT_KINDS, ProjectSchema, stageOrder, type Project } from '@/domain/content/project'
+import { ASSESSABLE_KINDS, RESOURCE_KINDS } from '@/domain/content/knowledge'
 
 interface Finding {
   level: 'error' | 'warning'
@@ -53,6 +53,8 @@ export function validateProjects(raw: RawContent, add: (f: Finding) => void): Pr
     for (const id of dupes(p.acceptance.map((a) => a.id))) error(`acceptance criterion "${id}" is listed twice`)
     for (const id of dupes(p.stages.map((s) => s.id))) error(`stage "${id}" is listed twice`)
     for (const id of dupes(p.interview.map((x) => x.id))) error(`interview prompt "${id}" is listed twice`)
+    // The shared defence prompts store their answers under `defence-…` ids in the same record.
+    for (const x of p.interview) if (x.id.startsWith('defence-')) error(`interview prompt "${x.id}" uses the reserved prefix "defence-"`)
     for (const id of dupes(p.challenges.map((x) => x.id))) error(`challenge "${id}" is listed twice`)
     for (const id of dupes(p.selfReview.map((x) => x.dimension))) error(`review dimension "${id}" is listed twice`)
 
@@ -110,6 +112,16 @@ export function validateProjects(raw: RawContent, add: (f: Finding) => void): Pr
     if ('cycle' in order) error(`stage dependencies form a cycle: ${order.cycle.join(' → ')}`)
 
     for (const r of p.resources) checkRef(r.ref, 'resource')
+    // Independent assessment: every kind of question at least once, each an assessable item
+    // that produces evidence through the ordinary attempt pipeline.
+    for (const kind of ASSESSMENT_KINDS)
+      if (!p.assessment.some((a) => a.kind === kind)) error(`independent assessment has no "${kind}" item`)
+    for (const id of dupes(p.assessment.map((a) => `${a.ref.kind}:${a.ref.id}`))) error(`independent assessment lists "${id}" twice`)
+    for (const a of p.assessment) {
+      if (!(ASSESSABLE_KINDS as readonly string[]).includes(a.ref.kind))
+        error(`independent assessment: "${a.ref.kind}" is not an assessable kind`)
+      else checkRef(a.ref, 'independent assessment')
+    }
     for (const id of dupes(p.incorrect.map((x) => x.id))) error(`incorrect implementation "${id}" is listed twice`)
     const named = new Set(p.acceptance.flatMap((a) => a.tests))
     for (const x of p.incorrect)

@@ -425,6 +425,14 @@ export default defineProject({
     { id: 'dedupe-by-order', mistake: 'Duplicates are recognised by order id, so a cancellation is skipped as a duplicate of the placement.', rejectedBy: ['ConsumerTest.appliesEveryEventOfTheSameOrder', 'EndToEndTest.keepsTheOrderOfEachOrdersEvents'] },
     { id: 'poison-retried-forever', mistake: 'Every listener failure is retried without limit, so a poison message blocks its partition.', rejectedBy: ['EndToEndTest.movesAPoisonMessageAsideAndKeepsGoing'] },
   ],
+  assessment: [
+    { kind: 'recall', ref: { kind: 'question', id: 'kafka-producers-001' }, why: 'The producer settings that keep acknowledged writes through a broker failure.' },
+    { kind: 'mechanism', ref: { kind: 'question', id: 'kafka-operations-005' }, why: 'The path of an event through a CDC-based outbox, the alternative to your polling relay.' },
+    { kind: 'implementation', ref: { kind: 'exercise', id: 'exercise-sql-upsert-counters' }, why: 'INSERT … ON CONFLICT in the Code Lab: making a write safe to repeat, the database half of an idempotent consumer.' },
+    { kind: 'diagnosis', ref: { kind: 'incident', id: 'incident-kafka-duplicate-processing' }, why: 'Customers charged twice: diagnose duplicate processing from production evidence.' },
+    { kind: 'trade-off', ref: { kind: 'question', id: 'kafka-consumers-002' }, why: 'Choosing a mechanism to reduce rebalance disruption, and what each costs.' },
+    { kind: 'transfer', ref: { kind: 'design', id: 'design-event-driven-ecommerce' }, why: 'Outbox, idempotent consumers and ordering across a whole event-driven system.' },
+  ],
   resources: [
     { ref: { kind: 'visualizer', id: 'kafka-consumer-groups' }, why: 'Assignment, offset commits and rebalancing, which decide what is redelivered.' },
     { ref: { kind: 'design', id: 'design-idempotency-service' }, why: 'Idempotency for retried requests and redelivered messages as a system design scenario.' },
@@ -508,7 +516,7 @@ export default defineProject({
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings and re-ran all artifacts. Fixes not re-reviewed. Kafka design, Spring Kafka error handling, Debezium outbox and microservices.io pages fetched. No human review.',
-    fingerprint: '5a19dac370a93da7',
+      'A second model read the specification, artifacts and incorrect variants without running them; the coordinator fixed its findings and re-ran all artifacts. Fixes not re-reviewed. Kafka design, Spring Kafka error handling, Debezium outbox and microservices.io pages fetched. No human review. The independent assessment list was added on 2026-12-11 and checked by a second model, findings fixed.',
+    fingerprint: 'b65491f24d989f13',
   },
 })

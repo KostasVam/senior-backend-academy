@@ -21,6 +21,7 @@ import { Badge, Button, Callout, Card, EmptyState, Field, Input, PageHeader, Tex
 import { ReviewLine } from '@/features/explorer/ComparisonPages'
 import { hoursLabel, PROJECT_LANGUAGE_LABEL, PROJECT_LEVEL_LABEL, STAGE_STATUS_LABEL } from './labels'
 import { AcceptanceView, RecordsView, ReviewView, SetupView, StageView, type Apply } from './ProjectPanels'
+import { AssessmentView } from './ReviewWorkbench'
 
 const VIEWS = [
   { id: 'overview', label: 'Overview' },
@@ -29,6 +30,7 @@ const VIEWS = [
   { id: 'acceptance', label: 'Acceptance' },
   { id: 'records', label: 'Test runs and records' },
   { id: 'review', label: 'Review and interview' },
+  { id: 'assessment', label: 'Independent assessment' },
 ] as const
 type View = (typeof VIEWS)[number]['id']
 /** Views that only make sense once the learner has a workspace. */
@@ -70,7 +72,7 @@ function ProjectBody({ project }: { project: Project }) {
   }, [project])
   const current = stage ?? order.find((s) => !s.optional) ?? order[0]!
   const answered = useMemo(() => {
-    const ids = new Set(project.stages.flatMap((s) => s.questions))
+    const ids = new Set([...project.stages.flatMap((s) => s.questions), ...project.assessment.map((a) => a.ref.id)])
     return new Set(attempts.filter((a) => ids.has(a.itemId)).map((a) => a.itemId))
   }, [attempts, project])
 
@@ -125,7 +127,7 @@ function ProjectBody({ project }: { project: Project }) {
         ))}
       </nav>
 
-      {view === 'overview' && <Overview project={project} ws={ws} apply={apply} go={go} />}
+      {view === 'overview' && <Overview project={project} ws={ws} apply={apply} go={go} answered={answered} />}
       {view === 'setup' && <SetupView project={project} ws={ws} apply={apply} />}
       {view === 'stages' && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
@@ -158,16 +160,53 @@ function ProjectBody({ project }: { project: Project }) {
       {view === 'acceptance' && <AcceptanceView project={project} ws={ws} apply={apply} />}
       {view === 'records' && ws && <RecordsView project={project} ws={ws} apply={apply} />}
       {view === 'review' && ws && <ReviewView project={project} ws={ws} apply={apply} />}
+      {view === 'assessment' && <AssessmentView project={project} content={content} answered={answered} />}
     </div>
   )
 }
 
-function Overview({ project, ws, apply, go }: { project: Project; ws: ProjectWorkspace | undefined; apply: Apply; go: (v: View, stage?: string) => void }) {
+function Overview({
+  project,
+  ws,
+  apply,
+  go,
+  answered,
+}: {
+  project: Project
+  ws: ProjectWorkspace | undefined
+  apply: Apply
+  go: (v: View, stage?: string) => void
+  answered: ReadonlySet<string>
+}) {
   const content = useContent()
   const concept = (id: string) => content.knowledgeById.get(id)
+  const assessed = project.assessment.filter((a) => answered.has(a.ref.id)).length
   return (
     <div className="space-y-4">
       <WorkspaceCard project={project} ws={ws} apply={apply} go={go} />
+      <Card className="space-y-2 p-5">
+        <h2 className="text-base font-semibold">Three different things this page shows</h2>
+        <dl className="space-y-2 text-[13px]">
+          <div>
+            <dt className="font-medium">The Academy's reference, tested by its own runs</dt>
+            <dd className="text-muted">The supplied starter and reference were built and tested by the Academy's verification command, and again in CI on Ubuntu whenever project files change. That says nothing about your code.</dd>
+          </div>
+          <div>
+            <dt className="font-medium">Your implementation, as you report it</dt>
+            <dd className="text-muted">Stages, acceptance results, test runs and experiments are your reports. The Academy cannot see your code and verifies none of it.</dd>
+          </div>
+          <div>
+            <dt className="font-medium">Your knowledge, tested away from your code</dt>
+            <dd className="text-muted">
+              Only answers to questions, exercises, designs and incidents count as evidence. {assessed} of {project.assessment.length} items of this project's{' '}
+              <button type="button" className="text-accent underline underline-offset-2" onClick={() => go('assessment')}>
+                independent assessment
+              </button>{' '}
+              attempted.
+            </dd>
+          </div>
+        </dl>
+      </Card>
       <Card className="space-y-3 p-5">
         <h2 className="text-base font-semibold">Why this project</h2>
         <RichText text={project.purpose} className="text-sm" />

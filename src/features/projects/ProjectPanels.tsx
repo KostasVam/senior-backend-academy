@@ -23,7 +23,6 @@ import {
   reportAcceptance,
   revealHint,
   secretWarnings,
-  setInterviewNote,
   setStageNote,
   setStageStatus,
   stageState,
@@ -50,6 +49,9 @@ import { References } from '@/ui/question/Feedback'
 import { Badge, Button, Callout, Card, CardHeader, Checkbox, Collapsible, Field, Input, Select, Textarea } from '@/ui/primitives'
 import { DecisionBody, DecisionForm } from '@/features/lab/studio/DecisionsPanel'
 import { ACCEPTANCE_REPORT_LABEL, STAGE_STATUS_LABEL } from './labels'
+import { resourceTitle } from './resourceTitle'
+import { DecisionDownloads, DefenceCard, ExperimentFields, ExperimentRecord, PortfolioCard, RubricList } from './ReviewWorkbench'
+import { FINDING_KINDS, findingKind, RUBRIC, type FindingKind } from '@/domain/projects/review'
 
 /**
  * Applies a change to the workspace, optionally recording learning events with it. A discrete
@@ -65,27 +67,6 @@ const STATUS_EVENT: Partial<Record<ProjectStageStatus, LearningEventType>> = {
   'in-progress': 'project-stage-started',
   'implementation-reported': 'project-stage-implemented',
   finished: 'project-stage-implemented',
-}
-
-/** A title for a resource reference, from the loaded content. */
-function resourceTitle(content: ContentIndex, ref: ResourceRef): string {
-  const found =
-    ref.kind === 'lesson'
-      ? content.lessonById.get(ref.id)?.title
-      : ref.kind === 'visualizer'
-        ? content.visualizers.find((v) => v.id === ref.id)?.title
-        : ref.kind === 'exercise'
-          ? content.exerciseById.get(ref.id)?.title
-          : ref.kind === 'question'
-            ? content.questionById.get(ref.id)?.title
-            : ref.kind === 'design'
-              ? content.designById.get(ref.id)?.title
-              : ref.kind === 'incident'
-                ? content.incidentById.get(ref.id)?.title
-                : ref.kind === 'project'
-                  ? content.projectById.get(ref.id.split('/')[0] ?? '')?.title
-                  : undefined
-  return found ?? ref.id
 }
 
 export function ResourceList({ content, items }: { content: ContentIndex; items: readonly { ref: ResourceRef; why: string }[] }) {
@@ -698,7 +679,13 @@ function ObservationForm({
     <div className="space-y-3 rounded-md border border-line bg-surface-2 p-3">
       <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
         <Field label="Kind">
-          <Select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as ObservationDraft['kind'] })}>
+          <Select
+            value={draft.kind}
+            onChange={(e) => {
+              const { details: _d, metrics: _m, scope: _s, ...rest } = draft
+              setDraft({ ...rest, kind: e.target.value as ObservationDraft['kind'] })
+            }}
+          >
             <option value="failure">Failure</option>
             <option value="performance">Performance</option>
           </Select>
@@ -725,10 +712,11 @@ function ObservationForm({
           </Select>
         </Field>
       )}
+      <ExperimentFields draft={draft} setDraft={setDraft} />
       {(
         [
-          ['expected', 'What you expected before running it'],
-          ['observed', 'What you observed (numbers, messages)'],
+          ['expected', draft.kind === 'performance' ? 'What you predicted before running it' : 'Expected behaviour'],
+          ['observed', draft.kind === 'performance' ? 'What you measured (numbers, with units)' : 'Actual observed behaviour'],
           ['explanation', 'Your explanation'],
         ] as const
       ).map(([k, label]) => (
@@ -869,7 +857,10 @@ export function RecordsView({ project, ws, apply }: { project: Project; ws: Proj
         </div>
       </Card>
       <Card>
-        <CardHeader title="Observations" description="Failure and performance experiments: what you expected, what happened and why." />
+        <CardHeader
+          title="Experiments"
+          description="Failure and performance experiments in a structured format: the state before, the hypothesis, what you did, what happened and why. Self-reported: the Academy does not read logs or measure anything."
+        />
         <div className="space-y-3 p-4">
           <ObservationForm project={project} apply={apply} />
           {ws.observations.length > 0 && (
@@ -887,10 +878,11 @@ export function RecordsView({ project, ws, apply }: { project: Project; ws: Proj
                       Remove
                     </Button>
                   </div>
+                  <ExperimentRecord o={o} />
                   {(
                     [
-                      ['Expected', o.expected],
-                      ['Observed', o.observed],
+                      [o.kind === 'performance' ? 'Predicted' : 'Expected', o.expected],
+                      [o.kind === 'performance' ? 'Measured' : 'Observed', o.observed],
                       ['Explanation', o.explanation],
                     ] as const
                   )
@@ -912,7 +904,8 @@ export function RecordsView({ project, ws, apply }: { project: Project; ws: Proj
           title="Decision records"
           description="The same records as the System Design Studio: context, options, why one won, what it costs and when to revisit it. A revision supersedes a decision and both stay visible."
         />
-        <div className="p-4">
+        <div className="space-y-4 p-4">
+          <DecisionDownloads project={project} ws={ws} />
           <ProjectDecisions ws={ws} apply={apply} />
         </div>
       </Card>
@@ -927,17 +920,26 @@ function FindingForm({ project, initial, onSave, onCancel }: { project: Project;
   const [error, run] = useError()
   return (
     <div className="space-y-3 rounded-md border border-line bg-surface-2 p-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Dimension">
-          <Select value={draft.dimension} onChange={(e) => setDraft({ ...draft, dimension: e.target.value })}>
-            {project.selfReview.map((r) => (
-              <option key={r.dimension} value={r.dimension}>
-                {r.dimension}
+      <div className="grid gap-3 sm:grid-cols-4">
+        <Field label="Kind">
+          <Select value={findingKind(draft)} onChange={(e) => setDraft({ ...draft, kind: e.target.value as FindingKind })}>
+            {Object.entries(FINDING_KINDS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.label}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Severity">
+        <Field label="Dimension">
+          <Select value={draft.dimension} onChange={(e) => setDraft({ ...draft, dimension: e.target.value })}>
+            {project.selfReview.map((r) => (
+              <option key={r.dimension} value={r.dimension}>
+                {RUBRIC[r.dimension].label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Severity" hint={findingKind(draft) === 'concern' ? undefined : 'Applies to concerns.'}>
           <Select value={draft.severity} onChange={(e) => setDraft({ ...draft, severity: e.target.value as FindingDraft['severity'] })}>
             <option value="note">Note</option>
             <option value="minor">Minor</option>
@@ -971,29 +973,33 @@ function FindingForm({ project, initial, onSave, onCancel }: { project: Project;
   )
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 export function ReviewView({ project, ws, apply }: { project: Project; ws: ProjectWorkspace; apply: Apply }) {
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  const blank: FindingDraft = { dimension: project.selfReview[0]?.dimension ?? 'correctness', severity: 'minor', status: 'open', text: '', resolution: '' }
+  const blank: FindingDraft = { kind: 'concern', dimension: project.selfReview[0]?.dimension ?? 'correctness', severity: 'minor', status: 'open', text: '', resolution: '' }
+  const count = (k: FindingKind) => ws.review.filter((f) => findingKind(f) === k).length
+  const dimensionLabel = (d: string) => (d in RUBRIC ? RUBRIC[d as keyof typeof RUBRIC].label : d)
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader
           title="Self-review"
-          description="Review your own code against these prompts and record findings. There is no score: the findings and what you did about them are the result."
+          description="Review your own code against the dimensions this project selects, and record strengths, concerns and improvements. There is no score: the findings and what you did about them are the result."
         />
         <div className="space-y-3 p-4">
-          <ul className="space-y-2 text-[13px]">
-            {project.selfReview.map((r) => (
-              <li key={r.dimension}>
-                <span className="font-medium capitalize">{r.dimension.replace('-', ' ')}: </span>
-                {r.prompts.join(' ')}
-              </li>
-            ))}
-          </ul>
+          <RubricList project={project} />
+          {ws.review.length > 0 && (
+            <p className="text-[13px] text-muted" role="status">
+              {plural(count('strength'), 'strength')}, {plural(ws.review.filter((f) => findingKind(f) === 'concern' && f.status === 'open').length, 'open concern')},{' '}
+              {plural(count('improvement'), 'recommended improvement')}.
+            </p>
+          )}
           {ws.review.length > 0 && (
             <ul className="space-y-2">
-              {ws.review.map((f) =>
-                editing === f.id ? (
+              {ws.review.map((f) => {
+                const kind = findingKind(f)
+                return editing === f.id ? (
                   <li key={f.id}>
                     <FindingForm
                       project={project}
@@ -1008,9 +1014,14 @@ export function ReviewView({ project, ws, apply }: { project: Project; ws: Proje
                 ) : (
                   <li key={f.id} className="rounded-md border border-line p-3 text-[13px]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge>{f.dimension}</Badge>
-                      <Badge tone={f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : 'neutral'}>{f.severity}</Badge>
-                      <Badge tone={f.status === 'open' ? 'accent' : 'ok'}>{f.status === 'accepted' ? 'accepted as is' : f.status}</Badge>
+                      <Badge tone={kind === 'strength' ? 'ok' : kind === 'improvement' ? 'info' : 'warn'}>{FINDING_KINDS[kind].label}</Badge>
+                      <Badge>{dimensionLabel(f.dimension)}</Badge>
+                      {kind === 'concern' && (
+                        <>
+                          <Badge tone={f.severity === 'major' ? 'bad' : f.severity === 'minor' ? 'warn' : 'neutral'}>{f.severity}</Badge>
+                          <Badge tone={f.status === 'open' ? 'accent' : 'ok'}>{f.status === 'accepted' ? 'accepted as is' : f.status}</Badge>
+                        </>
+                      )}
                       <span className="ml-auto flex gap-1">
                         <Button size="sm" variant="ghost" onClick={() => setEditing(f.id)} aria-label="Edit the finding">
                           Edit
@@ -1023,8 +1034,8 @@ export function ReviewView({ project, ws, apply }: { project: Project; ws: Proje
                     <p className="mt-1 whitespace-pre-wrap">{f.text}</p>
                     {f.resolution && <p className="mt-1 whitespace-pre-wrap text-muted">{f.resolution}</p>}
                   </li>
-                ),
-              )}
+                )
+              })}
             </ul>
           )}
           {editing === 'new' ? (
@@ -1044,33 +1055,8 @@ export function ReviewView({ project, ws, apply }: { project: Project; ws: Proje
           )}
         </div>
       </Card>
-      <Card>
-        <CardHeader title="Interview defence" description="Answer aloud or in writing first, then compare with the points to consider." />
-        <ul className="space-y-4 p-4">
-          {project.interview.map((q) => (
-            <li key={q.id} className="space-y-1.5 text-[13px]">
-              <p className="font-medium">{q.prompt}</p>
-              <Textarea
-                rows={3}
-                aria-label={`Your answer: ${q.prompt}`}
-                maxLength={PROJECT_LIMITS.note}
-                value={ws.interview[q.id] ?? ''}
-                onChange={(e) => {
-                  const text = e.target.value
-                  apply((w) => setInterviewNote(w, q.id, text, now()), [], true)
-                }}
-              />
-              <Collapsible title="Points to consider">
-                <ul className="list-disc pl-5">
-                  {q.considerations.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              </Collapsible>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <DefenceCard project={project} ws={ws} apply={apply} />
+      <PortfolioCard ws={ws} apply={apply} />
       <Card className="space-y-3 p-5">
         <h2 className="text-base font-semibold">Discussion</h2>
         {project.discussion.map((d) => (

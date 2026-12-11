@@ -250,6 +250,19 @@ export const ProjectWorkspaceSchema = z.object({
         expected: Note,
         observed: Note,
         explanation: Note,
+        scope: z.enum(['microbenchmark', 'load-test', 'production']).optional(),
+        details: z.record(z.string().max(40), Note).optional(),
+        metrics: z
+          .array(
+            z.object({
+              name: Short,
+              unit: z.string().max(40),
+              predicted: z.number().finite().optional(),
+              measured: z.number().finite().optional(),
+            }),
+          )
+          .max(20)
+          .optional(),
         createdAt: Timestamp,
         updatedAt: Timestamp,
       }),
@@ -259,6 +272,7 @@ export const ProjectWorkspaceSchema = z.object({
     .array(
       z.object({
         id: z.string().min(1),
+        kind: z.enum(['strength', 'concern', 'improvement']).optional(),
         dimension: z.string().max(40),
         severity: z.enum(['note', 'minor', 'major']),
         text: Note,
@@ -271,6 +285,7 @@ export const ProjectWorkspaceSchema = z.object({
     .max(500),
   interview: z.record(z.string(), Note),
   repositoryUrl: z.string().max(500).optional(),
+  portfolio: z.array(z.string().max(40)).max(40).optional(),
   referenceViewedAt: Timestamp.optional(),
   startedAt: Timestamp,
   updatedAt: Timestamp,
