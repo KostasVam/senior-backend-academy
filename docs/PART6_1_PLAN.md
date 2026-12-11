@@ -1,0 +1,85 @@
+# Part 6.1 plan: local-first cloud sync and data protection
+
+## Basis
+
+| | |
+| --- | --- |
+| Baseline release | `v3.0.0`, tagged at `4620e81` |
+| Part 6 closure commit | `9a4883a` |
+| Data version | 5 |
+| Design | `docs/SYNC_ARCHITECTURE.md` |
+| Threat model | `docs/SYNC_THREAT_MODEL.md` |
+
+## Owner decisions (2026-12-11)
+
+- **Local Supabase in Docker.** Tests run against a local Supabase started with the Supabase
+  CLI, on this machine and in a CI job. Production is never contacted by tests. Other Docker
+  containers on the machine are never touched.
+- **Pushes.** Each work package is pushed to `main` once its checks pass, and its CI run is
+  confirmed.
+- **Production deferred.** The production Supabase project and the GitHub OAuth app will be
+  created by the owner later, following `docs/CLOUD_SYNC_SETUP.md`. Until then the deployed site
+  has no sync configuration and stays local-only. Part 6.1 ends "ready for configuration", not
+  "production sync working".
+- **Release.** No release tag without the owner's approval. The proposed version is `v3.1.0`.
+
+## Provider facts checked at P6.1.0 (2026-12-11)
+
+| Topic | Fact | Source |
+| --- | --- | --- |
+| Keys | The publishable key (`sb_publishable_…`) acts as `anon`, and RLS applies. It is the only key for the frontend. Secret keys (`sb_secret_…`, the replacement for `service_role`) bypass RLS and are refused from browsers. Legacy `anon` and `service_role` keys are to be deprecated in early 2027. | supabase.com/docs/guides/api/api-keys |
+| Client | `@supabase/supabase-js` is on major version 2 (2.120.0). PKCE uses `flowType: 'pkce'`, the code comes back as `?code=`, it is single use and valid for 5 minutes, and the verifier is kept in local storage. | npm registry; supabase.com/docs/guides/auth/sessions/pkce-flow |
+| Redirects | The allow list takes exact URLs or globs, and the documentation recommends exact URLs in production. | supabase.com/docs/guides/auth/redirect-urls |
+| GitHub scopes | The documentation does not state the default scopes. **Unconfirmed:** to be checked on the real consent screen when the owner configures the OAuth app. The Academy requests no extra scopes. | supabase.com/docs/guides/auth/social-login/auth-github |
+| User deletion | The documented route is `auth.admin.deleteUser()` from trusted server code. Deleting a user removes their sessions and refresh tokens, but issued access tokens stay valid until they expire. A `security definer` SQL function that deletes from `auth.users` is **not** a documented pattern, so P6.1.7 must test it locally or fall back to an owner-assisted deletion. | supabase.com/docs/guides/auth/managing-user-data |
+| Free plan | 500 MB database, 5 GB egress, 50,000 monthly active users, 2 active projects. A project pauses after 1 week of inactivity. No automatic backups or point-in-time recovery. | supabase.com/pricing |
+| Auth rate limits | Per IP: token grants (refresh and PKCE) 150 per 5 minutes; sign-ins 30 per 5 minutes. No documented PostgREST rate limit. | supabase.com/docs/guides/auth/rate-limits |
+| Default grants | New `public` tables are currently granted to `anon` and `authenticated` by default, and an opt-in change has been announced. Migrations therefore revoke the defaults and grant explicitly. | supabase.com/docs/guides/api/securing-your-api |
+| EU regions | eu-central-1 (Frankfurt), eu-west-1 (Ireland), eu-west-3 (Paris) and eu-north-1 (Stockholm). The generic "Europe" choice may place the project in London or Zurich. | supabase.com/docs/guides/platform/regions |
+| CI | `supabase/setup-cli@v3`. Local ports: API 54321, database 54322, Studio 54323. | github.com/supabase/setup-cli; supabase.com/docs/guides/local-development/cli/config |
+
+These facts were gathered by a model from the provider's documentation on the date above. They
+can change, and `docs/CLOUD_SYNC_SETUP.md` asks the owner to check them again.
+
+## Work packages
+
+| Package | Content | Status |
+| --- | --- | --- |
+| P6.1.0 | Baseline audit, architecture, threat model, this plan | Done |
+| P6.1.1 | Pure sync domain: three-way merge, tombstones, settings split, envelope; unit and property tests | Done |
+| P6.1.2 | Profiles, `sync` store (IndexedDB structure version 4), generation counter, tombstones on delete, export unchanged | |
+| P6.1.3 | `supabase/` config, migrations, RLS, RPCs, pgTAP and integration tests, CI job | |
+| P6.1.4 | Code Lab runner document, message validation, extended isolation probes (Chromium and Firefox). **Gate before authentication.** | |
+| P6.1.5 | Lazy client, GitHub OAuth with PKCE, callback, first-sign-in profile choice, sign-out, expiry | |
+| P6.1.6 | Sync engine: pull and push with compare-and-swap, scheduling, retry, locks, cross-tab reload, conflicts persisted | |
+| P6.1.7 | Backups, restore, reset (epoch), deletion, import into a synced profile | |
+| P6.1.8 | Cloud Sync settings, onboarding, indicator, conflict review, error states, accessibility | |
+| P6.1.9 | Multi-device end-to-end scenarios A–L, security regression, performance, Firefox, storage measurements | |
+| P6.1.10 | Setup guide, privacy notice, README, `SECURITY.md`, backlog, roadmap, `docs/PART6_1_REPORT.md`, release proposal | |
+
+## P6.1.1 decisions
+
+**Attempts and events.** These are treated as append-mostly, not strictly immutable. The baseline
+audit found three paths that write an attempt again under the same id:
+- adding a recall self-rating;
+- re-scoring a design;
+- incident scoring.
+
+With a common base, the side that changed wins. Without one, a copy that only adds fields wins.
+Any other difference is an integrity conflict that keeps both copies. An ordinary merge never
+removes an attempt or an event.
+
+**Tombstones.** A tombstone carries a content hash, so the merge never needs device clocks.
+- A stale copy (same id, same content) is not restored.
+- New work under a reused id (a design started again) is kept.
+
+**Shared settings.** `plan`, `interviewDate`, `dailyReviewCap`, `activeTrackId` and `recallFirst`
+are shared across devices. Everything else stays on the device, including settings added later
+until they are listed.
+
+**Conflicts.** The merge result keeps this device's copy, or the edited copy for delete against
+edit. The conflict holds the other copy and a proposed combination of the compatible changes.
+
+## Continuation point
+
+The next package is P6.1.2.
