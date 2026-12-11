@@ -1,0 +1,182 @@
+{
+  "accessed": "2026-12-11",
+  "note": "Provenance for the Part 6.2 competency framework. Every source below was read at the stated URL on the access date, except where status says otherwise. The framework paraphrases and synthesizes; it reproduces no framework text beyond short attributed phrases.",
+  "sources": [
+    {
+      "id": "gitlab-backend",
+      "organization": "GitLab Inc.",
+      "title": "Dev Career Framework: Senior Backend Engineer; Dev Career Framework: Staff Backend Engineer (The GitLab Handbook)",
+      "urls": [
+        "https://handbook.gitlab.com/handbook/engineering/careers/matrix/development/dev/backend/senior/",
+        "https://handbook.gitlab.com/handbook/engineering/careers/matrix/development/dev/backend/staff/"
+      ],
+      "version": "Senior page last modified 2026-12-09 (commit bdbb673c); Staff page last modified 2024-06-27 (commit 46417d02)",
+      "status": "read",
+      "method": "Page HTML downloaded and the main content extracted as text. The automated page reader returned only site navigation, so it was not relied on.",
+      "sections": ["Leadership Competencies", "Technical Competencies", "Values Alignment"],
+      "supports": [
+        "Senior: delivers under unclear requirements within the team's context, leads architecture discussions, reviews across stages, debugs production issues across services and stack levels, coaches and mentors",
+        "Staff: domain expert who represents the team to other teams, decomposes complex requirements into small deliverables, takes part in the architecture design process as directly responsible individual, considers the longer term beyond immediate needs, improves engineering standards and tooling"
+      ],
+      "limitations": "Company-specific (stage, group and maintainer structure; dogfooding of GitLab itself). The Staff page is older than the Senior page. The engineering-wide framework index page was not separately extracted.",
+      "licence": "The page footer shows a Creative Commons BY-SA 4.0 badge. Used here only as a paraphrased reference."
+    },
+    {
+      "id": "monzo-framework",
+      "organization": "Monzo Bank",
+      "title": "Engineering Progression Framework v4.0",
+      "urls": ["https://monzo.com/documents/engineering-progression-framework-v4-0.pdf"],
+      "version": "v4.0, status Live, last updated 13/02/2025",
+      "status": "read",
+      "method": "PDF linked from the Monzo interview post; text extracted locally (26 pages). progression.monzo.com redirects to the careers page.",
+      "sections": ["Initial remarks", "Impact", "Behaviours", "Senior Engineers (shapes)", "Senior Engineer (Level 50)", "Staff Engineer (Level 60)", "Senior Staff / Principal Engineer (Levels 70/80)", "Distinguished Engineer (Level 90)"],
+      "supports": [
+        "Impact is the main driver of progression and scope is an additional measure; levels are cumulative",
+        "Explicitly rejects checkbox levelling and numeric levelling calculations",
+        "Senior engineers come in shapes: tech lead, domain expert, and productive project lead; Senior and tech lead are not synonymous",
+        "Scope ladder: task, project or feature, large or complex projects, large projects with impact across an area (Staff), collective or discipline (Senior Staff / Principal), company (Distinguished)",
+        "Staff: owns ill-defined, ambiguous projects; safe rollout through incremental releases and monitoring; understands impact on connected systems; holds the technical bar for an area; represents the company to external stakeholders such as auditors and regulators"
+      ],
+      "limitations": "Single company (a UK bank, so regulatory work is prominent). At Monzo, Staff is scoped to an area with influence beginning across the business; multi-team, collective-wide architecture is Senior Staff and above. The document says it needs a manager's interpretation.",
+      "licence": "No reuse licence stated in the document. Used only as a paraphrased reference; no text reproduced beyond short phrases."
+    },
+    {
+      "id": "monzo-interview",
+      "organization": "Monzo Bank (David Goddard, Suhail Patel)",
+      "title": "Demystifying the Senior Staff+ Engineering interview process",
+      "urls": ["https://monzo.com/blog/demystifying-the-senior-staff-engineering-interview-process"],
+      "version": "Published 2 May 2025",
+      "status": "read",
+      "sections": ["Initial call", "Coding", "Systems design", "Behavioural", "Impact and leadership"],
+      "supports": [
+        "Staff+ interviews probe the scope, ambiguity and ambition of past achievements, influence over broad stakeholder groups, and strategic thinking",
+        "Systems design values first-principles reasoning over memorized answers, with more depth on scalability, testing and security for Senior Staff+",
+        "Interviews assess rehearsable reasoning and past evidence; they are not the job itself"
+      ],
+      "limitations": "Interview process of one company at Senior Staff+ level; says nothing about the Senior level. Accurate as of publication only.",
+      "licence": "No reuse licence stated."
+    },
+    {
+      "id": "sfia-9",
+      "organization": "SFIA Foundation",
+      "title": "SFIA 9: Levels of responsibility; Browsing SFIA; skill pages SWDN, PROG, ARCH, SLEN, SCTY; licensing page",
+      "urls": [
+        "https://sfia-online.org/en/sfia-9/responsibilities",
+        "https://sfia-online.org/en/sfia-9/the-sfia-framework",
+        "https://sfia-online.org/en/sfia-9/responsibilities/generic-attributes-business-skills-behaviours",
+        "https://sfia-online.org/en/sfia-9/skills/software-design",
+        "https://sfia-online.org/en/sfia-9/skills/programming-software-development",
+        "https://sfia-online.org/en/sfia-9/skills/solution-architecture",
+        "https://sfia-online.org/en/sfia-9/skills/systems-software-lifecycle-engineering",
+        "https://sfia-online.org/en/sfia-9/skills/information-security",
+        "https://sfia-online.org/en/about-sfia/licensing-sfia"
+      ],
+      "version": "SFIA 9, published October 2024 (SFIA 10 in consultation)",
+      "status": "read",
+      "sections": ["Generic attributes: autonomy, influence, complexity, knowledge, and business skills and behavioural factors", "Levels 4 Enable, 5 Ensure/advise, 6 Initiate/influence", "Skill level descriptions for the five skills listed"],
+      "supports": [
+        "Seniority is described by generic attributes (autonomy, influence, complexity, knowledge) independent of job titles",
+        "Level 5 owns significant outcomes and contributes to standards; level 6 sets organisation-wide policy and principles",
+        "Skills are defined only at the levels where they apply (solution architecture starts at level 4)"
+      ],
+      "limitations": "Skills framework for the whole IT profession, not an engineering ladder; no mapping to job titles. Any mapping of levels 4, 5 and 6 to mid, senior and lead/staff is this audit's inference. The functional testing, availability, incident management and enterprise architecture skill pages were not read.",
+      "licence": "All use of SFIA is under licence. Free for personal career development and most internal use; copying, redistribution and use for certification or in products need written authorization. Therefore: no SFIA text, level descriptions or skill codes are reproduced or mapped item by item in this audit; SFIA is cited only for the idea of generic attributes."
+    },
+    {
+      "id": "staffeng",
+      "organization": "Will Larson (StaffEng)",
+      "title": "StaffEng home; Staff archetypes; What do Staff engineers actually do?",
+      "urls": [
+        "https://staffeng.com/",
+        "https://staffeng.com/guides/staff-archetypes",
+        "https://staffeng.com/guides/what-do-staff-engineers-actually-do/"
+      ],
+      "version": "No publication dates shown; footer copyright 2025",
+      "status": "read",
+      "sections": ["Four archetypes: Tech Lead, Architect, Solver, Right Hand", "Shared work: technical direction, mentorship and sponsorship, providing engineering perspective, exploration, being glue"],
+      "supports": [
+        "Staff is a role shaped by the organization, not only a skill level; companies emphasize different archetypes",
+        "Staff work includes setting and editing technical direction, sponsorship, exploration of ambiguous problems and invisible glue work; coding is reduced but rarely zero",
+        "Staff is an alternative to management, not a form of it"
+      ],
+      "limitations": "One author's synthesis from interviews, mostly with engineers at US technology companies; self-described as aiming to be useful rather than complete.",
+      "licence": "Pages show copyright Will Larson; no open licence stated on the pages read. Paraphrased only."
+    },
+    {
+      "id": "dropbox-ladder",
+      "organization": "Dropbox",
+      "title": "Dropbox Engineering Career Framework: Software Engineer IC4, IC5, IC6",
+      "urls": ["https://dropbox.github.io/dbx-career-framework/"],
+      "version": "Guideline version v2.9.1 (no date shown)",
+      "status": "read (IC4, IC5 and IC6 software engineer pages)",
+      "sections": ["Level expectations: scope, collaborative reach, impact levers", "Core: Results, Direction, Talent, Culture", "Craft: code fluency, software design, architecture design, technical strategy, business acumen"],
+      "supports": [
+        "IC4 (closest to a senior level, not labelled so): autonomous delivery for a team or system, owning on-call playbooks, declaring incidents, reducing toil",
+        "IC5 Staff: multi-year, multi-team technical strategy; build versus buy; designing under heavy ambiguity",
+        "Code fluency expectations stop rising after IC4; growth beyond is in scope and strategy"
+      ],
+      "limitations": "One company's ladder. At Dropbox, Staff already means multi-team strategy, which differs from Monzo, where that scope begins at Senior Staff.",
+      "licence": "Not stated on the pages read. Paraphrased only."
+    },
+    {
+      "id": "google-sre-book",
+      "organization": "Google (O'Reilly Media)",
+      "title": "Site Reliability Engineering: table of contents",
+      "urls": ["https://sre.google/sre-book/table-of-contents/"],
+      "version": "Copyright 2017",
+      "status": "table of contents read; chapter bodies not read",
+      "sections": ["3 Embracing Risk", "4 Service Level Objectives", "6 Monitoring Distributed Systems", "10 Practical Alerting", "11-14 On-call, troubleshooting, emergency response, managing incidents", "15 Postmortem Culture", "21 Handling Overload", "22 Addressing Cascading Failures", "26 Data Integrity"],
+      "supports": ["Topic boundaries for the reliability and production engineering families"],
+      "limitations": "Only the chapter list was verified; detailed chapter content is not cited as verified. Google-centric, 2017.",
+      "licence": "CC BY-NC-ND 4.0 as stated on the site. Cited and linked only."
+    },
+    {
+      "id": "google-eng-practices",
+      "organization": "Google",
+      "title": "Google Engineering Practices Documentation (Code Review Guidelines)",
+      "urls": ["https://google.github.io/eng-practices/"],
+      "version": "No date shown",
+      "status": "landing page read; sub-pages not read",
+      "sections": ["The Code Reviewer's Guide", "The Change Author's Guide"],
+      "supports": ["Code review as a two-sided competency (reviewer and author)"],
+      "limitations": "Landing page only.",
+      "licence": "CC BY 3.0 as stated."
+    },
+    {
+      "id": "owasp-asvs-5",
+      "organization": "OWASP",
+      "title": "Application Security Verification Standard 5.0.0",
+      "urls": ["https://asvs.owasp.org/", "https://github.com/OWASP/ASVS/tree/master/5.0/en"],
+      "version": "5.0.0, published 30 May 2025",
+      "status": "project page read; chapter list read from the repository file names",
+      "sections": ["V1 Encoding and Sanitization", "V2 Validation and Business Logic", "V4 API and Web Service", "V6 Authentication", "V7 Session Management", "V8 Authorization", "V9 Self-contained Tokens", "V10 OAuth and OIDC", "V11 Cryptography", "V13 Configuration", "V14 Data Protection", "V15 Secure Coding and Architecture", "V16 Security Logging and Error Handling"],
+      "supports": ["Topic boundaries for the security family"],
+      "limitations": "Requirement texts were not read; only chapter boundaries are used. Web application and service security only.",
+      "licence": "CC BY-SA 4.0 badge on the project page."
+    },
+    {
+      "id": "nist-ssdf",
+      "organization": "NIST (Souppaya, Scarfone, Dodson)",
+      "title": "SP 800-218, Secure Software Development Framework (SSDF) Version 1.1",
+      "urls": ["https://csrc.nist.gov/pubs/sp/800/218/final"],
+      "version": "Final, February 2022",
+      "status": "landing page read; PDF text extracted locally",
+      "sections": ["Prepare the Organization (PO)", "Protect the Software (PS)", "Produce Well-Secured Software (PW)", "Respond to Vulnerabilities (RV)"],
+      "supports": ["Supply-chain, dependency and vulnerability-response competencies"],
+      "limitations": "Process-level practices for organizations, not individual skills.",
+      "licence": "Not stated on the landing page; NIST copyright terms were not read."
+    },
+    {
+      "id": "swebok-v4",
+      "organization": "IEEE Computer Society",
+      "title": "SWEBOK Guide v4",
+      "urls": ["https://www.computer.org/education/bodies-of-knowledge/software-engineering"],
+      "version": "unknown",
+      "status": "not accessible (HTTP 403 to automated access)",
+      "sections": [],
+      "supports": [],
+      "limitations": "Not read, so not cited for any content in this audit.",
+      "licence": "unknown"
+    }
+  ]
+}
