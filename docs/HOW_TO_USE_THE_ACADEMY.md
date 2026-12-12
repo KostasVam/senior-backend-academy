@@ -169,6 +169,32 @@ unaided. A reasonable cadence is one scenario a week, starting guided and moving
 The reference architecture stays hidden until you reveal it. Rate your own design against it
 honestly: design and incident work is self-assessed, and the app cannot check it.
 
+### How should the Production Incident Lab be used?
+
+Run an incident once its topic has some evidence. Each list entry shows what to prepare first
+(the lessons that link it, or the concepts it assumes), its simulated investigation budget, and
+whether it offers an optional leadership rehearsal. The budget is in simulated minutes, not a
+real duration.
+
+- **Running one.** Read the alert and the system context. Choose diagnostic steps: each costs
+  simulated minutes and reveals evidence. Write your own diagnosis before the candidate causes
+  appear. Then choose a mitigation, check whether service recovered, and choose a permanent fix.
+  The 100-point score (`/analytics/scoring`) has four phases: investigation (the steps you
+  took and the budget), root cause, mitigation and permanent fix. Your judgement of whether
+  service recovered is not scored.
+- **The notebook.** Keep your hypotheses there, with what supports or contradicts each and what
+  you will check next. It is saved with the run and shown back in the debrief. It is not scored.
+- **Debrief, leadership rehearsal and postmortem.** All three are optional and self-assessed:
+  - The debrief compares your path with one efficient path and explains each choice.
+  - The leadership rehearsal is offered on five incidents (retry storm, lease expiry, migration
+    lock queue, semantic schema break, stale reads after failover). You plan roles, estimate
+    impact, record decisions, draft updates for each audience and plan escalation, then compare
+    with the reference and a descriptive rubric.
+  - The blameless postmortem is saved with the run and is not scored.
+- **What leadership work does not do.** It never changes the incident score, attempts or
+  mastery. It is rehearsal on fictional scenarios, not evidence of professional incident
+  leadership, which only real incidents with real people can show.
+
 ### How frequently should mock interviews be attempted?
 
 There is no measured right number. A suggestion: while you are learning, one **Mock Interview** (30,
@@ -350,7 +376,7 @@ for the ordered stages. A specialization page's "Use as my learning goal" button
 | 6 | Spring and Hibernate | "Java backend engineering" stages "Spring and the web layer", "SQL and Hibernate persistence", "Testing services"; Project "Equipment API with Spring Boot and PostgreSQL" | Partly supported. Transaction propagation and the persistence context have dedicated lessons; the rest of Spring and Hibernate is practised through questions and incidents (`docs/BACKLOG.md`). Expect to read primary documentation alongside. |
 | 7 | SQL, transactions and database performance | "Database engineering" track; Goal "Database engineering"; Code Lab (SQL); lessons on relational model, normalization and indexes, transaction control; visualizer "transactions and isolation"; Incident "Postgres deadlocks" | Supported. |
 | 8 | Kafka and distributed systems | "Distributed systems and messaging" track; Goal "Distributed systems"; Kafka visualizers; Project "Reliable event pipeline"; lesson "messaging and Kafka" | Supported. |
-| 9 | Production engineering | "Production engineering" track; Goal "Production engineering"; Production Incident Lab (10 scenarios); Projects' failure and operate stages | Supported. |
+| 9 | Production engineering | "Production engineering" track; Goal "Production engineering"; Production Incident Lab (16 scenarios); Projects' failure and operate stages | Supported. |
 | 10 | Architecture and technical leadership | "Software architecture" track; Goal "Software architecture" then "Lead and staff engineering"; System Design Studio; Story Bank | Supported for reading and reasoning. Written leadership practice is limited (see workflow E). |
 | 11 | Engineering projects | Engineering Projects plus the Project block in Today | Supported, but Today does not choose the project for you or sequence projects with steps 4 to 9; you pick one per step. |
 | 12 | Advanced Staff-level practice | "Staff engineering extension"; Goal "Lead and staff engineering"; interview-mode Studio scenarios; mock interviews | Supported as practice; it makes no claim about being Staff-level. |

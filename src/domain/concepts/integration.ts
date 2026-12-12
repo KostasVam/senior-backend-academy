@@ -53,6 +53,34 @@ export function applicationsFor(v: Visualizer, conceptById: ReadonlyMap<string, 
 export const pathsUsing = (visualizerId: string, paths: readonly KnowledgePath[]): KnowledgePath[] =>
   paths.filter((p) => p.steps.some((s) => s.kind === 'visualizer' && s.ref === visualizerId))
 
+/** The registry concepts that assess an item, and their prerequisites that it does not assess itself. */
+function assessedConcepts(
+  kind: 'design' | 'incident',
+  id: string,
+  content: { knowledge: readonly Concept[]; knowledgeById: ReadonlyMap<string, Concept> },
+) {
+  const concepts = content.knowledge.filter((c) => c.assessments.some((a) => a.kind === kind && a.id === id))
+  const own = new Set(concepts.map((c) => c.id))
+  const prerequisites = [...new Set(concepts.flatMap((c) => c.prerequisites))]
+    .filter((p) => !own.has(p))
+    .map((p) => content.knowledgeById.get(p))
+    .filter((c) => c !== undefined)
+  return { concepts, prerequisites }
+}
+
+/**
+ * What to prepare before an incident, from start-up data only, for the incident list: the lessons that
+ * name it as a resource, and the prerequisites of the concepts it assesses. Incidents have no
+ * prerequisite field of their own; these links are the content's statement of what comes first.
+ */
+export function incidentPreparation<L extends LessonMeta>(
+  id: string,
+  content: { knowledge: readonly Concept[]; knowledgeById: ReadonlyMap<string, Concept>; lessons: readonly L[] },
+): { lessons: L[]; prerequisites: Concept[] } {
+  const lessons = content.lessons.filter((l) => l.resources.some((r) => r.kind === 'incident' && r.id === id))
+  return { lessons, prerequisites: assessedConcepts('incident', id, content).prerequisites }
+}
+
 /**
  * What a design scenario or incident connects to: the registry concepts it assesses, what to
  * know first (their prerequisites that it does not assess itself), simulations of those
@@ -68,12 +96,8 @@ export function labConnections(
     paths: readonly KnowledgePath[]
   },
 ) {
-  const concepts = content.knowledge.filter((c) => c.assessments.some((a) => a.kind === kind && a.id === id))
+  const { concepts, prerequisites } = assessedConcepts(kind, id, content)
   const own = new Set(concepts.map((c) => c.id))
-  const prerequisites = [...new Set(concepts.flatMap((c) => c.prerequisites))]
-    .filter((p) => !own.has(p))
-    .map((p) => content.knowledgeById.get(p))
-    .filter((c) => c !== undefined)
   const visualizers = content.visualizers.filter((v) => v.objectives.some((o) => own.has(o.concept)))
   const paths = content.paths.filter((p) => p.steps.some((s) => s.kind === kind && s.ref === id))
   return { concepts, prerequisites, visualizers, paths }

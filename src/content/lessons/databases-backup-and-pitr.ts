@@ -243,16 +243,19 @@ export default defineLessons([
       },
     ],
     completion: { attempt: ['recall-log', 'apply-recovery'] },
-    resources: [{ kind: 'primer', id: 'sre/incident-recovery' }],
+    resources: [
+      { kind: 'primer', id: 'sre/incident-recovery' },
+      { kind: 'incident', id: 'incident-stale-reads-after-failover' },
+    ],
     review: {
       status: 'reviewed',
       method: 'docs',
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '52929d86cc101cfa',
       limitations:
-        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: '4b78c4d38ff39a11',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

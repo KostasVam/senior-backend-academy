@@ -29,7 +29,15 @@ export type DesignMeta = Pick<SystemDesignScenario, 'id' | 'rev' | 'title' | 'su
   /** Ids only, for counts in lists. */
   injections: Pick<SystemDesignScenario['injections'][number], 'id'>[]
 }
-export type IncidentMeta = Pick<IncidentScenario, 'id' | 'rev' | 'title' | 'module' | 'subtopic' | 'difficulty' | 'tags' | 'budgetMinutes'> & { review: ReviewMeta; lab?: object | undefined }
+/**
+ * `lab` and `leadership` are present, as empty objects, when the full incident has them: lists can mark an
+ * enriched incident or an optional leadership rehearsal without loading the incident itself.
+ */
+export type IncidentMeta = Pick<IncidentScenario, 'id' | 'rev' | 'title' | 'module' | 'subtopic' | 'difficulty' | 'tags' | 'budgetMinutes'> & {
+  review: ReviewMeta
+  lab?: object | undefined
+  leadership?: object | undefined
+}
 export type ExerciseMeta = Pick<Exercise, 'id' | 'rev' | 'module' | 'subtopic' | 'tags' | 'difficulty' | 'title' | 'estimatedMinutes' | 'kind'> & { review: ReviewMeta }
 export type LessonMeta = Pick<Lesson, 'id' | 'title' | 'objectives' | 'level' | 'prerequisites' | 'minutes' | 'completion' | 'resources'> & {
   segments: Pick<Lesson['segments'][number], 'id' | 'title' | 'type'>[]
@@ -91,6 +99,7 @@ export function projectMeta(full: LargeContent): ContentMeta {
       ...pick(i, ['id', 'rev', 'title', 'module', 'subtopic', 'difficulty', 'tags', 'budgetMinutes']),
       review: review(i.review),
       ...(i.lab && { lab: {} }),
+      ...(i.leadership && { leadership: {} }),
     })),
     exercises: full.exercises.map((e) => ({ ...pick(e, ['id', 'rev', 'module', 'subtopic', 'tags', 'difficulty', 'title', 'estimatedMinutes', 'kind']), review: review(e.review) })),
     lessons: full.lessons.map((l) => ({

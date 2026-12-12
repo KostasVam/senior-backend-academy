@@ -374,17 +374,6 @@
   },
   {
     "competency": "C-DEL-OWNERSHIP",
-    "resource": "incident:incident-retry-storm-cascade",
-    "dimensions": [
-      "I"
-    ],
-    "teaches": "Incident lab with written postmortem fields (impact, contributing factors, detection, corrective and preventive actions with owner and verification, follow-up) compared with a reference.",
-    "mode": "independent",
-    "limits": "Practises diagnosis and postmortem writing, not the ownership behaviours (runbook upkeep, action-item follow-through). Only the postmortem reference was read, not the whole lab; other labs not read.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-DEL-OWNERSHIP",
     "resource": "question:sre-targets-003",
     "dimensions": [
       "D",
@@ -955,22 +944,22 @@
     "competency": "C-LEAD-INCIDENT-LEADERSHIP",
     "resource": "flashcard:concept-leadership-mitigate-first",
     "dimensions": [
-      "A"
+      "C"
     ],
     "teaches": "Mitigate before root-cause analysis; roll back, disable a flag, fail over or pause a consumer first.",
     "mode": "guided",
-    "limits": "Flashcard recall only.",
+    "limits": "Flashcard recall only. P7B.6 correction: A replaced by C (P7B.0 inspection): a recall card, not explanation.",
     "confidence": "semantic"
   },
   {
     "competency": "C-LEAD-INCIDENT-LEADERSHIP",
     "resource": "flashcard:concept-leadership-blameless-postmortem",
     "dimensions": [
-      "A"
+      "C"
     ],
     "teaches": "Blameless means analysing how the system allowed the failure, with owned and dated actions; it does not mean no accountability.",
     "mode": "guided",
-    "limits": "Flashcard recall only.",
+    "limits": "Flashcard recall only. P7B.6 correction: A replaced by C (P7B.0 inspection): a recall card, not explanation.",
     "confidence": "semantic"
   },
   {
@@ -989,11 +978,11 @@
     "competency": "C-LEAD-INCIDENT-LEADERSHIP",
     "resource": "incident:incident-retry-storm-cascade",
     "dimensions": [
-      "I"
+      "B"
     ],
-    "teaches": "Written postmortem with blameless impact, contributing factors, detection and owned actions, compared with a reference.",
-    "mode": "independent",
-    "limits": "Postmortem only: no incident-lead role, status updates or stakeholder communication in the lab. Only the postmortem reference was read.",
+    "teaches": "Optional leadership rehearsal in the debrief: the learner drafts roles, an impact estimate with ranges, a decision log, per-audience updates, escalation and follow-up owners, then compares them with annotated reference updates and a descriptive rubric.",
+    "mode": "guided",
+    "limits": "Postmortem only: no incident-lead role, status updates or stakeholder communication in the lab. Only the postmortem reference was read. P7B.6 correction: I replaced by B (P7B.0 inspection: the commander was one timeline line and no update was written or scored). Now credits only the optional P7B.2 leadership rehearsal: annotated reference updates, impact ranges and roles revealed after the learner drafts their own. Self-assessed, never scored, never part of mastery; not evidence of professional incident leadership.",
     "confidence": "semantic"
   },
   {

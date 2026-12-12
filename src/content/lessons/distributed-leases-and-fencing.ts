@@ -204,16 +204,19 @@ export default defineLessons([
       },
     ],
     completion: { attempt: ['apply-lease-fencing', 'transfer-payout-leader'] },
-    resources: [{ kind: 'primer', id: 'distributed-systems/consensus-coordination' }],
+    resources: [
+      { kind: 'primer', id: 'distributed-systems/consensus-coordination' },
+      { kind: 'incident', id: 'incident-lease-expiry-stale-writer' },
+    ],
     review: {
       status: 'reviewed',
       method: 'docs',
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '71bd150b2573d9b8',
       limitations:
-        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: '6e8285cabd5c972c',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

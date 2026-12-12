@@ -68,6 +68,10 @@ export default defineSpecialization({
         { kind: 'lesson', ref: 'security-threat-model-cloud-sync', why: 'A ranked threat model of a real feature: the same ranking by likelihood and impact, applied to security risks. It assumes authentication, authorization and OAuth, which this extension does not teach.' },
         { kind: 'lesson', ref: 'security-privacy-by-design', why: 'The same feature seen as personal data: minimisation, retention and deletion as design decisions with owners.' },
         { kind: 'incident', ref: 'incident-retry-storm-cascade', why: 'A small outage amplified by retries across a whole shop.' },
+        { kind: 'incident', ref: 'incident-migration-lock-queue', why: 'The incident is scored as usual; its leadership rehearsal is optional, self-assessed and never scored: roles, updates and the choice of which end of a lock chain to cut during a checkout outage.' },
+        { kind: 'incident', ref: 'incident-lease-expiry-stale-writer', why: 'The incident is scored as usual; its leadership rehearsal is optional, self-assessed and never scored: stopping sales of affected products to repair inventory, and briefing the business owner first.' },
+        { kind: 'incident', ref: 'incident-event-schema-semantic-break', why: 'The incident is scored as usual; its leadership rehearsal is optional, self-assessed and never scored: pausing billing to protect a replay window, and correcting credit notes with finance.' },
+        { kind: 'incident', ref: 'incident-stale-reads-after-failover', why: 'The incident is scored as usual; its leadership rehearsal is optional, self-assessed and never scored: the recovery order after lost acknowledged writes, and telling tenants what changed.' },
         { kind: 'project', ref: 'rate-limiter/operate', why: 'After the earlier stages of this project (refill, expiry and failure): Operate and review a limiter: what the metrics said and what to change.' },
         { kind: 'project', ref: 'event-pipeline/operate', why: 'After the earlier stages of this project (failures and poison): Outage, backlog and review of an event pipeline.' },
       ],
@@ -102,12 +106,11 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    method: 'reasoning',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references'],
+    checks: ['claims'],
+    fingerprint: '5484496a2564feed',
     limitations:
-      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
-    fingerprint: '2fe61f6a448b7f78',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

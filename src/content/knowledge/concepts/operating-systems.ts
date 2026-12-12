@@ -946,6 +946,7 @@ export default defineKnowledge([
       { kind: 'question', id: 'concurrency-locks-050', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'mechanism'] },
       { kind: 'question', id: 'concurrency-executors-050', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'application'] },
       { kind: 'question', id: 'concurrency-executors-051', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'communication', 'transfer'] },
+      { kind: 'incident', id: 'incident-thread-pool-starvation', objective: 'dl-dump-triage', dimensions: ['troubleshooting'] },
     ],
     readings: [
       {
@@ -965,9 +966,9 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'b5a80f0ec697ed39',
       limitations:
-        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: 'c2ec680ffd7949d6',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {

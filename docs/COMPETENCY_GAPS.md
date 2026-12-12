@@ -15,10 +15,10 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 57 |
+| confirmed | 54 |
 | in-progress | 0 |
 | partially-addressed | 25 |
-| addressed | 25 |
+| addressed | 28 |
 | withdrawn | 2 |
 | deferred | 6 |
 | awaiting-verification | 0 |
@@ -268,8 +268,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-jvm-memory-leak`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-duplicate-processing`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-postgres-deadlocks`, `incident:incident-redis-cache-stampede`, `incident:incident-retry-storm-cascade`, `question:leadership-delivery-001`, `flashcard:concept-leadership-mitigate-first`, `flashcard:concept-leadership-blameless-postmortem`, `interview-scenario:production-failures` (confidence: inspected)
 - **Why this priority:** Section 25 states that finding the root cause does not show the ability to coordinate an incident. The gap is Staff-relevant and affects every incident, but the Academy cannot observe leadership, so dimension J stays external and the priority does not reach critical.
 - **Intervention:** add-written-exercise, enrich-incident, add-staff-case-study. Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.
-- **Status:** partially-addressed. P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Substantive on incident-retry-storm-cascade (pilot) and incident-lease-expiry-stale-writer (correctness-first); the third required case is planned for Wave 2. Rehearsal is not evidence of professional leadership.
-- **Delivered:** `incident:incident-retry-storm-cascade`, `incident:incident-lease-expiry-stale-writer`
+- **Status:** partially-addressed. P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. P7B.4-P7B.5: substantive on five incidents: retry-storm-cascade (pilot), lease-expiry-stale-writer, migration-lock-queue, stale-reads-after-failover and event-schema-semantic-break, which meets the plan's three-incident target. Kept partially addressed (P7B.6): the acceptance asks for updates scored against an authored rubric, and the rehearsal is deliberately self-assessed and unscored, so the audit credits it only as B introduced for C-LEAD-INCIDENT-LEADERSHIP and C-LEAD-STAKEHOLDER-COMM. Rehearsal is not evidence of professional leadership. Not delivered: the multi-team case study ending in an organisation-wide corrective action. Will not be done, by the owner's decision: the scoring half of the acceptance, because leadership work is never scored.
+- **Delivered:** `incident:incident-retry-storm-cascade`, `incident:incident-lease-expiry-stale-writer`, `incident:incident-migration-lock-queue`, `incident:incident-stale-reads-after-failover`, `incident:incident-event-schema-semantic-break`
 - **Phase:** proposed in 7B
 - **Done when:** At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.
 - **Verification:** Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen. Authoring complexity: medium.
@@ -288,7 +288,8 @@ Part 7B audit baseline (2026-12-12): Part 7.0 added lesson:databases-online-sche
 - **Inspected:** `incident:incident-postgres-deadlocks`, `incident:incident-hikari-pool-exhaustion` (confidence: inspected)
 - **Why this priority:** Essential Senior competency with no diagnosis practice; distinct lock-queue mechanism.
 - **Intervention:** add-incident. Add the "Database migration blocks production" incident (Part 7B candidate 1).
-- **Status:** confirmed
+- **Status:** addressed. P7B.5: incident-migration-lock-queue. A non-rewriting ADD COLUMN waits for AccessExclusiveLock behind a 52-minute REPEATABLE READ export and queues all checkout queries; exhibits include the pg_stat_activity/pg_locks blocking chain, the Flyway log and the HikariCP pool symptom, and the rubric asks for blocker versus waiter and lock_timeout with retries. Real evidence: PostgreSQL 17.2 runs (Part 7.0 lock-queue run reused, plus docs/verification/part7b/incidents/migration-lock-queue: cancel, terminate, removed client, transaction_timeout) and a consistency script. Substantive leadership rehearsal. Reviewed by an independent model with a recorded fingerprint; no human review.
+- **Delivered:** `incident:incident-migration-lock-queue`
 - **Phase:** proposed in 7B; depends on GAP-DB-MIGRATION-PRACTICE
 - **Done when:** Incident includes pg_stat_activity/pg_locks blocking chain, migration log, pool symptom; rubric requires identifying the blocker versus the waiter and a safe migration pattern.
 - **Verification:** Lock modes and table rewrite rules checked against PostgreSQL documentation for the stated version; exhibits produced by running the scenario. Authoring complexity: medium.
@@ -306,7 +307,8 @@ Part 7B audit baseline (2026-12-12): Part 7D added databases-failover-and-promot
 - **Inspected:** `incident:incident-retry-storm-cascade` (confidence: inspected)
 - **Why this priority:** Senior competency with no diagnosis practice; consistency errors are costly in financial systems.
 - **Intervention:** add-incident. Add the "Stale reads after failover" incident (Part 7B candidate 3).
-- **Status:** confirmed
+- **Status:** addressed. P7B.5: incident-stale-reads-after-failover. A lagging asynchronous standby is promoted and acknowledged commits are lost, while the unfenced old primary keeps accepting writes; exhibits include the lag series, WAL positions, the timeline history, routing config and tickets, and the rubric asks to locate the read path and quantify the loss. Real evidence: PostgreSQL 17.2 failover runs (Part 7.0 run reused, plus docs/verification/part7b/incidents/stale-reads-after-failover: LSNs, timeline history, lost commits in the old WAL, forensic copy, pg_rewind, synchronous replication) and a consistency script; the lost count is deliberately uncertain. Substantive leadership rehearsal. Reviewed by an independent model with a recorded fingerprint; no human review.
+- **Delivered:** `incident:incident-stale-reads-after-failover`
 - **Phase:** proposed in 7B; depends on GAP-DB-FAILOVER-PROMOTION
 - **Done when:** Replication lag series, log positions, routing config and tickets; rubric requires locating the read path and quantifying loss.
 - **Verification:** Replication and promotion semantics checked against database documentation; vendor-managed failover not asserted without a source; position arithmetic consistent. Authoring complexity: large.
@@ -343,7 +345,8 @@ Part 7B audit baseline (2026-12-12): No incident covers a breaking event schema;
 - **Inspected:** `incident:incident-outbox-publishing-stall` (confidence: inspected)
 - **Why this priority:** Distinct angle needed to avoid duplicating the outbox stall; contributes replay reasoning.
 - **Intervention:** add-incident. Add the "Breaking event schema deployment" incident (Part 7B candidate 7), silent mis-defaulting variant with a replay decision.
-- **Status:** confirmed
+- **Status:** addressed. P7B.5: incident-event-schema-semantic-break. delay changes from seconds to milliseconds in the same Avro field, so every compatibility check passes; exhibits include schema history, before and after records, the rollout order and credit drift, and the learner chooses between rollback and an idempotent replay within retention. Real evidence: serialized events decoded by old and new readers (fastavro 1.14.0, CPython 3.11) and an offset-reset-past-retention run on Kafka 4.1.0 (docs/verification/part7b/incidents/event-schema-semantic-break), plus a consistency script. Substantive leadership rehearsal. Reviewed by an independent model with a recorded fingerprint; no human review.
+- **Delivered:** `incident:incident-event-schema-semantic-break`
 - **Phase:** proposed in 7B; depends on GAP-MSG-SCHEMA-EVOLUTION-CDC
 - **Done when:** Schema history, before and after records, deploy order, business metric drift; rubric requires correlating the first bad record and choosing between rollback and replay.
 - **Verification:** Compatibility rules and deserializer defaults verified by running real consumers. Authoring complexity: medium.

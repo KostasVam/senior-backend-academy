@@ -398,6 +398,7 @@ export default defineLessons([
       { kind: 'visualizer', id: 'thread-pool-saturation' },
       { kind: 'lesson', id: 'concurrency-testing-and-cancellation' },
       { kind: 'lesson', id: 'concurrency-synchronization-and-thread-pools' },
+      { kind: 'incident', id: 'incident-thread-pool-starvation' },
     ],
     review: {
       status: 'reviewed',
@@ -405,9 +406,9 @@ export default defineLessons([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'bef1fdf553d437e5',
       limitations:
-        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: '88f82d5f48be8a3e',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

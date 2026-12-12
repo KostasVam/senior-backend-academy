@@ -3,13 +3,11 @@
     "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
     "resource": "lesson:distributed-systems-basics",
     "dimensions": [
-      "A",
-      "B",
-      "D"
+      "A"
     ],
     "teaches": "Defines partial failure: a caller cannot tell a lost request, a slow server and a lost reply apart, so the outcome can be unknown; opens with a quick check on a call that times out and lists containment tools.",
     "mode": "guided",
-    "limits": "Does not walk through a full enumeration of outcomes with handling for each; no failure-injection testing.",
+    "limits": "Does not walk through a full enumeration of outcomes with handling for each; no failure-injection testing. P7B.6 correction: B and D dropped (P7B.0 inspection): the worked example is availability arithmetic, not an unknown-outcome walk-through; lessons credit A and B only.",
     "confidence": "semantic"
   },
   {
@@ -101,13 +99,12 @@
     "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
     "resource": "concept:distributed-system-model",
     "dimensions": [
-      "A",
-      "C",
-      "D"
+      "A"
     ],
     "teaches": "Concept objectives: explain why a caller cannot distinguish lost request, slow server and lost reply; give partial-failure examples; decide fail open, closed or degrade per dependency.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: C and D dropped (P7B.0 inspection): the concept page states objectives; recall and reasoning come from the referenced questions, mapped separately."
   },
   {
     "competency": "C-DIST-PARTIAL-FAILURE-MODEL",
@@ -135,13 +132,11 @@
     "resource": "lesson:distributed-replication-consistency-and-coordination",
     "dimensions": [
       "A",
-      "B",
-      "D",
-      "H"
+      "B"
     ],
     "teaches": "Lesson with a table of what each model promises and what its absence looks like to a user; applications on read-your-writes on PostgreSQL replicas and seeing an order straight after creating it.",
     "mode": "guided",
-    "limits": "Worked example in the lesson is quorum sizing, not choosing a model per operation.",
+    "limits": "Worked example in the lesson is quorum sizing, not choosing a model per operation. P7B.6 correction: D and H dropped (P7B.0 inspection): lessons credit A and B only; B is thin (quorum sizing example), introduced at most.",
     "confidence": "semantic"
   },
   {
@@ -378,12 +373,11 @@
     "competency": "C-DIST-PARTITIONING-SKEW",
     "resource": "question:distsys-scaling-005",
     "dimensions": [
-      "D",
       "G"
     ],
     "teaches": "Orders an online move of a key range to a new shard: snapshot with position, change capture, catch-up, brief write hand-over, routing cutover.",
     "mode": "independent",
-    "limits": "Ordering question.",
+    "limits": "Ordering question. P7B.6 correction: D dropped (P7B.0 inspection): closed ordering item on moving a key range; says nothing about skew; G on resharding only.",
     "confidence": "semantic"
   },
   {
@@ -503,12 +497,11 @@
     "competency": "C-DIST-LEASES-FENCING",
     "resource": "lesson:distributed-replication-consistency-and-coordination",
     "dimensions": [
-      "A",
-      "B"
+      "A"
     ],
     "teaches": "Leases and fencing: SET NX PX acquisition and token-checked release, the pause past expiry that lets a former holder write, and the increasing token checked by the resource.",
     "mode": "guided",
-    "limits": "Narrative only; no worked interleaving segment.",
+    "limits": "Narrative only; no worked interleaving segment. P7B.6 correction: B dropped (P7B.0 inspection): the only worked example is R/W quorum sizing; no lease or fencing trace.",
     "confidence": "semantic"
   },
   {
@@ -942,25 +935,24 @@
     "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
     "resource": "lesson:messaging-and-kafka",
     "dimensions": [
-      "A",
-      "B",
-      "D"
+      "A"
     ],
     "teaches": "Log versus queue, partitions as logs with order only within a partition, default partitioner by key, and the note that changing the partition count changes the mapping.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: B and D dropped (P7B.0 inspection): the worked example is the commit/crash/redelivery trace, not partitions; lessons credit A and B only."
   },
   {
     "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
     "resource": "lesson:distributed-hot-partitions",
     "dimensions": [
       "A",
-      "B",
-      "F"
+      "B"
     ],
     "teaches": "Hot partition under one dominant tenant, worked sizing and two fixes with the order they cost.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: F dropped (P7B.0 inspection): a lesson with a worked example does not practise diagnosis; F now rests on incident-kafka-hot-partition."
   },
   {
     "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
@@ -1136,12 +1128,12 @@
     "resource": "lesson:messaging-and-kafka",
     "dimensions": [
       "A",
-      "B",
-      "D"
+      "B"
     ],
     "teaches": "Outbox on the producing side with an at-least-once relay and idempotent consumers; guided practice of one order through an outbox and an inbox.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: D dropped (P7B.0 inspection); B holds only for the consumer-side redelivery trace, not an outbox trace."
   },
   {
     "competency": "C-MSG-OUTBOX-INBOX",
@@ -1246,7 +1238,7 @@
     ],
     "teaches": "Schema Registry compatibility modes, Debezium CDC reading the transaction log, outbox with CDC, replay.",
     "mode": "guided",
-    "limits": "Does not discuss coupling consumers to raw table schemas.",
+    "limits": "Does not discuss coupling consumers to raw table schemas. P7B.6 correction: A kept for compatibility modes and upgrade order only (P7B.0 inspection); it says nothing on what raw-table CDC couples consumers to.",
     "confidence": "semantic"
   },
   {
@@ -1406,16 +1398,6 @@
     ],
     "teaches": "New group with no committed offset skips the 7-day history unless auto.offset.reset is earliest.",
     "mode": "independent",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-MSG-REPLAY-RECOVERY",
-    "resource": "visualizer:kafka-consumer-groups",
-    "dimensions": [
-      "B"
-    ],
-    "teaches": "Shows where a replacement consumer resumes and what is processed again.",
-    "mode": "guided",
     "confidence": "semantic"
   },
   {

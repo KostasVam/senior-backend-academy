@@ -8,7 +8,17 @@ export default defineSpecialization({
     'Designing the structure of a backend system: modularity, coupling and cohesion, SOLID, domain-driven design, architectural styles from modular monolith to microservices, recorded decisions, incremental migration and system design.',
   audience:
     'Backend engineers who want to move from writing classes to shaping services and modules, and who can already build and test a working service. Assumes basic object-oriented programming and HTTP.',
-  foundations: ['variables-types-and-scope', 'http-semantics', 'sql-dml-basics', 'test-levels'],
+  foundations: [
+    'variables-types-and-scope',
+    'http-semantics',
+    'sql-dml-basics',
+    'test-levels',
+    'transaction-acid',
+    'row-locking',
+    'consumer-groups-offsets',
+    'json-and-serialization',
+    'idempotency',
+  ],
   objectives: [
     'Assess a module for coupling and cohesion and propose a change that moves a dependency in the right direction.',
     'Apply the SOLID principles, and say when applying one of them would only add indirection.',
@@ -79,6 +89,10 @@ export default defineSpecialization({
         { kind: 'visualizer', ref: 'transactional-outbox', why: 'Why a dual write fails and what an outbox changes.' },
         { kind: 'exercise', ref: 'exercise-py-test-split-regression', why: 'Write regression tests for a reported bug that fail on the bug and on wrong fixes: the safety net each migration step relies on.' },
         { kind: 'project', ref: 'rest-api/schema', why: 'The first versioned Flyway migration with constraints and indexes; creating a schema under version control, not evolving a live one.' },
+        { kind: 'lesson', ref: 'databases-online-schema-migration', why: 'Evolving a live schema: expand and contract across a rolling deploy, and lock queues behind DDL.' },
+        { kind: 'incident', ref: 'incident-migration-lock-queue', why: 'A routine deploy whose migration stops checkout: why each migration step needs a lock timeout and a rollback.' },
+        { kind: 'lesson', ref: 'messaging-schema-evolution', why: 'Evolving an event contract: compatible representation versus compatible meaning, and replay.' },
+        { kind: 'incident', ref: 'incident-event-schema-semantic-break', why: 'A field changes unit while the schema stays the same: a contract break that every compatibility check misses.' },
       ],
       practice: ['databases/migrations', 'architecture-ddd/styles-evolution'],
     },
@@ -113,12 +127,11 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    method: 'reasoning',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references'],
+    checks: ['claims'],
+    fingerprint: 'b8c55c41007f5c05',
     limitations:
-      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
-    fingerprint: 'c4cce92365d7213d',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. Five prerequisite concepts were also added to foundations. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

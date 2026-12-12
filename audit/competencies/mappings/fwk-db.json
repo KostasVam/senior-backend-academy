@@ -1527,7 +1527,8 @@
     ],
     "teaches": "Locks held to transaction end, long transaction means long lock, deadlock prevention by lock ordering.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: A is introduced at most (P7B.0 inspection): two sentences on lock holding and ordering; A taught rests on the visualizer."
   },
   {
     "competency": "C-DB-LOCKING-CONTENTION",
@@ -1567,11 +1568,12 @@
     "competency": "C-DB-LOCKING-CONTENTION",
     "resource": "question:databases-tx-006",
     "dimensions": [
-      "F"
+      "D"
     ],
     "teaches": "Classify lock timeout, deadlock and aborted-transaction errors by SQLSTATE and ORA code.",
     "mode": "independent",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: F replaced by D (P7B.0 inspection): matching error messages to causes, no blocker-chain exhibit."
   },
   {
     "competency": "C-DB-LOCKING-CONTENTION",
@@ -2179,7 +2181,7 @@
     ],
     "teaches": "States that replicas are not backups because a bad write or delete is replicated.",
     "mode": "guided",
-    "limits": "Mentioned in a misconception, not taught.",
+    "limits": "Mentioned in a misconception, not taught. P7B.6 correction: A is introduced at most (P7B.0 inspection): one bullet and one misconception say replication is not a backup; A taught rests on lesson:databases-backup-and-pitr.",
     "confidence": "semantic"
   },
   {

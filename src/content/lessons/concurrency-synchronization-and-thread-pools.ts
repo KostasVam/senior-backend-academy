@@ -418,15 +418,16 @@ export default defineLessons([
         'transfer-import-job',
       ],
     },
+    resources: [{ kind: 'incident', id: 'incident-thread-pool-starvation' }],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-08',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'compiled', 'references', 'versions'],
+      checks: ['claims', 'references'],
+      fingerprint: 'f7470ebfdf658a41',
       limitations:
-        'Code and arithmetic read and recomputed by hand; Java snippets were not compiled or run. Facts checked against Java SE 21 docs and JEPs 444 and 491. No human expert review.',
-      fingerprint: '5f954279b332577c',
+        "Reviewed earlier (2026-12-08); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

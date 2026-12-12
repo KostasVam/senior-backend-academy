@@ -44,7 +44,7 @@ const track: Track = {
         'Happens-before, safe publication, pool sizing and back-pressure come up in almost every senior Java loop, now with virtual threads as a follow-up. Be ready to explain why a fix is correct, not only that it works.',
       focus: [{ module: 'concurrency' }],
       designIds: [],
-      incidentIds: ['incident-jvm-memory-leak'],
+      incidentIds: ['incident-jvm-memory-leak', 'incident-thread-pool-starvation'],
     },
     {
       id: 'python-internals',
@@ -71,7 +71,7 @@ const track: Track = {
         'Isolation levels behave differently across engines, and write skew catches people who assume repeatable read is enough. Zero-downtime schema changes (expand and contract, lock timeouts, concurrent index builds) are the practical half of the same topic.',
       focus: [{ module: 'databases', subtopics: ['transactions-isolation', 'migrations', 'indexing-plans'] }],
       designIds: [],
-      incidentIds: ['incident-postgres-deadlocks'],
+      incidentIds: ['incident-postgres-deadlocks', 'incident-migration-lock-queue'],
     },
     {
       id: 'kafka-events',
@@ -80,7 +80,13 @@ const track: Track = {
         'Replication, acks and min ISR, consumer groups and rebalancing, transactions and their limits, outbox and inbox patterns. The senior signal is knowing where "exactly once" stops and what makes a consumer safe to replay.',
       focus: [{ module: 'kafka' }, { module: 'distributed-systems', subtopics: ['transactions-messaging'] }, { module: 'rabbitmq', subtopics: ['messaging-models'] }],
       designIds: ['design-event-driven-ecommerce', 'design-order-management'],
-      incidentIds: ['incident-kafka-duplicate-processing', 'incident-kafka-rebalance-loop', 'incident-outbox-publishing-stall'],
+      incidentIds: [
+        'incident-kafka-duplicate-processing',
+        'incident-kafka-rebalance-loop',
+        'incident-outbox-publishing-stall',
+        'incident-kafka-hot-partition',
+        'incident-event-schema-semantic-break',
+      ],
     },
     {
       id: 'consistency-idempotency',
@@ -93,7 +99,7 @@ const track: Track = {
         { module: 'redis-caching', subtopics: ['locks-limits-idempotency'] },
       ],
       designIds: ['design-idempotency-service', 'design-bank-transfer', 'design-payment-processing'],
-      incidentIds: ['incident-retry-storm-cascade'],
+      incidentIds: ['incident-retry-storm-cascade', 'incident-lease-expiry-stale-writer', 'incident-stale-reads-after-failover'],
     },
     {
       id: 'modernisation',

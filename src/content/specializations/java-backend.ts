@@ -70,6 +70,8 @@ export default defineSpecialization({
         { kind: 'lesson', ref: 'concurrency-testing-and-cancellation', why: 'Forcing an interleaving in a test so a race fails every run, and shutting an executor down without hanging or losing tasks.' },
         { kind: 'visualizer', ref: 'java-thread-interleaving', why: 'Lost increments, monitors, CAS and deadlock.' },
         { kind: 'visualizer', ref: 'thread-pool-saturation', why: 'A fixed pool and its queue under a burst: predict waits, rejections and recovery as utilisation nears 100%.' },
+        { kind: 'lesson', ref: 'concurrency-thread-dump-diagnosis', why: 'Read real thread dumps: a printed deadlock cycle, contention and starvation, and why successive dumps are compared before a restart.' },
+        { kind: 'incident', ref: 'incident-thread-pool-starvation', why: 'A fixed pool stops completing anything after a short burst: tasks that join subtasks queued in the same pool, diagnosed from successive thread dumps.' },
         { kind: 'exercise', ref: 'exercise-py-scripted-interleaving', why: 'Write a test that exposes a lost update on every run by choosing the schedule; Python, but the technique carries to Java.' },
         { kind: 'project', ref: 'lru-cache/concurrency', why: 'After the earlier stages of this project (eviction): Make a data structure safe for concurrent use (the project is in Java).' },
       ],
@@ -161,12 +163,11 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    method: 'reasoning',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references'],
+    checks: ['claims'],
+    fingerprint: '6de25b5c6171bd0a',
     limitations:
-      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
-    fingerprint: 'fed056098ff1c8ef',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

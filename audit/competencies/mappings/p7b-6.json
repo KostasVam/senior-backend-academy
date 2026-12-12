@@ -1,0 +1,434 @@
+[
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["F", "D"],
+    "teaches": "Diagnoses tasks that submit lookups to the same fixed 8-thread executor and join on them; rejects enlarging the pool (only moves the threshold) and chooses non-blocking composition or a separate executor per dependency level.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["F"],
+    "teaches": "Reads successive real JDK 21 thread dumps in which all workers wait in join() while the queue holds their lookups, with flat completed counts and no JVM-reported deadlock.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["F", "D"],
+    "teaches": "Recognises a thread-starvation deadlock (task waits on task in a bounded pool) that the JVM does not report as a deadlock, by comparing successive dumps and executor gauges.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["F"],
+    "teaches": "Links an eight-second burst into an unbounded queue to a permanent stall, and weighs bounded queues with fast rejection and per-client concurrency limits as defences.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-ASYNC-CANCELLATION-AND-SHUTDOWN",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["D"],
+    "teaches": "Judges why a timeout on every join is cosmetic: it turns the stall into errors but leaves the blocking dependency in place.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-thread-pool-starvation",
+    "dimensions": ["F"],
+    "teaches": "Separates the release that introduced submit-and-join (cause) from the batch burst (trigger), and rejects database, HikariCP, GC and lookup-latency theories with evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-PARTITIONING-SKEW",
+    "resource": "incident:incident-kafka-hot-partition",
+    "dimensions": ["F", "D"],
+    "teaches": "Diagnoses one tenant key overloading one partition from per-partition lag, assignment and key frequency, while most consumers idle; rejects more consumers and more partitions.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-KAFKA-PARTITIONS-ORDERING",
+    "resource": "incident:incident-kafka-hot-partition",
+    "dimensions": ["F", "D"],
+    "teaches": "Chooses the smallest ordering scope actually needed (device buckets within a tenant), and sees why random salting or an unordered worker pool breaks order-sensitive writes.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "incident:incident-kafka-hot-partition",
+    "dimensions": ["D"],
+    "teaches": "Applies murmur2-modulo partitioning: a hash spreads keys, not load, and adding partitions remaps other keys but never splits the hot one.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "incident:incident-kafka-hot-partition",
+    "dimensions": ["F"],
+    "teaches": "Reads lag growth per partition in records and time against one Python consumer process at full core, and rejects resetting offsets to latest as data loss.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["F", "D"],
+    "teaches": "Diagnoses a stale leader that paused past its lease and then applied a batch already applied by the new holder; chooses storage-side fencing by lease epoch over a shorter check-then-write window.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["D"],
+    "teaches": "Infers a long G1 full collection from indirect evidence (renewal gap, silent log, probe timeout, near-full heap) when the GC log for that minute has rotated away, and states the uncertainty.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E). P7B.6 review: lowered from F to D; the pause is inferred from indirect evidence (weak, indirect diagnosis of GC behaviour).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-TIME-ORDERING-CLOCKS",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["D"],
+    "teaches": "Rejects a clock-ahead explanation: the lease gap is explained by the paused holder, not by the new holder's clock.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["F"],
+    "teaches": "Puts data correctness before throughput: pause the writer, hold affected orders, reverse the stale rows from the audit and verify against the source counts; rejects restarting or a point-in-time restore.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["F"],
+    "teaches": "Separates interacting contributing factors (heap pressure, a cut lease TTL, unfenced writes) from the cause, with partially missing evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: roles and their constraints, recovery priorities with trade-offs and an escalation path for a correctness-first recovery that holds orders while counts are repaired, compared with annotated reference updates and a descriptive rubric.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "incident:incident-lease-expiry-stale-writer",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: per-audience updates and an impact estimate with ranges, units and assumptions for a correctness-first recovery that holds orders while counts are repaired, compared with annotated reference updates for each audience.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["F", "D"],
+    "teaches": "Reads a pg_stat_activity and pg_locks blocking chain: a long REPEATABLE READ export holds AccessShareLock, the ALTER waits for AccessExclusiveLock, and every later query queues behind the waiter; separates blocker from waiter.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-SCHEMA-MIGRATION",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["F", "D"],
+    "teaches": "Diagnoses a non-rewriting ADD COLUMN that still stalls the table, and chooses lock_timeout with bounded retries, a separate pre-deploy migration job and expand and contract outside peak.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["D"],
+    "teaches": "Treats exhausted HikariCP pools as a symptom of queued queries, and rejects larger pools or more pods as making the queue longer.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-MIGRATION-ROLLOUT",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["D"],
+    "teaches": "Sequences the mitigation so the rollout cannot run the migration again before the waiting backend is cancelled.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["F"],
+    "teaches": "Weighs cancelling the waiting migration against terminating the export, and rejects failover or terminating every blocker, with post-mitigation evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: roles and their constraints, recovery priorities with trade-offs and an escalation path for a checkout outage at lunchtime peak with a cost per minute, compared with annotated reference updates and a descriptive rubric.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "incident:incident-migration-lock-queue",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: per-audience updates and an impact estimate with ranges, units and assumptions for a checkout outage at lunchtime peak with a cost per minute, compared with annotated reference updates for each audience.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["F", "D"],
+    "teaches": "Diagnoses a semantic break that every compatibility check passes (delay changed from seconds to milliseconds in the same Avro field) by correlating the first bad record with the producer rollout; fixes it with a new field whose unit is in its name.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["F", "D"],
+    "teaches": "Decides between rollback and replay: protects the retained window, pauses side effects, and replays idempotently from a chosen offset with the unit decided per event; rejects a naive replay from earliest and a replay after retention.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-TEST-INTEGRATION-CONTRACT-TESTING",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["D"],
+    "teaches": "Sees why a schema-compatibility check cannot catch a change of meaning, and proposes contract tests on known values of a field.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-IDEMPOTENT-CONSUMERS",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["D"],
+    "teaches": "Rejects a replay that would double-apply ledger writes, and makes totals derive from per-parcel rows so a replay is safe.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-SD-FINANCIAL-CORRECTNESS",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["D"],
+    "teaches": "Stops billing before wrong credits reach merchants, and adds a plausibility gate and daily reconciliation against source systems.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["F"],
+    "teaches": "Separates the producer refactor (cause) from the undocumented unit and the unchecked billing job (contributing), and rejects weather, duplicate processing, schema resolution and contract-change theories.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: roles and their constraints, recovery priorities with trade-offs and an escalation path for wrong merchant credits that must be corrected before billing, compared with annotated reference updates and a descriptive rubric.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "incident:incident-event-schema-semantic-break",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: per-audience updates and an impact estimate with ranges, units and assumptions for wrong merchant credits that must be corrected before billing, compared with annotated reference updates for each audience.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-REPLICATION-FAILOVER",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["F", "D"],
+    "teaches": "Locates acknowledged commits lost when a lagging asynchronous standby was promoted, from WAL positions, the timeline history and replication lag; notices an unfenced old primary still accepting writes.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["D"],
+    "teaches": "Explains why synchronous_commit = on with asynchronous replication acknowledges writes that a failover can lose, and separates that from stale cached views.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-REPLICATION-QUORUMS",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["D"],
+    "teaches": "Chooses quorum synchronous replication (ANY 1 of two standbys) for user writes and refuses promotion of a standby further behind than the RPO.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["D"],
+    "teaches": "Fences the old primary before promoting, and rejects letting it rejoin the write pool automatically.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["D"],
+    "teaches": "Keeps a forensic copy of the diverged primary before any pg_rewind, and quantifies the lost transactions for reconciliation.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["F"],
+    "teaches": "Fences first, quarantines colliding writes and reconciles lost commits under evidence uncertainty; rejects failing back, an immediate pg_rewind and blind row copying.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: roles and their constraints, recovery priorities with trade-offs and an escalation path for lost acknowledged writes with an uncertain count, compared with annotated reference updates and a descriptive rubric.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "incident:incident-stale-reads-after-failover",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: per-audience updates and an impact estimate with ranges, units and assumptions for lost acknowledged writes with an uncertain count, compared with annotated reference updates for each audience.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-STAKEHOLDER-COMM",
+    "resource": "incident:incident-retry-storm-cascade",
+    "dimensions": ["B"],
+    "teaches": "Leadership rehearsal: per-audience updates and an impact estimate with ranges, units and assumptions for a shop-wide outage amplified by retries, compared with annotated reference updates for each audience.",
+    "mode": "guided",
+    "limits": "Optional rehearsal in the debrief: self-assessed against a descriptive rubric, never scored, never part of the incident score or mastery; references are revealed after the learner drafts. Not evidence of professional incident leadership, which needs real incidents (J external).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": ["F"],
+    "teaches": "Chooses among rollback, batch fetching and harmful or neutral options (larger pool, bigger database, index, restart), each with post-mitigation evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": ["F"],
+    "teaches": "Separates a slow HTTP call held inside a transaction (cause) from the slow partner (trigger), and rejects pool size, database load and leak theories with pool metrics.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-hikari-pool-exhaustion",
+    "dimensions": ["F"],
+    "teaches": "Chooses a feature flag or rollback over a larger pool, scaling or killing idle-in-transaction sessions, with post-mitigation pool evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": ["F"],
+    "teaches": "Separates the limit-versus-heap headroom (cause) from the release that added native memory (contributing), and rejects heap leak, node pressure, page cache and container-awareness theories.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-k8s-oomkilled",
+    "dimensions": ["F"],
+    "teaches": "Chooses a larger limit or a smaller heap, and rejects raising -Xmx or removing the limit, with post-mitigation evidence from the Docker OOM runs.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": ["F"],
+    "teaches": "Chooses to recompute hot keys ahead of expiry before the next hour, and rejects flushing keys or scaling the API, with post-mitigation evidence.",
+    "mode": "independent",
+    "limits": "Simulated incident: the learner investigates alone within a time budget and self-assesses against the rubric; exhibits are labelled observed or synthetic but consistent. No implementation (E).",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-LEAD-INCIDENT-LEADERSHIP",
+    "resource": "primer:leadership/delivery-incidents",
+    "dimensions": ["A"],
+    "teaches": "One key point explains incident ownership: take an explicit role (commander, communicator or responder), mitigate first, update stakeholders on a fixed cadence, keep a timeline, then drive a blameless review and the follow-up actions.",
+    "mode": "guided",
+    "limits": "Interview guidance in one key point and one pitfall; introduced, not taught. Added in P7B.6 when the two leadership flashcards that carried A taught were corrected to C (recall cards).",
+    "confidence": "semantic"
+  }
+]

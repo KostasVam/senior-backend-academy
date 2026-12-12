@@ -1883,6 +1883,7 @@ export default defineKnowledge([
       { kind: 'question', id: 'databases-migrations-006', objective: 'osm-tooling', dimensions: ['recognition'] },
       { kind: 'question', id: 'databases-migrations-007', objective: 'osm-tooling', dimensions: ['application'] },
       { kind: 'question', id: 'databases-migrations-008', objective: 'osm-diagnose', dimensions: ['troubleshooting', 'communication'] },
+      { kind: 'incident', id: 'incident-migration-lock-queue', objective: 'osm-diagnose', dimensions: ['recognition', 'troubleshooting'] },
     ],
     readings: [
       { title: 'PostgreSQL 17 documentation: Explicit Locking, Table-Level Locks', url: 'https://www.postgresql.org/docs/17/explicit-locking.html', kind: 'official' },
@@ -1892,11 +1893,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Objectives and assessment mapping checked by an independent model; facts checked against the PostgreSQL 17 documentation. No human expert review.',
-      fingerprint: 'c35aae95bb058cca',
+      fingerprint: '81d668af595fa605',
+      limitations:
+        "Reviewed earlier (2026-12-11); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {

@@ -79,11 +79,24 @@ export default definePaths([
         'distsys-consistency-006',
         'Tests which mechanisms guarantee read-your-writes when reading from a lagging replica.',
       ),
+      lesson(
+        'databases-failover-and-promotion',
+        'Shows what replication weakens: promoting an asynchronous standby loses the commits it had not received, although each client was told they were durable.',
+      ),
+      incident(
+        'incident-stale-reads-after-failover',
+        'Applies it: tickets reopen and replies vanish after a failover; find the lost window, and recover it without destroying the only copy.',
+      ),
     ],
-    review: reviewedAgain(
-      '8258cc9dd10acb25',
-      'Order, step accuracy and practice fit checked by a second model against the repository content, including the added visualizer step; referenced items not re-reviewed.',
-    ),
+    review: {
+      status: 'reviewed',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims'],
+      fingerprint: 'bd9bce0e8f00e2d3',
+      limitations:
+        "Reviewed earlier (2026-12-08); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+    },
   },
   {
     id: 'hash-function-to-partitioned-cluster',
@@ -607,15 +620,19 @@ export default definePaths([
         'incident-hikari-pool-exhaustion',
         'Applies the chain: checkout hangs and fails while the database looks idle; investigate from metrics and logs and choose the fix.',
       ),
+      incident(
+        'incident-thread-pool-starvation',
+        'Applies the same model to a thread pool: after a short burst every worker waits for subtasks queued behind it, so the pool stops completing anything; confirm it from successive thread dumps.',
+      ),
     ],
     review: {
       status: 'reviewed',
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims'],
-      fingerprint: 'b96bc769b6206622',
+      fingerprint: 'e9a146c6fc6b995a',
       limitations:
-        'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {

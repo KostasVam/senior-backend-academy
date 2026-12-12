@@ -149,14 +149,16 @@ export default defineLessons([
       },
     ],
     completion: { attempt: ['recall-rpo', 'apply-promotion', 'transfer-kafka'] },
+    resources: [{ kind: 'incident', id: 'incident-stale-reads-after-failover' }],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'references', 'versions'],
-      limitations: 'Checked by an independent model against the PostgreSQL 17 documentation (warm standby, failover, synchronous_commit, pg_rewind) and the failover reproduction record; corrections applied and re-checked. pg_rewind and failover managers were not executed. No human expert review.',
-      fingerprint: '738adb40a2189265',
+      checks: ['claims', 'references'],
+      fingerprint: 'bb2401f116a2a59a',
+      limitations:
+        "Reviewed earlier (2026-12-11); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

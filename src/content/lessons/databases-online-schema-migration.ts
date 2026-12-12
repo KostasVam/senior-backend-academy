@@ -160,14 +160,16 @@ export default defineLessons([
       },
     ],
     completion: { attempt: ['recall-compatible', 'apply-diagnose', 'transfer-fk'] },
+    resources: [{ kind: 'incident', id: 'incident-migration-lock-queue' }],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'references', 'versions'],
-      limitations: 'Checked by an independent model against the PostgreSQL 17 documentation and release notes, and against the local reproduction record; corrections applied and re-checked in two further model passes. The reviewer did not re-run the experiment. No human expert review.',
-      fingerprint: '55c138897d2fa23d',
+      checks: ['claims', 'references'],
+      fingerprint: '84ef63243940db17',
+      limitations:
+        "Reviewed earlier (2026-12-11); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

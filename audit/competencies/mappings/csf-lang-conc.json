@@ -2898,12 +2898,12 @@
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
     "resource": "primer:java-jvm/gc-diagnostics",
     "dimensions": [
-      "A",
-      "F"
+      "A"
     ],
     "teaches": "Thread dump with jcmd Thread.print; take several dumps seconds apart.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: F dropped (P7B.0 inspection): one key point and one pitfall on dumps; the primer neither shows nor teaches reading a cycle."
   },
   {
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
@@ -2957,12 +2957,11 @@
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
     "resource": "question:concurrency-executors-009",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Common ForkJoinPool exhausted by blocking JDBC reads with idle CPUs.",
     "mode": "independent",
-    "limits": "Multi-select logs-metrics.",
+    "limits": "Multi-select logs-metrics. P7B.6 correction: F dropped (P7B.0 inspection): starvation by blocking I/O, not a lock cycle; rejecting the deadlock option is reasoning (D).",
     "confidence": "semantic"
   },
   {
@@ -2993,12 +2992,11 @@
     "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
     "resource": "question:concurrency-coordination-002",
     "dimensions": [
-      "D",
-      "F"
+      "D"
     ],
     "teaches": "Virtual threads stall on JDK 21 because they pin carriers inside synchronized during a blocking call.",
     "mode": "independent",
-    "limits": "Auto-graded recognition format.",
+    "limits": "Auto-graded recognition format. P7B.6 correction: F dropped (P7B.0 inspection): virtual-thread pinning, no dump exhibit; F appears only in a follow-up.",
     "confidence": "semantic"
   },
   {
@@ -3118,12 +3116,12 @@
     "competency": "C-CONC-EXECUTORS-AND-SIZING",
     "resource": "primer:concurrency/executors-async",
     "dimensions": [
-      "A",
-      "D"
+      "A"
     ],
     "teaches": "ThreadPoolExecutor core/max/queue/rejection, why newFixedThreadPool is unbounded, sizing for CPU versus I/O, bulkheads, CompletableFuture on the common pool.",
     "mode": "guided",
-    "confidence": "semantic"
+    "confidence": "semantic",
+    "limits": "P7B.6 correction: D dropped (P7B.0 inspection): a reference summary with no practice does not earn D."
   },
   {
     "competency": "C-CONC-EXECUTORS-AND-SIZING",

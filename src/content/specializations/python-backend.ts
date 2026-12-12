@@ -134,6 +134,8 @@ export default defineSpecialization({
         { kind: 'exercise', ref: 'exercise-py-in-order-delivery', why: 'Deliver events once and in order per key.' },
         { kind: 'project', ref: 'satellite-telemetry/pipeline', why: 'After the earlier stages of this project (store): Kafka ingest and a Python consumer.' },
         { kind: 'project', ref: 'satellite-telemetry/store', why: 'After the earlier stages of this project (contract): Idempotent storage and late data.' },
+        { kind: 'lesson', ref: 'distributed-hot-partitions', why: 'Why one key limits a partition and its single consumer, and how to read per-partition lag.' },
+        { kind: 'incident', ref: 'incident-kafka-hot-partition', why: 'A Python consumer group falls behind while most members idle: key skew in a telemetry pipeline.' },
       ],
       practice: ['kafka/consumers'],
     },
@@ -151,12 +153,11 @@ export default defineSpecialization({
   ],
   review: {
     status: 'reviewed',
-    method: 'reasoning',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references'],
+    checks: ['claims'],
+    fingerprint: '55f903069da87150',
     limitations:
-      'Part 7D integration: a second model checked every added step (why, fit, order, prerequisites) and the rewritten summaries, objectives and boundaries against the items; findings applied and re-reviewed, last wording fixes checked by the validator. No human review.',
-    fingerprint: '1096bd0770b52c9b',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

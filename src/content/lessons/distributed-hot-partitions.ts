@@ -209,15 +209,16 @@ export default defineLessons([
     completion: {
       attempt: ['quick-check', 'recall-fix-hot-merchant', 'apply-read-the-lag', 'transfer-shard-key'],
     },
+    resources: [{ kind: 'incident', id: 'incident-kafka-hot-partition' }],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-08',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'explanation', 'references'],
-      fingerprint: '33e4fc54c32e7b59',
+      checks: ['claims', 'references'],
+      fingerprint: 'd1d03c2f57d839ba',
       limitations:
-        'Worked example and diagram numbers recomputed by hand; Kafka and DynamoDB claims checked against official pages. No human expert review; DDIA locator not checked and mapped items not re-verified.',
+        "Reviewed earlier (2026-12-08); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
 ])

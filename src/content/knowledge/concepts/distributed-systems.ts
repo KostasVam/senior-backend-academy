@@ -127,6 +127,12 @@ export default defineKnowledge([
         objective: 'hp-ordering-rebalance',
         dimensions: ['recall', 'communication'],
       },
+      {
+        kind: 'incident',
+        id: 'incident-kafka-hot-partition',
+        objective: 'hp-ordering-rebalance',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -165,12 +171,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '1e84933c83bb455c',
       limitations:
-        'Simulation in Python (md5, 200000 keys): hash mod N to N+1 moved 80.1 percent for N=4, 91.0 for N=10, matching N/(N+1); ring with 200 virtual nodes moved 20.3 and 9.5 percent, one position per node 41.7 percent (ideal 20); hot-key load f+(1-f)/P. Dynamo paper, Cassandra, Redis and Kafka pages read. Real hash functions and Kafka murmur2 not run.',
-      fingerprint: '4c2d354dffa5db0c',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {
@@ -224,6 +230,7 @@ export default defineKnowledge([
       { kind: 'question', id: 'sysdesign-modeling-001', objective: 'hot-skew', dimensions: ['application', 'mechanism'] },
       { kind: 'question', id: 'kafka-consumers-004', objective: 'hot-limits', dimensions: ['mechanism', 'troubleshooting'] },
       { kind: 'question', id: 'kafka-consumers-008', objective: 'hot-diagnose', dimensions: ['troubleshooting', 'application'] },
+      { kind: 'incident', id: 'incident-kafka-hot-partition', objective: 'hot-diagnose', dimensions: ['recognition', 'troubleshooting'] },
       { kind: 'question', id: 'kafka-operations-002', objective: 'hot-mitigate', dimensions: ['mechanism', 'application', 'communication'] },
       { kind: 'question', id: 'distsys-scaling-006', objective: 'hot-mitigate', dimensions: ['application', 'transfer', 'communication'] },
     ],
@@ -271,7 +278,16 @@ export default defineKnowledge([
         note: 'Each partition is designed for at most 3,000 read units and 1,000 write units per second; write sharding adds a random or calculated suffix to the partition key and requires queries over all suffixes.',
       },
     ],
-    review: { status: 'reviewed', method: 'docs', on: '2026-12-08', by: 'second-model', checks: ['claims', 'references', 'versions'], fingerprint: '98ee0a7e9fee0624', limitations: 'Checked against the Kafka 4.2 design and operations pages, the two DynamoDB pages and the Kafka 4.1 and 4.2 release announcements. No human expert review; the DDIA locator and the content of the mapped items was not re-verified.' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      fingerprint: '700b790f5d523144',
+      limitations:
+        "Reviewed earlier (2026-12-08); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
+    },
   },
   {
     id: 'reconciliation',
@@ -1881,6 +1897,7 @@ export default defineKnowledge([
     assessments: [
       { kind: 'question', id: 'kafka-operations-001', objective: 'se-compat-modes', dimensions: ['mechanism', 'application'] },
       { kind: 'question', id: 'kafka-operations-009', objective: 'se-semantic', dimensions: ['troubleshooting', 'communication', 'application'] },
+      { kind: 'incident', id: 'incident-event-schema-semantic-break', objective: 'se-semantic', dimensions: ['recognition', 'troubleshooting'] },
       { kind: 'question', id: 'kafka-operations-005', objective: 'se-cdc', dimensions: ['recognition'] },
     ],
     readings: [
@@ -1895,9 +1912,9 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: 'bf8d7a63bbb207fd',
       limitations:
-        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: 'da30ab85675af514',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {
@@ -2390,6 +2407,12 @@ export default defineKnowledge([
         dimensions: ['mechanism', 'application', 'troubleshooting'],
       },
       {
+        kind: 'incident',
+        id: 'incident-stale-reads-after-failover',
+        objective: 'rep-failover',
+        dimensions: ['recognition', 'troubleshooting'],
+      },
+      {
         kind: 'question',
         id: 'databases-ops-010',
         objective: 'rep-fencing',
@@ -2423,11 +2446,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'The failover and fencing objectives and their assessments were checked by an independent model in two passes; the rest of the concept keeps its earlier review scope. No human expert review.',
-      fingerprint: '843572c32023b24c',
+      fingerprint: 'e3b855c0173ac130',
+      limitations:
+        "Reviewed earlier (2026-12-11); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {
@@ -2636,6 +2660,7 @@ export default defineKnowledge([
       },
       { kind: 'exercise', id: 'exercise-py-lease-fencing', objective: 'co-fencing', dimensions: ['application', 'mechanism'] },
       { kind: 'question', id: 'distsys-consensus-010', objective: 'co-fencing', dimensions: ['transfer', 'troubleshooting', 'communication'] },
+      { kind: 'incident', id: 'incident-lease-expiry-stale-writer', objective: 'co-fencing', dimensions: ['recognition', 'troubleshooting'] },
     ],
     readings: [
       {
@@ -2666,9 +2691,9 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '04d66c312f267dd4',
       limitations:
-        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: 'cd554d5714dadf7c',
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {

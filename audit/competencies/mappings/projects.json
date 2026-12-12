@@ -629,13 +629,12 @@
     "competency": "C-DIST-TIME-ORDERING-CLOCKS",
     "resource": "project:satellite-telemetry/store",
     "dimensions": [
-      "D",
-      "E"
+      "D"
     ],
     "teaches": "Stores and queries by event time, detects gaps by sequence number and judges lateness by ingestion time; tests reject arrival-time and wall-clock variants.",
     "mode": "independent",
     "confidence": "semantic",
-    "limits": "Event time and sequence numbers; device skew assumed away; no logical clocks."
+    "limits": "Event time and sequence numbers; device skew assumed away; no logical clocks. P7B.6 correction: E dropped (P7B.0 inspection): event-time and sequence logic, device clock skew not addressed; E for clocks stays carried by exercise-py-vector-clocks and rate-limiter/refill. D kept as weak."
   },
   {
     "competency": "C-MSG-IDEMPOTENT-CONSUMERS",

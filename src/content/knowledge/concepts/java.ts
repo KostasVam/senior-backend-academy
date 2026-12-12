@@ -607,6 +607,12 @@ export default defineKnowledge([
         objective: 'gc-pause-diagnosis',
         dimensions: ['recall', 'communication', 'troubleshooting'],
       },
+      {
+        kind: 'incident',
+        id: 'incident-lease-expiry-stale-writer',
+        objective: 'gc-pause-diagnosis',
+        dimensions: ['recognition'],
+      },
     ],
     readings: [
       {
@@ -631,12 +637,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
+      fingerprint: '9e89cc43fe331c79',
       limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the Java 9 default (JEP 248 not fetched); G1 phases beyond the JDK 21 guide.',
-      fingerprint: '136a881eed5b3737',
+        "Reviewed earlier (2026-12-07); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {
@@ -695,6 +701,7 @@ export default defineKnowledge([
       { kind: 'question', id: 'concurrency-executors-008', objective: 'ex-sizing-virtual', dimensions: ['application', 'communication', 'transfer'] },
       { kind: 'question', id: 'concurrency-executors-002', objective: 'ex-saturation-starvation', dimensions: ['communication', 'troubleshooting'] },
       { kind: 'question', id: 'concurrency-executors-007', objective: 'ex-saturation-starvation', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'incident', id: 'incident-thread-pool-starvation', objective: 'ex-saturation-starvation', dimensions: ['recognition', 'troubleshooting'] },
       { kind: 'question', id: 'concurrency-executors-005', objective: 'ex-shutdown-cancel', dimensions: ['recognition', 'mechanism'] },
       { kind: 'question', id: 'concurrency-executors-040', objective: 'ex-shutdown-cancel', dimensions: ['troubleshooting'] },
       { kind: 'question', id: 'concurrency-executors-041', objective: 'ex-graceful-shutdown', dimensions: ['application', 'communication'] },
@@ -721,8 +728,9 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: '405e02330c595733',
+      fingerprint: 'bae565570a89f475',
+      limitations:
+        "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
     },
   },
   {

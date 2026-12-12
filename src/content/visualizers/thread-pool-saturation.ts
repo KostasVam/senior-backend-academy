@@ -114,6 +114,11 @@ export default defineVisualizer({
       id: 'incident-retry-storm-cascade',
       why: 'Retries add arrivals exactly when the pool is saturated, which removes the spare capacity that recovery needs. Compare with the recovery runs: what happens to the drain rate if arrivals rise during recovery?',
     },
+    {
+      kind: 'incident',
+      id: 'incident-thread-pool-starvation',
+      why: 'The burst fills the queue as here, but each running task then waits for subtasks queued behind it in the same pool, so the backlog never drains. Contrast the recovery runs, where finished tasks free their workers.',
+    },
   ],
   references: [
     {
@@ -135,11 +140,12 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
+    method: 'docs',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references', 'explanation'],
-    fingerprint: 'a77e255bd279579b',
+    checks: ['claims', 'references'],
+    fingerprint: '09b18704bf45ec8c',
     limitations:
-      'An independent model recomputed the burst, unbounded-queue and recovery cases with its own script and checked the ThreadPoolExecutor claims against the JDK 21 Javadoc; findings applied and re-reviewed. FIFO queue, integer clock, no context-switch cost, caller-runs not modelled. No human review.',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

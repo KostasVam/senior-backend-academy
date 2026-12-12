@@ -88,17 +88,6 @@
     "limits": "One-step arithmetic with stated assumptions."
   },
   {
-    "competency": "C-DIST-REPLICATION-QUORUMS",
-    "resource": "lesson:databases-failover-and-promotion",
-    "dimensions": [
-      "A"
-    ],
-    "teaches": "Synchronous versus asynchronous acknowledgement and quorum commit (ANY 1) as the trade-off against the loss window.",
-    "mode": "guided",
-    "confidence": "semantic",
-    "limits": "Quorum commit is mentioned, not worked."
-  },
-  {
     "competency": "C-PERF-PROFILE-CPU-HEAP",
     "resource": "lesson:performance-cpu-profiling",
     "dimensions": [

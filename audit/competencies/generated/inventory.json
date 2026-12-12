@@ -3927,7 +3927,9 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "schema-evolution"
+   ]
   },
   {
    "ref": "incident:incident-hibernate-n-plus-one",
@@ -4016,7 +4018,10 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "hash-partitioning",
+    "hot-partitions"
+   ]
   },
   {
    "ref": "incident:incident-kafka-rebalance-loop",
@@ -4044,7 +4049,10 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "coordination-basics",
+    "garbage-collection"
+   ]
   },
   {
    "ref": "incident:incident-migration-lock-queue",
@@ -4057,7 +4065,9 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "online-schema-migration"
+   ]
   },
   {
    "ref": "incident:incident-outbox-publishing-stall",
@@ -4130,7 +4140,9 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "replication"
+   ]
   },
   {
    "ref": "incident:incident-thread-pool-starvation",
@@ -4143,7 +4155,10 @@
    "grading": "blended",
    "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "deadlock",
+    "executors-thread-pools"
+   ]
   },
   {
    "ref": "interview-scenario:financial-engine-owner",

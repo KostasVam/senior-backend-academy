@@ -99,6 +99,13 @@ export default defineVisualizer({
     },
   ],
   checks: ['distsys-scaling-004', 'distsys-scaling-001', 'sysdesign-scaling-005'],
+  apply: [
+    {
+      kind: 'incident',
+      id: 'incident-kafka-hot-partition',
+      why: 'Kafka’s default partitioner is the hash mod N case: adding partitions moves many keys, but each key still maps to one partition. Keys here are equally heavy, so the hot tenant’s skew is not shown; the incident supplies it.',
+    },
+  ],
   references: [
     {
       title: 'Consistent Hashing and Random Trees (Karger et al.)',
@@ -125,11 +132,12 @@ export default defineVisualizer({
   ],
   review: {
     status: 'reviewed',
+    method: 'docs',
     on: '2026-12-12',
     by: 'second-model',
-    checks: ['claims', 'references', 'explanation'],
-    fingerprint: '1964b0b19939c283',
+    checks: ['claims', 'references'],
+    fingerprint: '98688a770ad4c79b',
     limitations:
-      'An independent model recomputed the moved-key counts and max/mean figures with its own script and checked that predictions resolve from the model; findings applied and re-reviewed. FNV-1a with an fmix32 finaliser on 1000 seeded keys; real systems differ in hash, token assignment and replication. No human review.',
+      "Reviewed earlier (2026-12-12); that review's scope still applies. P7B.6 added links to the new Incident Lab scenarios only. An independent model re-checked each addition for accuracy, fit and order. No human review.",
   },
 })

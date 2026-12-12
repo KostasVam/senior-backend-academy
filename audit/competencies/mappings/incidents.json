@@ -263,11 +263,11 @@
     "competency": "C-REL-POSTMORTEM-LEARNING",
     "resource": "incident:incident-retry-storm-cascade",
     "dimensions": [
-      "I"
+      "B"
     ],
     "teaches": "Learner writes a postmortem in the platform editor and ticks a four-item rubric; a reference draft covers contributing factors, detection and actions including the shared client library default.",
-    "mode": "independent",
-    "limits": "Self-assessed; reference covers 3 of 14 fields; no owners or dates in the reference actions.",
+    "mode": "guided",
+    "limits": "Self-assessed; reference covers 3 of 14 fields; no owners or dates in the reference actions. P7B.6 correction: I replaced by B (P7B.0 inspection: no update is written or scored). The P7B.2 structured postmortem and reference postmortem are a worked example the learner compares their own draft with; self-assessed and unscored, so not I.",
     "confidence": "semantic"
   },
   {
@@ -507,17 +507,6 @@
     "teaches": "Diagnoses a stampede from synchronized TTLs and periodic drift, proposes single-flight with stale-while-revalidate, jitter, refresh-ahead and a bulkhead for the shared pool.",
     "mode": "independent",
     "limits": "Primarily a caching incident (synchronised TTLs, no single-flight). Resilience-pattern content is the bulkhead fix for a shared connection pool and the blast-radius explanation; single-flight, jitter and refresh-ahead are cache techniques. Read steps, hypotheses, mitigations, fixes, rubric and debrief; evidence exhibits not read.",
-    "confidence": "semantic"
-  },
-  {
-    "competency": "C-NET-POOLING-CAPACITY",
-    "resource": "incident:incident-redis-cache-stampede",
-    "dimensions": [
-      "F"
-    ],
-    "teaches": "Shows a miss storm exhausting the shared connection pool so unrelated endpoints fail, and why scaling pods makes it worse.",
-    "mode": "independent",
-    "limits": "Secondary.",
     "confidence": "semantic"
   },
   {
