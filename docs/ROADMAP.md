@@ -22,7 +22,7 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 6.2 | Senior and Staff engineering competency coverage audit                  | Done (`docs/PART6_2_REPORT.md`); accepted by the owner (closure `7f0c5a9`)                       |
 | Part 7.0 | Audit closure and shared prerequisites                                  | Completed; accepted at 2d7bc7b (`docs/PART7_0_REPORT.md`)                          |
 | Part 7A  | Advanced System Design scenarios                                        | Proposed (`docs/PART7A_PROPOSAL.md`); needs an approved specification; not started |
-| Part 7B  | Advanced Production Incident scenarios                                  | Specified and in progress (`docs/PART7B_PLAN.md`)                                  |
+| Part 7B  | Advanced Production Incident scenarios                                  | Delivered; pending owner acceptance (`docs/PART7B_REPORT.md`); release proposal `v3.3.0`, not tagged |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
 
@@ -153,8 +153,28 @@ enriched.
 
 ## Part 7B — Advanced Production Incident scenarios
 
-New and deeper incidents beyond the 10 current ones, using the Incident Lab contract. It is
-related to the backlog item to enrich the 6 incidents that are not yet enriched.
+**Purpose.** Deeper incidents and an incident-leadership layer, using the Incident Lab contract.
+
+**Status.** Delivered in packages P7B.0 to P7B.7 (`docs/PART7B_PLAN.md`) and pending owner
+acceptance. The report is `docs/PART7B_REPORT.md`. It covers:
+
+- the six basic incidents, now enriched;
+- six new incidents, so the catalogue has 16 incidents and all are enriched;
+- an optional, self-assessed leadership rehearsal on five incidents, which is never scored;
+- the prerequisite teaching: 6 lessons, 15 questions, 3 registry concepts and 1 Code Lab exercise.
+
+**Release proposal.** `v3.3.0`, a compatible minor release. It is **not tagged**: tagging needs
+separate owner approval. The app still reports 3.2.0, and the version bump belongs to the release
+step after approval.
+
+**Not done.**
+
+- Deferred by the owner: the DNS failure, signing-key rotation outage, silent data corruption and
+  further security incidents.
+- Not delivered: the multi-team leadership case study.
+- Not scored, by owner decision: leadership work.
+
+These are in `docs/BACKLOG.md`.
 
 ## Part 7C — Staff Engineering and Technical Leadership Lab
 

@@ -1,5 +1,8 @@
 # Part 7B proposal: Advanced Production Incident Lab
 
+> **Delivered.** Part 7B was delivered on 2026-12-12 and is pending owner acceptance. See `docs/PART7B_REPORT.md`.
+> The text below is the original proposal, unchanged.
+
 **Status: proposal only.** Nothing here is implemented, and nothing will be until the owner
 approves a separate implementation specification.
 

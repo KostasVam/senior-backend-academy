@@ -3,6 +3,16 @@
 Part 6.2 semantic audit, specification sections 23 to 25. This document evaluates the 10 production incidents in `src/content/incidents/`, assesses what they teach about incident leadership, evaluates the nine proposed Part 7B incident candidates, and gives a reasoned view on the 19-incident planning target.
 
 
+> **Status after Part 7B.** This audit describes the catalogue at Part 6.2: ten incidents, four of them enriched, and no leadership practice.
+>
+> - Part 7B enriched the six basic incidents.
+> - It added six of the nine candidates in section 5: thread-pool starvation, Kafka hot partition, distributed lock lease expiration, database migration lock queue, breaking event schema and stale reads after failover.
+> - It added an optional, self-assessed leadership rehearsal to five incidents, which is never scored.
+> - The owner deferred the DNS failure, signing-key rotation and silent data corruption candidates.
+>
+> The audit below is not updated. See `docs/PART7B_REPORT.md`.
+
+
 > **Gap identifiers.** The gap ids in this document are those of the consolidated register (`docs/COMPETENCY_GAPS.md`). During consolidation, duplicate gaps raised by different audit groups were merged into one id, and five gaps raised without the project evidence were withdrawn (`docs/PART6_2_REPORT.md`).
 
 ## 1. Method and limits

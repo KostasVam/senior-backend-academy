@@ -140,7 +140,8 @@ It includes:
   diagnostic steps that reveal evidence (metrics, logs, traces, simulated command output), keep a
   hypothesis notebook, write your own hypothesis before you see any candidates, choose a
   root cause, a mitigation and a fix, verify recovery and write a blameless postmortem.
-  Four incidents are fully enriched.
+  All 16 incidents are fully enriched. Five also offer an optional, self-assessed leadership
+  rehearsal, which is never scored.
 - **Analytics:** confidence-aware mastery, calibration, weekly trends and a
   spaced-repetition schedule. All formulas are documented in
   [docs/ALGORITHMS.md](docs/ALGORITHMS.md) and on the in-app "How scores work" page.

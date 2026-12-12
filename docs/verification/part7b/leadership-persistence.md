@@ -68,11 +68,12 @@ postmortem sections were not capped before P7B.2, and they are still not capped.
 
 ## Worst case for all incidents
 
-| Scope                                                      | Leadership bytes, one maximal run each | Share of 5 MiB |
-| ---------------------------------------------------------- | -------------------------------------- | -------------- |
-| Today: only `incident-retry-storm-cascade` shows the panel | 65,536                                 | 1.25%          |
-| All 10 incidents of the current catalogue                  | 655,360                                | 12.5%          |
-| All 16 incidents planned by the end of Part 7B             | 1,048,576                              | 20%            |
+| Scope                                                          | Leadership bytes, one maximal run each | Share of 5 MiB |
+| -------------------------------------------------------------- | -------------------------------------- | -------------- |
+| At P7B.2: only `incident-retry-storm-cascade` showed the panel | 65,536                                 | 1.25%          |
+| At P7B.2: all 10 incidents of the catalogue then               | 655,360                                | 12.5%          |
+| Hypothetical bound: all 16 incidents of the Part 7B catalogue  | 1,048,576                              | 20%            |
+| The 5 incidents with a leadership block at the end of Part 7B  | 327,680                                | 6.25%          |
 
 **The number of runs is still unbounded.** Every run of an incident is its own session, and nothing caps how many
 runs a learner starts. So the per-run budget bounds each run, not the total: 80 maximal runs would fill 5 MiB on their

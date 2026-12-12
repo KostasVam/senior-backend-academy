@@ -350,7 +350,7 @@
       "question:concurrency-executors-050",
       "question:concurrency-executors-051"
     ],
-    "statusNote": "P7B.1 delivered a lesson built on real JDK 21.0.5 jstack and jcmd dumps (deadlock, contention, starvation, blocking I/O, saturation, queued work, same-pool wait, Hikari exhaustion), two closed dump-reading questions and one open capture-plan question. C-CONC-DEADLOCK-DIAGNOSIS and C-CONC-EXECUTORS-AND-SIZING F rise to assessed. Remaining: the acceptance asks for an incident with successive dumps and a scoring path that rewards comparing them before restarting, which is P7B.4 and the incident gap GAP-INCIDENT-THREAD-POOL-STARVATION; E stays missing; virtual-thread dumps are not covered; nothing was captured by the learner."
+    "statusNote": "P7B.1 delivered a lesson built on real JDK 21.0.5 jstack and jcmd dumps (deadlock, contention, starvation, blocking I/O, saturation, queued work, same-pool wait, Hikari exhaustion), two closed dump-reading questions and one open capture-plan question. C-CONC-DEADLOCK-DIAGNOSIS and C-CONC-EXECUTORS-AND-SIZING F rise to assessed. Remaining: the acceptance asks for an incident with successive dumps and a scoring path that rewards comparing them before restarting, which P7B.4 delivered in incident-thread-pool-starvation: the key step \"thread-dumps\" reveals two exhibits (three successive dumps and their comparison) and is scored, and the investigation phase precedes the restart mitigation, whose rubric criterion asks for dumps first; E stays missing; virtual-thread dumps are not covered; nothing was captured by the learner."
   },
   {
     "id": "GAP-CONC-CONCURRENCY-TESTING",

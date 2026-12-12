@@ -47,7 +47,7 @@
       "exercise:exercise-py-lease-fencing",
       "question:distsys-consensus-010"
     ],
-    "statusNote": "P7B.1 delivered the lesson (PostgreSQL fenced-row worked example), the Python exercise on an injected clock where the learner writes the grant and the storage-side check, and an open transfer question. C-DIST-LEASES-FENCING B rises to taught, E to implementation, D to assessed and H to introduced. Remaining: C (independent recall) is not credited, because no item asks for recall without an application; the exercise has no real lease service or concurrency; F stays introduced and GAP-INCIDENT-LEASE-FENCING stays confirmed."
+    "statusNote": "P7B.1 delivered the lesson (PostgreSQL fenced-row worked example), the Python exercise on an injected clock where the learner writes the grant and the storage-side check, and an open transfer question. C-DIST-LEASES-FENCING B rises to taught, E to implementation, D to assessed and H to introduced. Remaining: C (independent recall) is not credited, because no item asks for recall without an application; the exercise has no real lease service or concurrency; F stayed introduced at P7B.1 and rose to practised with incident-lease-expiry-stale-writer (P7B.4), and GAP-INCIDENT-LEASE-FENCING was later addressed by incident-lease-expiry-stale-writer (P7B.4)."
   },
   {
     "phase": "7D",
@@ -284,7 +284,7 @@
       "concept:schema-evolution",
       "question:kafka-operations-009"
     ],
-    "statusNote": "P7B.1 delivered the concept, the lesson (real Avro resolution runs, a unit change that deserializes cleanly) and an open question. C-MSG-CDC-SCHEMA-EVOLUTION A and B rise to taught and D to assessed. Remaining: no Kafka broker or schema registry was run, so registry compatibility checks are described, not observed; Protobuf and JSON Schema are not shown; CDC is explanation only with no assessment; I stays missing; the schema-evolution incident (P7B.5, GAP-INCIDENT-SCHEMA-EVOLUTION) stays confirmed."
+    "statusNote": "P7B.1 delivered the concept, the lesson (real Avro resolution runs, a unit change that deserializes cleanly) and an open question. C-MSG-CDC-SCHEMA-EVOLUTION A and B rise to taught and D to assessed. Remaining: no Kafka broker or schema registry was run, so registry compatibility checks are described, not observed; Protobuf and JSON Schema are not shown; CDC is explanation only with no assessment; I stays missing; the schema-evolution incident (GAP-INCIDENT-SCHEMA-EVOLUTION) was later addressed by incident-event-schema-semantic-break (P7B.5)."
   },
   {
     "phase": "7B",
@@ -334,7 +334,7 @@
       "lesson:messaging-schema-evolution",
       "question:kafka-operations-009"
     ],
-    "statusNote": "P7B.1 delivered a worked replay example (window, idempotent upsert, suppressed side effects, previewed offset reset, independent check) in the schema-evolution lesson and the 30-day rebuild strand of an open question. No C-MSG-REPLAY-RECOVERY state changes. Remaining: the commands were not run against a broker; the se-replay objective has no dedicated assessment; the replay decision in the schema incident is P7B.5 (GAP-INCIDENT-SCHEMA-EVOLUTION stays confirmed)."
+    "statusNote": "P7B.1 delivered a worked replay example (window, idempotent upsert, suppressed side effects, previewed offset reset, independent check) in the schema-evolution lesson and the 30-day rebuild strand of an open question. No C-MSG-REPLAY-RECOVERY state changes. Remaining: the commands were not run against a broker; the se-replay objective has no dedicated assessment; the replay decision is practised in incident-event-schema-semantic-break (P7B.5, which addressed GAP-INCIDENT-SCHEMA-EVOLUTION)."
   },
   {
     "phase": "7B",
@@ -570,7 +570,7 @@
     "complexity": "small",
     "limitations": "Re-assess after the incident audit.",
     "confidence": "sampled",
-    "statusNote": "P7B.1 delivered an open connection-budget question (pods, rollouts, autoscaler maximum, PgBouncer, NAT idle timeout versus Hikari idle behaviour) and a closed pool-borrow-timeout question. C-NET-POOLING-CAPACITY G rises to assessed. Remaining: the narrowed gap asks for a question that uses the enriched Hikari incident metrics, which is P7B.3; no pool dashboards from several tiers; C and I are not delivered.",
+    "statusNote": "P7B.1 delivered an open connection-budget question (pods, rollouts, autoscaler maximum, PgBouncer, NAT idle timeout versus Hikari idle behaviour) and a closed pool-borrow-timeout question. C-NET-POOLING-CAPACITY G rises to assessed. Remaining: the narrowed gap asks for a question that uses the enriched Hikari incident metrics, which P7B.3 did not add (it enriched the Hikari incident itself, but no question draws on its metrics), so that remains open; no pool dashboards from several tiers; C and I are not delivered.",
     "delivered": [
       "question:databases-ops-015",
       "question:networking-transport-026",

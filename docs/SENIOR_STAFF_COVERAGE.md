@@ -56,7 +56,7 @@ It is weaker in four places:
 | Area | Count | Notes |
 | --- | --- | --- |
 | Executable practice (E) | 38 of 120 applicable | Many are partial; each mapping states its limits. |
-| Realistic diagnosis (F) | 21 of 138 applicable | Diagnosis is strong where it exists, in the ten incidents. |
+| Realistic diagnosis (F) | 21 of 138 applicable | Diagnosis is strong where it exists, in the incidents (ten at this audit, 16 after Part 7B). |
 | Worked examples (B) | 58 of 159 substantive | |
 | Transfer to a sufficiently different context (H) | 43 of 155 | |
 

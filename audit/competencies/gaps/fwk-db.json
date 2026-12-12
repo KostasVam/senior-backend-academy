@@ -580,6 +580,6 @@
       "question:databases-ops-013",
       "question:databases-ops-014"
     ],
-    "statusNote": "P7B.1 delivered the concept and a lesson built on a real pg_basebackup and WAL restore on PostgreSQL 17.2, plus an open recovery-plan question and a closed question that reads a recovery log. C-DB-RECOVERY-BACKUP A and B rise to taught and F to introduced. Remaining: E is not delivered (no exercise; the learner runs no restore); the PITR run used a time target only, with no LSN or xid target and no replica; F rests on one closed item; GAP-INCIDENT-DATA-INTEGRITY-RECOVERY stays confirmed."
+    "statusNote": "P7B.1 delivered the concept and a lesson built on a real pg_basebackup and WAL restore on PostgreSQL 17.2, plus an open recovery-plan question and a closed question that reads a recovery log. C-DB-RECOVERY-BACKUP A and B rise to taught and F to introduced. Remaining: E is not delivered (no exercise; the learner runs no restore); the PITR run used a time target only, with no LSN or xid target and no replica; F rests on one closed item; GAP-INCIDENT-DATA-INTEGRITY-RECOVERY was later deferred by owner decision."
   }
 ]

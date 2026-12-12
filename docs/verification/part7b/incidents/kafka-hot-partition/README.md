@@ -1,6 +1,6 @@
 # Verification: incident-kafka-hot-partition
 
-Part 7B, P7B.4 (Wave 1). Incident file: `src/content/incidents/kafka-hot-partition.ts` (`rev: 1`, review status `draft`, by `author`). Run on 2026-12-12.
+Part 7B, P7B.4 (Wave 1). Incident file: `src/content/incidents/kafka-hot-partition.ts` (`rev: 1`, written as a draft; since reviewed, see its `review` block). Run on 2026-12-12.
 
 ## What was run
 
@@ -88,7 +88,7 @@ Review round 1 (independent model, fix-then-accept), applied:
   - the `hot-partitions` concept's `assessments`;
   - lessons such as `distributed-hot-partitions`.
 
-  So links are left to the P7B.6 integration package. Intended targets:
+  So links were left to the P7B.6 integration package, which added them. Intended targets:
   - `consistent-hashing` (visualizer);
   - questions `kafka-consumers-008`, `kafka-consumers-004`, `kafka-operations-002` and `sysdesign-modeling-001`;
   - lesson `distributed-hot-partitions`;
@@ -102,4 +102,4 @@ Review round 1 (independent model, fix-then-accept), applied:
   - the backlog drain plan.
 - **No leadership block.** Its stakeholder and communication content would largely repeat the existing leadership pilot.
 - **Production setup not run.** The production cluster (Kafka 3.8, 3 brokers) and the PostgreSQL writes were not reproduced. The local consumer's service time is enforced by pacing, standing in for CPU-bound work.
-- **Review.** No second-model or human review yet (status `draft`).
+- **Review.** Written before review. The incident was later reviewed and re-reviewed by an independent model and marked `reviewed` with a fingerprint; no human review.

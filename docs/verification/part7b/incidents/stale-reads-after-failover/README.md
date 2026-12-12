@@ -1,6 +1,6 @@
 # Verification: incident-stale-reads-after-failover
 
-Part 7B, P7B.5 (Wave 2). Incident file: `src/content/incidents/stale-reads-after-failover.ts` (`rev: 1`, review status `draft`, by `author`). Run on 2026-12-12. Kind of evidence: **Executed**.
+Part 7B, P7B.5 (Wave 2). Incident file: `src/content/incidents/stale-reads-after-failover.ts` (`rev: 1`, written as a draft; since reviewed, see its `review` block). Run on 2026-12-12. Kind of evidence: **Executed**.
 
 ## Evidence reused from Part 7.0
 
