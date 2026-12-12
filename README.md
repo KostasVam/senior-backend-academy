@@ -156,8 +156,8 @@ Scores are learning indicators, not predictions of interview outcomes.
 |---|---|
 | Questions | 859, across 21 modules (76 of 77 subtopics have questions) |
 | System design scenarios | 16 |
-| Incident scenarios | 10 |
-| **Items** (questions, scenarios and incidents) | **885**, against a curriculum target of 640 |
+| Incident scenarios | 13 |
+| **Items** (questions, scenarios and incidents) | **888**, against a curriculum target of 640 |
 | Pedagogical formats and answer types in use | 17 formats, 9 answer types |
 | Code Lab exercises | 18 SQL, 24 Python; 226 recorded wrong solutions that grading must reject, 17 hidden SQL data sets |
 | Primers | 77 |
@@ -170,7 +170,7 @@ Review status (what each status means is in [docs/CONTENT_GUIDE.md](docs/CONTENT
 | Automatically graded questions | 706 | 1 | 696 | 9 |
 | Open questions | 153 | 0 | 152 | 1 |
 | System design scenarios | 16 | 0 | 15 | 1 |
-| Incident scenarios | 10 | 0 | 10 | 0 |
+| Incident scenarios | 13 | 0 | 13 | 0 |
 | Code Lab exercises | 42 | 0 | 42 | 0 |
 | Primers | 77 | 2 | 75 | 0 |
 <!-- stats:end -->

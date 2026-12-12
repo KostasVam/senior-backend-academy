@@ -61,9 +61,10 @@
     "complexity": "medium",
     "limitations": "Leadership competence cannot be observed; the exercise rehearses written artefacts only.",
     "confidence": "inspected",
-    "statusNote": "P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Piloted on incident-retry-storm-cascade only; the owner requires substance on at least three incidents, which remains for the new incidents in P7B.4/P7B.5. Rehearsal is not evidence of professional leadership.",
+    "statusNote": "P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Substantive on incident-retry-storm-cascade (pilot) and incident-lease-expiry-stale-writer (correctness-first); the third required case is planned for Wave 2. Rehearsal is not evidence of professional leadership.",
     "delivered": [
-      "incident:incident-retry-storm-cascade"
+      "incident:incident-retry-storm-cascade",
+      "incident:incident-lease-expiry-stale-writer"
     ]
   },
   {
@@ -163,13 +164,17 @@
     ],
     "proposal": "Include one incident with a missing or contradictory exhibit and one in a Python service in later waves.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "acceptance": "At least one incident requires stating the confidence and the next-best evidence when a key exhibit is unavailable; at least one uses a Python stack.",
     "verification": "Python runtime claims verified against its documentation or by running a reproduction.",
     "complexity": "medium",
     "confidence": "inspected",
-    "statusNote": "Confirmed. Part 7B will partly address it (one Python-context incident and some evidence uncertainty in its new incidents); further ambiguous-evidence incidents are deferred to the backlog by the owner decision."
+    "statusNote": "Part 7B adds one Python-context incident (kafka-hot-partition) and one with partially missing evidence (lease-expiry: rotated GC log, pause inferred). Further ambiguous-evidence and non-Java incidents are deferred by the owner.",
+    "delivered": [
+      "incident:incident-kafka-hot-partition",
+      "incident:incident-lease-expiry-stale-writer"
+    ]
   },
   {
     "id": "GAP-INCIDENT-MIGRATION-LOCK-QUEUE",
@@ -239,12 +244,16 @@
     ],
     "proposal": "Add the \"Kafka hot partition\" incident (Part 7B candidate 2).",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [],
     "acceptance": "Per-partition lag and key-frequency exhibits; rubric requires per-partition analysis and the ordering trade-off.",
     "verification": "Partitioner behaviour and group tooling output verified on a local broker.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "incident:incident-kafka-hot-partition"
+    ],
+    "statusNote": "P7B.4: new incident in a Python consumer context (telemetry), not deployment-triggered; hot-key skew reproduced on local Kafka 4.1.0 showing per-partition lag, assignment and key frequency, that extra consumers do not help, and that adding partitions moves other keys but not the hot one. Covers salting with ordering and idempotent rollups. Reviewed and re-reviewed; no human review."
   },
   {
     "id": "GAP-INCIDENT-REPLICATION-FAILOVER",
@@ -314,14 +323,18 @@
     ],
     "proposal": "Add the \"Thread pool starvation\" incident (Part 7B candidate 4) with the thread dump as the discriminating exhibit.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [
       "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE"
     ],
     "acceptance": "Real jstack output, executor gauges and the submit-and-wait code; rubric requires reading the dump and rejecting pool enlargement.",
     "verification": "Reproduce with a small Java program; use its real thread dump.",
     "complexity": "small",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "incident:incident-thread-pool-starvation"
+    ],
+    "statusNote": "P7B.4: new incident; tasks waiting on tasks in the same bounded executor, verified on JDK 21.0.5 with full successive dumps (no JVM deadlock reported), a healthy HikariCP pool as the decoy, and evidence that a larger pool only moves the threshold. Reviewed and re-reviewed; no human review."
   },
   {
     "id": "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS",
@@ -488,14 +501,18 @@
     ],
     "proposal": "Add the \"Distributed lock lease expiration\" incident (Part 7B candidate 8).",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "addressed",
     "dependsOn": [
       "GAP-DIST-LEASES-FENCING-PRACTICE"
     ],
     "acceptance": "Two-worker timeline, GC or pause evidence, conflicting rows; rubric requires the fencing token enforced by the resource.",
     "verification": "Lock command semantics and the limits of leases checked against primary sources; reproduce with a paused process.",
     "complexity": "medium",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "delivered": [
+      "incident:incident-lease-expiry-stale-writer"
+    ],
+    "statusNote": "P7B.4: new incident; GC pause beyond the lease TTL lets a stale leader write inventory deltas, reproduced deterministically on a virtual clock and with a PostgreSQL 17.6 conditional write; interacting factors, partial evidence, correctness-first recovery and a substantive leadership rehearsal. Reviewed and re-reviewed; no human review."
   },
   {
     "id": "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY",

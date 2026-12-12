@@ -1,0 +1,128 @@
+== observed local run
+[ok] A: Java console producer, murmur2 and murmur2_random agree; confluent default differs for t-017
+[ok] B: three rate windows in part B plus one in part E: 4
+[ok] B (3 consumers): hot partition 2 lag grows (+ 250/s), arrival 654/s
+[ok] B (6 consumers): hot partition 2 lag grows (+ 215/s), arrival 650/s
+[ok] B (7 consumers): hot partition 2 lag grows (+ 230/s), arrival 645/s
+[ok] B (3 consumers): partitions other than 2 and 3 change lag by at most 30/s: max 10
+[ok] B (6 consumers): partitions other than 2 and 3 change lag by at most 30/s: max 12
+[ok] B (7 consumers): partitions other than 2 and 3 change lag by at most 30/s: max 6
+[ok] B: the 7th consumer was assigned no partition
+[ok] C: sampled key share of t-017 on partition 2 is about 90 %
+[ok] D: t-017 stays on partition 2 after 6 -> 12
+[ok] D: 17 of 24 tenant keys moved: 17
+[ok] E: salted run, every partition's lag change within +-20/s
+
+== production model
+[ok] hot tenant maps to partition 5 (murmur2 mod 24): 5
+[ok] hot tenant stays on partition 5 with 48 partitions
+total in before 10080/s, after 14400/s; hot share after 0.333
+partition 5: in 880 -> 5200/s, served 1750/s, lag +3450/s
+partition 4: in 400/s, served 250/s, lag +150/s
+group capacity 24000/s, utilisation 60%
+lag crosses 1,000,000 after 277 s; alert rule needs 5 min more -> 9.6 min after 06:00
+[ok] alert at 06:10 (rule: total lag > 1,000,000 for 5 minutes)
+[ok] group-lag total at t=0: 2,400 vs 2,400
+[ok] group-lag total at t=5: 2,400 vs 2,400
+[ok] group-lag total at t=10: 2,400 vs 2,400
+[ok] group-lag total at t=12: 434,400 vs 434,400
+[ok] group-lag total at t=15: 1,082,400 vs 1,082,400
+[ok] group-lag total at t=20: 2,162,400 vs 2,162,400
+[ok] group-lag rate in at t=0: 10080.0 vs 10080
+[ok] group-lag rate in at t=5: 10080.0 vs 10080
+[ok] group-lag rate in at t=9: 10080.0 vs 10080
+[ok] group-lag rate in at t=10: 14400.0 vs 14400
+[ok] group-lag rate in at t=15: 14400.0 vs 14400
+[ok] group-lag rate in at t=20: 14400.0 vs 14400
+partition 5 at 06:10: lag 2,070,100, about 20 min behind
+at 06:40: partition 5 lag 8,280,100; partition 4 lag 360,100
+[ok] describe shows 24 partitions: 24
+[ok] describe: co-owned partition lag: 108,100 vs 108,100
+[ok] describe: hot partition lag: 2,484,100 vs 2,484,100
+[ok] describe: 12 consumers, two consecutive partitions each (range)
+[ok] rates: topic total
+[ok] rates: hot partition in
+[ok] rates: hot partition consumed
+[ok] rates: hot partition lag change
+[ok] rates: co-owned partition: (400.0, 250.0, 150.0)
+background tenants on partition 5: 66 of 1,800; first: ['t-0009', 't-0017', 't-0061', 't-0081']
+[ok] key sample: 5 named + 61 more = the 66 neighbours
+[ok] key sample: tenants on partition 6 for comparison: 63
+[ok] text: tenants on partition 4 (84) and the 66 others on partition 5
+[ok] key sample: t-4413 count of 5,000 matches its share: 4615 vs 4615
+[ok] key sample: t-4413 hashes to partition 5
+[ok] key sample: t-0061 hashes to partition 5
+[ok] key sample: t-0009 hashes to partition 5
+[ok] key sample: t-0263 hashes to partition 5
+[ok] key sample: t-0017 hashes to partition 5
+[ok] key sample: t-0081 hashes to partition 5
+[ok] after-scale-out p5 at t=50: 8,280,100 vs 8,280,100
+[ok] after-scale-out p5 at t=52: 8,664,100 vs 8,664,100
+[ok] after-scale-out p5 at t=55: 9,240,100 vs 9,240,100
+[ok] after-scale-out p5 at t=60: 10,200,100 vs 10,200,100
+[ok] after-scale-out p5 at t=65: 11,160,100 vs 11,160,100
+[ok] after-scale-out p5 at t=70: 12,120,100 vs 12,120,100
+[ok] after-scale-out p4 at t=50: 360,100 vs 360,100
+[ok] after-scale-out p4 at t=52: 168,100 vs 168,100
+[ok] after-scale-out p4 at t=55: 100 vs 100
+[ok] after-scale-out p4 at t=60: 100 vs 100
+[ok] after-scale-out p4 at t=65: 100 vs 100
+[ok] after-scale-out p4 at t=70: 100 vs 100
+24 -> 48: 927 of 1801 keys move (51.5%); moved keys whose old partition has a backlog: 70
+[ok] after-add-partitions: moved-key count: 927
+[ok] after-add-partitions: tenants behind a backlog: 70
+[ok] after-add-partitions: split by old partition: 43/27
+salted buckets -> partitions: [20, 4, 2, 16, 23, 9, 18, 10]
+[ok] salted buckets land on 8 distinct partitions, none of them the hot one
+[ok] salted: busiest partition below one consumer: 1000/s of 2000
+salting effective 06:42: partition 5 backlog 8,664,100, drains at 1600/s in 90 min
+[ok] after-salting p5 at t=50: 8,280,100 vs 8,280,100
+[ok] after-salting p5 at t=52: 8,664,100 vs 8,664,100
+[ok] after-salting p5 at t=60: 7,896,100 vs 7,896,100
+[ok] after-salting p5 at t=70: 6,936,100 vs 6,936,100
+[ok] after-salting p5 at t=80: 5,976,100 vs 5,976,100
+[ok] after-salting p5 at t=90: 5,016,100 vs 5,016,100
+[ok] after-salting p5 at t=100: 4,056,100 vs 4,056,100
+[ok] after-salting p5 at t=110: 3,096,100 vs 3,096,100
+[ok] after-salting p5 at t=120: 2,136,100 vs 2,136,100
+[ok] after-salting p5 at t=130: 1,176,100 vs 1,176,100
+[ok] after-salting p5 at t=140: 216,100 vs 216,100
+[ok] after-salting p5 at t=145: 100 vs 100
+[ok] after-salting bucket partitions at t=50: 240
+[ok] after-salting bucket partitions at t=52: 260
+[ok] after-salting bucket partitions at t=60: 410
+[ok] after-salting bucket partitions at t=70: 380
+[ok] after-salting bucket partitions at t=80: 395
+[ok] after-salting bucket partitions at t=90: 402
+[ok] after-salting bucket partitions at t=100: 370
+[ok] after-salting bucket partitions at t=110: 388
+[ok] after-salting bucket partitions at t=120: 391
+[ok] after-salting bucket partitions at t=130: 377
+[ok] after-salting bucket partitions at t=140: 399
+[ok] after-salting bucket partitions at t=145: 384
+[ok] salting partition list in the text
+faster consumer: partition 5 served 2917/s, lag still +2283/s
+[ok] speed-up text quotes the remaining growth: 2,300
+[ok] text: scale-out growth +3,200/s
+[ok] text: partition 4 drains in about 4 minutes with its own pod
+[ok] text: dedicated topic keyed by tenant falls behind 2,800/s
+[ok] text: 8.3 million queued ahead at 06:40
+[ok] text: 8.7 million drained in about 90 minutes
+[ok] text: busiest salted partition 1,000/s
+[ok] text: group at 60 % of capacity
+[ok] text: alert lag 2,160,000
+[ok] text: pod CPU before (64 %) and others (40 %)
+[ok] text: topic consumed total 10,800
+[ok] text: CRC32 (librdkafka default) placement of t-4413 is partition 15: 15
+[ok] text: the gateway's client and partitioner are stated
+[ok] text: Python producers must set murmur2_random
+[ok] tenant-ingest: t-0882 (partition 8) small enough for the 389-412 band (<= 40/s): max 32
+[ok] tenant-ingest: t-1207 (partition 17) small enough for the 389-412 band (<= 40/s): max 27
+48 partitions, 12 pods: partition 5 in 5000/s, served 1625/s, +3375/s; lag at 07:00 12,330,100
+[ok] after-add-partitions: lag of partition 5 at 07:00 with 12 pods: 12,330,100
+[ok] after-add-partitions: unverifiable counts marked illustrative
+[ok] every production evidence caption carries the synthetic label; local-repro is observed: 13 labels
+[ok] pod-cpu substitutes for partition-rates (alternative path)
+[ok] rollup partials are idempotent (replace per bucket, summed at read)
+
+all checks passed

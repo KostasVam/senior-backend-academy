@@ -1,0 +1,108 @@
+Observed run incident-same-pool-8-burst-80 (same-pool, 8 workers, 4/s, burst 80/s)
+  ok  program configuration matches the model: ('same-pool', 8, 4, 80)
+  ok  traffic "requests arriving": [(1, 4), (2, 5), (3, 1), (4, 7), (5, 3), (6, 6), (7, 2), (8, 4), (9, 29), (10, 78), (11, 77), (12, 76), (13, 86), (14, 76), (15, 78), (16, 78), (17, 2), (18, 8), (19, 3), (20, 3), (21, 6), (22, 4), (23, 6), (24, 1), (25, 7), (26, 3), (27, 3), (28, 1), (29, 7), (30, 6)]
+  ok  traffic "answered (200)": [(1, 4), (2, 4), (3, 2), (4, 7), (5, 3), (6, 6), (7, 2), (8, 4), (9, 20), (10, 9), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (16, 0), (17, 0), (18, 0), (19, 0), (20, 0), (21, 0), (22, 0), (23, 0), (24, 0), (25, 0), (26, 0), (27, 0), (28, 0), (29, 0), (30, 0)]
+  ok  traffic "timed out (504)": [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 78), (13, 77), (14, 76), (15, 86), (16, 76), (17, 78), (18, 78), (19, 2), (20, 8), (21, 3), (22, 3), (23, 6), (24, 4), (25, 6), (26, 1), (27, 7), (28, 3), (29, 3), (30, 1)]
+  ok  lookup-latency "pricing.tariff.lookup p99": [(1, 17.3), (2, 18.9), (3, 17.3), (4, 17.7), (5, 16.1), (6, 24.9), (7, 16.6), (8, 23.9), (9, 94.4), (10, 160.7)]
+  ok  lookup-latency "pricing.tariff.lookup p50": [(1, 16.1), (2, 16.3), (3, 16.0), (4, 16.2), (5, 15.9), (6, 16.9), (7, 15.5), (8, 16.1), (9, 31.7), (10, 110.8)]
+  ok  lookup-latency "connection time p99": [(1, 16.8), (2, 17.6), (3, 17.1), (4, 17.4), (5, 15.9), (6, 16.9), (7, 16.3), (8, 22.4), (9, 17.4), (10, 17.0)]
+  ok  lookup-latency "connection time p50": [(1, 16.0), (2, 16.1), (3, 15.9), (4, 15.8), (5, 15.7), (6, 16.4), (7, 15.4), (8, 15.9), (9, 16.0), (10, 15.8)]
+  ok  no lookup samples after 09:00:10: 10
+  ok  executor-metrics 09:00:08: ['0 / 8', 0, 160, 4, 0]
+  ok  executor-metrics 09:00:09: ['8 / 8', 16, 261, 20, 0]
+  ok  executor-metrics 09:00:10: ['8 / 8', 102, 305, 9, 0]
+  ok  executor-metrics 09:00:11: ['8 / 8', 179, 305, 0, 0]
+  ok  executor-metrics 09:00:12: ['8 / 8', 255, 305, 0, 78]
+  ok  executor-metrics 09:00:16: ['8 / 8', 573, 305, 0, 76]
+  ok  executor-metrics 09:00:17: ['8 / 8', 575, 305, 0, 78]
+  ok  executor-metrics 09:00:20: ['8 / 8', 589, 305, 0, 8]
+  ok  executor-metrics 09:00:30: ['8 / 8', 633, 305, 0, 1]
+  ok  all 8 threads active from 09:00:09 on: (9, True)
+  ok  completed frozen at 305 from 09:00:10 on: (10, 305)
+  ok  queue grows every second after the pool froze: True
+  ok  step text: active since 09:00:09
+  ok  step text: completed frozen since 09:00:10
+  ok  arrivals = answered + 504 + the last 2 s of arrivals: 670
+  ok  db-pool 09:00:08: [0, 10, 0, '15.9 / 22.4 ms']
+  ok  db-pool 09:00:09: [4, 6, 0, '16.0 / 17.4 ms']
+  ok  db-pool 09:00:10: [0, 10, 0, '15.8 / 17.0 ms']
+  ok  db-pool 09:00:12: [0, 10, 0, 'no samples']
+  ok  db-pool 09:00:18: [0, 10, 0, 'no samples']
+  ok  db-pool 09:00:24: [0, 10, 0, 'no samples']
+  ok  db-pool 09:00:30: [0, 10, 0, 'no samples']
+  ok  HikariCP never had a waiting thread in the incident run: 0
+  ok  HikariCP total = maximum-pool-size: {10}
+  ok  dump 1: untrimmed copy is a full dump (header and JNI refs line): (True, True)
+  ok  dump 1: every trimmed worker block occurs verbatim in the untrimmed dump: True
+  ok  dump 1: the untrimmed dump has exactly the 8 quote-worker threads of the trimmed copy: 8
+  ok  dump 2: untrimmed copy is a full dump (header and JNI refs line): (True, True)
+  ok  dump 2: every trimmed worker block occurs verbatim in the untrimmed dump: True
+  ok  dump 2: the untrimmed dump has exactly the 8 quote-worker threads of the trimmed copy: 8
+  ok  dump 3: untrimmed copy is a full dump (header and JNI refs line): (True, True)
+  ok  dump 3: every trimmed worker block occurs verbatim in the untrimmed dump: True
+  ok  dump 3: the untrimmed dump has exactly the 8 quote-worker threads of the trimmed copy: 8
+  ok  three dumps identical apart from cpu=/elapsed=: True
+  ok  dump-comparison row 1: [1, '09:00:12', 'jstack -l', '8 of 8', '0.00ms', 'absent', '341 / 305']
+  ok  dump-comparison row 2: [2, '09:00:18', 'jcmd Thread.print -l', '8 of 8', '0.00ms', 'absent', '586 / 305']
+  ok  dump-comparison row 3: [3, '09:00:24', 'jstack -l', '8 of 8', '0.00ms', 'absent', '613 / 305']
+  ok  line 118 of QuoteStarvation.java is the same-pool join: True
+  ok  thread-dump header line: 'Full thread dump OpenJDK 64-Bit Server VM (21.0.5+11-LTS mixed mode, sharing):'
+  ok  thread-dump quote-worker-1 block, line for line: ['"quote-worker-1" #26 [18768] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=12.99s tid=0x0000018c7ed0a330 nid=18768 waiting on condition  [0x0000004d594fe000]', '   java.lang.Thread.State: WAITING (parking)', '    at jdk.internal.misc.Unsafe.park(java.base@21.0.5/Native Method)', '    - parking to wait for  <0x000000061fcbdd70> (a java.util.concurrent.CompletableFuture$Signaller)', '    at java.util.concurrent.locks.LockSupport.park(java.base@21.0.5/LockSupport.java:221)', '    at java.util.concurrent.CompletableFuture$Signaller.block(java.base@21.0.5/CompletableFuture.java:1864)', '    at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.5/ForkJoinPool.java:3780)', '    at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.5/ForkJoinPool.java:3725)', '    at java.util.concurrent.CompletableFuture.waitingGet(java.base@21.0.5/CompletableFuture.java:1898)', '    at java.util.concurrent.CompletableFuture.join(java.base@21.0.5/CompletableFuture.java:2117)', '    at QuoteStarvation.lambda$quote$3(QuoteStarvation.java:118)', '    at QuoteStarvation$$Lambda/0x0000018c3a24ec00.get(Unknown Source)', '    at java.util.concurrent.CompletableFuture$AsyncSupply.run(java.base@21.0.5/CompletableFuture.java:1768)', '    at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.5/ThreadPoolExecutor.java:1144)', '    at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.5/ThreadPoolExecutor.java:642)', '    at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)', '    at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)', '', '   Locked ownable synchronizers:', '    - <0x000000061fc31e58> (a java.util.concurrent.ThreadPoolExecutor$Worker)']
+  ok  after-restart "requests arriving" from 09:30:01 = observed run: [(1, 4), (2, 5), (3, 1), (4, 7), (5, 3), (6, 6), (7, 2), (8, 4), (9, 29), (10, 78), (11, 77), (12, 76), (13, 86), (14, 76), (15, 78), (16, 78), (17, 2), (18, 8), (19, 3), (20, 3), (21, 6), (22, 4), (23, 6), (24, 1), (25, 7), (26, 3), (27, 3), (28, 1), (29, 7), (30, 6)]
+  ok  after-restart "requests arriving" before 09:30 (model: 4/s, all failing before the restart): [4, 4, 4, 4]
+  ok  after-restart "answered (200)" from 09:30:01 = observed run: [(1, 4), (2, 4), (3, 2), (4, 7), (5, 3), (6, 6), (7, 2), (8, 4), (9, 20), (10, 9), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (16, 0), (17, 0), (18, 0), (19, 0), (20, 0), (21, 0), (22, 0), (23, 0), (24, 0), (25, 0), (26, 0), (27, 0), (28, 0), (29, 0), (30, 0)]
+  ok  after-restart "answered (200)" before 09:30 (model: 4/s, all failing before the restart): [0, 0, 4, 4]
+  ok  after-restart "timed out (504)" from 09:30:01 = observed run: [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 78), (13, 77), (14, 76), (15, 86), (16, 76), (17, 78), (18, 78), (19, 2), (20, 8), (21, 3), (22, 3), (23, 6), (24, 4), (25, 6), (26, 1), (27, 7), (28, 3), (29, 3), (30, 1)]
+  ok  after-restart "timed out (504)" before 09:30 (model: 4/s, all failing before the restart): [4, 4, 0, 0]
+Observed runs for the mitigations
+  ok  bigger-pool-results 80 per second (today): [670, 670, 0, '0 / 32', 0, 0]
+  ok  bigger-pool-results 200 per second: ['1,551', 207, '1,334', '32 / 32', '1,440', 6]
+  ok  32-thread run at 200/s: completed frozen at 1035 from 11 s: (1035, True)
+  ok  bigger-pool caption: frozen count
+  ok  32-thread run: untrimmed dump has no deadlock section: False
+  ok  32-thread run: dump at 20 s has all 32 workers in join at line 118: (32, 32)
+  ok  bigger-pool caption: dump at 20 s
+  ok  separate-executor-results 80 per second (today): [670, 670, 0, 0, 0, 10]
+  ok  separate-executor-results 200 per second: ['1,551', '1,508', 43, 316, 0, 10]
+  ok  separate pools at 200/s: queue empty 3 s after the burst ends: 3
+  ok  separate pools at 200/s: slowest answers up to 2 s: 2000.0
+  ok  separate-executor caption: timeouts
+  ok  async composition, 8 threads, burst 80/s: every request answered: (670, 0)
+  ok  fix async-composition cites the async run
+  info same-pool, 8 threads, burst 40/s: 383 of 383 answered, 0 timeouts (no wedge in this run)
+Derived and synthetic numbers
+  ok  batch size 6 pods x 80/s x 8 s: 3840
+  ok  deploy history: about 3,800 requests in 8 s
+  ok  burst is twenty times the normal rate: 20
+  ok  traffic step: twenty times
+  ok  projected 09:12:00 row: ['09:12:00 (projected)', '8 / 8', '3,393', 305, 0, 'about 4']
+  ok  quote-service CPU, % of the 2-core limit (observed host share x 6 / 2): '1%'
+  ok  quote-service normal p99, rounded to 10 ms: '20 ms'
+  ok  quote-service p99 = quote timeout: '2.0 s (quote timeout)'
+  ok  quote-service pods ready: '6 of 6'
+  ok  lookup p99 at 09:00:10 is about eight times its usual value: 8
+  ok  misleading explanation: about eight times
+  ok  connection time about 16 ms: 16
+  ok  text: about 16 ms
+  ok  staging latency before 2.14.0: 4 sequential lookups, about 65 ms: 65
+  ok  deploy history: 65 to 20 ms
+  ok  tariff-db connections from quote-service: '60 (6 pods x 10)'
+  ok  tariff-db connections from booking-service: 20
+  ok  tariff-db max_connections: 200
+  ok  raised HikariCP pool: 6 x 30 + 20 = the whole limit: 200
+  ok  raise-hikari consequence: 180
+  ok  raise-hikari why: adds 120
+  ok  huge pools: 6 x 200 connections: 1200
+  ok  harmful fix: 1,200 connections
+  ok  throttle consequence
+  ok  pods stop answering about three seconds after the burst begins: 3
+  ok  restart consequence: about three seconds
+  ok  10 connections at about 16 ms serve about 625 lookups per second: 625
+  ok  a burst of 200 quotes per second needs 800 lookups per second: 800
+  ok  raise-executor why: capacity arithmetic
+  ok  8 threads at 80 quotes per second: about 0.8 utilised (5 tasks of 16 ms per quote): 0.8
+  ok  raise-executor why: 0.8
+  ok  narrative: 0.8
+  info failed quote requests by 09:12, model: 3369 per pod, about 20,214 for 6 pods
+
+all 101 checks passed

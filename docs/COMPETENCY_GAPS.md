@@ -15,10 +15,10 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 61 |
+| confirmed | 57 |
 | in-progress | 0 |
-| partially-addressed | 24 |
-| addressed | 22 |
+| partially-addressed | 25 |
+| addressed | 25 |
 | withdrawn | 2 |
 | deferred | 6 |
 | awaiting-verification | 0 |
@@ -268,8 +268,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-jvm-memory-leak`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-duplicate-processing`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-postgres-deadlocks`, `incident:incident-redis-cache-stampede`, `incident:incident-retry-storm-cascade`, `question:leadership-delivery-001`, `flashcard:concept-leadership-mitigate-first`, `flashcard:concept-leadership-blameless-postmortem`, `interview-scenario:production-failures` (confidence: inspected)
 - **Why this priority:** Section 25 states that finding the root cause does not show the ability to coordinate an incident. The gap is Staff-relevant and affects every incident, but the Academy cannot observe leadership, so dimension J stays external and the priority does not reach critical.
 - **Intervention:** add-written-exercise, enrich-incident, add-staff-case-study. Add a reusable leadership layer to the lab: a stakeholder update and a handover note to write against a rubric, a decision log, and one multi-team case study ending in an organization-wide corrective action. Label as rehearsal.
-- **Status:** partially-addressed. P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Piloted on incident-retry-storm-cascade only; the owner requires substance on at least three incidents, which remains for the new incidents in P7B.4/P7B.5. Rehearsal is not evidence of professional leadership.
-- **Delivered:** `incident:incident-retry-storm-cascade`
+- **Status:** partially-addressed. P7B.2: optional, self-assessed Leadership rehearsal in the debrief (roles, impact estimate with ranges, decision log, per-audience updates, escalation, follow-up owners), references revealed after submission, never scored, stored in session state with a 64 KiB per-run budget. Substantive on incident-retry-storm-cascade (pilot) and incident-lease-expiry-stale-writer (correctness-first); the third required case is planned for Wave 2. Rehearsal is not evidence of professional leadership.
+- **Delivered:** `incident:incident-retry-storm-cascade`, `incident:incident-lease-expiry-stale-writer`
 - **Phase:** proposed in 7B
 - **Done when:** At least one enriched incident includes a written stakeholder update and a decision log scored against an authored rubric whose criteria are about audience, impact, next update time and owned follow-up; the case study has a corrective-action rubric with owners.
 - **Verification:** Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen. Authoring complexity: medium.
@@ -324,7 +324,8 @@ Part 7B audit baseline (2026-12-12): On the thread-dump and deadlock side, no in
 - **Inspected:** `incident:incident-hikari-pool-exhaustion` (confidence: inspected)
 - **Why this priority:** Two essential competencies; cheap and verifiable by real reproduction.
 - **Intervention:** add-incident. Add the "Thread pool starvation" incident (Part 7B candidate 4) with the thread dump as the discriminating exhibit.
-- **Status:** confirmed
+- **Status:** addressed. P7B.4: new incident; tasks waiting on tasks in the same bounded executor, verified on JDK 21.0.5 with full successive dumps (no JVM deadlock reported), a healthy HikariCP pool as the decoy, and evidence that a larger pool only moves the threshold. Reviewed and re-reviewed; no human review.
+- **Delivered:** `incident:incident-thread-pool-starvation`
 - **Phase:** proposed in 7B; depends on GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE
 - **Done when:** Real jstack output, executor gauges and the submit-and-wait code; rubric requires reading the dump and rejecting pool enlargement.
 - **Verification:** Reproduce with a small Java program; use its real thread dump. Authoring complexity: small.
@@ -360,7 +361,8 @@ Part 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry tim
 - **Inspected:** `incident:incident-kafka-duplicate-processing`, `incident:incident-jvm-memory-leak` (confidence: inspected)
 - **Why this priority:** Important Senior competency with a distinct mechanism and cheap reproduction.
 - **Intervention:** add-incident. Add the "Distributed lock lease expiration" incident (Part 7B candidate 8).
-- **Status:** confirmed
+- **Status:** addressed. P7B.4: new incident; GC pause beyond the lease TTL lets a stale leader write inventory deltas, reproduced deterministically on a virtual clock and with a PostgreSQL 17.6 conditional write; interacting factors, partial evidence, correctness-first recovery and a substantive leadership rehearsal. Reviewed and re-reviewed; no human review.
+- **Delivered:** `incident:incident-lease-expiry-stale-writer`
 - **Phase:** proposed in 7B; depends on GAP-DIST-LEASES-FENCING-PRACTICE
 - **Done when:** Two-worker timeline, GC or pause evidence, conflicting rows; rubric requires the fencing token enforced by the resource.
 - **Verification:** Lock command semantics and the limits of leases checked against primary sources; reproduce with a paused process. Authoring complexity: medium.
@@ -1334,7 +1336,8 @@ Part 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-on
 - **Inspected:** `incident:incident-kafka-rebalance-loop` (confidence: inspected)
 - **Why this priority:** Distinct mechanism, low authoring cost, pairs with an existing project stage.
 - **Intervention:** add-incident. Add the "Kafka hot partition" incident (Part 7B candidate 2).
-- **Status:** confirmed
+- **Status:** addressed. P7B.4: new incident in a Python consumer context (telemetry), not deployment-triggered; hot-key skew reproduced on local Kafka 4.1.0 showing per-partition lag, assignment and key frequency, that extra consumers do not help, and that adding partitions moves other keys but not the hot one. Covers salting with ordering and idempotent rollups. Reviewed and re-reviewed; no human review.
+- **Delivered:** `incident:incident-kafka-hot-partition`
 - **Phase:** proposed in 7B
 - **Done when:** Per-partition lag and key-frequency exhibits; rubric requires per-partition analysis and the ordering trade-off.
 - **Verification:** Partitioner behaviour and group tooling output verified on a local broker. Authoring complexity: small.
@@ -1910,7 +1913,8 @@ Part 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a
 - **Inspected:** `incident:incident-hibernate-n-plus-one`, `incident:incident-hikari-pool-exhaustion`, `incident:incident-jvm-memory-leak`, `incident:incident-k8s-oomkilled`, `incident:incident-kafka-duplicate-processing`, `incident:incident-kafka-rebalance-loop`, `incident:incident-outbox-publishing-stall`, `incident:incident-postgres-deadlocks`, `incident:incident-redis-cache-stampede`, `incident:incident-retry-storm-cascade` (confidence: inspected)
 - **Why this priority:** Realism and transfer improvement beyond the core diagnostic skill; useful after the mechanism gaps are covered.
 - **Intervention:** add-incident, enrich-incident. Include one incident with a missing or contradictory exhibit and one in a Python service in later waves.
-- **Status:** confirmed. Confirmed. Part 7B will partly address it (one Python-context incident and some evidence uncertainty in its new incidents); further ambiguous-evidence incidents are deferred to the backlog by the owner decision.
+- **Status:** partially-addressed. Part 7B adds one Python-context incident (kafka-hot-partition) and one with partially missing evidence (lease-expiry: rotated GC log, pause inferred). Further ambiguous-evidence and non-Java incidents are deferred by the owner.
+- **Delivered:** `incident:incident-kafka-hot-partition`, `incident:incident-lease-expiry-stale-writer`
 - **Phase:** proposed in 7B
 - **Done when:** At least one incident requires stating the confidence and the next-best evidence when a key exhibit is unavailable; at least one uses a Python stack.
 - **Verification:** Python runtime claims verified against its documentation or by running a reproduction. Authoring complexity: medium.

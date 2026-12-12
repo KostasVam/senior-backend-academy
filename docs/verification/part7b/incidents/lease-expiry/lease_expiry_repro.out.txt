@@ -1,0 +1,152 @@
+Python 3.11.2. Deterministic reproduction on a virtual clock; times are 10:15:00 + virtual seconds.
+
+## A. No fencing: the store applies every write it receives
+GC pause of rec-a: 10:15:40.214 to 10:15:52.731 (12.517 s); lease TTL 6 s, so the pause is 2.09 x the TTL
+10:15:32.600  rec-a  lease check before batch 1: holder rec-a epoch 417 OK
+10:15:32.714  rec-a  batch 1: deltas computed
+10:15:32.900  rec-a  batch 1: sending 3 adjustments (epoch 417)
+10:15:33.080  store  applied batch 1 from rec-a (epoch 417): 3 of 3 rows
+10:15:33.850  rec-a  lease check before batch 2: holder rec-a epoch 417 OK
+10:15:33.964  rec-a  batch 2: deltas computed
+10:15:34.150  rec-a  batch 2: sending 3 adjustments (epoch 417)
+10:15:34.330  store  applied batch 2 from rec-a (epoch 417): 3 of 3 rows
+10:15:35.100  rec-a  lease check before batch 3: holder rec-a epoch 417 OK
+10:15:35.214  rec-a  batch 3: deltas computed
+10:15:35.400  rec-a  batch 3: sending 3 adjustments (epoch 417)
+10:15:35.580  store  applied batch 3 from rec-a (epoch 417): 3 of 3 rows
+10:15:35.880  rec-a  lease renewed (epoch 417), expires 10:15:41.880
+10:15:36.350  rec-a  lease check before batch 4: holder rec-a epoch 417 OK
+10:15:36.464  rec-a  batch 4: deltas computed
+10:15:36.650  rec-a  batch 4: sending 3 adjustments (epoch 417)
+10:15:36.830  store  applied batch 4 from rec-a (epoch 417): 3 of 3 rows
+10:15:37.600  rec-a  lease check before batch 5: holder rec-a epoch 417 OK
+10:15:37.714  rec-a  batch 5: deltas computed
+10:15:37.880  rec-a  lease renewed (epoch 417), expires 10:15:43.880
+10:15:37.900  rec-a  batch 5: sending 3 adjustments (epoch 417)
+10:15:38.080  store  applied batch 5 from rec-a (epoch 417): 3 of 3 rows
+10:15:38.850  rec-a  lease check before batch 6: holder rec-a epoch 417 OK
+10:15:38.964  rec-a  batch 6: deltas computed
+10:15:39.150  rec-a  batch 6: sending 3 adjustments (epoch 417)
+10:15:39.330  store  applied batch 6 from rec-a (epoch 417): 3 of 3 rows
+10:15:39.880  rec-a  lease renewed (epoch 417), expires 10:15:45.880
+10:15:40.100  rec-a  lease check before batch 7: holder rec-a epoch 417 OK
+10:15:40.214  rec-a  batch 7: deltas computed
+10:15:46.400  rec-b  lease ACQUIRED, epoch 418, expires 10:15:52.400
+10:15:46.400  rec-b  progress table: batches 1-6 done, resuming at batch 7
+10:15:46.700  rec-b  lease check before batch 7: holder rec-b epoch 418 OK
+10:15:46.814  rec-b  batch 7: deltas computed
+10:15:47.000  rec-b  batch 7: sending 3 adjustments (epoch 418)
+10:15:47.180  store  applied batch 7 from rec-b (epoch 418): 3 of 3 rows
+10:15:47.950  rec-b  lease check before batch 8: holder rec-b epoch 418 OK
+10:15:48.064  rec-b  batch 8: deltas computed
+10:15:48.250  rec-b  batch 8: sending 3 adjustments (epoch 418)
+10:15:48.400  rec-b  lease renewed (epoch 418), expires 10:15:54.400
+10:15:48.430  store  applied batch 8 from rec-b (epoch 418): 3 of 3 rows
+10:15:49.200  rec-b  lease check before batch 9: holder rec-b epoch 418 OK
+10:15:49.314  rec-b  batch 9: deltas computed
+10:15:49.500  rec-b  batch 9: sending 3 adjustments (epoch 418)
+10:15:49.680  store  applied batch 9 from rec-b (epoch 418): 3 of 3 rows
+10:15:50.400  rec-b  lease renewed (epoch 418), expires 10:15:56.400
+10:15:50.450  rec-b  run complete (9 batches)
+10:15:52.400  rec-b  lease renewed (epoch 418), expires 10:15:58.400
+10:15:52.731  rec-a  lease renewal FAILED (epoch 417 no longer current)
+10:15:52.731  rec-a  batch 7: sending 3 adjustments (epoch 417)
+10:15:52.911  store  applied batch 7 from rec-a (epoch 417): 3 of 3 rows
+10:15:53.681  rec-a  lease check before batch 8: holder rec-b epoch 418; stopping run
+10:15:54.400  rec-b  lease renewed (epoch 418), expires 10:16:00.400
+SKUs with a wrong count: 3 of 27
+  SKU-F1015-070: store 22, correct 21, off by +1
+  SKU-F1015-071: store 32, correct 26, off by +6
+  SKU-F1015-072: store 26, correct 23, off by +3
+
+Forensic query on the adjustment audit (stale epoch written after a newer epoch, same batch):
+  applied 10:15:52.911  file F1015 batch 7 SKU-F1015-070 delta +1 by rec-a epoch 417 (epoch 418 had already applied this batch)
+  applied 10:15:52.911  file F1015 batch 7 SKU-F1015-071 delta +6 by rec-a epoch 417 (epoch 418 had already applied this batch)
+  applied 10:15:52.911  file F1015 batch 7 SKU-F1015-072 delta +3 by rec-a epoch 417 (epoch 418 had already applied this batch)
+
+## B. Fencing: the store rejects an epoch lower than the highest it has accepted
+GC pause of rec-a: 10:15:40.214 to 10:15:52.731 (12.517 s); lease TTL 6 s, so the pause is 2.09 x the TTL
+10:15:32.600  rec-a  lease check before batch 1: holder rec-a epoch 417 OK
+10:15:32.714  rec-a  batch 1: deltas computed
+10:15:32.900  rec-a  batch 1: sending 3 adjustments (epoch 417)
+10:15:33.080  store  applied batch 1 from rec-a (epoch 417): 3 of 3 rows
+10:15:33.850  rec-a  lease check before batch 2: holder rec-a epoch 417 OK
+10:15:33.964  rec-a  batch 2: deltas computed
+10:15:34.150  rec-a  batch 2: sending 3 adjustments (epoch 417)
+10:15:34.330  store  applied batch 2 from rec-a (epoch 417): 3 of 3 rows
+10:15:35.100  rec-a  lease check before batch 3: holder rec-a epoch 417 OK
+10:15:35.214  rec-a  batch 3: deltas computed
+10:15:35.400  rec-a  batch 3: sending 3 adjustments (epoch 417)
+10:15:35.580  store  applied batch 3 from rec-a (epoch 417): 3 of 3 rows
+10:15:35.880  rec-a  lease renewed (epoch 417), expires 10:15:41.880
+10:15:36.350  rec-a  lease check before batch 4: holder rec-a epoch 417 OK
+10:15:36.464  rec-a  batch 4: deltas computed
+10:15:36.650  rec-a  batch 4: sending 3 adjustments (epoch 417)
+10:15:36.830  store  applied batch 4 from rec-a (epoch 417): 3 of 3 rows
+10:15:37.600  rec-a  lease check before batch 5: holder rec-a epoch 417 OK
+10:15:37.714  rec-a  batch 5: deltas computed
+10:15:37.880  rec-a  lease renewed (epoch 417), expires 10:15:43.880
+10:15:37.900  rec-a  batch 5: sending 3 adjustments (epoch 417)
+10:15:38.080  store  applied batch 5 from rec-a (epoch 417): 3 of 3 rows
+10:15:38.850  rec-a  lease check before batch 6: holder rec-a epoch 417 OK
+10:15:38.964  rec-a  batch 6: deltas computed
+10:15:39.150  rec-a  batch 6: sending 3 adjustments (epoch 417)
+10:15:39.330  store  applied batch 6 from rec-a (epoch 417): 3 of 3 rows
+10:15:39.880  rec-a  lease renewed (epoch 417), expires 10:15:45.880
+10:15:40.100  rec-a  lease check before batch 7: holder rec-a epoch 417 OK
+10:15:40.214  rec-a  batch 7: deltas computed
+10:15:46.400  rec-b  lease ACQUIRED, epoch 418, expires 10:15:52.400
+10:15:46.400  rec-b  progress table: batches 1-6 done, resuming at batch 7
+10:15:46.700  rec-b  lease check before batch 7: holder rec-b epoch 418 OK
+10:15:46.814  rec-b  batch 7: deltas computed
+10:15:47.000  rec-b  batch 7: sending 3 adjustments (epoch 418)
+10:15:47.180  store  applied batch 7 from rec-b (epoch 418): 3 of 3 rows
+10:15:47.950  rec-b  lease check before batch 8: holder rec-b epoch 418 OK
+10:15:48.064  rec-b  batch 8: deltas computed
+10:15:48.250  rec-b  batch 8: sending 3 adjustments (epoch 418)
+10:15:48.400  rec-b  lease renewed (epoch 418), expires 10:15:54.400
+10:15:48.430  store  applied batch 8 from rec-b (epoch 418): 3 of 3 rows
+10:15:49.200  rec-b  lease check before batch 9: holder rec-b epoch 418 OK
+10:15:49.314  rec-b  batch 9: deltas computed
+10:15:49.500  rec-b  batch 9: sending 3 adjustments (epoch 418)
+10:15:49.680  store  applied batch 9 from rec-b (epoch 418): 3 of 3 rows
+10:15:50.400  rec-b  lease renewed (epoch 418), expires 10:15:56.400
+10:15:50.450  rec-b  run complete (9 batches)
+10:15:52.400  rec-b  lease renewed (epoch 418), expires 10:15:58.400
+10:15:52.731  rec-a  lease renewal FAILED (epoch 417 no longer current)
+10:15:52.731  rec-a  batch 7: sending 3 adjustments (epoch 417)
+10:15:52.911  store  REJECT batch 7 from rec-a: epoch 417 < highest accepted 418
+10:15:52.911  rec-a  write rejected: lease lost, stopping run without retry
+10:15:54.400  rec-b  lease renewed (epoch 418), expires 10:16:00.400
+SKUs with a wrong count: 0 of 27
+
+## C. "Restart the job and let the next run fix it", from the state A left
+10:30:00.000  rec-a  restarted; lease ACQUIRED, epoch 419; processes the movement file F1030
+10:30:00.480  store  applied batch 1 from rec-a (epoch 419): 3 of 3 rows
+10:30:00.500  ops    instances restarted again before the progress row for batch 1 was written
+10:30:06.500  rec-b  lease ACQUIRED, epoch 420; progress table has no batch of F1030 done
+10:30:08.000  store  applied batch 1 from rec-b (epoch 420): 3 of 3 rows
+10:30:09.000  store  applied batch 2 from rec-b (epoch 420): 3 of 3 rows
+SKUs with a wrong count after the restart: 6 of 33 (the 3 from the 10:15 file are still wrong; the next run reads only the new file)
+  SKU-F1015-070: store 22, correct 21, off by +1
+  SKU-F1015-071: store 32, correct 26, off by +6
+  SKU-F1015-072: store 26, correct 23, off by +3
+  SKU-F1030-010: store 26, correct 23, off by +3
+  SKU-F1030-011: store 14, correct 17, off by -3
+  SKU-F1030-012: store 24, correct 22, off by +2
+
+## D. The same restart with fencing and an idempotency key (movement file, SKU)
+10:30:00.000  rec-a  restarted; lease ACQUIRED, epoch 419; processes the movement file F1030
+10:30:00.480  store  applied batch 1 from rec-a (epoch 419): 3 of 3 rows
+10:30:00.500  ops    instances restarted again before the progress row for batch 1 was written
+10:30:06.500  rec-b  lease ACQUIRED, epoch 420; progress table has no batch of F1030 done
+10:30:08.000  store  applied batch 1 from rec-b (epoch 420): 0 of 3 rows
+10:30:09.000  store  applied batch 2 from rec-b (epoch 420): 3 of 3 rows
+10:30:10.000  store  REJECT batch 1 from rec-a: epoch 419 < highest accepted 420
+SKUs with a wrong count: 0 of 6
+
+## Summary
+A no fencing:            3 SKUs wrong (every SKU of batch 7, each off by its own delta)
+B fencing:               0 SKUs wrong; the paused writer is rejected and stops
+C restart, next run:     6 SKUs wrong (A not repaired, plus the replayed batch)
+D fencing + idempotency: 0 SKUs wrong

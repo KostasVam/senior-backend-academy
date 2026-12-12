@@ -1,0 +1,32 @@
+13:53:12 ready pid=27268 java=21.0.5 mode=separate workers=8 base=4.0/s burst=200.0/s (8-16 s) cpus=6
+13:53:12 columns: t arrivals ok 504 | quote-pool active/max queue completed | lookups | lookup timer p50/p99 ms | lookup db p50/p99 ms | ok p99 ms | hikari active idle awaiting | process cpu %
+13:53:13 t=01s arr=4 ok=4 504=0 | active=0/8 queue=0 completed=4 | lookups=16 | timer=16.0/16.9 | db=15.8/16.9 | okp99=18 | hikari=0 10 0 | cpu=1.0
+13:53:14 t=02s arr=5 ok=4 504=0 | active=1/8 queue=0 completed=8 | lookups=16 | timer=15.8/16.0 | db=15.6/15.9 | okp99=16 | hikari=4 6 0 | cpu=0.5
+13:53:15 t=03s arr=1 ok=2 504=0 | active=0/8 queue=0 completed=10 | lookups=8 | timer=16.5/16.9 | db=16.2/16.8 | okp99=17 | hikari=0 10 0 | cpu=0.3
+13:53:16 t=04s arr=7 ok=7 504=0 | active=0/8 queue=0 completed=17 | lookups=28 | timer=16.0/16.3 | db=15.9/16.1 | okp99=16 | hikari=0 10 0 | cpu=0.0
+13:53:17 t=05s arr=3 ok=3 504=0 | active=0/8 queue=0 completed=20 | lookups=12 | timer=16.9/17.0 | db=16.7/16.9 | okp99=17 | hikari=0 10 0 | cpu=0.0
+13:53:18 t=06s arr=6 ok=6 504=0 | active=0/8 queue=0 completed=26 | lookups=24 | timer=15.9/17.2 | db=15.8/17.1 | okp99=17 | hikari=0 10 0 | cpu=0.8
+13:53:19 t=07s arr=2 ok=2 504=0 | active=0/8 queue=0 completed=28 | lookups=8 | timer=15.9/16.2 | db=15.8/16.1 | okp99=16 | hikari=0 10 0 | cpu=0.3
+13:53:20 t=08s arr=4 ok=4 504=0 | active=0/8 queue=0 completed=32 | lookups=16 | timer=15.7/17.1 | db=15.7/17.0 | okp99=17 | hikari=0 10 0 | cpu=0.3
+13:53:21 t=09s arr=69 ok=45 504=0 | active=8/8 queue=16 completed=77 | lookups=182 | timer=48.1/59.7 | db=16.0/17.7 | okp99=130 | hikari=10 0 0 | cpu=2.1
+13:53:22 t=10s arr=191 ok=156 504=0 | active=8/8 queue=51 completed=233 | lookups=624 | timer=48.1/57.9 | db=15.9/18.3 | okp99=330 | hikari=10 0 0 | cpu=2.9
+13:53:23 t=11s arr=204 ok=150 504=0 | active=8/8 queue=105 completed=383 | lookups=600 | timer=48.0/74.4 | db=15.9/36.4 | okp99=575 | hikari=10 0 0 | cpu=4.2
+13:53:24 t=12s arr=193 ok=158 504=0 | active=8/8 queue=140 completed=541 | lookups=631 | timer=47.5/54.9 | db=15.7/17.1 | okp99=750 | hikari=10 0 0 | cpu=1.8
+13:53:25 t=13s arr=189 ok=157 504=0 | active=8/8 queue=172 completed=699 | lookups=631 | timer=47.9/58.1 | db=15.9/17.1 | okp99=957 | hikari=10 0 0 | cpu=2.1
+13:53:26 t=14s arr=200 ok=160 504=0 | active=8/8 queue=212 completed=858 | lookups=639 | timer=47.1/54.4 | db=15.5/17.1 | okp99=1100 | hikari=10 0 0 | cpu=2.3
+13:53:27 t=15s arr=208 ok=159 504=0 | active=8/8 queue=261 completed=1017 | lookups=635 | timer=47.8/55.8 | db=15.8/17.0 | okp99=1339 | hikari=10 0 0 | cpu=0.5
+13:53:28 t=16s arr=213 ok=158 504=0 | active=8/8 queue=316 completed=1175 | lookups=632 | timer=47.7/56.0 | db=15.8/17.1 | okp99=1514 | hikari=10 0 0 | cpu=4.1
+13:53:29 t=17s arr=8 ok=156 504=0 | active=8/8 queue=168 completed=1331 | lookups=625 | timer=47.8/58.5 | db=15.9/17.5 | okp99=1806 | hikari=10 0 0 | cpu=0.5
+13:53:30 t=18s arr=0 ok=127 504=41 | active=8/8 queue=7 completed=1492 | lookups=621 | timer=48.4/61.0 | db=16.0/18.3 | okp99=2000 | hikari=10 0 0 | cpu=7.3
+13:53:31 t=19s arr=5 ok=11 504=2 | active=0/8 queue=0 completed=1512 | lookups=80 | timer=46.0/62.1 | db=15.4/17.1 | okp99=1886 | hikari=0 10 0 | cpu=0.5
+13:53:32 t=20s arr=3 ok=3 504=0 | active=0/8 queue=0 completed=1515 | lookups=12 | timer=15.5/16.1 | db=15.4/16.0 | okp99=16 | hikari=0 10 0 | cpu=0.3
+13:53:33 t=21s arr=5 ok=5 504=0 | active=0/8 queue=0 completed=1520 | lookups=20 | timer=15.7/16.1 | db=15.6/16.0 | okp99=16 | hikari=0 10 0 | cpu=0.3
+13:53:34 t=22s arr=4 ok=4 504=0 | active=0/8 queue=0 completed=1524 | lookups=16 | timer=16.0/16.7 | db=15.9/16.6 | okp99=16 | hikari=0 10 0 | cpu=0.3
+13:53:35 t=23s arr=0 ok=0 504=0 | active=0/8 queue=0 completed=1524 | lookups=0 | timer=-/- | db=-/- | okp99=- | hikari=0 10 0 | cpu=0.3
+13:53:36 t=24s arr=6 ok=6 504=0 | active=0/8 queue=0 completed=1530 | lookups=24 | timer=15.6/16.2 | db=15.5/16.1 | okp99=16 | hikari=0 10 0 | cpu=0.8
+13:53:37 t=25s arr=2 ok=2 504=0 | active=0/8 queue=0 completed=1532 | lookups=8 | timer=15.4/15.4 | db=15.3/15.4 | okp99=15 | hikari=0 10 0 | cpu=0.3
+13:53:38 t=26s arr=5 ok=5 504=0 | active=0/8 queue=0 completed=1537 | lookups=20 | timer=15.3/16.1 | db=15.2/16.1 | okp99=16 | hikari=0 10 0 | cpu=0.3
+13:53:39 t=27s arr=0 ok=0 504=0 | active=0/8 queue=0 completed=1537 | lookups=0 | timer=-/- | db=-/- | okp99=- | hikari=0 10 0 | cpu=0.3
+13:53:40 t=28s arr=4 ok=4 504=0 | active=0/8 queue=0 completed=1541 | lookups=16 | timer=15.9/17.4 | db=15.9/17.0 | okp99=17 | hikari=0 10 0 | cpu=0.3
+13:53:41 t=29s arr=3 ok=3 504=0 | active=0/8 queue=0 completed=1544 | lookups=12 | timer=15.3/31.1 | db=15.3/31.1 | okp99=31 | hikari=0 10 0 | cpu=1.0
+13:53:42 t=30s arr=7 ok=7 504=0 | active=0/8 queue=0 completed=1551 | lookups=28 | timer=15.8/17.0 | db=15.7/16.8 | okp99=17 | hikari=0 10 0 | cpu=0.3

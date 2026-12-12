@@ -1,0 +1,152 @@
+ok   pause 10:15:40.214 to 10:15:52.731 = 12.517 s
+ok   pause is 2.09 x the 6 s TTL
+ok   lease expires 10:15:45.880 (last renewal + 6 s)
+ok   rec-b acquires at its first poll after expiry, 10:15:46.400
+ok   heartbeat gap 10:15:39.880 to 10:15:52.731 = 12.851 s
+ok   with the old 30 s TTL the lease would still have been valid at 10:15:52.731
+ok   with the old TTL a pause starting at 10:15:40.214 had to exceed 29.7 s
+ok   with the 6 s TTL a pause starting at 10:15:40.214 had to exceed 5.7 s
+ok   reproduction output contains 10:15:40.214
+ok   incident contains '10:15:40.214'
+ok   reproduction output contains 10:15:52.731
+ok   incident contains '10:15:52.731'
+ok   reproduction output contains 10:15:45.880
+ok   incident contains '10:15:45.880'
+ok   reproduction output contains 10:15:46.400
+ok   incident contains '10:15:46.400'
+ok   reproduction output contains 10:15:47.180
+ok   incident contains '10:15:47.180'
+ok   reproduction output contains 10:15:52.911
+ok   incident contains '10:15:52.911'
+ok   reproduction output contains 10:15:53.681
+ok   incident contains '10:15:53.681'
+ok   reproduction output contains 10:15:39.880
+ok   incident contains '10:15:39.880'
+ok   incident contains '12.517 s'
+ok   incident contains '12.851 s'
+ok   incident contains '29.7 s'
+ok   incident contains '5.7 s'
+ok   reproduction output contains '10:15:52.911  store  applied batch 7 from rec-a (epoch 417): 3 of 3 rows'
+ok   incident contains '10:15:52.911  store  applied batch 7 from rec-a (epoch 417): 3 of 3 rows'
+ok   reproduction output contains '10:15:52.911  store  REJECT batch 7 from rec-a: epoch 417 < highest accepted 418'
+ok   incident contains '10:15:52.911  store  REJECT batch 7 from rec-a: epoch 417 < highest accepted 418'
+ok   reproduction output contains '10:15:53.681  rec-a  lease check before batch 8: holder rec-b epoch 418; stopping run'
+ok   incident contains '10:15:53.681  rec-a  lease check before batch 8: holder rec-b epoch 418; stopping run'
+ok   reproduction output contains '10:15:52.731  rec-a  lease renewal FAILED (epoch 417 no longer current)'
+ok   incident contains '10:15:52.731  rec-a  lease renewal FAILED (epoch 417 no longer current)'
+ok   reproduction output contains 'A no fencing:            3 SKUs wrong'
+ok   incident contains 'A no fencing:            3 SKUs wrong'
+ok   reproduction output contains 'B fencing:               0 SKUs wrong'
+ok   incident contains 'B fencing:               0 SKUs wrong'
+ok   reproduction output contains 'C restart, next run:     6 SKUs wrong'
+ok   incident contains 'C restart, next run:     6 SKUs wrong'
+ok   reproduction output contains 'D fencing + idempotency: 0 SKUs wrong'
+ok   incident contains 'D fencing + idempotency: 0 SKUs wrong'
+ok   PostgreSQL output contains 'PostgreSQL 17.6'
+ok   PostgreSQL output contains ' rows_applied \n--------------\n            0'
+ok   PostgreSQL output contains 'UPDATE 0'
+ok   PostgreSQL output contains '   417 |            0 |'
+ok   incident quotes rows_applied 0 from the PostgreSQL run
+ok   JDK 21 GC log line format observed locally
+ok   18,317 lines in batches of 500 = 37 batches
+ok   batch 7 check at 10:15:40.100
+ok   rec-b applies batch 37 at 10:16:24.680
+ok   incident contains '10:16:24.680'
+ok   incident contains '18,317'
+model: phantom units 2353, missing units 965
+ok   incident contains "'296 SKUs higher than the bin count, by 2,353 units in total'"
+ok   incident contains "'204 SKUs lower than the bin count, by 965 units in total'"
+model: oversold 11:20 146 lines on 75 SKUs EUR 6128.10; 11:34 187/86; 11:50 228/94
+model: shown sold out with stock at 11:20 100 (at 10:16 76); lost units to 11:20 211.5
+model: oversell rate 11:20-11:34 175.7 lines/h
+ok   incident contains "'146 order lines on 75 SKUs'"
+ok   incident contains "'EUR 6,128.10'"
+ok   incident contains 'value: 146,'
+ok   incident contains 'value: 75,'
+ok   incident contains 'value: 100,'
+ok   incident contains 'value: 2353,'
+ok   incident contains 'value: 965,'
+model: short picks per bucket 10:00..11:20 [1, 0, 1, 21, 24, 13]
+ok   short picks from 10:00 = 1
+ok   short picks from 10:15 = 0
+ok   short picks from 10:30 = 1
+ok   short picks from 10:45 = 21
+ok   short picks from 11:00 = 24
+ok   short picks from 11:15 = 13
+model: first oversold line confirmed 10:15:56; 10 oversold short picks within 15 min by 10:54:48
+ok   the tenth oversold short pick within 15 minutes is at 10:54:48
+ok   the alert fires at 10:55
+model: oversold lines already picked short by 11:20: 56
+ok   incident contains '146 oversold lines'
+model: oversold lines by the hold at 11:34 187; if the hold slips 15 min, about 231
+ok   after the hold at 11:34: 187 oversold lines on 86 SKUs
+ok   121 lines shipped from DC-1 + 66 cancelled = 187
+ok   incident contains "'121 shipped from DC-1, 66 cancelled with a refund'"
+model: average price of an oversold line EUR 41.97
+model: oversold lines confirmed 11:05 to 11:20: 39
+ok   incident contains "'39 in the last 15 minutes'"
+model: estimate of oversold lines at the hold: 183 (11:34) to 222 (11:49); model truth 187
+ok   incident contains 'low: 183,'
+ok   incident contains 'high: 222,'
+model: value of oversold lines EUR 7681 to 9318, rounded 7700 to 9300
+ok   incident contains 'low: 7700,'
+ok   incident contains 'high: 9300,'
+model: normal sales of SKUs shown sold out: 147.25 units/h (76 at 10:16), 221.75 units/h (100 at 11:20)
+model: lost unit sales to 11:34 191 to 289 over 1.30 h
+ok   incident contains 'low: 191,'
+ok   incident contains 'high: 289,'
+ok   incident contains 'value: 58,'
+model: customers with an oversold order at the hold: 146 to 222
+ok   incident contains 'low: 146,'
+ok   incident contains '412 more SKUs'
+ok   restart path at 11:50: 228 oversold lines on 94 SKUs
+ok   rec-a silent from its batch 7 check at 10:15:40.100 to 10:15:52.731: 12.631 s
+ok   incident contains '12.6 s'
+ok   audit rows 3,000 + 500 + 14,817 + 500 = 18,817
+ok   incident contains "['8 to 37', 'rec-b', 418, 14817,"
+ok   incident contains '18,817 rows'
+ok   batch 37 holds 317 lines
+ok   incident contains 'batch 37/37 applied: 317 adjustments'
+ok   DC-2 runs from 00:00 to 11:15 every 15 minutes = 46
+ok   incident contains '46 of 46 succeeded'
+ok   short-pick rate from 10:00: 1/1214 = 0.08%
+ok   short-pick rate from 10:15: 0/1188 = 0%
+ok   short-pick rate from 10:30: 1/1231 = 0.08%
+ok   short-pick rate from 10:45: 21/1196 = 1.76%
+ok   short-pick rate from 11:00: 24/1242 = 1.93%
+ok   short-pick rate from 11:15: 13/405 = 3.21%
+ok   oversold lines already picked short by 11:20 = 56 = short picks above the base rate
+ok   incident contains "['  already picked, as short picks', 56]"
+ok   incident contains "['  normal sales of the 100', '222 units per hour']"
+ok   incident contains "['  normal sales of the 76', '147 units per hour']"
+ok   sales rates of the sold-out SKUs round to 222 and 147
+ok   76 sold out from 10:16, 100 at 11:20
+ok   average oversold line EUR 41.97
+ok   incident contains '41.97'
+ok   after the repair 86 SKUs negative, 414 match
+ok   incident contains "'414 match; 86 negative, by 187 units in total'"
+ok   uptime 783127.508 s at 10:44:12.508 = JVM started 09:12:05 nine days ago (the 5.12.0 deploy)
+ok   uptime and wall clock advance equally between the two GC log lines
+ok   2.70 collections per second in the retained window
+ok   filecount=3, filesize=5m hold 37 to 50 minutes of gc* output (about 37 to 50)
+ok   retained span 10:44:12 to 11:22:05 = 37.9 min lies within that range
+ok   the 10:15 pause is older than the retained span
+ok   incident contains 'filecount=3,filesize=5m'
+ok   incident contains '15 to 20 MB, about 37 to 50 minutes'
+ok   heap after the 11:07 full GC, 7061M = 6.9 GB = rec-a daily minimum today
+ok   incident contains '8103M->7061M(8192M) 10904.337ms'
+ok   incident contains '[0, 6.9],'
+ok   liveness probe failure at 11:07:28 falls inside the 11:07 full GC
+ok   liveness probe failure at 10:15:50 falls inside the inferred pause
+ok   incident contains '10:15:50  Warning  Unhealthy'
+ok   incident contains 'event exporter'
+ok   incident contains '11:07:28  Warning  Unhealthy'
+ok   the retained full GC lasted 10.9 s
+ok   incident contains '10.9 s'
+ok   incident contains "'824: epoch 418 at 11:30:20.6 and epoch 419 at 11:30:28.4'"
+ok   batch 2 of F1130 written twice: 2 x 412 = 824 audit rows
+ok   alert 39 minutes after the first oversold confirmation (about 40)
+ok   incident contains 'about 40 minutes after the first oversold line was confirmed'
+ok   incident file present
+
+all 135 checks passed

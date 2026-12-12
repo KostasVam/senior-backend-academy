@@ -11,14 +11,14 @@ Flashcard concepts are listed separately and are not counted as items.
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Core Java and JVM | 69 |  | 1 | 70 | 40 | 175% | 4 of 4 | 6 |
 | 2 | Collections and Streams | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
-| 3 | Concurrency and Java Memory Model | 46 |  |  | 46 | 35 | 131% | 4 of 4 | 6 |
+| 3 | Concurrency and Java Memory Model | 46 |  | 1 | 47 | 35 | 134% | 4 of 4 | 6 |
 | 4 | Spring Boot and Hibernate | 49 |  | 2 | 51 | 40 | 127% | 4 of 4 | 6 |
 | 5 | Python | 45 |  |  | 45 | 30 | 150% | 4 of 4 | 6 |
 | 6 | Databases, SQL, PostgreSQL and Oracle | 69 |  | 1 | 70 | 40 | 175% | 5 of 5 | 6 |
-| 7 | Apache Kafka | 42 |  | 2 | 44 | 40 | 110% | 5 of 5 | 8 |
+| 7 | Apache Kafka | 42 |  | 3 | 45 | 40 | 113% | 5 of 5 | 8 |
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
-| 10 | Distributed Systems | 47 |  | 2 | 49 | 40 | 123% | 5 of 5 | 7 |
+| 10 | Distributed Systems | 47 |  | 3 | 50 | 40 | 125% | 5 of 5 | 7 |
 | 11 | System Design | 38 | 16 |  | 54 | 40 | 135% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 41 |  |  | 41 | 35 | 117% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
@@ -30,7 +30,7 @@ Flashcard concepts are listed separately and are not counted as items.
 | 19 | Algorithms and Data Structures | 53 |  |  | 53 | 30 | 177% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **859** | **16** | **10** | **885** | **640** | **138%** | | **126** |
+| | **Total** | **859** | **16** | **13** | **888** | **640** | **139%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 

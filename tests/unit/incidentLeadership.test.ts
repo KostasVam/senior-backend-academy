@@ -38,6 +38,8 @@ import v5 from '../fixtures/exports/v5.json'
 const content = await testContent()
 const pilot = content.incidentById.get('incident-retry-storm-cascade')!
 const lead = pilot.leadership!
+/** Incidents that carry a leadership block: the pilot, then the new incidents that were written with one. */
+const WITH_LEADERSHIP = ['incident-retry-storm-cascade', 'incident-lease-expiry-stale-writer']
 
 /** A complete update for one audience, so the work can be submitted. */
 function withUpdate(state: LeadershipState = {}, audience: 'support' | 'engineering' = 'support'): LeadershipState {
@@ -48,9 +50,14 @@ function withUpdate(state: LeadershipState = {}, audience: 'support' | 'engineer
 }
 
 describe('leadership schema', () => {
-  it('is present on the pilot incident only, and optional', () => {
+  it('is present on the pilot and the listed incidents only, and optional', () => {
     expect(lead).toBeDefined()
-    expect(content.incidents.filter((i) => i.leadership).map((i) => i.id)).toEqual(['incident-retry-storm-cascade'])
+    expect(
+      content.incidents
+        .filter((i) => i.leadership)
+        .map((i) => i.id)
+        .sort(),
+    ).toEqual([...WITH_LEADERSHIP].sort())
     const { leadership: _drop, ...without } = pilot
     expect(IncidentScenarioSchema.safeParse(without).success).toBe(true)
   })
@@ -480,7 +487,7 @@ describe('persistence carries the leadership key unchanged', () => {
 
 describe('content without a leadership block', () => {
   it('leaves every other incident unchanged in shape', () => {
-    const others: IncidentScenario[] = content.incidents.filter((i) => i.id !== pilot.id)
+    const others: IncidentScenario[] = content.incidents.filter((i) => !WITH_LEADERSHIP.includes(i.id))
     for (const inc of others) expect(inc.leadership).toBeUndefined()
   })
 })

@@ -1,0 +1,199 @@
+
+##### Versions
+python 3.11.2
+confluent-kafka 2.16.2 librdkafka 2.16.0
+kafka-python 3.0.13
+broker image apache/kafka:4.1.0, kafka-topics --version: 4.1.0
+
+##### A. Key placement on a 6-partition topic: Java default partitioner vs murmur2
+Created topic hash-check.
+KEY      java-console  murmur2(py)  kafka-python  confluent murmur2_random  confluent default
+t-017               2            2             2                         2                  4
+t-003               0            0             0                         0                  0
+t-008               3            3             3                         3                  0
+t-021               1            1             1                         1                  2
+t-017#0             4            4             4                         4                  2
+t-017#5             0            0             0                         0                  5
+
+##### B. Main run: telemetry-readings, 6 partitions, 1,000 readings/s, t-017 = 60 %, 2.5 ms per record
+Created topic telemetry-readings.
+expected partition of t-017 (murmur2 mod 6): 2
+background tenants per partition (23 tenants, murmur2 mod 6): {0: 5, 1: 7, 2: 3, 3: 3, 4: 3, 5: 2}
+--- describe at t=27.1s (3 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 1          2700            3263            563             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 0          1892            2292            400             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 2          8205            17393           9188            agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 3          617             1331            714             agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 5          752             936             184             agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 4          1062            1291            229             agg-3-aec8.. /172.17.0.1     agg-3
+--- describe at t=50.1s (3 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 1          5718            6049            331             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 0          4071            4296            225             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 2          17498           32446           14948           agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 3          1342            2473            1131            agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 5          1618            1709            91              agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 4          2395            2512            117             agg-3-aec8.. /172.17.0.1     agg-3
+--- per-partition rates between t=27.1s and t=50.1s (23.0 s), from offset deltas
+PARTITION  IN/s  CONSUMED/s  LAG-CHANGE/s
+        0    87          95            -8
+        1   121         131           -10
+        2   654         404          +250
+        3    50          32           +18
+        4    53          58            -5
+        5    34          38            -4
+>>> t=50s: scaling out to 6 consumers
+--- describe at t=77.0s (6 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 0          6236            6581            345             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 1          8868            9414            546             agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 4          3834            3904            70              agg-5-71c7.. /172.17.0.1     agg-5
+telemetry-agg   telemetry-readings 2          27418           50073           22655           agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 3          3773            3843            70              agg-4-df4a.. /172.17.0.1     agg-4
+telemetry-agg   telemetry-readings 5          2585            2628            43              agg-6-dd3c.. /172.17.0.1     agg-6
+--- describe at t=100.1s (6 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 0          8409            8599            190             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 1          11861           12125           264             agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 4          4934            5146            212             agg-5-71c7.. /172.17.0.1     agg-5
+telemetry-agg   telemetry-readings 2          37447           65077           27630           agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 3          4854            5097            243             agg-4-df4a.. /172.17.0.1     agg-4
+telemetry-agg   telemetry-readings 5          3288            3438            150             agg-6-dd3c.. /172.17.0.1     agg-6
+--- per-partition rates between t=77.0s and t=100.1s (23.1 s), from offset deltas
+PARTITION  IN/s  CONSUMED/s  LAG-CHANGE/s
+        0    87          94            -7
+        1   117         130           -12
+        2   650         434          +215
+        3    54          47            +7
+        4    54          48            +6
+        5    35          30            +5
+>>> t=100s: scaling out to 7 consumers
+--- describe at t=125.0s (7 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 0          10538           10721           183             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 1          14886           15172           286             agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 4          6189            6420            231             agg-5-71c7.. /172.17.0.1     agg-5
+telemetry-agg   telemetry-readings 2          47448           81414           33966           agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 3          6156            6379            223             agg-4-df4a.. /172.17.0.1     agg-4
+telemetry-agg   telemetry-readings 5          4168            4340            172             agg-6-dd3c.. /172.17.0.1     agg-6
+--- describe at t=149.1s (7 consumers)
+GROUP           TOPIC              PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                HOST            CLIENT-ID
+telemetry-agg   telemetry-readings 0          12744           12860           116             agg-1-a2d2.. /172.17.0.1     agg-1
+telemetry-agg   telemetry-readings 1          17974           18119           145             agg-2-0e3e.. /172.17.0.1     agg-2
+telemetry-agg   telemetry-readings 4          7536            7699            163             agg-5-71c7.. /172.17.0.1     agg-5
+telemetry-agg   telemetry-readings 2          57464           96966           39502           agg-3-aec8.. /172.17.0.1     agg-3
+telemetry-agg   telemetry-readings 3          7424            7616            192             agg-4-df4a.. /172.17.0.1     agg-4
+telemetry-agg   telemetry-readings 5          5087            5206            119             agg-6-dd3c.. /172.17.0.1     agg-6
+--- per-partition rates between t=125.0s and t=149.1s (24.1 s), from offset deltas
+PARTITION  IN/s  CONSUMED/s  LAG-CHANGE/s
+        0    89          92            -3
+        1   122         128            -6
+        2   645         416          +230
+        3    51          53            -1
+        4    53          56            -3
+        5    36          38            -2
+--- producer summary
+{"event": "producer-done", "sent": 150000, "seconds": 150.0}
+{"event": "per-partition", "records": {"0": 12998, "1": 18305, "2": 97987, "3": 7695, "4": 7762, "5": 5253}}
+{"event": "top-keys", "keys": [["t-017", 90096, 0.601, 2], ["t-015", 2674, 0.018, 2], ["t-012", 2669, 0.018, 0], ["t-005", 2657, 0.018, 1], ["t-003", 2654, 0.018, 0], ["t-002", 2653, 0.018, 1]]}
+{"event": "key-partition", "map": {"t-001": 0, "t-002": 1, "t-003": 0, "t-004": 1, "t-005": 1, "t-006": 4, "t-007": 5, "t-008": 3, "t-009": 5, "t-010": 4, "t-011": 1, "t-012": 0, "t-013": 4, "t-014": 1, "t-015": 2, "t-016": 3, "t-017": 2, "t-018": 0, "t-019": 3, "t-020": 2, "t-021": 1, "t-022": 1, "t-023": 2, "t-024": 0}}
+--- consumer events (t is seconds since the consumers started; the producer started about 8 s later)
+{"t": 2.2, "client": "agg-1", "event": "assigned", "partitions": [0, 1]}
+{"t": 59.8, "client": "agg-1", "event": "revoked", "partitions": [0, 1]}
+{"t": 59.8, "client": "agg-1", "event": "assigned", "partitions": [0]}
+{"t": 111.3, "client": "agg-1", "event": "revoked", "partitions": [0]}
+{"t": 111.3, "client": "agg-1", "event": "assigned", "partitions": [0]}
+{"t": 175.4, "client": "agg-1", "event": "revoked", "partitions": [0]}
+{"t": 175.4, "client": "agg-1", "event": "closed"}
+{"t": 2.2, "client": "agg-2", "event": "assigned", "partitions": [2, 3]}
+{"t": 59.8, "client": "agg-2", "event": "revoked", "partitions": [2, 3]}
+{"t": 59.8, "client": "agg-2", "event": "assigned", "partitions": [1]}
+{"t": 111.3, "client": "agg-2", "event": "revoked", "partitions": [1]}
+{"t": 111.3, "client": "agg-2", "event": "assigned", "partitions": [1]}
+{"t": 175.3, "client": "agg-2", "event": "revoked", "partitions": [1]}
+{"t": 175.3, "client": "agg-2", "event": "closed"}
+{"t": 2.2, "client": "agg-3", "event": "assigned", "partitions": [4, 5]}
+{"t": 59.8, "client": "agg-3", "event": "revoked", "partitions": [4, 5]}
+{"t": 59.8, "client": "agg-3", "event": "assigned", "partitions": [2]}
+{"t": 111.3, "client": "agg-3", "event": "revoked", "partitions": [2]}
+{"t": 111.3, "client": "agg-3", "event": "assigned", "partitions": [2]}
+{"t": 175.2, "client": "agg-3", "event": "revoked", "partitions": [2]}
+{"t": 175.2, "client": "agg-3", "event": "closed"}
+{"t": 59.8, "client": "agg-4", "event": "assigned", "partitions": [3]}
+{"t": 108.6, "client": "agg-4", "event": "revoked", "partitions": [3]}
+{"t": 111.3, "client": "agg-4", "event": "assigned", "partitions": [3]}
+{"t": 175.5, "client": "agg-4", "event": "revoked", "partitions": [3]}
+{"t": 178.0, "client": "agg-4", "event": "assigned", "partitions": [0, 1]}
+{"t": 183.4, "client": "agg-4", "event": "revoked", "partitions": [0, 1]}
+{"t": 183.4, "client": "agg-4", "event": "closed"}
+{"t": 59.8, "client": "agg-5", "event": "assigned", "partitions": [4]}
+{"t": 108.6, "client": "agg-5", "event": "revoked", "partitions": [4]}
+{"t": 111.3, "client": "agg-5", "event": "assigned", "partitions": [4]}
+{"t": 175.5, "client": "agg-5", "event": "revoked", "partitions": [4]}
+{"t": 178.0, "client": "agg-5", "event": "assigned", "partitions": [2, 3]}
+{"t": 183.3, "client": "agg-5", "event": "revoked", "partitions": [2, 3]}
+{"t": 183.3, "client": "agg-5", "event": "closed"}
+{"t": 59.8, "client": "agg-6", "event": "assigned", "partitions": [5]}
+{"t": 108.6, "client": "agg-6", "event": "revoked", "partitions": [5]}
+{"t": 111.3, "client": "agg-6", "event": "assigned", "partitions": [5]}
+{"t": 175.5, "client": "agg-6", "event": "revoked", "partitions": [5]}
+{"t": 178.0, "client": "agg-6", "event": "assigned", "partitions": [4]}
+{"t": 183.3, "client": "agg-6", "event": "revoked", "partitions": [4]}
+{"t": 183.3, "client": "agg-6", "event": "closed"}
+{"t": 111.3, "client": "agg-7", "event": "assigned", "partitions": []}
+{"t": 178.0, "client": "agg-7", "event": "revoked", "partitions": []}
+{"t": 178.0, "client": "agg-7", "event": "assigned", "partitions": [5]}
+{"t": 183.4, "client": "agg-7", "event": "revoked", "partitions": [5]}
+{"t": 183.4, "client": "agg-7", "event": "closed"}
+--- consumer-side records processed per second, per partition and consumer (mean over each phase)
+3 consumers (t=18..56): p0=92/s (agg-1), p1=128/s (agg-1), p2=392/s (agg-2), p3=30/s (agg-2), p4=54/s (agg-3), p5=37/s (agg-3)
+6 consumers (t=68..106): p0=90/s (agg-1), p1=127/s (agg-2), p2=421/s (agg-3), p3=55/s (agg-4), p4=56/s (agg-5), p5=37/s (agg-6)
+7 consumers (t=118..155): p0=80/s (agg-1), p1=115/s (agg-2), p2=378/s (agg-3), p3=55/s (agg-4), p4=57/s (agg-5), p5=40/s (agg-6)
+
+##### C. Key frequency: sample of 3,000 records from partition 2 and from partition 3
+partition 2: 3000 records sampled; top keys: [('t-017', 2761, '92.0%'), ('t-023', 83, '2.8%'), ('t-015', 83, '2.8%'), ('t-020', 73, '2.4%')]
+partition 3: 3000 records sampled; top keys: [('t-016', 1018, '33.9%'), ('t-019', 1013, '33.8%'), ('t-008', 969, '32.3%')]
+
+##### D. Adding partitions: telemetry-alter, 6 -> 12; partition of each key before and after
+Created topic telemetry-alter.
+altered to 12 partitions
+t-017 before: 2 after: 2
+keys whose partition changed: 17 of 24: t-001 0->6, t-002 1->7, t-003 0->6, t-004 1->7, t-005 1->7, t-006 4->10, t-007 5->11, t-008 3->9, t-009 5->11, t-012 0->6, t-013 4->10, t-014 1->7, t-015 2->8, t-019 3->9, t-020 2->8, t-021 1->7, t-022 1->7
+records of t-017 per partition after the change: all on 2 (one key, one partition)
+Topic: telemetry-alter	TopicId: CojTVbRITPuLR5JHApGvgg	PartitionCount: 12	ReplicationFactor: 1	Configs: min.insync.replicas=1
+
+##### E. Salting: telemetry-salted, 6 partitions, t-017 keyed as t-017#<crc32(device) mod 12>, 6 consumers
+Created topic telemetry-salted.
+bucket -> partition (murmur2 mod 6): {0: 4, 1: 4, 2: 2, 3: 1, 4: 3, 5: 0, 6: 5, 7: 0, 8: 4, 9: 1, 10: 2, 11: 3}
+--- describe at t=32.0s (6 consumers, salted)
+GROUP                TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                 HOST            CLIENT-ID
+telemetry-agg-salted telemetry-salted 0          5704            5954            250             salt-1-7236.. /172.17.0.1     salt-1
+telemetry-agg-salted telemetry-salted 2          4593            4803            210             salt-3-bd99.. /172.17.0.1     salt-3
+telemetry-agg-salted telemetry-salted 4          5859            6115            256             salt-5-80e9.. /172.17.0.1     salt-5
+telemetry-agg-salted telemetry-salted 5          2525            2633            108             salt-6-5d6b.. /172.17.0.1     salt-6
+telemetry-agg-salted telemetry-salted 3          4628            4810            182             salt-4-c4cd.. /172.17.0.1     salt-4
+telemetry-agg-salted telemetry-salted 1          6750            7035            285             salt-2-899c.. /172.17.0.1     salt-2
+--- describe at t=74.1s (6 consumers, salted)
+GROUP                TOPIC            PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                 HOST            CLIENT-ID
+telemetry-agg-salted telemetry-salted 0          13192           13784           592             salt-1-7236.. /172.17.0.1     salt-1
+telemetry-agg-salted telemetry-salted 2          10889           11382           493             salt-3-bd99.. /172.17.0.1     salt-3
+telemetry-agg-salted telemetry-salted 4          13848           14523           675             salt-5-80e9.. /172.17.0.1     salt-5
+telemetry-agg-salted telemetry-salted 5          5768            6059            291             salt-6-5d6b.. /172.17.0.1     salt-6
+telemetry-agg-salted telemetry-salted 3          10857           11331           474             salt-4-c4cd.. /172.17.0.1     salt-4
+telemetry-agg-salted telemetry-salted 1          15554           16354           800             salt-2-899c.. /172.17.0.1     salt-2
+--- per-partition rates between t=32.0s and t=74.1s (42.1 s), from offset deltas
+PARTITION  IN/s  CONSUMED/s  LAG-CHANGE/s
+        0   186         178            +8
+        1   221         209           +12
+        2   156         150            +7
+        3   155         148            +7
+        4   200         190           +10
+        5    81          77            +4
+--- producer summary
+{"event": "producer-done", "sent": 75000, "seconds": 75.0}
+{"event": "per-partition", "records": {"0": 14054, "1": 16725, "2": 11609, "3": 11564, "4": 14847, "5": 6201}}
+{"event": "top-keys", "keys": [["t-017#2", 4172, 0.056, 2], ["t-017#4", 4040, 0.054, 3], ["t-017#7", 3918, 0.052, 0], ["t-017#1", 3799, 0.051, 4], ["t-017#9", 3797, 0.051, 1], ["t-017#8", 3778, 0.05, 4]]}
+{"event": "key-partition", "map": {"t-001": 0, "t-002": 1, "t-003": 0, "t-004": 1, "t-005": 1, "t-006": 4, "t-007": 5, "t-008": 3, "t-009": 5, "t-010": 4, "t-011": 1, "t-012": 0, "t-013": 4, "t-014": 1, "t-015": 2, "t-016": 3, "t-017#0": 4, "t-017#1": 4, "t-017#10": 2, "t-017#11": 3, "t-017#2": 2, "t-017#3": 1, "t-017#4": 3, "t-017#5": 0, "t-017#6": 5, "t-017#7": 0, "t-017#8": 4, "t-017#9": 1, "t-018": 0, "t-019": 3, "t-020": 2, "t-021": 1, "t-022": 1, "t-023": 2, "t-024": 0}}
+
+##### done

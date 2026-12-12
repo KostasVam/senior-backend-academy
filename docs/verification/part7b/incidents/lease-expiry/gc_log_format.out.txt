@@ -1,0 +1,37 @@
+# JDK 21 unified GC log format check for incident-lease-expiry-stale-writer: only the line format is used by the incident;
+# the pause values in the incident are synthetic. Container removed by --rm. <dir> is this directory.
+$ docker run --rm --name p7b-lease-jvm -v <dir>:/w eclipse-temurin:21-jdk sh -c 'java -version 2>&1 | head -1; java -XX:+UseG1GC -Xmx256m -Xlog:gc:stdout:time,uptime,level,tags /w/GcLogFormat.java'
+openjdk version "21.0.13.1" 2026-11-17 LTS
+[2026-12-12T11:49:52.281+0000][0.005s][info][gc] Using G1
+[2026-12-12T11:49:52.744+0000][0.468s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 22M->5M(252M) 4.890ms
+[2026-12-12T11:49:52.823+0000][0.547s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 35M->33M(252M) 7.294ms
+[2026-12-12T11:49:52.832+0000][0.556s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 57M->59M(252M) 5.910ms
+[2026-12-12T11:49:52.846+0000][0.570s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 88M->90M(252M) 11.118ms
+[2026-12-12T11:49:52.860+0000][0.584s][info][gc] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 126M->128M(252M) 8.401ms
+[2026-12-12T11:49:52.874+0000][0.598s][info][gc] GC(5) Pause Young (Concurrent Start) (G1 Evacuation Pause) 165M->167M(254M) 10.342ms
+[2026-12-12T11:49:52.874+0000][0.598s][info][gc] GC(6) Concurrent Mark Cycle
+[2026-12-12T11:49:52.886+0000][0.610s][info][gc] GC(7) Pause Young (Normal) (G1 Evacuation Pause) 192M->194M(254M) 9.242ms
+[2026-12-12T11:49:52.892+0000][0.616s][info][gc] GC(8) Pause Young (Normal) (G1 Evacuation Pause) 211M->212M(254M) 3.997ms
+[2026-12-12T11:49:52.898+0000][0.622s][info][gc] GC(6) Pause Remark 212M->212M(256M) 1.074ms
+[2026-12-12T11:49:52.902+0000][0.626s][info][gc] GC(9) Pause Young (Normal) (G1 Evacuation Pause) 223M->225M(256M) 2.445ms
+[2026-12-12T11:49:52.912+0000][0.636s][info][gc] GC(10) Pause Young (Normal) (G1 Evacuation Pause) 236M->237M(256M) 3.370ms
+[2026-12-12T11:49:52.916+0000][0.640s][info][gc] GC(6) Pause Cleanup 247M->247M(256M) 0.159ms
+[2026-12-12T11:49:52.918+0000][0.642s][info][gc] GC(11) Pause Young (Prepare Mixed) (G1 Evacuation Pause) (Evacuation Failure) 247M->255M(256M) 2.192ms
+[2026-12-12T11:49:52.941+0000][0.665s][info][gc] GC(12) Pause Full (G1 Compaction Pause) 255M->221M(256M) 23.042ms
+[2026-12-12T11:49:52.942+0000][0.666s][info][gc] GC(6) Concurrent Mark Cycle 67.522ms
+[2026-12-12T11:49:52.946+0000][0.670s][info][gc] GC(13) Pause Young (Normal) (G1 Evacuation Pause) 233M->234M(256M) 2.208ms
+[2026-12-12T11:49:52.949+0000][0.673s][info][gc] GC(14) Pause Young (Concurrent Start) (G1 Evacuation Pause) (Evacuation Failure) 244M->252M(256M) 2.028ms
+[2026-12-12T11:49:52.949+0000][0.673s][info][gc] GC(15) Concurrent Mark Cycle
+[2026-12-12T11:49:52.951+0000][0.675s][info][gc] GC(16) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure) 253M->253M(256M) 1.036ms
+[2026-12-12T11:49:52.990+0000][0.714s][info][gc] GC(17) Pause Full (G1 Compaction Pause) 253M->216M(256M) 38.220ms
+[2026-12-12T11:49:52.990+0000][0.714s][info][gc] GC(15) Concurrent Mark Cycle 40.702ms
+
+### gc* with several tag sets: the tag field is padded with spaces, and the padding grows as longer tag sets appear
+$ docker run --rm --name p7b-lease-jvm2 -v <dir>:/w eclipse-temurin:21-jdk sh -c 'java -XX:+UseG1GC -Xmx256m -Xlog:gc*:file=/tmp/gc.log:time,uptime,level,tags:filecount=5,filesize=10m /w/GcLogFormat.java >/dev/null; grep -m3 "Pause Young" /tmp/gc.log; grep -m2 "Pause Full" /tmp/gc.log; ls /tmp/gc.log*; wc -c /tmp/gc.log'
+[2026-12-12T11:54:38.294+0000][0.485s][info][gc,start    ] GC(0) Pause Young (Normal) (G1 Evacuation Pause)
+[2026-12-12T11:54:38.304+0000][0.496s][info][gc          ] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 22M->5M(252M) 10.573ms
+[2026-12-12T11:54:38.379+0000][0.571s][info][gc,start    ] GC(1) Pause Young (Normal) (G1 Evacuation Pause)
+[2026-12-12T11:54:38.480+0000][0.672s][info][gc,start    ] GC(12) Pause Full (G1 Compaction Pause)
+[2026-12-12T11:54:38.504+0000][0.696s][info][gc             ] GC(12) Pause Full (G1 Compaction Pause) 255M->221M(256M) 23.910ms
+/tmp/gc.log
+161929 /tmp/gc.log

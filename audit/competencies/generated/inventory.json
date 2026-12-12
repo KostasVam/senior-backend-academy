@@ -7,7 +7,7 @@
    "design": 16,
    "exercise": 42,
    "flashcard": 126,
-   "incident": 10,
+   "incident": 13,
    "interview-scenario": 5,
    "lesson": 73,
    "path": 10,
@@ -19,7 +19,7 @@
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1430,
+  "newContent": 1433,
   "aggregators": 27,
   "questions": {
    "total": 859,
@@ -102,7 +102,7 @@
    "studio": 4
   },
   "incidents": {
-   "lab": 10
+   "lab": 13
   }
  },
  "entries": [
@@ -3993,6 +3993,19 @@
    ]
   },
   {
+   "ref": "incident:incident-kafka-hot-partition",
+   "kind": "incident",
+   "title": "Telemetry rollups fall behind while most consumers sit idle",
+   "module": "kafka",
+   "subtopic": "consumers",
+   "difficulty": "advanced",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
+  },
+  {
    "ref": "incident:incident-kafka-rebalance-loop",
    "kind": "incident",
    "title": "Consumer lag grows while the consumers sit almost idle",
@@ -4006,6 +4019,19 @@
    "concepts": [
     "consumer-groups-offsets"
    ]
+  },
+  {
+   "ref": "incident:incident-lease-expiry-stale-writer",
+   "kind": "incident",
+   "title": "Short picks and phantom sold-outs at one warehouse after a routine stock reconciliation",
+   "module": "distributed-systems",
+   "subtopic": "consensus-coordination",
+   "difficulty": "expert",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
   },
   {
    "ref": "incident:incident-outbox-publishing-stall",
@@ -4066,6 +4092,19 @@
     "circuit-breakers",
     "retries-backoff"
    ]
+  },
+  {
+   "ref": "incident:incident-thread-pool-starvation",
+   "kind": "incident",
+   "title": "Freight quotes stop for good after an eight-second burst",
+   "module": "concurrency",
+   "subtopic": "executors-async",
+   "difficulty": "advanced",
+   "format": "lab",
+   "grading": "blended",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
   },
   {
    "ref": "interview-scenario:financial-engine-owner",

@@ -1,0 +1,184 @@
+$ docker run -d --name p7b-lease-pg -e POSTGRES_PASSWORD=x postgres:17.6
+postgres@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+
+### Part 1-3: pg_conditional_write.sql (psql -e echoes each statement)
+SELECT version();
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.6 (Debian 17.6-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+CREATE TABLE stock_levels (
+  warehouse text NOT NULL,
+  sku       text NOT NULL,
+  available integer NOT NULL,
+  PRIMARY KEY (warehouse, sku)
+);
+CREATE TABLE
+CREATE TABLE stock_adjustments (
+  movement_file text NOT NULL,
+  batch         integer NOT NULL,
+  warehouse     text NOT NULL,
+  sku           text NOT NULL,
+  delta         integer NOT NULL,
+  owner         text NOT NULL,
+  lease_epoch   bigint NOT NULL,
+  applied_at    timestamptz NOT NULL
+);
+CREATE TABLE
+INSERT INTO stock_levels VALUES ('dc-2', 'SKU-40417', 20), ('dc-2', 'SKU-40418', 20), ('dc-2', 'SKU-40419', 20);
+INSERT 0 3
+WITH a(sku, delta) AS (VALUES ('SKU-40417', 1), ('SKU-40418', 6), ('SKU-40419', -3)),
+     ins AS (INSERT INTO stock_adjustments
+             SELECT 'F1015', 7, 'dc-2', sku, delta, 'rec-b', 418, '2026-12-11 10:15:47.180+00' FROM a)
+UPDATE stock_levels s SET available = s.available + a.delta FROM a
+ WHERE s.warehouse = 'dc-2' AND s.sku = a.sku;
+UPDATE 3
+WITH a(sku, delta) AS (VALUES ('SKU-40417', 1), ('SKU-40418', 6), ('SKU-40419', -3)),
+     ins AS (INSERT INTO stock_adjustments
+             SELECT 'F1015', 7, 'dc-2', sku, delta, 'rec-a', 417, '2026-12-11 10:15:52.911+00' FROM a)
+UPDATE stock_levels s SET available = s.available + a.delta FROM a
+ WHERE s.warehouse = 'dc-2' AND s.sku = a.sku;
+UPDATE 3
+SELECT sku, available FROM stock_levels ORDER BY sku;
+    sku    | available 
+-----------+-----------
+ SKU-40417 |        22
+ SKU-40418 |        32
+ SKU-40419 |        14
+(3 rows)
+
+SELECT a.sku, a.delta, a.owner, a.lease_epoch, to_char(a.applied_at AT TIME ZONE 'UTC', 'HH24:MI:SS.MS') AS applied_at,
+       (SELECT max(b.lease_epoch) FROM stock_adjustments b
+         WHERE b.movement_file = a.movement_file AND b.batch = a.batch AND b.applied_at < a.applied_at) AS newer_epoch_seen
+  FROM stock_adjustments a
+ WHERE a.lease_epoch < (SELECT max(b.lease_epoch) FROM stock_adjustments b
+                         WHERE b.movement_file = a.movement_file AND b.batch = a.batch AND b.applied_at < a.applied_at)
+ ORDER BY a.sku;
+    sku    | delta | owner | lease_epoch |  applied_at  | newer_epoch_seen 
+-----------+-------+-------+-------------+--------------+------------------
+ SKU-40417 |     1 | rec-a |         417 | 10:15:52.911 |              418
+ SKU-40418 |     6 | rec-a |         417 | 10:15:52.911 |              418
+ SKU-40419 |    -3 | rec-a |         417 | 10:15:52.911 |              418
+(3 rows)
+
+UPDATE stock_levels s SET available = s.available - x.delta
+  FROM stock_adjustments x
+ WHERE x.owner = 'rec-a' AND x.lease_epoch = 417 AND x.movement_file = 'F1015' AND x.batch = 7
+   AND s.warehouse = x.warehouse AND s.sku = x.sku;
+UPDATE 3
+SELECT sku, available FROM stock_levels ORDER BY sku;
+    sku    | available 
+-----------+-----------
+ SKU-40417 |        21
+ SKU-40418 |        26
+ SKU-40419 |        17
+(3 rows)
+
+CREATE TABLE reconciler_fence (scope text PRIMARY KEY, max_epoch bigint NOT NULL);
+CREATE TABLE
+INSERT INTO reconciler_fence VALUES ('dc-2', 417);
+INSERT 0 1
+UPDATE stock_levels SET available = 20;
+UPDATE 3
+WITH fence AS (UPDATE reconciler_fence SET max_epoch = 418
+                WHERE scope = 'dc-2' AND max_epoch <= 418 RETURNING max_epoch),
+     a(sku, delta) AS (VALUES ('SKU-40417', 1), ('SKU-40418', 6), ('SKU-40419', -3)),
+     upd AS (UPDATE stock_levels s SET available = s.available + a.delta FROM a, fence
+              WHERE s.warehouse = 'dc-2' AND s.sku = a.sku RETURNING s.sku)
+SELECT count(*) AS rows_applied FROM upd;
+ rows_applied 
+--------------
+            3
+(1 row)
+
+WITH fence AS (UPDATE reconciler_fence SET max_epoch = 417
+                WHERE scope = 'dc-2' AND max_epoch <= 417 RETURNING max_epoch),
+     a(sku, delta) AS (VALUES ('SKU-40417', 1), ('SKU-40418', 6), ('SKU-40419', -3)),
+     upd AS (UPDATE stock_levels s SET available = s.available + a.delta FROM a, fence
+              WHERE s.warehouse = 'dc-2' AND s.sku = a.sku RETURNING s.sku)
+SELECT count(*) AS rows_applied FROM upd;
+ rows_applied 
+--------------
+            0
+(1 row)
+
+SELECT sku, available FROM stock_levels ORDER BY sku;
+    sku    | available 
+-----------+-----------
+ SKU-40417 |        21
+ SKU-40418 |        26
+ SKU-40419 |        17
+(3 rows)
+
+SELECT * FROM reconciler_fence;
+ scope | max_epoch 
+-------+-----------
+ dc-2  |       418
+(1 row)
+
+CREATE TABLE applied_adjustments (
+  movement_file text NOT NULL, warehouse text NOT NULL, sku text NOT NULL,
+  delta integer NOT NULL, owner text NOT NULL, lease_epoch bigint NOT NULL,
+  PRIMARY KEY (movement_file, warehouse, sku)
+);
+CREATE TABLE
+UPDATE stock_levels SET available = 20;
+UPDATE 3
+WITH ins AS (INSERT INTO applied_adjustments VALUES
+               ('F1030', 'dc-2', 'SKU-40417', 3, 'rec-a', 419), ('F1030', 'dc-2', 'SKU-40418', -2, 'rec-a', 419)
+             ON CONFLICT DO NOTHING RETURNING warehouse, sku, delta)
+UPDATE stock_levels s SET available = s.available + ins.delta FROM ins
+ WHERE s.warehouse = ins.warehouse AND s.sku = ins.sku;
+UPDATE 2
+WITH ins AS (INSERT INTO applied_adjustments VALUES
+               ('F1030', 'dc-2', 'SKU-40417', 3, 'rec-b', 420), ('F1030', 'dc-2', 'SKU-40418', -2, 'rec-b', 420)
+             ON CONFLICT DO NOTHING RETURNING warehouse, sku, delta)
+UPDATE stock_levels s SET available = s.available + ins.delta FROM ins
+ WHERE s.warehouse = ins.warehouse AND s.sku = ins.sku;
+UPDATE 0
+SELECT sku, available FROM stock_levels ORDER BY sku;
+    sku    | available 
+-----------+-----------
+ SKU-40417 |        23
+ SKU-40418 |        18
+ SKU-40419 |        20
+(3 rows)
+
+
+### Part 4: concurrent writers on the fence row (READ COMMITTED, the default)
+-- session 1 (epoch 418, commits after 3 s):
+ epoch | rows_applied | finished_at  
+-------+--------------+--------------
+   418 |            3 | 11:49:21.433
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+-- session 2 (epoch 417, started 1 s after session 1):
+  started_at  
+--------------
+ 11:49:22.475
+(1 row)
+
+ epoch | rows_applied | finished_at  
+-------+--------------+--------------
+   417 |            0 | 11:49:24.441
+(1 row)
+
+    sku    | available 
+-----------+-----------
+ SKU-40417 |        21
+ SKU-40418 |        26
+ SKU-40419 |        17
+(3 rows)
+
+ scope | max_epoch 
+-------+-----------
+ dc-2  |       418
+(1 row)
+
+### container p7b-lease-pg removed on exit
