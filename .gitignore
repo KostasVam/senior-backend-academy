@@ -32,3 +32,7 @@ test-results
 projects/**/target/
 projects/**/__pycache__/
 projects/**/.pytest_cache/
+
+# Local env files for Edge Functions (docs/MCP_SETUP.md): never committed
+supabase/functions/.env
+supabase/functions/*.env*

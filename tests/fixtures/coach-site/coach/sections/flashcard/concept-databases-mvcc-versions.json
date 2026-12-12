@@ -1,0 +1,1 @@
+{"curriculumVersion":"194e9ce00f5b45ec","ref":"flashcard:concept-databases-mvcc-versions","public":[{"id":"front","title":"Front","kind":"statement","text":"Readers do not block writers in both PostgreSQL and Oracle. Where does each keep the old row versions that make this possible?"}]}

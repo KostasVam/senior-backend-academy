@@ -7,6 +7,7 @@ This folder defines the database behind the optional cloud sync, in version-cont
 | `migrations/` | Schema, row-level security, functions and triggers |
 | `tests/database/` | pgTAP tests |
 | `config.jsonc` | Configuration of the **local** development stack only |
+| `functions/` | The Academy MCP server, local development only (`docs/MCP_SETUP.md`) |
 
 The design is in `docs/SYNC_ARCHITECTURE.md` and the threat model in `docs/SYNC_THREAT_MODEL.md`.
 Production setup, which the owner performs, is in `docs/CLOUD_SYNC_SETUP.md`.

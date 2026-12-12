@@ -456,8 +456,8 @@
   },
 
   "edge_runtime": {
-    // Not used: no Edge Functions.
-    "enabled": false,
+    // Local development of the Academy MCP server (supabase/functions/academy-mcp, docs/MCP_SETUP.md).
+    "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
@@ -470,6 +470,16 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  "functions": {
+    "academy-mcp": {
+      // The function checks authorization itself, so the gateway's JWT check is off: MCP clients do
+      // not hold a Supabase JWT. From P8.1.1 the function verifies OAuth access tokens. Until then it
+      // has no authentication and refuses every request with 503 unless MCP_ALLOW_UNAUTHENTICATED is
+      // `local` (set only in a local --env-file), so a deployment without auth cannot serve.
+      "verify_jwt": false
+    }
   },
 
   "analytics": {
