@@ -118,9 +118,11 @@ It includes:
   and rubric, as one message to paste into an AI assistant of your choice. The app itself
   sends nothing.
 - **AI Coach (`/coach`):** export a summary of your progress to paste or upload into any AI
-  client. Where the site owner has deployed the read-only connector, the page shows its
-  endpoint and setup steps for Claude (`docs/CLAUDE_COACH_SETUP.md`); that connection is not
-  yet verified end to end with Claude, and no other client is tested.
+  client. A read-only connector for Claude (an MCP server behind OAuth, Part 8.1) is
+  implemented and verified on a local Supabase stack only: it is **not deployed** on this
+  site, and Claude acceptance is pending the owner (`docs/PART8_1_REPORT.md`). Where an owner
+  has deployed it, the page shows its endpoint and setup steps (`docs/CLAUDE_COACH_SETUP.md`,
+  `docs/INDEPENDENT_DEPLOYMENT.md`). No other client is tested.
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.

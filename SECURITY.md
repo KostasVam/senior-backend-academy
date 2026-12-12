@@ -106,6 +106,28 @@ Details are in `docs/SYNC_THREAT_MODEL.md` and `docs/SYNC_ARCHITECTURE.md`. In s
 whose policy keeps `connect-src 'self'`. Those workers cannot reach the sync service, the session
 or IndexedDB. This is tested in Chromium and Firefox with sync configured in the build.
 
+### AI coach connector (optional, Part 8.1)
+
+Details are in `docs/COACH_THREAT_MODEL.md`, `docs/AUTHORIZATION_GATE.md` and `docs/MCP_SETUP.md`. Implemented and
+verified on a local Supabase stack only; not deployed, and not tested with Claude yet (`docs/PART8_1_REPORT.md`).
+
+- The `academy-mcp` Edge Function serves 11 read-only tools over MCP. Every request needs an OAuth 2.1 access token
+  from the project's own Auth, verified with JWKS (ES256 or RS256), with exact issuer, audience (the function's URL,
+  set by a Custom Access Token Hook for allowlisted clients only), expiry, role and `client_id`. Client and user
+  allowlists are deployment secrets. A first-party session token is refused. No token: 401 with RFC 9728 metadata.
+- Third-party tokens get nothing from the sync tables or functions: RESTRICTIVE policies and a first-party guard in
+  every sync function, including the SECURITY DEFINER account deletion. They can read only the learner's own shared
+  summary (`coach_context`) and sync revision, and only while sharing is on. Tested with real OAuth tokens (pgTAP and
+  API tests).
+- The function holds no service-role or secret key and refuses one; it reads with the learner's own token. No tool
+  takes a user id, runs SQL or reads the progress snapshot. Nothing is written.
+- Dynamic client registration is off. The consent page is a separate static page with its own strict Content
+  Security Policy, and refuses to run in a frame.
+- The Code Lab runner's policy is unchanged (`connect-src 'self'`): its documents and workers cannot reach the
+  connector's origin (`tests/e2e/isolation.spec.ts`).
+- Residual risks: access tokens stay valid for up to one hour after revocation; a client can read the account's own
+  Auth record; rate limits are per isolate; the provider's OAuth server is in beta. No human security review.
+
 **What is not claimed**
 - No end-to-end encryption. The database operator can read synced progress.
 - No compliance with any regulation.

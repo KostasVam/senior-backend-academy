@@ -113,6 +113,25 @@ The records are in `docs/PART7B_REPORT.md` and `docs/verification/part7b/`.
 | Intermittent tests seen once under full-suite load and not reproduced: `tests/integration/flows.test.tsx` ("daily plan"), `tests/integration/incidentLeadership.test.tsx` (4 timeouts in one run), and one failed load of the `contentMeta` unit file. No retry was added | Removes intermittent failures from the full check | Low | Investigation under CPU load, with the 7D `exercise.test.ts` timeout above |
 | Integration tests that wait for lazily loaded pages used the 1 s default wait and failed under full-suite load. Commit `257d18a` aligned the leadership integration test (`tests/integration/incidentLeadership.test.tsx`) with the repository's existing `{ timeout: 5000 }` first-render convention. With the P8.0.3 catalogue tests added, `routes.test.tsx` (`/projects/lru-cache renders a detail page`, already at 5 s) failed once under full-suite load and passed on rerun; no retry was added. The Part 7D `exercise.test.ts` timeout remains | Removes intermittent failures from the full check | Low | Investigation under CPU load |
 
+## From Parts 8.0 and 8.1 (AI coach)
+
+The records are in `docs/PART8_0_REPORT.md`, `docs/PART8_1_REPORT.md` and `docs/AUTHORIZATION_GATE.md`.
+
+| Item | Value | Priority | Depends on |
+| --- | --- | --- | --- |
+| Production change set for the connector (`docs/PRODUCTION_CHANGE_SET_8_1.md`) and Claude acceptance A to J, both owner-operated | Makes the connector available; the only test with Claude itself | High | The owner's approval and four decisions (P8.1.5) |
+| Neutral incident ids: some ids and routes name the cause (for example `incident-hibernate-n-plus-one`), visible in the catalogue, in tool results and in the app's URLs | Keeps the diagnosis open for a learner who reads the link first | Medium | A migration of saved attempts and sessions to new ids |
+| Catalogue size: `coach/catalogue.json` is 128,663 bytes gzip (level 6) against an aim of about 100 KB; the function fetches it once per isolate and version | Faster first search after a cold start | Low | A slimmer search index or per-kind files |
+| A global rate limit for `academy-mcp`: limits are per isolate (120 requests a minute per user and client, 60 private calls, 600 per address before authorization), so many isolates multiply them | Bounds use of the free-plan quota | Medium | Shared state, for example a database counter, at some cost per call |
+| A "revoke the connector's grant" button in the Academy (`auth.oauth.revokeGrant`); today only the owner can revoke a grant, in Supabase | The learner can revoke without the owner | Medium | The OAuth server in production |
+| Spoiler stubs show each withheld section's title and length, and any client can ask for one with `includeSpoilers`; the protection depends on the coach following the etiquette (acceptance H) | Fewer accidental spoilers | Low | A decision on whether to gate spoilers by the learner's own attempts |
+| The 503 check in `tests/cloud/mcp.test.ts` skips when an earlier test file's `functions serve` still answers (it skipped in P8.1.4 too); the 503 is unit-tested | A deterministic integration check | Low | Stopping or isolating the serve between test files |
+| `supabase link` writes `supabase/.temp/` with the hosted project's service versions, and `supabase start` from the main checkout then failed; every local run in Part 8 used a scratch `--workdir` copy without `.temp` | A local stack that starts from the checkout | Medium | A documented reset of the pins, or a script that runs the stack from a clean workdir |
+| The CI cloud job runs the configured `security`, `isolation` and `sync` e2e specs, not `consent.spec.ts` and `coach.spec.ts`, whose configured tests run only locally | The consent page and sharing flows in CI | Medium | CI time |
+| Formatting: Prettier writes were denied on some files during the Part 8 packages, and in P8.1.4 `prettier --check` reported 106 of the 174 text files changed since `v3.3.0` as not formatted; Prettier was run on new files only, and CI does not check formatting | Consistent formatting | Low | Running `prettier --write` on them, as a commit of its own |
+| Interview horizon wording: for an interview 10 calendar days away, `get_progress_summary` says 10 days and the daily plan says "About 11 days" (the plan counts to 09:00 on the interview day and rounds up); found by the coaching-quality pack | One consistent number for the learner | Low | Choosing one counting rule for both |
+| An independent human security review of the connector, the migrations and the consent page | Only models and automated tests reviewed them | Medium | A reviewer |
+
 ## Cloud sync (from Part 6.1)
 
 | Item                                                                                                                                                                                                 | Educational value                                                                  | Priority | Depends on                                                      |

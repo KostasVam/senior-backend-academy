@@ -219,9 +219,11 @@ jobs:
       - name: Code Lab isolation, policies and multi-device sync with sync configured (Chromium, Firefox)
         run: |
           npx playwright install --with-deps chromium firefox
-          npx playwright test tests/e2e/security.spec.ts tests/e2e/isolation.spec.ts tests/e2e/sync.spec.ts
+          npx playwright test tests/e2e/security.spec.ts tests/e2e/isolation.spec.ts tests/e2e/sync.spec.ts tests/e2e/consent.spec.ts tests/e2e/coach.spec.ts
         env:
           PW_CHANNEL: ''
+          # A placeholder endpoint, so that the Coach page offers sharing; the page never requests it.
+          VITE_MCP_URL: https://connector.invalid/functions/v1/academy-mcp
       - name: No privileged credential in the configured build
         run: |
           . "$RUNNER_TEMP/stack.env"

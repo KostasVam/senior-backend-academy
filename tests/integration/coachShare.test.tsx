@@ -78,6 +78,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  vi.stubEnv('VITE_MCP_URL', 'https://connector.example/functions/v1/academy-mcp')
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   sharing = true
   clock = T0
@@ -88,6 +89,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
 })
 
 describe('pushing the coach context', () => {
@@ -562,6 +564,19 @@ describe('the Coach page toggle', () => {
     expect(screen.getByText(/does not know whether one has read the summary/)).toBeInTheDocument()
     expect(screen.queryByText(/connected\b(?! or)/i)).not.toBeInTheDocument()
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('cannot be turned on while the site has no connector endpoint, even with cloud sync on', async () => {
+    vi.useRealTimers()
+    vi.stubEnv('VITE_MCP_URL', '')
+    useSyncStatus.setState(
+      { ...initial, available: true, account: { id: PROFILE, label: 'l' }, enabled: true, state: 'up-to-date' },
+      true,
+    )
+    renderAt('/coach')
+    const toggle = await screen.findByRole('checkbox', { name: 'Share with my AI connector' }, { timeout: 5000 })
+    expect(toggle).toBeDisabled()
+    expect(screen.getByText(/The AI connector is not set up for this site yet/)).toBeInTheDocument()
   })
 
   it('is disabled until cloud sync is on, then records consent when switched on', async () => {

@@ -12,6 +12,7 @@ import { now } from '@/domain/clock'
 import type { CoachSettings } from '@/domain/types'
 import { formatDateTime } from '@/ui/labels'
 import { Button, Card, CardHeader, Checkbox } from '@/ui/primitives'
+import { mcpEndpoint } from './connection'
 
 function setCoach(
   current: CoachSettings | undefined,
@@ -24,7 +25,14 @@ function setCoach(
 
 const loadSharer = () => import('@/app/coach/share').then((m) => m.coachSharer())
 
-export function ConnectorSharing() {
+/**
+ * `connectorConfigured`: the deployment has a connector endpoint (`VITE_MCP_URL`). Until it does, the
+ * account's database may not have the sharing functions either, so sharing cannot be turned on;
+ * turning it off stays possible.
+ */
+export function ConnectorSharing({
+  connectorConfigured = mcpEndpoint() !== undefined,
+}: { connectorConfigured?: boolean } = {}) {
   const sync = useSyncStatus()
   const coach = useApp((s) => s.settings.coach)
   const share = useCoachShare()
@@ -35,16 +43,18 @@ export function ConnectorSharing() {
   const on = coach?.shareWithConnector === true
   const syncOn = !!sync.account && sync.enabled === true
   // Turning on needs cloud sync; turning off is always possible while signed in.
-  const disabled = !sync.available || (on ? !sync.account : !syncOn)
+  const disabled = !sync.available || (on ? !sync.account : !syncOn || !connectorConfigured)
   const explanation = !sync.available
     ? 'Cloud sync is not set up for this site, so there is nothing to share with a connector. The export above works without it.'
-    : !sync.account
-      ? on
-        ? 'Sign in again to turn sharing off: the shared summary is deleted with your account’s permission.'
-        : 'Sign in and turn on cloud sync in Settings first: the connector reads a summary stored with your synced account.'
-      : !syncOn && !on
-        ? 'Turn on cloud sync in Settings first: the summary is shared after each sync.'
-        : undefined
+    : !connectorConfigured && !on
+      ? 'The AI connector is not set up for this site yet, so there is nothing to share with. The export above works without it.'
+      : !sync.account
+        ? on
+          ? 'Sign in again to turn sharing off: the shared summary is deleted with your account’s permission.'
+          : 'Sign in and turn on cloud sync in Settings first: the connector reads a summary stored with your synced account.'
+        : !syncOn && !on
+          ? 'Turn on cloud sync in Settings first: the summary is shared after each sync.'
+          : undefined
 
   const toggle = (next: boolean) => {
     if (next) {

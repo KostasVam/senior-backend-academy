@@ -50,15 +50,24 @@ on, you can turn on "Share with my AI connector". Then:
 - Notes, answers, stories, design and project text, incident drafts, your e-mail address, account
   ids and tokens are never in it.
 - An AI client that you connect yourself, with your own sign-in and approval, can read that
-  summary, and only yours. It cannot change anything in the Academy.
+  summary and your latest sync revision and its time, and only yours. It cannot change anything
+  in the Academy.
+- With the same approval, the client can also read your account's own record at the sign-in
+  provider (Supabase Auth): your e-mail address and what GitHub reported about the account. The
+  provider allows this for any connected client; the consent page says so.
 - **The AI provider processes what its client reads and may keep it under its own terms.** The
   Academy cannot recall it from the provider.
 - Turning sharing off on any of your devices deletes the stored summary at once and switches
   sharing off for your account, so no device shares again until you turn it on again.
 - Turning cloud sync off or signing out does **not** delete the summary: it stays stored until
   you turn sharing off, delete your cloud data or delete your account.
-- Revoking the connector's access is separate. Turning sharing on, and the time you agreed, are
-  kept per device.
+- Revoking the connector's access is separate: remove it in your AI client, and ask the site's
+  operator to revoke the grant (the Academy has no button for it yet). An access token already
+  issued keeps working for up to one hour.
+- Sharing is on for your account only after you turn it on and agree on a device; each device
+  shares only while its own switch is on. The time you agreed is kept on that device.
+- This applies only where the site's operator has deployed the connector. On a site without it,
+  the switch can store the summary but no AI client can read it.
 
 **Your control.** In Settings you can, at any time:
 - turn sync off;

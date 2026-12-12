@@ -27,8 +27,8 @@ Known smaller work that does not need a new phase is in `docs/BACKLOG.md`.
 | Part 7B  | Advanced Production Incident scenarios                                  | Accepted; released in `v3.3.0` (release commit `8244f6a`, tag `v3.3.0`, CI run 48993443943; `docs/PART7B_REPORT.md`) |
 | Part 7C  | Staff Engineering and Technical Leadership Lab                          | Postponed by the owner, not cancelled; proposed (`docs/PART7C_PROPOSAL.md`); needs an approved specification; not started |
 | Part 7D  | Advanced Performance, Reliability and Architecture                      | Accepted at `1bfe300`; released in `v3.2.0` (`docs/PART7D_REPORT.md`)             |
-| Part 8.0 | Coach Context and Curriculum Discovery                                  | Authorised; in progress                                                            |
-| Part 8.1 | External AI Coach and Academy MCP Server                                | Authorised; in progress                                                            |
+| Part 8.0 | Coach Context and Curriculum Discovery                                  | Done (`257d18a`, `8ca8305`; `docs/PART8_0_REPORT.md`); not yet released |
+| Part 8.1 | External AI Coach and Academy MCP Server                                | Implemented and verified locally (P8.1.0 to P8.1.4; `docs/PART8_1_REPORT.md`); production changes and Claude acceptance pending owner approval (`docs/PRODUCTION_CHANGE_SET_8_1.md`) |
 | Part 8.2 | Guided Learning Experience                                              | Planned; not authorised                                                            |
 | Part 8.3 | AI-assisted Study Plans                                                 | Planned; not authorised                                                            |
 
@@ -160,8 +160,9 @@ Plan: `docs/PART7_0_PLAN.md`.
 
 After the `v3.3.0` release the owner set this order:
 
-1. Part 8.0, Coach Context and Curriculum Discovery: authorised, in progress.
-2. Part 8.1, External AI Coach and Academy MCP Server: authorised, in progress.
+1. Part 8.0, Coach Context and Curriculum Discovery: authorised; done.
+2. Part 8.1, External AI Coach and Academy MCP Server: authorised up to P8.1.4; implemented and verified
+   locally; production pending the owner's approval.
 3. Part 8.2, Guided Learning Experience: planned.
 4. Part 8.3, AI-assisted Study Plans: planned.
 5. Part 7A, Advanced System Designs: postponed.
@@ -169,6 +170,32 @@ After the `v3.3.0` release the owner set this order:
 
 Parts 7A and 7C are postponed, not cancelled. Only Parts 8.0 and 8.1 are authorised now; the
 others each need a separate decision.
+
+## Part 8.0 and Part 8.1 — Coach Context, Curriculum Discovery and the External AI Coach
+
+**Purpose.** Personal guidance from the learner's own AI client, without the Academy paying for inference: a
+sanitized summary of the learner's progress and a read-only connector to the real curriculum.
+
+**Part 8.0: done.** `docs/PART8_0_REPORT.md`.
+
+- The coach context builder and the export on the Coach page (`257d18a`).
+- The curriculum catalogue (1,499 entries), bounded search and spoiler-separated sections (`8ca8305`).
+
+**Part 8.1: implemented and verified locally; production pending.** `docs/PART8_1_REPORT.md`.
+
+- P8.1.0 to P8.1.3 are committed (`36e7b9c`, `dd620dc`, `be2f267`, `a6e5c60`): the `academy-mcp` Edge Function
+  with 11 read-only tools, the authorization gate (verdict PASS on the local stack), opt-in sharing, and the
+  connection experience.
+- P8.1.4 ran the full regression, the coaching-quality pack and the performance comparison, and wrote the production
+  change set (`docs/PRODUCTION_CHANGE_SET_8_1.md`), `docs/INDEPENDENT_DEPLOYMENT.md` and a tested rollback script.
+
+**Not done.**
+
+- No production change: the two migrations, the OAuth server, the token hook, the client, the function and
+  `VITE_MCP_URL` all wait for the owner's approval (P8.1.5), with four owner decisions first.
+- Claude acceptance A to J: owner-operated, not run.
+- The production cloud sync acceptance checklist beyond the first sign-in and upload: owner-operated, pending.
+- `v3.4.0` is proposed in `docs/PART8_1_REPORT.md`, not tagged.
 
 ## Part 7A — Advanced System Design scenarios
 

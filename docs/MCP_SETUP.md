@@ -217,8 +217,11 @@ never need Docker.
 
 ## Not implemented yet
 
-- **Private learner tools (P8.1.2).** No tool reads `coach_context` yet; the database and the function are ready.
+- **Private learner tools:** built in P8.1.2 (`be2f267`), see [MCP_TOOLS.md](MCP_TOOLS.md). Reading with the
+  learner's token against the Data API is pending the owner's approval (AUTHORIZATION_GATE.md, decision 2).
 - **Production deployment (P8.1.5).** Do not deploy this function, enable the OAuth server, the hook or the
-  signing keys, or set these variables on a hosted project without the owner's approval.
+  signing keys, or set these variables on a hosted project without the owner's approval. The ordered steps, checks
+  and rollbacks are in [PRODUCTION_CHANGE_SET_8_1.md](PRODUCTION_CHANGE_SET_8_1.md); for another owner's own
+  deployment, see [INDEPENDENT_DEPLOYMENT.md](INDEPENDENT_DEPLOYMENT.md).
 - **Global rate limits.** Limits are per isolate: per token subject and client, and per address before
   authorization.
