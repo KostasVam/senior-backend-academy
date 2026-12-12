@@ -74,6 +74,11 @@ jobs:
       # Tests above run local-only. The deployed build enables cloud sync only when the owner has set
       # both public values as repository variables (docs/CLOUD_SYNC_SETUP.md); otherwise it stays
       # local-only. Never a secret: these values are embedded in the public site.
+      # VITE_MCP_URL (Part 8.1, P8.1.3) is the public connector endpoint the Coach page shows, for
+      # example https://<project-ref>.supabase.co/functions/v1/academy-mcp. Unset, the page says the
+      # connector is not configured for this site. Only the owner sets it, as a repository variable,
+      # once the connector is deployed (docs/CLAUDE_COACH_SETUP.md). The build rejects a value that
+      # is not an https URL (build/mcpUrl.ts). The page never requests it.
       - name: Build for deployment
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         run: |
@@ -81,11 +86,16 @@ jobs:
             "" | https://*.supabase.co) ;;
             *) echo "VITE_SUPABASE_URL must be empty or https://<project-ref>.supabase.co"; exit 1 ;;
           esac
+          case "$VITE_MCP_URL" in
+            "" | https://*) ;;
+            *) echo "VITE_MCP_URL must be empty or an https URL"; exit 1 ;;
+          esac
           npm run build
           npm run check:secrets
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_MCP_URL: ${{ vars.VITE_MCP_URL }}
       - uses: actions/upload-pages-artifact@v4
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         with:

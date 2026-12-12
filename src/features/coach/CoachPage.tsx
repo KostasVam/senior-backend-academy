@@ -21,6 +21,7 @@ import {
   Textarea,
 } from '@/ui/primitives'
 import { APP_VERSION } from '@/app/version'
+import { ConnectionSetup } from './ConnectionSetup'
 import { ConnectorSharing } from './ConnectorSharing'
 
 /** The background text the learner may write about themselves (the settings schema allows up to 1000). */
@@ -233,6 +234,13 @@ export function CoachPage() {
     setMessage('Downloaded. Upload the file to the AI client you choose; the Academy sent nothing.')
   }
 
+  // The fallback link of the connection section: move to the export card and focus it.
+  const showExport = () => {
+    const card = document.getElementById('coach-export')
+    card?.scrollIntoView?.({ block: 'start' })
+    card?.focus()
+  }
+
   const background = coach?.background ?? ''
   const summary = built ? summarize(built.context) : []
 
@@ -263,7 +271,7 @@ export function CoachPage() {
         </div>
       </Card>
 
-      <Card>
+      <Card id="coach-export" tabIndex={-1} className="scroll-mt-4 focus:outline-none">
         <CardHeader
           title="Export for AI Coach"
           description="Choose what the summary covers, check it, then download or copy it."
@@ -442,18 +450,13 @@ export function CoachPage() {
             </div>
           </fieldset>
           <p className="text-[13px] text-muted">
-            A connector for Claude is the first planned integration; it is not yet available. The manual export above
-            works with any AI client that accepts pasted text or an uploaded file.
+            The setup steps below follow this choice. Only Claude has steps; other clients are not tested. The manual
+            export above works with any AI client that accepts pasted text or an uploaded file.
           </p>
         </div>
       </Card>
 
-      <Card>
-        <CardHeader title="Connector" />
-        <div className="p-4 text-sm">
-          <p>The remote connector is not configured on this deployment. Use the export above.</p>
-        </div>
-      </Card>
+      <ConnectionSetup onShowExport={showExport} />
     </div>
   )
 }

@@ -269,6 +269,20 @@ device, starts from nothing unless you import an export.
   owner's acceptance checks pass, keep exporting regularly, and move progress between devices by
   exporting on one and importing on the other.
 
+### How can an AI assistant coach me? (AI Coach, `/coach`)
+
+- **Manual export (works everywhere, no cloud).** The AI Coach page builds a summary of your
+  progress in the browser: choose a preset, check the preview, then "Download JSON" or "Copy as
+  text", and give it to the AI client you choose. Notes, answers, stories and project text are
+  never included. The Academy sends nothing itself.
+- **Connector (only where configured).** If the page shows "Connector endpoint: configured for
+  this site", an AI client can read the summary you share ("Share with my AI connector", which
+  needs cloud sync) and search the curriculum. It is read-only: it cannot record progress. The
+  page gives the endpoint, the steps for Claude and the Project instructions
+  (`docs/CLAUDE_COACH_SETUP.md`, `docs/COACHING_PROTOCOL.md`). It is not yet verified end to
+  end with Claude, and other clients are not tested. If the page says "not configured for this
+  site", use the manual export.
+
 ---
 
 ## Workflows

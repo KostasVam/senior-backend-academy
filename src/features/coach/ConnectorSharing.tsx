@@ -151,7 +151,7 @@ export function ConnectorSharing() {
             <p className="text-[13px] text-muted">Sharing turned on {formatDateTime(Date.parse(coach.consentAt))}.</p>
           )}
           <p className="text-[13px] text-muted">
-            The Academy does not know whether an AI client has connected or read the summary.
+            The Academy cannot see your AI client, so it does not know whether one has read the summary.
           </p>
           {share.state === 'remove-failed' && (
             <Button onClick={() => void loadSharer().then((s) => s.retryDelete())}>Try deleting again</Button>

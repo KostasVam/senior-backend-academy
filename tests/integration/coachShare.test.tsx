@@ -559,7 +559,7 @@ describe('the Coach page toggle', () => {
       /^Not sharing from this device\. A summary shared from another/,
     )
     expect(screen.getByText(/signing out does not delete the summary/)).toBeInTheDocument()
-    expect(screen.getByText(/does not know whether an AI client has connected/)).toBeInTheDocument()
+    expect(screen.getByText(/does not know whether one has read the summary/)).toBeInTheDocument()
     expect(screen.queryByText(/connected\b(?! or)/i)).not.toBeInTheDocument()
     expect(fetchSpy).not.toHaveBeenCalled()
   })

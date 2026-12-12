@@ -117,6 +117,10 @@ It includes:
 - **Copy for AI review:** an open answer or a lab design can be copied, with its question
   and rubric, as one message to paste into an AI assistant of your choice. The app itself
   sends nothing.
+- **AI Coach (`/coach`):** export a summary of your progress to paste or upload into any AI
+  client. Where the site owner has deployed the read-only connector, the page shows its
+  endpoint and setup steps for Claude (`docs/CLAUDE_COACH_SETUP.md`); that connection is not
+  yet verified end to end with Claude, and no other client is tested.
 - **Story Bank:** write behavioural stories in STAR form, see which interview themes they
   cover, check their length and balance, and rehearse them aloud against a timer. You can
   record yourself; the recording stays in the tab's memory and is never saved or sent.

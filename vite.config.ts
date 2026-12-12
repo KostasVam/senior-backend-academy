@@ -8,6 +8,7 @@ import { createServer, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { LIMITS } from './build/archive.ts'
 import { cloudOrigin, consentSecurityPolicy, contentSecurityPolicy } from './build/csp.ts'
+import { checkMcpUrl } from './build/mcpUrl.ts'
 import { assemble, type Artifact, type ProjectSpec } from './build/projects.ts'
 
 /**
@@ -143,6 +144,20 @@ function serviceWorker(): Plugin {
         .replace('__FILES__', JSON.stringify(files))
         .replace('__ENGINE_PATTERN__', JSON.stringify(ENGINE_FILE.source))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
+/**
+ * Part 8.1 (P8.1.3): `VITE_MCP_URL`, the connector endpoint the Coach page shows, must be a plain
+ * https URL or unset; the build fails otherwise. The page never requests it, so it is not added to
+ * any Content Security Policy.
+ */
+function mcpUrlCheck(): Plugin {
+  return {
+    name: 'mcp-url-check',
+    configResolved(config) {
+      checkMcpUrl(config.env.VITE_MCP_URL as string | undefined)
     },
   }
 }
@@ -323,7 +338,7 @@ function coachCatalogue(): Plugin {
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), coachCatalogue(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicyPlugin()],
+  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), coachCatalogue(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), mcpUrlCheck(), contentSecurityPolicyPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

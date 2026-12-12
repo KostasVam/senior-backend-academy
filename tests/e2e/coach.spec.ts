@@ -4,8 +4,11 @@
  * - Without cloud configuration (the default build): the toggle is disabled and says why.
  * - With a build configured for the LOCAL Supabase stack only: a learner with sync on shares, the
  *   stored context appears for their own session, and turning sharing off deletes it.
+ * - P8.1.3: the connection section, in both themes, has no WCAG A or AA violations with each
+ *   preferred client, makes no request beyond the site, and never claims a linked AI client.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { readLocalStack } from '../cloud/globalSetup.ts'
 
@@ -25,7 +28,7 @@ test('without cloud configuration, the sharing toggle is disabled and explains w
   await expect(page.getByRole('checkbox', { name: toggle })).toBeDisabled()
   await expect(page.getByText(/Cloud sync is not set up for this site/)).toBeVisible()
   await expect(page.getByTestId('coach-share-status')).toContainText('Not sharing from this device.')
-  await expect(page.getByText(/does not know whether an AI client has connected/)).toBeVisible()
+  await expect(page.getByText(/does not know whether one has read the summary/)).toBeVisible()
   expect(requests).toEqual([])
 })
 
@@ -83,3 +86,35 @@ test.describe('sharing with a configured local stack', () => {
     await expect.poll(async () => (await stored()).length, { timeout: 30_000 }).toBe(0)
   })
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the connection section is accessible and honest (${theme} theme)`, async ({ page }) => {
+    const external: string[] = []
+    page.on('request', (r) => {
+      if (!r.url().startsWith('http://127.0.0.1:4173')) external.push(r.url())
+    })
+    await page.addInitScript((t) => localStorage.setItem('sba-theme', t), theme)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./#/coach')
+    const section = page.getByRole('heading', { level: 2, name: 'Connect an AI client' })
+    await expect(section).toBeVisible()
+    await expect(
+      page.getByText('Connection to an AI client is verified only by the owner; this page cannot see your AI client.'),
+    ).toBeVisible()
+    const found: string[] = []
+    for (const client of ['Claude', 'ChatGPT', 'Manual export only'] as const) {
+      await page.getByRole('radio', { name: client, exact: true }).check()
+      if (client === 'Claude') await page.getByRole('button', { name: 'Copy Project instructions' }).click()
+      const result = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      for (const v of result.violations)
+        found.push(`${client}: ${v.id} ${v.help} at ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    }
+    expect(found).toEqual([])
+    await page.getByRole('button', { name: 'Go to the manual export' }).click()
+    await expect(page.locator('#coach-export')).toBeFocused()
+    expect(await page.locator('body').innerText()).not.toMatch(/\bconnected\b/i)
+    if (!configured) expect(external).toEqual([])
+  })
+}

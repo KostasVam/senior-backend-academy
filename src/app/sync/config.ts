@@ -17,8 +17,22 @@ declare global {
   }
 }
 
+interface SyncEnv {
+  readonly VITE_SUPABASE_URL?: string | undefined
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string | undefined
+}
+
+/**
+ * The two values by name. Using `import.meta.env` as a whole would make Vite inline every `VITE_`
+ * variable into this start-up module, including ones only lazy pages need (`VITE_MCP_URL`).
+ */
+const builtEnv = (): SyncEnv => ({
+  VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+  VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+})
+
 /** The configuration built into this site, or undefined: then the site is local-only. */
-export function syncConfig(env: Partial<ImportMetaEnv> = import.meta.env): SyncConfig | undefined {
+export function syncConfig(env: SyncEnv = builtEnv()): SyncConfig | undefined {
   const url = env.VITE_SUPABASE_URL?.trim()
   const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
   if (!url || !publishableKey) return undefined
