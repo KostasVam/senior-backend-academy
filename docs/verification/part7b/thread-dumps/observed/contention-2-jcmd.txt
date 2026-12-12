@@ -1,0 +1,74 @@
+Full thread dump OpenJDK 64-Bit Server VM (21.0.5+11-LTS mixed mode, sharing):
+
+"pricing-1" #25 [11056] daemon prio=5 os_prio=0 cpu=781.25ms elapsed=7.31s tid=0x0000020172ef8830 nid=11056 waiting for monitor entry  [0x000000dc1d1ff000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Contention.quoteForever(Contention.java:30)
+	- waiting to lock <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"pricing-2" #26 [12732] daemon prio=5 os_prio=0 cpu=640.62ms elapsed=7.31s tid=0x0000020172ef8e90 nid=12732 waiting for monitor entry  [0x000000dc1d2ff000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Contention.quoteForever(Contention.java:30)
+	- waiting to lock <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"pricing-3" #27 [24276] daemon prio=5 os_prio=0 cpu=1640.62ms elapsed=7.31s tid=0x0000020172bd5e00 nid=24276 waiting for monitor entry  [0x000000dc1d3fe000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Contention.quoteForever(Contention.java:30)
+	- waiting to lock <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"pricing-4" #28 [28332] daemon prio=5 os_prio=0 cpu=1531.25ms elapsed=7.31s tid=0x0000020172bd6870 nid=28332 runnable  [0x000000dc1d4fe000]
+   java.lang.Thread.State: RUNNABLE
+	at Contention.spin(Contention.java:23)
+	at Contention.quoteForever(Contention.java:30)
+	- locked <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"pricing-5" #29 [28400] daemon prio=5 os_prio=0 cpu=1437.50ms elapsed=7.31s tid=0x000002017340a370 nid=28400 waiting for monitor entry  [0x000000dc1d5ff000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Contention.quoteForever(Contention.java:30)
+	- waiting to lock <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"pricing-6" #30 [5592] daemon prio=5 os_prio=0 cpu=1562.50ms elapsed=7.31s tid=0x0000020173407580 nid=5592 waiting for monitor entry  [0x000000dc1d6fe000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Contention.quoteForever(Contention.java:30)
+	- waiting to lock <0x000000062067e6a0> (a Contention$RateTable)
+	at Contention.lambda$main$0(Contention.java:40)
+	at Contention$$Lambda/0x000002012e14c3f0.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None

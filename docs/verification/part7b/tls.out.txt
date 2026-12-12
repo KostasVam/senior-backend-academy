@@ -1,0 +1,152 @@
+== create the PKI (all keys and certificates are throwaway, generated now)
+OpenSSL 3.3.7 7 Apr 2026 (Library: OpenSSL 3.3.7 7 Apr 2026)
+-- ca.pem
+subject=CN=P7B Local Test CA
+issuer=CN=P7B Local Test CA
+notBefore=Dec 12 09:30:20 2026 GMT
+notAfter=Jan 11 09:30:20 2027 GMT
+-- server.pem
+subject=CN=api.shop.test
+issuer=CN=P7B Local Test CA
+notBefore=Dec 12 09:30:20 2026 GMT
+notAfter=Dec 19 09:30:20 2026 GMT
+    DNS:api.shop.test
+-- wrongname.pem
+subject=CN=www.other.test
+issuer=CN=P7B Local Test CA
+notBefore=Dec 12 09:30:20 2026 GMT
+notAfter=Dec 19 09:30:20 2026 GMT
+    DNS:www.other.test
+-- expired.pem
+subject=CN=api.shop.test
+issuer=CN=P7B Local Test CA
+notBefore=Jan  1 00:00:00 2025 GMT
+notAfter=Feb  1 00:00:00 2025 GMT
+    DNS:api.shop.test
+-- client.pem
+subject=CN=orders-worker
+issuer=CN=P7B Local Test CA
+notBefore=Dec 12 09:30:20 2026 GMT
+notAfter=Dec 19 09:30:20 2026 GMT
+    DNS:orders-worker
+-- rogueclient.pem
+subject=CN=orders-worker
+issuer=CN=P7B Rogue CA
+notBefore=Dec 12 09:30:20 2026 GMT
+notAfter=Dec 19 09:30:20 2026 GMT
+    DNS:orders-worker
+
+##### 0. valid: trusted CA given, right name, in date
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / id-ecPublicKey
+* Server certificate:
+*  subject: CN=api.shop.test
+*  expire date: Dec 19 09:30:20 2026 GMT
+*  subjectAltName: host "api.shop.test" matched cert's "api.shop.test"
+*  issuer: CN=P7B Local Test CA
+*  SSL certificate verify ok.
+< HTTP/1.1 200 OK
+valid
+depth=1 CN=P7B Local Test CA
+verify return:1
+depth=0 CN=api.shop.test
+verify return:1
+   v:NotBefore: Dec 12 09:30:20 2026 GMT; NotAfter: Dec 19 09:30:20 2026 GMT
+subject=CN=api.shop.test
+issuer=CN=P7B Local Test CA
+Verification: OK
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+
+##### 1. untrusted chain: the client does not have the local CA
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+exit=60
+depth=0 CN=api.shop.test
+verify error:num=20:unable to get local issuer certificate
+verify return:1
+depth=0 CN=api.shop.test
+verify error:num=21:unable to verify the first certificate
+verify return:1
+depth=0 CN=api.shop.test
+verify return:1
+   v:NotBefore: Dec 12 09:30:20 2026 GMT; NotAfter: Dec 19 09:30:20 2026 GMT
+subject=CN=api.shop.test
+issuer=CN=P7B Local Test CA
+Verification error: unable to verify the first certificate
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 21 (unable to verify the first certificate)
+
+##### 2. name mismatch: certificate for www.other.test served for api.shop.test
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'api.shop.test'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+exit=60
+depth=0 CN=www.other.test
+verify error:num=62:hostname mismatch
+verify return:1
+depth=1 CN=P7B Local Test CA
+verify return:1
+depth=0 CN=www.other.test
+verify return:1
+   v:NotBefore: Dec 12 09:30:20 2026 GMT; NotAfter: Dec 19 09:30:20 2026 GMT
+subject=CN=www.other.test
+issuer=CN=P7B Local Test CA
+Verification error: hostname mismatch
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 62 (hostname mismatch)
+
+##### 3. expired certificate
+Sat Dec 12 09:30:25 UTC 2026
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+exit=60
+depth=1 CN=P7B Local Test CA
+verify return:1
+depth=0 CN=api.shop.test
+verify error:num=10:certificate has expired
+verify return:1
+depth=0 CN=api.shop.test
+verify return:1
+   v:NotBefore: Jan  1 00:00:00 2025 GMT; NotAfter: Feb  1 00:00:00 2025 GMT
+subject=CN=api.shop.test
+issuer=CN=P7B Local Test CA
+Verification error: certificate has expired
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 10 (certificate has expired)
+
+##### 4. mTLS
+== 4a. no client certificate
+HTTP 400
+exit=0
+<title>400 No required SSL certificate was sent</title>
+<center>No required SSL certificate was sent</center>
+== 4b. client certificate from a CA the server does not trust
+HTTP 400
+exit=0
+<center>The SSL certificate error</center>
+== 4c. client certificate from the trusted CA
+mTLS ok, client CN=orders-worker
+exit=0
+== 4d. s_client with no client certificate: what the server asks for
+Acceptable client certificate CA names
+CN=P7B Local Test CA
+Requested Signature Algorithms: ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:ed448:ecdsa_brainpoolP256r1_sha256:ecdsa_brainpoolP384r1_sha384:ecdsa_brainpoolP512r1_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:ECDSA+SHA224:RSA+SHA224
+--
+Verify return code: 0 (ok)
+---
+---
+== 4e. nginx error log
+[info] 7#7: *9 client sent no required SSL certificate while reading client request headers
+[info] 7#7: *10 client SSL certificate verify error: (21:unable to verify the first certificate) while reading client request headers
+== cleaned up

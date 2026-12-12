@@ -1899,4 +1899,85 @@ export default defineKnowledge([
       fingerprint: 'c35aae95bb058cca',
     },
   },
+  {
+    id: 'database-backup-recovery',
+    title: 'Database backup and point-in-time recovery',
+    aliases: [
+      'backup and restore',
+      'PITR',
+      'point-in-time recovery',
+      'pg_basebackup',
+      'pg_dump',
+      'WAL archiving',
+      'restore_command',
+      'recovery_target_time',
+      'RPO and RTO',
+      'restore drill',
+    ],
+    domain: 'databases',
+    summary:
+      'A backup is a copy from which a database can be rebuilt as it was at an earlier moment. Logical dumps copy definitions and rows; physical base backups plus archived WAL can be replayed to any chosen point. Replication is not a backup: it copies a mistaken DELETE too. A backup counts only once a restore has been run and checked.',
+    modules: [
+      { module: 'databases', subtopic: 'internals-operations' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'dbr-kinds',
+        level: 2,
+        text: 'Contrast logical backups (pg_dump) with physical base backups (pg_basebackup) plus WAL, and explain why replicas and failover do not protect against a mistaken change.',
+        relevance: 'essential',
+      },
+      {
+        id: 'dbr-pitr',
+        level: 3,
+        text: 'Restore to a point in time: base backup, archived WAL, restore_command, a recovery target (time or LSN), recovery.signal, and the new timeline that recovery creates.',
+        relevance: 'expected',
+      },
+      {
+        id: 'dbr-rpo-rto',
+        level: 3,
+        text: 'Compute the recovery point and recovery time a backup design gives (archive delay, base backup age, WAL volume and replay rate) and set WAL retention for the restore window needed.',
+        relevance: 'expected',
+      },
+      {
+        id: 'dbr-verify',
+        level: 3,
+        text: 'Verify a restore beyond "the server starts": business invariants, counts against known totals, referential checks, and recovery into a separate environment that cannot write to production.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['transaction-acid', 'replication'],
+    related: ['financial-invariants', 'online-schema-migration'],
+    resources: [
+      { kind: 'primer', id: 'sre/incident-recovery' },
+      { kind: 'flashcard', id: 'concept-sre-restore-testing' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'databases-ops-013', objective: 'dbr-verify', dimensions: ['application', 'troubleshooting', 'communication'] },
+      { kind: 'question', id: 'databases-ops-014', objective: 'dbr-pitr', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'infra-delivery-004', objective: 'dbr-kinds', dimensions: ['recognition'] },
+      { kind: 'question', id: 'sre-incidents-002', objective: 'dbr-rpo-rto', dimensions: ['recognition'] },
+      { kind: 'question', id: 'sre-incidents-007', objective: 'dbr-rpo-rto', dimensions: ['application'] },
+    ],
+    readings: [
+      { title: 'PostgreSQL 17 documentation: Continuous Archiving and Point-in-Time Recovery (PITR)', url: 'https://www.postgresql.org/docs/17/continuous-archiving.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Recovery Target settings', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html#RUNTIME-CONFIG-WAL-RECOVERY-TARGET', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: pg_basebackup', url: 'https://www.postgresql.org/docs/17/app-pgbasebackup.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: SQL Dump (pg_dump)', url: 'https://www.postgresql.org/docs/17/backup-dump.html', kind: 'official' },
+    ],
+    versions: [
+      { tech: 'PostgreSQL', range: '12+', note: 'recovery.signal and recovery settings in postgresql.conf replaced recovery.conf in 12. The restore in docs/verification/part7b/backup-pitr.md ran on 17.2.' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'c43e9780cb3581e2',
+    },
+  },
 ])

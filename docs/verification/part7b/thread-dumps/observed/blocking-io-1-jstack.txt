@@ -1,0 +1,57 @@
+Full thread dump OpenJDK 64-Bit Server VM (21.0.5+11-LTS mixed mode, sharing):
+
+"silent-partner" #25 [9616] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=3.14s tid=0x000001e76d59c930 nid=9616 runnable  [0x00000062a5bfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.accept(java.base@21.0.5/Native Method)
+	at sun.nio.ch.NioSocketImpl.accept(java.base@21.0.5/NioSocketImpl.java:748)
+	at java.net.ServerSocket.implAccept(java.base@21.0.5/ServerSocket.java:698)
+	at java.net.ServerSocket.platformImplAccept(java.base@21.0.5/ServerSocket.java:663)
+	at java.net.ServerSocket.implAccept(java.base@21.0.5/ServerSocket.java:639)
+	at java.net.ServerSocket.implAccept(java.base@21.0.5/ServerSocket.java:585)
+	at java.net.ServerSocket.accept(java.base@21.0.5/ServerSocket.java:543)
+	at BlockingIo.serveSilently(BlockingIo.java:22)
+	at BlockingIo.lambda$main$0(BlockingIo.java:45)
+	at BlockingIo$$Lambda/0x000001e7011541f8.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- <0x000000062065f6d0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+
+"inventory-client-1" #26 [1028] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=3.14s tid=0x000001e76d59cf90 nid=1028 runnable  [0x00000062a5cff000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.SocketDispatcher.read0(java.base@21.0.5/Native Method)
+	at sun.nio.ch.SocketDispatcher.read(java.base@21.0.5/SocketDispatcher.java:46)
+	at sun.nio.ch.NioSocketImpl.tryRead(java.base@21.0.5/NioSocketImpl.java:256)
+	at sun.nio.ch.NioSocketImpl.implRead(java.base@21.0.5/NioSocketImpl.java:307)
+	at sun.nio.ch.NioSocketImpl.read(java.base@21.0.5/NioSocketImpl.java:346)
+	at sun.nio.ch.NioSocketImpl$1.read(java.base@21.0.5/NioSocketImpl.java:796)
+	at java.net.Socket$SocketInputStream.read(java.base@21.0.5/Socket.java:1099)
+	at java.net.Socket$SocketInputStream.read(java.base@21.0.5/Socket.java:1093)
+	at BlockingIo.fetchStock(BlockingIo.java:36)
+	at BlockingIo.lambda$main$1(BlockingIo.java:49)
+	at BlockingIo$$Lambda/0x000001e701154410.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- <0x00000006206f5600> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+
+"inventory-client-2" #27 [14296] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=3.14s tid=0x000001e76d59d5f0 nid=14296 runnable  [0x00000062a5dfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.SocketDispatcher.read0(java.base@21.0.5/Native Method)
+	at sun.nio.ch.SocketDispatcher.read(java.base@21.0.5/SocketDispatcher.java:46)
+	at sun.nio.ch.NioSocketImpl.tryRead(java.base@21.0.5/NioSocketImpl.java:256)
+	at sun.nio.ch.NioSocketImpl.implRead(java.base@21.0.5/NioSocketImpl.java:307)
+	at sun.nio.ch.NioSocketImpl.read(java.base@21.0.5/NioSocketImpl.java:346)
+	at sun.nio.ch.NioSocketImpl$1.read(java.base@21.0.5/NioSocketImpl.java:796)
+	at java.net.Socket$SocketInputStream.read(java.base@21.0.5/Socket.java:1099)
+	at java.net.Socket$SocketInputStream.read(java.base@21.0.5/Socket.java:1093)
+	at BlockingIo.fetchStock(BlockingIo.java:36)
+	at BlockingIo.lambda$main$1(BlockingIo.java:49)
+	at BlockingIo$$Lambda/0x000001e701154410.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- <0x00000006206d3460> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)

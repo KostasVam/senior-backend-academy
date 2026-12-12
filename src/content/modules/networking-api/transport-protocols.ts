@@ -2050,4 +2050,563 @@ public class PricingClient {
     estimatedSeconds: 80,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], limitations: 'Ranges checked with Python ipaddress and RFC 3927 and RFC 1122 (fetched). RFC 1918 and RFC 4193 were not re-fetched; their ranges are standard and the arithmetic was confirmed. Not verified: the VPC peering remark in the follow-up.', fingerprint: '299f58fbe8415a99' },
   },
+  {
+    id: 'networking-transport-024',
+    tags: ['dns', 'nxdomain', 'servfail', 'dig', 'troubleshooting'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Two names that both fail with "Could not resolve host"',
+    prompt:
+      'Two calls fail with the same curl error, exit code 6. You run `dig` from the same container against the resolver it uses (192.0.2.53). Which conclusion do the exhibits support?',
+    exhibits: [
+      {
+        id: 'curl',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'curl in the client container, observed in a local run (docs/verification/part7b/network-diagnosis.md)',
+        code: code`
+          $ curl -sS -o /dev/null http://nope.shop.test/; echo exit=$?
+          curl: (6) Could not resolve host: nope.shop.test
+          exit=6
+          $ curl -sS -o /dev/null http://api.broken.test/; echo exit=$?
+          curl: (6) Could not resolve host: api.broken.test
+          exit=6
+        `,
+      },
+      {
+        id: 'dig-nope',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'dig @192.0.2.53 nope.shop.test (observed, same run)',
+        code: code`
+          ;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 6499
+          ;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+          ;; AUTHORITY SECTION:
+          shop.test.    3600  IN  SOA  ns.shop.test. admin.shop.test. 2026121201 7200 3600 1209600 60
+        `,
+      },
+      {
+        id: 'dig-broken',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'dig @192.0.2.53 api.broken.test +tries=1 +time=15 (observed, same run)',
+        code: code`
+          ;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 36140
+          ;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+          ;; Query time: 6010 msec
+          ;; SERVER: 192.0.2.53#53(192.0.2.53) (UDP)
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'two-kinds',
+        text: 'Different DNS failures: the authoritative server says nope.shop.test does not exist (NXDOMAIN, aa flag, SOA), so the record or name is wrong; for api.broken.test the resolver got no answer (SERVFAIL after 6 s), so look at the resolver and its upstreams.',
+        rationale:
+          'Correct. NXDOMAIN is a definite answer that the name does not exist. SERVFAIL means the server failed to produce an answer. curl reports both as exit code 6.',
+      },
+      {
+        id: 'resolver-unreachable',
+        text: 'The resolver at 192.0.2.53 is unreachable from the container: both lookups timed out on the way to it, so the network path to the resolver (routes, policies, the resolv.conf entry) must be fixed before anything else.',
+        rationale:
+          'dig received answers from 192.0.2.53 with a status in the header. An unreachable resolver gives "communications error to ...: timed out" and "no servers could be reached", with no header at all.',
+      },
+      {
+        id: 'both-missing',
+        text: 'Both names are missing from their zones: curl exit code 6 means the resolver returned NXDOMAIN, and the slower answer for api.broken.test only reflects a larger zone, so two records must be created.',
+        rationale:
+          'Exit code 6 means only that the host name could not be resolved, for any reason. The second name failed with SERVFAIL, which says nothing about whether the record exists.',
+      },
+      {
+        id: 'service-down',
+        text: 'The two target services are down: curl could not open a connection to either of them and reports this as a resolution error, so the services must be restarted before DNS is looked at.',
+        rationale:
+          'Resolution happens before any connection. Without an address curl never tried to connect, so the exhibits say nothing about the services.',
+      },
+    ],
+    answer: 'two-kinds',
+    explanation:
+      'The application sees one symptom, "Could not resolve host" with curl exit code 6, for different failures. `dig` against the resolver the container actually uses tells them apart from the header:\n\n- **NXDOMAIN** (response code 3 in RFC 1035) with the `aa` flag and the zone\'s SOA in the authority section: a server authoritative for `shop.test` states that the name does not exist. The fix is the record or the name being used. Resolvers cache this negative answer, for at most the SOA\'s minimum field (60 s here) under RFC 2308.\n- **SERVFAIL** (response code 2) after 6 s: the server could not produce an answer. In this run CoreDNS forwarded `broken.test` to an upstream that did not exist, and its query log shows the request taking 6 s with no response code of its own. In production the same picture comes from a failing upstream or authoritative server, or from DNSSEC validation failures.\n- **No answer at all**: "communications error ... timed out" and "no servers could be reached" mean the resolver itself was not reached. That is a third case, not shown in the exhibits.\n\nRun the check from inside the failing container or pod, because its resolver configuration can differ from the host\'s.',
+    productionImplications:
+      'Log the resolver error class, not only "unknown host": NXDOMAIN, SERVFAIL and a resolver timeout send you to different teams. Watch SERVFAIL rates on your resolvers; a spike usually means an upstream or authoritative problem that affects many names at once.',
+    modelAnswer:
+      'Both are DNS failures, but different ones. The first name gets NXDOMAIN with the authoritative flag and the SOA: the name does not exist, so the record or the name is wrong. The second gets SERVFAIL after six seconds: the resolver could not get an answer, so I look at the resolver and its upstreams. curl collapses both into exit code 6, which is why I check with dig from inside the container.',
+    misconceptions: [
+      {
+        claim: '"Could not resolve host" means the record does not exist.',
+        correction: 'It covers NXDOMAIN, SERVFAIL and an unreachable resolver. Only dig or the resolver\'s log shows which.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'The record for nope.shop.test is created at 10:00. A client that got NXDOMAIN at 09:59:30 still fails at 10:00:10. Why, and for how long can it last?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Resolvers cache negative answers (RFC 2308)',
+          'The negative TTL is bounded by the SOA minimum field and the SOA record TTL, 60 s here',
+          'Client libraries and runtimes may cache too',
+        ],
+        modelAnswer:
+          'The resolver cached the NXDOMAIN answer. Negative caching lasts for the lesser of the SOA record\'s TTL and its minimum field, here 60 seconds, so the client can keep failing until about 10:00:30, longer if the client library caches as well.',
+      },
+    ],
+    prerequisites: ['DNS resolution'],
+    versions: [{ tech: 'Tools', range: 'DiG 9.18.49, curl 8.14.1, CoreDNS 1.11.1', note: 'Outputs observed on Alpine 3.20 containers (docs/verification/part7b/network-diagnosis.md).' }],
+    references: [
+      { title: 'RFC 1035: Domain Names, Implementation and Specification', url: 'https://www.rfc-editor.org/rfc/rfc1035', kind: 'spec', locator: 'Section 4.1.1, RCODE values' },
+      { title: 'RFC 2308: Negative Caching of DNS Queries', url: 'https://www.rfc-editor.org/rfc/rfc2308', kind: 'spec', locator: 'Section 5' },
+      { title: 'BIND 9 documentation: dig manual page', url: 'https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility', kind: 'official' },
+      { title: 'curl manual page: exit codes', url: 'https://curl.se/docs/manpage.html', kind: 'official' },
+    ],
+    estimatedSeconds: 180,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'f80a43d74cd94da3',
+    },
+  },
+  {
+    id: 'networking-transport-025',
+    tags: ['tcp', 'connection-refused', 'connect-timeout', 'tcpdump', 'ss', 'troubleshooting'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Refused or dropped: reading curl, ss and tcpdump',
+    prompt:
+      'Two backends on port 8080 cannot be reached from a client container (192.0.2.100). DNS resolves both. The exhibits show `curl -v` to each, `ss -tan` during a second attempt to the second backend, and `tcpdump` on the client during both attempts. Which reading is correct?',
+    exhibits: [
+      {
+        id: 'curl',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'curl -sv --connect-timeout 3, observed in a local run (docs/verification/part7b/network-diagnosis.md)',
+        code: code`
+          $ curl -sv --connect-timeout 3 http://closed.shop.test:8080/
+          *   Trying 192.0.2.30:8080...
+          * connect to 192.0.2.30 port 8080 from 192.0.2.100 port 41198 failed: Connection refused
+          * Failed to connect to closed.shop.test port 8080 after 0 ms: Could not connect to server
+          exit=7
+          $ curl -sv --connect-timeout 3 http://filtered.shop.test:8080/
+          *   Trying 192.0.2.40:8080...
+          * Connection timed out after 3002 milliseconds
+          exit=28
+        `,
+      },
+      {
+        id: 'ss',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'ss -tan in the client during a second attempt to 192.0.2.40 (observed)',
+        code: code`
+          State    Recv-Q Send-Q Local Address:Port  Peer Address:Port
+          LISTEN   0      4096      127.0.0.11:40813      0.0.0.0:*
+          SYN-SENT 0      1        192.0.2.100:57056   192.0.2.40:8080
+        `,
+      },
+      {
+        id: 'tcpdump',
+        kind: 'code',
+        language: 'plaintext',
+        title: "tcpdump -nn -i eth0 'tcp port 8080' in the client (observed; TCP options trimmed)",
+        code: code`
+          09:28:59.208260 IP 192.0.2.100.41198 > 192.0.2.30.8080: Flags [S], seq 2068528769, win 64240, length 0
+          09:28:59.208278 IP 192.0.2.30.8080 > 192.0.2.100.41198: Flags [R.], seq 0, ack 2068528770, win 0, length 0
+          09:28:59.353160 IP 192.0.2.100.36616 > 192.0.2.40.8080: Flags [S], seq 491985332, win 64240, length 0
+          09:29:00.385837 IP 192.0.2.100.36616 > 192.0.2.40.8080: Flags [S], seq 491985332, win 64240, length 0
+          09:29:02.509041 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, length 0
+          09:29:03.585877 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, length 0
+          09:29:05.663916 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, length 0
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'refused-and-dropped',
+        text: 'The first host is up with nothing listening on 8080: its stack answered the SYN with a reset 18 µs later. The second never answers: the SYN is retransmitted and the socket stays in SYN-SENT, so packets are dropped on the way (firewall, security group, missing host).',
+        rationale:
+          'Correct. A reset means a live TCP stack refused the connection. Unanswered, retransmitted SYNs mean the packets, or the replies, are lost on the way.',
+      },
+      {
+        id: 'first-host-down',
+        text: 'The first host is down and the second is up but busy: a host that is down answers every SYN with a reset at once, while a busy host accepts the SYN late, which is why the second attempt takes 3 s.',
+        rationale:
+          'A host that is down cannot answer at all; connects to it time out or fail with "No route to host". A reset needs a running TCP stack, which here had no listener on the port.',
+      },
+      {
+        id: 'second-slow-app',
+        text: 'The second backend\'s application is overloaded and slow to accept work; raising curl\'s connect timeout to 30 s will let the request through once the backlog clears, while the first host simply has a stopped service.',
+        rationale:
+          'The TCP handshake never completed: there is no SYN-ACK and no "Connected to" line. A slow application shows up after the connection is established, as a wait for the response.',
+      },
+      {
+        id: 'tls',
+        text: 'Both are TLS handshake failures: neither attempt completed a handshake, the first because the server rejected the client hello and the second because the server never sent its certificate.',
+        rationale:
+          'These are plain HTTP connections on port 8080, and both failed before TCP was established. TLS starts only after the TCP handshake.',
+      },
+    ],
+    answer: 'refused-and-dropped',
+    explanation:
+      '**Refused.** The client sent a SYN to 192.0.2.30:8080 and received `[R.]`, a reset that acknowledges the SYN, 18 µs later. RFC 9293 requires a reset in reply to a SYN for a port with no listener. The host is up, its kernel is answering, and nothing listens on that port (or the service is bound to another address). curl reports "Connection refused" after 0 ms, exit code 7. Look at the service: is it running, and on which address and port (`ss -ltn` on that host)?\n\n**Dropped.** The SYNs to 192.0.2.40:8080 got no reply. The client retransmitted the same sequence number after about 1 s and then about 2 s (exponential backoff), and `ss` shows the socket in `SYN-SENT`. curl gave up at its 3 s connect timeout with exit code 28. In the run, an `iptables` rule on the target dropped the packets, while a web server was listening behind it. The same picture comes from a security group, a network policy, a wrong route, or a host that is gone. Look at the filtering and routing along the path; the application is not involved yet.\n\nA firewall can also be configured to reject with a reset or an ICMP error, which looks like the first case. So "refused" proves a live device answered, and the next check is whether that device is the intended host.',
+    productionImplications:
+      'Connect timeouts and refusals need different alerts and runbooks. Keep connect timeouts short (a few seconds) and separate from read timeouts, so that a dropped path fails fast and the log line says which phase failed.',
+    modelAnswer:
+      'The first backend\'s host is alive and refused the connection: the SYN got a reset within microseconds, so nothing listens on 8080 there. The second backend never answered: the SYN is retransmitted after one and then two seconds, the socket sits in SYN-SENT and curl times out at three seconds, so packets are being dropped on the way, by a firewall, a security group or a missing host. I would look at the service and its bind address for the first, and at filtering and routing for the second.',
+    misconceptions: [
+      {
+        claim: 'Connection refused means the network is broken.',
+        correction: 'A refusal is an answer from a live TCP stack. The network delivered the SYN; the port had no listener, or a firewall rejected the connection deliberately.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'Without tcpdump, how would you tell these two cases apart from the client\'s own logs and metrics?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Duration of the failure: near 0 ms for a refusal, exactly the connect timeout for a drop',
+          'Error class: ECONNREFUSED versus a connect timeout',
+          'ss shows SYN-SENT sockets while drops happen',
+        ],
+        modelAnswer:
+          'By the time to fail and the error class: a refusal fails at once with "connection refused", a drop fails exactly at the configured connect timeout. While drops are happening, ss shows sockets stuck in SYN-SENT towards that address.',
+      },
+    ],
+    prerequisites: ['TCP three-way handshake'],
+    versions: [{ tech: 'Tools', range: 'curl 8.14.1, iproute2 6.9.0, tcpdump 4.99.4', note: 'Observed on Alpine 3.20 containers (docs/verification/part7b/network-diagnosis.md).' }],
+    references: [
+      { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 3.5.2, Reset Generation' },
+      { title: 'tcpdump manual page', url: 'https://www.tcpdump.org/manpages/tcpdump.1.html', kind: 'official' },
+      { title: 'curl manual page: --connect-timeout and exit codes', url: 'https://curl.se/docs/manpage.html', kind: 'official' },
+      { title: 'ss(8) manual page', url: 'https://man7.org/linux/man-pages/man8/ss.8.html', kind: 'official' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '38aa9222ec16efbf',
+    },
+  },
+  {
+    id: 'networking-transport-026',
+    tags: ['connection-pool', 'timeouts', 'saturation', 'ss', 'troubleshooting'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Calls that fail after exactly one second, with no new connections',
+    prompt:
+      'A Python worker calls a dependency through a pool of 2 HTTP connections and waits at most 1 s to borrow one. Five calls start together. The exhibits show the worker\'s output, `ss -tan` in the worker\'s container during the calls, and a separate call to the same dependency with a 2 s read timeout. Which statement is correct?',
+    exhibits: [
+      {
+        id: 'calls',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Worker output, observed in a local run (docs/verification/part7b/network-diagnosis.md)',
+        code: code`
+          call 2: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+          call 3: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+          call 4: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+          call 1: HTTP 200 after 5.00s
+          call 0: HTTP 200 after 5.00s
+        `,
+      },
+      {
+        id: 'ss',
+        kind: 'code',
+        language: 'plaintext',
+        title: "ss -tan '( dport = :8080 )' 2 s after the calls started (observed)",
+        code: code`
+          State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+          ESTAB      0      0        192.0.2.100:49686   192.0.2.20:8080
+          FIN-WAIT-2 0      0        192.0.2.100:49674   192.0.2.20:8080
+          ESTAB      0      0        192.0.2.100:49678   192.0.2.20:8080
+        `,
+      },
+      {
+        id: 'read-timeout',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Earlier, http.client with timeout=2 against the same dependency (observed)',
+        code: code`
+          connected after 0.002s
+          request sent
+          TimeoutError: timed out after 2.00s
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'pool-wait',
+        text: 'Calls 2 to 4 never reached the network: they waited 1.00 s for one of the 2 pooled connections, both established and busy. The dependency is slow (connects in 2 ms, answers in about 5 s), and the small pool turns that into fast failures.',
+        rationale:
+          'Correct. The failures are produced locally at the pool-wait limit, ss shows only the pooled connections and no SYN-SENT, and the separate test shows connection setup is fast while the response is slow.',
+      },
+      {
+        id: 'network-drops',
+        text: 'The network between the worker and the dependency drops connections: three of the five calls lost their SYN and gave up after 1 s, while the two that got through were answered after the usual 5 s.',
+        rationale:
+          'A lost SYN would leave sockets in SYN-SENT and fail at the connect timeout. ss shows established connections, and the failure message comes from the pool.',
+      },
+      {
+        id: 'bigger-pool',
+        text: 'The dependency is healthy and answers normally; the pool of 2 is simply too small for 5 concurrent calls, so raising it to 5 removes the failures without any other change to the worker or the dependency.',
+        rationale:
+          'The dependency takes 5 s per call, which is the real problem. A larger pool lets more calls wait 5 s each and sends more concurrent load to a slow service.',
+      },
+      {
+        id: 'server-limit',
+        text: 'The dependency rejected three calls because they exceeded a 1 s limit on its side, and served the other two because they arrived first and were within its concurrency limit.',
+        rationale:
+          'No request was sent for those calls; the 1.00 s is the worker\'s own pool-wait limit, and the message is the worker\'s.',
+      },
+    ],
+    answer: 'pool-wait',
+    explanation:
+      'Three failure signatures that are not network failures appear here:\n\n- **Pool saturation.** Calls 2 to 4 failed after exactly 1.00 s, the configured wait for a pooled connection, with a message from the pool itself. During the calls `ss` shows the two pooled connections `ESTAB` with empty queues and no `SYN-SENT`: no new connection was being opened. HikariCP reports the same condition as "Connection is not available, request timed out after ...ms" with active and waiting counts.\n- **A slow dependency.** Calls 0 and 1 got HTTP 200 after 5.00 s. The read-timeout test connected in 2 ms and sent its request; only the response was late. Connection setup is healthy, the service is slow.\n- **An application read timeout.** That test failed at exactly 2.00 s after the request was sent, the client\'s own read timeout, on an established connection.\n\nThe `FIN-WAIT-2` line is left over from the read-timeout test: the client closed its side when its timeout fired, and the server, still sleeping in its handler, had not closed its side yet.\n\nThe durations are the main evidence: failures at a configured limit (1 s pool wait, 2 s read timeout) point at the client\'s settings and a slow dependency, while network failures cluster at 0 ms (refused) or at the connect timeout (dropped).',
+    productionImplications:
+      'Export pool metrics (in use, idle, waiting, wait time) and log the phase of a failure: borrow, connect, TLS, send or read. A pool that is full while the network is idle points at slow downstream calls or long holds, and growing the pool usually moves the queue into the dependency.',
+    modelAnswer:
+      'Three calls never left the worker: they failed at exactly the one-second pool wait, while ss shows only the two pooled connections established and no SYN-SENT socket. The dependency itself is slow: it accepts a connection in two milliseconds but takes five seconds to answer, so with a pool of two everyone else waits and fails. The fix is about the slow dependency and timeouts, not a bigger pool.',
+    misconceptions: [
+      {
+        claim: 'A timeout in the logs means a network problem.',
+        correction: 'Pool waits and read timeouts are timers in the client. Their exact durations and the socket states show whether the network was involved at all.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'What would you change so that a 5 s dependency does not take the worker down?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A read timeout that matches the dependency\'s objective, shorter than the caller\'s own deadline',
+          'Bulkheads: a separate pool per dependency so one slow service cannot take all connections',
+          'Fail fast or degrade when the pool is exhausted, and alert on pool wait',
+        ],
+        modelAnswer:
+          'I would give the call a read timeout that fits the dependency\'s objective and the caller\'s deadline, keep a separate pool per dependency so one slow service cannot use up everything, and make pool exhaustion fail fast with a degraded answer and an alert on pool wait time, rather than growing the pool.',
+      },
+    ],
+    prerequisites: ['Connection pools', 'Timeouts'],
+    versions: [{ tech: 'Python', range: '3.12', note: 'http.client and a queue-based pool; observed on Alpine 3.20 with iproute2 6.9.0 (docs/verification/part7b/network-diagnosis.md).' }],
+    references: [
+      { title: 'Python documentation: http.client (timeouts)', url: 'https://docs.python.org/3.12/library/http.client.html', kind: 'official' },
+      { title: 'ss(8) manual page', url: 'https://man7.org/linux/man-pages/man8/ss.8.html', kind: 'official' },
+      { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 3.3.2, State Machine Overview (FIN-WAIT-2)' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '58ca189832c0f74c',
+    },
+  },
+  {
+    id: 'networking-transport-027',
+    tags: ['troubleshooting', 'dns', 'tcp', 'tls', 'connection-pool', 'timeouts'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Narrowing "the call to payments fails" to one layer',
+    prompt:
+      'At 14:10 the checkout service starts logging `PaymentClientException: I/O error on POST https://payments.internal/charges` for about 30 % of requests; the message gives no cause. Checkout runs in containers and calls payments through an internal proxy that terminates TLS. Its HTTP client uses a pool with a 500 ms borrow timeout, a 2 s connect timeout and a 5 s read timeout.\n\nDescribe how you would find which layer fails (name resolution, TCP connection, TLS, HTTP, the client\'s pool, or a read timeout) with as few observations as possible, what each observation would show in each case, and what you would avoid doing until you know.',
+    rubric: [
+      { id: 'layers', text: 'Works through the layers in order, each with an observation that confirms or rules it out: resolution (dig against the resolver the container uses), connection (curl -v, ss states), TLS (certificate verification errors in curl -v or openssl s_client), HTTP (status code and which hop produced it), and the client (pool metrics and timings)', weight: 3, level: 'must' },
+      { id: 'signatures', text: 'States a distinguishing signature for each layer: NXDOMAIN, SERVFAIL or no answer; an immediate refusal versus retransmitted SYNs and a failure at the 2 s connect timeout; certificate error text; a 5xx produced by the proxy with its error log (502 for a refused upstream, 504 for an upstream timeout); borrow failures at 500 ms with no new connections; read timeouts at 5 s on an established connection', weight: 3, level: 'must' },
+      { id: 'timing', text: 'Uses the duration of failed calls as evidence: failures clustered at about 0 ms, 500 ms, 2 s or 5 s point at different layers', weight: 2, level: 'must' },
+      { id: 'no-blind-changes', text: 'Avoids changing timeouts, pool sizes or restarting before the layer is known, because these remove evidence or add load to a slow dependency', weight: 2, level: 'must' },
+      { id: 'fraction', text: 'Uses the 30 % to narrow the search: compares failures by checkout instance, by resolved address, and by proxy node, since one bad member out of several often explains a partial failure', weight: 2, level: 'senior' },
+      { id: 'same-namespace', text: 'Runs the tools from the failing client\'s own network namespace (inside the container or pod), because resolvers, routes and policies differ from a laptop or the node', weight: 1, level: 'senior' },
+      { id: 'communicate', text: 'States the conclusion with its evidence and what observation would disprove it, in a short update for the incident channel', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Starts by raising all timeouts',
+      'Tests from a laptop and concludes that payments is fine',
+      'Treats "I/O error" as proof of a network problem',
+    ],
+    explanation:
+      '**Start with what you already have.** The durations of the failed calls are usually in the logs or traces. Failures at about 0 ms point at an immediate refusal or a name that does not resolve; at 500 ms, the pool borrow timeout; at 2 s, the connect timeout (packets dropped); at 5 s, the read timeout on an established connection (slow upstream). Group the failures by checkout instance, by resolved address and by proxy node: 30 % is often one member out of three.\n\n**Then confirm the layer from inside a failing container:**\n\n- **Resolution.** `dig payments.internal` against the resolver in the container\'s `/etc/resolv.conf`. NXDOMAIN means a missing or wrong name; SERVFAIL means the resolver could not answer; "no servers could be reached" means the resolver is unreachable. In all three cases curl says "Could not resolve host".\n- **Connection.** `curl -v` shows "Trying <address>..." and then either "Connection refused" at once (a live host with no listener, or a reject rule) or "Connection timed out" at the connect timeout. During a drop, `ss -tan` shows `SYN-SENT`, and `tcpdump` shows retransmitted SYNs with no SYN-ACK.\n- **TLS.** `curl -v` or `openssl s_client -connect ... -servername payments.internal` prints the certificate chain and a verification error: unable to get local issuer certificate, hostname mismatch, certificate has expired. curl exits with code 60 without any HTTP response.\n- **HTTP.** A status code means TCP and TLS to the proxy worked. A 502 or 504 produced by the proxy, matched in its error log ("connect() failed (111: Connection refused) while connecting to upstream", "upstream timed out"), moves the search behind the proxy.\n- **Client.** Pool metrics (in use, waiting, wait time) with failures at exactly 500 ms and no new connections mean saturation, usually caused by slow calls holding the connections.\n\n**Avoid** raising timeouts, growing pools or restarting before the layer is known: restarts erase pool and socket state, and longer timeouts and bigger pools add load to a dependency that may already be slow.',
+    productionImplications:
+      'Make the layer visible without an investigation: client errors that name the phase (resolve, connect, TLS, send, read, borrow), connect and read timeouts that differ, pool metrics per dependency, and proxy logs with upstream status and timing. Then the first look at a dashboard answers most of these questions.',
+    misconceptions: [
+      {
+        claim: 'If curl from my laptop works, the service is fine.',
+        correction: 'The laptop uses another resolver, route and set of policies. Test from the failing client\'s network namespace.',
+      },
+      {
+        claim: 'An I/O error is a network problem.',
+        correction: 'Client libraries wrap resolution failures, certificate errors, pool timeouts and read timeouts in the same exception. Its cause and duration tell them apart.',
+      },
+    ],
+    modelAnswer:
+      'I would start with the timings I already have. Grouping the failed calls by duration tells a lot: failures at zero milliseconds suggest a refusal or a name that does not resolve, 500 milliseconds is our pool borrow timeout, two seconds the connect timeout, five seconds the read timeout. I would also group them by checkout instance, by resolved address and by proxy node, because 30 percent often means one bad member out of three.\n\nThen I confirm from inside a failing container. dig against the container\'s resolver tells NXDOMAIN, SERVFAIL or no answer apart. curl -v shows whether the connection is refused at once or times out, and ss shows SYN-SENT sockets if packets are dropped. If the connection works, curl -v or openssl s_client with the right server name shows any certificate error: untrusted issuer, wrong name, expired. If I get an HTTP status, the proxy answered; a 502 or 504 with the proxy\'s error log moves me behind the proxy. If none of that fails, the pool metrics and the 500 millisecond failures tell me whether we are saturated, usually because calls became slow.\n\nUntil I know, I would not raise timeouts, grow the pool or restart: that destroys evidence and adds load to a dependency that may be slow. I would post an update saying which layer the evidence points to and what would change my mind.',
+    followUps: [
+      {
+        prompt: 'The failures are all at about 2.0 s and all go to one of the three proxy addresses. What next?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A failure at the connect timeout to one address means SYNs to that address go unanswered',
+          'Confirm with ss (SYN-SENT) or tcpdump towards that address from a failing container',
+          'Mitigate by taking the address out of DNS or the client\'s list, then investigate that node\'s health, security group or routing',
+        ],
+        modelAnswer:
+          'That points at connections to one proxy node being dropped. I would confirm with ss or tcpdump from a failing container, looking for retransmitted SYNs to that address with no SYN-ACK. To mitigate I would remove that node from the name or the client\'s endpoint list, then look at its health, its security group and the routing to it.',
+      },
+    ],
+    prerequisites: ['DNS', 'TCP', 'TLS', 'Connection pools'],
+    versions: [{ tech: 'Tools', range: 'DiG 9.18, curl 8.14, OpenSSL 3.3, iproute2 6.9, tcpdump 4.99', note: 'The signatures named in the rubric were observed locally (docs/verification/part7b/network-diagnosis.md, docs/verification/part7b/tls.md).' }],
+    references: [
+      { title: 'curl manual page (--verbose, timeouts, exit codes)', url: 'https://curl.se/docs/manpage.html', kind: 'official' },
+      { title: 'BIND 9 documentation: dig manual page', url: 'https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility', kind: 'official' },
+      { title: 'OpenSSL 3.3 documentation: openssl-s_client', url: 'https://docs.openssl.org/3.3/man1/openssl-s_client/', kind: 'official' },
+      { title: 'nginx documentation: ngx_http_proxy_module (proxy timeouts)', url: 'https://nginx.org/en/docs/http/ngx_http_proxy_module.html', kind: 'official' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'b6cf93a70079039c',
+    },
+  },
+  {
+    id: 'networking-transport-028',
+    tags: ['tls', 'mtls', 'client-certificates', 'tls-termination', 'openssl', 'troubleshooting'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A service-to-service call that gets HTTP 400 over mutual TLS',
+    prompt:
+      '`orders-worker` calls an internal API through nginx, which terminates TLS and requires client certificates (`ssl_verify_client on`). After the worker is redeployed, every call returns HTTP 400. The exhibits show curl and `openssl s_client` from the worker\'s environment and the nginx error log. Which diagnosis is correct?',
+    exhibits: [
+      {
+        id: 'curl',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'curl with the internal CA, observed in a local run (docs/verification/part7b/tls.md)',
+        code: code`
+          $ curl -sS --cacert ca.pem https://api.shop.test:8446/ -o body -w 'HTTP %{http_code}\n'
+          HTTP 400
+          exit=0
+          $ grep -o '<title>.*</title>' body
+          <title>400 No required SSL certificate was sent</title>
+        `,
+      },
+      {
+        id: 's-client',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'openssl s_client -connect ...:8446 -servername api.shop.test -CAfile ca.pem (observed, excerpt)',
+        code: code`
+          Acceptable client certificate CA names
+          CN=P7B Local Test CA
+          Verify return code: 0 (ok)
+        `,
+      },
+      {
+        id: 'nginx-log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'nginx error log (observed, client address removed)',
+        code: code`
+          [info] 7#7: *9 client sent no required SSL certificate while reading client request headers
+        `,
+      },
+    ],
+    options: [
+      {
+        id: 'no-client-cert',
+        text: 'The worker no longer presents a client certificate. It trusts the server (verify return code 0); nginx, which terminates TLS, asked for a certificate from P7B Local Test CA, got none and answered with HTTP 400. Restore the worker\'s certificate and key.',
+        rationale:
+          'Correct. The server\'s certificate request lists the accepted CA, the log says no certificate was sent, and nginx reports the failure as an HTTP 400 page rather than a handshake failure.',
+      },
+      {
+        id: 'server-untrusted',
+        text: 'The worker no longer trusts the server certificate after the redeploy, because its trust store lost the internal CA; the server therefore rejects the session, and the CA must be added back to the worker.',
+        rationale:
+          'Server verification succeeded (return code 0) and curl received an HTTP response. An untrusted server certificate makes curl fail with exit code 60 before any HTTP is exchanged.',
+      },
+      {
+        id: 'bad-request-body',
+        text: 'The API behind nginx rejects the request body as malformed: HTTP 400 is an application validation error, so the payload produced by the new worker version must be compared with the API contract.',
+        rationale:
+          'The 400 page comes from nginx, which terminates TLS, and its log names the missing client certificate. The request never reached the API.',
+      },
+      {
+        id: 'expired-client-cert',
+        text: 'The worker\'s client certificate expired during the redeploy window; nginx reports the expiry in its log, and a renewed certificate from the same CA will fix the calls.',
+        rationale:
+          'The log says no certificate was sent. A certificate that is presented but fails verification is logged as "client SSL certificate verify error" with the reason, as observed with a certificate from an untrusted CA: "(21:unable to verify the first certificate)".',
+      },
+      {
+        id: 'handshake-alert',
+        text: 'The TLS handshake is failing, so the worker should see a handshake alert; the HTTP 400 must come from another hop.',
+        rationale:
+          'With ssl_verify_client on, nginx completed the handshake and returned its error as HTTP 400, as observed. Other servers may abort the handshake instead; where the error appears depends on the server that terminates TLS.',
+      },
+    ],
+    answer: 'no-client-cert',
+    explanation:
+      'In TLS 1.3 a server that wants a client certificate sends a CertificateRequest during the handshake (RFC 8446, section 4.3.2). It may list the CAs it accepts in the optional certificate_authorities extension (section 4.2.4), as nginx did here; `openssl s_client` prints them as "Acceptable client certificate CA names". The client then sends its certificate, or an empty Certificate message if it has none.\n\nHere the worker trusts the server (verify return code 0) and the session is set up. nginx, configured with `ssl_verify_client on`, notices the missing client certificate and answers the first request with **400 "No required SSL certificate was sent"**, logging "client sent no required SSL certificate". A certificate from an untrusted CA gave **400 "The SSL certificate error"** in the same run, logged as a verify error with the reason. A valid certificate from the right CA gave HTTP 200 with the client\'s subject.\n\n**Where TLS terminates decides what each side sees.** nginx terminates TLS here, so nginx is the only component that sees the client certificate; the API behind it sees whatever nginx forwards, for example the subject in a header. If the deployment moved TLS termination to a load balancer in front, the client certificate would have to be checked there, or passed through.\n\nThe fix is to restore the worker\'s client certificate and key (secret mount, keystore path, or HTTP client configuration) with a certificate issued by the CA the server lists.',
+    productionImplications:
+      'Monitor client certificate expiry like server certificate expiry, and check after each deployment that the client actually presents one: a missing mount or keystore path fails exactly like this. Document where TLS terminates on each path, since that is where client certificates must be validated.',
+    modelAnswer:
+      'The worker is not sending a client certificate. Its own check of the server passes, so the TLS session is set up, and the server asks for a certificate from the internal CA. nginx terminates TLS, sees no client certificate and returns its 400 page, and its log says exactly that. I would check the worker\'s certificate and key mount or keystore configuration after the redeploy and restore a certificate issued by that CA.',
+    misconceptions: [
+      {
+        claim: 'A mutual TLS failure always appears as a handshake error.',
+        correction: 'It depends on the server. nginx with ssl_verify_client on completes the handshake and returns HTTP 400; other servers abort the handshake with an alert.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'TLS is moved from nginx to a cloud load balancer in front of it. What happens to the client certificate check?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The component that terminates TLS is the only one that receives the client certificate',
+          'Either the load balancer validates client certificates and forwards identity in a header, or it passes TCP through so nginx still terminates TLS',
+          'A header carrying identity must be set only by the trusted hop and stripped from client input',
+        ],
+        modelAnswer:
+          'Only the component that terminates TLS sees the client certificate, so the check must move to the load balancer, which then forwards the verified identity in a header, or the load balancer must pass the TCP stream through so that nginx still terminates TLS. If identity travels in a header, nginx must accept it only from the load balancer and strip it from anything else.',
+      },
+    ],
+    prerequisites: ['TLS handshake', 'X.509 certificates'],
+    versions: [{ tech: 'nginx', range: '1.26', note: 'Behaviour of ssl_verify_client on observed with nginx 1.26.3, OpenSSL 3.3.7 and curl 8.14.1 (docs/verification/part7b/tls.md).' }],
+    references: [
+      { title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3', url: 'https://www.rfc-editor.org/rfc/rfc8446', kind: 'spec', locator: 'Section 4.2.4, Certificate Authorities; Section 4.3.2, Certificate Request; Section 4.4.2, Certificate' },
+      { title: 'nginx documentation: ngx_http_ssl_module (ssl_verify_client, error processing)', url: 'https://nginx.org/en/docs/http/ngx_http_ssl_module.html', kind: 'official' },
+      { title: 'OpenSSL 3.3 documentation: openssl-s_client', url: 'https://docs.openssl.org/3.3/man1/openssl-s_client/', kind: 'official' },
+      { title: 'RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile', url: 'https://www.rfc-editor.org/rfc/rfc5280', kind: 'spec', locator: 'Section 6, Certification Path Validation' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '5d1276ba9311bbc9',
+    },
+  },
 ])

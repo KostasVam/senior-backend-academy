@@ -274,7 +274,7 @@
       "G",
       "I"
     ],
-    "evidence": "Root cause analysis is two sentences in the primer; trigger, cause and amplifier are not distinguished or exercised. The only postmortem assessments are a single-choice action ranking and a behavioural story about the learner own incident; no resource asks the learner to write a timeline and causal analysis from evidence or to critique a flawed postmortem. Incidents are audited by others and may later cover practice.",
+    "evidence": "Root cause analysis is two sentences in the primer; trigger, cause and amplifier are not distinguished or exercised. The only postmortem assessments are a single-choice action ranking and a behavioural story about the learner own incident; no resource asks the learner to write a timeline and causal analysis from evidence or to critique a flawed postmortem. Incidents are audited by others and may later cover practice. Part 7B baseline (full read): Confirmed but partly corrected. IncidentReview does let the learner write a postmortem (14 free-text fields with owner and verification hints, exported to Markdown) against a rubric that is blameless, system-cause, impact, owned actions and detection. It is unscored and self-ticked, and only postgres-deadlocks, retry-storm-cascade, jvm-memory-leak and kafka-duplicate-processing carry reference points, without owners or dates. Five whys is named once and no causal-chain technique is taught. No resource asks the learner to critique a flawed postmortem. The remaining gap is technique teaching, a scored or critiqued exercise and action items with owners.",
     "inspected": [
       "primer:sre/incident-recovery",
       "question:sre-incidents-004",
@@ -293,7 +293,8 @@
     "verification": "Evidence bundle checked for consistency between timeline, metrics and logs; rubric reviewed against SRE Workbook postmortem guidance.",
     "complexity": "medium",
     "limitations": "Real postmortem facilitation with colleagues cannot be observed.",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Confirmed at the Part 7B baseline audit."
   },
   {
     "phase": "7D",

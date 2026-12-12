@@ -452,7 +452,7 @@
       "G",
       "I"
     ],
-    "evidence": "No lesson or primer section teaches triage, containment, scoping the blast radius, preserving evidence, communication or a blameless review for security events. The ten incident scenarios in the inventory have no security-themed title (titles only; incidents were not read). The competency requires sequencing containment, scoping and rotation steps and stating what to communicate to whom.",
+    "evidence": "No lesson or primer section teaches triage, containment, scoping the blast radius, preserving evidence, communication or a blameless review for security events. The ten incident scenarios in the inventory have no security-themed title (titles only; incidents were not read). The competency requires sequencing containment, scoping and rotation steps and stating what to communicate to whom. Part 7B baseline (full read): Confirmed as a gap. All ten incidents were read and none is security themed. The generic response content (roles, updates, blameless review) does not cover containment, evidence preservation or blast-radius scoping for security events.",
     "inspected": [
       "question:security-crypto-003",
       "question:security-attacks-003",
@@ -472,8 +472,9 @@
     "limitations": "Incident coverage is judged by title only; the incident auditors may find related coverage. Real response and communication cannot be observed by the Academy.",
     "confidence": "inspected",
     "phase": "7B",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "deferred",
+    "dependsOn": [],
+    "statusNote": "Deferred to the backlog by the owner decision for Part 7B: additional security incidents are not built in Part 7B."
   },
   {
     "id": "GAP-TEST-WRITE-TESTS-NO-PRACTICE",

@@ -1,0 +1,171 @@
+nameserver 192.0.2.53
+== versions
+3.20.10
+DiG 9.18.49
+curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.0 zstd/1.5.6 c-ares/1.33.1 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.62.1
+ss utility, iproute2-6.9.0
+tcpdump version 4.99.4
+CoreDNS-1.11.1
+nginx version: nginx/1.26.3
+-P INPUT ACCEPT
+-A INPUT -p tcp -m tcp --dport 8080 -j DROP
+
+##### 1. DNS
+== 1a. dig: a name that exists
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 29424
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 0ea8f30929dac025 (echoed)
+;; ANSWER SECTION:
+api.shop.test.		60	IN	A	192.0.2.10
+
+;; Query time: 0 msec
+;; SERVER: 192.0.2.53#53(192.0.2.53) (UDP)
+;; MSG SIZE  rcvd: 118
+
+== 1b. dig: a name that does not exist (NXDOMAIN)
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 6499
+;; flags: qr aa rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 155d5ae375fb0cd3 (echoed)
+;; AUTHORITY SECTION:
+shop.test.		3600	IN	SOA	ns.shop.test. admin.shop.test. 2026121201 7200 3600 1209600 60
+
+== 1c. dig: a zone whose upstream is broken (SERVFAIL)
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 36140
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: a3c04ab6cf71e9ff (echoed)
+;; Query time: 6010 msec
+;; SERVER: 192.0.2.53#53(192.0.2.53) (UDP)
+;; MSG SIZE  rcvd: 56
+
+== 1d. dig: no DNS server at the address (no answer at all)
+;; communications error to 192.0.2.99#53: timed out
+
+; <<>> DiG 9.18.49 <<>> @192.0.2.99 api.shop.test +tries=1 +time=2
+; (1 server found)
+;; global options: +cmd
+;; no servers could be reached
+== 1e. curl through the system resolver: NXDOMAIN and SERVFAIL look the same to the application
+curl: (6) Could not resolve host: nope.shop.test
+exit=6
+curl: (6) Could not resolve host: api.broken.test
+exit=6
+== 1f. CoreDNS query log
+broken.test.:53
+shop.test.:53
+[INFO] 192.0.2.100 - 29424 "A IN api.shop.test. udp 54 false 1232" NOERROR qr,aa,rd 95 0.000185613s
+[INFO] 192.0.2.100 - 6499 "A IN nope.shop.test. udp 55 false 1232" NXDOMAIN qr,aa,rd 104 0.000112908s
+[INFO] 192.0.2.100 - 36140 "A IN api.broken.test. udp 56 false 1232" - - 0 6.00221723s
+[INFO] 192.0.2.100 - 21191 "AAAA IN nope.shop.test. udp 55 false 1232" NXDOMAIN qr,aa,rd 104 0.000112108s
+[INFO] 192.0.2.100 - 61656 "A IN nope.shop.test. udp 55 false 1232" NXDOMAIN qr,aa,rd 104 0.000155511s
+[INFO] 192.0.2.100 - 37509 "A IN api.broken.test. udp 56 false 1232" - - 0 2.001069728s
+[INFO] 192.0.2.100 - 30794 "AAAA IN api.broken.test. udp 56 false 1232" - - 0 2.001134133s
+[INFO] 192.0.2.100 - 30794 "AAAA IN api.broken.test. udp 44 false 1232" - - 0 2.000730624s
+[INFO] 192.0.2.100 - 30794 "AAAA IN api.broken.test. udp 56 false 1232" - - 0 2.00080923s
+[INFO] 192.0.2.100 - 37509 "A IN api.broken.test. udp 44 false 1232" - - 0 2.000694323s
+
+##### 2. TCP: refused versus filtered (tcpdump in the client, NET_ADMIN on a container we own)
+== 2a. curl -sv to a port with nothing listening
+* Host closed.shop.test:8080 was resolved.
+* IPv6: (none)
+* IPv4: 192.0.2.30
+*   Trying 192.0.2.30:8080...
+* connect to 192.0.2.30 port 8080 from 192.0.2.100 port 41198 failed: Connection refused
+* Failed to connect to closed.shop.test port 8080 after 0 ms: Could not connect to server
+* closing connection #0
+exit=7
+== 2b. curl -sv to a port whose SYNs are dropped
+* Host filtered.shop.test:8080 was resolved.
+* IPv6: (none)
+* IPv4: 192.0.2.40
+*   Trying 192.0.2.40:8080...
+* Connection timed out after 3002 milliseconds
+* closing connection #0
+exit=28
+== 2c. ss -tan while a connect to the filtered port is in progress
+State    Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN   0      4096      127.0.0.11:40813      0.0.0.0:*   
+SYN-SENT 0      1        192.0.2.100:57056   192.0.2.40:8080
+== 2d. tcpdump output for 2a and 2b
+09:28:59.208260 IP 192.0.2.100.41198 > 192.0.2.30.8080: Flags [S], seq 2068528769, win 64240, options [mss 1460,sackOK,TS val 3470924489 ecr 0,nop,wscale 7], length 0
+09:28:59.208278 IP 192.0.2.30.8080 > 192.0.2.100.41198: Flags [R.], seq 0, ack 2068528770, win 0, length 0
+09:28:59.353160 IP 192.0.2.100.36616 > 192.0.2.40.8080: Flags [S], seq 491985332, win 64240, options [mss 1460,sackOK,TS val 4222989612 ecr 0,nop,wscale 7], length 0
+09:29:00.385837 IP 192.0.2.100.36616 > 192.0.2.40.8080: Flags [S], seq 491985332, win 64240, options [mss 1460,sackOK,TS val 4222990645 ecr 0,nop,wscale 7], length 0
+09:29:02.509041 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, options [mss 1460,sackOK,TS val 4222992768 ecr 0,nop,wscale 7], length 0
+09:29:03.585877 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, options [mss 1460,sackOK,TS val 4222993845 ecr 0,nop,wscale 7], length 0
+09:29:05.663916 IP 192.0.2.100.57056 > 192.0.2.40.8080: Flags [S], seq 592262269, win 64240, options [mss 1460,sackOK,TS val 4222995925 ecr 0,nop,wscale 7], length 0
+
+7 packets received by filter
+0 packets dropped by kernel
+
+##### 3. HTTP failures behind a working connection (nginx reverse proxy)
+== 3a. healthy
+HTTP 200 in 0.000923s
+== 3b. 404 from nginx itself
+HTTP 404 in 0.000816s
+== 3c. upstream refuses: nginx answers 502
+* Host api.shop.test:80 was resolved.
+* IPv6: (none)
+* IPv4: 192.0.2.10
+*   Trying 192.0.2.10:80...
+* Connected to api.shop.test (192.0.2.10) port 80
+* using HTTP/1.x
+> GET /down HTTP/1.1
+> Host: api.shop.test
+> 
+* Request completely sent off
+< HTTP/1.1 502 Bad Gateway
+< 
+* Connection #0 to host api.shop.test left intact
+== 3d. upstream too slow for proxy_read_timeout 2s: nginx answers 504
+HTTP 504 in 2.005149s
+== 3e. nginx error log for 3c and 3d
+[error] 7#7: *2 open() "/var/lib/nginx/html/missing" failed (2: No such file or directory),, server: , request: "GET /missing HTTP/1.1", host: "api.shop.test"
+[error] 7#7: *3 connect() failed (111: Connection refused) while connecting to upstream,, server: , request: "GET /down HTTP/1.1", upstream: "http://192.0.2.30:8080/", host: "api.shop.test"
+[error] 7#7: *5 upstream timed out (110: Operation timed out) while reading response header from upstream,, server: , request: "GET /slow HTTP/1.1", upstream: "http://192.0.2.20:8080/", host: "api.shop.test"
+
+##### 4. Timeouts on an established connection: curl total-time limit and a Python read timeout
+== 4a. curl --max-time 2 against the slow service
+exit=28
+* Host slow.shop.test:8080 was resolved.
+* IPv6: (none)
+* IPv4: 192.0.2.20
+*   Trying 192.0.2.20:8080...
+* Connected to slow.shop.test (192.0.2.20) port 8080
+* using HTTP/1.x
+> GET / HTTP/1.1
+* Request completely sent off
+* Operation timed out after 2001 milliseconds with 0 bytes received
+* closing connection #0
+== 4b. Python http.client with timeout=2
+connected after 0.002s
+request sent
+TimeoutError: timed out after 2.00s
+
+##### 5. Pool saturation: 2 pooled connections, 5 concurrent calls, 1 s to get a connection
+== 5a. ss -tan during the calls (only the pooled connections exist; no SYN-SENT socket)
+State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB      0      0        192.0.2.100:49686   192.0.2.20:8080
+FIN-WAIT-2 0      0        192.0.2.100:49674   192.0.2.20:8080
+ESTAB      0      0        192.0.2.100:49678   192.0.2.20:8080
+== 5b. the calls
+call 2: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+call 3: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+call 4: FAILED after 1.00s: no connection available from pool (size=2, in use=2)
+call 1: HTTP 200 after 5.00s
+call 0: HTTP 200 after 5.00s
+== cleaned up

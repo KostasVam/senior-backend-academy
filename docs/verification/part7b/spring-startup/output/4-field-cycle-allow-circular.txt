@@ -1,0 +1,7 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.fieldcycle.FieldCycleApplication -Dspring-boot.run.arguments=--spring.main.allow-circular-references=true
+# exit code 0
+
+2026-12-12T11:27:40.924+02:00  INFO 12596 --- [           main] a.v.s.fieldcycle.FieldCycleApplication   : Starting FieldCycleApplication using Java 21.0.5 with PID 12596 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:40.927+02:00  INFO 12596 --- [           main] a.v.s.fieldcycle.FieldCycleApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:41.285+02:00  INFO 12596 --- [           main] a.v.s.fieldcycle.FieldCycleApplication   : Started FieldCycleApplication in 0.704 seconds (process running for 1.008)
+STARTED: charged order-7

@@ -1,0 +1,33 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.missing.MissingBeanApplication
+# exit code 1
+
+2026-12-12T11:27:47.870+02:00  INFO 12380 --- [           main] a.v.s.missing.MissingBeanApplication     : Starting MissingBeanApplication using Java 21.0.5 with PID 12380 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:47.873+02:00  INFO 12380 --- [           main] a.v.s.missing.MissingBeanApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:48.223+02:00  WARN 12380 --- [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'checkoutService' defined in file [<project>\target\classes\academy\verification\startup\missing\CheckoutService.class]: Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'academy.verification.startup.missing.TaxRateClient' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+2026-12-12T11:27:48.227+02:00  INFO 12380 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-12T11:27:48.242+02:00 ERROR 12380 --- [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of constructor in academy.verification.startup.missing.CheckoutService required a bean of type 'academy.verification.startup.missing.TaxRateClient' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'academy.verification.startup.missing.TaxRateClient' in your configuration.
+
+cause: org.springframework.beans.factory.UnsatisfiedDependencyException
+cause: org.springframework.beans.factory.NoSuchBeanDefinitionException
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.2.0:run (default-cli) on project spring-startup: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

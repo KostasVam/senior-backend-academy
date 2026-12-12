@@ -1,0 +1,7 @@
+11:24:01 ready pid=1712
+11:24:03 t=2s exporter turns=20 reader turns=0
+11:24:04 [capture] dump 1 taken with jstack -l
+11:24:05 t=4s exporter turns=38 reader turns=2
+11:24:07 t=6s exporter turns=57 reader turns=2
+11:24:08 [capture] dump 2 taken with jcmd Thread.print -l
+11:24:09 t=8s exporter turns=75 reader turns=4

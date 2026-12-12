@@ -694,4 +694,66 @@ export default defineKnowledge([
       fingerprint: '949b791743481fc1',
     },
   },
+  {
+    id: 'network-failure-diagnosis',
+    title: 'Diagnosing network failures from evidence',
+    aliases: ['connection refused', 'connection timed out', 'NXDOMAIN', 'SERVFAIL', 'SYN-SENT', '502 Bad Gateway', '504 Gateway Timeout', 'layer by layer'],
+    domain: 'networking',
+    summary:
+      'A failed call fails at one layer first: name resolution, the TCP connection, the TLS handshake, the HTTP exchange, or inside the client while it waits for a pooled connection or a response. Each layer leaves a different signature in dig, ss, curl -v, tcpdump and logs, so the layer can be named from evidence before anything is changed.',
+    modules: [
+      { module: 'networking-api', subtopic: 'transport-protocols' },
+      { module: 'sre', subtopic: 'incident-recovery' },
+    ],
+    objectives: [
+      {
+        id: 'nfd-layer-evidence',
+        level: 3,
+        text: 'Name the failing layer from tool output: NXDOMAIN, SERVFAIL or no answer from dig; RST versus unanswered SYNs in tcpdump and SYN-SENT in ss; a certificate error; an HTTP status produced by a proxy.',
+        relevance: 'expected',
+      },
+      {
+        id: 'nfd-client-side',
+        level: 3,
+        text: 'Tell failures inside the client (waiting for a pooled connection, a read timeout on an established connection) from network failures, using connection states and timings.',
+        relevance: 'expected',
+      },
+      {
+        id: 'nfd-triage',
+        level: 4,
+        text: 'Plan an investigation that narrows a vague symptom ("the call fails") to one layer with the fewest, cheapest observations, and say what evidence would change the conclusion.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['dns-resolution', 'tcp-connection', 'tls-handshake'],
+    related: ['network-diagnostic-tools', 'reverse-proxy', 'db-connection-pool', 'timeouts'],
+    resources: [],
+    assessments: [
+      { kind: 'question', id: 'networking-transport-024', objective: 'nfd-layer-evidence', dimensions: ['recognition', 'troubleshooting'] },
+      { kind: 'question', id: 'networking-transport-025', objective: 'nfd-layer-evidence', dimensions: ['recognition', 'troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'networking-transport-026', objective: 'nfd-client-side', dimensions: ['recognition', 'troubleshooting'] },
+      { kind: 'question', id: 'networking-transport-027', objective: 'nfd-triage', dimensions: ['troubleshooting', 'application', 'communication'] },
+      { kind: 'question', id: 'networking-transport-028', objective: 'nfd-layer-evidence', dimensions: ['recognition', 'troubleshooting'] },
+    ],
+    readings: [
+      { title: 'BIND 9 documentation: dig manual page', url: 'https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility', kind: 'official' },
+      { title: 'curl manual page (--verbose, --connect-timeout, --max-time, exit codes)', url: 'https://curl.se/docs/manpage.html', kind: 'official' },
+      { title: 'tcpdump manual page', url: 'https://www.tcpdump.org/manpages/tcpdump.1.html', kind: 'official' },
+      { title: 'ss(8) manual page', url: 'https://man7.org/linux/man-pages/man8/ss.8.html', kind: 'official' },
+      { title: 'RFC 9293: Transmission Control Protocol (TCP)', url: 'https://www.rfc-editor.org/rfc/rfc9293', kind: 'spec', locator: 'Section 3.5.2, Reset Generation' },
+    ],
+    versions: [
+      { tech: 'Tools', range: 'DiG 9.18, curl 8.14, iproute2 6.9, tcpdump 4.99', note: 'Versions used for the observed outputs in docs/verification/part7b/network-diagnosis.md.' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'f168493021efe899',
+    },
+  },
 ])

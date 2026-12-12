@@ -612,4 +612,110 @@ export default defineQuestions('kafka', 'ecosystem-operations', [
     estimatedSeconds: 600,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['claims', 'references', 'versions', 'explanation', 'rubric'], limitations: 'Streams behaviour read against Kafka 4.0 documentation and KIPs. Later 4.x releases may change exactly-once crash handling and were not read. Trade-off discussion was read for balance, not verified.', fingerprint: '481bf9126210b13b' },
   },
+  {
+    id: 'kafka-operations-009',
+    tags: ['schema-evolution', 'semantic-compatibility', 'replay', 'offset-reset', 'idempotent-consumer'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'A fee field that changed meaning, and a 30-day rebuild',
+    prompt: [
+      'A fictional payments platform publishes `PaymentCaptured` events in Avro to a Kafka topic, with a schema registry in the default BACKWARD mode. The `fee` field (type `long`, minor units) has always meant the platform fee **excluding** VAT. Eleven days ago the producer team started filling it with the fee **including** VAT, to match invoices. The schema did not change, so the registry accepted every message and no consumer logged an error.',
+      '',
+      'Today finance reports that the fee revenue on the dashboard is about 20% too high since that deploy. The dashboard is a read model built by a consumer group `fee-dashboard`, which upserts daily totals into PostgreSQL and also emails each merchant a monthly fee statement on the first day of the month. The topic has `retention.ms` of 14 days.',
+      '',
+      '1. Explain why every compatibility check passed, and what kind of compatibility was broken.',
+      '2. Propose how to fix the contract so that this cannot happen silently again.',
+      '3. Plan the rebuild of the read model by replaying events: what you can and cannot replay, how you move the consumer group, and what must be true of the consumer before you start.',
+    ].join('\n'),
+    rubric: [
+      { id: 'representation-vs-meaning', text: 'Distinguishes compatibility of the representation (same field name and type, so readers decode it) from compatibility of the meaning (the value now means something else); registry modes check only the first', weight: 3, level: 'must' },
+      { id: 'new-field', text: 'Fixes the contract by keeping the old field\'s meaning and adding a new field (for example `fee_incl_vat`) or a new event version, rather than changing the meaning of an existing field', weight: 3, level: 'must' },
+      { id: 'idempotent-replay', text: 'Requires the consumer to be idempotent before replaying (one row per event upserted by event id with totals derived from those rows, or a reset to the start of the first affected day before recomputing whole days; never an increment), so re-reading events does not double or truncate the totals', weight: 3, level: 'must' },
+      { id: 'side-effects', text: 'Suppresses or deduplicates side effects during replay: merchant emails must not be re-sent', weight: 2, level: 'must' },
+      { id: 'reset-procedure', text: 'Describes moving the group: stop the consumers, reset offsets to the datetime before the deploy (preview first, then execute), or rebuild into a new table with a new group and switch over', weight: 2, level: 'senior' },
+      { id: 'interpret-by-cutover', text: 'Notes that the replayed events still mix meanings: events after the deploy must be interpreted as including VAT, reliably by a producer or schema version carried in each event (deploy time is ambiguous during a rolling deploy), or corrected at the source', weight: 2, level: 'senior' },
+      { id: 'retention', text: 'Checks retention: 11 days of affected events are within 14 days, but anything older than 14 days is gone from the topic and must come from the system of record', weight: 1, level: 'senior' },
+      { id: 'throttle-verify', text: 'Throttles the replay so PostgreSQL and live traffic are not overloaded, and verifies the rebuilt totals against an independent source such as the ledger or invoices', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Says a stricter registry mode such as FULL_TRANSITIVE would have caught the change',
+      'Proposes resetting offsets while the consumers are running',
+      'Replays into a consumer that increments totals without deduplication',
+      'Forgets the monthly emails during the replay',
+      'Assumes the whole history can be replayed from the topic regardless of retention',
+    ],
+    explanation: [
+      '**1. Why nothing failed.** Schema registry modes compare schemas. Confluent defines BACKWARD as "consumers using the new schema can read data produced with the last schema"; all modes are statements about whether a reader can decode a writer\'s data, and Avro schema resolution matches fields by name and type. Here nothing about the representation changed: same field, same type, same schema. What broke is the **meaning**: a consumer that sums `fee` as "excluding VAT" now adds VAT into the revenue line, with no error anywhere. The local experiment in docs/verification/part7b/schema-evolution.md shows the same shape with a unit change: 5 of 5 events decoded with Avro and with JSON, and the total was wrong.',
+      '',
+      '**2. Fixing the contract.** Never change what an existing field means. Keep `fee` meaning "excluding VAT" (the producer reverts or fills it correctly) and add a new field such as `fee_incl_vat`, with a default, or publish a new event type or version for the new meaning. Write the meaning and unit into the schema\'s documentation, and add a contract test on the producer side that asserts values for known inputs, because compatibility modes cannot check them. Data-contract rules can enforce some value constraints, but not a business meaning such as "includes VAT".',
+      '',
+      '**3. The replay.**',
+      '',
+      '- **What exists.** With 14 days of retention, the 11 days since the deploy are still in the topic; older events are not, so a rebuild further back needs the system of record.',
+      '- **The consumer first.** Replayed events are processed a second time. The consumer must write idempotently: keep one row per event, upserted by event id, and derive the daily totals from those rows; or reset to the start of the first affected day, so every day it recomputes is complete. Recomputing a day from a reset in the middle of it leaves that day partial, and `total = total + fee` doubles it. The monthly emails must be switched off for the replay or deduplicated by a key for the merchant and month.',
+      '- **The meaning of old events.** The events written in the last 11 days still carry the fee including VAT. The rebuild must tell them apart by a producer or schema version carried in each event, such as a header; deploy time is not reliable, because old and new producers overlap during a rolling deploy. Otherwise the producer must republish corrected events; replaying them unchanged reproduces the error.',
+      '- **Moving the group.** Stop the `fee-dashboard` consumers; the Kafka documentation says to "first make sure that the consumer instances are inactive" before resetting. Run `kafka-consumer-groups.sh --reset-offsets --to-datetime <before the deploy>` for the topic without `--execute` to see the planned offsets, then with `--execute`. The documented datetime format has no time zone, so confirm how your version reads it. A safer variant is a new consumer group writing to a new table, then switching the dashboard once the totals match.',
+      '- **Throttle and verify.** Limit the replay rate (smaller `max.poll.records`, a pause between batches) so PostgreSQL keeps serving live traffic, and compare the rebuilt totals with an independent source such as invoices or the ledger.',
+    ].join('\n'),
+    productionImplications:
+      'Treat the meaning and unit of each field as part of the contract, document them in the schema, and test them on the producer side. Keep every consumer idempotent and its side effects switchable, so a replay is a routine operation; and make sure retention covers the period you would need to replay.',
+    misconceptions: [
+      {
+        claim: 'If the schema registry accepted the change, consumers are safe.',
+        correction:
+          'The registry checks that readers can decode the data. A field that keeps its name and type but changes its meaning passes every mode.',
+      },
+      {
+        claim: 'Replaying the topic fixes the read model.',
+        correction:
+          'Replaying re-reads the same events. If the events carry the wrong meaning, a replay reproduces the error unless the consumer interprets them by version or cutover, and a non-idempotent consumer doubles the totals.',
+      },
+    ],
+    modelAnswer:
+      'Every check passed because the registry and Avro only check the representation: can a reader decode what a writer wrote. The field kept its name and type, so it decoded perfectly. What broke is the meaning: `fee` silently went from excluding VAT to including it, so the revenue sum is about 20% high and nothing could flag it. I would restore `fee` to its documented meaning and add a new field `fee_incl_vat`, or a new event version, and add a producer-side contract test that checks values, because no compatibility mode can. For the rebuild, the 11 affected days are still within the 14 days of retention; anything older would have to come from the ledger. Before replaying I make the consumer idempotent: it upserts one row per event, keyed by event id, and derives the daily totals from those rows instead of adding. I turn off the merchant emails or dedupe them by merchant and month. The replayed events from the last 11 days still include VAT, so the rebuild tells them apart by a producer version header, since deploy time is ambiguous during a rolling deploy, or the producer republishes them. Then I stop the consumers, preview the reset to a time before the deploy, execute it, throttle the replay, and compare the totals with invoices before switching back. Rebuilding into a new table with a new group avoids touching the live one.',
+    followUps: [
+      {
+        prompt: 'Why might rebuilding into a new table with a new consumer group be safer than resetting the existing group?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The live dashboard keeps serving while the rebuild runs',
+          'The rebuilt totals can be compared with the old ones and with the ledger before switching',
+          'Rollback is switching back; nothing is lost if the rebuild is wrong',
+        ],
+        modelAnswer:
+          'The live table keeps serving while the new one is built, I can compare the two and the ledger before switching, and if the rebuild is wrong I simply do not switch. Resetting the live group rewrites the data people are looking at while it runs.',
+      },
+      {
+        prompt: 'Your registry subject is in BACKWARD mode and you need to replay three months of events written under four schema versions. What else must be true?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'BACKWARD checks the new schema only against the last version',
+          'Replaying older events needs the current reader to read every version still in the topic: BACKWARD_TRANSITIVE, or a check against each version',
+          'Each message must carry its writer schema id so the reader can resolve it',
+          'Retention must cover three months, or the events come from an archive or the system of record',
+        ],
+        modelAnswer:
+          'BACKWARD only guarantees that the current schema reads data written with the previous one. To replay three months I need the current reader to read all four versions, which is BACKWARD_TRANSITIVE or an explicit check against each, and each message must carry its writer schema id. Retention must also reach back three months, or I need an archive.',
+      },    ],
+    prerequisites: ['Avro schemas and a schema registry', 'Consumer groups and offsets', 'Idempotent consumers'],
+    versions: [{ tech: 'Apache Kafka', range: '4.2', note: 'The reset procedure follows the Kafka 4.2 operations documentation for kafka-consumer-groups.sh.' }],
+    references: [
+      { title: 'Confluent documentation: Schema Evolution and Compatibility for Schema Registry', url: 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html', kind: 'official' },
+      { title: 'Apache Avro 1.12.0 Specification: Schema Resolution', url: 'https://avro.apache.org/docs/1.12.0/specification/#schema-resolution', kind: 'spec' },
+      { title: 'Apache Kafka 4.2 documentation: Basic Kafka Operations (managing consumer groups)', url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/', kind: 'official' },
+      { title: 'Apache Kafka 4.2 documentation: Topic configs (retention.ms)', url: 'https://kafka.apache.org/42/configuration/topic-configs/', kind: 'official' },
+    ],
+    estimatedSeconds: 660,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'dc3b2250aecdb7c4',
+    },
+  },
 ])

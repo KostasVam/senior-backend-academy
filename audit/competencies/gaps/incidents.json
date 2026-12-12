@@ -28,7 +28,7 @@
       "D",
       "F"
     ],
-    "evidence": "No incident has roles, other participants, stakeholders to update or a decision log. Command, delegation and stakeholder updates are absent; cross-team coordination, impact estimation, recovery prioritization, follow-up ownership, organization-wide actions and systemic risk are mentioned only in explanatory prose. The retry-storm timeline has one context line naming an incident commander. The notesRubric used as the communication rubric lists technical criteria (mechanism, evidence, trigger versus cause). Enriched postmortem references list actions without owners or dates. Merged from GAP-LEAD-INCIDENT-COMMAND (Incident leadership has no role, communication or status-update practice): The retry-storm lab postmortem reference was read: it covers contributing factors, detection and actions but nothing about roles, status updates or stakeholder communication. The postmortem rubric has only must and senior levels, with no staff-level item. Mock interview follow-ups for the delivery question are fixed in order.",
+    "evidence": "No incident has roles, other participants, stakeholders to update or a decision log. Command, delegation and stakeholder updates are absent; cross-team coordination, impact estimation, recovery prioritization, follow-up ownership, organization-wide actions and systemic risk are mentioned only in explanatory prose. The retry-storm timeline has one context line naming an incident commander. The notesRubric used as the communication rubric lists technical criteria (mechanism, evidence, trigger versus cause). Enriched postmortem references list actions without owners or dates. Merged from GAP-LEAD-INCIDENT-COMMAND (Incident leadership has no role, communication or status-update practice): The retry-storm lab postmortem reference was read: it covers contributing factors, detection and actions but nothing about roles, status updates or stakeholder communication. The postmortem rubric has only must and senior levels, with no staff-level item. Mock interview follow-ups for the delivery question are fixed in order. Part 7B baseline (full read): Confirmed with a correction. Incident commander, ops and comms roles and fixed-interval updates are taught in prose (primer incident-recovery, sre-incidents-001, leadership-delivery-001) but never written or scored. All ten incidents were read: none has roles, stakeholders, a decision log or a status-update step; retry-storm has one timeline line naming an incident commander. IncidentReview has 14 postmortem fields and a five-criterion rubric but no stakeholder, severity, escalation or customer-communication field; the communication feedback dimension is ticked against technical notesRubric items. The incident mapping of communication to retry-storm for LEAD-INCIDENT and DEL-OWNERSHIP is not supported by the incident text.",
     "inspected": [
       "incident:incident-hibernate-n-plus-one",
       "incident:incident-hikari-pool-exhaustion",
@@ -60,7 +60,8 @@
     "verification": "Review rubric wording against published incident-management guidance; no technical verification of failure behaviour needed beyond the incident chosen.",
     "complexity": "medium",
     "limitations": "Leadership competence cannot be observed; the exercise rehearses written artefacts only.",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Confirmed at the Part 7B baseline audit."
   },
   {
     "id": "GAP-INCIDENT-BASIC-NOT-ENRICHED",
@@ -86,7 +87,7 @@
       "F",
       "D"
     ],
-    "evidence": "hibernate-n-plus-one, hikari-pool-exhaustion, k8s-oomkilled, kafka-rebalance-loop, outbox-publishing-stall and redis-cache-stampede have no lab block: mitigation effects exist only as explanatory text, recovery verification falls back to the generic platform rubric, and there is no reference postmortem or per-exhibit misleading-signal explanation. The enriched four show what is missing.",
+    "evidence": "hibernate-n-plus-one, hikari-pool-exhaustion, k8s-oomkilled, kafka-rebalance-loop, outbox-publishing-stall and redis-cache-stampede have no lab block: mitigation effects exist only as explanatory text, recovery verification falls back to the generic platform rubric, and there is no reference postmortem or per-exhibit misleading-signal explanation. The enriched four show what is missing. Part 7B baseline (full read): Confirmed for the framework, pool and container parts. hibernate-n-plus-one, hikari-pool-exhaustion, redis-cache-stampede, k8s-oomkilled, kafka-rebalance-loop and outbox-publishing-stall have no lab block and no postmortem points. Their exhibits are strong on misleading evidence (each has misleading step values), but recovery verification, consequence-of-mitigation exhibits for the lab and a reference postmortem are missing. Only jvm-memory-leak, kafka-duplicate-processing, postgres-deadlocks and retry-storm-cascade are enriched.\n\nPart 7B audit baseline (2026-12-12): Messaging and database parts only. Confirmed for incident-outbox-publishing-stall and incident-kafka-rebalance-loop: neither has a lab block, recovery signals or a postmortem reference, and Part 7.0/7D added nothing to them. Nothing in the database part remains: incident-postgres-deadlocks already has a lab block, a recovery rubric and a postmortem and is not one of the six basic incidents.",
     "inspected": [
       "incident:incident-hibernate-n-plus-one",
       "incident:incident-hikari-pool-exhaustion",
@@ -107,7 +108,8 @@
     "acceptance": "Each enriched incident has lab.recovery with incident-specific signals and observation duration, at least two misleading exhibits explained, and post-mitigation evidence for the resolving and at least one harmful mitigation.",
     "verification": "Post-mitigation figures need the same consistency checks as existing exhibits; claims about tools and metrics checked against documentation.",
     "complexity": "large",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Confirmed at the Part 7B baseline audit."
   },
   {
     "id": "GAP-INCIDENT-AMBIGUOUS-EVIDENCE-STACK-DIVERSITY",
@@ -129,7 +131,7 @@
       "F",
       "H"
     ],
-    "evidence": "No incident has missing, contradictory or unavailable evidence, or requires deciding under uncertainty. No incident uses a Python stack although the catalogue has Python language competencies. Seven of ten are release-triggered.",
+    "evidence": "No incident has missing, contradictory or unavailable evidence, or requires deciding under uncertainty. No incident uses a Python stack although the catalogue has Python language competencies. Seven of ten are release-triggered. Part 7B baseline (full read): Confirmed, and Part 7B will partly address it (one Python-context incident and some evidence uncertainty in its new incidents); further ambiguous-evidence incidents are deferred to the backlog. Correction to the original evidence: every existing incident has misleading steps and decoy evidence (a healthy-looking database, a coincident deploy, a cron red herring). What is missing is evidence that is absent, contradictory or unavailable and a decision under uncertainty. All ten incidents are Java, Spring, Kafka or PostgreSQL stacks, and none has a Python context.",
     "inspected": [
       "incident:incident-hibernate-n-plus-one",
       "incident:incident-hikari-pool-exhaustion",
@@ -155,7 +157,8 @@
     "acceptance": "At least one incident requires stating the confidence and the next-best evidence when a key exhibit is unavailable; at least one uses a Python stack.",
     "verification": "Python runtime claims verified against its documentation or by running a reproduction.",
     "complexity": "medium",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Confirmed. Part 7B will partly address it (one Python-context incident and some evidence uncertainty in its new incidents); further ambiguous-evidence incidents are deferred to the backlog by the owner decision."
   },
   {
     "id": "GAP-INCIDENT-MIGRATION-LOCK-QUEUE",
@@ -174,7 +177,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident covers an ACCESS EXCLUSIVE request queueing behind a long transaction, the resulting queue behind it, lock_timeout or expand-contract, although C-DB-SCHEMA-MIGRATION is essential at Senior level.",
+    "evidence": "No incident covers an ACCESS EXCLUSIVE request queueing behind a long transaction, the resulting queue behind it, lock_timeout or expand-contract, although C-DB-SCHEMA-MIGRATION is essential at Senior level.\n\nPart 7B audit baseline (2026-12-12): Part 7.0 added lesson:databases-online-schema-migration (a lock-queue table from a PG17.2 reproduction, worked NOT NULL example) and question:databases-migrations-008 (reads pg_stat_activity and pg_locks, open and assessed, F credited). Still no incident: no scenario with hypotheses, a migration log, a pool-exhaustion symptom, a timeline of the outage and a restore/prevent decision; incident-postgres-deadlocks (row-lock deadlock) and incident-hikari-pool-exhaustion do not cover DDL queueing. 008 is a single static two-table exhibit, so F is thin and the incident remains the only way to practise investigating rather than reading a prepared chain. Reuse docs/verification/part7/migration-lock-queue.md and lockqueue.sh for exhibits.",
     "inspected": [
       "incident:incident-postgres-deadlocks",
       "incident:incident-hikari-pool-exhaustion"
@@ -214,7 +217,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident shows lag concentrated in one partition from key skew, per-partition versus aggregate lag, or the ordering trade-off of changing keys.",
+    "evidence": "No incident shows lag concentrated in one partition from key skew, per-partition versus aggregate lag, or the ordering trade-off of changing keys.\n\nPart 7B audit baseline (2026-12-12): Incidents available are hibernate-n-plus-one, hikari-pool-exhaustion, jvm-memory-leak, k8s-oomkilled, kafka-duplicate-processing, kafka-rebalance-loop, outbox-publishing-stall, postgres-deadlocks, redis-cache-stampede, retry-storm-cascade; none shows lag concentrated in one partition, and kafka-rebalance-loop is about idle consumers from timer misconfiguration. Skew diagnosis exists only as closed single-choice kafka-consumers-008 (per-partition table) and the guided satellite-telemetry/load experiment, with the open kafka-operations-002 covering the key-change trade-off, so an incident with per-partition lag, key-share exhibits and an ordering-trade-off rubric remains new. Part 7.0/7D added no incident. Still no incident in which lag concentrates in one partition from key skew. incident-kafka-rebalance-loop shows only total lag and idle consumers from max.poll.interval.ms; the Part 7.0/7D lesson distributed-hot-partitions, closed question kafka-consumers-008 (per-partition table, options given) and the satellite-telemetry/load experiment teach and measure skew, and design injections bulk-push-lag and processor-lag are rebalance loops again, but nothing makes the learner investigate per-partition lag and key-share evidence under uncertainty, rule out capacity shortage and stuck record, and choose a key change with its ordering cost and cutover. An incident would add the open diagnosis and the ordering trade-off (kafka-operations-002 covers the trade-off in prose only).",
     "inspected": [
       "incident:incident-kafka-rebalance-loop"
     ],
@@ -250,7 +253,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident requires diagnosing stale reads, read-your-writes violations or lost acknowledged writes from replication evidence.",
+    "evidence": "No incident requires diagnosing stale reads, read-your-writes violations or lost acknowledged writes from replication evidence.\n\nPart 7B audit baseline (2026-12-12): Part 7D added databases-failover-and-promotion (lesson with a recorded async failover timeline, 400 tps x 0.6 s loss arithmetic, split-brain, pg_rewind) and databases-ops-010/011 exist as an open case and numeric item, and kafka-replication-001 reads partition offsets. Quorum/consistency side: all are reasoning or prepared-table items; no incident has the learner locate the read path from replication-lag series, log positions and routing config and quantify lost or stale acknowledged writes. design-ticket-booking has a Redis async-failover injection but it is a design drill, and retry-storm-cascade uses the switchover only as trigger. Keep, and reuse the lesson's timeline numbers for scenario realism. Part 7.0 added lesson:databases-failover-and-promotion and databases-ops-010/011/012; ops-012 reads a five-line application log in a closed single-choice item and F is credited. No incident exists: retry-storm-cascade uses a switchover only as a trigger. Nothing has the learner read replication state (pg_stat_replication positions, lag series, timeline, routing config, support tickets) to locate a stale-read path or quantify lost acknowledged writes, nor to separate async loss from unknown-outcome commits. Reuse docs/verification/part7/failover-and-fk.md and failover.sh for exhibits; database side only (quorum side judged elsewhere).",
     "inspected": [
       "incident:incident-retry-storm-cascade"
     ],
@@ -289,7 +292,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "Two essential Senior competencies have no incident where a thread dump of a starved executor is the key exhibit.",
+    "evidence": "Two essential Senior competencies have no incident where a thread dump of a starved executor is the key exhibit.\n\nPart 7B audit baseline (2026-12-12): On the thread-dump and deadlock side, no incident has a dump of a starved or deadlocked JVM as its key exhibit: incident-hikari-pool-exhaustion lists the dump as 'supporting' and excludes it from idealPath, and incident-postgres-deadlocks has no JVM dump. The only starvation-deadlock material is question-level (concurrency-executors-007 prose dump, executors-009 closed dump, coordination-009 open) plus the os-kernel and concurrency-synchronization-and-thread-pools lessons; Part 7D thread-pool-saturation is a queueing model without dumps. Re-checked on the executor, sizing and backpressure side: the incident library still has only hikari-pool-exhaustion (connection pool, dump as supporting exhibit) and retry-storm-cascade (virtual threads, no pool or queue gauges, no dump); no Part 7.0 or 7D incident covers a starved or saturated executor. Thread dumps of starved executors exist only inside closed questions (concurrency-executors-009 common-pool starvation with Thread.print excerpt, concurrency-executors-007 starvation with the dump described in the prompt, kafka-producers-007 parked send() threads), and thread-pool-saturation is a model, not a diagnosis. So F on C-CONC-EXECUTORS-AND-SIZING stays at introduced and C-CONC-BACKPRESSURE-AND-OVERLOAD has no pool-side diagnosis exercise; an incident combining executor gauges (active equals max, queue growing, CPU low, rejections) with a real thread dump remains the missing piece.",
     "inspected": [
       "incident:incident-hikari-pool-exhaustion"
     ],
@@ -327,7 +330,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "C-NET-NETWORK-FAILURE-DIAGNOSIS is essential Senior and no incident has layered network evidence or DNS timings.",
+    "evidence": "C-NET-NETWORK-FAILURE-DIAGNOSIS is essential Senior and no incident has layered network evidence or DNS timings. Part 7B baseline (full read): Confirmed as a gap. No incident has DNS or TLS evidence; retry-storm rules out a network fault only by trace server spans, and certificate rotation appears only as a distractor deploy entry. The questions also lack negative caching, ndots and resolver configuration.",
     "inspected": [
       "incident:incident-hibernate-n-plus-one",
       "incident:incident-hikari-pool-exhaustion",
@@ -347,14 +350,15 @@
     ],
     "proposal": "Add the \"DNS resolution failure\" incident (Part 7B candidate 5), preferring the intermittent-timeout variant.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "deferred",
     "dependsOn": [
       "GAP-NET-DIAGNOSIS-EVIDENCE"
     ],
     "acceptance": "Latency clusters, resolver metrics and in-pod resolution timings; rubric requires separating DNS from connect time.",
     "verification": "Resolver, search-list and JVM caching defaults verified by reproduction or primary-source documentation for the stated versions.",
     "complexity": "large",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Deferred to the backlog by the owner decision for Part 7B: the standalone DNS resolution failure incident is not built in Part 7B."
   },
   {
     "id": "GAP-INCIDENT-KEY-ROTATION",
@@ -374,7 +378,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident diagnoses a rotation-ordering or key-set caching failure; the security family has no incident.",
+    "evidence": "No incident diagnoses a rotation-ordering or key-set caching failure; the security family has no incident. Part 7B baseline (full read): Confirmed as a gap. No incident or question covers key or certificate rotation, rotation ordering or key-set caching.",
     "inspected": [
       "incident:incident-hibernate-n-plus-one",
       "incident:incident-hikari-pool-exhaustion",
@@ -394,14 +398,15 @@
     ],
     "proposal": "Add the \"JWT signing-key rotation outage\" incident (Part 7B candidate 6) with clearly synthetic tokens.",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "deferred",
     "dependsOn": [
       "GAP-SEC-KEY-ROTATION-NOT-TAUGHT"
     ],
     "acceptance": "Key-set document, token header (key id) and cache evidence; rubric requires the safe rotation order and a refetch mitigation.",
     "verification": "Library behaviour on unknown key ids verified from documentation or source; synthetic tokens contain no real keys.",
     "complexity": "medium",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Deferred to the backlog by the owner decision for Part 7B: the standalone JWT signing-key rotation outage incident is not built in Part 7B."
   },
   {
     "id": "GAP-INCIDENT-SCHEMA-EVOLUTION",
@@ -422,7 +427,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident covers compatibility rules, rollout ordering of producer and consumers or a replay decision after silent mis-defaulting.",
+    "evidence": "No incident covers compatibility rules, rollout ordering of producer and consumers or a replay decision after silent mis-defaulting.\n\nPart 7B audit baseline (2026-12-12): No incident covers a breaking event schema; incident-outbox-publishing-stall is a record-size stall, unrelated to compatibility. The scenario exists only as reasoning-only design injections (design-event-driven-ecommerce breaking-schema with NONE compatibility and silently-zero analytics, design-monolith-migration captured-table-changed) without exhibits, schema history or deploy order evidence, so diagnosis from evidence (F) and the rollback-versus-replay decision remain unpractised. The new incident would add the evidence-based F for C-MSG-CDC-SCHEMA-EVOLUTION and the replay decision for C-MSG-REPLAY-RECOVERY.",
     "inspected": [
       "incident:incident-outbox-publishing-stall"
     ],
@@ -460,7 +465,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident reconstructs a per-worker timeline showing a holder outliving its lease, or why a longer lease or pre-write check is insufficient.",
+    "evidence": "No incident reconstructs a per-worker timeline showing a holder outliving its lease, or why a longer lease or pre-write check is insufficient.\n\nPart 7B audit baseline (2026-12-12): No incident reconstructs a lease-expiry timeline; the closest items are question:redis-locks-002 (logs-metrics, closed single choice with a GC-pause log, unmapped to C-DIST-LEASES-FENCING) and the open design injections two-owners (design-job-scheduler) and the frozen-worker injection (design-interest-accrual-engine), which are design reasoning without per-worker exhibits to diagnose. Part 7.0/7D (concurrency-testing-and-cancellation lesson, distributed-clocks-and-causality lesson, databases-failover lesson) add no lease/fencing incident. Still needed: an open incident with two-worker timeline, pause evidence and conflicting rows, where the rubric requires a resource-side token and rejects longer TTL or pre-write check. Lease side only; clocks side judged elsewhere. No incident reconstructs a per-worker timeline of a holder outliving its lease. Time side: the Part 7D clocks lesson and exercise-py-vector-clocks teach and implement logical clocks and the 7D wall-clock LWW example, and distsys-consensus-008 (lease pause, closed multi-select), distsys-consensus-003 and distributed-replication lesson cover fencing/skew in reasoning. None requires diagnosing a lost write or double execution from logs, GC pause, NTP step or monotonic vs wall-clock evidence, and src/content/incidents has no lease, clock or fencing incident (retry-storm-cascade, kafka-duplicate-processing, jvm-memory-leak only touch it).",
     "inspected": [
       "incident:incident-kafka-duplicate-processing",
       "incident:incident-jvm-memory-leak"
@@ -500,7 +505,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "No incident covers finding the blast radius of undetected corruption, backup contents, point-in-time recovery versus forward repair, or repair verification.",
+    "evidence": "No incident covers finding the blast radius of undetected corruption, backup contents, point-in-time recovery versus forward repair, or repair verification. Part 7B baseline (full read): Confirmed as a gap. No incident covers undetected corruption, blast radius, backup contents or point-in-time recovery versus forward repair. Closest content: outbox-publishing-stall (silent divergence, quarantine rather than delete) and kafka-duplicate-processing (duplicate financial effects, commit-first losing captures).",
     "inspected": [
       "incident:incident-kafka-duplicate-processing",
       "incident:incident-outbox-publishing-stall"
@@ -512,7 +517,7 @@
     ],
     "proposal": "Add the \"Silent data corruption\" incident (Part 7B candidate 9).",
     "phase": "7B",
-    "status": "confirmed",
+    "status": "deferred",
     "dependsOn": [
       "GAP-INCIDENT-LEADERSHIP-LAYER",
       "GAP-DB-BACKUP-RECOVERY-TEACHING"
@@ -520,6 +525,7 @@
     "acceptance": "Reconciliation diffs by cohort, backup window, event log; arithmetic ties out; rubric requires blast-radius and repair-verification reasoning.",
     "verification": "Point-in-time recovery semantics checked against database documentation; all repair arithmetic computed, not asserted.",
     "complexity": "large",
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "Deferred to the backlog by the owner decision for Part 7B: the standalone silent data corruption incident is not built in Part 7B."
   }
 ]

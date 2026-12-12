@@ -1,0 +1,37 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.fieldcycle.FieldCycleApplication
+# exit code 1
+
+2026-12-12T11:27:37.185+02:00  INFO 18924 --- [           main] a.v.s.fieldcycle.FieldCycleApplication   : Starting FieldCycleApplication using Java 21.0.5 with PID 18924 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:37.188+02:00  INFO 18924 --- [           main] a.v.s.fieldcycle.FieldCycleApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:37.510+02:00  WARN 18924 --- [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'orderService': Unsatisfied dependency expressed through field 'payments': Error creating bean with name 'paymentService': Unsatisfied dependency expressed through field 'orders': Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?
+2026-12-12T11:27:37.512+02:00  INFO 18924 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-12T11:27:37.523+02:00 ERROR 18924 --- [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+The dependencies of some of the beans in the application context form a cycle:
+
+┌─────┐
+|  orderService (field private academy.verification.startup.fieldcycle.PaymentService academy.verification.startup.fieldcycle.OrderService.payments)
+↑     ↓
+|  paymentService (field private academy.verification.startup.fieldcycle.OrderService academy.verification.startup.fieldcycle.PaymentService.orders)
+└─────┘
+
+
+Action:
+
+Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.
+
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.2.0:run (default-cli) on project spring-startup: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

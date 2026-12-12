@@ -1,0 +1,35 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.binding.BindingApplication -Dspring-boot.run.arguments=--checkout.payment-timeout=30sec --checkout.max-items=50
+# exit code 1
+
+2026-12-12T11:27:51.346+02:00  INFO 28592 --- [           main] a.v.startup.binding.BindingApplication   : Starting BindingApplication using Java 21.0.5 with PID 28592 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:51.348+02:00  INFO 28592 --- [           main] a.v.startup.binding.BindingApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:51.663+02:00  WARN 28592 --- [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.boot.context.properties.ConfigurationPropertiesBindException: Error creating bean with name 'checkout-academy.verification.startup.binding.CheckoutProperties': Could not bind properties to 'CheckoutProperties' : prefix=checkout, ignoreInvalidFields=false, ignoreUnknownFields=true
+2026-12-12T11:27:51.666+02:00  INFO 28592 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-12T11:27:51.679+02:00 ERROR 28592 --- [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'checkout.payment-timeout' to java.time.Duration:
+
+    Property: checkout.payment-timeout
+    Value: "30sec"
+    Origin: "checkout.payment-timeout" from property source "commandLineArgs"
+    Reason: failed to convert java.lang.String to java.time.Duration (caused by java.lang.IllegalArgumentException: '30sec' is not a valid duration)
+
+Action:
+
+Update your application's configuration
+
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.2.0:run (default-cli) on project spring-startup: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

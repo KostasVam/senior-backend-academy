@@ -914,6 +914,12 @@ export default defineKnowledge([
         text: 'Diagnose a deadlock from a thread dump, including the pool-starvation form in which tasks wait for tasks queued behind them, and choose the fix that removes the cycle.',
         relevance: 'expected',
       },
+      {
+        id: 'dl-dump-triage',
+        level: 3,
+        text: 'Tell deadlock, starvation, contention, blocking I/O, executor saturation, queued work, same-pool waits and connection-pool exhaustion apart from successive thread dumps and pool metrics, captured before restarting.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['thread', 'shared-mutable-state'],
     related: ['server-thread-pool', 'row-locking'],
@@ -937,6 +943,9 @@ export default defineKnowledge([
         objective: 'dl-diagnose',
         dimensions: ['mechanism', 'troubleshooting', 'transfer'],
       },
+      { kind: 'question', id: 'concurrency-locks-050', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-executors-050', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'application'] },
+      { kind: 'question', id: 'concurrency-executors-051', objective: 'dl-dump-triage', dimensions: ['troubleshooting', 'communication', 'transfer'] },
     ],
     readings: [
       {
@@ -953,12 +962,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
       limitations:
-        'Four conditions checked against OSTEP and the Java tutorial (author). Not verified from a source: JVM thread-dump cycle detection wording, the limit of that detection, database wait-for-graph handling. Resource-allocation graphs are not covered.',
-      fingerprint: 'f547451613168554',
+        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'c2ec680ffd7949d6',
     },
   },
   {

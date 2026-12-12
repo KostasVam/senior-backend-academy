@@ -1842,6 +1842,65 @@ export default defineKnowledge([
     },
   },
   {
+    id: 'schema-evolution',
+    title: 'Schema evolution of events: compatibility, meaning and replay',
+    aliases: ['schema compatibility', 'backward compatibility', 'forward compatibility', 'schema registry', 'Avro schema resolution', 'event replay', 'change data capture', 'CDC'],
+    domain: 'distributed-systems',
+    summary:
+      'Events outlive the code that wrote them: a log is read by consumers deployed at other times and replayed years later. Schema evolution keeps old and new readers able to decode old and new events, and keeps the meaning of each field stable, which no schema check can verify.',
+    modules: [{ module: 'kafka', subtopic: 'ecosystem-operations' }],
+    objectives: [
+      {
+        id: 'se-compat-modes',
+        level: 2,
+        text: 'Classify a schema change as backward, forward or fully compatible from the reader and writer rules, and derive the producer and consumer rollout order it requires.',
+        relevance: 'expected',
+      },
+      {
+        id: 'se-semantic',
+        level: 3,
+        text: 'Distinguish compatibility of the representation from compatibility of the meaning, and detect a change that still deserializes but breaks business correctness, such as a unit change.',
+        relevance: 'advanced',
+      },
+      {
+        id: 'se-replay',
+        level: 3,
+        text: 'Plan a replay of historical events through a new reader: offset reset or re-read, retention limits, idempotent consumers, suppressed side effects and downstream throttling.',
+        relevance: 'advanced',
+      },
+      {
+        id: 'se-cdc',
+        level: 3,
+        text: 'Explain what raw table change data capture couples consumers to, and when to publish a contract event through an outbox instead.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['consumer-groups-offsets', 'json-and-serialization'],
+    related: ['transactional-outbox', 'idempotency', 'append-only-log'],
+    resources: [{ kind: 'primer', id: 'kafka/ecosystem-operations' }],
+    assessments: [
+      { kind: 'question', id: 'kafka-operations-001', objective: 'se-compat-modes', dimensions: ['mechanism', 'application'] },
+      { kind: 'question', id: 'kafka-operations-009', objective: 'se-semantic', dimensions: ['troubleshooting', 'communication', 'application'] },
+      { kind: 'question', id: 'kafka-operations-005', objective: 'se-cdc', dimensions: ['recognition'] },
+    ],
+    readings: [
+      { title: 'Apache Avro 1.12.0 Specification: Schema Resolution', url: 'https://avro.apache.org/docs/1.12.0/specification/#schema-resolution', kind: 'spec' },
+      { title: 'Confluent documentation: Schema Evolution and Compatibility for Schema Registry', url: 'https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html', kind: 'official' },
+      { title: 'Apache Kafka 4.2 documentation: Basic Kafka Operations (managing consumer groups)', url: 'https://kafka.apache.org/42/operations/basic-kafka-operations/', kind: 'official' },
+      { title: 'Designing Data-Intensive Applications (Martin Kleppmann)', kind: 'book', locator: 'Chapter 4, Encoding and Evolution' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'da30ab85675af514',
+    },
+  },
+  {
     id: 'distributed-system-model',
     title: 'Distributed systems: networks, partial failure and unknown outcomes',
     aliases: [
@@ -2527,6 +2586,12 @@ export default defineKnowledge([
         text: 'Explain how a leader or lock holder is chosen and kept safe: terms and randomized election timeouts, leases with an expiry and ownership token, and fencing tokens.',
         relevance: 'expected',
       },
+      {
+        id: 'co-fencing',
+        level: 3,
+        text: 'Enforce a fencing token at the protected resource, explain why renewing a lease or checking ownership before a write cannot stop a paused owner\'s late write, and name the side effects that need idempotency keys.',
+        relevance: 'advanced',
+      },
     ],
     prerequisites: ['replication'],
     related: ['consistency-models', 'timeouts'],
@@ -2569,6 +2634,8 @@ export default defineKnowledge([
         objective: 'co-leader',
         dimensions: ['mechanism', 'application'],
       },
+      { kind: 'exercise', id: 'exercise-py-lease-fencing', objective: 'co-fencing', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'distsys-consensus-010', objective: 'co-fencing', dimensions: ['transfer', 'troubleshooting', 'communication'] },
     ],
     readings: [
       {
@@ -2581,6 +2648,17 @@ export default defineKnowledge([
         url: 'https://lamport.azurewebsites.net/pubs/time-clocks.pdf',
         kind: 'paper',
       },
+      {
+        title: 'How to do distributed locking (Kleppmann, 2016)',
+        url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html',
+        kind: 'article',
+      },
+      {
+        title: 'The Chubby lock service for loosely-coupled distributed systems (Burrows, OSDI 2006)',
+        url: 'https://www.usenix.org/legacy/events/osdi06/tech/full_papers/burrows/burrows_html/',
+        kind: 'paper',
+        locator: 'Section 2.4, Locks and sequencers',
+      },
     ],
     review: {
       status: 'reviewed',
@@ -2588,8 +2666,9 @@ export default defineKnowledge([
       on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
-      fingerprint: '9b8c8047cc0b70fb',
+      limitations:
+        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'cd554d5714dadf7c',
     },
   },
   {

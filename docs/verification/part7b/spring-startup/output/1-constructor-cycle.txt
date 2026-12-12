@@ -1,0 +1,40 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.cycle.CycleApplication
+# exit code 1
+
+2026-12-12T11:27:29.265+02:00  INFO 10620 --- [           main] a.v.startup.cycle.CycleApplication       : Starting CycleApplication using Java 21.0.5 with PID 10620 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:29.270+02:00  INFO 10620 --- [           main] a.v.startup.cycle.CycleApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:29.699+02:00  WARN 10620 --- [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'orderService' defined in file [<project>\target\classes\academy\verification\startup\cycle\OrderService.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'paymentService' defined in file [<project>\target\classes\academy\verification\startup\cycle\PaymentService.class]: Unsatisfied dependency expressed through constructor parameter 0: Error creating bean with name 'orderService': Requested bean is currently in creation: Is there an unresolvable circular reference or an asynchronous initialization dependency?
+2026-12-12T11:27:29.701+02:00  INFO 10620 --- [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-12T11:27:29.716+02:00 ERROR 10620 --- [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+The dependencies of some of the beans in the application context form a cycle:
+
+┌─────┐
+|  orderService defined in file [<project>\target\classes\academy\verification\startup\cycle\OrderService.class]
+↑     ↓
+|  paymentService defined in file [<project>\target\classes\academy\verification\startup\cycle\PaymentService.class]
+└─────┘
+
+
+Action:
+
+Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.
+
+cause: org.springframework.beans.factory.UnsatisfiedDependencyException
+cause: org.springframework.beans.factory.UnsatisfiedDependencyException
+cause: org.springframework.beans.factory.BeanCurrentlyInCreationException
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.2.0:run (default-cli) on project spring-startup: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

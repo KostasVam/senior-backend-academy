@@ -1,0 +1,7 @@
+11:24:53 ready pid=19816
+11:24:55 t=2s active=2 queued=2 completed=0
+11:24:56 [capture] dump 1 taken with jstack -l
+11:24:57 t=4s active=2 queued=2 completed=0
+11:24:59 t=6s active=2 queued=2 completed=0
+11:25:01 [capture] dump 2 taken with jcmd Thread.print -l
+11:25:01 t=8s active=2 queued=2 completed=0

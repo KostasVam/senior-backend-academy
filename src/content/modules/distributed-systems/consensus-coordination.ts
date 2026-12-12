@@ -828,4 +828,107 @@ export default defineQuestions('distributed-systems', 'consensus-coordination', 
       fingerprint: '7029535ffa663a6b',
     },
   },
+  {
+    id: 'distsys-consensus-010',
+    tags: ['leases', 'fencing-tokens', 'idempotency', 'process-pause', 'leader-election'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Two settlement files and a double payout from one elected leader',
+    prompt: [
+      'A fictional marketplace runs three replicas of a settlement service. One replica is the leader, elected through a lease in a coordination service: the lease lasts 15 seconds and the leader renews it every 5 seconds. Each night the leader computes the payouts for the day, writes `settlements/2026-12-11.csv` to an object store, and then calls an external payout provider\'s API once per merchant.',
+      '',
+      'Last night the object store ended up with a file whose totals do not match the payouts that were made, and 212 merchants were paid twice. The leader\'s JVM logged a 41-second stop-the-world GC pause at 02:00:07. The coordination service logged that replica B was granted the lease at 02:00:23. Renewals from replica A had succeeded until 02:00:05.',
+      '',
+      '1. Explain, step by step, how both of these happened although the lease was renewed every 5 seconds and the job checked "am I still the leader?" at the start of the run, before computing the payouts.',
+      '2. Propose changes so that a paused former leader cannot overwrite the file or pay a merchant twice. The payout provider does not understand fencing tokens.',
+      '3. Say what the lease is still good for after your changes.',
+    ].join('\n'),
+    rubric: [
+      { id: 'pause-gap', text: 'Explains that the pause started after a successful renewal and the leadership check at the start of the run, so the check was true when it ran and the writes landed after the lease had expired: the gap between check and write; checking again before each write would shrink the window but not close it', weight: 3, level: 'must' },
+      { id: 'renewal-in-process', text: 'Explains that renewing more often cannot help, because renewal runs in the paused process; a pause has no upper bound', weight: 2, level: 'must' },
+      { id: 'fence-at-resource', text: 'Proposes a monotonic fencing token (incremented on every grant) that the resource itself checks atomically with the write, rejecting tokens lower than the largest it has accepted', weight: 3, level: 'must' },
+      { id: 'idempotency-key', text: 'For the payout API, which cannot check tokens, proposes an idempotency key per business operation (for example merchant and settlement day), not per token or per attempt, so B\'s retry of the same payout is recognised', weight: 3, level: 'must' },
+      { id: 'file-write', text: 'For the file, proposes a conditional write or a write through a component that checks the token (or a token-stamped object name plus an atomic pointer), and notes that an unconditional overwrite cannot be fenced', weight: 2, level: 'senior' },
+      { id: 'lost-lease-handling', text: 'Treats a rejected write as "lease lost": stop the run, do not retry with the old token, alert', weight: 1, level: 'senior' },
+      { id: 'lease-value', text: 'States what the lease still buys: one active leader in the normal case, bounded failover after a crash, and less wasted work; safety comes from the fence and the idempotency key', weight: 2, level: 'senior' },
+      { id: 'token-source', text: 'Names a real token source and how it is passed: a coordination-service version or zxid, a Chubby-style sequencer, or a counter incremented in the same atomic grant', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes a longer lease or more frequent renewal as the fix',
+      'Proposes checking leadership again just before each write as the fix',
+      'Uses the holder name or a random lease id as the fencing token',
+      'Builds the payout idempotency key from the fencing token or a request id generated per attempt',
+      'Claims that consensus in the coordination service prevents two leaders from writing',
+    ],
+    explanation: [
+      '**1. How it happened.** A renewed at 02:00:05 and its lease then ran until 02:00:20. At 02:00:07 a 41-second pause started, after A had checked at the start of the run that it was the leader and before its writes went out. While A was paused it could not renew, so the lease expired at 02:00:20 and B was granted it at 02:00:23. B computed today\'s file and paid every merchant. At 02:00:48 A resumed on the next line of code, still believing it was the leader, overwrote the file with the totals it had computed before the pause, and sent its payouts without checking again. Every check A made was true when it ran; what it could not see was the time between the check and the write. Checking before each payout would have stopped most of them after the pause, but not a write that was already in flight or issued just after a successful check, so it narrows the gap without closing it. Renewing every second would not change this, because renewal is code in the paused process (Kleppmann: "You cannot fix this problem by inserting a check on the lock expiry just before writing back to storage").',
+      '',
+      '**2. Fencing where the resource can check, idempotency where it cannot.**',
+      '',
+      '- The coordination service hands out a token that grows with every grant: a version or zxid, or a counter incremented in the grant. A uses 17, B uses 18.',
+      '- **File.** The write must be conditional on the token in the component that applies it. Options: a conditional write in the object store, keyed on what it last saw; a small metadata service that keeps the largest token per settlement day and refuses lower ones; or writing `settlements/2026-12-11.token-18.csv` and switching a pointer with a conditional update that refuses a lower token. An unconditional PUT cannot be fenced.',
+      '- **Payout API.** The provider does not check tokens, so the fence cannot reach it. Each payout carries an idempotency key for the business operation, `payout:<merchant>:2026-12-11`. B and the resumed A send the same key, and the provider executes it once. A key derived from the token (17 against 18) or a fresh id per attempt would let both through.',
+      '- A rejected write means the lease is lost: A stops the run and alerts instead of retrying.',
+      '',
+      '**3. What the lease is for.** It keeps one replica working in the normal case and lets another take over within about 15 seconds of a crash, so no work is wasted and nothing waits for a human. Safety no longer depends on it: the fence and the idempotency key hold even when two replicas believe they lead. Chubby\'s paper draws the same line: servers should check a sequencer, and lock-delay is "an imperfect but easier mechanism" for servers that cannot.',
+    ].join('\n'),
+    productionImplications:
+      'For each resource a leader touches, write down what rejects a late write from a former leader. Where the answer is nothing, add a conditional write keyed on a fencing token or an idempotency key for the business operation. Alert on GC pauses longer than a third of the lease, and on writes rejected for a stale token: both mean two replicas believed they led.',
+    misconceptions: [
+      {
+        claim: 'If the leader renews its lease often enough and checks it before every write, two leaders can never write.',
+        correction:
+          'Renewal and the check run in the leader\'s own process, before any pause. A pause after the check lets a write land after the lease expired and a new leader wrote.',
+      },
+      {
+        claim: 'A fencing token also protects calls to external APIs.',
+        correction:
+          'Only resources that compare the token are protected. An external API that ignores it needs an idempotency key for the business operation.',
+      },
+    ],
+    modelAnswer:
+      'Replica A renewed at 02:00:05, checked once at the start of the run that it was the leader, and then stopped for 41 seconds in a GC pause. It could not renew while paused, so its lease ended at 02:00:20 and B became leader at 02:00:23, wrote today\'s file and paid everyone. When A resumed it carried on from the next line, overwrote the file with its stale totals and sent its payouts. Every check A made was true when it ran; the pause sat between the check and the write, and renewing more often would not help because renewal runs in the same paused process. I would fence the file: every grant increments a token, and the write goes through a conditional write or a small service that refuses a token lower than the largest it has accepted, so A\'s 17 loses to B\'s 18. The payout provider cannot check tokens, so each payout carries an idempotency key built from the merchant and the settlement day; B and A send the same key and the provider pays once. A rejected write tells A it has lost the lease, so it stops and alerts. The lease still gives fast failover and one active leader in the normal case; correctness now comes from the fence and the key.',
+    followUps: [
+      {
+        prompt: 'Why would `payout:<merchant>:<attempt-id>` be the wrong idempotency key, even though it is unique per request?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'The duplicate comes from a different process making a different attempt',
+          'A per-attempt key differs between A and B, so the provider sees two operations',
+          'The key must identify the business operation, which both attempts share',
+        ],
+        modelAnswer:
+          'The two payouts come from different attempts, one by A and one by B, so a per-attempt key differs and the provider treats them as two operations. The key must name the business operation both attempts share, here the merchant and the settlement day, so the second one is recognised as a repeat.',
+      },
+      {
+        prompt: 'The object store offers no conditional write. What can you still do for the settlement file?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Write each run under a name that includes the token, never overwrite in place',
+          'Publish the current file through a pointer kept in a store that supports a conditional update on the token',
+          'Readers follow the pointer, so a late file from an old token is never published',
+          'Or route writes through a service that checks the token before writing',
+        ],
+        modelAnswer:
+          'I would stop overwriting a fixed name. Each run writes `2026-12-11.token-N.csv`, which a late writer cannot damage, and the current file is published by a pointer in a database row updated with `WHERE fence <= N`. Readers follow the pointer, so A\'s late file with token 17 exists but is never the published one. If even that is impossible, every write goes through a small service that checks the token first.',
+      },    ],
+    prerequisites: ['Leases and leader election', 'Idempotency keys', 'Garbage-collection pauses'],
+    versions: [],
+    references: [
+      { title: 'How to do distributed locking (Kleppmann, 2016)', url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html', kind: 'article' },
+      { title: 'The Chubby lock service for loosely-coupled distributed systems (Burrows, OSDI 2006)', url: 'https://www.usenix.org/legacy/events/osdi06/tech/full_papers/burrows/burrows_html/', kind: 'paper', locator: 'Section 2.4, Locks and sequencers' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '453e47109beb483a',
+    },
+  },
 ])

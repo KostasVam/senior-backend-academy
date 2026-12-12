@@ -182,7 +182,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-BASIC-NOT-ENRICHED",
       "GAP-INCIDENT-LEADERSHIP-LAYER"
@@ -272,7 +272,7 @@
       "F": "missing",
       "G": "missing",
       "H": "introduced",
-      "I": "assessed",
+      "I": "introduced",
       "J": "external"
     },
     "confidence": "inspected",

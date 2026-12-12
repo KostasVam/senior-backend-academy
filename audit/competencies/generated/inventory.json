@@ -3,31 +3,31 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 190,
+   "concept": 193,
    "design": 16,
-   "exercise": 41,
+   "exercise": 42,
    "flashcard": 126,
    "incident": 10,
    "interview-scenario": 5,
-   "lesson": 67,
+   "lesson": 73,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 42,
-   "question": 844,
+   "question": 859,
    "specialization": 11,
    "track": 1,
    "visualizer": 14
   },
-  "newContent": 1405,
+  "newContent": 1430,
   "aggregators": 27,
   "questions": {
-   "total": 844,
+   "total": 859,
    "byDifficulty": {
-    "advanced": 275,
-    "expert": 77,
+    "advanced": 285,
+    "expert": 78,
     "foundational": 146,
-    "intermediate": 346
+    "intermediate": 350
    },
    "byInteraction": {
     "boolean": 37,
@@ -36,12 +36,12 @@
     "matching": 70,
     "multi": 102,
     "numeric": 50,
-    "open": 147,
+    "open": 153,
     "ordering": 43,
-    "single": 299
+    "single": 308
    },
    "byFormat": {
-    "case-study": 71,
+    "case-study": 75,
     "compare-approaches": 35,
     "complete-code": 35,
     "complexity": 13,
@@ -49,10 +49,10 @@
     "estimation": 41,
     "execution-plan": 8,
     "identify-bug": 63,
-    "logs-metrics": 51,
+    "logs-metrics": 60,
     "match-concepts": 64,
     "multiple-choice": 90,
-    "open-ended": 68,
+    "open-ended": 70,
     "order-steps": 43,
     "predict-output": 86,
     "single-choice": 110,
@@ -63,35 +63,35 @@
     "algorithms": 53,
     "architecture-ddd": 41,
     "collections-streams": 33,
-    "concurrency": 43,
-    "databases": 66,
+    "concurrency": 46,
+    "databases": 69,
     "design-patterns": 35,
-    "distributed-systems": 46,
+    "distributed-systems": 47,
     "financial": 21,
     "infrastructure": 42,
     "java-jvm": 69,
-    "kafka": 41,
+    "kafka": 42,
     "leadership": 20,
-    "networking-api": 42,
+    "networking-api": 47,
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
     "security": 54,
-    "spring-hibernate": 47,
+    "spring-hibernate": 49,
     "sre": 34,
     "system-design": 38,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 697,
-    "self-assessed": 147
+    "automatic": 706,
+    "self-assessed": 153
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 260,
+    "reviewed/second-model": 275,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -519,6 +519,14 @@
    "ref": "concept:cpu-scheduling",
    "kind": "concept",
    "title": "CPU scheduling and CPU limits",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:database-backup-recovery",
+   "kind": "concept",
+   "title": "Database backup and point-in-time recovery",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1116,6 +1124,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:network-failure-diagnosis",
+   "kind": "concept",
+   "title": "Diagnosing network failures from evidence",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:network-layers-and-ethernet",
    "kind": "concept",
    "title": "Network layers, Ethernet and ARP",
@@ -1479,6 +1495,14 @@
    "ref": "concept:row-locking",
    "kind": "concept",
    "title": "Row locks, lock waits and deadlocks (pessimistic locking)",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:schema-evolution",
+   "kind": "concept",
+   "title": "Schema evolution of events: compatibility, meaning and replay",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -2108,6 +2132,21 @@
    "concepts": [
     "authentication-and-authorization",
     "oauth-and-openid-connect"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-lease-fencing",
+   "kind": "exercise",
+   "title": "Leases and fencing tokens: make the store reject a paused owner",
+   "module": "distributed-systems",
+   "subtopic": "consensus-coordination",
+   "difficulty": "advanced",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "coordination-basics"
    ]
   },
   {
@@ -3745,7 +3784,9 @@
    "module": "sre",
    "subtopic": "incident-recovery",
    "grading": "self-assessed",
-   "concepts": []
+   "concepts": [
+    "database-backup-recovery"
+   ]
   },
   {
    "ref": "flashcard:concept-sre-sli-slo-sla",
@@ -4120,6 +4161,19 @@
    ]
   },
   {
+   "ref": "lesson:concurrency-thread-dump-diagnosis",
+   "kind": "lesson",
+   "title": "Reading thread dumps: from stuck threads to a diagnosis",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "deadlock",
+    "executors-thread-pools",
+    "thread"
+   ]
+  },
+  {
    "ref": "lesson:data-normalization-indexes-and-plans",
    "kind": "lesson",
    "title": "Normalization, indexes and reading a query plan",
@@ -4145,6 +4199,17 @@
     "sql-aggregation-null",
     "sql-dml-basics",
     "sql-joins-subqueries"
+   ]
+  },
+  {
+   "ref": "lesson:databases-backup-and-pitr",
+   "kind": "lesson",
+   "title": "Backups and point-in-time recovery: restoring to just before a mistake",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "database-backup-recovery"
    ]
   },
   {
@@ -4189,6 +4254,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "hot-partitions"
+   ]
+  },
+  {
+   "ref": "lesson:distributed-leases-and-fencing",
+   "kind": "lesson",
+   "title": "Leases and fencing tokens: why a paused owner needs a check at the resource",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "coordination-basics"
    ]
   },
   {
@@ -4487,6 +4563,17 @@
    ]
   },
   {
+   "ref": "lesson:messaging-schema-evolution",
+   "kind": "lesson",
+   "title": "Schema evolution of events: compatibility, meaning and replay",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "schema-evolution"
+   ]
+  },
+  {
    "ref": "lesson:money-in-software",
    "kind": "lesson",
    "title": "Representing and computing money",
@@ -4512,6 +4599,18 @@
     "nat",
     "network-layers-and-ethernet",
     "tcp-flow-congestion"
+   ]
+  },
+  {
+   "ref": "lesson:networking-failure-diagnosis-and-tls",
+   "kind": "lesson",
+   "title": "Naming the failing layer: DNS, TCP, TLS, HTTP, pools and timeouts",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "network-failure-diagnosis",
+    "tls-handshake"
    ]
   },
   {
@@ -4797,6 +4896,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "security-principles"
+   ]
+  },
+  {
+   "ref": "lesson:spring-startup-failure-diagnosis",
+   "kind": "lesson",
+   "title": "Reading Spring Boot start-up failures: cycles, missing beans, bad properties",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "dependency-injection-and-inversion"
    ]
   },
   {
@@ -5552,7 +5662,8 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
-    "append-only-log"
+    "append-only-log",
+    "schema-evolution"
    ]
   },
   {
@@ -5875,6 +5986,7 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
+    "database-backup-recovery",
     "production-readiness"
    ]
   },
@@ -8748,6 +8860,38 @@
    ]
   },
   {
+   "ref": "question:concurrency-executors-050",
+   "kind": "question",
+   "title": "An order pool whose workers all wait on futures",
+   "module": "concurrency",
+   "subtopic": "executors-async",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "deadlock"
+   ]
+  },
+  {
+   "ref": "question:concurrency-executors-051",
+   "kind": "question",
+   "title": "Capturing thread evidence before the platform restarts the pod",
+   "module": "concurrency",
+   "subtopic": "executors-async",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "deadlock"
+   ]
+  },
+  {
    "ref": "question:concurrency-jmm-001",
    "kind": "question",
    "title": "Lazy initialisation with double-checked locking",
@@ -9121,6 +9265,22 @@
    ]
   },
   {
+   "ref": "question:concurrency-locks-050",
+   "kind": "question",
+   "title": "Two dumps of a report cache that readers cannot get into",
+   "module": "concurrency",
+   "subtopic": "locks-atomics",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "deadlock"
+   ]
+  },
+  {
    "ref": "question:databases-migrations-001",
    "kind": "question",
    "title": "Renaming a column with zero downtime",
@@ -9472,6 +9632,52 @@
    "concepts": [
     "replication"
    ]
+  },
+  {
+   "ref": "question:databases-ops-013",
+   "kind": "question",
+   "title": "Recovering rows that a mistaken DELETE removed everywhere",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "database-backup-recovery"
+   ]
+  },
+  {
+   "ref": "question:databases-ops-014",
+   "kind": "question",
+   "title": "Reading the log of a point-in-time recovery",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "database-backup-recovery"
+   ]
+  },
+  {
+   "ref": "question:databases-ops-015",
+   "kind": "question",
+   "title": "Connection budgets across pods, PgBouncer and a NAT gateway",
+   "module": "databases",
+   "subtopic": "internals-operations",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": []
   },
   {
    "ref": "question:databases-plans-001",
@@ -10305,6 +10511,22 @@
    "ref": "question:distsys-consensus-009",
    "kind": "question",
    "title": "Replacing timestamps in a multi-writer profile store",
+   "module": "distributed-systems",
+   "subtopic": "consensus-coordination",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "coordination-basics"
+   ]
+  },
+  {
+   "ref": "question:distsys-consensus-010",
+   "kind": "question",
+   "title": "Two settlement files and a double payout from one elected leader",
    "module": "distributed-systems",
    "subtopic": "consensus-coordination",
    "difficulty": "advanced",
@@ -11602,6 +11824,7 @@
    "rev": 1,
    "concepts": [
     "availability-redundancy",
+    "database-backup-recovery",
     "managed-service-semantics",
     "replication"
    ]
@@ -13266,7 +13489,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "schema-evolution"
+   ]
   },
   {
    "ref": "question:kafka-operations-002",
@@ -13331,6 +13556,7 @@
    "review": "reviewed/reasoning",
    "rev": 2,
    "concepts": [
+    "schema-evolution",
     "transactional-outbox"
    ]
   },
@@ -13375,6 +13601,22 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": []
+  },
+  {
+   "ref": "question:kafka-operations-009",
+   "kind": "question",
+   "title": "A fee field that changed meaning, and a 30-day rebuild",
+   "module": "kafka",
+   "subtopic": "ecosystem-operations",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "schema-evolution"
+   ]
   },
   {
    "ref": "question:kafka-producers-001",
@@ -14594,6 +14836,86 @@
    "rev": 1,
    "concepts": [
     "ip-addressing-and-routing"
+   ]
+  },
+  {
+   "ref": "question:networking-transport-024",
+   "kind": "question",
+   "title": "Two names that both fail with \"Could not resolve host\"",
+   "module": "networking-api",
+   "subtopic": "transport-protocols",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "network-failure-diagnosis"
+   ]
+  },
+  {
+   "ref": "question:networking-transport-025",
+   "kind": "question",
+   "title": "Refused or dropped: reading curl, ss and tcpdump",
+   "module": "networking-api",
+   "subtopic": "transport-protocols",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "network-failure-diagnosis"
+   ]
+  },
+  {
+   "ref": "question:networking-transport-026",
+   "kind": "question",
+   "title": "Calls that fail after exactly one second, with no new connections",
+   "module": "networking-api",
+   "subtopic": "transport-protocols",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "network-failure-diagnosis"
+   ]
+  },
+  {
+   "ref": "question:networking-transport-027",
+   "kind": "question",
+   "title": "Narrowing \"the call to payments fails\" to one layer",
+   "module": "networking-api",
+   "subtopic": "transport-protocols",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "network-failure-diagnosis"
+   ]
+  },
+  {
+   "ref": "question:networking-transport-028",
+   "kind": "question",
+   "title": "A service-to-service call that gets HTTP 400 over mutual TLS",
+   "module": "networking-api",
+   "subtopic": "transport-protocols",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "network-failure-diagnosis"
    ]
   },
   {
@@ -17514,6 +17836,38 @@
    ]
   },
   {
+   "ref": "question:spring-container-050",
+   "kind": "question",
+   "title": "Orders and payments that need each other at start-up",
+   "module": "spring-hibernate",
+   "subtopic": "container-proxies",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "dependency-injection-and-inversion"
+   ]
+  },
+  {
+   "ref": "question:spring-container-051",
+   "kind": "question",
+   "title": "A tax client bean that cannot be found in a new environment",
+   "module": "spring-hibernate",
+   "subtopic": "container-proxies",
+   "difficulty": "intermediate",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "dependency-injection-and-inversion"
+   ]
+  },
+  {
    "ref": "question:spring-jpa-001",
    "kind": "question",
    "title": "Twenty-one statements for one page of orders",
@@ -18120,7 +18474,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "database-backup-recovery"
+   ]
   },
   {
    "ref": "question:sre-incidents-003",
@@ -18196,7 +18552,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "database-backup-recovery"
+   ]
   },
   {
    "ref": "question:sre-incidents-008",

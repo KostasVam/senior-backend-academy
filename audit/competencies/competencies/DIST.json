@@ -84,7 +84,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-MULTI-REGION",
       "GAP-INCIDENT-REPLICATION-FAILOVER"
@@ -265,17 +265,17 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "mentioned",
+      "B": "taught",
       "C": "introduced",
-      "D": "introduced",
-      "E": "missing",
-      "F": "missing",
+      "D": "assessed",
+      "E": "implementation",
+      "F": "introduced",
       "G": "practised",
-      "H": "missing",
+      "H": "introduced",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-BASIC-NOT-ENRICHED",
       "GAP-DIST-LEASES-FENCING-PRACTICE",

@@ -164,7 +164,7 @@
       "C": "assessed",
       "D": "assessed",
       "E": "missing",
-      "F": "introduced",
+      "F": "assessed",
       "G": "introduced",
       "H": "introduced",
       "I": "assessed",
@@ -254,13 +254,13 @@
       "C": "assessed",
       "D": "assessed",
       "E": "missing",
-      "F": "introduced",
+      "F": "assessed",
       "G": "assessed",
       "H": "assessed",
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-CONC-DEADLOCK-DIAGNOSIS-PRACTICE",
       "GAP-INCIDENT-THREAD-POOL-STARVATION"
@@ -355,7 +355,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-TENANT-ISOLATION",
       "GAP-INCIDENT-THREAD-POOL-STARVATION"

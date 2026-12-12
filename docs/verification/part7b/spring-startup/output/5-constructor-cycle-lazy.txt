@@ -1,0 +1,8 @@
+$ -q -o spring-boot:run -Dspring-boot.run.main-class=academy.verification.startup.lazycycle.LazyCycleApplication
+# exit code 0
+
+2026-12-12T11:27:44.388+02:00  INFO 18660 --- [           main] a.v.s.lazycycle.LazyCycleApplication     : Starting LazyCycleApplication using Java 21.0.5 with PID 18660 (<project>\target\classes started by <user> in <project>)
+2026-12-12T11:27:44.391+02:00  INFO 18660 --- [           main] a.v.s.lazycycle.LazyCycleApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T11:27:44.793+02:00  INFO 18660 --- [           main] a.v.s.lazycycle.LazyCycleApplication     : Started LazyCycleApplication in 0.748 seconds (process running for 1.044)
+STARTED: injected OrderService is a academy.verification.startup.lazycycle.OrderService$$SpringCGLIB$$0
+STARTED: charged order-7

@@ -320,7 +320,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "Every dump the learner sees is a prepared excerpt with options; nothing lets the learner request more evidence, compare successive dumps or rule out hypotheses. The only deadlock incident in the inventory, incident-postgres-deadlocks, is about database locks (not read here), and no incident or lab uses a JVM thread dump.",
+    "evidence": "Every dump the learner sees is a prepared excerpt with options; nothing lets the learner request more evidence, compare successive dumps or rule out hypotheses. The only deadlock incident in the inventory, incident-postgres-deadlocks, is about database locks (not read here), and no incident or lab uses a JVM thread dump.\n\nPart 7B audit baseline (2026-12-12): Every JVM dump the learner sees is a prepared excerpt behind a closed option set (concurrency-locks-010, java-gc-004, concurrency-executors-007/009) or an open question (coordination-009); java-gc-004 says three dumps were taken but shows only one. The deadlock incident incident-postgres-deadlocks is PostgreSQL log based, and incident-hikari-pool-exhaustion treats a pre-grouped dump as a supporting, off-ideal-path exhibit. Part 7.0/7D additions (thread-pool-saturation visualizer, concurrency-testing-and-cancellation lesson, which has two bullets on dumps) contain no dump investigation. Nothing has the learner request evidence, compare successive dumps or rule out a monitor deadlock.",
     "inspected": [
       "question:concurrency-locks-010",
       "question:java-gc-004",
@@ -342,8 +342,15 @@
     "limitations": "No incident was read; the incident auditors may find an existing lab that already does this.",
     "confidence": "sampled",
     "phase": "7B",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:concurrency-thread-dump-diagnosis",
+      "question:concurrency-locks-050",
+      "question:concurrency-executors-050",
+      "question:concurrency-executors-051"
+    ],
+    "statusNote": "P7B.1 delivered a lesson built on real JDK 21.0.5 jstack and jcmd dumps (deadlock, contention, starvation, blocking I/O, saturation, queued work, same-pool wait, Hikari exhaustion), two closed dump-reading questions and one open capture-plan question. C-CONC-DEADLOCK-DIAGNOSIS and C-CONC-EXECUTORS-AND-SIZING F rise to assessed. Remaining: the acceptance asks for an incident with successive dumps and a scoring path that rewards comparing them before restarting, which is P7B.4 and the incident gap GAP-INCIDENT-THREAD-POOL-STARVATION; E stays missing; virtual-thread dumps are not covered; nothing was captured by the learner."
   },
   {
     "id": "GAP-CONC-CONCURRENCY-TESTING",

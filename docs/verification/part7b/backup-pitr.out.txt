@@ -1,0 +1,147 @@
+== versions
+image [postgres:17] sha256:4bc6cc20ca7a7d56c3cefa8dd618dd6a5419827cef9a1133c49f3156b9436471
+docker server 29.8.2
+PostgreSQL 17.2 (Debian 17.2-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+ wal_level 
+-----------
+ replica
+(1 row)
+
+ archive_mode 
+--------------
+ on
+(1 row)
+
+              archive_command               
+--------------------------------------------
+ test ! -f /archive/%f && cp %p /archive/%f
+(1 row)
+
+== schema and seed: 10 accounts of 1000.00 each (invariant: total = 10000.00), 500 orders
+== base backup (pg_basebackup, plain format, WAL streamed into the backup, fast checkpoint)
+pg_basebackup: waiting for background process to finish streaming ...
+pg_basebackup: syncing data to disk ...
+pg_basebackup: renaming backup_manifest.tmp to backup_manifest
+pg_basebackup: base backup completed
+base backup took 1 s
+46M	/base/data
+START WAL LOCATION: 0/3000028 (file 000000010000000000000003)
+CHECKPOINT LOCATION: 0/3000080
+BACKUP METHOD: streamed
+BACKUP FROM: primary
+START TIME: 2026-12-12 09:22:30 UTC
+LABEL: p7b-base
+START TIMELINE: 1
+== verify the base backup against its manifest (checksums of every file, and the WAL it needs)
+backup successfully verified
+== transactions after the base backup: 3 transfers, 200 more orders
+== state that must be recovered
+ orders | order_total | max_order_id 
+--------+-------------+--------------
+    700 |     9000.00 |          700
+(1 row)
+
+ total_balance | changed_accounts 
+---------------+------------------
+      10000.00 |                6
+(1 row)
+
+== recorded target time: 2026-12-12 09:22:34.203743+00   (WAL position at that moment: 0/400A128)
+== the mistake: a DELETE meant for one account runs without its WHERE clause
+orders left after the DELETE: 0
+== a legitimate write after the mistake (it will NOT survive a restore to the target time)
+after-mistake order id 701
+== the replica would have the same: replication copies the DELETE. Force the WAL segment to the archive.
+ archived_count |    last_archived_wal     | failed_count 
+----------------+--------------------------+--------------
+              5 | 000000010000000000000004 |            0
+(1 row)
+
+000000010000000000000001
+000000010000000000000002
+000000010000000000000003
+000000010000000000000003.00000028.backup
+000000010000000000000004
+segments archived: 5
+65M	/archive
+== restore into a SEPARATE container: copy the base backup, set restore_command and the target, add recovery.signal
+restore_command = 'cp /archive/%f %p'
+recovery_target_time = '2026-12-12 09:22:34.203743+00'
+recovery_target_action = 'promote'
+archive_mode = off
+/restore/recovery.signal
+restore reached read-write after about 2 s
+== restore server log (recovery lines)
+[30] LOG:  restored log file "000000010000000000000003" from archive
+[30] LOG:  starting point-in-time recovery to 2026-12-12 09:22:34.203743+00
+[30] LOG:  redo starts at 0/3000028
+[30] LOG:  restored log file "000000010000000000000004" from archive
+[1] LOG:  database system is ready to accept read-only connections
+[30] LOG:  recovery stopping before commit of transaction 748, time 2026-12-12 09:22:36.547949+00
+[30] LOG:  redo done at 0/4019AF0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+[30] LOG:  restored log file "000000010000000000000004" from archive
+[30] LOG:  selected new timeline ID: 2
+[30] LOG:  archive recovery complete
+[1] LOG:  database system is ready to accept connections
+== verification on the restored server
+ in_recovery | checkpoint_timeline 
+-------------+---------------------
+ f           |                   2
+(1 row)
+
+ orders | order_total | max_order_id | all_before_target 
+--------+-------------+--------------+-------------------
+    700 |     9000.00 |          700 | t
+(1 row)
+
+ total_balance | changed_accounts 
+---------------+------------------
+      10000.00 |                6
+(1 row)
+
+ id | balance 
+----+---------
+  1 |  750.00
+  2 | 1250.00
+  3 |  900.00
+  4 | 1100.00
+  5 |  960.00
+  6 | 1040.00
+(6 rows)
+
+ orphan_orders 
+---------------
+             0
+(1 row)
+
+ after_mistake_order 
+---------------------
+                   0
+(1 row)
+
+ls: cannot access '/var/lib/postgresql/data/recovery.signal': No such file or directory
+/var/lib/postgresql/data/pg_wal/00000002.history
+== repair production without rolling it back: copy the deleted rows from the restored copy (logical dump of one table)
+ orders | order_total 
+--------+-------------
+    701 |     9099.00
+(1 row)
+
+ total_balance 
+---------------
+      10000.00
+(1 row)
+
+== check the sequence after a data-only restore (the dump carries a setval for orders_id_seq)
+ last_value 
+------------
+        731
+(1 row)
+
+732
+ id  
+-----
+ 733
+(1 row)
+
+== cleaned up

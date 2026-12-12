@@ -1,0 +1,10 @@
+11:25:04 SLF4J(W): No SLF4J providers were found.
+11:25:04 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+11:25:04 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+11:25:05 ready pid=7496
+11:25:07 t=2s active=2 idle=0 total=2 awaiting=3
+11:25:08 [capture] dump 1 taken with jstack -l
+11:25:09 t=4s active=2 idle=0 total=2 awaiting=3
+11:25:11 t=6s active=2 idle=0 total=2 awaiting=3
+11:25:12 [capture] dump 2 taken with jcmd Thread.print -l
+11:25:13 t=8s active=2 idle=0 total=2 awaiting=3

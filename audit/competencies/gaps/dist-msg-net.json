@@ -1,7 +1,7 @@
 [
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-DIST-LEASES-FENCING-PRACTICE",
     "title": "Leases and fencing tokens are explained but assessed by one recognition question",
@@ -24,7 +24,7 @@
       "F",
       "H"
     ],
-    "evidence": "Read the lesson coordination segment and question distsys-consensus-008 in full: the interleaving of a paused holder and a second writer is explained in prose and one multi-select recognition question. No worked interleaving, no open question, no code exercise and no incident in the modules read. Other modules (redis-caching locks, system-design, designs) mention fencing but were not read.",
+    "evidence": "Read the lesson coordination segment and question distsys-consensus-008 in full: the interleaving of a paused holder and a second writer is explained in prose and one multi-select recognition question. No worked interleaving, no open question, no code exercise and no incident in the modules read. Other modules (redis-caching locks, system-design, designs) mention fencing but were not read.\n\nPart 7B audit baseline (2026-12-12): Narrowing: the claim that no open question exists is outdated, because design-job-scheduler (two-owners injection) and design-interest-accrual-engine now carry open lease and fencing injections and question:redis-locks-002 reads a GC-pause timeline. What is still missing is a worked implementation, independent recall and an exercise (B, C, E). Lease content in the coordination lesson is one paragraph with no lease worked interleaving (the lesson's worked example is R/W quorums); distsys-consensus-008 is the only mapped assessment and is a closed multi-select, and redis-locks-001 (fill-blanks) and redis-locks-002 (logs-metrics, closed) exist but are not mapped to C-DIST-LEASES-FENCING. Open treatment exists only inside designs (design-job-scheduler two-owners, design-interest-accrual-engine returning worker), and no executable exercise implements a storage-side token check. Keep: add a lease-pause worked example and a code exercise (stale-token rejection) in the lesson or a new lesson; map redis-locks-002 (D,F) and the design injections now so that F and H are not claimed missing.",
     "inspected": [
       "lesson:distributed-replication-consistency-and-coordination",
       "question:distsys-consensus-008",
@@ -41,7 +41,13 @@
     "verification": "Run the exercise tests including a stale-token case; check claims against the Kleppmann and Chubby sources already used by the lesson.",
     "complexity": "small",
     "limitations": "Other modules may already add practice; reconcile with their audit before building.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "lesson:distributed-leases-and-fencing",
+      "exercise:exercise-py-lease-fencing",
+      "question:distsys-consensus-010"
+    ],
+    "statusNote": "P7B.1 delivered the lesson (PostgreSQL fenced-row worked example), the Python exercise on an injected clock where the learner writes the grant and the storage-side check, and an open transfer question. C-DIST-LEASES-FENCING B rises to taught, E to implementation, D to assessed and H to introduced. Remaining: C (independent recall) is not credited, because no item asks for recall without an application; the exercise has no real lease service or concurrency; F stays introduced and GAP-INCIDENT-LEASE-FENCING stays confirmed."
   },
   {
     "phase": "7D",
@@ -184,7 +190,7 @@
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "withdrawn",
     "dependsOn": [],
     "id": "GAP-MSG-CONSUMER-GROUP-DIAGNOSIS",
     "title": "Consumer group rebalance and lag diagnosis is recognition-only in the question modules",
@@ -205,7 +211,7 @@
       "I",
       "F"
     ],
-    "evidence": "Read all consumer questions at excerpt level: single choice, line-select, matching, ordering and fill-blanks only; the competency is titled diagnose, yet no question gives rebalance logs or lag metrics to interpret and no open question asks for a written diagnosis. The incident could close the F dimension but was outside this audit.",
+    "evidence": "Read all consumer questions at excerpt level: single choice, line-select, matching, ordering and fill-blanks only; the competency is titled diagnose, yet no question gives rebalance logs or lag metrics to interpret and no open question asks for a written diagnosis. The incident could close the F dimension but was outside this audit.\n\nPart 7B audit baseline: incident-kafka-rebalance-loop already meets the acceptance (consumer-group diagnosis from logs and metrics, graded mitigations), and kafka-consumers-008 and -003 add closed diagnosis items. The remaining weakness (no lab block, recovery signals or postmortem) is tracked by GAP-INCIDENT-BASIC-NOT-ENRICHED.",
     "inspected": [
       "question:kafka-consumers-002",
       "question:kafka-consumers-004",
@@ -226,11 +232,12 @@
     "verification": "Rubric reviewed against Kafka consumer configuration docs.",
     "complexity": "small",
     "limitations": "Re-assess after the incident audit.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "statusNote": "Part 7B audit baseline: incident-kafka-rebalance-loop already meets the acceptance (consumer-group diagnosis from logs and metrics, graded mitigations), and kafka-consumers-008 and -003 add closed diagnosis items. The remaining weakness (no lab block, recovery signals or postmortem) is tracked by GAP-INCIDENT-BASIC-NOT-ENRICHED."
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-MSG-SCHEMA-EVOLUTION-CDC",
     "title": "Event schema evolution and CDC coupling are recognition-only",
@@ -254,7 +261,7 @@
       "G",
       "I"
     ],
-    "evidence": "Read kafka-operations-001 and the primer: compatibility modes and deployment order are explained, but there is no written exercise to classify a change and sequence producer and consumer rollout, no worked example, and nothing on what raw-table CDC couples consumers to. The previously reported schema evolution gap is confirmed as partial: taught for Avro compatibility, missing for CDC coupling and rollout planning.",
+    "evidence": "Read kafka-operations-001 and the primer: compatibility modes and deployment order are explained, but there is no written exercise to classify a change and sequence producer and consumer rollout, no worked example, and nothing on what raw-table CDC couples consumers to. The previously reported schema evolution gap is confirmed as partial: taught for Avro compatibility, missing for CDC coupling and rollout planning.\n\nPart 7B audit baseline (2026-12-12): Learner-facing teaching of CDC coupling is still absent: the primer (kafka/ecosystem-operations) gives compatibility modes and Debezium but says nothing about what raw-table capture couples consumers to, and kafka-operations-001, kafka-operations-005 and networking-api-002 are closed items with no written classify-and-sequence exercise. The only graded material is design-monolith-migration (injection captured-table-changed, rubric contract/stop-not-skip/expand-contract/events-not-tables) and design-event-driven-ecommerce (compat-mode rubric and breaking-schema injection), so G is practised but A, B and I remain thin. Narrow the missing list to A, B, I (and C): extend the primer and add a written exercise; drop G.",
     "inspected": [
       "question:kafka-operations-001",
       "question:kafka-operations-005",
@@ -271,11 +278,17 @@
     "acceptance": "Learner classifies changes as backward, forward or breaking and justifies rollout order and CDC coupling risk.",
     "verification": "Check against Confluent compatibility docs and Debezium outbox docs.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "lesson:messaging-schema-evolution",
+      "concept:schema-evolution",
+      "question:kafka-operations-009"
+    ],
+    "statusNote": "P7B.1 delivered the concept, the lesson (real Avro resolution runs, a unit change that deserializes cleanly) and an open question. C-MSG-CDC-SCHEMA-EVOLUTION A and B rise to taught and D to assessed. Remaining: no Kafka broker or schema registry was run, so registry compatibility checks are described, not observed; Protobuf and JSON Schema are not shown; CDC is explanation only with no assessment; I stays missing; the schema-evolution incident (P7B.5, GAP-INCIDENT-SCHEMA-EVOLUTION) stays confirmed."
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-MSG-REPLAY-REPROCESSING",
     "title": "Replay and reprocessing after a consumer defect are barely taught",
@@ -298,7 +311,7 @@
       "G",
       "H"
     ],
-    "evidence": "Searched the Kafka and RabbitMQ modules and primers: no question or lesson walks through resetting offsets, stopping consumers, side effects on downstream systems, retention limits or reprocessing into a fresh target. The observable (reprocess a day of events without double charging) has no direct assessment.",
+    "evidence": "Searched the Kafka and RabbitMQ modules and primers: no question or lesson walks through resetting offsets, stopping consumers, side effects on downstream systems, retention limits or reprocessing into a fresh target. The observable (reprocess a day of events without double charging) has no direct assessment.\n\nPart 7B audit baseline (2026-12-12): Still no worked replay procedure or primer beyond one bullet in primer kafka/ecosystem-operations. Partial coverage found since the original audit: kafka-operations-002 follow-up (30-day read-model rebuild: new consumer group or reset by timestamp, idempotency, suppress side effects, rate limit), design-event-driven-ecommerce (failure rubric 'rebuild', numeric 90-day replay step = 32.4 h) and design-monolith-migration (replay rubric), plus rabbitmq-models-003 for the queue-versus-log decision. All are reasoning or follow-up level; nothing walks through stopping consumers, resetting offsets, verifying with --dry-run, or throttling downstream, and ch-replay/ch-dlq are untested challenges. Narrow the missing list to A, B and an independent written scenario (C/D); G is now partly covered by the designs.",
     "inspected": [
       "primer:kafka/ecosystem-operations",
       "question:kafka-operations-003",
@@ -316,11 +329,16 @@
     "acceptance": "Learner describes offset reset, retention constraint, idempotency and downstream throttling for a concrete bug.",
     "verification": "Check against Kafka consumer-groups CLI and retention documentation.",
     "complexity": "small",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "delivered": [
+      "lesson:messaging-schema-evolution",
+      "question:kafka-operations-009"
+    ],
+    "statusNote": "P7B.1 delivered a worked replay example (window, idempotent upsert, suppressed side effects, previewed offset reset, independent check) in the schema-evolution lesson and the 30-day rebuild strand of an open question. No C-MSG-REPLAY-RECOVERY state changes. Remaining: the commands were not run against a broker; the se-replay objective has no dedicated assessment; the replay decision in the schema incident is P7B.5 (GAP-INCIDENT-SCHEMA-EVOLUTION stays confirmed)."
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-NET-DIAGNOSIS-EVIDENCE",
     "title": "Network failure diagnosis lacks evidence-reading practice with real tool output",
@@ -346,7 +364,7 @@
       "H",
       "I"
     ],
-    "evidence": "Read all 23 transport-protocols questions at excerpt level: none shows dig, ss, curl -v or tcpdump output, a socket-state summary or a certificate error to interpret; diagnosis is by narrative symptoms. The lesson teaches the tools but nothing assesses interpretation. Incident coverage (pool exhaustion, retry storm) not read.",
+    "evidence": "Read all 23 transport-protocols questions at excerpt level: none shows dig, ss, curl -v or tcpdump output, a socket-state summary or a certificate error to interpret; diagnosis is by narrative symptoms. The lesson teaches the tools but nothing assesses interpretation. Incident coverage (pool exhaustion, retry storm) not read. Part 7B baseline (full read): Confirmed. Full read of the transport questions, the Linux shell lesson, the request-lifecycle visualizer and the incidents. dig, ss, curl -I and tcpdump are named and matched to layers, ss -s appears once and openssl s_client is only named. No resource shows or asks the learner to interpret tool output; curl -v, curl -w timing and packet captures are absent. Diagnosis is by logs, tables and narrative. The hikari-pool-exhaustion and retry-storm-cascade incidents contain timeout and slow-dependency reasoning, not layered network evidence.",
     "inspected": [
       "lesson:linux-shell-files-and-host-tools",
       "question:networking-transport-003",
@@ -366,11 +384,21 @@
     "verification": "Capture outputs from a reproduced lab and check commands against man pages.",
     "complexity": "medium",
     "limitations": "Depends on the incident audit; the diagnostics lesson belongs to another family.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "statusNote": "P7B.1 delivered the concept, a lesson with dig, ss, curl -v, tcpdump and nginx output from one local run, and five questions that read that kind of evidence (four closed, one open triage). C-NET-NETWORK-FAILURE-DIAGNOSIS A rises to taught, D and F to assessed, B to introduced. Remaining: DNS and TCP F stay introduced because each rests on one closed item; G, H and I are not delivered; NAT idle timeout, MTU, asymmetric routing and partial loss were not reproduced; GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS is unchanged and is not closed by this prerequisite.",
+    "delivered": [
+      "lesson:networking-failure-diagnosis-and-tls",
+      "concept:network-failure-diagnosis",
+      "question:networking-transport-024",
+      "question:networking-transport-025",
+      "question:networking-transport-026",
+      "question:networking-transport-027",
+      "question:networking-transport-028"
+    ]
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-NET-TLS-CERT-MTLS",
     "title": "Certificate failures and mutual TLS are not assessed with realistic evidence",
@@ -391,7 +419,7 @@
       "F",
       "G"
     ],
-    "evidence": "Read networking-transport-001, 013 and 014 and the primer: no mutual TLS content in the networking modules, no certificate chain or SAN details to inspect, no expiry or rotation scenario. Mutual TLS appears only in the security primer, which was not read.",
+    "evidence": "Read networking-transport-001, 013 and 014 and the primer: no mutual TLS content in the networking modules, no certificate chain or SAN details to inspect, no expiry or rotation scenario. Mutual TLS appears only in the security primer, which was not read. Part 7B baseline (full read): Confirmed. Questions 001, 013 and 014 and the primer cover chain, SAN, trust store, expiry, SNI and termination placement. No mutual TLS, certificate rotation or reload, revocation, Java trust store or keytool content exists. openssl s_client is named twice without usage. Question 014 is symptom-to-cause matching, so its diagnosis dimension is recognition level.",
     "inspected": [
       "question:networking-transport-001",
       "question:networking-transport-013",
@@ -409,7 +437,12 @@
     "verification": "Reproduce the errors locally and check against RFC 8446 and openssl docs.",
     "complexity": "small",
     "limitations": "Security family may already cover mutual TLS.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "statusNote": "P7B.1 delivered a worked example on real curl and openssl s_client output from a local CA (untrusted issuer, name not in the SAN, expired certificate, required client certificate) and one closed mutual-TLS question. C-NET-TLS-TRUST B rises to taught. Remaining: D and F stay introduced (one assessed item); G is not delivered; a missing intermediate certificate, certificate revocation and a NAT idle timeout were not reproduced.",
+    "delivered": [
+      "lesson:networking-failure-diagnosis-and-tls",
+      "question:networking-transport-028"
+    ]
   },
   {
     "phase": "7A",
@@ -497,7 +530,7 @@
   },
   {
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
     "id": "GAP-NET-POOL-METRICS",
     "title": "Connection and thread pool sizing across tiers is not practised with metrics",
@@ -517,7 +550,7 @@
       "G",
       "I"
     ],
-    "evidence": "Questions on pooling are scenario recognition or Little-law numerics; none presents pool metrics (active, pending, timeouts) across client, proxy and server and asks for consistent sizes and idle timeouts, and no open question exists.",
+    "evidence": "Questions on pooling are scenario recognition or Little-law numerics; none presents pool metrics (active, pending, timeouts) across client, proxy and server and asks for consistent sizes and idle timeouts, and no open question exists. Part 7B baseline (full read): Confirmed but narrowed. Incident exhibits do show pool metrics: hikari-pool-exhaustion (active, pending 143 to 174, 30 s wait, idle-in-transaction sessions), hibernate-n-plus-one (app-metrics exhibit) and redis-cache-stampede (total, active, idle, waiting). The lesson has one bullet on pool wait and pending counts. The gap that remains is that no question asks the learner to read the gauges across client, proxy and server and choose consistent sizes and idle timeouts, and none covers maxLifetime, validation or leak detection. distsys-resilience-007 and -011 concern thread pools and accept queues, not connection pools.",
     "inspected": [
       "lesson:the-life-of-a-request",
       "visualizer:request-lifecycle",
@@ -536,7 +569,13 @@
     "verification": "Check numbers with Little law; review against HikariCP and Envoy documentation.",
     "complexity": "small",
     "limitations": "Re-assess after the incident audit.",
-    "confidence": "sampled"
+    "confidence": "sampled",
+    "statusNote": "P7B.1 delivered an open connection-budget question (pods, rollouts, autoscaler maximum, PgBouncer, NAT idle timeout versus Hikari idle behaviour) and a closed pool-borrow-timeout question. C-NET-POOLING-CAPACITY G rises to assessed. Remaining: the narrowed gap asks for a question that uses the enriched Hikari incident metrics, which is P7B.3; no pool dashboards from several tiers; C and I are not delivered.",
+    "delivered": [
+      "question:databases-ops-015",
+      "question:networking-transport-026",
+      "lesson:networking-failure-diagnosis-and-tls"
+    ]
   },
   {
     "phase": "backlog",

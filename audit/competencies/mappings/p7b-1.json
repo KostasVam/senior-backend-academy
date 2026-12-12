@@ -1,0 +1,371 @@
+[
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "lesson:concurrency-thread-dump-diagnosis",
+    "dimensions": ["A", "B"],
+    "teaches": "Reads real jstack and jcmd dumps for a lock-ordering deadlock (printed cycle, identical dumps), contention and starvation (same owner, flat waiter CPU, lopsided progress counters), and compares successive dumps before restarting.",
+    "mode": "guided",
+    "limits": "Dumps and counters are real JDK 21.0.5 output from small single-purpose programs captured on Windows; real services show several states at once. Virtual-thread dumps (jcmd Thread.dump_to_file) are named but not shown; livelock is named but not shown. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-locks-050",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads two dumps and the exporter and reader counters of a report cache and decides it is starvation, not deadlock or contention, then picks a fix that removes the slow work from the lock.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. Starvation only; the learner does not capture dumps or write the comparison.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-DEADLOCK-DIAGNOSIS",
+    "resource": "question:concurrency-executors-050",
+    "dimensions": ["D", "F"],
+    "teaches": "Recognises from dumps with no deadlock section, frozen completed counters and workers parked in Future.get inside their own pool that the cycle runs through the executor queue, which the JVM does not report.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. Does not cover a deadlock between monitors that the JVM prints, or livelock.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "lesson:concurrency-thread-dump-diagnosis",
+    "dimensions": ["A", "B"],
+    "teaches": "Worked examples that separate blocking I/O (RUNNABLE, cpu flat), executor saturation (all workers in the slow call, full queue, rising rejections), queued work, same-pool wait and Hikari connection-pool exhaustion using dumps plus pool and executor counters.",
+    "mode": "guided",
+    "limits": "Dumps and counters are real JDK 21.0.5 output from small single-purpose programs captured on Windows; real services show several states at once. Virtual-thread dumps (jcmd Thread.dump_to_file) are named but not shown; livelock is named but not shown. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-executors-050",
+    "dimensions": ["D", "F"],
+    "teaches": "Diagnoses an order pool whose workers all wait on futures of the same pool from dump frames and counters.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-executors-051",
+    "dimensions": ["D", "F"],
+    "teaches": "Plans what evidence to capture (several dumps seconds apart, pool and connection metrics, how to stop the liveness probe from erasing it) in a service with three pools before the platform restarts the pod.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. A written plan; nothing is captured or run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "lesson:concurrency-thread-dump-diagnosis",
+    "dimensions": ["B"],
+    "teaches": "Worked examples of saturation, queued work and same-pool wait, each tied to executor active count, queue depth and rejections.",
+    "mode": "guided",
+    "limits": "Diagnosis-focused: sizing arithmetic is not taught here. Dumps and counters are real JDK 21.0.5 output from small single-purpose programs captured on Windows; real services show several states at once. Virtual-thread dumps (jcmd Thread.dump_to_file) are named but not shown; livelock is named but not shown. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-050",
+    "dimensions": ["D", "F"],
+    "teaches": "Identifies a same-pool wait and why a larger pool is not the fix.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-EXECUTORS-AND-SIZING",
+    "resource": "question:concurrency-executors-051",
+    "dimensions": ["D", "F"],
+    "teaches": "Plans the capture of pool and executor evidence under a liveness-probe deadline.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "lesson:spring-startup-failure-diagnosis",
+    "dimensions": ["A", "B"],
+    "teaches": "Reads real Spring Boot 4.2.0 APPLICATION FAILED TO START output for a constructor cycle, a missing conditional bean and a Duration that does not bind, and shows that @Lazy and allow-circular-references hide the cause.",
+    "mode": "guided",
+    "limits": "Three failure types in a spring-boot-starter application only; no web or data auto-configuration, scopes, parent contexts or AOT. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-050",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads a real cycle report and chooses the fix that removes the cycle rather than @Lazy or allow-circular-references.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-FWK-DI-CONTAINER-LIFECYCLE",
+    "resource": "question:spring-container-051",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads a NoSuchBeanDefinitionException for a bean switched off by @ConditionalOnProperty and finds the cause in the configuration, not the wiring.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. No item on the property-binding failure and none that reads a --debug conditions report.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "lesson:distributed-leases-and-fencing",
+    "dimensions": ["A", "B"],
+    "teaches": "Explains why renewal and an ownership check before the write cannot stop a paused owner, and fences a settlement row in PostgreSQL with a token column and a conditional update, with an idempotency key for the email.",
+    "mode": "guided",
+    "limits": "Fictional system; the timeline is illustrative and was not run against a lease service. Consensus inside the lease service is assumed. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "exercise:exercise-py-lease-fencing",
+    "dimensions": ["D", "E"],
+    "teaches": "Learner writes acquire (token incremented on every grant), the store-side check that rejects a lower token than one already accepted, and an optional pre-send check, against fixed scripts for a paused, renewed, restarted and skipped owner on a virtual clock.",
+    "mode": "independent",
+    "limits": "Python on an injected clock and dictionaries: no real lease service, database or network. The atomicity of check and write is a single function call here, so concurrency is not exercised.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "question:distsys-consensus-010",
+    "dimensions": ["D", "G", "H"],
+    "teaches": "Explains the pause between check and write, rejects renewal as a fix, and proposes a fence at the resource plus an idempotency key per business operation for an object-store file and a payout API that cannot check tokens.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. Transfer is to two resource types in one scenario; no incident or production evidence.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "lesson:messaging-schema-evolution",
+    "dimensions": ["A", "B"],
+    "teaches": "Backward, forward and full compatibility with the rollout order each implies; real Avro resolution runs showing which reader reads which writer; a unit change that deserializes cleanly and corrupts totals; outbox events versus raw table CDC.",
+    "mode": "guided",
+    "limits": "No Kafka broker or schema registry was run; only Avro and plain JSON, with Protobuf, JSON Schema, aliases, unions and logical types left out. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "concept:schema-evolution",
+    "dimensions": ["A"],
+    "teaches": "Registry concept with objectives se-compat-modes, se-semantic, se-replay and se-cdc, linked to the lesson.",
+    "mode": "guided",
+    "limits": "Summary and objectives only; the teaching is in the lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CDC-SCHEMA-EVOLUTION",
+    "resource": "question:kafka-operations-009",
+    "dimensions": ["D", "G"],
+    "teaches": "Separates representation compatibility from meaning compatibility for a fee field whose meaning changed, and fixes the contract by adding a field or event version instead of changing meaning.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. No registry or broker involved; CDC is not assessed.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "lesson:messaging-schema-evolution",
+    "dimensions": ["B"],
+    "teaches": "Worked repair of a read model after a unit change: replay window from the first bad event, idempotent upsert by order id, side effects suppressed, offset reset previewed before execution, rebuilt total checked against an independent one.",
+    "mode": "guided",
+    "limits": "The commands are illustrative and were not run against a broker. Replay is one worked example inside a schema lesson; the se-replay objective has no dedicated assessment.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-REPLAY-RECOVERY",
+    "resource": "question:kafka-operations-009",
+    "dimensions": ["D", "G"],
+    "teaches": "The 30-day rebuild part of the question: idempotent consumer before replay, suppressed side effects, offset reset procedure, retention check, throttling and an independent check.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. Replay is one rubric strand of a question about contract meaning; not a dedicated replay assessment.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "lesson:databases-backup-and-pitr",
+    "dimensions": ["A", "B"],
+    "teaches": "Logical versus physical backups, why a replica is not a backup, how PITR works on PostgreSQL 17 (base backup, restore_command, recovery target, recovery.signal, new timeline), RPO and RTO as arithmetic, and restore verification with business invariants, shown on a real run.",
+    "mode": "guided",
+    "limits": "The restore used a time target only: no LSN or xid target and no replica. The run was one local container pair; file-system snapshots are not covered. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "concept:database-backup-recovery",
+    "dimensions": ["A"],
+    "teaches": "Registry concept with objectives dbr-kinds, dbr-pitr, dbr-rpo-rto and dbr-verify, linked to the lesson.",
+    "mode": "guided",
+    "limits": "Summary and objectives only; the teaching is in the lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:databases-ops-013",
+    "dimensions": ["D", "G"],
+    "teaches": "Rules out replicas as a source after a DELETE that every replica applied, restores to just before the mistake in a separate environment, copies rows back rather than rolling production back, verifies with business checks and estimates the time.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. A written plan; the learner runs no restore.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-RECOVERY-BACKUP",
+    "resource": "question:databases-ops-014",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads the log of a point-in-time recovery (target, stop before commit, new timeline) and decides what the restored server contains.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. One item; reads a log, does not run a restore.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "lesson:networking-failure-diagnosis-and-tls",
+    "dimensions": ["A", "B"],
+    "teaches": "Finds the first failing step (borrow, resolve, connect, TLS, send, wait) from curl, dig, ss, tcpdump and nginx output observed in one local run, using timing and socket state before logs; TLS worked example on a local CA.",
+    "mode": "guided",
+    "limits": "Local containers only. NAT idle timeout, MTU, asymmetric routing, partial loss, IPv6, QUIC and HTTP/2 are not reproduced. The worked example is TLS; the other layers are explanation with observed exhibits, so B is limited. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "concept:network-failure-diagnosis",
+    "dimensions": ["A"],
+    "teaches": "Registry concept with objectives nfd-layer-evidence, nfd-client-side and nfd-triage, linked to the lesson.",
+    "mode": "guided",
+    "limits": "Summary and objectives only; the teaching is in the lesson.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-024",
+    "dimensions": ["D", "F"],
+    "teaches": "Tells NXDOMAIN from SERVFAIL for two names that both print \"Could not resolve host\" from dig output.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-025",
+    "dimensions": ["D", "F"],
+    "teaches": "Tells a refused connection from a dropped one from curl, ss and tcpdump output.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-026",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads failures at exactly one second with no new connections as a pool borrow timeout, not a network fault.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-027",
+    "dimensions": ["D", "F"],
+    "teaches": "Narrows a vague \"the call fails\" with a 30 percent failure rate to one layer using an observation per layer, failure durations, instance comparison and no blind changes.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. A written plan; no tool is run.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-NETWORK-FAILURE-DIAGNOSIS",
+    "resource": "question:networking-transport-028",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads an HTTP 400 from a mutual-TLS endpoint and places the failure at the TLS termination point.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "lesson:networking-failure-diagnosis-and-tls",
+    "dimensions": ["A"],
+    "teaches": "Resolution failures by dig status (NXDOMAIN with SOA, SERVFAIL after resolver timeouts, no servers reached).",
+    "mode": "guided",
+    "limits": "Explanation with observed output, no worked example; negative caching and runtime DNS caches are not covered.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-DNS-RESOLUTION",
+    "resource": "question:networking-transport-024",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads dig output to separate a missing name from a resolver failure.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. The only DNS diagnosis item.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "lesson:networking-failure-diagnosis-and-tls",
+    "dimensions": ["A"],
+    "teaches": "Refused (reset within microseconds) versus dropped (SYN-SENT, retransmitted SYNs, connect timeout) from curl -v, ss and tcpdump.",
+    "mode": "guided",
+    "limits": "Explanation with observed output, no worked example; MTU, asymmetric routing and partial loss are not reproduced.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TCP-BEHAVIOUR",
+    "resource": "question:networking-transport-025",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads curl, ss and tcpdump output to tell refused from dropped.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. The only TCP diagnosis item.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "lesson:networking-failure-diagnosis-and-tls",
+    "dimensions": ["A", "B"],
+    "teaches": "Worked example on four local-CA failures from curl and openssl s_client: untrusted issuer (verify 20), name not in the SAN (62), expired certificate (10) and a required client certificate, with where TLS terminates.",
+    "mode": "guided",
+    "limits": "Not reproduced: NAT idle timeout, a missing intermediate certificate and certificate revocation (OCSP, CRL). Throwaway local CA only. Lesson credit is limited to A and B.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-TLS-TRUST",
+    "resource": "question:networking-transport-028",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads an HTTP 400 from nginx over mutual TLS and identifies the missing client certificate.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. The only TLS diagnosis item.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "lesson:networking-failure-diagnosis-and-tls",
+    "dimensions": ["A"],
+    "teaches": "Pool saturation signature: borrow timeout at the pool, only pooled connections ESTAB, no SYN-SENT.",
+    "mode": "guided",
+    "limits": "One row and one section of a diagnosis lesson; no sizing.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "lesson:concurrency-thread-dump-diagnosis",
+    "dimensions": ["B"],
+    "teaches": "Worked example of threads parked in Hikari getConnection with pool counters at maximum, holders found in their frames, and why raising maximumPoolSize does not help.",
+    "mode": "guided",
+    "limits": "HikariCP 7.1.0 with a simulated slow remote call; no metrics dashboard from several tiers.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:networking-transport-026",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads failures at exactly the borrow timeout as pool exhaustion.",
+    "mode": "independent",
+    "limits": "Closed single-choice question (auto-graded) on an exhibit: recognition of the right reading, not a diagnosis written by the learner. ",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-NET-POOLING-CAPACITY",
+    "resource": "question:databases-ops-015",
+    "dimensions": ["D", "G"],
+    "teaches": "Derives a connection budget across pods, rollouts and the autoscaler maximum (169 usable), a per-pod cap, Little's law demand, PgBouncer transaction mode and its costs, and a pool whose idle connections outlive a NAT idle timeout.",
+    "mode": "independent",
+    "limits": "Open question self-assessed against a rubric; no model grader. Arithmetic and reasoning only; no pool dashboards from three tiers and no enriched Hikari incident yet (P7B.3).",
+    "confidence": "semantic"
+  }
+]

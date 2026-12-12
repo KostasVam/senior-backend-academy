@@ -1101,4 +1101,278 @@ export default defineQuestions('databases', 'internals-operations', [
       fingerprint: '56a03a39396f061d',
     },
   },
+  {
+    id: 'databases-ops-013',
+    tags: ['backup', 'pitr', 'wal-archiving', 'restore-verification', 'rpo-rto', 'postgresql'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Recovering rows that a mistaken DELETE removed everywhere',
+    prompt:
+      'A billing service runs on PostgreSQL 17 with one primary and two streaming replicas. Backups: a `pg_basebackup` every night at 02:00 to object storage, and continuous WAL archiving with `archive_timeout = 60s`. Base backups and WAL are kept for 7 days. The database is 400 GB.\n\nAt 10:42:15 an operator runs a maintenance script whose `DELETE FROM invoice_line WHERE ...` has a broken condition and removes 1.2 million rows. Both replicas applied it within a second. The service keeps taking new invoices; the mistake is noticed at 11:05.\n\nIn the last restore drill the team measured about 250 MB/s to restore a base backup and about 100 MB/s of WAL replay. About 30 GB of WAL has been written since 02:00.\n\nDescribe how you would get the deleted rows back, how long it will take, how you will know the result is right, and what you would change afterwards.',
+    rubric: [
+      { id: 'not-replicas', text: 'Rules out the replicas and failover as a source: they applied the DELETE too, so promoting one changes nothing', weight: 2, level: 'must' },
+      { id: 'pitr', text: 'Restores the 02:00 base backup and replays archived WAL through restore_command to a target just before the DELETE (recovery_target_time before 10:42:15, or a recovery_target_lsn or recovery_target_xid found for the DELETE), with recovery.signal, and expects the restored server to start a new timeline', weight: 3, level: 'must' },
+      { id: 'separate', text: 'Restores into a separate environment while production keeps running, and makes sure the restored server cannot archive into the production WAL archive or be reached by the application', weight: 3, level: 'must' },
+      { id: 'merge', text: 'Does not roll production back, because it took writes after 10:42; copies the deleted rows from the restored copy (a pg_dump of the table or a filtered COPY) and reconciles them with what changed since, including foreign keys, rows legitimately changed after 10:42, and sequences: a data-only restore carries a setval that can move the production sequence backwards, so reset it to greatest(the production value recorded before the load, max(id)) or leave the sequence out of the restore', weight: 2, level: 'must' },
+      { id: 'verify', text: 'Verifies with business checks rather than "the server starts": counts against known totals, invariants such as invoice totals equal to the sum of their lines, referential checks, and the time of the latest commit present in the copy', weight: 3, level: 'must' },
+      { id: 'estimate', text: 'Estimates the time: about 400,000 MB / 250 MB/s = 1,600 s (27 min) to restore the base backup plus 30,000 MB / 100 MB/s = 300 s (5 min) of replay, before verification and the copy back; and notes that the loss window for the deleted rows is close to zero because the WAL up to the DELETE reaches the archive within 60 s', weight: 2, level: 'senior' },
+      { id: 'improve', text: 'Proposes changes: more frequent or incremental base backups to cut replay time, a delayed replica (recovery_min_apply_delay) for fast recovery from operator mistakes, guarded destructive scripts (expected row counts checked inside a transaction), and timed restore drills', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Proposes promoting a replica or failing over to undo the DELETE',
+      'Restores over the production server and loses the invoices written since 10:42',
+      'Declares success once the restored server accepts connections',
+      'Lets a restored server with archiving enabled write into the production WAL archive',
+    ],
+    explanation:
+      '**Replication is not a backup.** Streaming replicas apply every change the primary makes, the mistake included. Within a second all three servers had lost the rows. Failover protects against losing a server, not against a wrong change.\n\n**Point-in-time recovery.** A base backup is a physical copy of the data directory; archived WAL is the record of every change since. Restoring the 02:00 base backup and replaying the WAL rebuilds the database as it was at any later moment the archive covers. In PostgreSQL 17: copy the base backup into an empty data directory, set `restore_command` (for example `cp /archive/%f %p`, or the tool that fetches from object storage), set a recovery target, create `recovery.signal`, and start the server. With `recovery_target_time` just before 10:42:15 the server replays up to the target and stops before the first commit after it. If the exact transaction is known (from the script log, or by inspecting the WAL with `pg_waldump`), `recovery_target_xid` or `recovery_target_lsn` is more precise than a clock time. With `recovery_target_action = \'promote\'` the copy then leaves recovery on a new timeline: its history diverges from production at the target.\n\n**A separate environment.** The restore runs on another server. It must not archive into the production archive (leave `archive_mode` off or point it elsewhere, and mount the archive read-only), and the application must not be able to reach it.\n\n**Getting the rows back.** Production took new invoices for twenty minutes after the mistake. Rolling production back to 10:42 would lose them, so the usual repair is to copy only the deleted rows from the copy into production: `pg_dump --data-only --table=invoice_line` or a `COPY` of the affected rows, then a reconciliation of anything that changed since (rows re-created by the service, foreign keys to invoices created later, and sequences, because the setval in a data-only dump can move the production sequence backwards; afterwards set it to the greater of its value before the load and max(id)).\n\n**Verifying.** A server that starts proves nothing about the data. Check what the business knows: the number of invoice lines per day around the target, invoice totals that equal the sum of their lines, no orphaned rows, and the latest commit time in the copy just before 10:42:15. A local drill on PostgreSQL 17.2 (docs/verification/part7b/backup-pitr.md) checked exactly this: 700 orders, a balance total of 10,000.00, no orphans, and no row from after the target.\n\n**Time.** 400,000 MB / 250 MB/s = 1,600 s, about 27 minutes, for the base backup; 30,000 MB / 100 MB/s = 300 s, 5 minutes, of replay. Add fetching the archive, verification and the copy back: under an hour if the drill numbers hold. The rows themselves are recoverable to within seconds of the mistake, because the WAL that contains them is archived within `archive_timeout`.\n\n**Afterwards.** Take base backups more often (or incremental backups, available from PostgreSQL 17) so that less WAL must be replayed; consider a delayed replica (`recovery_min_apply_delay`) that gives a window to stop replay before a mistake is applied; run destructive scripts inside a transaction that checks the affected row count before committing; time restore drills regularly.',
+    productionImplications:
+      'Write the recovery runbook before it is needed: where the base backups and WAL are, how to fetch them, which restore_command to use, who decides the target, and which invariant queries prove the copy is right. Time it in drills; the restore time measured in a drill is the only honest RTO. Keep the restored copy away from production writes and from the production archive.',
+    misconceptions: [
+      {
+        claim: 'Two replicas mean the data is backed up.',
+        correction: 'Replicas copy every change, including a mistaken DELETE or DROP TABLE, within seconds. Only a backup with history, such as a base backup plus archived WAL, can return to the moment before the mistake.',
+      },
+      {
+        claim: 'The restore succeeded because the server came up.',
+        correction: 'A server can start from a backup that is missing data. Success is shown by checks against known business facts: counts, totals and invariants, and the time of the latest commit present.',
+      },
+    ],
+    modelAnswer:
+      'The replicas are no help: they applied the DELETE within a second, so promoting one changes nothing. What I need is point-in-time recovery from the 02:00 base backup plus the archived WAL.\n\nI would restore on a separate server: copy the base backup into an empty data directory, set restore_command to fetch WAL from the archive, set the recovery target just before 10:42:15, or better the transaction id or LSN of the DELETE if I can find it in the script log or with pg_waldump, create recovery.signal and start it. It replays up to the target, stops before the DELETE commits and, once promoted, runs on a new timeline. It must not archive into the production archive, and nothing in production should be able to connect to it.\n\nTiming: about 400 GB at 250 MB per second is 1,600 seconds, roughly 27 minutes, plus 30 GB of WAL at 100 MB per second, five minutes. With fetching and checks, under an hour.\n\nI would not roll production back, because it has taken twenty minutes of new invoices. Instead I copy the deleted invoice lines out of the restored copy with pg_dump of that table or a filtered COPY, load them into production and reconcile anything changed since. Before that I verify the copy against business facts: lines per day, invoice totals equal to their lines, no orphans, and a latest commit just before the target.\n\nAfterwards: more frequent or incremental base backups to cut replay time, perhaps a delayed replica for operator mistakes, destructive scripts that check the affected row count before committing, and regular timed restore drills.',
+    followUps: [
+      {
+        prompt: 'The script log does not show the exact time of the DELETE, only "about 10:42". How do you pick a safe recovery target?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Inspect the WAL around 10:42 with pg_waldump to find the transaction that deleted many invoice_line rows, then use recovery_target_xid (or its LSN) with recovery_target_inclusive = false',
+          'Or restore with a conservative earlier time and pause (recovery_target_action = pause), inspect, and move the target forward if needed',
+          'Each attempt needs a fresh copy of the base backup, because a promoted copy has left recovery',
+        ],
+        modelAnswer:
+          'I would find the transaction rather than guess the time: pg_waldump over the WAL segments around 10:42 shows the transaction with a large number of deletes on invoice_line, and its transaction id or LSN becomes the target, excluding it. Without that, I would recover with recovery_target_action set to pause at a conservative time, inspect the data read-only, and if the target is too early, start again from a fresh copy of the base backup with a later target. Once a copy has been promoted it cannot continue recovery, so I keep the base backup untouched.',
+      },
+    ],
+    prerequisites: ['Write-ahead log', 'Streaming replication', 'RPO and RTO'],
+    versions: [
+      { tech: 'PostgreSQL', range: '12+', note: 'recovery.signal and recovery settings in postgresql.conf since 12; incremental base backups (pg_basebackup --incremental, pg_combinebackup) since 17. The restore drill ran on 17.2.' },
+    ],
+    references: [
+      { title: 'PostgreSQL 17 documentation: Continuous Archiving and Point-in-Time Recovery (PITR)', url: 'https://www.postgresql.org/docs/17/continuous-archiving.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Recovery Target settings', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html#RUNTIME-CONFIG-WAL-RECOVERY-TARGET', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: pg_dump', url: 'https://www.postgresql.org/docs/17/app-pgdump.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Standby server settings (recovery_min_apply_delay)', url: 'https://www.postgresql.org/docs/17/runtime-config-replication.html#RUNTIME-CONFIG-REPLICATION-STANDBY', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: pg_waldump', url: 'https://www.postgresql.org/docs/17/pgwaldump.html', kind: 'official' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '8e84635ef86900b6',
+    },
+  },
+  {
+    id: 'databases-ops-014',
+    tags: ['pitr', 'recovery-target', 'timelines', 'restore-verification', 'postgresql'],
+    difficulty: 'intermediate',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'Reading the log of a point-in-time recovery',
+    prompt:
+      'In a local PostgreSQL 17.2 drill a base backup was taken, then 3 transfers and 200 orders were committed. The time 09:22:34.203743 UTC was recorded, and two seconds later `DELETE FROM orders;` ran by mistake. One more order (id 701, amount 99.00) was inserted after that.\n\nThe base backup was restored into a second container with `restore_command = \'cp /archive/%f %p\'`, `recovery_target_time = \'2026-12-12 09:22:34.203743+00\'`, `recovery_target_action = \'promote\'` and a `recovery.signal` file. The exhibits show the restore server\'s log and the verification queries.\n\nWhich statement is correct?',
+    exhibits: [
+      {
+        id: 'restore-log',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'Restore server log, observed in the local run (docs/verification/part7b/backup-pitr.md)',
+        code: code`
+          LOG:  restored log file "000000010000000000000003" from archive
+          LOG:  starting point-in-time recovery to 2026-12-12 09:22:34.203743+00
+          LOG:  redo starts at 0/3000028
+          LOG:  restored log file "000000010000000000000004" from archive
+          LOG:  database system is ready to accept read-only connections
+          LOG:  recovery stopping before commit of transaction 748, time 2026-12-12 09:22:36.547949+00
+          LOG:  redo done at 0/4019AF0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.02 s
+          LOG:  restored log file "000000010000000000000004" from archive
+          LOG:  selected new timeline ID: 2
+          LOG:  archive recovery complete
+          LOG:  database system is ready to accept connections
+        `,
+      },
+      {
+        id: 'checks',
+        kind: 'table',
+        title: 'Verification queries on the restored server, observed in the same run',
+        columns: ['Check', 'Observed'],
+        rows: [
+          ['pg_is_in_recovery()', 'f'],
+          ['timeline of the latest checkpoint', '2'],
+          ['orders: count, sum(amount), max(id)', '700, 9000.00, 700'],
+          ['every orders.created_at <= the target', 't'],
+          ['sum(account.balance), 10 accounts (invariant: 10000.00)', '10000.00'],
+          ['orders with amount 99.00 (order 701)', '0'],
+          ['orders whose account does not exist', '0'],
+        ],
+        caption: 'The base backup itself held 500 orders and unchanged balances; production held 700 orders just before the mistake.',
+      },
+    ],
+    options: [
+      {
+        id: 'stops-before-delete',
+        text: 'Recovery replayed archived WAL and stopped before the commit of transaction 748, the DELETE, then promoted onto timeline 2. Order 701, committed after the target, is missing too and must come from production.',
+        rationale:
+          'Correct. Recovery stops before the first commit after the target, so neither the DELETE nor anything later is applied. The 700 orders and changed balances show that WAL after the base backup was replayed, and the new timeline marks a history that diverges from production at the target.',
+      },
+      {
+        id: 'applied-then-undone',
+        text: 'Transaction 748 was replayed and then undone, which is why the orders are back; every transaction after the target, including order 701, is replayed as well.',
+        rationale:
+          'Recovery does not undo a transaction it has applied, and it applies nothing after the target. "Stopping before commit" means the DELETE never became visible, and the check for order 701 returns 0.',
+      },
+      {
+        id: 'base-only',
+        text: 'Only the base backup was needed: it already contained the 700 orders, and the archive played no part in the result.',
+        rationale:
+          'The base backup was taken before the last 200 orders and the transfers. They are present because segment 000000010000000000000004 was restored from the archive and replayed.',
+      },
+      {
+        id: 'ready-early',
+        text: 'The line "ready to accept read-only connections" shows that the restore was already complete at that point, so the application could safely have been switched over to the copy from then on.',
+        rationale:
+          'At that point the server was still in recovery and only allowed read-only queries; recovery stopped and the server was promoted later. And no copy should receive traffic before the verification queries have been run.',
+      },
+      {
+        id: 'timeline-continues',
+        text: 'Timeline 2 means the copy continues the history of the production primary, so it can archive into the same WAL archive and take over from the primary.',
+        rationale:
+          'A new timeline marks a history that diverges at the target: production went on to commit the DELETE and order 701. The copy must not archive into the production archive; in the drill archive_mode was off and the archive was mounted read-only.',
+      },
+    ],
+    answer: 'stops-before-delete',
+    explanation:
+      'The log shows the steps of point-in-time recovery in PostgreSQL 17. The server fetched segment `...03` (where the base backup starts) and `...04` from the archive through `restore_command`, and replayed them. When it reached the commit record of transaction 748, whose commit time 09:22:36.5 is after the target 09:22:34.2, it stopped before applying it. That transaction was the mistaken DELETE. Nothing after it, including order 701, was applied. With `recovery_target_action = \'promote\'` the server then selected a new timeline, 2, and left recovery, which removes `recovery.signal`.\n\nThe verification table shows why the result can be trusted: 700 orders as just before the mistake (the base backup alone had 500), the balance total equal to the invariant 10,000.00, no orphaned orders, every order created before the target, and no trace of order 701.\n\nTwo consequences. Order 701 is a legitimate write that this copy does not have, so the repair is to copy the deleted orders from the copy into production, not to replace production with the copy. And the copy must not write into the production archive: its timeline 2 history is a different history from production\'s.',
+    productionImplications:
+      'Keep the recovery log of every drill and incident restore: the "recovery stopping before commit" line tells you exactly which transaction was the boundary. Verify with business invariants before any data from the copy reaches production.',
+    modelAnswer:
+      'Recovery replayed the WAL from the archive up to the target and stopped before the commit of transaction 748, the DELETE, because it committed after the target. Nothing later was applied, so order 701 is missing too and has to stay in production. The copy then promoted onto timeline 2, a history that diverges from production at the target, and the checks show 700 orders and the balance invariant intact.',
+    misconceptions: [
+      {
+        claim: 'Recovery to a target time replays everything and then reverts the bad transaction.',
+        correction: 'Recovery applies WAL in order and stops at the target; transactions after it are never applied.',
+      },
+    ],
+    followUps: [
+      {
+        prompt: 'Why would recovery_target_xid = 748 with recovery_target_inclusive = false give the same result here, and when is it better than a time?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'It stops just before transaction 748 commits, which is the DELETE',
+          'Commit times can tie or be uncertain; a transaction id or LSN names the boundary exactly',
+          'The id or LSN is found in logs or with pg_waldump',
+        ],
+        modelAnswer:
+          'Excluding transaction 748 stops recovery just before the DELETE commits, which is the same point. A transaction id or an LSN is better when the clock time is uncertain or several commits share it, because it names the boundary exactly; I would find it in the application or script log or by reading the WAL with pg_waldump.',
+      },
+    ],
+    prerequisites: ['Write-ahead log', 'Base backups'],
+    versions: [{ tech: 'PostgreSQL', range: '12+', note: 'recovery.signal since 12. Log lines observed on 17.2 (docs/verification/part7b/backup-pitr.md).' }],
+    references: [
+      { title: 'PostgreSQL 17 documentation: Continuous Archiving and Point-in-Time Recovery (PITR)', url: 'https://www.postgresql.org/docs/17/continuous-archiving.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Recovery Target settings', url: 'https://www.postgresql.org/docs/17/runtime-config-wal.html#RUNTIME-CONFIG-WAL-RECOVERY-TARGET', kind: 'official' },
+    ],
+    estimatedSeconds: 240,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '32a3c6f4bd2fd5f9',
+    },
+  },
+  {
+    id: 'databases-ops-015',
+    tags: ['connection-pool', 'pgbouncer', 'max-connections', 'idle-timeout', 'nat', 'capacity'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Connection budgets across pods, PgBouncer and a NAT gateway',
+    prompt:
+      '`order-service` runs 6 pods today, each with a HikariCP pool of `maximumPoolSize = 20` and `minimumIdle = 20`. The team plans to run 10 pods, with a horizontal autoscaler allowed to reach 16. Rolling updates use `maxSurge: 25%` (rounded up).\n\nPostgreSQL has `max_connections = 200` and `superuser_reserved_connections = 3`. Other clients hold 28 connections: reporting (2 pods × 10), migrations and admin (5), monitoring (3). At peak the service runs about 3,000 transactions per second, each holding a connection for about 12 ms.\n\nTraffic to the database passes through a NAT gateway that drops flows idle for more than 350 s. Hikari is configured with `idleTimeout = 600000`, `maxLifetime = 1800000` and `keepaliveTime = 0` (disabled). Someone proposes PgBouncer in transaction mode with `default_pool_size = 50`, `reserve_pool_size = 10` and `max_client_conn = 1000`.\n\nWork out whether the plan fits, what you would set, what PgBouncer changes, and what will happen to idle connections at night. Show the arithmetic.',
+    rubric: [
+      { id: 'multiply', text: 'Multiplies pods by pool size in every state, including rollouts and the autoscaler maximum: 10 × 20 = 200, 13 × 20 = 260 during a rollout, up to 20 × 20 = 400 at 16 pods plus surge, against 200 − 3 − 28 = 169 usable connections', weight: 3, level: 'must' },
+      { id: 'per-pod', text: 'Derives a per-pod cap from the worst case (169 // 20 = 8) and checks it against demand with Little\'s law: 3,000 × 0.012 ≈ 36 busy connections, about 3.6 per pod at 10 pods', weight: 2, level: 'must' },
+      { id: 'pgbouncer', text: 'Explains that PgBouncer in transaction mode separates client connections (400 ≤ 1,000) from server connections (at most 50 + 10 = 60, so 91 of 200 in total), and names the costs: session state (SET, session advisory locks, LISTEN, temporary tables) does not survive between transactions, prepared statements need explicit support, and the wait moves into PgBouncer, which must be monitored', weight: 3, level: 'must' },
+      { id: 'idle', text: 'Sees that with minimumIdle equal to maximumPoolSize, idleTimeout never applies, so a connection can stay idle up to maxLifetime (1,800 s), far beyond the NAT gateway\'s 350 s; the gateway drops the flow silently. Accepts either consequence with its mechanism: HikariCP checks a connection idle for more than 500 ms before lending it (isValid, bounded by validationTimeout, 5 s by default) and evicts a dead one, so the usual symptom is borrow delays of seconds or connectionTimeout errors after quiet periods; a long hang until a socket timeout or TCP retransmission gives up applies to a connection that dies mid-query or a pool without a borrow check', weight: 3, level: 'must' },
+      { id: 'idle-fix', text: 'Keeps every idle period below the shortest idle timeout on the path: a keepalive on pooled connections under 350 s (Hikari keepaliveTime or TCP keepalive), a maxLifetime a few seconds shorter than any limit the database or network imposes, and socket or statement timeouts so that a dead flow fails fast', weight: 2, level: 'senior' },
+      { id: 'placement', text: 'Places PgBouncer next to the database (or accounts for the NAT still sitting between the pods and PgBouncer), aligns server_idle_timeout and server_lifetime with the same limits, and makes the connection budget part of autoscaler limits and capacity reviews', weight: 2, level: 'staff' },
+    ],
+    redFlags: [
+      'Raises max_connections to 500 as the fix without considering memory and contention on the database',
+      'Sizes the pool from the normal pod count only, ignoring rollouts and autoscaling',
+      'Treats PgBouncer in transaction mode as transparent to the application',
+      'Assumes idleTimeout retires idle connections in a fixed-size pool',
+    ],
+    explanation:
+      '**The budget.** Usable connections for the service: 200 − 3 reserved − 28 for other clients = **169**. Pods multiply pools: 10 × 20 = 200 already exceeds it; a rollout adds ceil(10 × 0.25) = 3 pods, so 13 × 20 = 260; at the autoscaler maximum, 16 + 4 = 20 pods × 20 = 400. Today\'s 6 pods (120, or 160 during a rollout) fit, which is why the problem has not been seen.\n\n**Per-pod size.** To fit the worst case without a pooler, each pod gets at most 169 // 20 = **8**. Is that enough? By Little\'s law, connections in use = arrival rate × holding time = 3,000/s × 0.012 s ≈ **36** across the fleet, 3.6 per pod at 10 pods, so 8 per pod leaves about twice the average. Bursts and slow queries eat that headroom, so watch pool wait time.\n\n**PgBouncer in transaction mode.** Each pod keeps its pool of 20 client connections to PgBouncer (400 in the worst case, under `max_client_conn = 1000`), and PgBouncer multiplexes them onto at most 50 + 10 = 60 server connections, so the database sees 60 + 28 + 3 = 91 of 200. A server connection is lent to a client only for one transaction, which is the gain and the cost: session state does not survive between transactions. `SET`, session-level advisory locks, `LISTEN`, `WITH HOLD` cursors and temporary tables that outlive a transaction break; protocol-level prepared statements need PgBouncer support to be enabled. Queueing moves from Hikari into PgBouncer (`cl_waiting` in `SHOW POOLS`), which then needs its own alerts. With a pool of 50 against 36 busy on average, the headroom is about 1.4×.\n\n**Idle connections and the NAT.** With `minimumIdle = maximumPoolSize`, Hikari\'s `idleTimeout` never applies: its documentation says it only applies when `minimumIdle` is less than `maximumPoolSize`. At night a connection can stay idle until `maxLifetime`, 1,800 s, more than five times the gateway\'s 350 s. The gateway forgets the flow without telling either end. What happens next depends on when the dead connection is used. HikariCP validates a connection that has been idle for more than 500 ms before handing it out, with `isValid()` bounded by `validationTimeout` (5 s by default), and evicts it if the check fails. So after a quiet night the typical symptom is borrow delays of seconds, or `connectionTimeout` errors when many connections are dead at once and new ones must be opened. A long hang is the exception: when a flow is dropped while a query is running, or in a pool with no check on borrow, packets go into nothing, and without a socket or statement timeout the client waits for TCP to give up, which on Linux with the default `tcp_retries2 = 15` takes about 15 minutes. The fix is to keep traffic on idle connections more often than the shortest idle timeout on the path, for example `keepaliveTime = 120000`, and to set timeouts so that a dead connection fails quickly. The default Linux `tcp_keepalive_time` of 7,200 s is far too long to help on its own. The same applies between PgBouncer and the database if a NAT sits there, through `server_idle_timeout` and `server_lifetime`.\n\nThe arithmetic is checked in docs/verification/part7b/pool-sizing.py.',
+    productionImplications:
+      'Keep a written connection budget per database: every client, its pods at maximum scale and during rollouts, its pool size, and what is left. Review it whenever an autoscaler limit or pool size changes. Find the shortest idle timeout on every network path (NAT gateways, load balancers, firewalls) and keep pooled connections busier than that.',
+    misconceptions: [
+      {
+        claim: 'A bigger pool is always safer.',
+        correction: 'Pools multiply by pods and rollouts; past the database limit, new connections fail, and past the useful concurrency, the database slows down for everyone.',
+      },
+      {
+        claim: 'idleTimeout closes idle connections before the network drops them.',
+        correction: 'In HikariCP it only applies when minimumIdle is below maximumPoolSize. A fixed-size pool keeps idle connections until maxLifetime, so a keepalive is needed to survive NAT and load balancer idle timeouts.',
+      },
+    ],
+    modelAnswer:
+      'First the budget: 200 connections minus 3 reserved minus 28 for the other clients leaves 169 for this service. Ten pods with 20 each is already 200; a rollout with 25 percent surge adds three pods, so 260; at the autoscaler maximum of 16, plus four surge pods, it is 400. Six pods work today only because 160 fits.\n\nWithout a pooler, the worst case of 20 pods allows 8 connections per pod. Little\'s law says 3,000 transactions per second times 12 ms is about 36 connections in use, 3.6 per pod at 10 pods, so 8 per pod is about twice the average; I would watch pool wait time.\n\nPgBouncer in transaction mode lets each pod keep 20 client connections, 400 at most, under the 1,000 limit, while the database sees at most 60 from PgBouncer, 91 in total. The cost is that a server connection belongs to a client only for one transaction, so session settings, session advisory locks, LISTEN and temporary tables break, prepared statements need support, and queueing moves into PgBouncer, which needs monitoring.\n\nThe night problem: with minimum idle equal to the maximum, idle timeout never applies, so connections sit idle up to 30 minutes while the NAT gateway forgets flows after 350 seconds. Hikari checks a connection that has been idle before lending it and throws a dead one away, so in the morning I would expect borrow delays of a few seconds or connection timeouts while the pool reconnects; a connection that dies in the middle of a query can hang much longer, around 15 minutes on Linux, without a socket timeout. I would set a keepalive well under 350 seconds, socket and statement timeouts, and the same limits on PgBouncer\'s server connections if a NAT sits there, and I would put the connection budget into the autoscaler limits.',
+    followUps: [
+      {
+        prompt: 'After adding PgBouncer, p99 latency rises at peak although the database is not busy. What do you look at?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'SHOW POOLS: cl_waiting and maxwait show clients queueing for a server connection',
+          'default_pool_size may be too small for the concurrency, or long transactions hold server connections',
+          'Transactions that stay open across remote calls hold a server connection just as they held a Hikari connection',
+        ],
+        modelAnswer:
+          'I would check whether clients wait inside PgBouncer: SHOW POOLS gives the number of waiting clients and the longest wait. If they wait while the database is idle, either the server pool is too small for the concurrency, or transactions hold server connections for too long, for example by staying open during a remote call. The fix is shorter transactions first, then pool size within the database budget.',
+      },
+    ],
+    prerequisites: ['Connection pools', "Little's law", 'NAT'],
+    versions: [
+      { tech: 'HikariCP', range: '4.0+', note: 'keepaliveTime exists from 4.0.1; idleTimeout applies only when minimumIdle < maximumPoolSize; a connection idle for more than 500 ms is validated before handout, bounded by validationTimeout (default 5 s).' },
+      { tech: 'Linux', range: 'current kernels', note: 'tcp_retries2 = 15 gives a hypothetical timeout of about 924.6 s; tcp_keepalive_time defaults to 7200 s.' },
+    ],
+    references: [
+      { title: 'HikariCP README: configuration (idleTimeout, maxLifetime, keepaliveTime)', url: 'https://github.com/brettwooldridge/HikariCP#gear-configuration-knobs-baby', kind: 'official' },
+      { title: 'PgBouncer documentation: Features (what works in transaction pooling)', url: 'https://www.pgbouncer.org/features.html', kind: 'official' },
+      { title: 'PgBouncer documentation: Configuration (default_pool_size, server_idle_timeout)', url: 'https://www.pgbouncer.org/config.html', kind: 'official' },
+      { title: 'PostgreSQL 17 documentation: Connection settings (max_connections, superuser_reserved_connections)', url: 'https://www.postgresql.org/docs/17/runtime-config-connection.html', kind: 'official' },
+      { title: 'Linux kernel documentation: IP Sysctl (tcp_retries2, tcp_keepalive_time)', url: 'https://docs.kernel.org/networking/ip-sysctl.html', kind: 'official' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations:
+        'Checked by an independent model against the PostgreSQL 17 docs, curl, dig and OpenSSL docs, RFC 8446, the HikariCP README, the Avro spec, Confluent compatibility docs and Kafka 4.2 docs; exhibits matched to the recorded local runs and arithmetic recomputed. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '2b292cfc6f473476',
+    },
+  },
 ])

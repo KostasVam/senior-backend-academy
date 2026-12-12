@@ -1,0 +1,119 @@
+[
+  {
+    "competency": "C-DIST-LEASES-FENCING",
+    "resource": "question:redis-locks-002",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads merged worker logs with a 11.6 s GC pause, lease expiry, a second acquirer and a stale write, and picks the fencing-token check at the resource as the fix; the explanation walks the timeline (token 33 against 34).",
+    "mode": "independent",
+    "limits": "Closed single choice: recognition of the fix among five options, one scenario, no implementation. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-coordination-009",
+    "dimensions": ["C", "D", "F", "G", "I"],
+    "teaches": "Open diagnostic strategy for a hang with idle CPU: several dumps, reading thread states, finding the owner, hypotheses, comparing dumps, JFR and automatic capture, liveness probe design.",
+    "mode": "independent",
+    "limits": "Open text self-assessed against a rubric; no real dump exhibit. Also mapped to deadlock diagnosis. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-PERF-THREAD-DUMP-SATURATION",
+    "resource": "question:concurrency-executors-009",
+    "dimensions": ["D", "F"],
+    "teaches": "Reads one dump of a starved common pool and chooses the correct statements about cause and remedy.",
+    "mode": "independent",
+    "limits": "Closed multi-select with one dump. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CONC-BACKPRESSURE-AND-OVERLOAD",
+    "resource": "visualizer:thread-pool-saturation",
+    "dimensions": ["B", "D"],
+    "teaches": "Steps a fixed pool, its queue and the abort policy under rising load and asks for predictions of when tasks are rejected.",
+    "mode": "guided",
+    "limits": "Model only; fixed pool and abort policy, closed predictions, no caller-runs or growth. Part 7D addition, mapped in the Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "visualizer:consistent-hashing",
+    "dimensions": ["B", "D"],
+    "teaches": "Shows keys placed on a ring and how adding or removing a node remaps only a share of them, with predictions.",
+    "mode": "guided",
+    "limits": "Equal-weight keys only, no hot keys or skew. Part 7D addition, mapped in the Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-CSF-HASHING-AND-PARTITION-KEYS",
+    "resource": "question:kafka-consumers-008",
+    "dimensions": ["F"],
+    "teaches": "Reads a per-partition lag and throughput table to find one hot partition behind a key choice.",
+    "mode": "independent",
+    "limits": "Closed single choice with a metrics table, no logs. Gives the diagnosis evidence for F that the lesson mapping cannot carry. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-008",
+    "dimensions": ["D", "F"],
+    "teaches": "Diagnoses lag concentrated in one partition of a consumer group from a metrics table and rejects adding consumers.",
+    "mode": "independent",
+    "limits": "Closed single choice; metrics table only. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-CONSUMER-GROUPS-OFFSETS",
+    "resource": "question:kafka-consumers-003",
+    "dimensions": ["D", "F"],
+    "teaches": "Finds the line in consumer code that makes an offset commit unsafe.",
+    "mode": "independent",
+    "limits": "Line-select over code that is not run. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-BACKPRESSURE-LAG",
+    "resource": "project:satellite-telemetry/failures",
+    "dimensions": ["E", "D"],
+    "teaches": "Implements producer-side backpressure: ingest waits and polls on a full producer queue instead of dropping, checked by a test.",
+    "mode": "independent",
+    "limits": "Producer side only; no consumer pause, resume or lag control is built, and figures are self-reported. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-OUTBOX-INBOX",
+    "resource": "project:event-pipeline/consumer",
+    "dimensions": ["E"],
+    "teaches": "Implements the idempotent consumer that completes the inbox half of the outbox pattern.",
+    "mode": "independent",
+    "limits": "Mapped elsewhere to idempotent consumers; here it supports the inbox half only. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-MSG-RETRY-DLQ-POISON",
+    "resource": "project:event-pipeline/relay",
+    "dimensions": ["E"],
+    "teaches": "Implements parking an event after a bounded number of attempts, which is the fix for the outbox stall incident.",
+    "mode": "independent",
+    "limits": "Parking happens after an attempt limit, not for a broker outage; the parked event does not hold back later events of the same order. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DB-LOCKING-CONTENTION",
+    "resource": "question:databases-migrations-008",
+    "dimensions": ["D", "F", "I"],
+    "teaches": "Open case in which a blocked-query chain behind a DDL lock queue is read and explained.",
+    "mode": "independent",
+    "limits": "Table-level DDL lock queue, not a row-lock deadlock. Part 7B audit baseline.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DIST-CONSISTENCY-AVAILABILITY",
+    "resource": "question:databases-ops-010",
+    "dimensions": ["D", "G"],
+    "teaches": "Open case study on choosing replication mode and failover promotion for a PostgreSQL primary and standby.",
+    "mode": "independent",
+    "limits": "PostgreSQL primary-standby, not majority consensus; read as header, prompt and model answer. Part 7B audit baseline.",
+    "confidence": "semantic"
+  }
+]

@@ -442,18 +442,18 @@
       "reconciliation"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "assessed",
       "D": "assessed",
       "E": "mentioned",
-      "F": "missing",
+      "F": "introduced",
       "G": "assessed",
       "H": "missing",
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DB-BACKUP-RECOVERY-TEACHING",
       "GAP-INCIDENT-DATA-INTEGRITY-RECOVERY"

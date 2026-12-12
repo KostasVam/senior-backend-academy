@@ -1,0 +1,7 @@
+11:24:22 ready pid=28016
+11:24:24 t=2s quotes per thread: 93 90 197 186 212 176
+11:24:25 [capture] dump 1 taken with jstack -l
+11:24:26 t=4s quotes per thread: 192 188 394 384 409 374
+11:24:28 t=6s quotes per thread: 291 287 592 582 606 572
+11:24:29 [capture] dump 2 taken with jcmd Thread.print -l
+11:24:30 t=8s quotes per thread: 389 386 790 780 804 769

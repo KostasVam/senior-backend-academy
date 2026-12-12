@@ -121,7 +121,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-PARTITION-SKEW"
     ],
@@ -216,7 +216,7 @@
       "I": "assessed",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-BASIC-NOT-ENRICHED"
     ],
@@ -249,10 +249,10 @@
       "interfaces-and-contracts"
     ],
     "coverage": {
-      "A": "introduced",
-      "B": "introduced",
+      "A": "taught",
+      "B": "taught",
       "C": "introduced",
-      "D": "introduced",
+      "D": "assessed",
       "E": "implementation",
       "F": "missing",
       "G": "practised",
@@ -260,7 +260,7 @@
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-DESIGN-SEARCH-INDEXING",
       "GAP-INCIDENT-SCHEMA-EVOLUTION",
@@ -394,14 +394,14 @@
       "B": "taught",
       "C": "assessed",
       "D": "assessed",
-      "E": "mentioned",
+      "E": "implementation",
       "F": "practised",
       "G": "practised",
       "H": "introduced",
       "I": "introduced",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-PARTITION-SKEW"
     ],

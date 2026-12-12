@@ -1,0 +1,54 @@
+Full thread dump OpenJDK 64-Bit Server VM (21.0.5+11-LTS mixed mode, sharing):
+
+"transfer-worker" #25 [19868] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=3.19s tid=0x000001c76b16a9d0 nid=19868 waiting for monitor entry  [0x0000003b26eff000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Deadlock.transfer(Deadlock.java:24)
+	- waiting to lock <0x00000006205ebb20> (a Deadlock$AuditLock)
+	- locked <0x00000006205eb8d0> (a Deadlock$LedgerLock)
+	at Deadlock$$Lambda/0x000001c72b1445e8.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+"audit-worker" #26 [12720] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=3.19s tid=0x000001c76b167be0 nid=12720 waiting for monitor entry  [0x0000003b26fff000]
+   java.lang.Thread.State: BLOCKED (on object monitor)
+	at Deadlock.audit(Deadlock.java:34)
+	- waiting to lock <0x00000006205eb8d0> (a Deadlock$LedgerLock)
+	- locked <0x00000006205ebb20> (a Deadlock$AuditLock)
+	at Deadlock$$Lambda/0x000001c72b145800.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- None
+
+Found one Java-level deadlock:
+=============================
+"transfer-worker":
+  waiting to lock monitor 0x000001c76b770050 (object 0x00000006205ebb20, a Deadlock$AuditLock),
+  which is held by "audit-worker"
+
+"audit-worker":
+  waiting to lock monitor 0x000001c76b771fd0 (object 0x00000006205eb8d0, a Deadlock$LedgerLock),
+  which is held by "transfer-worker"
+
+Java stack information for the threads listed above:
+===================================================
+"transfer-worker":
+	at Deadlock.transfer(Deadlock.java:24)
+	- waiting to lock <0x00000006205ebb20> (a Deadlock$AuditLock)
+	- locked <0x00000006205eb8d0> (a Deadlock$LedgerLock)
+	at Deadlock$$Lambda/0x000001c72b1445e8.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+"audit-worker":
+	at Deadlock.audit(Deadlock.java:34)
+	- waiting to lock <0x00000006205eb8d0> (a Deadlock$LedgerLock)
+	- locked <0x00000006205ebb20> (a Deadlock$AuditLock)
+	at Deadlock$$Lambda/0x000001c72b145800.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.5/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.5/Thread.java:1583)
+
+Found 1 deadlock.

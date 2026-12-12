@@ -169,6 +169,22 @@ export default defineFoundations('distributed-systems', [
     concepts: ['append-only-log', 'kafka-partitions-ordering', 'consumer-groups-offsets'],
   },
   {
+    id: 'schema-evolution',
+    title: 'Schema evolution and replay of events',
+    audit: {
+      coverage: 'advanced-only',
+      found: [
+        { kind: 'question', id: 'kafka-operations-001' },
+        { kind: 'question', id: 'networking-api-002' },
+        { kind: 'question', id: 'kafka-operations-005' },
+        { kind: 'primer', id: 'kafka/ecosystem-operations' },
+        { kind: 'design', id: 'design-event-driven-ecommerce' },
+      ],
+      note: 'Recorded in Part 7B: compatibility modes and upgrade order appear in a closed Avro question, the Kafka primer and a design injection; semantic breaks, replay procedure and raw CDC coupling were not taught.',
+    },
+    concepts: ['schema-evolution'],
+  },
+  {
     id: 'replication',
     title: 'Replication',
     audit: {

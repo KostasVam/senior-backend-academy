@@ -1,0 +1,101 @@
+[
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": ["D", "F"],
+    "teaches": "Poll-interval cliff: 500 records at 0.9 s is 450 s against a 300 s limit; separates max.poll.interval from session timeout and trigger from cause using the exhibits.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. No lab block or postmortem points.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-kafka-rebalance-loop",
+    "dimensions": ["F"],
+    "teaches": "Mitigation choices with consequences: rollback or lower max.poll.records; resetting offsets is harmful because it loses 30k work items.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": ["F"],
+    "teaches": "Head-of-line blocking by one oversized row: one distinct row id among 2,731 identical errors is the key clue.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. No lab block.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": ["F"],
+    "teaches": "Quarantine rather than delete is the safe mitigation because deleting would be silent divergence; age of the oldest row as the alert.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-STAFF-RISK-RELIABILITY",
+    "resource": "incident:incident-outbox-publishing-stall",
+    "dimensions": ["G"],
+    "teaches": "Judgement about silent divergence and ordering risk when choosing a mitigation, and what to alert on.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. Not a staff-scope exercise.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-redis-cache-stampede",
+    "dimensions": ["F"],
+    "teaches": "Reasons from drifting spike times (not a cron job) and healthy Redis and database to synchronised TTLs; stronger fit here than pool capacity.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. No lab block.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-ROOT-CAUSE-ANALYSIS",
+    "resource": "incident:incident-hibernate-n-plus-one",
+    "dimensions": ["D", "F"],
+    "teaches": "Separates trigger (campaign volume) from cause (the 3.27.0 change) and rules out index, pool and database size from the trace shape and statement counts.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. No lab block.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-INCIDENT-RESPONSE-MITIGATION",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": ["D", "F"],
+    "teaches": "Rollback, staggered restart, more heap, forced GC and removing the exit flag, each with a consequence exhibit; recovery verified by the post-GC floor and an expected time to failure.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "incident:incident-jvm-memory-leak",
+    "dimensions": ["D"],
+    "teaches": "Reference postmortem points (contributing factors, detection, actions) including closing the earlier ticket without evidence; actions have no owners or dates.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-REL-POSTMORTEM-LEARNING",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": ["D"],
+    "teaches": "Reference postmortem points: first ticket treated as a one-off, detection by customers not alerts, a support runbook.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert.",
+    "confidence": "semantic"
+  },
+  {
+    "competency": "C-DEL-OWNERSHIP",
+    "resource": "incident:incident-kafka-duplicate-processing",
+    "dimensions": ["D"],
+    "teaches": "Customers first (refund), freeze deploys, and resisting a team lead mistaken framing (producer exactly-once) are ownership behaviours in the choices.",
+    "mode": "independent",
+    "limits": "Part 7B baseline full read. Single-service evidence triage; choices are scored by the incident engine, the free-text parts are self-assessed. Reviewed by reasoning or a second model only, no human expert. No stakeholder message is written.",
+    "confidence": "semantic"
+  }
+]

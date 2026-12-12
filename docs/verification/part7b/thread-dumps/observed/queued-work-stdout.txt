@@ -1,0 +1,13 @@
+11:24:43 ready pid=7328
+11:24:45 t=2s active=2 queued=4 finished=0
+11:24:46 request-1 got report 8
+11:24:46 request-2 got report 169
+11:24:46 [capture] dump 1 taken with jstack -l
+11:24:47 t=4s active=2 queued=2 finished=2
+11:24:49 request-3 got report 210
+11:24:49 request-4 got report 200
+11:24:49 t=6s active=2 queued=0 finished=4
+11:24:50 [capture] dump 2 taken with jcmd Thread.print -l
+11:24:51 t=8s active=2 queued=0 finished=4
+11:24:52 request-5 got report 147
+11:24:52 request-6 got report 19

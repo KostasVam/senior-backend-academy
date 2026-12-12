@@ -311,7 +311,7 @@
       "I": "assessed",
       "J": "external"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-LEADERSHIP-LAYER",
       "GAP-LEAD-DEPENDENCY-OWNERSHIP",

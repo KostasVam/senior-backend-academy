@@ -1050,6 +1050,12 @@ export default defineKnowledge([
         text: 'Apply the dependency inversion principle so that the domain owns the abstraction and infrastructure implements it, and contrast injection with a service locator that hides dependencies.',
         relevance: 'expected',
       },
+      {
+        id: 'di-startup-failures',
+        level: 3,
+        text: 'Diagnose Spring Boot start-up failures (a dependency cycle, a missing or conditional bean) from the failure report, and fix the cause instead of using @Lazy or allowing circular references.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['interfaces-and-contracts'],
     related: ['solid-principles', 'modularity-coupling-cohesion', 'test-doubles', 'architecture-basics'],
@@ -1073,6 +1079,8 @@ export default defineKnowledge([
         objective: 'di-inversion',
         dimensions: ['communication', 'application'],
       },
+      { kind: 'question', id: 'spring-container-050', objective: 'di-startup-failures', dimensions: ['troubleshooting', 'mechanism', 'application'] },
+      { kind: 'question', id: 'spring-container-051', objective: 'di-startup-failures', dimensions: ['troubleshooting', 'recognition'] },
     ],
     readings: [
       {
@@ -1094,12 +1102,12 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
       limitations:
-        'Checked: Fowler article (constructor injection; a locator hides dependencies, both can be stubbed), Martin DIP 1996 (both depend on abstractions) and the Spring qualifier page (name fallback needs -parameters). Not verified: domain owns the abstraction is a later formulation, not in the 1996 paper. Build-tool dependency management is not covered.',
-      fingerprint: '590d4b4bfc347524',
+        'Checked by an independent model against the JDK 21 jstack, jcmd and Thread.State docs, the Spring Boot reference and Framework docs, Kleppmann (2016) and the Chubby paper; exhibits matched line by line to the recorded JDK 21.0.5 and Spring Boot 4.2.0 output. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '09dfc719170038ae',
     },
   },
   {

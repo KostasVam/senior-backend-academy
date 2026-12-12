@@ -31,11 +31,11 @@
       "E": "missing",
       "F": "introduced",
       "G": "introduced",
-      "H": "introduced",
+      "H": "mentioned",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-DNS-NETWORK-DIAGNOSIS",
       "GAP-NET-DIAGNOSIS-EVIDENCE"
@@ -69,17 +69,17 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "mentioned",
       "C": "introduced",
       "D": "assessed",
       "E": "missing",
       "F": "introduced",
       "G": "missing",
-      "H": "introduced",
+      "H": "mentioned",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-NET-DIAGNOSIS-EVIDENCE"
     ],
@@ -111,7 +111,7 @@
     ],
     "coverage": {
       "A": "taught",
-      "B": "introduced",
+      "B": "taught",
       "C": "introduced",
       "D": "introduced",
       "E": "missing",
@@ -121,7 +121,7 @@
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-NET-TLS-CERT-MTLS"
     ],
@@ -338,16 +338,16 @@
     "coverage": {
       "A": "taught",
       "B": "taught",
-      "C": "assessed",
+      "C": "introduced",
       "D": "assessed",
       "E": "missing",
       "F": "practised",
-      "G": "introduced",
+      "G": "assessed",
       "H": "introduced",
       "I": "missing",
       "J": "n/a"
     },
-    "confidence": "sampled",
+    "confidence": "inspected",
     "gaps": [
       "GAP-INCIDENT-BASIC-NOT-ENRICHED",
       "GAP-NET-POOL-METRICS"
@@ -470,12 +470,12 @@
       "dns-resolution"
     ],
     "coverage": {
-      "A": "introduced",
+      "A": "taught",
       "B": "introduced",
       "C": "introduced",
-      "D": "introduced",
+      "D": "assessed",
       "E": "missing",
-      "F": "introduced",
+      "F": "assessed",
       "G": "missing",
       "H": "missing",
       "I": "missing",

@@ -1,0 +1,7 @@
+11:24:32 ready pid=26884
+11:24:34 t=2s active=3 poolSize=4 queued=7 completed=1 rejected=21
+11:24:35 [capture] dump 1 taken with jstack -l
+11:24:36 t=4s active=4 poolSize=4 queued=8 completed=4 rejected=49
+11:24:38 t=6s active=4 poolSize=4 queued=7 completed=9 rejected=78
+11:24:40 [capture] dump 2 taken with jcmd Thread.print -l
+11:24:40 t=8s active=4 poolSize=4 queued=7 completed=13 rejected=106

@@ -1,0 +1,15 @@
+connections left for order-service: 200 - 3 - 28 = 169
+now         :  6 pods x 20 = 120; during a rollout  8 pods x 20 = 160; fits in 169: True
+planned     : 10 pods x 20 = 200; during a rollout 13 pods x 20 = 260; fits in 169: False
+HPA maximum : 16 pods x 20 = 320; during a rollout 20 pods x 20 = 400; fits in 169: False
+largest per-pod pool that fits the worst case: 169 // 20 = 8
+Little's law: 3000 tx/s x 12 ms = 36 connections busy on average across the fleet
+  per pod at 10 pods: 3.6; a pool of 8 leaves x2.2 headroom
+  per pod at 16 pods: 2.25
+PgBouncer (transaction mode): server connections for order-service <= 50 + 10 = 60; database total 60 + 28 + 3 = 91 of 200
+  client connections to PgBouncer in the worst case 20 x 20 = 400 <= max_client_conn 1000: True
+  server pool 50 vs average busy 36: x1.39 headroom
+idle: NAT drops idle flows after 350 s; with a fixed pool idleTimeout (600 s) never retires connections, so one can sit idle up to maxLifetime 1800 s = 5.1 x the NAT timeout
+  on borrow, HikariCP validates connections idle > 500 ms (validationTimeout 5 s): usual symptom is borrow delays or connectionTimeout errors
+  a flow dropped mid-query can hang up to ~15.4 min (tcp_retries2 = 15) without a socket or query timeout
+assertions hold

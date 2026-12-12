@@ -114,7 +114,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "None of the ten container questions shows a startup stack trace or condition report; circular dependencies appear only as a primer sentence (BeanCurrentlyInCreationException) and no question assesses them, although the observable is fixing a failure from the startup error.",
+    "evidence": "None of the ten container questions shows a startup stack trace or condition report; circular dependencies appear only as a primer sentence (BeanCurrentlyInCreationException) and no question assesses them, although the observable is fixing a failure from the startup error. Part 7B baseline (full read): Confirmed. A repository-wide search finds no start-up failure report, UnsatisfiedDependencyException, NoSuchBeanDefinitionException or FailureAnalyzer. NoUniqueBeanDefinitionException and BeanCurrentlyInCreationException appear only in explanations and follow-ups. No incident covers framework start-up or bean wiring. Conditions-report reading is advice only.",
     "inspected": [
       "question:spring-container-001",
       "question:spring-container-004",
@@ -135,9 +135,15 @@
       "senior"
     ],
     "phase": "7B",
-    "status": "confirmed",
+    "status": "partially-addressed",
     "dependsOn": [],
-    "confidence": "inspected"
+    "confidence": "inspected",
+    "statusNote": "P7B.1 delivered a lesson with real Spring Boot 4.2.0 start-up output (constructor cycle, missing conditional bean, Duration that does not bind) and two closed questions that reject @Lazy and allow-circular-references as the fix. C-FWK-DI-CONTAINER-LIFECYCLE F rises to assessed. Remaining: the acceptance asks for one assessed item per failure type and there is none for the property-binding failure or for a --debug conditions report; spring-boot-starter only, no web or data auto-configuration.",
+    "delivered": [
+      "lesson:spring-startup-failure-diagnosis",
+      "question:spring-container-050",
+      "question:spring-container-051"
+    ]
   },
   {
     "id": "GAP-FWK-VALIDATION-CONFIG-DEPTH",
@@ -339,7 +345,7 @@
     "missing": [
       "F"
     ],
-    "evidence": "pg_locks and pg_blocking_pids appear only as passing mentions in databases-tx-004 and databases-migrations-003; no question shows blocker and victim output or a deadlock log entry, although the observable is identifying them from lock views. The incident was not read.",
+    "evidence": "pg_locks and pg_blocking_pids appear only as passing mentions in databases-tx-004 and databases-migrations-003; no question shows blocker and victim output or a deadlock log entry, although the observable is identifying them from lock views. The incident was not read.\n\nPart 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a pg_blocking_pids snapshot, and the Part 7D question databases-migrations-008 and the lesson databases-online-schema-migration show a lock-queue blocker chain. Remaining lock-queue incident work is tracked by GAP-INCIDENT-MIGRATION-LOCK-QUEUE.",
     "inspected": [
       "visualizer:locks-deadlocks",
       "question:databases-tx-006",
@@ -360,8 +366,9 @@
       "senior"
     ],
     "phase": "7B",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "withdrawn",
+    "dependsOn": [],
+    "statusNote": "Part 7B audit baseline: incident-postgres-deadlocks has real deadlock logs and a pg_blocking_pids snapshot, and the Part 7D question databases-migrations-008 and the lesson databases-online-schema-migration show a lock-queue blocker chain. Remaining lock-queue incident work is tracked by GAP-INCIDENT-MIGRATION-LOCK-QUEUE."
   },
   {
     "id": "GAP-DB-INDEX-PLAN-HANDS-ON",
@@ -539,7 +546,7 @@
       "E",
       "F"
     ],
-    "evidence": "The previously reported gap as stated (no coverage) is rejected: three SRE questions assess RPO and RTO, PITR timing and restore testing. Confirmed instead: the databases primer states backup and point-in-time recovery were not covered or verified, specialization database-engineering says backup is not covered, no concept links the competency (only storage-and-durability and reconciliation), and no item has the learner restore, read backup status or detect corruption beyond a financial reconciliation query.",
+    "evidence": "The previously reported gap as stated (no coverage) is rejected: three SRE questions assess RPO and RTO, PITR timing and restore testing. Confirmed instead: the databases primer states backup and point-in-time recovery were not covered or verified, specialization database-engineering says backup is not covered, no concept links the competency (only storage-and-durability and reconciliation), and no item has the learner restore, read backup status or detect corruption beyond a financial reconciliation query.\n\nPart 7B audit baseline (2026-12-12): Backup and PITR are still assessed only in sre-incidents-002, -007, -008, sysdesign-scaling-008 and infra-delivery-004, with brief teaching in primer:sre; primers/databases.ts still states backup and PITR were not covered or verified. Part 7.0/7D added databases-failover-and-promotion and databases-ops-010 (promotion, fencing, pg_rewind or base-backup rejoin) and a managed-service lesson, but none teaches base backup, WAL archiving, PITR recovery_target or restore verification, and no item has the learner perform or read a restore (E, F still missing). concept:reconciliation, concept:storage-and-durability and exercise-sql-reconciliation do not touch backup, so the A/D mappings from them are weak.",
     "inspected": [
       "question:sre-incidents-002",
       "question:sre-incidents-007",
@@ -565,7 +572,14 @@
       "senior"
     ],
     "phase": "7B",
-    "status": "confirmed",
-    "dependsOn": []
+    "status": "partially-addressed",
+    "dependsOn": [],
+    "delivered": [
+      "lesson:databases-backup-and-pitr",
+      "concept:database-backup-recovery",
+      "question:databases-ops-013",
+      "question:databases-ops-014"
+    ],
+    "statusNote": "P7B.1 delivered the concept and a lesson built on a real pg_basebackup and WAL restore on PostgreSQL 17.2, plus an open recovery-plan question and a closed question that reads a recovery log. C-DB-RECOVERY-BACKUP A and B rise to taught and F to introduced. Remaining: E is not delivered (no exercise; the learner runs no restore); the PITR run used a time target only, with no LSN or xid target and no replica; F rests on one closed item; GAP-INCIDENT-DATA-INTEGRITY-RECOVERY stays confirmed."
   }
 ]

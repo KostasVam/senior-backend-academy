@@ -19,7 +19,7 @@ const handbook: HandbookEntry[] = [
   },
   {
     concept: 'executors-thread-pools',
-    segments: ['concurrency-synchronization-and-thread-pools/pools-explained', 'concurrency-synchronization-and-thread-pools/pool-submission-table', 'concurrency-synchronization-and-thread-pools/worked-pool-sizing'],
+    segments: ['concurrency-synchronization-and-thread-pools/pools-explained', 'concurrency-synchronization-and-thread-pools/pool-submission-table', 'concurrency-synchronization-and-thread-pools/worked-pool-sizing', 'concurrency-thread-dump-diagnosis/worked-io-and-saturation', 'concurrency-thread-dump-diagnosis/worked-futures', 'concurrency-thread-dump-diagnosis/worked-connection-pool'],
   },
   {
     concept: 'database-indexes',
@@ -349,7 +349,17 @@ const handbook: HandbookEntry[] = [
   { concept: 'cpu-scheduling', segments: ['os-kernel-signals-and-scheduling/scheduling'] },
   {
     concept: 'deadlock',
-    segments: ['os-kernel-signals-and-scheduling/deadlock', 'os-kernel-signals-and-scheduling/transfer-worked-example'],
+    segments: [
+      'os-kernel-signals-and-scheduling/deadlock',
+      'os-kernel-signals-and-scheduling/transfer-worked-example',
+      'concurrency-thread-dump-diagnosis/deadlock-report',
+      'concurrency-thread-dump-diagnosis/worked-lock-states',
+      'concurrency-thread-dump-diagnosis/worked-futures',
+    ],
+  },
+  {
+    concept: 'thread',
+    segments: ['concurrency-thread-dump-diagnosis/reading-explained', 'concurrency-thread-dump-diagnosis/states-table'],
   },
   { concept: 'stack-and-heap', segments: ['processes-threads-and-jvm-memory/process-to-stack-and-heap'] },
   {
@@ -460,7 +470,17 @@ const handbook: HandbookEntry[] = [
   { concept: 'bounded-context', segments: ['architecture-aggregates-and-bounded-contexts/building-blocks', 'architecture-aggregates-and-bounded-contexts/rule-placement'] },
   { concept: 'infrastructure-as-code', segments: ['infrastructure-as-code-and-managed-services/iac', 'infrastructure-as-code-and-managed-services/plan-symbols'] },
   { concept: 'managed-service-semantics', segments: ['infrastructure-as-code-and-managed-services/managed', 'infrastructure-as-code-and-managed-services/responsibility-table', 'infrastructure-as-code-and-managed-services/worked-semantics'] },
-  { concept: 'tls-handshake', segments: ['the-life-of-a-request/the-path', 'the-life-of-a-request/hop-table'] },
+  { concept: 'tls-handshake', segments: ['the-life-of-a-request/the-path', 'the-life-of-a-request/hop-table', 'networking-failure-diagnosis-and-tls/tls-where', 'networking-failure-diagnosis-and-tls/worked-tls'] },
+  {
+    concept: 'network-failure-diagnosis',
+    segments: [
+      'networking-failure-diagnosis-and-tls/layers-in-order',
+      'networking-failure-diagnosis-and-tls/evidence-table',
+      'networking-failure-diagnosis-and-tls/dns-evidence',
+      'networking-failure-diagnosis-and-tls/tcp-evidence',
+      'networking-failure-diagnosis-and-tls/above-tcp',
+    ],
+  },
   { concept: 'timeouts', segments: ['the-life-of-a-request/hop-table', 'the-life-of-a-request/latency-budget'] },
   {
     concept: 'db-connection-pool',
