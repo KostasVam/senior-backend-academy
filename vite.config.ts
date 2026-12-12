@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 import { createServer, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { LIMITS } from './build/archive.ts'
-import { cloudOrigin, contentSecurityPolicy } from './build/csp.ts'
+import { cloudOrigin, consentSecurityPolicy, contentSecurityPolicy } from './build/csp.ts'
 import { assemble, type Artifact, type ProjectSpec } from './build/projects.ts'
 
 /**
@@ -149,6 +149,7 @@ function serviceWorker(): Plugin {
 
 function contentSecurityPolicyPlugin(): Plugin {
   let appPolicy = contentSecurityPolicy()
+  let consentPolicy = consentSecurityPolicy()
   return {
     name: 'content-security-policy',
     // Development needs inline scripts for hot reloading, so the policy is for builds only.
@@ -156,11 +157,17 @@ function contentSecurityPolicyPlugin(): Plugin {
     configResolved(config) {
       const origin = cloudOrigin(config.env.VITE_SUPABASE_URL as string | undefined)
       appPolicy = contentSecurityPolicy(origin ? [origin] : [])
+      consentPolicy = consentSecurityPolicy(origin ? [origin] : [])
     },
     transformIndexHtml: {
       order: 'post',
       handler: (html, ctx) => {
-        const policy = ctx.path.endsWith('runner.html') ? contentSecurityPolicy() : appPolicy
+        // The runner's policy never allows the sync origin; the consent page has its own (P8.1.1).
+        const policy = ctx.path.endsWith('runner.html')
+          ? contentSecurityPolicy()
+          : ctx.path.endsWith('oauth/consent/index.html')
+            ? consentPolicy
+            : appPolicy
         return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${policy}" />`)
       },
@@ -325,8 +332,14 @@ export default defineConfig({
   worker: { format: 'es', plugins: () => [collectPackages()] },
   build: {
     target: 'es2023',
-    // The app and the Code Lab runner document (Part 6.1).
-    rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), runner: fileURLToPath(new URL('./runner.html', import.meta.url)) } },
+    // The app, the Code Lab runner document (Part 6.1) and the OAuth consent page (Part 8.1, P8.1.1).
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        runner: fileURLToPath(new URL('./runner.html', import.meta.url)),
+        consent: fileURLToPath(new URL('./oauth/consent/index.html', import.meta.url)),
+      },
+    },
     chunkSizeWarningLimit: 900,
   },
   test: {

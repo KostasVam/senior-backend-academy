@@ -32,10 +32,14 @@ select ok(not has_function_privilege('anon', 'public.delete_my_account()', 'exec
 select ok(not has_function_privilege('public', 'public.reset_progress(integer,boolean)', 'execute'), 'PUBLIC cannot reset');
 select ok(not has_schema_privilege('anon', 'private', 'usage'), 'anon cannot use the private schema');
 select ok(not has_table_privilege('authenticated', 'auth.users', 'delete'), 'authenticated cannot delete auth.users directly');
+-- P8.1.1 (20261212000000_coach_access.sql) adds four reviewed definer functions; the list is exact.
 select is(
-  (select count(*)::integer from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  (select array_agg(n.nspname || '.' || p.proname order by n.nspname, p.proname)
+   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname in ('public', 'private') and p.prosecdef),
-  1, 'exactly one security definer function');
+  array['private.coach_reader_allowed', 'public.coach_status', 'public.delete_coach_context',
+        'public.delete_my_account', 'public.push_coach_context']::text[],
+  'exactly the reviewed security definer functions');
 select ok(
   (select prosecdef and proconfig @> array['search_path=""'] from pg_proc where oid = 'public.delete_my_account()'::regprocedure),
   'delete_my_account is definer with an empty search_path');

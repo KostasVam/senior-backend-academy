@@ -47,9 +47,11 @@ HTTP-level answers, outside MCP:
 
 | Status | When                                                                                                                                          |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 503    | `MCP_ALLOW_UNAUTHENTICATED` is not `local`, or the runtime is not a local stack (`authorization-not-configured`), on every request and method |
+| 503    | The authorization configuration is missing or invalid (`authorization-not-configured`), on every request and method (P8.1.1)                |
+| 401    | No token, or an invalid, expired, wrongly addressed or first-party token; `WWW-Authenticate` points to the RFC 9728 metadata (P8.1.1)        |
+| 403    | A valid token of a client or user that is not allowlisted (`client-not-allowed`, `user-not-allowed`) (P8.1.1)                                |
 | 413    | The request body is over 64 KB, with or without `Content-Length` (`request-too-large`)                                                        |
-| 429    | Over 120 requests a minute from one address in one isolate (`retry-after` header); the address is the spoofable `X-Forwarded-For`             |
+| 429    | Over 120 requests a minute per token subject and client, or 600 a minute per address before authorization, in one isolate (`retry-after`)    |
 | 403    | A browser `Origin` that is not localhost                                                                                                      |
 | 405    | GET or DELETE: there is no session and no GET stream                                                                                          |
 

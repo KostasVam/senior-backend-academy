@@ -13,6 +13,9 @@
  * - runner.html, the Code Lab runner, embedded by the app. It creates the engine workers from
  *   `blob:` URLs, so they inherit ITS policy, whose connect-src is always only 'self': learner
  *   code cannot reach the sync service even when the app can.
+ *
+ * And a third (Part 8.1, P8.1.1): oauth/consent/index.html, the OAuth consent page, with
+ * consentSecurityPolicy below.
  */
 export function contentSecurityPolicy(connect: readonly string[] = []): string {
   return [
@@ -29,6 +32,26 @@ export function contentSecurityPolicy(connect: readonly string[] = []): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",
+  ].join('; ')
+}
+
+/**
+ * The OAuth consent page's policy (oauth/consent/index.html): stricter than the app's. It runs one
+ * script and one stylesheet from this site and talks only to the configured Supabase origin: no
+ * WebAssembly, workers, frames, media, inline styles or data: images. Leaving the page for the
+ * client's redirect URL is a navigation, which a CSP does not govern. A meta tag cannot set
+ * frame-ancestors, so the page itself refuses to run inside a frame (src/oauth/consent.ts).
+ */
+export function consentSecurityPolicy(connect: readonly string[] = []): string {
+  return [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    ["connect-src 'self'", ...connect].join(' '),
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
   ].join('; ')
 }
 

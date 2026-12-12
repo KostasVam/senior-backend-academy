@@ -1,31 +1,24 @@
 /**
  * HTTP policy of the Academy MCP function, kept free of Deno APIs so the unit tests run it in Node.
  *
- * - The unauthenticated guard (P8.1.0): the function serves only when MCP_ALLOW_UNAUTHENTICATED is
- *   exactly `local` **and** the runtime is a local stack: SUPABASE_URL names a local host, and none
- *   of the variables only the hosted platform sets is present. Anything else answers every request
- *   503 "authorization not configured". P8.1.1 replaces this with OAuth.
+ * - Authorization is in auth.ts (P8.1.1): every MCP request needs a valid OAuth access token. The
+ *   P8.1.0 unauthenticated mode (MCP_ALLOW_UNAUTHENTICATED) is gone; without a complete
+ *   authorization configuration the function answers 503 to every request.
  * - Request bodies are read through a capped reader, so a body over MAX_REQUEST_BYTES is refused
  *   with 413 whether or not it declares a Content-Length (chunked bodies included).
- * - A per-isolate rate limit and `Cache-Control: no-store` on every response. The rate limit is a
- *   placeholder keyed by the X-Forwarded-For address, which a client can spoof: it slows a casual
- *   flood, nothing more. P8.1.1 keys it by the token subject.
+ * - Per-isolate rate limits and `Cache-Control: no-store` on every response. Authorized requests
+ *   are limited per token subject and client_id (subjectKey). Before authorization, requests are
+ *   limited per X-Forwarded-For address, which a client can spoof: that only slows a flood of
+ *   unauthenticated requests.
  */
 export const MAX_REQUEST_BYTES = 64 * 1024
 export const RATE_LIMIT_REQUESTS = 120
+/** Per address, before authorization: high enough for one client's egress, low enough to slow a flood. */
+export const RATE_LIMIT_UNAUTHENTICATED_REQUESTS = 600
 export const RATE_LIMIT_WINDOW_MS = 60_000
 /** Buckets kept per isolate; new keys beyond this share one overflow bucket. */
 export const RATE_LIMIT_MAX_KEYS = 10_000
 export const OVERFLOW_KEY = '(overflow)'
-
-/** Hosts SUPABASE_URL has in a local stack: the gateway container name and the host's loopback. */
-export const LOCAL_SUPABASE_HOSTS = new Set(['kong', 'localhost', '127.0.0.1', '[::1]', 'host.docker.internal'])
-/**
- * Set by the hosted Edge Functions platform only (Supabase docs, "Default secrets"). The docs also
- * list SB_EXECUTION_ID as hosted-only, but the local edge runtime (v1.81.0) sets it too, so it is
- * not a signal; SB_REGION and DENO_DEPLOYMENT_ID are absent locally (checked).
- */
-export const HOSTED_ONLY_VARIABLES = ['SB_REGION', 'DENO_DEPLOYMENT_ID'] as const
 
 export type Env = (name: string) => string | undefined
 
@@ -43,23 +36,12 @@ export function jsonError(
   })
 }
 
-/** True only for a local stack: SUPABASE_URL on a local host, and no hosted-only variable. */
-export function isLocalRuntime(env: Env): boolean {
-  if (HOSTED_ONLY_VARIABLES.some((name) => env(name) !== undefined)) return false
-  try {
-    return LOCAL_SUPABASE_HOSTS.has(new URL(env('SUPABASE_URL') ?? '').hostname)
-  } catch {
-    return false
-  }
-}
-
-/** The 503 every request gets unless unauthenticated serving is explicitly allowed, on a local stack. */
-export function guardResponse(env: Env): Response | undefined {
-  if (env('MCP_ALLOW_UNAUTHENTICATED') === 'local' && isLocalRuntime(env)) return undefined
+/** The 503 every request gets while the authorization configuration is missing or invalid. */
+export function notConfiguredResponse(): Response {
   return jsonError(
     503,
     'authorization-not-configured',
-    'authorization not configured: this server has no authentication yet and serves only a local stack with MCP_ALLOW_UNAUTHENTICATED=local.',
+    'authorization not configured: MCP_RESOURCE_URL, MCP_AUTH_ISSUER, MCP_ALLOWED_CLIENT_IDS and MCP_ALLOWED_USER_IDS are required.',
   )
 }
 
@@ -114,7 +96,12 @@ export async function capRequestBody(request: Request, max = MAX_REQUEST_BYTES):
   return new Request(request.url, { method: request.method, headers, body: bytes, signal: request.signal })
 }
 
-/** The rate-limit key: the first X-Forwarded-For address (spoofable; see above), or one shared bucket. */
+/** The rate-limit key of an authorized request: the verified token subject and client. */
+export function subjectKey(identity: { userId: string; clientId: string }): string {
+  return `${identity.userId}|${identity.clientId}`.slice(0, 300)
+}
+
+/** The rate-limit key before authorization: the first X-Forwarded-For address (spoofable; see above). */
 export function clientKey(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
   return (forwarded || request.headers.get('x-real-ip') || 'unknown').slice(0, 64)

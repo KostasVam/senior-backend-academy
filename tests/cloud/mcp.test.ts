@@ -1,41 +1,40 @@
 /**
- * Part 8.1, P8.1.0: the Academy MCP Edge Function over MCP Streamable HTTP, with the official MCP
- * client SDK, against the local stack only (globalSetup refuses anything that is not localhost).
+ * Part 8.1, P8.1.0 and P8.1.1: the Academy MCP Edge Function over MCP Streamable HTTP, with the
+ * official MCP client SDK, against the local stack only (globalSetup refuses anything that is not
+ * localhost).
  *
  * The test serves tests/fixtures/coach-site (a subset of a real build's coach/ files) on port
- * FIXTURE_PORT. When the function is still guarded, as `supabase start` serves it without
- * MCP_ALLOW_UNAUTHENTICATED, the test checks the 503 guard, then runs
- * `supabase functions serve academy-mcp --env-file <temp file>` itself and stops it afterwards.
- * When a serve with the local env file is already running (docs/MCP_SETUP.md), it uses that one, and the
- * guard is covered by tests/unit/mcpTools.test.ts only.
+ * FIXTURE_PORT. Since P8.1.1 every request needs an OAuth access token: the test registers a client,
+ * gets a real token for a synthetic user (tests/cloud/oauth.ts), and runs
+ * `supabase functions serve academy-mcp --env-file <temp file>` with both on the allowlists
+ * (tests/cloud/mcpServe.ts). As `supabase start` serves the function without that configuration,
+ * the first request is refused with 503, which the first test checks when it sees it.
+ * The authorization checks themselves are in coachAuth.test.ts.
  */
-import { spawn, execSync, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { createServer, type Server } from 'node:http'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import type { Server } from 'node:http'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { stack } from './helpers'
+import { testUser } from './helpers'
+import { endpoint, serveFunction, SITE_URL, startFixtureServer, stopFixtureServer, stopServe } from './mcpServe'
+import { allowClient, authorizeAndExchange, registerClient } from './oauth'
 
-const FIXTURE_PORT = 54390
-const FIXTURE_ROOT = fileURLToPath(new URL('../fixtures/coach-site/', import.meta.url))
-/** The address the edge runtime container reaches the host at. */
-const SITE_URL = `http://host.docker.internal:${FIXTURE_PORT}/`
 const QUESTION = 'question:leadership-collab-001'
 
-const endpoint = () => `${stack().url}/functions/v1/academy-mcp`
 const measurements: { what: string; bytes: number; ms: number }[] = []
 let fixtureServer: Server | undefined
-let serve: ChildProcess | undefined
 let guardStatus: { status: number; body: string } | undefined
+let accessToken = ''
 
 async function post(body: string, headers: Record<string, string> = {}) {
   const started = performance.now()
   const response = await fetch(endpoint(), {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers },
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      ...headers,
+    },
     body,
   })
   const text = await response.text()
@@ -58,37 +57,14 @@ async function probe(): Promise<{ status: number; body: string } | undefined> {
   }
 }
 
-function startFixtureServer(): Promise<Server> {
-  const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname).slice(1)
-    const file = join(FIXTURE_ROOT, path)
-    if (path.includes('..') || path.includes('\\') || !path.startsWith('coach/') || !existsSync(file)) {
-      res.writeHead(404).end('not found')
-      return
-    }
-    res.writeHead(200, { 'content-type': 'application/json' }).end(readFileSync(file))
-  })
-  // Docker Desktop forwards host.docker.internal to the host's loopback; on Linux it is the bridge gateway.
-  const host = process.platform === 'linux' ? '0.0.0.0' : '127.0.0.1'
-  return new Promise((resolve, reject) => {
-    server.once('error', reject)
-    server.listen(FIXTURE_PORT, host, () => resolve(server))
-  })
-}
-
-function stopServe() {
-  if (!serve?.pid) return
-  if (process.platform === 'win32') execSync(`taskkill /PID ${serve.pid} /T /F`, { stdio: 'ignore' })
-  else process.kill(-serve.pid, 'SIGINT')
-  serve = undefined
-}
-
 async function connect(mode?: 'modern') {
   const client = new Client(
     { name: 'sba-mcp-test', version: '1.0.0' },
     mode === 'modern' ? { versionNegotiation: { mode: { pin: '2026-07-28' } } } : {},
   )
-  await client.connect(new StreamableHTTPClientTransport(new URL(endpoint())))
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(endpoint()), { authProvider: { token: async () => accessToken } }),
+  )
   return client
 }
 
@@ -105,30 +81,21 @@ beforeAll(async () => {
   const first = await probe()
   if (!first || first.status === 404)
     throw new Error('academy-mcp is not served: is edge_runtime enabled and the stack started?')
-  if (first.status === 503) {
-    guardStatus = first
-    const dir = mkdtempSync(join(tmpdir(), 'sba-mcp-'))
-    const envFile = join(dir, 'mcp.env')
-    writeFileSync(envFile, `MCP_ALLOW_UNAUTHENTICATED=local\nACADEMY_SITE_URL=${SITE_URL}\n`)
-    const args = ['supabase', 'functions', 'serve', 'academy-mcp', '--env-file', envFile]
-    serve =
-      process.platform === 'win32'
-        ? spawn(`npx ${args.map((a) => `"${a}"`).join(' ')}`, { shell: true, stdio: 'ignore' })
-        : spawn('npx', args, { detached: true, stdio: 'ignore' })
-    const deadline = Date.now() + 150_000
-    for (;;) {
-      const now = await probe()
-      if (now && now.status === 200) break
-      if (Date.now() > deadline) throw new Error(`functions serve did not come up: ${now?.status}`)
-      await new Promise((r) => setTimeout(r, 1000))
-    }
-  }
-}, 180_000)
+  // 503 when the stack serves the function without configuration; 401 when an earlier serve is up.
+  if (first.status === 503) guardStatus = first
+  const user = await testUser('mcp')
+  const client = await registerClient('MCP protocol test')
+  allowClient(client.clientId)
+  accessToken = (await authorizeAndExchange(user.client, client)).accessToken
+  await serveFunction({ allowedClients: [client.clientId], allowedUsers: [user.id] }, async () => {
+    const now = await probe()
+    return now?.status === 200
+  })
+}, 240_000)
 
 afterAll(async () => {
   stopServe()
-  fixtureServer?.closeAllConnections()
-  await new Promise<void>((resolve) => (fixtureServer ? fixtureServer.close(() => resolve()) : resolve()))
+  await stopFixtureServer(fixtureServer)
   if (measurements.length)
     console.log(
       'academy-mcp measurements (local):\n' +
@@ -137,8 +104,12 @@ afterAll(async () => {
 }, 30_000)
 
 describe('academy-mcp over Streamable HTTP', () => {
-  it('refuses every request with 503 without MCP_ALLOW_UNAUTHENTICATED=local', (ctx) => {
-    if (!guardStatus) ctx.skip(true, 'a serve with the local env file was already running; the guard is unit-tested')
+  it('refuses every request with 503 without an authorization configuration', (ctx) => {
+    if (!guardStatus) {
+      // Not deterministic: an earlier test file's serve may still answer. The 503 is unit-tested.
+      console.warn('mcp.test: 503 check skipped, a configured serve was already running (unit-tested instead)')
+      ctx.skip(true, 'a configured serve was already running; the 503 is unit-tested')
+    }
     expect(guardStatus!.status).toBe(503)
     expect(JSON.parse(guardStatus!.body)).toMatchObject({ error: { code: 'authorization-not-configured' } })
   })
@@ -238,7 +209,11 @@ describe('academy-mcp over Streamable HTTP', () => {
     })
     const streamed = await fetch(endpoint(), {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${accessToken}`,
+      },
       body: chunked,
       duplex: 'half',
     } as RequestInit)
@@ -247,7 +222,9 @@ describe('academy-mcp over Streamable HTTP', () => {
     const ok = await post(initialize)
     expect(ok.response.status).toBe(200)
     expect(ok.response.headers.get('cache-control')).toBe('no-store')
-    const get = await fetch(endpoint(), { headers: { accept: 'text/event-stream' } })
+    const get = await fetch(endpoint(), {
+      headers: { accept: 'text/event-stream', authorization: `Bearer ${accessToken}` },
+    })
     expect(get.status).toBe(405)
     await get.text()
   })

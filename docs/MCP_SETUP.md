@@ -1,34 +1,41 @@
-# Academy MCP server: local development (Part 8.1, P8.1.0)
+# Academy MCP server: local development (Part 8.1, P8.1.0 and P8.1.1)
 
 The Academy MCP server lets an AI coach (Claude, or any MCP client) search the public curriculum, open
 resources with spoilers kept apart, and read a coaching guide. It is a Supabase Edge Function (Deno) that
 speaks MCP over Streamable HTTP, statelessly. The tools are described in [MCP_TOOLS.md](MCP_TOOLS.md).
 
-This package covers **local development only**. The function has no authentication yet. It refuses every
-request with `503 authorization not configured` unless both of these hold:
+This covers **local development only**. Nothing here is deployed or configured on a hosted project.
 
-- `MCP_ALLOW_UNAUTHENTICATED` is exactly `local`;
-- the runtime is a local stack. That means the host of `SUPABASE_URL` is `kong`, `localhost`, `127.0.0.1` or
-  `host.docker.internal`, and neither `SB_REGION` nor `DENO_DEPLOYMENT_ID` is set.
+Since P8.1.1 every MCP request needs an OAuth 2.1 access token issued by the project's Supabase Auth to an
+allowlisted client, for an allowlisted user (`auth.ts`). The checks, the tests that prove them and the gate
+verdict are in [AUTHORIZATION_GATE.md](AUTHORIZATION_GATE.md). In short:
 
-The Supabase docs list `SB_REGION`, `SB_EXECUTION_ID` and `DENO_DEPLOYMENT_ID` as set only in the hosted
-environment. The local edge runtime (v1.81.0) sets `SB_EXECUTION_ID` as well, so that variable is not used as a
-signal. A deployment without authentication therefore cannot serve, even if the variable were set by mistake. It has no private learner data and no learner tools.
+- No token or an invalid one: `401` with `WWW-Authenticate: Bearer resource_metadata="<function>/oauth-protected-resource"`.
+  The RFC 9728 metadata at `<function>/oauth-protected-resource` (and `/.well-known/oauth-protected-resource`)
+  is the only thing served without a token.
+- The token is verified with `jose` (pinned 6.2.18) against the project's JWKS, ES256 or RS256 only, with exact
+  `iss`, `aud` = `MCP_RESOURCE_URL`, `exp`, `role=authenticated`, a non-empty `client_id`. A first-party session
+  (no `client_id`) is refused.
+- `client_id` must be in `MCP_ALLOWED_CLIENT_IDS` and `sub` in `MCP_ALLOWED_USER_IDS`, else `403`.
+- The user id comes only from the verified `sub`; no tool takes one.
+- Without a complete configuration the function answers `503 authorization-not-configured` to everything. The
+  P8.1.0 unauthenticated mode (`MCP_ALLOW_UNAUTHENTICATED`) is gone.
 
 ## How it fits together
 
 | Path                                       | What it is                                                                              |
 | ------------------------------------------ | --------------------------------------------------------------------------------------- |
 | `supabase/functions/academy-mcp/index.ts`  | Deno entry: wires `createMcpHandler` and the Origin check into `app.ts`                 |
-| `supabase/functions/academy-mcp/app.ts`    | The request pipeline, testable in Node: guard first, Origin, rate limit, capped body    |
+| `supabase/functions/academy-mcp/app.ts`    | The request pipeline, testable in Node: config, Origin, metadata, auth, limits, body    |
+| `supabase/functions/academy-mcp/auth.ts`   | OAuth resource-server checks (P8.1.1): token, claims, allowlists, RFC 9728 metadata     |
 | `supabase/functions/academy-mcp/tools.ts`  | The three tools as pure handlers, with their Zod schemas and the output cap             |
 | `supabase/functions/academy-mcp/site.ts`   | Fetching and caching of the published `coach/` files from `ACADEMY_SITE_URL`            |
-| `supabase/functions/academy-mcp/policy.ts` | The unauthenticated guard, rate limiter, `Cache-Control: no-store`, body cap            |
+| `supabase/functions/academy-mcp/policy.ts` | The 503 response, rate limiters, `Cache-Control: no-store`, body cap                    |
 | `supabase/functions/academy-mcp/guide.ts`  | The text `get_coaching_guide` returns                                                   |
-| `supabase/functions/academy-mcp/deno.json` | Exact versions: `npm:@modelcontextprotocol/server@2.5.0`, `npm:zod@4.6.7`               |
+| `supabase/functions/academy-mcp/deno.json` | Exact versions: `@modelcontextprotocol/server@2.5.0`, `zod@4.6.7`, `jose@6.2.18`        |
 | `supabase/functions/academy-mcp/deno.lock` | Lockfile (v4) with integrity hashes of the npm packages, see "Lockfile" below           |
 | `supabase/functions/_shared/catalogue.js`  | **Generated** by `npm run mcp:shared` from `src/domain/coach/mcpShared.ts`              |
-| `supabase/config.jsonc`                    | `edge_runtime` enabled; `functions.academy-mcp.verify_jwt: false` (the function guards) |
+| `supabase/config.jsonc`                    | `edge_runtime` enabled; `functions.academy-mcp.verify_jwt: false` (the function checks)  |
 
 The function reuses the catalogue's own search and section code (`src/domain/coach/catalogue`,
 [CURRICULUM_CATALOGUE.md](CURRICULUM_CATALOGUE.md)). `npm run mcp:shared` bundles that code with Vite's
@@ -47,10 +54,10 @@ files from `ACADEMY_SITE_URL`, which is the site the build publishes to GitHub P
 - Tool results: at most 32 KB, counting the whole result, which is the structured content plus its text copy
   (see [MCP_TOOLS.md](MCP_TOOLS.md)).
 - Fetches: an 8 s timeout per fetch, 4 MB for the catalogue file and 1 MB per section file.
-- Rate limit: 120 requests a minute per client address, per isolate. This is a placeholder:
-  - The key is the first `X-Forwarded-For` address, which a client can spoof. The limit slows a casual flood
-    and does no more.
-  - Isolates do not share it, and it is not per user. P8.1.1 keys it by the token subject.
+- Rate limits, per isolate (isolates do not share them):
+  - 120 requests a minute per verified token subject and `client_id` (P8.1.1).
+  - Before authorization, 600 a minute per first `X-Forwarded-For` address, which a client can spoof. It slows
+    a flood of unauthenticated requests and does no more.
   - At most 10,000 buckets are kept. New addresses beyond that share one overflow bucket rather than evicting
     existing buckets, so a flood of invented addresses cannot reset everyone else's limit.
 - Every response carries `Cache-Control: no-store`.
@@ -96,15 +103,20 @@ runtime's version.
    npx supabase start
    ```
 
-3. Write an env file **outside the repository** (for example in a temp folder) with these variables:
+3. Write an env file **outside the repository** (for example in a temp folder) with these variables. None is a
+   secret.
 
-   | Variable                    | Value                                                                                                           |
-   | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
-   | `MCP_ALLOW_UNAUTHENTICATED` | `local`, and nothing else. Any other value or none gives 503 on every request, and so does a hosted runtime.    |
-   | `ACADEMY_SITE_URL`          | The site to read `coach/` from: `https://…`, or `http://` on `localhost`, `127.0.0.1` or `host.docker.internal` |
+   | Variable                 | Value                                                                                                              |
+   | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+   | `ACADEMY_SITE_URL`       | The site to read `coach/` from: `https://…`, or `http://` on `localhost`, `127.0.0.1` or `host.docker.internal`    |
+   | `MCP_RESOURCE_URL`       | `http://127.0.0.1:54321/functions/v1/academy-mcp`: the URL clients use, required in the token's `aud`               |
+   | `MCP_AUTH_ISSUER`        | `http://127.0.0.1:54321/auth/v1`                                                                                   |
+   | `MCP_ALLOWED_CLIENT_IDS` | Comma-separated OAuth client ids (see "Local OAuth server" below)                                                  |
+   | `MCP_ALLOWED_USER_IDS`   | Comma-separated user ids (UUIDs)                                                                                   |
+   | `MCP_JWKS_URL`           | Optional. Defaults to `SUPABASE_URL` + `/auth/v1/.well-known/jwks.json` (inside the container, `http://kong:8000`) |
 
-   Neither is a secret. To use the published site, set `ACADEMY_SITE_URL` to its GitHub Pages address. To use a
-   local build, run `npm run build` and serve `dist/` with any static server on the host. Then set
+   To use the published site, set `ACADEMY_SITE_URL` to its GitHub Pages address. To use a local build, run
+   `npm run build` and serve `dist/` with any static server on the host. Then set
    `ACADEMY_SITE_URL=http://host.docker.internal:<port>/`, because the function runs in a container.
 
 4. Serve the function with the env file:
@@ -113,12 +125,12 @@ runtime's version.
    npx supabase functions serve academy-mcp --env-file <path to your env file>
    ```
 
-   The MCP endpoint is `http://127.0.0.1:54321/functions/v1/academy-mcp`. A quick check:
+   The MCP endpoint is `http://127.0.0.1:54321/functions/v1/academy-mcp`. A quick check without a token, which
+   must answer 401 with the challenge, and of the metadata:
 
    ```sh
-   curl -s -X POST http://127.0.0.1:54321/functions/v1/academy-mcp \
-     -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
-     -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_curriculum","arguments":{"q":"mvcc"}}}'
+   curl -si -X POST http://127.0.0.1:54321/functions/v1/academy-mcp -H 'content-type: application/json' -d '{}'
+   curl -s http://127.0.0.1:54321/functions/v1/academy-mcp/oauth-protected-resource
    ```
 
    Stopping `functions serve` with Ctrl+C ends the serve. If the process is killed instead, the edge-runtime
@@ -126,36 +138,87 @@ runtime's version.
 
 5. Stop the stack when done: `npx supabase stop`.
 
+## Local OAuth server (P8.1.1)
+
+> **Never run `supabase config push` against the production project.** It would enable the OAuth server, the
+> custom access token hook and the localhost redirect URLs there. These settings are for the local stack only.
+
+`supabase/config.jsonc` enables, for the local stack only:
+
+- `auth.oauth_server`: `enabled: true`, `authorization_url_path: "/oauth/consent/"`,
+  `allow_dynamic_registration: false`. The consent page is the static entry `oauth/consent/index.html`
+  (`dist/oauth/consent/index.html`), at site URL + that path.
+- `auth.signing_keys_path: "./signing_keys.json"`: asymmetric (ES256) token signing, so the function can verify
+  tokens through JWKS. The file is **gitignored** and holds a private key. Generate it once per machine, before
+  `supabase start`; the command writes the file and prints nothing secret:
+
+  ```sh
+  npx supabase gen signing-key --algorithm ES256
+  ```
+
+  CI generates a fresh one per run. The local stack signs every token, first-party sessions included, with it.
+- `auth.hook.custom_access_token`: `private.coach_access_token_hook`, which sets `aud` to the client's resource URL
+  for clients in `private.coach_allowed_clients`.
+- `additional_redirect_urls` includes `http://localhost:4173/oauth/consent/**`, so the consent page can sign in with
+  GitHub and come back to itself.
+
+Register a client and allow it (local admin API with the local stack's demo secret key; the client secret is shown
+once and is never committed):
+
+```ts
+const { data } = await admin.auth.admin.oauth.createClient({
+  client_name: 'Claude',
+  redirect_uris: ['https://claude.ai/api/mcp/auth_callback', 'http://localhost:4173/oauth-test-callback'],
+  token_endpoint_auth_method: 'client_secret_basic', // confidential; PKCE is always required
+})
+```
+
+```sql
+-- As postgres (local: docker exec supabase_db_senior-backend-academy psql -U postgres)
+insert into private.coach_allowed_clients (client_id, resource, note)
+values ('<client id>', 'http://127.0.0.1:54321/functions/v1/academy-mcp', 'Claude (local)');
+```
+
+Then put the client id and your user id into the env file's allowlists. Endpoints of the local stack:
+authorize `/auth/v1/oauth/authorize`, token `/auth/v1/oauth/token`, JWKS `/auth/v1/.well-known/jwks.json`,
+metadata `/auth/v1/.well-known/oauth-authorization-server`. `tests/cloud/oauth.ts` runs the whole flow.
+
+The consent page reuses the Academy session (`sba-auth` in localStorage). It shows the client name and scopes,
+what is shared (the `coach_context` projection and the sync revision only) and what never is, and that the AI
+provider processes and may retain what it reads. It uses `auth.oauth.getAuthorizationDetails`,
+`approveAuthorization` and `denyAuthorization`, refuses to run in a frame, and has its own strict CSP
+(`consentSecurityPolicy` in `build/csp.ts`); the app's and the runner's policies are unchanged.
+
 ## MCP Inspector (optional, manual)
 
 ```sh
 npx @modelcontextprotocol/inspector
 ```
 
-In the Inspector, choose the **Streamable HTTP** transport and enter
-`http://127.0.0.1:54321/functions/v1/academy-mcp`. Then list the tools and call them. The Inspector is not a
-dependency of this repository; `npx` fetches it on demand.
+In the Inspector, choose the **Streamable HTTP** transport, enter
+`http://127.0.0.1:54321/functions/v1/academy-mcp`, and supply an access token as a bearer header. The Inspector is
+not a dependency of this repository; `npx` fetches it on demand.
 
 ## Tests
 
-| Command                                          | What it covers                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm test` (`tests/unit/mcpTools.test.ts`)       | The handlers in Node over a fake site: validation, caps, spoiler default, URLs, version mismatch, cache, guard, rate limit |
-| `npm run test:cloud` (`tests/cloud/mcp.test.ts`) | The real function over Streamable HTTP with the official client SDK (`@modelcontextprotocol/client`)                       |
+| Command                                                   | What it covers                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm test` (`tests/unit/mcpTools.test.ts`)                | The handlers in Node over a fake site; the authorization checks with `jose` and a test key pair; rate limits      |
+| `npm run test:cloud` (`tests/cloud/mcp.test.ts`)          | The real function over Streamable HTTP with the official client SDK and a real OAuth token                       |
+| `npm run test:cloud` (`tests/cloud/coachAuth.test.ts`)    | The authorization gate with real OAuth tokens: database, Auth API and function (AUTHORIZATION_GATE.md)           |
+| `npx supabase test db` (`coach_access.test.sql`)          | Every table command and RPC with OAuth-client claims, the hook, the cascades                                      |
+| `npx playwright test tests/e2e/consent.spec.ts`           | The consent page: CSP, no framing, and with a local-stack build, Allow, Deny and the sign-in prompt              |
 
-The protocol test needs the local stack (`npx supabase start`), like every test in `tests/cloud`, and refuses
-any URL that is not local. It serves `tests/fixtures/coach-site`, a 47-entry subset of a real build's `coach/`
-files, on port 54390. When the function is still guarded (as `supabase start` serves it), the test asserts the
-503, then runs `functions serve academy-mcp` itself with a temporary env file and stops it afterwards. When a
-serve with `ACADEMY_SITE_URL=http://host.docker.internal:54390/` is already running, the test uses that serve
-and skips the guard check, which the unit tests also cover. `npm test` and `npm run check` never need Docker.
+The cloud tests need the local stack, refuse any URL that is not local, and serve `tests/fixtures/coach-site` on
+port 54390. They register clients, get tokens, put the clients on the allowlist (psql in the db container) and run
+`functions serve academy-mcp` with a temporary env file of their own (`tests/cloud/mcpServe.ts`), stopping it
+afterwards. Set `SUPABASE_WORKDIR` when the stack runs from another `--workdir`. `npm test` and `npm run check`
+never need Docker.
 
 ## Not implemented yet
 
-- **Authentication (P8.1.1).** OAuth for MCP clients replaces the `MCP_ALLOW_UNAUTHENTICATED` guard. Until
-  then, `verify_jwt` is off and the guard is the only protection.
-- **Private learner tools.** There are no tools that read a learner's progress, attempts or plan. Nothing in
-  this function reads the progress tables.
-- **Production deployment.** Do not deploy this function or set its variables on a hosted project. A
-  deployment without `MCP_ALLOW_UNAUTHENTICATED=local` answers 503 to every request by design.
-- **Per-user rate limits.** The limit is per isolate and per client address.
+- **Private learner tools (P8.1.2).** No tool reads `coach_context` yet; the database and the function are ready.
+- **Production deployment (P8.1.5).** Do not deploy this function, enable the OAuth server, the hook or the
+  signing keys, or set these variables on a hosted project without the owner's approval.
+- **Global rate limits.** Limits are per isolate: per token subject and client, and per address before
+  authorization.

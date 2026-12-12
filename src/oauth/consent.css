@@ -1,0 +1,80 @@
+/* The OAuth consent page (src/oauth/consent.ts): small, readable, and independent of the app's styles. */
+:root {
+  color-scheme: light dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+}
+
+section {
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+  padding: 0 1rem;
+  margin-top: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.4rem;
+  border: 1px solid GrayText;
+  background: ButtonFace;
+  color: ButtonText;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #2456c7;
+  border-color: #2456c7;
+  color: #fff;
+}
+
+button:focus-visible {
+  outline: 3px solid #2456c7;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
+  border-color: #b3261e;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+}

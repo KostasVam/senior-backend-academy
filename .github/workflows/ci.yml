@@ -185,6 +185,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # P8.1.1: the local stack signs tokens with an asymmetric key (config.jsonc signing_keys_path),
+      # so that the MCP function can verify OAuth tokens through JWKS. A fresh key per run, never
+      # committed and never printed; it signs only this throwaway stack's tokens.
+      # The CLI writes the key to signing_keys_path (supabase/signing_keys.json) and prints nothing
+      # secret (checked: stdout is empty, stderr names the file only).
+      - name: Generate a local JWT signing key
+        run: |
+          npx supabase gen signing-key --algorithm ES256 > /dev/null 2>&1
+          test -s supabase/signing_keys.json
       - name: Start a local Supabase stack
         run: npx supabase start
       - name: Database tests (RLS, privileges, compare-and-swap, backups, deletion)

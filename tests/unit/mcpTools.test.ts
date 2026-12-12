@@ -4,19 +4,30 @@
  * itself (MCP over Streamable HTTP in the Deno function) is tested in tests/cloud/mcp.test.ts.
  *
  * The site is tests/fixtures/coach-site/coach: a subset (47 entries) of a real build's coach/ files.
+ *
+ * P8.1.1: the authorization checks (auth.ts) run here with `jose` over a key pair made in the test.
+ * The same checks against real tokens from the local OAuth server are in tests/cloud/coachAuth.test.ts.
  */
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify, SignJWT } from 'jose'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../../supabase/functions/academy-mcp/app'
+import {
+  authorize,
+  bearerToken,
+  joseVerifier,
+  readAuthConfig,
+  type JoseLike,
+  type TokenVerifier,
+} from '../../supabase/functions/academy-mcp/auth'
 import {
   capRequestBody,
   clientKey,
-  guardResponse,
-  isLocalRuntime,
   MAX_REQUEST_BYTES,
   OVERFLOW_KEY,
   RateLimiter,
+  subjectKey,
   withNoStore,
 } from '../../supabase/functions/academy-mcp/policy'
 import { createSite, parseSiteUrl, type Fetcher, type Site } from '../../supabase/functions/academy-mcp/site'
@@ -383,49 +394,79 @@ describe('resource cache', () => {
   })
 })
 
-describe('HTTP policy', () => {
-  const localEnv = (extra: Record<string, string | undefined> = {}) => {
-    const values: Record<string, string | undefined> = {
-      MCP_ALLOW_UNAUTHENTICATED: 'local',
-      SUPABASE_URL: 'http://kong:8000',
-      ...extra,
-    }
-    return (name: string) => values[name]
+const RESOURCE = 'https://ref.example.test/functions/v1/academy-mcp'
+const ISSUER = 'https://ref.example.test/auth/v1'
+const CLIENT = '0d7c1b1e-0000-4000-8000-00000000c11e'
+const USER = 'aaaaaaaa-0000-4000-8000-000000000001'
+const OTHER_USER = 'bbbbbbbb-0000-4000-8000-000000000002'
+const authEnv = (extra: Record<string, string | undefined> = {}) => {
+  const values: Record<string, string | undefined> = {
+    SUPABASE_URL: 'https://ref.example.test',
+    MCP_RESOURCE_URL: RESOURCE,
+    MCP_AUTH_ISSUER: ISSUER,
+    MCP_ALLOWED_CLIENT_IDS: CLIENT,
+    MCP_ALLOWED_USER_IDS: `${USER}, ${OTHER_USER}`,
+    ...extra,
   }
+  return (name: string) => values[name]
+}
+const config = readAuthConfig(authEnv())!
 
-  it('serves unauthenticated only with MCP_ALLOW_UNAUTHENTICATED=local on a local runtime', async () => {
-    expect(guardResponse(localEnv())).toBeUndefined()
-    // The local edge runtime sets SB_EXECUTION_ID too, so it is not a hosted signal.
-    expect(guardResponse(localEnv({ SB_EXECUTION_ID: '00000000-0000-0000-0000-000000000000' }))).toBeUndefined()
-    for (const url of [
-      'http://kong:8000',
-      'http://127.0.0.1:54321',
-      'http://localhost:54321',
-      'http://host.docker.internal:54321',
+let privateKey: CryptoKey
+let verify: TokenVerifier
+beforeAll(async () => {
+  const pair = await generateKeyPair('ES256', { extractable: true })
+  privateKey = pair.privateKey
+  const jwk = { ...(await exportJWK(pair.publicKey)), kid: 'k1', alg: 'ES256', use: 'sig' }
+  verify = joseVerifier({ jwtVerify } as unknown as JoseLike, createLocalJWKSet({ keys: [jwk] }), config)
+})
+
+/** A token shaped like one from Supabase's OAuth server after the access token hook. */
+async function token(claims: Record<string, unknown> = {}, options: { key?: CryptoKey; expiresIn?: number } = {}) {
+  const now = Math.floor(Date.now() / 1000)
+  return new SignJWT({
+    iss: ISSUER,
+    aud: RESOURCE,
+    sub: USER,
+    role: 'authenticated',
+    client_id: CLIENT,
+    is_anonymous: false,
+    iat: now,
+    exp: now + (options.expiresIn ?? 3600),
+    ...claims,
+  })
+    .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'JWT' })
+    .sign(options.key ?? privateKey)
+}
+const bearer = (t: string) => new Request(RESOURCE, { method: 'POST', headers: { authorization: `Bearer ${t}` } })
+
+describe('authorization (P8.1.1)', () => {
+  it('reads its configuration from the environment and refuses anything incomplete or remote http', () => {
+    expect(config).toMatchObject({ resource: RESOURCE, issuer: ISSUER, jwksUrl: 'https://ref.example.test/auth/v1/.well-known/jwks.json' })
+    expect([...config.allowedUsers]).toEqual([USER, OTHER_USER])
+    for (const broken of [
+      { MCP_RESOURCE_URL: undefined },
+      { MCP_AUTH_ISSUER: undefined },
+      { MCP_ALLOWED_CLIENT_IDS: '' },
+      { MCP_ALLOWED_USER_IDS: undefined },
+      { MCP_ALLOWED_USER_IDS: 'not-a-uuid' },
+      { MCP_RESOURCE_URL: 'http://ref.example.test/functions/v1/academy-mcp' },
+      { MCP_AUTH_ISSUER: 'http://evil.example/auth/v1' },
+      { SUPABASE_URL: undefined, MCP_JWKS_URL: undefined },
+      { MCP_RESOURCE_URL: 'https://user:pw@ref.example.test/x' },
     ])
-      expect(isLocalRuntime(localEnv({ SUPABASE_URL: url })), url).toBe(true)
-    const refused = [
-      localEnv({ MCP_ALLOW_UNAUTHENTICATED: undefined }),
-      localEnv({ MCP_ALLOW_UNAUTHENTICATED: 'true' }),
-      localEnv({ MCP_ALLOW_UNAUTHENTICATED: 'LOCAL' }),
-      localEnv({ SUPABASE_URL: 'https://abcdefghijklmnop.supabase.co' }),
-      localEnv({ SUPABASE_URL: undefined }),
-      localEnv({ SUPABASE_URL: 'not a url' }),
-      localEnv({ SB_REGION: 'eu-central-1' }),
-      localEnv({ DENO_DEPLOYMENT_ID: 'ref_fn_1' }),
-    ]
-    for (const env of refused) {
-      const r = guardResponse(env)!
-      expect(r.status).toBe(503)
-      expect(r.headers.get('cache-control')).toBe('no-store')
-      expect(await r.json()).toMatchObject({ error: { code: 'authorization-not-configured' } })
-    }
+      expect(readAuthConfig(authEnv(broken)), JSON.stringify(broken)).toBeUndefined()
+    expect(readAuthConfig(authEnv({ MCP_RESOURCE_URL: 'http://127.0.0.1:54321/functions/v1/academy-mcp' }))).toBeDefined()
   })
 
-  it('applies the guard first, for every method, before reading the request', async () => {
+  it('answers 503 to every method when the configuration is incomplete, before reading anything', async () => {
     let called = 0
     const app = createApp({
-      env: localEnv({ MCP_ALLOW_UNAUTHENTICATED: undefined }),
+      auth: readAuthConfig(authEnv({ MCP_ALLOWED_USER_IDS: undefined })),
+      verify: async () => {
+        called++
+        return {}
+      },
       mcp: async () => {
         called++
         return new Response('{}')
@@ -447,24 +488,163 @@ describe('HTTP policy', () => {
               { highWaterMark: 0 },
             )
           : null
-      const r = await app(
-        new Request('http://x/academy-mcp', { method, body, ...(body ? { duplex: 'half' } : {}) } as RequestInit),
-      )
+      const r = await app(new Request(RESOURCE, { method, body, ...(body ? { duplex: 'half' } : {}) } as RequestInit))
       expect(r.status, method).toBe(503)
+      if (method !== 'HEAD') expect(await r.json()).toMatchObject({ error: { code: 'authorization-not-configured' } })
     }
     expect(called).toBe(0)
   })
 
+  it('serves RFC 9728 metadata without a token, and 401 with the challenge to every MCP request without one', async () => {
+    let called = 0
+    const app = createApp({
+      auth: config,
+      verify,
+      mcp: async () => {
+        called++
+        return new Response('{}')
+      },
+      checkOrigin: () => undefined,
+    })
+    for (const path of ['/oauth-protected-resource', '/.well-known/oauth-protected-resource']) {
+      const r = await app(new Request(RESOURCE + path))
+      expect(r.status).toBe(200)
+      expect(r.headers.get('cache-control')).toBe('no-store')
+      expect(await r.json()).toEqual({
+        resource: RESOURCE,
+        authorization_servers: [ISSUER],
+        bearer_methods_supported: ['header'],
+        resource_name: 'Senior Backend Academy',
+      })
+    }
+    expect((await app(new Request(RESOURCE + '/oauth-protected-resource', { method: 'POST' }))).status).toBe(405)
+    for (const method of ['GET', 'DELETE', 'OPTIONS', 'POST']) {
+      const r = await app(new Request(RESOURCE, { method }))
+      expect(r.status, method).toBe(401)
+      expect(r.headers.get('www-authenticate')).toBe(`Bearer resource_metadata="${RESOURCE}/oauth-protected-resource"`)
+      expect(r.headers.get('cache-control')).toBe('no-store')
+    }
+    // A token in the query string is never read.
+    const query = await app(new Request(`${RESOURCE}?access_token=${await token()}`, { method: 'POST' }))
+    expect(query.status).toBe(401)
+    expect(called).toBe(0)
+  })
+
+  it('accepts a valid token of an allowlisted client and user, and passes the verified identity', async () => {
+    const seen: unknown[] = []
+    const app = createApp({
+      auth: config,
+      verify,
+      mcp: async (_request, identity) => {
+        seen.push(identity)
+        return new Response('{}')
+      },
+      checkOrigin: () => undefined,
+    })
+    const r = await app(bearer(await token()))
+    expect(r.status).toBe(200)
+    expect(seen).toEqual([{ userId: USER, clientId: CLIENT }])
+    // An array audience that contains the resource is accepted too.
+    expect((await app(bearer(await token({ aud: ['authenticated', RESOURCE] })))).status).toBe(200)
+  })
+
+  it('refuses wrong issuer, audience, expiry, signature, algorithm, role, and first-party tokens with 401', async () => {
+    const other = await generateKeyPair('ES256')
+    const valid = await token()
+    const [h, p, s] = valid.split('.') as [string, string, string]
+    const tamperedPayload = Buffer.from(
+      JSON.stringify({ ...JSON.parse(Buffer.from(p, 'base64url').toString()), sub: OTHER_USER }),
+    ).toString('base64url')
+    const hs256 = await new SignJWT({ iss: ISSUER, aud: RESOURCE, sub: USER, role: 'authenticated', client_id: CLIENT })
+      .setProtectedHeader({ alg: 'HS256', kid: 'k1' })
+      .setExpirationTime('1h')
+      .sign(new TextEncoder().encode('a-shared-secret-of-at-least-32-bytes!!'))
+    const cases: [string, string][] = [
+      ['wrong issuer', await token({ iss: 'https://evil.example/auth/v1' })],
+      ['default audience only', await token({ aud: 'authenticated' })],
+      ['another resource', await token({ aud: 'https://evil.example/mcp' })],
+      ['expired', await token({}, { expiresIn: -10 })],
+      ['signed by another key', await token({}, { key: other.privateKey })],
+      ['tampered payload', `${h}.${tamperedPayload}.${s}`],
+      ['tampered signature', `${h}.${p}.${s.slice(0, -4)}AAAA`],
+      ['HS256', hs256],
+      ['role anon', await token({ role: 'anon' })],
+      ['service role', await token({ role: 'service_role' })],
+      ['anonymous user', await token({ is_anonymous: true })],
+      ['first-party session (no client_id)', await token({ client_id: undefined })],
+      ['empty client_id', await token({ client_id: '' })],
+      ['no subject', await token({ sub: undefined })],
+      ['malformed', 'not-a-jwt'],
+    ]
+    for (const [what, t] of cases) {
+      const r = await authorize(bearer(t), config, verify)
+      expect(r.ok, what).toBe(false)
+      if (!r.ok) {
+        expect(r.response.status, what).toBe(401)
+        expect(r.response.headers.get('www-authenticate'), what).toMatch(/^Bearer error="invalid_token"/)
+      }
+    }
+  })
+
+  it('refuses a valid token of a client or user that is not allowlisted with 403', async () => {
+    const cases: [string, string, string][] = [
+      ['client', await token({ client_id: 'ffffffff-0000-4000-8000-0000000bad00' }), 'client-not-allowed'],
+      ['user', await token({ sub: 'cccccccc-0000-4000-8000-000000000003' }), 'user-not-allowed'],
+    ]
+    for (const [what, t, code] of cases) {
+      const r = await authorize(bearer(t), config, verify)
+      expect(r.ok, what).toBe(false)
+      if (!r.ok) {
+        expect(r.response.status, what).toBe(403)
+        expect(r.response.headers.get('www-authenticate'), what).toBeNull()
+        expect(await r.response.json(), what).toMatchObject({ error: { code } })
+      }
+    }
+  })
+
+  it('checks the claims itself even when a verifier lets everything through', async () => {
+    const permissive: TokenVerifier = async (t) => JSON.parse(Buffer.from(t.split('.')[1]!, 'base64url').toString())
+    for (const claims of [{ iss: 'https://evil.example/auth/v1' }, { aud: 'authenticated' }, { client_id: undefined }, { role: 'anon' }])
+      expect((await authorize(bearer(await token(claims)), config, permissive)).ok, JSON.stringify(claims)).toBe(false)
+    expect((await authorize(bearer(await token({}, { expiresIn: -1 })), config, permissive)).ok).toBe(false)
+  })
+
+  it('reads the bearer token from the Authorization header only', () => {
+    const req = (value: string) => new Request(RESOURCE, { headers: { authorization: value } })
+    expect(bearerToken(req('Bearer a.b.c'))).toBe('a.b.c')
+    expect(bearerToken(req('bearer a.b.c'))).toBe('a.b.c')
+    for (const bad of ['Basic a.b.c', 'Bearer', 'Bearer a.b', 'Bearer a.b.c d', `Bearer ${'a'.repeat(9000)}.b.c`])
+      expect(bearerToken(req(bad)), bad).toBeUndefined()
+  })
+
+  it('rate-limits per token subject and client', async () => {
+    const app = createApp({
+      auth: config,
+      verify,
+      mcp: async () => new Response('{}'),
+      checkOrigin: () => undefined,
+      limiter: new RateLimiter(1, 60_000),
+    })
+    expect((await app(bearer(await token()))).status).toBe(200)
+    expect((await app(bearer(await token()))).status).toBe(429)
+    expect((await app(bearer(await token({ sub: OTHER_USER })))).status).toBe(200)
+    expect(subjectKey({ userId: USER, clientId: CLIENT })).toBe(`${USER}|${CLIENT}`)
+  })
+})
+
+describe('HTTP policy', () => {
   it('refuses bodies over the cap, declared or chunked, and passes the rest through with no-store', async () => {
     const seen: number[] = []
     const app = createApp({
-      env: localEnv(),
+      auth: config,
+      verify,
       mcp: async (request) => {
         seen.push((await request.arrayBuffer()).byteLength)
         return new Response('{}', { headers: { 'cache-control': 'max-age=60' } })
       },
       checkOrigin: () => undefined,
     })
+    const authorization = `Bearer ${await token()}`
     const chunked = (total: number) => {
       let sent = 0
       return new ReadableStream<Uint8Array>({
@@ -477,7 +657,7 @@ describe('HTTP policy', () => {
       })
     }
     const post = (body: BodyInit, headers: Record<string, string> = {}) =>
-      app(new Request('http://x/', { method: 'POST', body, headers, duplex: 'half' } as RequestInit))
+      app(new Request(RESOURCE, { method: 'POST', body, headers: { authorization, ...headers }, duplex: 'half' } as RequestInit))
     expect((await post(chunked(MAX_REQUEST_BYTES + 1))).status).toBe(413)
     expect((await post('{}', { 'content-length': String(MAX_REQUEST_BYTES + 1) })).status).toBe(413)
     const okResponse = await post(chunked(MAX_REQUEST_BYTES))

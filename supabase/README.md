@@ -18,12 +18,17 @@ The local stack needs Docker. The CLI is a dev dependency, so `npx supabase` use
 version.
 
 ```sh
+npx supabase gen signing-key --algorithm ES256  # once per machine: supabase/signing_keys.json (gitignored)
 npx supabase start      # starts the local stack and applies migrations/
 npx supabase test db    # pgTAP: RLS, privileges, compare-and-swap, backups, deletion
 npm run test:cloud      # the public API with synthetic users (refuses non-local URLs)
 npx supabase db reset   # re-applies the migrations to an empty database
 npx supabase stop       # stops the local stack (add --no-backup to discard its data)
 ```
+
+**Never run `supabase config push` against the production project.** `config.jsonc` is for the local stack only:
+pushing it would enable the OAuth server, the custom access token hook and the localhost redirect URLs in
+production (Part 8.1, P8.1.1). Production auth settings are made by the owner in the dashboard.
 
 The keys printed by `npx supabase status` are the CLI's fixed demonstration keys for a local
 stack. They are not secrets and do not work against any hosted project. Tests create synthetic
