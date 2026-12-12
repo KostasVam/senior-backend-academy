@@ -15,7 +15,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    // 127.0.0.1, not localhost: `vite preview` listens on one loopback address (::1 here), and Firefox
+    // sometimes resolved localhost to 127.0.0.1 and got NS_ERROR_CONNECTION_REFUSED (docs/verification/part7d/flaky-tests.md).
+    baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     acceptDownloads: true,
   },
@@ -25,8 +27,8 @@ export default defineConfig({
     { name: 'firefox', testMatch: /security\.spec\.ts|isolation\.spec\.ts/, use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 1000 } } },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
   },

@@ -675,6 +675,12 @@ export default defineKnowledge([
         text: 'Shut an executor down correctly with shutdown, shutdownNow and awaitTermination, and explain cooperative cancellation by interruption and why a pool must have an owner that stops it.',
         relevance: 'expected',
       },
+      {
+        id: 'ex-graceful-shutdown',
+        level: 3,
+        text: 'Design a bounded graceful shutdown for a service with in-flight work: stop intake first, budget the drain and the forced stop within the grace period, rely on cooperative interruption, and make unfinished work safe to redeliver.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['thread', 'synchronization'],
     related: ['server-thread-pool', 'db-connection-pool', 'deadlock', 'concurrent-hash-map', 'python-concurrency-models'],
@@ -691,6 +697,7 @@ export default defineKnowledge([
       { kind: 'question', id: 'concurrency-executors-007', objective: 'ex-saturation-starvation', dimensions: ['troubleshooting', 'mechanism'] },
       { kind: 'question', id: 'concurrency-executors-005', objective: 'ex-shutdown-cancel', dimensions: ['recognition', 'mechanism'] },
       { kind: 'question', id: 'concurrency-executors-040', objective: 'ex-shutdown-cancel', dimensions: ['troubleshooting'] },
+      { kind: 'question', id: 'concurrency-executors-041', objective: 'ex-graceful-shutdown', dimensions: ['application', 'communication'] },
     ],
     readings: [
       {
@@ -711,12 +718,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-08',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'references', 'versions'],
-      limitations:
-        'Checked against the Java SE 21 ThreadPoolExecutor and ExecutorService docs and JEPs 444 and 491 as fetched. Mapped items were read for fit, not re-run. No human expert review; ForkJoinPool and scheduled executors not covered.',
-      fingerprint: 'd509063552e85fbf',
+      checks: ['claims', 'references'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '405e02330c595733',
     },
   },
   {

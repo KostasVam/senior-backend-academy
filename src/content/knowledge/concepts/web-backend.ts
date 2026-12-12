@@ -764,6 +764,7 @@ export default defineKnowledge([
         objective: 'js-deserialization',
         dimensions: ['recognition', 'application'],
       },
+      { kind: 'question', id: 'security-attacks-015', objective: 'js-deserialization', dimensions: ['application', 'communication'] },
     ],
     readings: [
       {
@@ -783,12 +784,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Claims read against RFC 8259 (4, 6) and Python 3.11 json behaviour run. Not verified: dates, binary, null versus absent and ids as strings are taught but not assessed; JavaScript parsing was not run.',
-      fingerprint: '187fef689acc2a72',
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'bf207f0cb8546f7f',
     },
   },
   {

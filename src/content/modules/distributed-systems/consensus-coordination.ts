@@ -727,4 +727,105 @@ export default defineQuestions('distributed-systems', 'consensus-coordination', 
     estimatedSeconds: 150,
     review: { status: 'reviewed', method: 'reasoning', on: '2026-12-07', fingerprint: '41d7181f22841318', limitations: 'Options reworded to remove answer cues on 2026-12-07; the reworded options were checked against Kleppmann, How to do distributed locking (fencing tokens, check-before-write race, ZooKeeper zxid).' },
   },
+  {
+    id: 'distsys-consensus-009',
+    tags: ['vector-clocks', 'lamport-clocks', 'clock-skew', 'last-write-wins', 'conflict-detection'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Replacing timestamps in a multi-writer profile store',
+    prompt: [
+      'A fictional profile service runs in three regions. Each region accepts writes to any user profile and replicates them asynchronously to the others; replication between regions lags by up to a minute. A write replaces the whole profile. Today each write carries the wall-clock time of the server that accepted it, and every replica keeps the write with the larger timestamp. Support reports that edits sometimes vanish: a user changes a phone number in one region and an address in another a few seconds apart, and afterwards only one change is visible.',
+      '',
+      '1. Explain why ordering by physical timestamps loses these edits, even with clocks synchronised by NTP.',
+      '2. A colleague proposes Lamport clocks instead. Explain what they fix and why they still cannot tell you that two edits conflict.',
+      '3. Explain how vector clocks detect the conflict, and what they cost in this design.',
+    ].join('\n'),
+    rubric: [
+      { id: 'concurrency-defined', text: 'Defines the problem as causality, not time: two writes are concurrent when neither could have seen the other, and concurrent writes need reconciliation rather than a winner', weight: 3, level: 'must' },
+      { id: 'skew', text: 'Explains that physical clocks on different machines differ by skew and are corrected in steps, so a write that causally follows another can carry a smaller timestamp and be discarded', weight: 2, level: 'must' },
+      { id: 'lww-hides', text: 'Explains that a timestamp rule always produces a winner, so even perfectly synchronised clocks silently discard one of two concurrent writes', weight: 3, level: 'must' },
+      { id: 'lamport-one-way', text: 'States the Lamport clock condition correctly: if a happened before b then L(a) < L(b), but a smaller Lamport value does not imply happened-before, so concurrency cannot be detected', weight: 3, level: 'must' },
+      { id: 'vector-rule', text: 'Explains the vector clock comparison: entry-wise less than or equal and different means before; incomparable vectors mean concurrent, and both versions are kept as siblings', weight: 2, level: 'senior' },
+      { id: 'vector-cost', text: 'Names the costs: one entry per writer (here per region) in every stored version and message, siblings that the application must merge, and pruning that can misclassify events if done carelessly', weight: 2, level: 'senior' },
+      { id: 'merge-rule', text: 'Proposes a merge for this data: field-level merge of a profile (phone and address both survive) or a user decision when the same field changed, then a write whose clock dominates both', weight: 1, level: 'staff' },
+      { id: 'alternatives', text: 'Mentions alternatives with their trade-offs: per-field last-write-wins (an LWW map) fixes this symptom because the edits touch different fields, but still silently drops one of two concurrent edits to the same field; a single home region per user with a version number; or other CRDTs', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Says better NTP or GPS clocks would fix it',
+      'Claims Lamport clocks detect conflicts because concurrent events get equal values',
+      'Proposes keeping one entry per client or per request in the vector without discussing its growth',
+      'Resolves vector clock siblings by picking the one with the larger sum of entries',
+    ],
+    explanation: [
+      '**1. Physical timestamps.** The replicas order writes by readings of different clocks. NTP keeps them close, typically within milliseconds, but never equal, and corrections can step a clock. A write that was made after seeing another one can therefore carry an earlier timestamp and lose. The deeper problem remains with perfect clocks: the two edits were a few seconds apart, well within the replication lag of up to a minute, so each was made in its region without the other having arrived. They are **concurrent**, and a rule that keeps the larger timestamp always picks one and silently discards the other.',
+      '',
+      '**2. Lamport clocks.** A Lamport clock is one counter per node, incremented at each event and raised above any received value. It guarantees Lamport\'s clock condition: if `a` happened before `b`, then `L(a) < L(b)`. That fixes the causality inversion that skew causes. But the converse does not hold: `L(a) < L(b)` is also true for many concurrent pairs, as Lamport notes in the 1978 paper. A total order by Lamport value and node id is consistent with causality and still picks a winner between concurrent writes, so the lost edit stays lost.',
+      '',
+      '**3. Vector clocks.** Each version carries one counter per region. A region increments its own entry when it accepts a write. When a replicated write arrives, the replica compares vectors: if the incoming vector dominates the stored one, the incoming version replaces it; if the stored one dominates, the incoming write is dropped; if neither does, the writes are concurrent (Mattern 1989, Theorem 10) and both versions are kept as siblings, each with its own vector. Only the merge write, which combines the siblings (here: field by field), takes the entry-wise maximum of their vectors plus its own increment, so it dominates both.',
+      '',
+      '**Costs.** Every stored version and every replication message carries one entry per writer; with three regions that is small, with one entry per client it grows without bound. Reads may return siblings, so every client or the service needs a merge rule. Pruning old entries to bound the size can make a dominated version look concurrent or the reverse.',
+      '',
+      '**A cheaper fix for this symptom.** The two lost edits touch different fields, so last-write-wins per field (an LWW map, a simple CRDT) would keep both without vector clocks. It still silently drops one of two concurrent edits to the same field; vector clocks are what detect that case so it can be merged or shown to the user.',
+    ].join('\n'),
+    productionImplications:
+      'Before choosing last-write-wins, ask whether losing a concurrent write is acceptable for the data; for profiles, carts and documents it usually is not. Track siblings created and merged as a metric, because a sudden rise points to clock or replication problems. Keep vectors per replica, not per client, and treat any pruning as a correctness change.',
+    misconceptions: [
+      {
+        claim: 'With well-synchronised clocks, last-write-wins by timestamp is safe.',
+        correction:
+          'Synchronisation reduces causality inversions but cannot help with concurrent writes: a timestamp rule always picks one of them and discards the other without telling anyone.',
+      },
+      {
+        claim: 'If Lamport clock L(a) is smaller than L(b), then a happened before b.',
+        correction:
+          'Only the reverse implication holds. Concurrent events can have any relative Lamport values, so a Lamport clock cannot show that two writes conflict.',
+      },
+    ],
+    modelAnswer:
+      'The edits vanish because the replicas pick a winner by wall-clock time, and that is wrong for two reasons. Clocks on different servers are never exactly equal, so a later write can carry a smaller timestamp and lose. More fundamentally, these two edits are concurrent: neither region had seen the other edit, so there is no correct winner, and any timestamp rule silently drops one. Lamport clocks fix the first problem only: if one write happened before another, its Lamport value is smaller, but a smaller value does not mean it came first, so concurrent writes still look ordered and one is still dropped. Vector clocks keep one counter per region. Comparing them entry by entry tells me whether one write supersedes the other or whether neither does; in the second case I keep both as siblings and merge them, here field by field, so both the phone and the address survive. The cost is an entry per region on every version and message, siblings that the application must merge, and care with pruning. With three regions that cost is small; if it grew, I would consider a home region per user or CRDTs instead.',
+    followUps: [
+      {
+        prompt: 'The same user changes the phone number in two regions within a second. How should the merge handle that, and what does the merged version\'s clock look like?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Same field changed concurrently: no automatic answer from the clocks; apply a domain rule or ask the user',
+          'Keep both values until resolved rather than picking by timestamp',
+          'The merged write takes the entry-wise maximum of both clocks and increments the writing region\'s entry, so it dominates both siblings',
+          'Once replicated, the merged version supersedes both siblings everywhere',
+        ],
+        modelAnswer:
+          'For the same field the clocks only tell me the edits conflict; they cannot tell me which value is right. I would keep both and either apply a rule the business accepts, for example the value confirmed by SMS, or ask the user. The resolved write gets the entry-wise maximum of the two clocks plus one in the region that writes it, so it dominates both siblings and replaces them on every replica.',
+      },
+      {
+        prompt: 'A teammate wants one vector entry per mobile client instead of per region, to track edits made offline. What happens, and what would you do?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Vectors grow with the number of clients ever seen, which is unbounded',
+          'Pruning entries to bound size can turn a dominated version into an apparent conflict or hide a real one',
+          'Alternatives: version vectors per replica with clients writing through a replica, dotted version vectors, or CRDTs for the profile fields',
+          'State which anomaly pruning may introduce and whether it is acceptable',
+        ],
+        modelAnswer:
+          'The vectors would grow with every client that ever wrote, without bound, and every version and message carries them. Bounding them by pruning old entries is possible but changes correctness: a version can look concurrent when it was superseded, creating spurious siblings, or the reverse, losing a write. I would keep vectors per replica and have clients write through a replica, or use a structure designed for many writers such as dotted version vectors, or make the profile fields CRDTs so that offline edits merge without comparing clocks at all.',
+      },
+    ],
+    prerequisites: ['Replication', 'Happened-before relation', 'Last-write-wins'],
+    versions: [],
+    references: [
+      { title: 'Time, Clocks, and the Ordering of Events in a Distributed System (Lamport, 1978)', url: 'https://lamport.azurewebsites.net/pubs/time-clocks.pdf', kind: 'paper' },
+      { title: 'Virtual Time and Global States of Distributed Systems (Mattern, 1989)', url: 'https://www.vs.inf.ethz.ch/publ/papers/VirtTimeGlobStates.pdf', kind: 'paper' },
+      { title: 'Dynamo: Amazon\'s Highly Available Key-value Store (DeCandia et al., 2007)', kind: 'paper', locator: 'Section 4.4, Data Versioning' },
+    ],
+    estimatedSeconds: 540,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '7029535ffa663a6b',
+    },
+  },
 ])

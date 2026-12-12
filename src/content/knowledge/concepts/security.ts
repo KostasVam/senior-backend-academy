@@ -39,8 +39,14 @@ export default defineKnowledge([
         text: 'Threat-model a feature: describe components, data flows, assets and trust boundaries, ask what can go wrong at each boundary, and choose and check mitigations.',
         relevance: 'advanced',
       },
+      {
+        id: 'sp-threat-rank',
+        level: 3,
+        text: 'Rank the threats of a model by likelihood and impact with a stated reason, and give each a disposition (eliminate, mitigate, transfer, accept with an owner, or detect) and a check that it works.',
+        relevance: 'advanced',
+      },
     ],
-    related: ['authentication-and-authorization', 'secrets-management'],
+    related: ['authentication-and-authorization', 'secrets-management', 'privacy-by-design'],
 
     assessments: [
       { kind: 'question', id: 'security-crypto-009', objective: 'sp-cia', dimensions: ['recognition', 'application'] },
@@ -62,6 +68,7 @@ export default defineKnowledge([
         objective: 'sp-threat-model',
         dimensions: ['application', 'communication', 'transfer'],
       },
+      { kind: 'question', id: 'security-attacks-011', objective: 'sp-threat-rank', dimensions: ['application', 'communication', 'transfer'] },
     ],
     readings: [
       {
@@ -84,12 +91,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
-      fingerprint: 'e5ae4338aaae1b94',
       checks: ['claims', 'references'],
-      limitations:
-        'Definitions read from the NIST glossary and 44 USC 3552, least privilege from OWASP Authorization, threat modelling from the OWASP cheat sheet. Not verified: FIPS 199, STRIDE-to-property mapping beyond OWASP. sp-threat-model is assessed by one recognition item and one open item whose rubric does not name trust boundaries.',
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: '1f64077e4cd62584',
     },
   },
   {
@@ -375,7 +381,7 @@ export default defineKnowledge([
         relevance: 'expected',
       },
     ],
-    related: ['security-principles', 'oauth-and-openid-connect'],
+    related: ['security-principles', 'oauth-and-openid-connect', 'request-forgery-and-replay'],
     resources: [
       { kind: 'primer', id: 'security/identity-access' },
       { kind: 'flashcard', id: 'concept-security-rbac-abac' },
@@ -420,6 +426,8 @@ export default defineKnowledge([
         objective: 'aa-tenant-models',
         dimensions: ['recall', 'mechanism', 'application', 'communication'],
       },
+      { kind: 'question', id: 'security-attacks-014', objective: 'aa-object-level', dimensions: ['application', 'troubleshooting', 'communication'] },
+      { kind: 'exercise', id: 'exercise-py-jwt-hs256-validation', objective: 'aa-object-level', dimensions: ['application'] },
     ],
     readings: [
       {
@@ -447,11 +455,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Objectives and assessment mappings checked by an independent model in three passes. Earlier objectives keep their earlier review scope. No human expert review.',
-      fingerprint: '1c982d0cd1724d5a',
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'd1ff422210290667',
     },
   },
   {
@@ -550,6 +558,7 @@ export default defineKnowledge([
         objective: 'oo-distinguish',
         dimensions: ['recognition', 'application'],
       },
+      { kind: 'exercise', id: 'exercise-py-jwt-hs256-validation', objective: 'oo-validate', dimensions: ['application'] },
     ],
     readings: [
       {
@@ -601,11 +610,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-11',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations: 'Objectives and assessment mappings checked by an independent model in three passes. No human expert review.',
-      fingerprint: '0acb698bb202f8c5',
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: '8238fe3bc2b95d62',
     },
   },
   {
@@ -810,6 +819,248 @@ export default defineKnowledge([
       checks: ['claims', 'references'],
       limitations: 'Objectives and assessment mappings checked by an independent model in three passes. Earlier objectives keep their earlier review scope. No human expert review.',
       fingerprint: 'c6cb1afbd7df81cc',
+    },
+  },
+  {
+    id: 'request-forgery-and-replay',
+    title: 'SSRF, CSRF, CORS and replay',
+    aliases: [
+      'SSRF',
+      'server-side request forgery',
+      'CSRF',
+      'cross-site request forgery',
+      'CORS',
+      'cross-origin resource sharing',
+      'replay attack',
+      'Fetch Metadata',
+      'DNS rebinding',
+    ],
+    domain: 'security',
+    summary:
+      'Request-level attacks borrow trust a request carries implicitly: SSRF borrows the server\'s network position, CSRF the browser\'s automatic cookies, and replay a valid signature. CORS is not a defence against any of them: it lets a server allow other origins to read its responses, and it never authorizes a request.',
+    modules: [{ module: 'security', subtopic: 'application-attacks' }],
+    objectives: [
+      {
+        id: 'rf-ssrf',
+        level: 3,
+        text: 'Review a feature that fetches caller-supplied URLs: allow-list destinations, or validate every resolved address and connect to it; disable or re-validate redirects; restrict egress and the metadata service.',
+        relevance: 'expected',
+      },
+      {
+        id: 'rf-csrf',
+        level: 2,
+        text: 'Protect cookie-authenticated state changes against CSRF with a synchronizer or signed double-submit token or Fetch Metadata with an Origin fallback, keeping SameSite as defence in depth and no state change on GET.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rf-cors-authz',
+        level: 2,
+        text: 'Distinguish CORS, which lets browsers share responses with chosen origins, from server-side authorization, and find the reflected-origin-with-credentials misconfiguration.',
+        relevance: 'essential',
+      },
+      {
+        id: 'rf-replay',
+        level: 2,
+        text: 'Make an authenticated request usable once: sign a timestamp with the body, bound the window, remember nonces or event ids for longer than the window, and keep state changes idempotent.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['security-principles'],
+    related: ['http-cookies', 'authentication-and-authorization', 'hashing-and-macs', 'injection-and-input-validation'],
+    resources: [
+      { kind: 'primer', id: 'security/application-attacks' },
+    ],
+    assessments: [
+      { kind: 'question', id: 'security-attacks-003', objective: 'rf-ssrf', dimensions: ['recognition', 'troubleshooting'] },
+      { kind: 'question', id: 'security-attacks-012', objective: 'rf-ssrf', dimensions: ['application', 'troubleshooting', 'communication'] },
+      { kind: 'question', id: 'security-attacks-005', objective: 'rf-csrf', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'security-attacks-013', objective: 'rf-csrf', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'security-attacks-002', objective: 'rf-cors-authz', dimensions: ['recognition'] },
+      { kind: 'question', id: 'security-attacks-014', objective: 'rf-cors-authz', dimensions: ['application', 'troubleshooting', 'communication'] },
+      { kind: 'question', id: 'security-attacks-006', objective: 'rf-replay', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'security-attacks-011', objective: 'rf-replay', dimensions: ['application', 'communication'] },
+    ],
+    readings: [
+      {
+        title: 'OWASP Server-Side Request Forgery Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html',
+        kind: 'official',
+      },
+      {
+        title: 'OWASP Cross-Site Request Forgery Prevention Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html',
+        kind: 'official',
+      },
+      {
+        title: 'Fetch Standard: CORS protocol',
+        url: 'https://fetch.spec.whatwg.org/#http-cors-protocol',
+        kind: 'spec',
+        locator: 'CORS protocol and credentials',
+      },
+      {
+        title: 'OWASP Authorization Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: '4209b98298779090',
+    },
+  },
+  {
+    id: 'software-supply-chain',
+    title: 'Software supply chain: pinning, SBOMs, provenance and triage',
+    aliases: [
+      'supply chain security',
+      'dependency pinning',
+      'lockfile',
+      'SBOM',
+      'CycloneDX',
+      'SPDX',
+      'SLSA',
+      'build provenance',
+      'vulnerability advisory',
+      'VEX',
+    ],
+    domain: 'security',
+    summary:
+      'Supply chain security covers what a build pulls in and what it produces: dependencies pinned by lockfiles and digests, an inventory (SBOM) of each release, advisories triaged by whether the vulnerable code is present, reachable and exposed, and provenance that ties an artefact to its source and build.',
+    modules: [
+      { module: 'security', subtopic: 'application-attacks' },
+      { module: 'infrastructure' },
+    ],
+    objectives: [
+      {
+        id: 'sc-pinning',
+        level: 2,
+        text: 'Make builds reproducible from reviewed inputs: commit lockfiles with integrity hashes, install from them without changes in CI, pin base images by digest and third-party CI actions by commit.',
+        relevance: 'expected',
+      },
+      {
+        id: 'sc-triage',
+        level: 3,
+        text: 'Triage an advisory by presence, reachability and exposure in your deployment rather than by its severity label, and plan the upgrade with tests, rollback and a recorded decision.',
+        relevance: 'expected',
+      },
+      {
+        id: 'sc-inventory-provenance',
+        level: 3,
+        text: 'Explain what an SBOM (CycloneDX, SPDX) and build provenance (SLSA Build levels) each record, and that neither shows a component is free of vulnerabilities or malice.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['security-principles'],
+    related: ['secrets-management'],
+    assessments: [
+      { kind: 'question', id: 'infra-delivery-007', objective: 'sc-pinning', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'security-attacks-016', objective: 'sc-triage', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'security-attacks-017', objective: 'sc-inventory-provenance', dimensions: ['recognition', 'mechanism'] },
+    ],
+    readings: [
+      { title: 'npm Docs: npm ci', url: 'https://docs.npmjs.com/cli/v10/commands/npm-ci', kind: 'official' },
+      {
+        title: 'npm Docs: package-lock.json',
+        url: 'https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json',
+        kind: 'official',
+      },
+      {
+        title: 'SLSA specification v1.2: Build track basics',
+        url: 'https://slsa.dev/spec/v1.2/build-track-basics',
+        kind: 'spec',
+      },
+      { title: 'CycloneDX specification overview', url: 'https://cyclonedx.org/specification/overview/', kind: 'spec' },
+      { title: 'SPDX overview', url: 'https://spdx.dev/about/overview/', kind: 'spec' },
+      {
+        title: 'npm Docs: Generating provenance statements',
+        url: 'https://docs.npmjs.com/generating-provenance-statements',
+        kind: 'official',
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: '9df9d47d7139336c',
+    },
+  },
+  {
+    id: 'privacy-by-design',
+    title: 'Privacy by design: minimisation, deletion and who can read data',
+    aliases: [
+      'privacy',
+      'personal data',
+      'data minimisation',
+      'data retention',
+      'right to erasure',
+      'data deletion',
+      'crypto-shredding',
+      'end-to-end encryption',
+      'data residency',
+    ],
+    domain: 'security',
+    summary:
+      'Privacy by design treats personal data as a liability to keep small: collect only what a purpose needs, know every copy, delete each on time, and state honestly who can read it. Encryption in transit is not end-to-end encryption, and a hosting region is not compliance.',
+    modules: [{ module: 'security', subtopic: 'cryptography-secrets' }],
+    objectives: [
+      {
+        id: 'pd-minimise',
+        level: 2,
+        text: 'Classify the personal data a feature stores, justify each field by its purpose, and keep identifiers and free text out of logs, events and exports that do not need them.',
+        relevance: 'expected',
+      },
+      {
+        id: 'pd-deletion',
+        level: 3,
+        text: 'Design deletion across every copy (primary, replicas, caches, events, indexes, analytics, backups, logs, vendors) with retention limits, and say what remains and until when.',
+        relevance: 'expected',
+      },
+      {
+        id: 'pd-readers',
+        level: 2,
+        text: 'Distinguish encryption in transit and at rest from end-to-end encryption by who can read the data in each case, including the operator.',
+        relevance: 'expected',
+      },
+      {
+        id: 'pd-region',
+        level: 2,
+        text: 'Explain why choosing a hosting region decides where data is stored but not whether processing is minimal, retained only as needed or deleted on request, so it is not a compliance claim.',
+        relevance: 'advanced',
+      },
+    ],
+    prerequisites: ['security-principles'],
+    related: ['encryption-and-signatures', 'secrets-management', 'application-logging'],
+    assessments: [
+      { kind: 'question', id: 'security-crypto-014', objective: 'pd-deletion', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'security-crypto-015', objective: 'pd-readers', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'security-crypto-016', objective: 'pd-minimise', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'security-crypto-017', objective: 'pd-region', dimensions: ['recognition'] },
+    ],
+    readings: [
+      {
+        title: 'Regulation (EU) 2016/679 (General Data Protection Regulation)',
+        url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng',
+        kind: 'official',
+        locator: 'Definitions only: Article 4(1); principles in Article 5(1)(c) and (e)',
+      },
+      { title: 'NIST Privacy Framework', url: 'https://www.nist.gov/privacy-framework', kind: 'official' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: '30d7abb047f6eb1e',
     },
   },
 ])

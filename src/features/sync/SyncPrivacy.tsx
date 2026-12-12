@@ -19,7 +19,7 @@ export function SyncPrivacy() {
         </li>
         <li>
           <strong>Who can read it:</strong> only your signed-in account, enforced by the database. The site’s operator,
-          as administrator of the database, could technically read it. The connection is encrypted (HTTPS), but your
+          as administrator of the database, and the hosting provider (Supabase) could technically read it. The connection is encrypted (HTTPS), but your
           progress is <strong>not end-to-end encrypted</strong>: do not put secrets in notes.
         </li>
         <li>

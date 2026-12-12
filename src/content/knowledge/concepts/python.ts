@@ -691,6 +691,12 @@ export default defineKnowledge([
         text: 'Run coroutines concurrently with tasks and gather, and keep references to background tasks so they are not garbage collected.',
         relevance: 'expected',
       },
+      {
+        id: 'pcm-cancel-timeout',
+        level: 3,
+        text: 'Bound concurrent coroutines with a semaphore, put timeouts on awaits, and cancel sibling tasks on failure so that their cleanup runs and no task leaks.',
+        relevance: 'expected',
+      },
     ],
     prerequisites: ['thread', 'process'],
     related: ['shared-mutable-state', 'server-thread-pool', 'python-modules-and-execution'],
@@ -719,6 +725,7 @@ export default defineKnowledge([
         objective: 'pcm-tasks',
         dimensions: ['application', 'recognition'],
       },
+      { kind: 'exercise', id: 'exercise-py-asyncio-fetch-all', objective: 'pcm-cancel-timeout', dimensions: ['application'] },
     ],
     readings: [
       {
@@ -742,12 +749,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
-      fingerprint: '16f133065e583d5f',
+      on: '2026-12-12',
       by: 'second-model',
-      checks: ['claims', 'references', 'versions'],
-      limitations:
-        'Claims rest on the asyncio and concurrent.futures docs and on the reviewed python/runtime-concurrency primer. The objective no longer claims bounding concurrency: no instruction teaches Semaphore, only python-runtime-006. Lock, Queue and ThreadPoolExecutor are not claimed.',
+      checks: ['claims', 'references'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'e1d039c9ea93a020',
     },
   },
   {

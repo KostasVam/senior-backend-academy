@@ -839,4 +839,285 @@ export default defineQuestions('security', 'cryptography-secrets', [
     estimatedSeconds: 90,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims'], fingerprint: 'aace4ef924785785', limitations: 'Properties, L and L/2, truncation and signature need read in NIST SP 800-107r1 s4.1, 5.2 and the 2022 SHA-1 notice; Java hashCode of "Aa" and "BB" (2112) run on Java 17. SHA-1 retirement for signatures in the model answer is from NIST background only.' },
   },
+  {
+    id: 'security-crypto-014',
+    tags: ['privacy-by-design', 'data-minimisation', 'data-deletion', 'backups', 'encryption-scope'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'A deletion request across every copy of a user\'s data',
+    prompt:
+      "Stridely, a fictional coaching app, receives a request from a user to delete their account and all their data. The service stores:\n\n- PostgreSQL (primary and one read replica): `users` (e-mail, name, date of birth, phone, home address, coach notes), `workouts`, `payments`;\n- Redis: cached profiles for 24 hours;\n- Kafka: `workout-logged` events, retained 30 days, and a compacted `user-profiles` topic keyed by user id;\n- a search index of coach notes;\n- a nightly export of all tables to an analytics warehouse;\n- daily database backups, kept 35 days;\n- application logs that contain the e-mail address on every login, kept 90 days;\n- a third-party help desk with support tickets.\n\nThe product lead adds: \"Our data is in an EU region and encrypted, so we are compliant anyway.\"\n\nMap where this user's personal data lives, say which fields you would not collect or keep at all, design the deletion for each store with a timeline, explain how you would confirm it, and answer the product lead.",
+    rubric: [
+      { id: 'map', text: 'Maps every copy, including the less obvious ones: replica, cache, both Kafka topics, search index, warehouse, backups, logs and the help desk', weight: 3, level: 'must' },
+      { id: 'minimise', text: 'Questions the data itself: fields with no purpose (home address or date of birth if coaching does not need them), e-mail addresses in logs replaced by a user id, shorter retention where possible', weight: 2, level: 'must' },
+      { id: 'per-store', text: 'Gives a deletion approach per store: delete in the primary (replica follows), evict the cache, a tombstone for the compacted topic and expiry or per-user keys for the retained topic, delete from the index, a deletion job in the warehouse, a deletion request to the help desk through its API', weight: 3, level: 'must' },
+      { id: 'backups', text: 'Treats backups honestly: they are normally not edited in place; data expires with backup retention, and a restore re-applies recorded deletions before the data is used again', weight: 3, level: 'must' },
+      { id: 'timeline-proof', text: 'States a timeline (immediate for live stores, up to the retention period for backups and logs) and how completion is confirmed: per-store checks, an audit record without the deleted data, a reply to the user that says what remains and until when', weight: 2, level: 'senior' },
+      { id: 'encryption-region', text: 'Answers the product lead accurately: transport and at-rest encryption protect against other threats, but the operator and every system that decrypts can still read the data, so they do not delete or minimise anything; a region decides where data is stored, not whether processing is lawful, minimal or deleted on time; compliance is a legal assessment for counsel', weight: 2, level: 'senior' },
+      { id: 'exceptions', text: 'Recognises that some records may have to be kept for a legal obligation, such as payment records, and that this is confirmed with counsel and limited to the fields required', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Deletes only the primary database rows',
+      'Claims the data is gone from backups immediately, or proposes editing backups by hand',
+      'Accepts region choice or encryption as a compliance argument',
+      'Keeps logging e-mail addresses because logs expire eventually',
+    ],
+    explanation:
+      "**Map the copies first.** Deletion fails where nobody knew a copy existed. Here the user's data is in the primary and its replica, the profile cache, two Kafka topics (the compacted profile topic and 30 days of events), the search index of coach notes, the warehouse, 35 days of backups, 90 days of logs and a third-party help desk.\n\n**Minimise before deleting.** The GDPR defines personal data as any information relating to an identified or identifiable natural person (Article 4(1)) and asks that it be adequate, relevant and limited to what is necessary for the purpose (Article 5(1)(c)) and kept in identifiable form no longer than necessary (Article 5(1)(e)). Whatever the legal regime, the engineering lesson holds: every field you do not collect is a field you never have to delete. Does coaching need a home address or a date of birth? Logs should carry a user id, not an e-mail address.\n\n**Per store.**\n\n- Primary: delete the user's rows (or the whole account cascade); the replica follows through replication.\n- Cache: evict the keys now rather than waiting up to 24 hours.\n- Compacted topic: write a tombstone (a null value) for the user's key; compaction removes earlier values later, not instantly.\n- Retained events: they expire after about 30 days, plus up to the time until their log segment rolls, because Kafka deletes whole segments. If that is too long, avoid putting personal data in events, or encrypt each user's events with a per-user key and delete the key (crypto-shredding); whether that counts as erasure is a question for counsel.\n- Search index: delete the user's documents.\n- Warehouse: a deletion job keyed by user id, run after the nightly export, or exports that already exclude deleted users.\n- Backups: normally immutable. The data expires when the last backup containing it ages out (35 days). Keep a list of deleted user ids, outside the backups, and re-apply it after any restore before the data is used.\n- Logs: expire after 90 days; stop writing e-mail addresses now.\n- Help desk: request deletion through the vendor's API or process.\n\n**Confirm and answer.** Check each store, keep an audit record that the deletion happened (without the deleted data), and tell the user what was deleted and what remains until when (backups, logs).\n\n**The product lead.** Encryption in transit and at rest protects against eavesdroppers and stolen disks; the operator and every service that decrypts still read the data, and none of it is deleted or minimised by encryption. Article 32 lists encryption as one possible security measure, not as compliance. A region decides where the data is stored, not whether it is collected for a purpose, kept no longer than needed, or deleted on request. Whether the service is compliant is a legal assessment, not an engineering claim.",
+    productionImplications:
+      'Make deletion a designed feature rather than a script written per request: a registry of stores that hold personal data with an owner and a deletion method each, a deletion workflow that fans out to all of them and records completion, and a suppression list applied after restores. Adding a new store, topic or export should require its entry in the registry. Keep personal data out of events and logs where an id will do; it is far cheaper than deleting it later.',
+    misconceptions: [
+      { claim: 'Encrypted data does not need to be deleted.', correction: 'Whoever holds the key can read it, and the operator usually holds the key. Only deleting the data, or provably every copy of its key, removes it.' },
+      { claim: 'Hosting in an EU region makes a service GDPR compliant.', correction: 'Location is one factor among many. Purpose, minimisation, retention, deletion, security and processor terms are separate obligations, and compliance is a legal assessment.' },
+      { claim: 'Deleting the database rows deletes the user.', correction: 'Caches, replicas, events, indexes, warehouses, backups, logs and third parties hold copies that each need their own deletion path.' },
+    ],
+    modelAnswer:
+      "I would start with a map, because deletion fails at the copy nobody knew about: the primary and replica, the profile cache, both Kafka topics, the search index of coach notes, the warehouse, the backups, the logs and the help desk. Before designing deletion, I would cut what we collect: if coaching does not need a home address or date of birth, stop storing them, and log user ids instead of e-mail addresses. Then per store: delete in the primary and let the replica follow; evict the cache; tombstone the user's key in the compacted topic; let the 30-day events expire, or better keep personal data out of them or encrypt them per user and delete the key; delete from the search index; run a deletion job in the warehouse; and ask the help desk vendor to delete through its API. Backups I would not edit: the data ages out in 35 days, and a suppression list of deleted ids is re-applied after any restore. I would confirm each store, record that it was done, and tell the user what remains until when. To the product lead: encryption protects against eavesdroppers and stolen disks, but we can still read and keep the data, and a region says where it lives, not whether we may keep it. Whether we are compliant is a question for counsel, not something the architecture proves.",
+    followUps: [
+      {
+        prompt: 'Payments must be kept for several years for tax reasons. How does that change the deletion?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Some data may be kept because of a legal obligation; confirm which with counsel',
+          'Keep only the fields the obligation needs, separated from the rest of the profile',
+          'Restrict access to those records and delete them when the retention period ends',
+          'Tell the user what is kept and why',
+        ],
+        modelAnswer:
+          'I would confirm with counsel exactly which records the obligation covers, then keep only those fields, separated from the profile, with restricted access and an expiry at the end of the period. Everything else is deleted as planned, and the reply to the user says what is kept, why and until when.',
+      },
+      {
+        prompt: 'A restore from a 20-day-old backup is needed after a bad migration. What stops deleted users from coming back?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A suppression list of deleted user ids stored outside the backups',
+          'Re-apply the deletions after the restore and before the data is used or exported',
+          'Make the restore runbook include the step, and test it',
+          'Check downstream copies rebuilt from the restored data',
+        ],
+        modelAnswer:
+          'The deletions are recorded as a list of user ids outside the backups. The restore runbook re-applies that list before the restored database serves traffic or feeds the warehouse, search or Kafka, and we test that step in restore drills, not only during an incident.',
+      },
+    ],
+    prerequisites: ['Personal data', 'Data replication and backups', 'Event streaming retention'],
+    versions: [],
+    references: [
+      { title: 'Regulation (EU) 2016/679 (General Data Protection Regulation)', url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', kind: 'official', locator: 'Article 4(1) definition; Article 5(1)(c) and (e); Article 17; Article 32(1)(a)' },
+      { title: 'NIST Privacy Framework', url: 'https://www.nist.gov/privacy-framework', kind: 'official' },
+      { title: 'Apache Kafka documentation: log compaction', url: 'https://kafka.apache.org/documentation/#compaction', kind: 'official' },
+    ],
+    estimatedSeconds: 1080,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'acccd23d4fd50f77',
+    },
+  },
+  {
+    id: 'security-crypto-015',
+    tags: ['privacy-by-design', 'encryption-scope', 'end-to-end-encryption', 'encryption-at-rest', 'tls'],
+    difficulty: 'intermediate',
+    format: 'single-choice',
+    interaction: 'single',
+    title: 'Who can read data that is encrypted in transit and at rest',
+    prompt:
+      "A hosted notes service (fictional) says: \"Your notes are encrypted in transit with TLS and at rest with AES-256 on our storage.\" The service lets users search their notes on the server and merges edits from several devices on the server.\n\nWhich statement about who can read the notes is correct?",
+    options: [
+      {
+        id: 'operator-reads',
+        text: 'The service and anyone holding its keys can read the notes; end-to-end encryption would exclude them but break server-side search and merging.',
+        rationale:
+          'Correct. TLS protects the connection and storage encryption protects disks and backups from someone who steals them. The service decrypts to search and merge, so it can read. End-to-end encryption keeps keys only on users\' devices, which is exactly what rules out server-side search and merging of plaintext.',
+      },
+      {
+        id: 'at-rest-excludes',
+        text: 'Nobody but the user can read the notes: encryption at rest means the operator stores only ciphertext it cannot decrypt, so this is end-to-end encryption.',
+        rationale:
+          'The storage keys are held by the service, which decrypts transparently whenever it reads. Storage encryption protects against stolen disks, not against the operator; calling it end-to-end is a false claim.',
+      },
+      {
+        id: 'tls-excludes',
+        text: 'Only the network provider is excluded: TLS hides notes on the wire, while at rest any other customer of the cloud provider can read them.',
+        rationale:
+          'Storage encryption and access control exist precisely to keep other tenants and stolen media out. The readers that remain are the service and whoever holds its keys.',
+      },
+      {
+        id: 'aes-strength',
+        text: 'AES-256 makes the notes unreadable to the operator as well as to attackers, because a 256-bit key cannot be brute-forced; only the user knows it.',
+        rationale:
+          'Key strength says nothing about who holds the key. Here the service holds it, so the service can read the notes however strong the cipher is.',
+      },
+    ],
+    answer: 'operator-reads',
+    explanation:
+      "Ask who holds the keys at each point.\n\n- **In transit (TLS):** the connection is encrypted between the user's device and the service's endpoint. The service decrypts on arrival.\n- **At rest (storage encryption):** disks, snapshots and backups are encrypted with keys the service or its cloud provider manages. Anyone who steals the media gets ciphertext; the service reads plaintext transparently.\n- **End to end:** data is encrypted on the user's devices with keys the service never has. The service stores and forwards ciphertext and cannot read it, which also means it cannot search, merge, validate or index the plaintext.\n\nThe service in the prompt searches and merges on the server, so it must be able to read the notes: it is not end-to-end encrypted, whatever the key length. The Academy's own optional cloud sync states the same thing plainly: HTTPS and the provider's storage encryption are not end-to-end encryption, and the provider and the project owner can read synced data.",
+    productionImplications:
+      'Describe encryption by who can read the data, not by algorithm names. If users should be told not to store secrets, say so where they type. If end-to-end encryption is a requirement, plan for its costs: client-side key management and recovery, no server-side search or merge of plaintext, and harder support and abuse handling.',
+    misconceptions: [
+      { claim: 'Encryption at rest keeps the operator from reading the data.', correction: 'The operator holds or controls the keys and decrypts transparently. At-rest encryption protects stolen media and backups.' },
+      { claim: 'A stronger cipher means fewer people can read the data.', correction: 'Who can read depends on who holds the keys. Cipher strength only matters against those who do not.' },
+    ],
+    modelAnswer:
+      'I ask who holds the keys. TLS protects the connection and the service decrypts on arrival; storage encryption protects disks and backups, and the service decrypts when it reads. So the service, its operators and anything with its keys can read the notes, and the server-side search and merge prove it. End-to-end encryption would keep the keys on users\' devices only, which excludes the operator but also rules out searching and merging plaintext on the server.',
+    followUps: [
+      {
+        prompt: 'The team wants end-to-end encryption but keeps server-side search. What are the options and their costs?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Search on the client over decrypted local data, at the cost of syncing everything to each device',
+          'Encrypted search schemes leak access patterns and are complex; they need specialist review',
+          'Key management and recovery become the users\' problem: a lost key means lost data',
+          'Keep the claim honest until the design really excludes the operator',
+        ],
+      },
+    ],
+    prerequisites: ['TLS', 'Symmetric encryption', 'Key management'],
+    versions: [],
+    references: [
+      { title: 'OWASP Cryptographic Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html', kind: 'official' },
+      { title: 'OWASP Transport Layer Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html', kind: 'official' },
+      { title: 'RFC 9420: The Messaging Layer Security (MLS) Protocol', url: 'https://www.rfc-editor.org/rfc/rfc9420', kind: 'spec', locator: 'Abstract: end-to-end means messages are accessible only to the communicating endpoints, not to the servers that deliver them' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'c50888461b7a40f5',
+    },
+  },
+  {
+    id: 'security-crypto-016',
+    tags: ['privacy-by-design', 'data-minimisation', 'personal-data', 'logging'],
+    difficulty: 'intermediate',
+    format: 'multiple-choice',
+    interaction: 'multi',
+    title: 'Reviewing a sign-up feature for data minimisation',
+    prompt:
+      "A fictional language-learning app adds accounts so that progress syncs across devices. The design proposes to store or emit the following. The only purpose is syncing progress and letting users sign in.\n\nWhich changes **reduce the personal data** without losing that purpose? Select all that apply.",
+    options: [
+      {
+        id: 'drop-birthdate',
+        text: 'Drop the date of birth and home address fields from the sign-up form, since neither is needed to sign in or sync progress.',
+        rationale: 'Correct. A field with no purpose is not collected; nothing then has to be protected, copied or deleted later.',
+      },
+      {
+        id: 'log-ids',
+        text: 'Log the internal account id on each sync instead of the user\'s e-mail address.',
+        rationale: 'Correct. An account id is still pseudonymous personal data, but it serves the same debugging purpose, reveals nothing on its own outside the system, and keeps contact data out of logs, which are copied widely and kept long.',
+      },
+      {
+        id: 'local-theme',
+        text: 'Keep device-only preferences, such as the colour theme, on the device instead of uploading them.',
+        rationale: 'Correct. Data with no cross-device purpose does not need to leave the device.',
+      },
+      {
+        id: 'encrypt-instead',
+        text: 'Keep every proposed field but encrypt the database at rest, which has the same effect as not collecting them.',
+        rationale:
+          'Storage encryption protects stolen media. The service still holds, reads and must eventually delete every field; minimisation means not collecting what has no purpose.',
+      },
+      {
+        id: 'hash-email-everywhere',
+        text: 'Store a SHA-256 hash of the e-mail address in logs and analytics, because a hash of personal data is no longer personal data.',
+        rationale:
+          'A hash of an e-mail address is linkable and can be reversed by hashing candidate addresses; it is still information about an identifiable person. Use an internal id where one is needed, or leave the field out.',
+      },
+    ],
+    answer: ['drop-birthdate', 'log-ids', 'local-theme'],
+    explanation:
+      "**Data minimisation** means collecting and keeping only what a stated purpose needs. The GDPR's wording, used here only as a definition, is that personal data should be \"adequate, relevant and limited to what is necessary\" for the purposes (Article 5(1)(c)).\n\n- A date of birth and an address serve neither signing in nor syncing: do not collect them.\n- Logs need to correlate events, which an internal id does. The id is still personal data, pseudonymous in the sense of Article 4(5) only while the mapping to the person is kept separately, but it reveals far less than an e-mail address in a store that is copied, retained and hard to purge.\n- Device-only preferences need not leave the device; the Academy's optional sync keeps the theme and last-export date on the device for the same reason, and starts new settings as device-specific.\n\nEncryption is a security control for the data you keep, not a substitute for keeping less. A plain hash of an e-mail address is still linkable to the person and can be matched by hashing guesses, so it does not make the data anonymous.",
+    productionImplications:
+      'Make the purpose of each field part of the design review, and default new fields and settings to not collected or device-only. Lint logging calls for known personal fields. Every field removed now is one less thing for deletion requests, breach notifications and retention policies later.',
+    misconceptions: [
+      { claim: 'Encrypting personal data makes collecting it harmless.', correction: 'The service can still read it and must still protect, retain and delete it. Minimisation is about not holding it.' },
+      { claim: 'Hashing an identifier anonymises it.', correction: 'A hash is a stable, linkable pseudonym, and low-entropy inputs such as e-mail addresses can be recovered by hashing candidates.' },
+    ],
+    modelAnswer:
+      'I keep only what signing in and syncing need. Date of birth and address go. Logs use the internal account id instead of the e-mail. Device-only preferences such as the theme stay on the device. Encrypting the extra fields does not count, because we would still hold and read them, and a hash of the e-mail is still a linkable identifier that can be matched by hashing guesses.',
+    followUps: [
+      {
+        prompt: 'Marketing asks to keep the date of birth "for future features". How do you respond?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Collect a field when a concrete purpose exists, not in advance',
+          'Every field held adds protection, retention and deletion work',
+          'When the feature exists, ask for it then, with its purpose stated',
+          'Escalate the purpose question to whoever owns privacy decisions',
+        ],
+      },
+    ],
+    prerequisites: ['Personal data', 'Logging practice'],
+    versions: [],
+    references: [
+      { title: 'Regulation (EU) 2016/679 (General Data Protection Regulation)', url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', kind: 'official', locator: 'Definitions only: Article 4(1), 4(5); Article 5(1)(c)' },
+      { title: 'OWASP Logging Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html', kind: 'official', locator: 'Data to exclude' },
+    ],
+    estimatedSeconds: 90,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'da025b55caf16eca',
+    },
+  },
+  {
+    id: 'security-crypto-017',
+    tags: ['privacy-by-design', 'data-residency', 'compliance', 'hosting-region'],
+    difficulty: 'intermediate',
+    format: 'true-false',
+    interaction: 'boolean',
+    title: 'A hosting region and a privacy claim',
+    prompt:
+      "A team moves its database to a cloud region in Frankfurt and enables storage encryption. It proposes to add to its privacy notice: \"Because our data is hosted in the EU and encrypted, the service keeps personal data only as long as necessary and complies with the GDPR.\"\n\nStatement: **The region and the encryption are enough to support that sentence.**",
+    answer: false,
+    explanation:
+      "False. A hosting region decides where the data is stored; storage encryption protects disks and backups. Neither decides whether data is collected for a purpose, limited to what that purpose needs, kept no longer than necessary, deleted on request, or shared with processors on suitable terms. The GDPR states storage limitation as its own principle (personal data kept in identifiable form no longer than necessary, Article 5(1)(e)), and Article 32 lists encryption as one possible security measure, not as compliance.\n\nWhether a service complies with a law is a legal assessment, not something an architecture choice proves. The accurate statements are factual ones: where the data is stored, who can read it, how long it is kept and how to delete it. The Academy's own sync setup guide takes this line: it suggests an EU region for those who prefer data in the EU and says that choosing a region is not a compliance claim.",
+    productionImplications:
+      'Keep privacy notices factual and owned by someone who can check them. Engineering contributes the facts (locations, readers, retention, deletion paths); legal counsel decides what compliance statements, if any, the organisation makes.',
+    misconceptions: [
+      { claim: 'Hosting in the EU makes a service GDPR compliant.', correction: 'Location is one factor. Purpose, minimisation, retention, deletion, security and processor terms are separate obligations.' },
+      { claim: 'Encryption satisfies data protection law.', correction: 'Encryption is a security measure for data you hold. It does not limit what you collect or how long you keep it.' },
+    ],
+    modelAnswer:
+      'False. The region says where the data is and encryption protects stored media, but neither says anything about how long we keep data, why we collect it, or how we delete it. Storage limitation is its own principle, and compliance is a legal assessment. I would write what we can state as fact: where the data is, who can read it, how long we keep it and how to delete it.',
+    followUps: [
+      {
+        prompt: 'What facts would you give counsel so they can judge the notice?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'A data map: fields, purposes and every copy, including backups, logs and vendors',
+          'Retention per store and the deletion path for each',
+          'Who can read the data, including the provider and operators',
+          'Where the data is stored and which processors are involved',
+        ],
+      },
+    ],
+    prerequisites: ['Personal data', 'Encryption at rest'],
+    versions: [],
+    references: [
+      { title: 'Regulation (EU) 2016/679 (General Data Protection Regulation)', url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', kind: 'official', locator: 'Definitions and principles only: Article 5(1)(e); Article 32(1)(a)' },
+    ],
+    estimatedSeconds: 50,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against RFC 7519/7515/8725, the OWASP cheat sheets, the Fetch standard, SLSA, CycloneDX/SPDX, npm docs and the repository sync docs; findings applied and re-reviewed. The threat ranking is the author\'s judgement. No compliance claim is made. No human expert review.',
+      fingerprint: 'dc8ffb25d604f9c8',
+    },
+  },
 ])

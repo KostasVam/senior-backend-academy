@@ -998,6 +998,12 @@ export default defineKnowledge([
         text: 'Choose synchronization boundaries: keep critical sections short, never hold a lock across I/O or a remote call, split locks only where the lock is the bottleneck, and acquire several locks in one global order.',
         relevance: 'expected',
       },
+      {
+        id: 'sync-strategy-choice',
+        level: 3,
+        text: 'Choose between synchronized, a read-write lock, StampedLock and an immutable snapshot for shared state from its read and write rates and the invariant readers rely on, and justify the choice with numbers.',
+        relevance: 'advanced',
+      },
     ],
     prerequisites: ['thread', 'shared-mutable-state'],
     related: ['deadlock', 'concurrent-hash-map', 'executors-thread-pools', 'server-thread-pool', 'row-locking'],
@@ -1019,6 +1025,8 @@ export default defineKnowledge([
       // access-ordered map safe for many threads: one lock around every operation, because a get
       // relinks the entry (its other blanks are about the map itself).
       { kind: 'question', id: 'algorithms-patterns-001', objective: 'sync-lock-tools', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'concurrency-locks-041', objective: 'sync-boundaries', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'concurrency-locks-042', objective: 'sync-strategy-choice', dimensions: ['application', 'communication'] },
     ],
     readings: [
       {
@@ -1062,12 +1070,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-08',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Checked against the Java SE 21 Condition and Semaphore docs, JLS 17, OSTEP and JEP 491 as fetched. Mapped items were read for fit, not re-run. The mapping of algorithms-patterns-001 was added later the same day by the coordinator, read for fit only. No human expert review; fairness and JMM formal details not covered.',
-      fingerprint: '4897a7f4ee86c7d7',
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'bdda2586517033f6',
     },
   },
 ])

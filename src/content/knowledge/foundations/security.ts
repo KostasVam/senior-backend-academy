@@ -246,4 +246,40 @@ export default defineFoundations('security', [
     },
     concepts: ['secrets-management'],
   },
+  {
+    id: 'request-forgery-and-cross-origin',
+    title: 'SSRF, CSRF, CORS and replay',
+    audit: {
+      coverage: 'partial',
+      found: [
+        { kind: 'question', id: 'security-attacks-002' },
+        { kind: 'question', id: 'security-attacks-003' },
+        { kind: 'question', id: 'security-attacks-005' },
+        { kind: 'question', id: 'security-attacks-006' },
+        { kind: 'primer', id: 'security/application-attacks' },
+      ],
+      note: 'Recorded in Part 7D: the primer listed SSRF, CSRF, CORS and replay in bullets and four items assessed them by recognition or completion; no concept or lesson taught them.',
+    },
+    concepts: ['request-forgery-and-replay'],
+  },
+  {
+    id: 'software-supply-chain',
+    title: 'Software supply chain',
+    audit: {
+      coverage: 'advanced-only',
+      found: [{ kind: 'question', id: 'infra-delivery-007' }],
+      note: 'Recorded in Part 7D: pinned CI actions appeared in one infrastructure item; nothing taught lockfiles, SBOMs, provenance or advisory triage.',
+    },
+    concepts: ['software-supply-chain'],
+  },
+  {
+    id: 'privacy-by-design',
+    title: 'Privacy by design',
+    audit: {
+      coverage: 'none',
+      found: [],
+      note: 'Recorded in Part 7D: only a logging bullet about personal data existed; nothing taught minimisation, retention, deletion across copies or who can read data.',
+    },
+    concepts: ['privacy-by-design'],
+  },
 ])

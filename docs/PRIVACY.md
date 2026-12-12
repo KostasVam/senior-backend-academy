@@ -35,6 +35,7 @@ from other sites.
 **Who can read it**
 - Only your signed-in account, enforced by the database's row-level security.
 - The site's operator, as administrator of the database, could technically read it.
+- The hosting provider (Supabase), which runs the database, could also technically read it.
 - The connection is encrypted (HTTPS). Your progress is **not end-to-end encrypted**: do not put
   secrets or personal information in notes.
 

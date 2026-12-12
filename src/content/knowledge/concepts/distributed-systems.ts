@@ -2516,6 +2516,12 @@ export default defineKnowledge([
         relevance: 'expected',
       },
       {
+        id: 'co-vector-clocks',
+        level: 3,
+        text: 'Merge and compare vector clocks to classify two events as before, after or concurrent, detect conflicting writes, and explain why physical timestamps and Lamport clocks cannot detect concurrency.',
+        relevance: 'advanced',
+      },
+      {
         id: 'co-leader',
         level: 3,
         text: 'Explain how a leader or lock holder is chosen and kept safe: terms and randomized election timeouts, leases with an expiry and ownership token, and fencing tokens.',
@@ -2543,6 +2549,8 @@ export default defineKnowledge([
         objective: 'co-clocks',
         dimensions: ['troubleshooting'],
       },
+      { kind: 'exercise', id: 'exercise-py-vector-clocks', objective: 'co-vector-clocks', dimensions: ['application', 'mechanism'] },
+      { kind: 'question', id: 'distsys-consensus-009', objective: 'co-vector-clocks', dimensions: ['mechanism', 'communication'] },
       {
         kind: 'question',
         id: 'distsys-consensus-007',
@@ -2577,12 +2585,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Raft paper text checked (terms, at most one leader per term, votes once per term, randomized timeouts, majority) and the Lamport paper receive rule. Majority arithmetic by hand. Redis lease and fencing token text rests on reviewed items; the Kleppmann fencing argument was not opened.',
-      fingerprint: '053f885147f076d8',
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '9b8c8047cc0b70fb',
     },
   },
   {

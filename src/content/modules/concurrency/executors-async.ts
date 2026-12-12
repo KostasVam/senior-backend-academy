@@ -1006,4 +1006,112 @@ export default defineQuestions('concurrency', 'executors-async', [
       limitations: 'Arithmetic was recomputed; BlockingQueue, Semaphore and COPY were read in docs. Book locators (JCIP) were not checked. The pipeline design and rate-limiter options are judgement.',
     },
   },
+  {
+    id: 'concurrency-executors-041',
+    tags: ['graceful-shutdown', 'interruption', 'deadline', 'await-termination', 'cancellation'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Designing the shutdown of a worker with in-flight jobs and a consumer',
+    prompt: [
+      'A fictional `invoice-worker` runs in a container. It has:',
+      '',
+      '- a message consumer thread that polls a queue and submits each message as a job to an `ExecutorService` of 8 threads with a bounded queue of 100;',
+      '- jobs that call a tax service over HTTP (usually 200 ms, at most 5 s with the client timeout) and then write to a database;',
+      '- a message is acknowledged only after its job has written to the database.',
+      '',
+      'The platform sends SIGTERM and kills the process 30 seconds later. Today the JVM simply exits on SIGTERM; some invoices are processed twice and some jobs leave half-written state.',
+      '',
+      'Design the shutdown: what stops in which order, how long each step may take, what happens to running and queued jobs, how jobs notice cancellation, and what you do with work that does not finish.',
+    ].join('\n'),
+    rubric: [
+      { id: 'order', text: 'Stops intake first (the consumer stops polling and no new jobs are submitted), then drains the executor, then closes the clients and connections the jobs use', weight: 3, level: 'must' },
+      { id: 'budget', text: 'Splits the 30 s into explicit budgets that leave a margin, for example a few seconds to stop the consumer, about 20 s for awaitTermination, then shutdownNow and a short final wait', weight: 3, level: 'must' },
+      { id: 'interruption', text: 'Explains that shutdownNow only interrupts: jobs must respond, by blocking in interruptible calls or checking the interrupt flag, and must restore the flag when they catch InterruptedException', weight: 3, level: 'must' },
+      { id: 'queued', text: 'Decides what happens to queued jobs: shutdown runs them, shutdownNow returns them unstarted; their messages must stay unacknowledged so they are redelivered', weight: 2, level: 'must' },
+      { id: 'idempotency', text: 'Accepts that some work will be redone after a forced stop and makes the job idempotent (an idempotency key or a unique constraint on the invoice) so that a redelivery is harmless', weight: 2, level: 'senior' },
+      { id: 'deadline-propagation', text: 'Propagates the remaining budget into jobs: HTTP timeouts and database statement timeouts no longer than the time left, and no new attempts or retries once shutdown began', weight: 2, level: 'senior' },
+      { id: 'cleanup', text: 'Keeps a job\'s cleanup in finally blocks or a transaction so an interrupted job leaves no half-written state', weight: 2, level: 'senior' },
+      { id: 'hook-limits', text: 'Knows where shutdown runs: a JVM shutdown hook or the framework\'s lifecycle, that hooks run concurrently and must be bounded, and that SIGKILL after the grace period runs nothing', weight: 1, level: 'staff' },
+      { id: 'observe', text: 'Logs and measures shutdown: how many jobs were drained, interrupted and returned, and how long each phase took', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Calls shutdownNow first and assumes running jobs stop at once',
+      'Acknowledges messages before the job completes so that nothing is redelivered',
+      'Uses awaitTermination without a timeout, or a timeout longer than the grace period',
+      'Catches InterruptedException in the job and continues without restoring the flag',
+      'Relies on System.exit inside a shutdown hook',
+    ],
+    explanation: [
+      '**Order.** Work flows consumer to executor to clients, so shutdown runs in that order: stop taking work, finish or abandon the work taken, then close what the work used. Closing the HTTP client or connection pool first would make every running job fail.',
+      '',
+      '**Budgets.** With 30 s before SIGKILL, an example plan: stop the consumer within 2 s (it finishes its current poll and submits nothing more); call `shutdown()` so queued jobs still run and new submissions are rejected; `awaitTermination(20, SECONDS)`; if that returns `false`, `shutdownNow()` and `awaitTermination(3, SECONDS)`; log what is left. The rest is margin for closing clients and logging. A job takes at most about 5 s plus the write, so 8 running and 100 queued jobs at 200 ms each fit easily in 20 s; at the 5 s worst case they do not, which is why the forced step exists.',
+      '',
+      '**Interruption.** `shutdownNow()` does not stop anything by itself: it returns the jobs that never started and, in typical implementations, interrupts the running threads. A job notices if it is blocked in an interruptible call (`sleep`, `BlockingQueue.take`, I/O on an interruptible channel) or checks `Thread.currentThread().isInterrupted()` between steps. A blocking socket read in many HTTP clients is not interruptible, so the client timeout must be short enough to end it. Code that catches `InterruptedException` and cannot rethrow it calls `Thread.currentThread().interrupt()`.',
+      '',
+      '**Unfinished work.** Jobs returned by `shutdownNow()` and jobs that were interrupted have not been acknowledged, so the broker redelivers them. That is at-least-once processing; make the job idempotent so that a redelivery after a forced stop is harmless. Keep the database write in one transaction so an interrupted job leaves no half-written state.',
+      '',
+      '**Deadline budget.** Once shutdown starts, each job should know how much time is left: HTTP and statement timeouts no longer than the remaining budget, and no retries. Work that cannot finish before the deadline is better not started.',
+    ].join('\n'),
+    productionImplications:
+      'Test shutdown under load in a staging environment by sending SIGTERM during a burst and counting duplicates and partial writes. Set the platform grace period from measured drain time, not the other way round. Expose shutdown phase durations and the count of returned and interrupted jobs in logs, because a shutdown that silently hits SIGKILL looks like a crash.',
+    misconceptions: [
+      {
+        claim: 'shutdownNow stops running tasks immediately.',
+        correction:
+          'It attempts to stop them, typically by interruption. A task that does not block in an interruptible call or check its interrupt status keeps running until it finishes.',
+      },
+      {
+        claim: 'shutdown discards the tasks still waiting in the queue.',
+        correction:
+          'shutdown stops accepting new tasks but still executes those already submitted. shutdownNow is the call that removes waiting tasks and returns them.',
+      },
+    ],
+    modelAnswer:
+      'I shut down in the direction work flows. First the consumer stops polling, so nothing new enters, and I give that two seconds. Then I call shutdown on the executor, which rejects new submissions but still runs the queued jobs, and wait up to twenty seconds with awaitTermination. If it does not terminate, I call shutdownNow, which returns the jobs that never started and interrupts the running ones, and wait three more seconds. Only then do I close the HTTP client and the connection pool, so running jobs are not broken by their own dependencies. Interruption is cooperative, so jobs block only in interruptible calls or check the flag between steps, restore it when they catch InterruptedException, and use timeouts no longer than the time left. Because a message is acknowledged only after the database write, anything returned or interrupted is redelivered, and the job is idempotent on the invoice id, so a redelivery does no harm. The database write is one transaction, so an interrupted job leaves nothing half done. And I log each phase, so I know when we are cutting it close to the thirty seconds.',
+    followUps: [
+      {
+        prompt: 'Some jobs block in a third-party SDK call that ignores interruption and has no timeout. What can you still do?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Interruption will not end it; only the call returning or the process dying will',
+          'Wrap the call with a timeout at a level that can enforce it, for example closing the underlying connection or running it in a separate process',
+          'Bound the damage: idempotent processing and no acknowledgement before completion',
+          'Account for it in the budget and make the forced-stop limit explicit: after the final wait, exit and let redelivery handle it',
+        ],
+        modelAnswer:
+          'Interrupting that thread does nothing, so the job ends only when the call returns or the process dies. I would look for a lever the SDK does respect, such as closing its connection from another thread, configuring a socket timeout, or isolating it in its own process I can kill. If none exists, I accept a forced stop: after the final wait the process exits, the message is redelivered because it was never acknowledged, and idempotency makes the second run safe. What I avoid is waiting for it past the grace period, because SIGKILL will end it anyway, without any of my logging.',
+      },
+      {
+        prompt: 'The same service is rewritten with Python asyncio. What corresponds to interruption and to awaitTermination, and what is different?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Task.cancel throws CancelledError into the coroutine at its next await; it is also cooperative',
+          'A TaskGroup or gather of the tasks, with asyncio.timeout, plays the role of awaitTermination with a limit',
+          'CPU-bound or blocking code that never awaits cannot be cancelled, like Java code that ignores interrupts',
+          'CancelledError must propagate after cleanup in finally; swallowing it breaks timeouts and TaskGroup',
+        ],
+        modelAnswer:
+          'Task.cancel is the counterpart of interruption: it delivers CancelledError at the coroutine\'s next await, so it is cooperative too, and a coroutine that blocks the thread or computes without awaiting cannot be cancelled until it yields. Waiting for termination with a limit is awaiting the tasks, for example in a TaskGroup or with gather, inside asyncio.timeout. Cleanup goes in finally, and CancelledError must be re-raised after it, otherwise TaskGroup and timeout stop working. The difference is where cancellation can land: in Java only in interruptible calls or where the code checks the flag; in asyncio at any await.',
+      },
+    ],
+    prerequisites: ['ExecutorService shutdown', 'Thread interruption', 'At-least-once delivery and idempotency'],
+    versions: [{ tech: 'Java', range: '19+', note: 'ExecutorService.close() exists from Java 19; it waits without a timeout, so a bounded shutdown still uses shutdown and awaitTermination.' }],
+    references: [
+      { title: 'ExecutorService (Java SE 21 API): shutdown, shutdownNow, awaitTermination', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html', kind: 'official' },
+      { title: 'Thread.interrupt (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html#interrupt()', kind: 'official' },
+      { title: 'Runtime.addShutdownHook (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html#addShutdownHook(java.lang.Thread)', kind: 'official' },
+      { title: 'Python: Coroutines and Tasks, task cancellation', url: 'https://docs.python.org/3/library/asyncio-task.html#task-cancellation', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '750872c15d82af36',
+    },
+  },
 ])

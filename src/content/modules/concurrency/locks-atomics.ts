@@ -1002,4 +1002,212 @@ export default defineQuestions('concurrency', 'locks-atomics', [
     estimatedSeconds: 180,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'concurrency-locks-041',
+    tags: ['locking-design', 'lock-granularity', 'shared-state', 'immutability'],
+    difficulty: 'advanced',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Protecting a route registry shared by requests and a refresh job',
+    prompt: [
+      'A fictional gateway keeps a registry of routes: a map from path prefix to a `Route` (target pool, weight, health flag). Two kinds of thread use it:',
+      '',
+      '- **Request threads**, about 20,000 lookups per second, find the route for a path and read its target and health.',
+      '- **A scheduler thread** runs every 10 seconds. It calls a configuration service over HTTP (50 to 500 ms), then adds, removes and updates routes, and marks routes unhealthy from a health-check result.',
+      '',
+      'Today every method of the registry is `synchronized`, including the scheduler\'s `refresh()`, which holds the lock while it calls the configuration service. Latency spikes line up with the refresh.',
+      '',
+      'Design the protection for this registry. State the invariants a request must be able to rely on, what is guarded and by what, what must not run under any lock, and why your design is safe. Compare it with at least one alternative.',
+    ].join('\n'),
+    rubric: [
+      { id: 'invariant', text: 'States the invariant a request relies on, for example that a lookup sees one consistent version of the routing table and a route\'s fields from the same update, not a half-applied refresh', weight: 3, level: 'must' },
+      { id: 'no-io-under-lock', text: 'Moves the remote call out of the critical section: fetch and build the new table first, then hold a lock, if any, only for the swap', weight: 3, level: 'must' },
+      { id: 'mechanism-justified', text: 'Chooses a mechanism and explains why it preserves the invariant: an immutable snapshot published through a volatile or AtomicReference field, or a lock used by every reader and writer of the guarded state', weight: 3, level: 'must' },
+      { id: 'visibility', text: 'Explains how readers are guaranteed to see the new table (the happens-before edge of the volatile write and read, or of unlock and lock), not only that the update is atomic', weight: 2, level: 'senior' },
+      { id: 'writers', text: 'Handles several writers (refresh and health marking): serialises them with one writer lock or a compare-and-set retry loop, so one update cannot overwrite another', weight: 2, level: 'senior' },
+      { id: 'alternative', text: 'Compares with a fine-grained alternative such as ConcurrentHashMap with per-entry updates and says what it loses (no consistent view across entries) and when it is still the better fit', weight: 2, level: 'senior' },
+      { id: 'cost', text: 'Quantifies the cost of the choice, for example copying a table of a few thousand entries every 10 seconds against 20,000 lock-free reads per second', weight: 1, level: 'staff' },
+      { id: 'verify', text: 'Says how the design would be tested or observed: a forced interleaving between swap and lookup, lock-wait or refresh-duration metrics', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Keeps the HTTP call inside the lock and only shortens it with a timeout',
+      'Replaces synchronized with volatile on the map field while still mutating the map in place',
+      'Uses ConcurrentHashMap and claims a refresh of many entries becomes atomic',
+      'Names a lock type without stating which state it guards or which invariant it protects',
+      'Proposes a read-write lock without noticing that the writer would still hold it across the remote call',
+    ],
+    explanation: [
+      '**The problem is the lock scope, not the lock.** Every request waits for the refresh because the refresh holds the registry\'s monitor during a remote call of up to 500 ms. At 20,000 lookups per second, half a second of blocking queues about 10,000 requests. Any design that keeps I/O inside the critical section keeps the spikes.',
+      '',
+      '**Start from the invariant.** A request should see one consistent routing table: either the old one or the new one, never a table where half the routes are updated, and never a `Route` whose target is new and whose health is old. Two tools give that:',
+      '',
+      '- **Immutable snapshot, copy on write.** The scheduler fetches the configuration without any lock, builds a new immutable map of immutable `Route` values, and publishes it with one write to a `volatile` field or an `AtomicReference`. Readers read the field once and use that snapshot for the whole lookup. Nothing a reader touches is ever mutated, so no reader lock is needed. The volatile write happens-before every read that sees it, so readers see the fully built table. Health marking is a second writer; serialise the writers with one small lock around "read current, copy, modify, publish", or use `AtomicReference.updateAndGet` with a pure update function, so that a health update and a refresh cannot overwrite each other.',
+      '- **A lock used correctly.** Keep the lock but build the new table outside it and hold the lock only for the assignment; readers still take the lock. This is correct but makes every read pay for the lock, which the snapshot avoids.',
+      '',
+      '**Alternatives.** A `ConcurrentHashMap` updated entry by entry is safe per entry and scales well, but a refresh of many entries is not atomic: a request can see some routes from the new configuration and some from the old. That is acceptable when entries are independent, not when a refresh must be applied as a unit. A `ReentrantReadWriteLock` helps only if the write section is short; holding the write lock across the HTTP call blocks all readers exactly as before.',
+      '',
+      '**Cost.** Copying a few thousand entries every 10 seconds is negligible next to 20,000 reads per second that take no lock. The snapshot design is wrong when writes are frequent and the table is large, because every write copies everything.',
+    ].join('\n'),
+    productionImplications:
+      'Measure lock wait time and refresh duration separately; a profile that shows request threads BLOCKED on the registry monitor during refresh confirms the diagnosis. After the change, refresh duration can grow without affecting request latency, so alert on refresh staleness (age of the current snapshot) instead. Make the snapshot version visible in logs so that a request can be tied to the table it used.',
+    misconceptions: [
+      {
+        claim: 'Making the map field volatile makes the registry thread-safe.',
+        correction:
+          'volatile makes the reference visible. If the scheduler mutates the map that readers already hold, readers still race with those mutations. volatile is safe here only when the published object is never modified afterwards.',
+      },
+      {
+        claim: 'A ConcurrentHashMap makes a bulk refresh atomic.',
+        correction:
+          'Each operation is atomic on its own entry. A sequence of puts and removes is visible to readers part way through. Atomic replacement of the whole table needs a new map published as one reference.',
+      },
+    ],
+    modelAnswer:
+      'The spikes come from the refresh holding the registry lock across an HTTP call of up to half a second, so every lookup queues behind it. First I state the invariant: a request sees one complete version of the routing table, and each route\'s fields come from the same update. Then I separate the slow part from the shared state. The scheduler fetches the configuration with no lock held and builds a new immutable map of immutable routes. It publishes it with a single write to a volatile field. Readers read that field once and use the snapshot for the whole lookup, with no lock. That is safe because nothing a reader can reach is ever modified, and the volatile write happens-before any read that sees the new reference, so the reader sees the table fully built. Health marking is a second writer, so the writers share one small lock, or use AtomicReference.updateAndGet, to avoid lost updates between them. I would not use a ConcurrentHashMap updated in place, because a refresh would become visible half applied. Copying a few thousand entries every ten seconds costs nothing next to twenty thousand lock-free reads a second.',
+    followUps: [
+      {
+        prompt: 'Health checks now mark routes unhealthy 200 times per second instead of every 10 seconds. Does your design still hold?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Copy on write now copies the whole table 200 times a second; the cost grows with table size times write rate',
+          'Writers contend on the writer lock or retry their compare-and-set more often',
+          'Separate the frequently changing health state from the rarely changing topology: for example a ConcurrentHashMap or atomic flags per route for health, the snapshot for routes',
+          'Restate which invariant spans both: if health and target must be consistent with each other, they must change together',
+        ],
+        modelAnswer:
+          'Not unchanged. With 200 writes a second, copying the whole table each time becomes the cost, and writers contend. I would split the state by rate of change: topology stays an immutable snapshot replaced every ten seconds, and health becomes per-route state, for example an atomic flag or a ConcurrentHashMap keyed by route id, updated in place. That is safe only if no invariant ties a route\'s health to its other fields; if one does, they have to change together, and I would rather batch health changes into the snapshot every second.',
+      },
+      {
+        prompt: 'A colleague proposes a `StampedLock` with optimistic reads instead of the snapshot. What would you check before agreeing?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Optimistic reads must copy fields into locals, then validate, and use the values only after a successful validate',
+          'Code between tryOptimisticRead and validate can see inconsistent state and must not throw or loop on it',
+          'StampedLock is not reentrant and has no conditions; the writer still must not hold it across I/O',
+          'It mutates in place, so it gives a consistent read only per validated section, not a stable snapshot for a whole request',
+        ],
+        modelAnswer:
+          'StampedLock can be fast, but the optimistic read is easy to get wrong: the reader copies the fields into locals, validates the stamp, and uses the copies only if validation succeeded, otherwise it retries or falls back to a read lock. Anything between the read and the validate can see a half-written state, so it must not dereference something that may be null or index into something that may have shrunk. It is not reentrant, and the writer still must not hold it across the HTTP call. And it protects one read section, while the snapshot gives the request one stable table for its whole lifetime. Unless measurements show the snapshot is too expensive, I would keep it because it is simpler to prove correct.',
+      },
+    ],
+    prerequisites: ['Critical sections', 'Happens-before and volatile', 'Immutable objects'],
+    versions: [],
+    references: [
+      { title: 'Java Language Specification, Java SE 21: chapter 17, Threads and Locks (happens-before)', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html', kind: 'official' },
+      { title: 'java.util.concurrent package summary (Java SE 21): memory consistency properties', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html', kind: 'official' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Chapter 3, Sharing Objects; Chapter 11, Performance and Scalability' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '80c1cd04724aa1b6',
+    },
+  },
+  {
+    id: 'concurrency-locks-042',
+    tags: ['locking-design', 'read-write-lock', 'stamped-lock', 'immutable-snapshot', 'read-mostly'],
+    difficulty: 'advanced',
+    format: 'compare-approaches',
+    interaction: 'open',
+    title: 'Choosing the protection for a read-mostly cache',
+    prompt: [
+      'A fictional pricing service keeps an in-memory cache of about 5,000 currency conversion rates. It is read about 50,000 times per second by request threads on a 16-core host. A single updater thread replaces the rates in one batch every 60 seconds; building the new batch takes about 30 ms. Each read needs one rate and, for cross rates, two rates from the **same** batch.',
+      '',
+      'Choose between `synchronized`, `ReentrantReadWriteLock`, `StampedLock` and an immutable snapshot published through a `volatile` field. Justify the choice with the numbers given (assume a lookup inside any lock takes well under a microsecond), state the invariant it preserves, and say under what change in the numbers you would choose differently.',
+    ].join('\n'),
+    rubric: [
+      { id: 'invariant', text: 'States the invariant: a cross rate uses two rates from the same batch, so a reader needs a consistent view, not just each rate atomically', weight: 3, level: 'must' },
+      { id: 'ratio', text: 'Uses the read and write rates: 50,000 reads per second against one write per minute is about three million reads per write, so the read path matters and the write may be expensive', weight: 2, level: 'must' },
+      { id: 'choice-justified', text: 'Chooses a mechanism that preserves the invariant and justifies it with correctness and simplicity, for example the immutable snapshot: one copy of 5,000 entries per minute, no lock on reads, and the two rates of a cross rate come from one batch by construction', weight: 3, level: 'must' },
+      { id: 'utilisation', text: 'Estimates lock utilisation as hold time times rate (well under 1 microsecond times 50,000 per second is at most about 5 percent) and concludes that contention does not decide the choice at this rate', weight: 2, level: 'senior' },
+      { id: 'when-contention', text: 'Says when contention would start to matter: at hundreds of thousands to millions of reads per second, or with long critical sections, synchronized serialises readers and the shared state of a read-write lock becomes a hot cache line', weight: 1, level: 'senior' },
+      { id: 'stamped', text: 'Treats StampedLock optimistic reads accurately: no write to shared state on the read path, but copy then validate, retry on failure, not reentrant', weight: 2, level: 'senior' },
+      { id: 'when-else', text: 'Names when the answer changes: frequent small writes or a very large map make copying expensive, favouring ConcurrentHashMap per entry or a lock', weight: 2, level: 'staff' },
+      { id: 'measure', text: 'Proposes to confirm with a measurement (a JMH benchmark or lock contention profile) rather than relying on the argument alone', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Claims heavy lock contention at 50,000 reads per second without estimating how long the lock is held',
+      'Uses ConcurrentHashMap and updates entries one by one without noticing that a cross rate can mix two batches',
+      'Picks volatile on a mutable HashMap that the updater keeps modifying',
+      'Gives no numbers at all',
+    ],
+    explanation: [
+      '**What the numbers say.** 50,000 reads per second and one write per minute is about 3,000,000 reads per write. Whatever the write costs, it is paid once a minute. A lookup inside a lock takes well under a microsecond, so even a single exclusive lock is held at most about 50,000 × 1 µs = 5% of each second: contention is not what decides here. Every option is fast enough; the choice rests on the invariant, on how easy each option is to get right, and on headroom.',
+      '',
+      '**The invariant decides the shape.** A cross rate reads two entries and must not mix two batches. Per-entry thread safety (ConcurrentHashMap updated entry by entry) does not give that; a consistent view of the whole batch does.',
+      '',
+      '**Options.**',
+      '',
+      '- **Immutable snapshot behind a volatile field.** The updater builds a new unmodifiable map outside any lock (30 ms, on its own thread) and assigns it once. A reader reads the field once and takes both rates from that map. Reads take no lock and write no shared state, so there is nothing to forget and nothing to contend on if the rate grows. The volatile write happens-before every read that sees it, so a reader sees the batch fully built, and both rates of a cross rate come from one batch by construction. Cost: one map of 5,000 entries per minute and a short period where the old and new maps both exist. This is the best fit here.',
+      '- **ReentrantReadWriteLock.** Correct if both reads of a cross rate happen under one read lock and the batch is swapped under the write lock. Every acquire and release updates the lock\'s shared state with atomic operations; at 50,000 per second that costs little, but at millions per second across 16 cores that cache line becomes contended. It also adds a rule to remember on every read path.',
+      '- **synchronized.** Correct and simple, and at about 5% utilisation readers rarely wait for each other. It stops scaling once the read rate or the hold time grows by one or two orders of magnitude, because every read excludes every other.',
+      '- **StampedLock optimistic read.** The read path writes no shared state, so it scales, but the code must copy both rates into locals, call `validate`, and retry or fall back to a read lock on failure. It is not reentrant. It earns its complexity when data is mutated in place and copying is too expensive, which is not the case at one write per minute.',
+      '',
+      '**When the answer changes.** With frequent small updates or a very large map, copying the whole map per write becomes the cost: per-entry structures (ConcurrentHashMap) or a lock become better, and the cross-rate invariant then needs a version number or a lock across both reads.',
+    ].join('\n'),
+    productionImplications:
+      'Expose the age of the current snapshot as a metric, because the failure mode of the snapshot design is staleness when the updater dies, not contention. If the batch can be invalid, validate it before publishing; a published snapshot is visible to everyone at once. Confirm contention claims with a JMH benchmark or a lock profile (for example JFR lock events) before switching mechanisms.',
+    misconceptions: [
+      {
+        claim: 'A read-write lock costs readers nothing as long as there is no writer.',
+        correction:
+          'Acquiring and releasing the read lock updates shared lock state. That is cheap at moderate rates, but with many cores and a very high read rate the shared state becomes a point of contention even when no writer exists.',
+      },
+      {
+        claim: 'If every entry is read and written atomically, a computation over two entries is consistent.',
+        correction:
+          'Two atomic reads can come from different versions. A consistent view of several entries needs one snapshot, a lock over both reads, or a version check.',
+      },
+    ],
+    modelAnswer:
+      'I start from the numbers: fifty thousand reads a second against one write a minute, so about three million reads per write. A lookup takes well under a microsecond, so even one exclusive lock would be busy at most about five percent of the time; contention does not decide this. The write can be expensive, and the read path should be simple and hard to get wrong. I also need an invariant beyond per-entry safety: a cross rate must use two rates from the same batch. So I would publish an immutable snapshot. The updater builds a new unmodifiable map outside any lock and assigns it to a volatile field; a reader reads the field once and takes both rates from that one map. Readers take no lock, both rates come from one map by construction, and the volatile write happens-before any read that sees the new map, so readers see it fully built. synchronized or a read-write lock would also work at this rate, provided both reads of a cross rate sit inside one locked section; they become a bottleneck only at hundreds of thousands to millions of reads a second. StampedLock needs copy, validate and retry logic for no benefit here. If writes became frequent or the map very large, copying would dominate and I would reconsider, and I would confirm any of this with a benchmark rather than argue it.',
+    followUps: [
+      {
+        prompt: 'How would you find out, rather than argue, at what read rate a read-write lock would start to cost more than the snapshot on this host?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A JMH benchmark with readers on several threads and the realistic write rate, including a warm-up',
+          'Measure throughput and tail latency at 1, 4 and 16 reader threads to see scaling',
+          'Avoid dead-code elimination by consuming results (Blackhole)',
+          'Corroborate in production-like runs with lock contention events from JFR',
+        ],
+        modelAnswer:
+          'I would write a JMH benchmark with both implementations behind the same interface, readers on 1, 4 and 16 threads and a background writer at the real rate, with warm-up iterations and results consumed by a Blackhole so the JIT cannot remove the reads. I would raise the read rate until the read-write lock\'s throughput flattens while the snapshot keeps scaling; that rate is the headroom. At fifty thousand reads a second I expect no visible difference. Then I would check a production-like run with JFR lock events to see whether the lock shows up at all.',
+      },
+      {
+        prompt: 'The updater now changes single rates 500 times per second as quotes arrive, and the map has grown to 200,000 entries. What do you change, and what happens to the cross-rate invariant?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Copying 200,000 entries 500 times per second is about 100 million entry copies per second: copy on write no longer fits',
+          'Per-entry updates in a ConcurrentHashMap fit the write pattern',
+          'The cross rate can then mix versions; decide whether that is acceptable or add a version per entry and retry, or a lock or StampedLock around paired reads',
+          'State which staleness or mixing the business can tolerate rather than assuming perfect consistency',
+        ],
+        modelAnswer:
+          'Copy on write no longer fits: 200,000 entries times 500 updates a second is about a hundred million copies a second. I would move to a ConcurrentHashMap updated per entry. That loses the batch-level consistency, so I have to decide whether a cross rate may combine two quotes received milliseconds apart. If it may, per-entry reads are fine. If not, I would store a version or timestamp with each quote and have the reader check that the pair is acceptable and retry otherwise, or protect paired reads with a StampedLock optimistic read with validation.',
+      },
+    ],
+    prerequisites: ['ReentrantReadWriteLock', 'StampedLock', 'volatile and safe publication'],
+    versions: [{ tech: 'Java', range: '8+', note: 'StampedLock was added in Java 8.' }],
+    references: [
+      { title: 'ReentrantReadWriteLock (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html', kind: 'official' },
+      { title: 'StampedLock (Java SE 21 API)', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/StampedLock.html', kind: 'official' },
+      { title: 'Java Language Specification, Java SE 21: 17.4.5 Happens-before Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5', kind: 'official' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: 'fd9acf82dce3ac89',
+    },
+  },
 ])

@@ -454,6 +454,8 @@ const handbook: HandbookEntry[] = [
   { concept: 'test-levels', segments: ['testing-writing-tests-and-fault-injection/kinds-of-test', 'testing-writing-tests-and-fault-injection/what-a-suite-proves'] },
   { concept: 'test-doubles', segments: ['testing-writing-tests-and-fault-injection/seams-and-doubles'] },
   { concept: 'deterministic-tests', segments: ['testing-writing-tests-and-fault-injection/deterministic-faults', 'testing-writing-tests-and-fault-injection/fallback-example'] },
+  { concept: 'shared-mutable-state', segments: ['concurrency-testing-and-cancellation/testing-explained', 'concurrency-testing-and-cancellation/evidence-table', 'concurrency-testing-and-cancellation/worked-scripted-race'] },
+  { concept: 'request-forgery-and-replay', segments: ['security-request-attacks/borrowed-trust', 'security-request-attacks/trust-table', 'security-request-attacks/worked-ssrf'] },
   { concept: 'tls-handshake', segments: ['the-life-of-a-request/the-path', 'the-life-of-a-request/hop-table'] },
   { concept: 'timeouts', segments: ['the-life-of-a-request/hop-table', 'the-life-of-a-request/latency-budget'] },
   {

@@ -3,46 +3,46 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 181,
+   "concept": 184,
    "design": 16,
-   "exercise": 34,
+   "exercise": 38,
    "flashcard": 126,
    "incident": 10,
    "interview-scenario": 5,
-   "lesson": 54,
+   "lesson": 61,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 41,
-   "question": 820,
+   "question": 836,
    "specialization": 11,
    "track": 1,
    "visualizer": 12
   },
-  "newContent": 1350,
+  "newContent": 1380,
   "aggregators": 27,
   "questions": {
-   "total": 820,
+   "total": 836,
    "byDifficulty": {
-    "advanced": 259,
+    "advanced": 271,
     "expert": 76,
     "foundational": 146,
-    "intermediate": 339
+    "intermediate": 343
    },
    "byInteraction": {
-    "boolean": 36,
+    "boolean": 37,
     "fill-blanks": 35,
     "line-select": 61,
     "matching": 70,
-    "multi": 98,
+    "multi": 99,
     "numeric": 50,
-    "open": 131,
+    "open": 143,
     "ordering": 43,
-    "single": 296
+    "single": 298
    },
    "byFormat": {
-    "case-study": 59,
-    "compare-approaches": 34,
+    "case-study": 68,
+    "compare-approaches": 35,
     "complete-code": 35,
     "complexity": 13,
     "concurrency-issue": 13,
@@ -51,22 +51,22 @@
     "identify-bug": 63,
     "logs-metrics": 51,
     "match-concepts": 64,
-    "multiple-choice": 86,
-    "open-ended": 65,
+    "multiple-choice": 87,
+    "open-ended": 67,
     "order-steps": 43,
     "predict-output": 85,
-    "single-choice": 108,
+    "single-choice": 110,
     "sql-analysis": 16,
-    "true-false": 36
+    "true-false": 37
    },
    "byModule": {
     "algorithms": 53,
     "architecture-ddd": 41,
     "collections-streams": 33,
-    "concurrency": 39,
+    "concurrency": 43,
     "databases": 66,
     "design-patterns": 35,
-    "distributed-systems": 45,
+    "distributed-systems": 46,
     "financial": 21,
     "infrastructure": 40,
     "java-jvm": 69,
@@ -76,22 +76,22 @@
     "python": 45,
     "rabbitmq": 20,
     "redis-caching": 24,
-    "security": 42,
+    "security": 53,
     "spring-hibernate": 44,
     "sre": 32,
     "system-design": 38,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 689,
-    "self-assessed": 131
+    "automatic": 693,
+    "self-assessed": 143
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
     "reviewed/reasoning": 307,
-    "reviewed/second-model": 236,
+    "reviewed/second-model": 252,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -1156,6 +1156,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:privacy-by-design",
+   "kind": "concept",
+   "title": "Privacy by design: minimisation, deletion and who can read data",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:probability-basics",
    "kind": "concept",
    "title": "Probability: independence, expectation and error rates",
@@ -1356,6 +1364,14 @@
    "concepts": []
   },
   {
+   "ref": "concept:request-forgery-and-replay",
+   "kind": "concept",
+   "title": "SSRF, CSRF, CORS and replay",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
    "ref": "concept:request-lifecycle",
    "kind": "concept",
    "title": "The lifecycle of a backend request",
@@ -1479,6 +1495,14 @@
    "ref": "concept:shell-pipelines",
    "kind": "concept",
    "title": "Shell commands, redirection, pipes and exit status",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:software-supply-chain",
+   "kind": "concept",
+   "title": "Software supply chain: pinning, SBOMs, provenance and triage",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1933,6 +1957,21 @@
    ]
   },
   {
+   "ref": "exercise:exercise-py-asyncio-fetch-all",
+   "kind": "exercise",
+   "title": "Fetch everything with a limit, a timeout and clean cancellation",
+   "module": "python",
+   "subtopic": "runtime-concurrency",
+   "difficulty": "advanced",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "python-concurrency-models"
+   ]
+  },
+  {
    "ref": "exercise:exercise-py-batched",
    "kind": "exercise",
    "title": "A lazy batching generator",
@@ -2008,6 +2047,22 @@
    ]
   },
   {
+   "ref": "exercise:exercise-py-jwt-hs256-validation",
+   "kind": "exercise",
+   "title": "Validate an HS256 JWT, then authorize the request",
+   "module": "security",
+   "subtopic": "identity-access",
+   "difficulty": "advanced",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization",
+    "oauth-and-openid-connect"
+   ]
+  },
+  {
    "ref": "exercise:exercise-py-lru-cache",
    "kind": "exercise",
    "title": "An LRU cache with O(1) get and put",
@@ -2064,6 +2119,21 @@
    "rev": 1,
    "concepts": [
     "retries-backoff"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-scripted-interleaving",
+   "kind": "exercise",
+   "title": "Write a test that exposes a lost update every time",
+   "module": "concurrency",
+   "subtopic": "locks-atomics",
+   "difficulty": "advanced",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "shared-mutable-state"
    ]
   },
   {
@@ -2185,6 +2255,21 @@
    "concepts": [
     "python-exceptions-and-context-managers",
     "transaction-acid"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-vector-clocks",
+   "kind": "exercise",
+   "title": "Vector clocks: merge, compare and find conflicting writes",
+   "module": "distributed-systems",
+   "subtopic": "consensus-coordination",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "coordination-basics"
    ]
   },
   {
@@ -3912,6 +3997,18 @@
    ]
   },
   {
+   "ref": "lesson:concurrency-testing-and-cancellation",
+   "kind": "lesson",
+   "title": "Testing concurrent code and stopping it cleanly",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "executors-thread-pools",
+    "shared-mutable-state"
+   ]
+  },
+  {
    "ref": "lesson:data-normalization-indexes-and-plans",
    "kind": "lesson",
    "title": "Normalization, indexes and reading a query plan",
@@ -3959,6 +4056,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "online-schema-migration"
+   ]
+  },
+  {
+   "ref": "lesson:distributed-clocks-and-causality",
+   "kind": "lesson",
+   "title": "Clocks and causality: physical time, Lamport clocks and vector clocks",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "coordination-basics"
    ]
   },
   {
@@ -4374,6 +4482,17 @@
    ]
   },
   {
+   "ref": "lesson:python-asyncio",
+   "kind": "lesson",
+   "title": "Python asyncio: tasks, timeouts, limits and cancellation",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "python-concurrency-models"
+   ]
+  },
+  {
    "ref": "lesson:python-classes-modules-and-tooling",
    "kind": "lesson",
    "title": "Python classes, modules, type hints and pytest",
@@ -4457,6 +4576,30 @@
    ]
   },
   {
+   "ref": "lesson:security-privacy-by-design",
+   "kind": "lesson",
+   "title": "Privacy by design: the Academy's cloud sync as a worked example",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "privacy-by-design"
+   ]
+  },
+  {
+   "ref": "lesson:security-request-attacks",
+   "kind": "lesson",
+   "title": "Request attacks: SSRF, CSRF, CORS, deserialization, replay and access control",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "authentication-and-authorization",
+    "json-and-serialization",
+    "request-forgery-and-replay"
+   ]
+  },
+  {
    "ref": "lesson:security-signing-key-rotation",
    "kind": "lesson",
    "title": "Rotating signing keys and credentials without rejecting valid users",
@@ -4468,6 +4611,17 @@
    ]
   },
   {
+   "ref": "lesson:security-supply-chain",
+   "kind": "lesson",
+   "title": "Supply chain: lockfiles, pinning, SBOMs, provenance and advisory triage",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "software-supply-chain"
+   ]
+  },
+  {
    "ref": "lesson:security-tenant-isolation",
    "kind": "lesson",
    "title": "Tenant isolation: structural controls and row-level security",
@@ -4476,6 +4630,17 @@
    "review": "reviewed/second-model",
    "concepts": [
     "authentication-and-authorization"
+   ]
+  },
+  {
+   "ref": "lesson:security-threat-model-cloud-sync",
+   "kind": "lesson",
+   "title": "A ranked threat model: the Academy's optional cloud sync",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "security-principles"
    ]
   },
   {
@@ -5446,7 +5611,8 @@
    "review": "reviewed/second-model",
    "concepts": [
     "hashing-and-macs",
-    "injection-and-input-validation"
+    "injection-and-input-validation",
+    "request-forgery-and-replay"
    ]
   },
   {
@@ -8365,6 +8531,22 @@
    ]
   },
   {
+   "ref": "question:concurrency-executors-041",
+   "kind": "question",
+   "title": "Designing the shutdown of a worker with in-flight jobs and a consumer",
+   "module": "concurrency",
+   "subtopic": "executors-async",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "executors-thread-pools"
+   ]
+  },
+  {
    "ref": "question:concurrency-jmm-001",
    "kind": "question",
    "title": "Lazy initialisation with double-checked locking",
@@ -8510,6 +8692,22 @@
    "rev": 1,
    "concepts": [
     "thread"
+   ]
+  },
+  {
+   "ref": "question:concurrency-jmm-041",
+   "kind": "question",
+   "title": "Which edge makes a reloaded settings object safe to read?",
+   "module": "concurrency",
+   "subtopic": "memory-model",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "shared-mutable-state"
    ]
   },
   {
@@ -8687,6 +8885,38 @@
    "concepts": [
     "concurrent-hash-map",
     "shared-mutable-state"
+   ]
+  },
+  {
+   "ref": "question:concurrency-locks-041",
+   "kind": "question",
+   "title": "Protecting a route registry shared by requests and a refresh job",
+   "module": "concurrency",
+   "subtopic": "locks-atomics",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "synchronization"
+   ]
+  },
+  {
+   "ref": "question:concurrency-locks-042",
+   "kind": "question",
+   "title": "Choosing the protection for a read-mostly cache",
+   "module": "concurrency",
+   "subtopic": "locks-atomics",
+   "difficulty": "advanced",
+   "format": "compare-approaches",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "synchronization"
    ]
   },
   {
@@ -9865,6 +10095,22 @@
    "interaction": "multi",
    "grading": "automatic",
    "review": "reviewed/reasoning",
+   "rev": 1,
+   "concepts": [
+    "coordination-basics"
+   ]
+  },
+  {
+   "ref": "question:distsys-consensus-009",
+   "kind": "question",
+   "title": "Replacing timestamps in a multi-writer profile store",
+   "module": "distributed-systems",
+   "subtopic": "consensus-coordination",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
     "coordination-basics"
@@ -11198,7 +11444,9 @@
    "grading": "automatic",
    "review": "reviewed/docs",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "software-supply-chain"
+   ]
   },
   {
    "ref": "question:infra-delivery-008",
@@ -16035,7 +16283,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "request-forgery-and-replay"
+   ]
   },
   {
    "ref": "question:security-attacks-003",
@@ -16049,7 +16299,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "request-forgery-and-replay"
+   ]
   },
   {
    "ref": "question:security-attacks-004",
@@ -16080,7 +16332,8 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
-    "http-cookies"
+    "http-cookies",
+    "request-forgery-and-replay"
    ]
   },
   {
@@ -16096,7 +16349,8 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
-    "hashing-and-macs"
+    "hashing-and-macs",
+    "request-forgery-and-replay"
    ]
   },
   {
@@ -16162,6 +16416,120 @@
    "rev": 1,
    "concepts": [
     "security-principles"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-011",
+   "kind": "question",
+   "title": "A ranked threat model for a payment webhook receiver",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "request-forgery-and-replay",
+    "security-principles"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-012",
+   "kind": "question",
+   "title": "Reviewing an import-from-URL feature",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "request-forgery-and-replay"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-013",
+   "kind": "question",
+   "title": "Protecting a cookie-session application against CSRF",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "request-forgery-and-replay"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-014",
+   "kind": "question",
+   "title": "An API that relies on its CORS policy for access control",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "authentication-and-authorization",
+    "request-forgery-and-replay"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-015",
+   "kind": "question",
+   "title": "Three places a Python service deserializes data",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "json-and-serialization"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-016",
+   "kind": "question",
+   "title": "Two advisories the day before a release",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "software-supply-chain"
+   ]
+  },
+  {
+   "ref": "question:security-attacks-017",
+   "kind": "question",
+   "title": "What an SBOM, a VEX statement and provenance each tell you",
+   "module": "security",
+   "subtopic": "application-attacks",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "software-supply-chain"
    ]
   },
   {
@@ -16368,6 +16736,70 @@
    "rev": 1,
    "concepts": [
     "hashing-and-macs"
+   ]
+  },
+  {
+   "ref": "question:security-crypto-014",
+   "kind": "question",
+   "title": "A deletion request across every copy of a user's data",
+   "module": "security",
+   "subtopic": "cryptography-secrets",
+   "difficulty": "advanced",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "privacy-by-design"
+   ]
+  },
+  {
+   "ref": "question:security-crypto-015",
+   "kind": "question",
+   "title": "Who can read data that is encrypted in transit and at rest",
+   "module": "security",
+   "subtopic": "cryptography-secrets",
+   "difficulty": "intermediate",
+   "format": "single-choice",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "privacy-by-design"
+   ]
+  },
+  {
+   "ref": "question:security-crypto-016",
+   "kind": "question",
+   "title": "Reviewing a sign-up feature for data minimisation",
+   "module": "security",
+   "subtopic": "cryptography-secrets",
+   "difficulty": "intermediate",
+   "format": "multiple-choice",
+   "interaction": "multi",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "privacy-by-design"
+   ]
+  },
+  {
+   "ref": "question:security-crypto-017",
+   "kind": "question",
+   "title": "A hosting region and a privacy claim",
+   "module": "security",
+   "subtopic": "cryptography-secrets",
+   "difficulty": "intermediate",
+   "format": "true-false",
+   "interaction": "boolean",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "privacy-by-design"
    ]
   },
   {

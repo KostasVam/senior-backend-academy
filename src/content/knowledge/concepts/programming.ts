@@ -370,6 +370,12 @@ export default defineKnowledge([
         text: 'Evaluate publication, initialisation and shared-cache code for races, and choose atomics, locks, volatile or immutability.',
         relevance: 'expected',
       },
+      {
+        id: 'race-deterministic-test',
+        level: 3,
+        text: 'Write a test that forces the interleaving behind a race and asserts the invariant, so it fails on every run, and explain what such a test, a stress test and a proof each establish.',
+        relevance: 'advanced',
+      },
     ],
     prerequisites: ['thread'],
     related: ['concurrent-hash-map', 'lost-update', 'server-thread-pool'],
@@ -466,6 +472,8 @@ export default defineKnowledge([
         objective: 'safe-publication-review',
         dimensions: ['recognition', 'mechanism', 'troubleshooting'],
       },
+      { kind: 'question', id: 'concurrency-jmm-041', objective: 'hb-visibility', dimensions: ['mechanism', 'communication'] },
+      { kind: 'exercise', id: 'exercise-py-scripted-interleaving', objective: 'race-deterministic-test', dimensions: ['application'] },
     ],
     readings: [
       {
@@ -482,12 +490,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Claims checked by a second model against the fetched readings; its fixes were checked by the coordinator. Not verified: the JCIP locator.',
-      fingerprint: 'fce909bd3493761c',
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '22e7e31f052ba77f',
     },
   },
   {

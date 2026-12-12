@@ -911,4 +911,138 @@ export default defineQuestions('concurrency', 'memory-model', [
     estimatedSeconds: 60,
     review: { status: 'reviewed', method: 'executed', on: '2026-12-07' },
   },
+  {
+    id: 'concurrency-jmm-041',
+    tags: ['happens-before', 'safe-publication', 'volatile', 'final-fields', 'data-race'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Which edge makes a reloaded settings object safe to read?',
+    prompt: [
+      'In the exhibit, a scheduler thread calls `reload` every 30 seconds and request threads call `read()` and then use `values` and `version` of the returned object.',
+      '',
+      '1. Can a request thread obtain the **new** `Settings` reference and still see `values` empty or `version` with its old value? Explain with the Java Memory Model, not with CPU caches.',
+      '2. Give a change that makes the publication safe and name the **happens-before edge** it creates, step by step from the writes in `reload` to the reads in a request thread.',
+      '3. What does your change still not guarantee?',
+    ].join('\n'),
+    exhibits: [
+      {
+        id: 'holder',
+        kind: 'code',
+        language: 'java',
+        code: code`
+          import java.util.HashMap;
+          import java.util.Map;
+
+          class Settings {
+              Map<String, String> values = new HashMap<>();
+              int version;
+          }
+
+          final class SettingsHolder {
+              private Settings current = new Settings();
+
+              void reload(Map<String, String> source) {      // scheduler thread
+                  Settings next = new Settings();
+                  next.values.putAll(source);
+                  next.version = current.version + 1;
+                  current = next;
+              }
+
+              Settings read() {                               // request threads
+                  return current;
+              }
+          }
+        `,
+      },
+    ],
+    rubric: [
+      { id: 'data-race', text: 'Identifies that the write and the read of current are a data race: no happens-before edge orders them, so the reader may see the new reference without the writes made before it', weight: 3, level: 'must' },
+      { id: 'edge-named', text: 'Names a concrete fix and its edge: a volatile write of current happens-before every later volatile read that sees it (or unlock happens-before a later lock of the same monitor)', weight: 3, level: 'must' },
+      { id: 'transitivity', text: 'Builds the chain: program order puts the putAll and version writes before the volatile write in the scheduler thread, and program order puts the uses after the volatile read in the reader, so transitivity orders them', weight: 2, level: 'must' },
+      { id: 'no-later-mutation', text: 'States that the object must not be modified after publication, because later writes to values are again unordered with readers', weight: 2, level: 'senior' },
+      { id: 'final-fields', text: 'Discusses final fields correctly: final fields set in the constructor, with this not escaping, are seen initialised together with what they reference at the time, even through a racy reference, but final alone does not make a reader see the newest reference', weight: 2, level: 'senior' },
+      { id: 'still-not', text: 'Says what remains: a reader may still get the previous version (no freshness bound), and two calls to read() can return different versions, so read once per request', weight: 2, level: 'senior' },
+      { id: 'testing', text: 'Notes that tests on x86 rarely show this failure, so the argument comes from the memory model, and tools such as jcstress explore it', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Explains the bug only as "CPU caches are not flushed" without naming the missing ordering',
+      'Proposes making values a ConcurrentHashMap and leaving current a plain field',
+      'Claims volatile makes the object deeply immutable or protects later mutations of the map',
+      'Says the code is safe because reference assignment is atomic',
+    ],
+    explanation: [
+      '**1. Yes.** The scheduler\'s write `current = next` and a request thread\'s read of `current` are conflicting accesses to a plain field with no happens-before order between them: a data race (JLS 17.4.5). In a racy program the reader may see the new reference without the writes the scheduler made before it, because nothing orders those writes with the reader\'s reads. It may find `version` at 0 or the map without the entries; with a `HashMap` the internal arrays can even be observed partly built. Reference assignment being atomic only means the reader never sees half a pointer.',
+      '',
+      '**2. Make `current` volatile** (or use an `AtomicReference`). The chain is:',
+      '',
+      '- In the scheduler thread, `putAll` and `next.version = ...` come before `current = next` in program order, so they happen-before the volatile write.',
+      '- A volatile write happens-before every subsequent volatile read of the same field that sees it.',
+      '- In the request thread, the volatile read comes before the uses of `values` and `version` in program order.',
+      '- Happens-before is transitive, so the writes in `reload` happen-before the reads in the request, and the reader must see them.',
+      '',
+      'Equivalent edges: `synchronized` on both `reload` and `read` (unlock happens-before a later lock of the same monitor), or making `Settings` immutable with `final` fields and an unmodifiable map copied in the constructor. Final-field semantics (JLS 17.5) guarantee that a thread that sees a reference to the object after its constructor finished sees the final fields, and objects reached through them, at least as initialised then, even through a racy read. Final fields alone do not make the reader see the **newest** reference promptly; the volatile field does that.',
+      '',
+      '**3. Still not guaranteed.** The object must never be mutated after publication; a later `put` would race again. A reader can still get the previous version, and two `read()` calls in one request can return two versions, so read once and keep the reference. The verification run in `docs/verification/part7d/SafePublication.java` exercises the volatile and final version on JDK 21; a passing run supports it but the argument above is the proof.',
+    ].join('\n'),
+    productionImplications:
+      'Configuration reloads, feature-flag snapshots and routing tables are all this pattern. Publish immutable objects through one volatile or AtomicReference field, read it once per request, and log the version used. The racy form usually works on x86 hardware and in tests, which is why it survives code review; review it by finding the happens-before edge, not by running it.',
+    misconceptions: [
+      {
+        claim: 'Assigning a reference is atomic, so publishing an object through a plain field is safe.',
+        correction:
+          'Atomicity of the reference write prevents a torn pointer. It does not order the writes that initialised the object before the reader\'s reads. That ordering needs a happens-before edge.',
+      },
+      {
+        claim: 'Marking the field volatile also protects later changes to the published object.',
+        correction:
+          'The edge covers writes made before the volatile write. Writes made to the object after it was published are ordinary racy writes again.',
+      },
+    ],
+    modelAnswer:
+      'Yes, it can. The write of current in reload and the read in read() are a data race: nothing gives them a happens-before order, so a request can see the new reference without the putAll and the version write that preceded it. Atomic reference assignment only rules out a torn pointer. I would make current volatile and keep Settings immutable after publication. The chain is: in the scheduler thread, putAll and the version write come before the volatile write in program order; the volatile write happens-before any later volatile read that sees it; in the request thread the uses come after that read in program order; transitivity orders the writes before the uses. Better still, Settings gets final fields and an unmodifiable copy of the map, so even a racy read would see it initialised. What it does not give is freshness: a request may still read the previous version, and calling read twice may give two versions, so I read it once per request.',
+    followUps: [
+      {
+        prompt: 'A colleague removes `volatile` again because `Settings` now has only `final` fields. What changes, and is it acceptable?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Final-field semantics still make any reader that sees the reference see a fully initialised object',
+          'Without volatile, the reader has no guarantee of ever seeing a newer reference; a loop could keep reading the old one',
+          'The JIT may hoist a plain read out of a loop',
+          'For a reload that must become visible, keep volatile or AtomicReference; the cost of a volatile read is small',
+        ],
+        modelAnswer:
+          'Initialisation safety stays: whoever sees a new Settings sees its final fields, and the map they point to, as constructed. What is lost is visibility of the update itself. Without a happens-before edge nothing obliges a request thread to ever see the newer reference, and a JIT may hoist a plain read out of a loop. For a reload that operators expect to take effect, I keep the field volatile; a volatile read is cheap next to the risk.',
+      },
+      {
+        prompt: 'Could a reader of the original code see a `HashMap` in a state that throws or loops? Why is that worse than seeing stale data?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Without happens-before, the reader can observe the map\'s internal fields in any combination the model allows, for example a size and a table that do not match',
+          'HashMap is not designed for racy reads; anomalies are not limited to missing entries',
+          'Stale data is a correctness issue with a bound; a corrupted view can produce exceptions or wrong answers that are hard to reproduce',
+          'This is why publication must be safe even for objects that are only read afterwards',
+        ],
+        modelAnswer:
+          'In principle, yes. Under a data race the reader can see the map\'s internal fields in combinations that never existed together in the writer, for example an updated size with an older table. HashMap makes no promise for that state, so the result is not just a missing entry but possibly an exception or a wrong lookup. Stale data is a known, bounded effect; a half-seen data structure is not, which is why I insist on safe publication even for objects that are never modified afterwards.',
+      },
+    ],
+    prerequisites: ['Happens-before', 'volatile', 'final field semantics'],
+    versions: [],
+    references: [
+      { title: 'Java Language Specification, Java SE 21: 17.4.5 Happens-before Order', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.4.5', kind: 'official' },
+      { title: 'Java Language Specification, Java SE 21: 17.5 final Field Semantics', url: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.5', kind: 'official' },
+      { title: 'Java Concurrency in Practice (Goetz et al.)', kind: 'book', locator: 'Section 3.5, Safe Publication; Section 16.1, What is a memory model' },
+    ],
+    estimatedSeconds: 480,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Checked by an independent model against the Java SE 21 API and JLS 17.4, the Python asyncio docs, and Lamport 1978 and Mattern; the Java demos were re-run on JDK 21. Findings applied and re-reviewed. No human expert review.',
+      fingerprint: '46f91eb3c24487e1',
+    },
+  },
 ])

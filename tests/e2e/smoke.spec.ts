@@ -589,7 +589,7 @@ test('Engineering Projects: start the LRU cache, record progress and a test run,
   const link = page.getByRole('link', { name: /Download the starter/ })
   await expect(link).toBeVisible()
   const href = (await link.getAttribute('href'))!
-  expect(href).toBe('projects/lru-cache/lru-cache-starter-1.0.0.zip')
+  expect(href).toBe('projects/lru-cache/lru-cache-starter-1.1.0.zip')
   const zip = await request.get(href)
   expect(zip.status()).toBe(200)
   expect((await zip.body()).subarray(0, 4).toString('hex')).toBe('504b0304')
