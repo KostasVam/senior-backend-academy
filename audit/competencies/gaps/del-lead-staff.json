@@ -801,5 +801,55 @@
     "verification": "Boundary wording reviewed against the specification's assessment-boundary list.",
     "complexity": "small",
     "limitations": "No tool inside the Academy can supply this evidence."
+  },
+  {
+    "id": "GAP-DEL-GIT-FLUENCY",
+    "title": "Git is taught as a mental model with one lesson and three closed questions; conflicts, cherry-pick, bisect and workflow are not covered and nothing is practised",
+    "types": [
+      "G1",
+      "G4",
+      "G5",
+      "G6"
+    ],
+    "competencies": [
+      "C-DEL-GIT-VERSION-CONTROL"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "One reviewed lesson (engineering-git-and-version-control: what Git stores, merge versus rebase, revert, reset, amend, reflog, one worked example with real Git 2.50 output), the concept git-version-control and three closed single-choice questions (arch-styles-011 to 013) filed under the architecture module.",
+    "missing": [
+      "C",
+      "E",
+      "F",
+      "G",
+      "H"
+    ],
+    "evidence": "The lesson states its own simplifications: conflict resolution, cherry-pick, interactive rebase, merge strategies, packfiles and detached HEAD are not covered, squash is only mentioned. All three questions are closed single-choice, so none gives independent recall; the recall segment reuses a closed question. There is no flashcard for Git in the inventory. The Code Lab runs Python and SQL only, so no Git exercise exists; the only Git-like exercise (exercise-py-first-bad-build) teaches binary search, not Git. Nothing diagnoses a broken history from a log, and no scenario transfers the model to a hotfix, a bisect or a conflicting merge. Branching strategy (trunk-based, release branches), pull request flow and commit hygiene are not taught; code review hygiene is in the refactoring and code review lesson, which I did not read in full.",
+    "inspected": [
+      "lesson:engineering-git-and-version-control",
+      "question:arch-styles-011",
+      "question:arch-styles-012",
+      "question:arch-styles-013",
+      "concept:git-version-control"
+    ],
+    "priority": "medium",
+    "rationale": "Git fluency is needed daily from Mid onwards, but the central and most dangerous parts (what is rewritten and what is safe on a shared branch, how to undo, how to recover) are taught in a reviewed lesson with a verified worked example and three scenario questions, so the risk is missing breadth and practice, not absence. It is not high because the learner can pick up conflicts and workflow on the job at low cost, and the Academy cannot run Git to assess it; it is not low because a mistaken force push or reset on a shared branch is a real incident source and the evidence stops at recognition.",
+    "interventions": [
+      "extend-concept",
+      "add-recall-assessment",
+      "add-transfer-question",
+      "workplace-practice"
+    ],
+    "proposal": "Extend the git-version-control concept with objectives for conflict resolution, cherry-pick for a hotfix, git bisect and git blame for finding a regression, and branching and merge conventions (trunk-based, short-lived branches, squash). Add one open recall question in which the learner explains merge versus rebase and revert versus reset in their own words with a rubric, and one transfer scenario (hotfix to a release branch with a conflicting change, or finding the commit that introduced a regression). Hands-on practice with a real repository stays workplace practice.",
+    "phase": "backlog",
+    "status": "confirmed",
+    "dependsOn": [],
+    "acceptance": "The concept lists objectives for conflicts, cherry-pick, bisect and conventions; at least one open question with a must-level rubric covers the merge/rebase and revert/reset decisions without options; one scenario question applies the model to a case the lesson does not walk through.",
+    "verification": "Every Git command and output in new material is re-run in a scratch repository on a current Git release and the version recorded; keys and rubrics reviewed by a second model; content validator.",
+    "complexity": "small",
+    "limitations": "Part 7D (docs/PART7D_PLAN.md) does not need this: none of its packages depends on Git skills, so it stays in the backlog. The Academy cannot execute Git, so dimension E and the organizational dimension J can only be advised, not assessed. The security question security-crypto-003 (secrets found in Git history) and the Kubernetes secrets-in-Git item touch history rewriting, but I read only part of them and did not map them. The concept page was read through its assessments and readings, not to its end.",
+    "confidence": "inspected"
   }
 ]

@@ -56,7 +56,7 @@ export default defineFoundations('distributed-systems', [
       ],
       note: "Little's law, tail latency and batching trade-offs are covered; the definitions themselves are assumed.",
     },
-    concepts: ['latency-throughput'],
+    concepts: ['latency-throughput', 'capacity-and-headroom'],
   },
   {
     id: 'partial-failures',

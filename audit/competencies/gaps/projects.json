@@ -146,7 +146,11 @@
     ],
     "proposal": "Extend lru-cache/metrics with an optional experiment: run RecencyBench with -Xlog:gc and a JFR recording, and record allocation rate and pause time against size; add a worked example reading the output.",
     "phase": "7D",
-    "status": "confirmed",
+    "status": "partially-addressed",
+    "delivered": [
+      "project:lru-cache/metrics"
+    ],
+    "statusNote": "The optional profile-recency experiment adds an executable profiling workflow (JFR, -Xlog:gc, hot methods, allocation by class, young pauses, baseline, hypothesis, one change, three or more alternating runs), run on JDK 21 with commands, ranges and platform stated. Not met as written: the acceptance asks for GC count, pause time and allocation rate for two sizes, whereas the experiment compares before and after one code change at one size, reports allocation by class rather than a rate, and changes no JVM flag. It is also optional and self-assessed, outside the project acceptance, so a learner can skip it. No worked GC-log tuning example was added.",
     "dependsOn": [
       "GAP-PERF-CPU-PROFILING"
     ],

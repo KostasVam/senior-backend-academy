@@ -451,6 +451,9 @@ const handbook: HandbookEntry[] = [
     ],
   },
   { concept: 'regression-tests', segments: ['testing-test-case-design/regression-first'] },
+  { concept: 'test-levels', segments: ['testing-writing-tests-and-fault-injection/kinds-of-test', 'testing-writing-tests-and-fault-injection/what-a-suite-proves'] },
+  { concept: 'test-doubles', segments: ['testing-writing-tests-and-fault-injection/seams-and-doubles'] },
+  { concept: 'deterministic-tests', segments: ['testing-writing-tests-and-fault-injection/deterministic-faults', 'testing-writing-tests-and-fault-injection/fallback-example'] },
   { concept: 'tls-handshake', segments: ['the-life-of-a-request/the-path', 'the-life-of-a-request/hop-table'] },
   { concept: 'timeouts', segments: ['the-life-of-a-request/hop-table', 'the-life-of-a-request/latency-budget'] },
   {

@@ -2688,4 +2688,77 @@ export default defineKnowledge([
       fingerprint: 'a751abb2f420e349',
     },
   },
+  {
+    id: 'capacity-and-headroom',
+    title: 'Capacity, headroom and cost per unit of work',
+    aliases: ['capacity planning', 'headroom', 'utilisation target', 'N+1', 'N+2', 'zone reserve', 'M/M/1', 'M/M/c', 'Kingman', 'cost per request', 'unit cost', 'rightsizing'],
+    domain: 'distributed-systems',
+    summary:
+      'Capacity planning sizes a service for its forecast peak with headroom: for queueing delay, which grows steeply as utilisation nears 100%, and for losing an instance or a zone. Queueing models give the shape of that curve under stated assumptions, not exact latencies. The headroom has a price, visible as cost per request, tenant or GB.',
+    modules: [
+      { module: 'system-design', subtopic: 'requirements-estimation' },
+      { module: 'system-design', subtopic: 'scaling-tradeoffs' },
+      { module: 'sre', subtopic: 'reliability-targets' },
+    ],
+    objectives: [
+      {
+        id: 'ch-queueing',
+        level: 3,
+        text: "Explain how utilisation drives waiting time using Little's law and the M/M/1 or M/M/c curve, state the model's assumptions, and say how variability in arrivals and service times moves the curve.",
+        relevance: 'expected',
+      },
+      {
+        id: 'ch-headroom',
+        level: 2,
+        text: 'Size a fleet for a forecast peak with a utilisation target and N+1 or failure-domain headroom, working back from the degraded state, and size thread or connection limits with Little\'s law.',
+        relevance: 'essential',
+      },
+      {
+        id: 'ch-cost',
+        level: 3,
+        text: 'Compute cost per unit of work (request, tenant, GB) and compare scaling out, optimising and reducing headroom on cost, break-even and risk, stating which inputs are assumptions.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['latency-throughput', 'availability-redundancy'],
+    related: ['cascading-failure', 'rate-limiting'],
+    resources: [{ kind: 'primer', id: 'system-design/requirements-estimation' }],
+    assessments: [
+      { kind: 'question', id: 'sysdesign-scaling-007', objective: 'ch-queueing', dimensions: ['recognition', 'mechanism'] },
+      { kind: 'question', id: 'sysdesign-estimation-006', objective: 'ch-headroom', dimensions: ['application'] },
+      { kind: 'question', id: 'sysdesign-estimation-003', objective: 'ch-headroom', dimensions: ['application'] },
+      { kind: 'question', id: 'sre-targets-005', objective: 'ch-headroom', dimensions: ['application', 'transfer'] },
+      { kind: 'question', id: 'sysdesign-estimation-014', objective: 'ch-cost', dimensions: ['application'] },
+      { kind: 'question', id: 'sysdesign-estimation-015', objective: 'ch-cost', dimensions: ['application', 'transfer', 'communication'] },
+      { kind: 'question', id: 'sysdesign-estimation-016', objective: 'ch-queueing', dimensions: ['mechanism', 'application', 'communication'] },
+    ],
+    readings: [
+      {
+        title: 'Google SRE Book: Introduction (demand forecasting and capacity planning, provisioning, efficiency)',
+        url: 'https://sre.google/sre-book/introduction/',
+        kind: 'book',
+        locator: 'Chapter 1',
+      },
+      {
+        title: 'Google SRE Book: Handling Overload (capacity measured in resources, per-customer limits)',
+        url: 'https://sre.google/sre-book/handling-overload/',
+        kind: 'book',
+        locator: 'Chapter 21',
+      },
+      {
+        title: 'Performance Modeling and Design of Computer Systems (Harchol-Balter)',
+        kind: 'book',
+        locator: "Chapter 6 (Little's law and operational laws); Part IV (M/M/1 and M/M/k server farms)",
+      },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little\'s law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.',
+      fingerprint: 'eff4219c75c9749c',
+    },
+  },
 ])

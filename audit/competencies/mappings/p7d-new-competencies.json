@@ -1,0 +1,488 @@
+[
+  {
+    "competency": "C-DEL-GIT-VERSION-CONTROL",
+    "resource": "lesson:engineering-git-and-version-control",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Explains commits as immutable snapshots with parent pointers, branches as movable names, the staging area and remote-tracking branches; merge versus rebase with the rule that only unpublished commits may be rewritten; revert, reset, amend and the reflog. Worked example: merge a feature, undo the merge with revert -m 1, then recover from a mistaken reset --hard through the reflog.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "The learner runs no Git command; the commands and output were produced by the authors on Git 2.50, and the worked-example steps are followed mentally. Simplifications stated in the lesson: conflict resolution, cherry-pick, interactive rebase, merge strategies, packfiles and detached HEAD are not covered; squash merging is only a team convention. The lesson credits A and B only; its embedded practice items are mapped as the questions they are."
+  },
+  {
+    "competency": "C-DEL-GIT-VERSION-CONTROL",
+    "resource": "question:arch-styles-011",
+    "dimensions": [],
+    "teaches": "Picks the correct description of what creating a branch and committing does: a new name for the current commit, new snapshot commits with parent pointers, and the checked-out name moving forward.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice on a definition and mechanism; it checks recognition of the model, not free recall. The follow-up on recovering a deleted branch is not graded. Mid scope.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-DEL-GIT-VERSION-CONTROL",
+    "resource": "question:arch-styles-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses merge over rebase-and-force-push for bringing main into a shared feature branch on which teammates have already committed, and rejects the plain push after a rebase and the delete-and-recreate option.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice with one scenario; the follow-up on git rebase --onto and on agreeing who may rewrite which branch is not graded. No conflict is involved."
+  },
+  {
+    "competency": "C-DEL-GIT-VERSION-CONTROL",
+    "resource": "question:arch-styles-013",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses revert for a faulty commit that others have pulled and built on, and rejects reset plus force push, amend and an interactive rebase with force push.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice with one scenario; the follow-up on undoing a local unpublished commit is not graded. The merge-commit case (revert -m 1) appears only in the explanation."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "lesson:programming-values-scope-and-functions",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Types (static versus dynamic checking, declared versus run-time type), scope and shadowing, lifetime, values versus references, control flow (short-circuit, fall-through, labelled break) and functions, with worked examples traced and run on Java 17.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Credited for scope, types and control flow only; the same lesson is also mapped to C-LANG-JAVA-VALUE-SEMANTICS for pass by value. Generic types, var inference and access modifiers are not covered here. Its practice items are mapped as the questions they are."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "lesson:programming-object-oriented-design",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Teaches the four Java access levels (private per class and not per instance, package-private, protected with the subclass-type rule, public), encapsulation with defensive copies, and interface versus abstract class.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Only the encapsulation explanation was read for this mapping; the polymorphism, dependency and worked-example sections are credited elsewhere. The lesson states that sealed interfaces, modules and nested classes are not covered."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "lesson:java-exceptions-generics-streams-records",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Explains checked versus unchecked exceptions, try/catch/finally and try-with-resources, generic types and wildcards, and records with a sealed interface of records for a closed set of outcomes, including that exhaustive pattern switch is a preview feature in Java 17 and final in Java 21.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "The exceptions, generics and records sections were read; the streams sections and the worked examples were not read for this mapping, so no B is credited. Bounded type parameters, type inference, nested record patterns and the syntax of guards and null handling in pattern switch are stated as not covered; the same lesson is credited to the deeper LANG competencies for policy, erasure and immutability."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-lang-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the effect of adding a permitted subtype to a sealed hierarchy under Java 21: the switch without default stops compiling and the switch with default absorbs the new subtype silently.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice. Also mapped to C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING, which keeps it as the sealed-types facet of domain modelling; here it counts as language fundamentals. Assumes Java 21; the lessons in this area use Java 17 as the baseline."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-lang-003",
+    "dimensions": [],
+    "teaches": "Matches six problems of a Java 8 code base to the feature designed for them: records, sealed types, virtual threads, text blocks, sequenced collections and pattern matching for instanceof, with the release in which each became final.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed matching on feature names and the problems they address; checks recognition of features, not their use. Only the prompt, pairs and the start of the explanation were read.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "primer:design-patterns/creational-structural",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Key points on Factory Method, Abstract Factory, Builder, Singleton and its drawbacks, dependency injection, Adapter, Facade, Decorator and Proxy, with the rule that look-alikes are told apart by intent.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Primer status is draft: the pattern intents are working meanings and were not verified against the Gang of Four book. Bullet-level text with no worked example. Composite, Bridge, Prototype, Flyweight and Iterator are not taught."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "primer:design-patterns/behavioral",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Key points on Strategy, State, Template Method, Observer, Command, Chain of Responsibility and Specification, with the distinction between Strategy, State and Template Method by who decides and when.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Primer status is draft for the same reason (Gang of Four not verified). Bullet-level text with no worked example. Visitor, Mediator, Memento and Iterator are not taught."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "primer:design-patterns/applied-judgement",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Repository, Unit of Work and Identity Map as implemented by Hibernate and SQLAlchemy sessions and Spring Data, identification of patterns by intent and relationships rather than class names, and signs of over-engineering.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Primer reviewed (docs) with judgement content marked as such. Bullet-level text; the cost-versus-benefit judgement is credited to C-ARCH-SOLID-DESIGN."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-factory-method-vs-abstract-factory",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of Factory Method (one overridable method, inheritance, one product) versus Abstract Factory (an object creating a family of related products, composition).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Pattern level; no code. Mid scope."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Classifies a wrapper around a third-party payment SDK as an Adapter by comparing the wrapper interface with the wrapped interface, against Decorator, Proxy, Facade and Bridge.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice. The conversion in both directions is visible in the exhibit; the item does not ask for the intent in the learner's words."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses constructor injection of an interface over setInstance, enum singleton, lazy double-checked locking and a static method to fix a Singleton that makes tests slow and shared.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice. Also mapped to C-ARCH-SOLID-DESIGN and C-FWK-DI-CONTAINER-LIFECYCLE for the dependency and container angles; here it covers the Singleton drawback in the vocabulary."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-003",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges statements about replacing a telescoping constructor with a Builder: named call sites, final fields kept, cross-field validation in build(), and the fact that a plain builder does not enforce required values at compile time.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed multi-select over six statements; several are rules to recognise rather than a scenario to solve."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-004",
+    "dimensions": [],
+    "teaches": "Matches five JDK snippets to Decorator, Adapter, Builder, Singleton and Factory Method (BufferedInputStream, InputStreamReader, HttpClient.newBuilder, Runtime.getRuntime, collection.iterator).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed matching of examples to names; checks recognition of textbook examples, not application. Two distractor patterns are unused.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-005",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reads a stack of two decorators combined in two orders and predicts the printed prices, which depends on the wrapping order and on whether each decorator works before or after its delegate.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output over one short program; Java 17."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-006",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the line in a JDK dynamic-proxy timing wrapper that invokes the method on the proxy instead of the target, causing endless recursion and the alternating UndeclaredThrowableException chain.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed line-select over one snippet; the symptom is given, the learner only locates the line."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-007",
+    "dimensions": [],
+    "teaches": "Judges as false the claim that a Facade must make subsystem classes inaccessible: a facade simplifies the common use and does not forbid direct use.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed true/false on a single fact about the pattern definition.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Chooses the Abstract Factory design (a kit object per region) as the one that makes it hardest to mix regional formatter, tax summary and footer, against independent factories, a builder, decorators and an enum switch.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice with a stated requirement; the cost of adding a new kind of product appears only in the explanation."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-creational-009",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Designs how per-tenant tax, rounding and numbering implementations reach billing code: constructor injection resolves once, a typed resolver or factory chooses per request, and getBean in service methods is a Service Locator with hidden dependencies.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. The rubric item headings and the start of the explanation were read, not the full explanation. Also mapped to C-FWK-FRAMEWORK-TRADEOFFS."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-001",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Completes a FeeCalculator that selects a Strategy by account type from an injected list of beans and delegates, replacing a repeated switch.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Fill-blanks whose blanks offer options is a closed choice; the learner does not write the code. The loss of compile-time coverage of every account type is noted only in the explanation."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-002",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Orders the events of a servlet filter chain (before and after each filter, reverse order on the way out) as an instance of Chain of Responsibility.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed ordering of six events; the pattern is named only in the explanation."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-003",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Explains four production symptoms of an in-process Observer (lapsed listener leak, synchronous dispatch blocking the publisher, listener running before a rollback, no ordering contract) and when Observer is the wrong tool.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. Also mapped to C-SD-FAILURE-BOUNDARIES. The rubric item headings and the start of the explanation were read."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-004",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Identifies Command from requirements to record an adjustment before execution, run it later by a worker, retry it and reverse it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed single-choice with five pattern names as options; identification from a requirements list."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-005",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Finds the line in a chain of payment checks that returns a final approval instead of passing the request on, so later checks are skipped for payments within the limit.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed line-select over one snippet; the symptom is given."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the output of a Python event bus whose listener unsubscribes itself during iteration of the listener list, and so makes the next listener skip an event.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output in Python 3.11; the pattern is Observer but the point tested is list iteration semantics."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-007",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Judges statements about the Specification pattern: composing rules once for validation and selection, in-memory filtering loading every row, Spring Data JPA specifications building a Criteria predicate, and drift between two implementations of one rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed multi-select over six statements."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts the output when a Template Method step is called from a base-class constructor and the subclass override reads fields that are not initialised yet, including a compile-time constant that is inlined.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed predict-output; Java 17. Tests initialisation order more than the vocabulary of the pattern."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-behavioral-009",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Compares State, an enum with a transition table and a workflow engine for a payment lifecycle and separates the illegal-transition defect from the double-capture concurrency defect.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Open question graded by the learner against its rubric; the Academy cannot judge the answer. The rubric item headings and the start of the explanation were read."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-applied-003",
+    "dimensions": [
+      "D",
+      "H"
+    ],
+    "teaches": "Judges which statements correctly name the pattern behind a Spring feature: Proxy for @Transactional, template with callbacks for JdbcTemplate, FactoryBean as a factory, Observer for application events, and rejects Spring singleton scope as a GoF Singleton and constructor injection as Service Locator.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed multi-select over six statements; transfer is limited to naming the pattern in Spring."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-applied-004",
+    "dimensions": [],
+    "teaches": "Judges as true that a second find of the same id in one persistence context returns the same instance without a second SELECT, as an Identity Map.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed true/false on a single fact about Hibernate behaviour.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "question:patterns-applied-006",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Matches six code-review situations to State, Chain of Responsibility, Facade, Specification, Observer and Decorator, with two patterns unused.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed matching of scenario to pattern; no argument for the choice is produced."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-lang-008",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Finds the dominated case label in a Java 21 pattern switch over a sealed record hierarchy and orders guarded cases.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Line-select over a snippet; sealed/records facet only. Senior scope. Moved from C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-contracts-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Predicts output when parameter and local variables shadow fields and a block assigns to an enclosing local.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Scope/shadowing is not named in the observable but is the same predict-the-output skill. Closed single-choice. Senior scope. Moved from C-LANG-JAVA-VALUE-SEMANTICS in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-contracts-012",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Evaluates statements on static typing: member access by declared type, int literal range, int overflow before widening, invariance, casts.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Multi-select over short statements, several are pure rules; generics invariance touches C-LANG-GENERICS only as one option. Senior scope. Moved from C-LANG-JAVA-VALUE-SEMANTICS in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-contracts-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Applies private, package-private and protected access rules to an exhibit with a subclass in another package.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Access control as encapsulation facet only; multi-select. Senior scope. Moved from C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "resource": "question:java-contracts-017",
+    "dimensions": [],
+    "teaches": "Interface versus abstract class capabilities, default-method evolution.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Statements are rule recognition; no scenario to apply. Senior scope. Moved from C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING in the P7D new-competency decision; the original judgement is kept.",
+    "recognitionOnly": true
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-template-method-vs-strategy",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of choosing Strategy (composition, runtime swap, several axes) over Template Method (inheritance).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect: pattern comparison supports the open/closed and composition parts, not the whole SOLID competency; no code. Mid scope. Moved from C-ARCH-SOLID-DESIGN in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-state-vs-strategy",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of what separates State from Strategy despite identical structure: who changes the delegate and why.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no design applied. Mid scope. Moved from C-ARCH-SOLID-DESIGN in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-wrapper-intent",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of how to tell Adapter, Decorator and Proxy apart by interface and intent.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no code. Mid scope. Moved from C-ARCH-SOLID-DESIGN in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-specification",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of the Specification pattern: rules as combinable isSatisfiedBy objects, and when it is overkill.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect; pattern-level. Mid scope. Moved from C-ARCH-SOLID-DESIGN in the P7D new-competency decision; the original judgement is kept."
+  },
+  {
+    "competency": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "resource": "flashcard:concept-patterns-repository-vs-dao",
+    "dimensions": [
+      "C"
+    ],
+    "teaches": "Recall of Repository as an aggregate-root collection in domain language versus a CRUD-style DAO.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No architecture is structured. Senior scope. Moved from C-ARCH-HEXAGONAL-LAYERING in the P7D new-competency decision; the original judgement is kept."
+  }
+]

@@ -419,5 +419,62 @@
     "phase": "7D",
     "status": "confirmed",
     "dependsOn": []
+  },
+  {
+    "id": "GAP-LANG-JAVA-CORE-FUNDAMENTALS",
+    "title": "Core Java constructs are tested but unevenly taught: pattern switch, sealed types and generic declarations rest on question explanations, and nothing is written by the learner",
+    "types": [
+      "G1",
+      "G2",
+      "G4",
+      "G5"
+    ],
+    "competencies": [
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "Lessons on types, scope and control flow (programming-values-scope-and-functions), access levels and encapsulation (programming-object-oriented-design), exceptions, generics and records (java-exceptions-generics-streams-records), and seven questions for scope, declared types, access, sealed types, pattern switch and interface versus abstract class (java-contracts-011, 012, 015, 017, java-lang-001, 003, 008), most moved here from neighbouring competencies.",
+    "missing": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "H"
+    ],
+    "evidence": "Pattern matching for switch is tested by java-lang-001 and 008 under Java 21 (guards, dominance, record patterns, null), but the lesson that covers records describes it as a Java 17 preview feature and says nested record patterns are not covered; the object-oriented lesson says sealed interfaces are not covered. The generics section states that bounded type parameters, type inference and bridge methods are not covered, so writing a generic class or method is never taught. Access modifiers are explained in one section and recalled only through one closed multi-select. java-lang-003 and java-contracts-017 are recognition. No Java exercise exists (the Code Lab runs Python and SQL), and no open question asks the learner to write a record, a sealed hierarchy with a switch, or a generic signature; java-lang-009 is the only open Java-language question and is credited to domain modelling. The lessons use Java 17 as baseline while the questions assume Java 21.",
+    "inspected": [
+      "lesson:programming-values-scope-and-functions",
+      "lesson:programming-object-oriented-design",
+      "lesson:java-exceptions-generics-streams-records",
+      "question:java-lang-001",
+      "question:java-lang-003",
+      "question:java-lang-008",
+      "question:java-contracts-015",
+      "question:java-contracts-017",
+      "concept:variables-types-and-scope",
+      "concept:java-generics",
+      "concept:java-exceptions",
+      "concept:java-records-and-immutability"
+    ],
+    "priority": "medium",
+    "rationale": "Reading and writing core Java is essential and the Academy teaches most of it in depth, with executed worked examples, so the exposure is uneven rather than total. The sharpest weakness is that sealed types and pattern switch, which modern Java code relies on, are assessed at Java 21 without a lesson that teaches their syntax, and generic declarations are explicitly out of scope. Medium rather than high because every other part exists and the overlapping recall and implementation gap (GAP-LANG-JAVA-RECALL-IMPLEMENTATION) is already medium; the engine cannot run Java, which caps the remedy at written tasks.",
+    "interventions": [
+      "add-concept",
+      "extend-concept",
+      "add-recall-assessment",
+      "add-written-exercise"
+    ],
+    "proposal": "Add a concept for sealed types and pattern matching for switch (exhaustiveness, guards, dominance, record patterns, null) with a short lesson segment and a Java 21 baseline note, and extend java-generics with generic class and method declarations and bounded type parameters. Add open written tasks with rubrics: write a record with a compact constructor, a sealed hierarchy with an exhaustive switch, a generic method with a bound, and a small access-level table for a class and its subclass in another package. Reconcile the Java 17 and Java 21 baselines in one statement of the Academy Java version.",
+    "phase": "backlog",
+    "status": "confirmed",
+    "dependsOn": [],
+    "acceptance": "Sealed types and pattern switch are taught in a concept and lesson with the syntax and rules the questions assume; generic declarations and bounds are taught; each of records, sealed switch and generic signature has an open written task with a must-level rubric that needs no options; the Java baseline is stated once.",
+    "verification": "All Java in new material compiled and run with javac and java 21 in a script, with the preview flag recorded if any 17 behaviour is shown; model-answer code compiled; rubrics reviewed by a second model; content validator.",
+    "complexity": "medium",
+    "limitations": "Overlaps GAP-LANG-JAVA-RECALL-IMPLEMENTATION (open recall tasks for value semantics, equality and generics): schedule both together to avoid duplicate tasks. Part 7D does not need this gap: P7D adds no new Java language feature, so it stays in the backlog. The lessons were read in part only (the worked examples of the object-oriented and exceptions lessons were not read), and java-lang-003, 008 and java-contracts-017 were read up to a length limit. Moved mappings: java-contracts-011 and 012 (from C-LANG-JAVA-VALUE-SEMANTICS), java-contracts-015, 017 and java-lang-008 (from C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING). java-lang-001 is kept in both because sealed hierarchies are also a domain-modelling tool. The old competencies keep their other mappings and states.",
+    "confidence": "sampled"
   }
 ]

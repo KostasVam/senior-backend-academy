@@ -7,7 +7,8 @@
     "observable": "Predicts the output of code involving boxed comparison, pass-by-value of references, string concatenation in loops and overloads, and fixes the defects.",
     "prerequisites": [],
     "related": [
-      "C-CSF-NUMERIC-REPRESENTATION"
+      "C-CSF-NUMERIC-REPRESENTATION",
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
     ],
     "importance": "essential",
     "expectedFrom": "mid",
@@ -142,7 +143,9 @@
     "description": "Understand erasure, variance and wildcards in Java, and the fact that Python type hints are not runtime-enforced.",
     "observable": "Designs a generic API with correct bounds, explains a heap-pollution or erasure issue, and states what a Python checker versus the interpreter enforces.",
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
+    ],
     "importance": "important",
     "expectedFrom": "senior",
     "expectations": {
@@ -186,7 +189,8 @@
     "observable": "Converts a mutable class into an immutable value type, protects an invariant behind an interface, and explains when composition beats inheritance.",
     "prerequisites": [],
     "related": [
-      "C-CONC-SHARED-STATE-AND-RACES"
+      "C-CONC-SHARED-STATE-AND-RACES",
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
     ],
     "importance": "essential",
     "expectedFrom": "mid",
@@ -230,7 +234,9 @@
     "description": "Understand checked and unchecked exceptions, finally semantics, suppressed exceptions, resource lifetimes and Python context managers.",
     "observable": "Writes cleanup that is leak-free on every path, preserves the root cause when wrapping, and predicts the outcome of a finally block that throws or returns.",
     "prerequisites": [],
-    "related": [],
+    "related": [
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
+    ],
     "importance": "essential",
     "expectedFrom": "mid",
     "expectations": {
@@ -440,5 +446,57 @@
       "GAP-LANG-PYTHON-ASYNCIO-PRACTICE"
     ],
     "next": "Add an asyncio lesson with a worked example and an executable async exercise (GAP-LANG-PYTHON-ASYNCIO-PRACTICE)."
+  },
+  {
+    "id": "C-LANG-JAVA-CORE-FUNDAMENTALS",
+    "family": "LANG",
+    "title": "Read and write core modern Java: scope, access, types, records, sealed types, pattern switch, generics and exceptions",
+    "description": "The foundations for reading and writing idiomatic Java 17 to 21: scope and shadowing, declared versus run-time types, access modifiers, interfaces and abstract classes, records, sealed hierarchies with exhaustive pattern matching for switch, generic class and method basics, and checked versus unchecked exceptions. The deeper contracts of value semantics, equality, immutability, erasure and resource handling stay with the neighbouring LANG competencies.",
+    "observable": "Without a compiler, says which declaration a name refers to and who may access a member, and writes or corrects a record, a sealed hierarchy with an exhaustive pattern switch, a generic method signature and a try/catch that uses the right kind of exception.",
+    "boundary": "Pass by value, boxing and overloads: C-LANG-JAVA-VALUE-SEMANTICS. equals and hashCode: C-LANG-EQUALITY-HASH-CONTRACTS. Records as immutability and modelling tools: C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING. Erasure and wildcards: C-LANG-GENERICS-AND-TYPE-SAFETY. Exception policy and try-with-resources: C-LANG-ERROR-AND-RESOURCE-HANDLING. This competency is the entry-level reading and writing of the constructs, and records scope, access, type declarations, sealed types and pattern switch.",
+    "prerequisites": [],
+    "related": [
+      "C-LANG-JAVA-VALUE-SEMANTICS",
+      "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
+      "C-LANG-GENERICS-AND-TYPE-SAFETY",
+      "C-LANG-ERROR-AND-RESOURCE-HANDLING"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Reads and writes everyday Java correctly, including records, sealed types and switch patterns, and explains compiler errors.",
+      "senior": "Uses the constructs to make invalid states unrepresentable and reviews other people's code for scope, access and exception-kind mistakes.",
+      "lead": "Sets language-level conventions for the team (access defaults, sealed result types, exception kinds) and applies them in review.",
+      "staff": "Decides how language features are adopted across services and Java versions, for example a minimum version and when sealed types may appear in a published library."
+    },
+    "sources": [
+      "gitlab-backend",
+      "sfia-9"
+    ],
+    "concepts": [
+      "variables-types-and-scope",
+      "encapsulation-and-abstraction",
+      "interfaces-and-contracts",
+      "java-records-and-immutability",
+      "java-generics",
+      "java-exceptions"
+    ],
+    "coverage": {
+      "A": "taught",
+      "B": "introduced",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "mentioned",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "n/a",
+      "J": "n/a"
+    },
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-LANG-JAVA-CORE-FUNDAMENTALS"
+    ],
+    "next": "Backlog (GAP-LANG-JAVA-CORE-FUNDAMENTALS): teach sealed types and pattern switch and generic declarations as concepts, and add written recall tasks; coordinate with GAP-LANG-JAVA-RECALL-IMPLEMENTATION."
   }
 ]

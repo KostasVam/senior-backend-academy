@@ -1658,4 +1658,66 @@ export default defineKnowledge([
       fingerprint: '7c44e8bd77a35119',
     },
   },
+  {
+    id: 'performance-investigation',
+    title: 'Performance investigation and benchmarking method',
+    aliases: ['benchmarking', 'microbenchmark', 'JMH', 'warm-up', 'latency percentiles', 'critical path', 'latency attribution', 'trace waterfall', 'coordinated omission', 'bottleneck'],
+    domain: 'java',
+    summary:
+      'A method for performance work: state the goal and workload, take a baseline, change one variable at a time and re-measure with percentiles and their uncertainty. It covers benchmark traps on the JVM (warm-up, dead code, constant folding, noise) and attributing request latency along the critical path of a trace.',
+    modules: [
+      { module: 'java-jvm', subtopic: 'jvm-runtime' },
+      { module: 'sre', subtopic: 'observability' },
+      { module: 'testing', subtopic: 'async-reliability' },
+      { module: 'system-design', subtopic: 'scaling-tradeoffs' },
+    ],
+    objectives: [
+      {
+        id: 'pi-method',
+        level: 3,
+        text: 'Run a performance investigation as a method: state goal and workload, take a baseline, form a hypothesis, change one variable, re-measure with percentiles and saturation signals, and recognise when the bottleneck moves.',
+        relevance: 'essential',
+      },
+      {
+        id: 'pi-benchmark',
+        level: 3,
+        text: 'Design and critique a benchmark: warm-up and JIT, forks, dead-code elimination, constant folding, noise and repetition, the percentile that matters and coordinated omission, and report the result with its uncertainty.',
+        relevance: 'expected',
+      },
+      {
+        id: 'pi-attribution',
+        level: 3,
+        text: 'Attribute request latency from a trace waterfall and client-side timings: find the critical path, separate connection setup, queueing and pool waits from service time, and choose the next measurement.',
+        relevance: 'expected',
+      },
+    ],
+    prerequisites: ['java-compilation-and-class-loading', 'latency-throughput'],
+    related: ['cpu-profiling', 'garbage-collection', 'db-connection-pool'],
+    assessments: [
+      { kind: 'question', id: 'sysdesign-scaling-001', objective: 'pi-method', dimensions: ['application', 'troubleshooting'] },
+      { kind: 'question', id: 'java-gc-008', objective: 'pi-method', dimensions: ['troubleshooting', 'transfer', 'communication'] },
+      { kind: 'question', id: 'testing-async-002', objective: 'pi-benchmark', dimensions: ['application', 'transfer', 'communication'] },
+      { kind: 'question', id: 'testing-async-008', objective: 'pi-benchmark', dimensions: ['recognition', 'application'] },
+      { kind: 'question', id: 'java-runtime-019', objective: 'pi-benchmark', dimensions: ['application', 'troubleshooting'] },
+      { kind: 'question', id: 'java-runtime-020', objective: 'pi-benchmark', dimensions: ['application', 'communication'] },
+      { kind: 'question', id: 'sre-observability-010', objective: 'pi-attribution', dimensions: ['troubleshooting', 'transfer', 'communication'] },
+      { kind: 'question', id: 'sre-observability-011', objective: 'pi-attribution', dimensions: ['application'] },
+    ],
+    readings: [
+      { title: 'OpenJDK JMH samples (warm-up, dead code, constant folding, forking)', url: 'https://github.com/openjdk/jmh/tree/master/jmh-samples/src/main/java/org/openjdk/jmh/samples', kind: 'official' },
+      { title: 'Brendan Gregg: The USE Method', url: 'https://www.brendangregg.com/usemethod.html', kind: 'article' },
+      { title: 'Google SRE book, chapter 6: Monitoring Distributed Systems', url: 'https://sre.google/sre-book/monitoring-distributed-systems/', kind: 'book' },
+      { title: 'Gil Tene: wrk2 README (coordinated omission)', url: 'https://github.com/giltene/wrk2', kind: 'article' },
+    ],
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['claims', 'references'],
+      limitations: 'An independent model reviewed it against the JMH samples, wrk2 and Gil Tene on coordinated omission, the USE method and the SRE book, re-ran the warm-up benchmark on JDK 21 and the exhibit script; its findings were applied and a re-review approved them. One machine, no JMH run. No human expert review.',
+      fingerprint: '2ee4ba211636732d',
+    },
+  },
 ])
+

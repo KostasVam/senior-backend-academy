@@ -8,17 +8,17 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 | --- | --- |
 | critical | 0 |
 | high | 25 |
-| medium | 67 |
-| low | 17 |
+| medium | 69 |
+| low | 18 |
 | deferred | 1 |
 | outside-scope | 2 |
 
 | Status | Gaps |
 | --- | --- |
-| confirmed | 103 |
+| confirmed | 101 |
 | in-progress | 0 |
-| partially-addressed | 3 |
-| addressed | 5 |
+| partially-addressed | 5 |
+| addressed | 8 |
 | withdrawn | 0 |
 | deferred | 1 |
 | awaiting-verification | 0 |
@@ -30,24 +30,24 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 | 7B | 26 |
 | 7C | 18 |
 | 7D | 27 |
-| backlog | 12 |
+| backlog | 15 |
 | none | 3 |
 
 | Gap type | Gaps |
 | --- | --- |
-| G1 Missing topic | 35 |
-| G2 Tested but not taught | 6 |
+| G1 Missing topic | 38 |
+| G2 Tested but not taught | 7 |
 | G3 Taught but not assessed | 9 |
-| G4 Recognition only | 29 |
-| G5 Theory without implementation | 33 |
-| G6 Theory without production diagnosis | 28 |
+| G4 Recognition only | 31 |
+| G5 Theory without implementation | 35 |
+| G6 Theory without production diagnosis | 29 |
 | G7 Happy-path bias | 10 |
 | G8 Insufficient transfer | 14 |
 | G9 Missing architectural judgment | 12 |
 | G10 Missing Staff-level scope | 13 |
-| G11 Weak review provenance | 2 |
+| G11 Weak review provenance | 3 |
 | G12 Duplicate or redundant coverage | 0 |
-| G13 Incorrect or misleading mapping | 0 |
+| G13 Incorrect or misleading mapping | 1 |
 | G14 Requires real-world evidence | 10 |
 
 ## High
@@ -397,7 +397,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `lesson:processes-threads-and-jvm-memory`, `primer:java-jvm/gc-diagnostics`, `primer:java-jvm/jvm-runtime`, `incident:incident-jvm-memory-leak`, `project:lru-cache/metrics`, `specialization:java-backend`, `question:java-gc-001`, `question:java-gc-002`, `question:java-gc-008`, `question:java-gc-012`, `question:java-gc-013`, `question:java-runtime-001`, `question:java-runtime-003` (confidence: inspected)
 - **Why this priority:** C-PERF-PROFILE-CPU-HEAP is essential at senior level and has no practice that produces measured evidence. A small extension gives an executable opportunity without a new project.
 - **Intervention:** extend-project, improve-worked-example. Extend lru-cache/metrics with an optional experiment: run RecencyBench with -Xlog:gc and a JFR recording, and record allocation rate and pause time against size; add a worked example reading the output.
-- **Status:** confirmed
+- **Status:** partially-addressed. The optional profile-recency experiment adds an executable profiling workflow (JFR, -Xlog:gc, hot methods, allocation by class, young pauses, baseline, hypothesis, one change, three or more alternating runs), run on JDK 21 with commands, ranges and platform stated. Not met as written: the acceptance asks for GC count, pause time and allocation rate for two sizes, whereas the experiment compares before and after one code change at one size, reports allocation by class rather than a rate, and changes no JVM flag. It is also optional and self-assessed, outside the project acceptance, so a learner can skip it. No worked GC-log tuning example was added.
+- **Delivered:** `project:lru-cache/metrics`
 - **Phase:** proposed in 7D; depends on GAP-PERF-CPU-PROFILING
 - **Done when:** The learner records GC count, pause time and allocation rate for two sizes and explains which hypothesis the data supports or rejects.
 - **Verification:** Run on JDK 21 on two sizes and quote the commands and ranges; state the platform, as the project does for other numbers. Authoring complexity: small.
@@ -688,6 +689,23 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Done when:** A worked example with checked output and an open question with a rubric covering interruption, deadline, drain order and a forced-stop limit.
 - **Verification:** Run the worked example on JDK 21 and capture the printed order; content validator. Authoring complexity: small.
 
+### GAP-LANG-JAVA-CORE-FUNDAMENTALS: Core Java constructs are tested but unevenly taught: pattern switch, sealed types and generic declarations rest on question explanations, and nothing is written by the learner
+
+- **Types:** G1 Missing topic, G2 Tested but not taught, G4 Recognition only, G5 Theory without implementation
+- **Competencies:** C-LANG-JAVA-CORE-FUNDAMENTALS (Read and write core modern Java: scope, access, types, records, sealed types, pattern switch, generics and exceptions)
+- **Roles:** mid, senior
+- **Existing coverage:** Lessons on types, scope and control flow (programming-values-scope-and-functions), access levels and encapsulation (programming-object-oriented-design), exceptions, generics and records (java-exceptions-generics-streams-records), and seven questions for scope, declared types, access, sealed types, pattern switch and interface versus abstract class (java-contracts-011, 012, 015, 017, java-lang-001, 003, 008), most moved here from neighbouring competencies.
+- **Missing dimensions:** A Explanation, B Worked example, C Independent recall, E Implementation, H Transfer
+- **Evidence:** Pattern matching for switch is tested by java-lang-001 and 008 under Java 21 (guards, dominance, record patterns, null), but the lesson that covers records describes it as a Java 17 preview feature and says nested record patterns are not covered; the object-oriented lesson says sealed interfaces are not covered. The generics section states that bounded type parameters, type inference and bridge methods are not covered, so writing a generic class or method is never taught. Access modifiers are explained in one section and recalled only through one closed multi-select. java-lang-003 and java-contracts-017 are recognition. No Java exercise exists (the Code Lab runs Python and SQL), and no open question asks the learner to write a record, a sealed hierarchy with a switch, or a generic signature; java-lang-009 is the only open Java-language question and is credited to domain modelling. The lessons use Java 17 as baseline while the questions assume Java 21.
+- **Inspected:** `lesson:programming-values-scope-and-functions`, `lesson:programming-object-oriented-design`, `lesson:java-exceptions-generics-streams-records`, `question:java-lang-001`, `question:java-lang-003`, `question:java-lang-008`, `question:java-contracts-015`, `question:java-contracts-017`, `concept:variables-types-and-scope`, `concept:java-generics`, `concept:java-exceptions`, `concept:java-records-and-immutability` (confidence: sampled)
+- **Why this priority:** Reading and writing core Java is essential and the Academy teaches most of it in depth, with executed worked examples, so the exposure is uneven rather than total. The sharpest weakness is that sealed types and pattern switch, which modern Java code relies on, are assessed at Java 21 without a lesson that teaches their syntax, and generic declarations are explicitly out of scope. Medium rather than high because every other part exists and the overlapping recall and implementation gap (GAP-LANG-JAVA-RECALL-IMPLEMENTATION) is already medium; the engine cannot run Java, which caps the remedy at written tasks.
+- **Intervention:** add-concept, extend-concept, add-recall-assessment, add-written-exercise. Add a concept for sealed types and pattern matching for switch (exhaustiveness, guards, dominance, record patterns, null) with a short lesson segment and a Java 21 baseline note, and extend java-generics with generic class and method declarations and bounded type parameters. Add open written tasks with rubrics: write a record with a compact constructor, a sealed hierarchy with an exhaustive switch, a generic method with a bound, and a small access-level table for a class and its subclass in another package. Reconcile the Java 17 and Java 21 baselines in one statement of the Academy Java version.
+- **Status:** confirmed
+- **Phase:** proposed in backlog
+- **Done when:** Sealed types and pattern switch are taught in a concept and lesson with the syntax and rules the questions assume; generic declarations and bounds are taught; each of records, sealed switch and generic signature has an open written task with a must-level rubric that needs no options; the Java baseline is stated once.
+- **Verification:** All Java in new material compiled and run with javac and java 21 in a script, with the preview flag recorded if any 17 behaviour is shown; model-answer code compiled; rubrics reviewed by a second model; content validator. Authoring complexity: medium.
+- **Limitations:** Overlaps GAP-LANG-JAVA-RECALL-IMPLEMENTATION (open recall tasks for value semantics, equality and generics): schedule both together to avoid duplicate tasks. Part 7D does not need this gap: P7D adds no new Java language feature, so it stays in the backlog. The lessons were read in part only (the worked examples of the object-oriented and exceptions lessons were not read), and java-lang-003, 008 and java-contracts-017 were read up to a length limit. Moved mappings: java-contracts-011 and 012 (from C-LANG-JAVA-VALUE-SEMANTICS), java-contracts-015, 017 and java-lang-008 (from C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING). java-lang-001 is kept in both because sealed hierarchies are also a domain-modelling tool. The old competencies keep their other mappings and states.
+
 ### GAP-LEAD-FEEDBACK-PRACTICE: Review and mentoring feedback is never written against a real diff or a described engineer
 
 - **Types:** G5 Theory without implementation, G14 Requires real-world evidence
@@ -857,6 +875,23 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Done when:** The learner produces a staged roadmap with milestones, interim value, per-team roles, abort criteria and a stopping rule; a rubric checks the old and new systems run together and ownership of finishing is named.
 - **Verification:** Scenario built on the existing monolith design so its invariants and rollback facts are reused; claims about CDC and outbox checked against the design. Authoring complexity: medium.
 - **Limitations:** Sponsorship and funding conversations cannot be rehearsed with real people.
+
+### GAP-DEL-GIT-FLUENCY: Git is taught as a mental model with one lesson and three closed questions; conflicts, cherry-pick, bisect and workflow are not covered and nothing is practised
+
+- **Types:** G1 Missing topic, G4 Recognition only, G5 Theory without implementation, G6 Theory without production diagnosis
+- **Competencies:** C-DEL-GIT-VERSION-CONTROL (Use the Git commit graph to integrate, undo and recover work safely on shared branches)
+- **Roles:** mid, senior
+- **Existing coverage:** One reviewed lesson (engineering-git-and-version-control: what Git stores, merge versus rebase, revert, reset, amend, reflog, one worked example with real Git 2.50 output), the concept git-version-control and three closed single-choice questions (arch-styles-011 to 013) filed under the architecture module.
+- **Missing dimensions:** C Independent recall, E Implementation, F Diagnosis, G Design judgment, H Transfer
+- **Evidence:** The lesson states its own simplifications: conflict resolution, cherry-pick, interactive rebase, merge strategies, packfiles and detached HEAD are not covered, squash is only mentioned. All three questions are closed single-choice, so none gives independent recall; the recall segment reuses a closed question. There is no flashcard for Git in the inventory. The Code Lab runs Python and SQL only, so no Git exercise exists; the only Git-like exercise (exercise-py-first-bad-build) teaches binary search, not Git. Nothing diagnoses a broken history from a log, and no scenario transfers the model to a hotfix, a bisect or a conflicting merge. Branching strategy (trunk-based, release branches), pull request flow and commit hygiene are not taught; code review hygiene is in the refactoring and code review lesson, which I did not read in full.
+- **Inspected:** `lesson:engineering-git-and-version-control`, `question:arch-styles-011`, `question:arch-styles-012`, `question:arch-styles-013`, `concept:git-version-control` (confidence: inspected)
+- **Why this priority:** Git fluency is needed daily from Mid onwards, but the central and most dangerous parts (what is rewritten and what is safe on a shared branch, how to undo, how to recover) are taught in a reviewed lesson with a verified worked example and three scenario questions, so the risk is missing breadth and practice, not absence. It is not high because the learner can pick up conflicts and workflow on the job at low cost, and the Academy cannot run Git to assess it; it is not low because a mistaken force push or reset on a shared branch is a real incident source and the evidence stops at recognition.
+- **Intervention:** extend-concept, add-recall-assessment, add-transfer-question, workplace-practice. Extend the git-version-control concept with objectives for conflict resolution, cherry-pick for a hotfix, git bisect and git blame for finding a regression, and branching and merge conventions (trunk-based, short-lived branches, squash). Add one open recall question in which the learner explains merge versus rebase and revert versus reset in their own words with a rubric, and one transfer scenario (hotfix to a release branch with a conflicting change, or finding the commit that introduced a regression). Hands-on practice with a real repository stays workplace practice.
+- **Status:** confirmed
+- **Phase:** proposed in backlog
+- **Done when:** The concept lists objectives for conflicts, cherry-pick, bisect and conventions; at least one open question with a must-level rubric covers the merge/rebase and revert/reset decisions without options; one scenario question applies the model to a case the lesson does not walk through.
+- **Verification:** Every Git command and output in new material is re-run in a scratch repository on a current Git release and the version recorded; keys and rubrics reviewed by a second model; content validator. Authoring complexity: small.
+- **Limitations:** Part 7D (docs/PART7D_PLAN.md) does not need this: none of its packages depends on Git skills, so it stays in the backlog. The Academy cannot execute Git, so dimension E and the organizational dimension J can only be advised, not assessed. The security question security-crypto-003 (secrets found in Git history) and the Kubernetes secrets-in-Git item touch history rewriting, but I read only part of them and did not map them. The concept page was read through its assessments and readings, not to its end.
 
 ### GAP-DESIGN-OBSERVABILITY-PLATFORM: Observability appears only as a consumer; designing the pipeline, sampling and cardinality is not covered
 
@@ -1297,7 +1332,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:system-design/scaling-tradeoffs`, `primer:sre/observability`, `question:sysdesign-scaling-001`, `question:java-gc-008`, `question:testing-async-002` (confidence: inspected)
 - **Why this priority:** Essential mid competency with good assessments but no place where the method is learnt once and recognised across domains; the fix is cheap because the assessments exist.
 - **Intervention:** add-lesson. Add a short lesson whose segments reuse the three existing diagnosis questions and one new worked example of a bottleneck shift (fixing one limit exposes the next).
-- **Status:** confirmed
+- **Status:** addressed. Acceptance met: the lesson states the six method steps, includes the worked bottleneck-shift example (pool 10 to 20, throughput 400 to 610 req/s, limit moved to database CPU, with an incorrect approach) and links sysdesign-scaling-001, java-gc-008 and testing-async-002 as practice, plus testing-async-008 and two new benchmark questions. The second-model review re-ran the exhibit script. Not re-run here: the content validator. Design judgment (G) is practised only through the linked transfer questions, not taught as a decision, so C-PERF-PERF-METHODOLOGY G stays missing.
+- **Delivered:** `lesson:performance-investigation-method`, `concept:performance-investigation`, `question:java-runtime-019`, `question:java-runtime-020`
 - **Phase:** proposed in 7D
 - **Done when:** Lesson states the method steps, includes a worked bottleneck-shift example and links each existing question as practice.
 - **Verification:** Lesson linted by the content validator; reviewer confirms the worked example numbers. Authoring complexity: small.
@@ -1313,7 +1349,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `primer:sre/observability`, `question:sre-observability-002`, `question:sre-observability-006`, `question:sre-observability-009`, `question:distsys-resilience-003`, `lesson:the-life-of-a-request`, `question:networking-transport-003`, `question:networking-transport-018`, `incident:incident-hibernate-n-plus-one` (confidence: inspected)
 - **Why this priority:** Important senior skill whose ingredients exist; reading a latency waterfall and attributing time is what turns them into diagnosis, and it is missing as a single exercise.
 - **Intervention:** add-transfer-question, improve-worked-example. Add a worked trace-reading example and one open question with a trace waterfall plus curl -w timing breakdown, asking where the time goes, what sampling hides and which next measurement discriminates between hypotheses.
-- **Status:** confirmed
+- **Status:** addressed. Acceptance met: sre-observability-010 gives a curl -w breakdown and a trace whose span durations and gaps sum consistently to 958 ms (checked here by hand and by the review script), and its rubric covers connection setup versus server time versus proxy queueing, sampling bias and the next discriminating measurement; the lesson adds a worked 850 ms attribution and sre-observability-011 tests the critical path. Limits: the traces are constructed rather than captured, and the review checked the OpenTelemetry and curl claims against documentation only; no human review.
+- **Delivered:** `lesson:performance-latency-attribution`, `question:sre-observability-010`, `question:sre-observability-011`
 - **Phase:** proposed in 7D
 - **Done when:** Exhibit has realistic span durations that sum correctly with gaps explained; rubric covers connection setup versus server time versus queueing, sampling bias and next measurement.
 - **Verification:** Arithmetic of the exhibit checked by script; rubric reviewed against OpenTelemetry and curl documentation. Authoring complexity: small.
@@ -1329,7 +1366,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:sre-targets-005`, `question:sysdesign-scaling-007`, `primer:sre/reliability-targets`, `question:infra-kubernetes-008` (confidence: inspected)
 - **Why this priority:** Important senior competency; the arithmetic of sizing exists but the trade-off in the title, cost against performance, is absent.
 - **Intervention:** add-written-exercise, extend-concept. Add a written exercise: given load growth, a utilisation target and unit costs, compare scale-out, optimise and accept headroom, with a rubric on assumptions and break-even.
-- **Status:** confirmed
+- **Status:** addressed. Acceptance met: sysdesign-estimation-015 has a numeric model (7,560 req/s, 51 against 36 against 35 instances, break-even about 9 months) reproduced by the second-model review, a rubric with must, senior and staff levels, and names the assumed inputs; the lesson and 014 add unit cost, 016 the utilisation trade. Limits: compute cost only; prices are invented; the sizing of option 3 depends on the 75 percent rule applying in normal operation, which the prompt leaves implicit; delivered as an open question rather than a separate written exercise; no human review.
+- **Delivered:** `lesson:performance-capacity-and-headroom`, `concept:capacity-and-headroom`, `question:sysdesign-estimation-014`, `question:sysdesign-estimation-015`, `question:sysdesign-estimation-016`
 - **Phase:** proposed in 7D
 - **Done when:** Exercise has a defensible numeric model, a rubric with must and senior levels, and states which inputs are assumptions.
 - **Verification:** Numbers reproduced independently; rubric reviewed for no vendor price claims presented as fact. Authoring complexity: small.
@@ -1605,6 +1643,23 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Done when:** The rubric requires stated assumptions, peak versus average, dominant resource and a design consequence.
 - **Verification:** Rubric review. Authoring complexity: small.
 
+### GAP-ARCH-PATTERN-VOCABULARY: Design-pattern vocabulary is assessed by many questions but taught only in bullet primers, two of them draft, and the catalogue stops at about a dozen patterns
+
+- **Types:** G1 Missing topic, G11 Weak review provenance, G13 Incorrect or misleading mapping
+- **Competencies:** C-ARCH-DESIGN-PATTERN-VOCABULARY (Name design patterns, tell look-alikes apart by intent and recognise them in frameworks and code)
+- **Roles:** mid, senior
+- **Existing coverage:** A design-patterns module of 35 questions (creational and structural, behavioural, applied judgement and ten low-level design cases), three primers, six recall flashcards and the concept design-patterns-intent. Patterns covered: Factory Method, Abstract Factory, Builder, Singleton, Adapter, Decorator, Proxy, Facade, Strategy, State, Template Method, Observer, Command, Chain of Responsibility, Specification, Repository, Unit of Work, Identity Map, and Service Locator versus dependency injection.
+- **Missing dimensions:** A Explanation, B Worked example, E Implementation, I Communication
+- **Evidence:** Before this audit only 12 of the 35 pattern questions were mapped to any competency, and the vocabulary flashcards were mapped to C-ARCH-SOLID-DESIGN and C-ARCH-HEXAGONAL-LAYERING as indirect support, so the content was under-counted and attributed to the wrong competency. The primers state the intents are working meanings not verified against the Gang of Four book, and two of the three primers and the concept are still draft. The primers are bullet lists; there is no lesson and no worked example. Composite, Bridge, Visitor, Iterator, Memento and Mediator appear only as distractors or incidental words in the items I read, and Prototype, Flyweight, Null Object and Interpreter do not appear at all (checked by word search, not by reading every occurrence). No exercise implements a pattern; the ten low-level design cases are open written designs.
+- **Inspected:** `primer:design-patterns/creational-structural`, `primer:design-patterns/behavioral`, `primer:design-patterns/applied-judgement`, `flashcard:concept-patterns-wrapper-intent`, `flashcard:concept-patterns-factory-method-vs-abstract-factory`, `flashcard:concept-patterns-state-vs-strategy`, `flashcard:concept-patterns-template-method-vs-strategy`, `flashcard:concept-patterns-specification`, `flashcard:concept-patterns-repository-vs-dao`, `concept:design-patterns-intent`, `question:patterns-creational-001`, `question:patterns-creational-002`, `question:patterns-creational-003`, `question:patterns-creational-004`, `question:patterns-creational-005`, `question:patterns-creational-006`, `question:patterns-creational-007`, `question:patterns-creational-008`, `question:patterns-creational-009`, `question:patterns-behavioral-001`, `question:patterns-behavioral-002`, `question:patterns-behavioral-003`, `question:patterns-behavioral-004`, `question:patterns-behavioral-005`, `question:patterns-behavioral-006`, `question:patterns-behavioral-007`, `question:patterns-behavioral-008`, `question:patterns-behavioral-009`, `question:patterns-applied-003`, `question:patterns-applied-004`, `question:patterns-applied-006` (confidence: sampled)
+- **Why this priority:** The Academy already assesses the common patterns well, with 35 questions and six cards behind the vocabulary, and interview use is mostly covered by Adapter, Decorator, Proxy, Strategy, State, Observer and Repository. What remains is provenance (draft primers whose intents are unverified), the form of teaching (bullets, no worked example) and the breadth of the catalogue. None of that blocks another competency, and over-teaching patterns would cut against the Academy's own advice to use them only when a force calls for them, so the priority is low.
+- **Intervention:** improve-primer, extend-concept, add-recall-assessment. Verify the pattern intents in the two draft primers against a primary source and mark them reviewed; extend the primers and the concept with the missing common patterns (Composite, Iterator, Visitor, Bridge) in the same intent-first form; add recall cards for the look-alike pairs not yet covered (Adapter versus Facade, Chain versus Decorator, Command versus Strategy). A worked example comparing two look-alikes on one problem would close dimension B, but the smaller change comes first.
+- **Status:** confirmed
+- **Phase:** proposed in backlog
+- **Done when:** The three primers and the concept are reviewed against a cited primary source; each added pattern has an intent, a framework example and a look-alike comparison; each added look-alike pair has a recall card; the audit maps the added items.
+- **Verification:** Intents checked against the cited source and recorded in the review limitations; code in new examples compiled on javac 21; content validator and the audit validator. Authoring complexity: small.
+- **Limitations:** Part 7D does not need this gap as a prerequisite: its optional ports-and-adapters stage (GAP-ARCH-HEXAGONAL-STRUCTURING) uses Adapter and Repository, which are already covered here by creational-001, the wrapper-intent and repository-vs-dao cards and applied-002, so it stays in the backlog. The ten low-level design cases (creational-010 and 011, behavioral-010 to 013, applied-008 to 011) and applied-001, 002, 005 and 007 were seen at prompt and rubric-heading level only and are not counted as inspected here; those that were mapped before keep their mappings and none is added here. Moved mappings: the five pattern flashcards, from C-ARCH-SOLID-DESIGN (four) and C-ARCH-HEXAGONAL-LAYERING (one); applied-001, applied-007 and creational-002 stay with C-ARCH-SOLID-DESIGN because they judge cost and over-application, which that competency owns. The open questions were mapped from their rubric headings and the start of the explanation, not the full text.
+
 ### GAP-CSF-CORRECTNESS-ARGUMENTS: Learners select correctness arguments but never write one
 
 - **Types:** G4 Recognition only, G5 Theory without implementation
@@ -1811,7 +1866,8 @@ The prioritized gap register of the Part 6.2 audit, maintained through Part 7. P
 - **Inspected:** `question:testing-async-002`, `question:testing-async-007`, `question:testing-async-008`, `question:java-runtime-003` (confidence: inspected)
 - **Why this priority:** Important senior competency with solid core coverage; the missing statistical reading matters less than methodology and profiling.
 - **Intervention:** add-transfer-question. Add a question with repeated benchmark runs from two builds and ask whether the difference is distinguishable from noise and what to run next.
-- **Status:** confirmed
+- **Status:** partially-addressed. The stated acceptance is met: java-runtime-019 gives per-fork scores with means, standard deviations and an A/A run, and its answer covers variance, the number of forks (about 14 needed) and the size of the effect with an interval; the lesson adds a real warm-up and noise worked example. Still missing from the gap: nothing executable. The learner never runs a benchmark or load generator (the lru-cache experiment is a profile, not a benchmark harness), so dimension E stays missing and the gap is not closed.
+- **Delivered:** `lesson:performance-investigation-method`, `question:java-runtime-019`, `question:java-runtime-020`
 - **Phase:** proposed in 7D
 - **Done when:** Data exhibit has computed spread; answer discusses variance, run count and effect size, not only mean difference.
 - **Verification:** Statistics in the exhibit computed by script and reviewed. Authoring complexity: small.

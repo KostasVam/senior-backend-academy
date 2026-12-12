@@ -9,7 +9,7 @@ Flashcard concepts are listed separately and are not counted as items.
 
 | # | Module | Questions | Designs | Incidents | Items | Target | Coverage | Subtopics with content | Concept cards |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Core Java and JVM | 67 |  | 1 | 68 | 40 | 170% | 4 of 4 | 6 |
+| 1 | Core Java and JVM | 69 |  | 1 | 70 | 40 | 175% | 4 of 4 | 6 |
 | 2 | Collections and Streams | 33 |  |  | 33 | 30 | 110% | 4 of 4 | 6 |
 | 3 | Concurrency and Java Memory Model | 39 |  |  | 39 | 35 | 111% | 4 of 4 | 6 |
 | 4 | Spring Boot and Hibernate | 44 |  | 2 | 46 | 40 | 115% | 4 of 4 | 6 |
@@ -19,18 +19,18 @@ Flashcard concepts are listed separately and are not counted as items.
 | 8 | RabbitMQ and Messaging | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 4 |
 | 9 | Redis and Caching | 24 |  | 1 | 25 | 25 | 100% | 4 of 4 | 5 |
 | 10 | Distributed Systems | 45 |  | 2 | 47 | 40 | 118% | 5 of 5 | 7 |
-| 11 | System Design | 35 | 16 |  | 51 | 40 | 127% | 4 of 4 | 6 |
+| 11 | System Design | 38 | 16 |  | 54 | 40 | 135% | 4 of 4 | 6 |
 | 12 | Software Architecture and DDD | 41 |  |  | 41 | 35 | 117% | 4 of 4 | 6 |
 | 13 | Design Patterns | 35 |  |  | 35 | 25 | 140% | 3 of 3 | 6 |
 | 14 | Networking and API Design | 42 |  |  | 42 | 25 | 168% | 3 of 3 | 6 |
 | 15 | Infrastructure and Cloud | 40 |  | 1 | 41 | 30 | 137% | 3 of 3 | 6 |
 | 16 | Security | 42 |  |  | 42 | 25 | 168% | 3 of 3 | 6 |
 | 17 | Testing and Quality | 30 |  |  | 30 | 25 | 120% | 3 of 3 | 6 |
-| 18 | Production Engineering and SRE | 30 |  |  | 30 | 25 | 120% | 3 of 3 | 6 |
+| 18 | Production Engineering and SRE | 32 |  |  | 32 | 25 | 128% | 3 of 3 | 6 |
 | 19 | Algorithms and Data Structures | 53 |  |  | 53 | 30 | 177% | 3 of 3 | 6 |
 | 20 | Financial Computing | 21 |  |  | 21 | 20 | 105% | 3 of 3 | 6 |
 | 21 | Technical Leadership and Behavioral | 20 |  |  | 20 | 20 | 100% | 3 of 3 | 6 |
-| | **Total** | **813** | **16** | **10** | **839** | **640** | **131%** | | **126** |
+| | **Total** | **820** | **16** | **10** | **846** | **640** | **132%** | | **126** |
 
 Incidents are counted under the module whose knowledge they exercise.
 
@@ -39,9 +39,9 @@ Incidents are counted under the module whose knowledge they exercise.
 | Difficulty | Count | Share |
 |---|---|---|
 | foundational | 146 | 18% |
-| intermediate | 338 | 42% |
-| advanced | 255 | 31% |
-| expert | 74 | 9% |
+| intermediate | 339 | 41% |
+| advanced | 259 | 32% |
+| expert | 76 | 9% |
 
 ## Formats (questions)
 
@@ -50,13 +50,13 @@ Incidents are counted under the module whose knowledge they exercise.
 | single-choice | 108 |
 | multiple-choice | 86 |
 | predict-output | 85 |
+| open-ended | 65 |
 | match-concepts | 64 |
 | identify-bug | 63 |
-| open-ended | 63 |
-| case-study | 57 |
-| logs-metrics | 49 |
+| case-study | 59 |
+| logs-metrics | 51 |
 | order-steps | 43 |
-| estimation | 40 |
+| estimation | 41 |
 | true-false | 36 |
 | complete-code | 35 |
 | compare-approaches | 34 |
@@ -69,17 +69,17 @@ Incidents are counted under the module whose knowledge they exercise.
 
 | Interaction | Count |
 |---|---|
-| single | 294 |
-| open | 127 |
+| single | 296 |
+| open | 131 |
 | multi | 98 |
 | matching | 70 |
 | line-select | 61 |
-| numeric | 49 |
+| numeric | 50 |
 | ordering | 43 |
 | boolean | 36 |
 | fill-blanks | 35 |
 
-Automatically graded questions: 686 of 813. The rest are open-ended and self-assessed against a rubric.
+Automatically graded questions: 689 of 820. The rest are open-ended and self-assessed against a rubric.
 
 
 ## Answer cues
@@ -91,8 +91,8 @@ Cues that let a test-wise reader pick the answer without knowing the subject. Lo
 - **Multiple choice, correct options longer on average than wrong ones:** 48% of 98 questions. About 50% is neutral.
 - **Multiple choice, median length ratio** (mean correct option length over mean wrong option length, per question): 1.00. 1.00 is neutral.
 - **Multiple choice, longest option is correct:** 51 of 98 questions; about 49 would be expected if length carried no information.
-- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 23% of wrong options and 23% of correct ones. A large gap teaches "absolute means wrong".
-- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 245, position 2: 24, position 3: 18, position 4: 7.
+- **Absolute words** (always, never, only, all, none, every, guarantee, impossible, cannot): in 23% of wrong options and 22% of correct ones. A large gap teaches "absolute means wrong".
+- **Authored position of the correct option** (single choice; most modes shuffle options): position 1: 247, position 2: 24, position 3: 18, position 4: 7.
 - **Option texts repeated in three or more questions:** none.
 
 How to read these figures: they measure surface cues, not quality. A value near neutral does not show that a question is good, and a value above neutral can be justified when a correct statement needs its qualifier to be true. Options are never padded or cut only to move these numbers; the per-question review of the multiple-choice options and their before and after values are in `docs/verification/multi-select.md`.

@@ -50,7 +50,8 @@
     "observable": "Critiques a design using SOLID, proposes a minimal improvement, and explains when not to introduce an abstraction.",
     "prerequisites": [],
     "related": [
-      "C-ARCH-MODULARITY-COUPLING"
+      "C-ARCH-MODULARITY-COUPLING",
+      "C-ARCH-DESIGN-PATTERN-VOCABULARY"
     ],
     "importance": "important",
     "expectedFrom": "mid",
@@ -137,7 +138,9 @@
     "prerequisites": [
       "C-ARCH-SOLID-DESIGN"
     ],
-    "related": [],
+    "related": [
+      "C-ARCH-DESIGN-PATTERN-VOCABULARY"
+    ],
     "importance": "important",
     "expectedFrom": "senior",
     "expectations": {
@@ -399,5 +402,53 @@
       "GAP-ARCH-MODERNIZATION-CONCEPTS"
     ],
     "next": "Give strangler, branch by abstraction, parallel run and expand-contract a concept entry and taught text."
+  },
+  {
+    "id": "C-ARCH-DESIGN-PATTERN-VOCABULARY",
+    "family": "ARCH",
+    "title": "Name design patterns, tell look-alikes apart by intent and recognise them in frameworks and code",
+    "description": "Use the shared vocabulary of design patterns, creational, structural and behavioural, plus the enterprise patterns Repository, Unit of Work and Specification. Identify the pattern that fits a described problem, separate look-alikes such as Adapter, Decorator, Proxy and Facade, or Strategy, State and Template Method, by intent, and recognise patterns in the JDK and Spring.",
+    "observable": "Given a code fragment or a problem statement, names the pattern, states the intent that separates it from its look-alikes, points to a framework example and names its main cost.",
+    "boundary": "Whether a pattern earns its cost, and over-application, belong to C-ARCH-SOLID-DESIGN. Ports and adapters structure belongs to C-ARCH-HEXAGONAL-LAYERING. This competency is the vocabulary: naming, telling apart and recognising patterns.",
+    "prerequisites": [
+      "C-LANG-JAVA-CORE-FUNDAMENTALS"
+    ],
+    "related": [
+      "C-ARCH-SOLID-DESIGN",
+      "C-ARCH-HEXAGONAL-LAYERING",
+      "C-FWK-PROXY-AOP-PITFALLS"
+    ],
+    "importance": "important",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Recognises the common patterns in code and frameworks and uses their names correctly in review and conversation.",
+      "senior": "Tells look-alike patterns apart by intent, uses a pattern only when a real force calls for it, and names its cost.",
+      "lead": "Uses pattern names to keep design discussion and review precise across the team.",
+      "staff": "Keeps a shared design vocabulary in standards and design documents without turning it into dogma."
+    },
+    "sources": [
+      "swebok-v4",
+      "sfia-9"
+    ],
+    "concepts": [
+      "design-patterns-intent"
+    ],
+    "coverage": {
+      "A": "introduced",
+      "B": "mentioned",
+      "C": "assessed",
+      "D": "assessed",
+      "E": "missing",
+      "F": "introduced",
+      "G": "introduced",
+      "H": "introduced",
+      "I": "mentioned",
+      "J": "n/a"
+    },
+    "confidence": "sampled",
+    "gaps": [
+      "GAP-ARCH-PATTERN-VOCABULARY"
+    ],
+    "next": "Backlog (GAP-ARCH-PATTERN-VOCABULARY): verify the two draft primers against a primary source, extend the catalogue (Composite, Iterator, Visitor and others) and add recall cards."
   }
 ]

@@ -17,7 +17,7 @@ export default defineProject({
   level: 1,
   language: 'java',
   technologies: ['Java 21', 'Maven', 'JUnit 5'],
-  hours: { min: 6, max: 13 },
+  hours: { min: 6, max: 14 },
   prerequisites: ['object-equality-hashing', 'thread'],
   objectives: [
     { concept: 'hash-table', objective: 'ht-cost' },
@@ -159,7 +159,7 @@ export default defineProject({
   challenges: [
     { id: 'ch-segments', text: 'Add a segmented cache: N independently locked LRU caches chosen by key hash. Measure throughput with 8 threads against ConcurrentLruCache and explain what happens to global LRU order.' },
     { id: 'ch-ttl', text: 'Add an optional time to live per entry with an injectable clock, and test expiry without sleeping.' },
-    { id: 'ch-no-node-allocation', text: 'Reuse evicted nodes instead of allocating new ones, and measure whether allocation rate or latency changes.' },
+    { id: 'ch-no-node-allocation', text: 'Reuse evicted nodes instead of allocating new ones, and measure whether allocation rate or latency changes. The profiling experiment of the metrics stage gives a method.' },
   ],
   setup: {
     prerequisites:
@@ -314,7 +314,7 @@ export default defineProject({
     {
       id: 'metrics',
       title: 'Statistics and measured cost',
-      hours: { min: 1, max: 2 },
+      hours: { min: 1, max: 3 },
       dependsOn: ['eviction'],
       goal: 'Count hits, misses and evictions, and measure how the cost per operation changes with the size of the cache.',
       objectives: [
@@ -325,12 +325,22 @@ export default defineProject({
         { id: 'stats', text: 'Implement `stats()`. Decide which events count as a hit, a miss and an eviction; a replacement is not an eviction.' },
         { id: 'measure', text: 'Run the performance experiment and record the table in the workspace.' },
         { id: 'explain', text: 'Explain the numbers: what is constant per operation, and what is not.' },
+        { id: 'profile', text: 'Optional: run the profiling experiment `profile-recency` and record its baseline, hypothesis, change, second run and limits in the workspace.' },
       ],
-      deliverables: ['`stats()` passing its test.', 'A performance observation with your numbers and explanation.'],
+      deliverables: [
+        '`stats()` passing its test.',
+        'A performance observation with your numbers and explanation.',
+        'Optional: a profiling observation with the hot methods, allocation and collection pauses before and after one change.',
+      ],
       acceptance: ['ac-stats', 'ac-performance'],
       hints: [
         { id: 'snapshot', text: 'Return a new `CacheStats` record each time; callers must not see later changes.' },
         { id: 'why-slower', text: 'At a million entries the nodes and buckets no longer fit in the processor caches, so each step is more likely to wait for main memory. The number of steps stays fixed.' },
+        { id: 'one-change', text: 'In the profiling experiment, choose the change from the recording, not from intuition, and name in advance the number it should move and the number it should leave alone. The largest allocation is not always the costly one: a young pause copies the objects that survive, not those that die at once. A change that moves its target but not the time per operation is still a result.' },
+      ],
+      resources: [
+        { ref: { kind: 'lesson', id: 'performance-cpu-profiling' }, why: 'Sampling, self and inclusive samples, and what a profile cannot show: read it before the profiling experiment.' },
+        { ref: { kind: 'primer', id: 'java-jvm/gc-diagnostics' }, why: 'Generations, G1 young pauses and survivor copying, which explain the pauses the profiling experiment records.' },
       ],
       experiments: [
         {
@@ -348,13 +358,34 @@ export default defineProject({
             'The time rises by a few times between 1,000 and 1,000,000 entries (in one run on the machine the project was tested on, about 55 ns to 200 ns), far less than the thousandfold rise of a scan. The number of steps per operation does not grow. The most likely main cause of the rise is cache misses in the memory hierarchy; allocation, garbage collection and TLB misses also grow with the heap, and this experiment does not separate them.',
           cleanup: 'Nothing to clean up.',
         },
+        {
+          id: 'profile-recency',
+          kind: 'performance',
+          title: 'Optional: profile the cache, change one thing, measure again',
+          setup:
+            'Optional and self-assessed: it is not part of acceptance; record what you measured. All LruCacheTest tests pass, and you have read the CPU profiling lesson linked below. `ProfileWorkload` in the test sources fills a cache of 1,000,000 entries and, after a warm-up, runs 30,000,000 operations over 2,000,000 keys, a quarter of them puts. It was added in starter 1.1.0: if your copy started from 1.0.0 and lacks it, download the current starter archive and copy `src/test/java/academy/lru/ProfileWorkload.java` into your project; nothing else changed. Use the `java` and `jfr` tools of the same JDK 21. Close other heavy programs; the times still move between runs.',
+          hypothesis:
+            'A change aimed at what the recording shows moves its own number, such as allocation or collection pauses, by more than the spread between runs. The time per operation moves only if most of the samples were in what the change removed.',
+          steps: [
+            'Run `mvn -q test-compile`, then `java -XX:StartFlightRecording=filename=target/before.jfr,settings=profile \'-Xlog:gc*:file=target/gc-before.log\' -cp target/classes:target/test-classes academy.lru.ProfileWorkload`. Quote the `-Xlog` option, since zsh treats `*` as a pattern; on Windows use double quotes, and `;` in a quoted class path. It runs about 10 to 30 seconds.',
+            'Read the profile: `jfr view hot-methods target/before.jfr` (self samples) and `jfr view allocation-by-class target/before.jfr`.',
+            'For inclusive counts, count the stacks that contain a method: `jfr print --events jdk.ExecutionSample --stack-depth 64 target/before.jfr | grep -c "LruCache.get("` (PowerShell: `Select-String -SimpleMatch` piped to `Measure-Object`). It counts lines, so a recursive method counts once per frame. The default depth keeps only 5 frames and undercounts outer callers.',
+            'Read the collections in `target/gc-before.log` or with `jfr view gc target/before.jfr`: how many young pauses, how long, and the heap after each.',
+            'Write down the baseline and a hypothesis: one change, the number it should move, and the number it should leave alone.',
+            'Make that one change, run the tests, and repeat the first four steps with `after` in the file names. Run each version at least three times, alternating, and compare the spread between runs, not one pair.',
+            'State the limits: one machine, one workload; the recording and GC log also cover the fill and warm-up, while the printed numbers cover only the timed phase; a sampler shows where the thread was, not why; and whether the difference is larger than the spread.',
+          ],
+          expected:
+            'Measured with the reference implementation on one machine (JDK 21.0.5, G1); yours will differ. One recorded run: 60% of self samples in HashMap.getNode, 65% inclusive under HashMap.get; allocation 48% Optional, 23% HashMap$Node, 21% LruCache$Node. Optional dies at once and costs pauses little; young pauses copy long-lived nodes. Reusing the evicted node removed LruCache$Node allocation; HashMap$Node stays. Five alternating runs: collections 315–371 to 109–122 ms, longest pause 56–65 to 29–35 ms, ns per operation 324–567 to 328–503: no throughput change shown.',
+          cleanup: '`mvn clean` deletes the recordings and logs in `target`; copy the ones you want to keep first. Keep the change only if all tests still pass.',
+        },
       ],
       questions: ['algorithms-complexity-014'],
       completion: 'The statistics test passes and the measurement is recorded with an explanation.',
     },
   ],
-  starter: { version: '1.0.0', source: 'starter', build: 'mvn -q test-compile', test: 'mvn test' },
-  reference: { version: '1.0.0', source: 'reference', build: 'mvn -q test-compile', test: 'mvn test' },
+  starter: { version: '1.1.0', source: 'starter', build: 'mvn -q test-compile', test: 'mvn test' },
+  reference: { version: '1.1.0', source: 'reference', build: 'mvn -q test-compile', test: 'mvn test' },
   runner: 'maven',
   incorrect: [
     { id: 'evicts-most-recent', mistake: 'Evicts the most recently used entry instead of the least.', rejectedBy: ['LruCacheTest.evictsLeastRecentlyUsed'] },
@@ -440,16 +471,16 @@ export default defineProject({
   limitations: [
     'The Academy cannot see or run your code. Your test results and notes are your own report; nothing here verifies your implementation.',
     'The concurrency tests can show races but cannot prove their absence.',
-    'The performance experiment is a rough measurement on one machine, not a benchmark.',
+    'The performance and profiling experiments are rough measurements on one machine, not benchmarks.',
   ],
   review: {
     status: 'reviewed',
     method: 'reasoning',
-    on: '2026-12-08',
+    on: '2026-12-12',
     by: 'second-model',
     checks: ['claims', 'references', 'executed'],
     limitations:
-      'A second model read the specification, templates and run record; the coordinator fixed its findings, re-ran the artifacts and checked the stage fixes by running partial solutions, without a re-review. Caffeine wiki and arXiv fetched; Oracle Javadoc not. No human review. The independent assessment list was added on 2026-12-11 and checked by a second model, findings fixed.',
-    fingerprint: 'c3e77f294bcf28f0',
+      'The optional profiling experiment (profile-recency) and ProfileWorkload were added on 2026-12-12 and run on JDK 21 (docs/verification/part7d/lru-cache-profiling.md). An independent model reviewed them, the author applied every finding, and a re-review approved the result without re-running Maven. The rest was reviewed by a second model on 2026-12-08 and 2026-12-11. No human review.',
+    fingerprint: '75091c16250805b8',
   },
 })

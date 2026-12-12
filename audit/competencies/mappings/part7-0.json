@@ -784,17 +784,6 @@
     "limits": "Sealed-types facet of domain modelling; competency observable (immutable value type, invariants) is not directly assessed. Closed single-choice; the design lesson (omit default) is stated in the explanation. Senior scope."
   },
   {
-    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
-    "resource": "question:java-lang-008",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Finds the dominated case label in a Java 21 pattern switch over a sealed record hierarchy and orders guarded cases.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Line-select over a snippet; sealed/records facet only. Senior scope."
-  },
-  {
     "competency": "C-FWK-PROXY-AOP-PITFALLS",
     "resource": "question:java-lang-004",
     "dimensions": [
@@ -839,28 +828,6 @@
   },
   {
     "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
-    "resource": "question:java-contracts-011",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Predicts output when parameter and local variables shadow fields and a block assigns to an enclosing local.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Scope/shadowing is not named in the observable but is the same predict-the-output skill. Closed single-choice. Senior scope."
-  },
-  {
-    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
-    "resource": "question:java-contracts-012",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Evaluates statements on static typing: member access by declared type, int literal range, int overflow before widening, invariance, casts.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Multi-select over short statements, several are pure rules; generics invariance touches C-LANG-GENERICS only as one option. Senior scope."
-  },
-  {
-    "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
     "resource": "question:java-contracts-013",
     "dimensions": [
       "D"
@@ -882,17 +849,6 @@
     "limits": "Control flow is outside the observable list (boxing, pass-by-value, concatenation, overloads); closest competency, no dedicated one. Senior scope."
   },
   {
-    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
-    "resource": "question:java-contracts-015",
-    "dimensions": [
-      "D"
-    ],
-    "teaches": "Applies private, package-private and protected access rules to an exhibit with a subclass in another package.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Access control as encapsulation facet only; multi-select. Senior scope."
-  },
-  {
     "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
     "resource": "question:java-contracts-016",
     "dimensions": [
@@ -902,16 +858,6 @@
     "mode": "independent",
     "confidence": "semantic",
     "limits": "Closed predict-output. Senior scope."
-  },
-  {
-    "competency": "C-LANG-IMMUTABILITY-AND-DOMAIN-MODELLING",
-    "resource": "question:java-contracts-017",
-    "dimensions": [],
-    "teaches": "Interface versus abstract class capabilities, default-method evolution.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Statements are rule recognition; no scenario to apply. Senior scope.",
-    "recognitionOnly": true
   },
   {
     "competency": "C-LANG-JAVA-VALUE-SEMANTICS",
@@ -1572,61 +1518,6 @@
     "mode": "independent",
     "confidence": "semantic",
     "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No latency effect is measured. Senior scope."
-  },
-  {
-    "competency": "C-ARCH-SOLID-DESIGN",
-    "resource": "flashcard:concept-patterns-template-method-vs-strategy",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Recall of choosing Strategy (composition, runtime swap, several axes) over Template Method (inheritance).",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect: pattern comparison supports the open/closed and composition parts, not the whole SOLID competency; no code. Mid scope."
-  },
-  {
-    "competency": "C-ARCH-SOLID-DESIGN",
-    "resource": "flashcard:concept-patterns-state-vs-strategy",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Recall of what separates State from Strategy despite identical structure: who changes the delegate and why.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no design applied. Mid scope."
-  },
-  {
-    "competency": "C-ARCH-SOLID-DESIGN",
-    "resource": "flashcard:concept-patterns-wrapper-intent",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Recall of how to tell Adapter, Decorator and Proxy apart by interface and intent.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect and pattern-level; no code. Mid scope."
-  },
-  {
-    "competency": "C-ARCH-SOLID-DESIGN",
-    "resource": "flashcard:concept-patterns-specification",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Recall of the Specification pattern: rules as combinable isSatisfiedBy objects, and when it is overkill.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. Indirect; pattern-level. Mid scope."
-  },
-  {
-    "competency": "C-ARCH-HEXAGONAL-LAYERING",
-    "resource": "flashcard:concept-patterns-repository-vs-dao",
-    "dimensions": [
-      "C"
-    ],
-    "teaches": "Recall of Repository as an aggregate-root collection in domain language versus a CRUD-style DAO.",
-    "mode": "independent",
-    "confidence": "semantic",
-    "limits": "Self-graded recall card: the learner states the answer from memory and checks the back; not machine-graded, so it shows recall of a short fact or rule only, with no application to a scenario. No architecture is structured. Senior scope."
   },
   {
     "competency": "C-MSG-DELIVERY-SEMANTICS",

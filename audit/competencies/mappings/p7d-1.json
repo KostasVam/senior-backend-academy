@@ -1,0 +1,326 @@
+[
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "lesson:performance-investigation-method",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "The method end to end: goal with a workload (open or closed model), baseline, USE to find the limit, one change then re-measure, percentiles from histograms, and the bottleneck shift; worked example where raising a connection pool from 10 to 20 lifts throughput from 400 to 610 req/s, not 800, because database CPU becomes the limit, with an incorrect approach (change everything at once).",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Fictional load test; the arithmetic is checked by script but nothing is run by the learner. Capacity planning and statistical tests only touched; no human expert review."
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "concept:performance-investigation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Registry concept with objectives pi-method, pi-benchmark and pi-attribution that link the three performance lessons and their questions.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only; the teaching is in the lessons."
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:java-runtime-019",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Single choice: decide from five forks per build and an A/A run whether a 5 percent benchmark regression is distinguishable from fork-to-fork noise, rather than comparing two means.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed question, so recognition of the right conclusion, not a written argument; fictional data."
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "question:java-runtime-020",
+    "dimensions": [
+      "D",
+      "I"
+    ],
+    "teaches": "Open case study: critique a hand-written benchmark and a closed-loop load test behind a \"36 percent faster\" claim, then say what to measure and report (percentiles, spread, one variable changed, encoder share of the request).",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed against a rubric; the exhibit is a short constructed program."
+  },
+  {
+    "competency": "C-PERF-PERF-METHODOLOGY",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "Optional profile-recency experiment: record a JFR profile and GC log of a fixed workload, write a baseline and a hypothesis naming the number that should move and the one that should not, make one change, and compare at least three alternating runs against their spread.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Optional and self-assessed, not part of acceptance; scripted steps and a reference result, one machine and one workload; a learner can skip it."
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "lesson:performance-investigation-method",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Why benchmarks lie on the JVM (warm-up and JIT, forks, dead code and constant folding, GC and noise, A/A comparison, coordinated omission) and a worked example that shows a 1.5x speed-up reversing with run order and shrinking to a real 4 to 5 percent after warm-up, rotation, an exact-copy control and one JVM per variant, reported with its spread.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "One machine and one JDK; real runs recorded in docs/verification/part7d, but no JMH run and the cause of the remaining 4 to 5 percent is not investigated."
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "concept:performance-investigation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objective pi-benchmark: warm-up, forks, dead code, noise and coordinated omission.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:java-runtime-019",
+    "dimensions": [
+      "D",
+      "F"
+    ],
+    "teaches": "Exhibit with per-fork scores, means, sample standard deviations and an A/A re-run: compute that the 2.2 us difference is about 1.7 standard errors and its interval includes zero, so run more forks of both builds, interleaved.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed question; the statistics are small-sample and rough; no executable benchmark."
+  },
+  {
+    "competency": "C-PERF-BENCHMARK-DESIGN",
+    "resource": "question:java-runtime-020",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open: spot order and warm-up effects, dead-code elimination from an unused result, a constant input, and coordinated omission in a closed-loop test; propose JMH-style forks, realistic payloads, allocation and percentiles with spread.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed against a rubric; the learner reviews evidence and does not run a benchmark."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "lesson:performance-latency-attribution",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Reading a trace waterfall: critical path versus sum of spans, parallel stages, gaps as queueing or uninstrumented time, waits that look like work (pool acquire), what lies outside the trace (DNS, TCP, TLS from curl -w), and head versus tail sampling; worked 850 ms checkout trace attributed to queueing, pool wait and the slowest parallel call.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Constructed trace, not captured from a real system; asynchronous work and clock skew are left out."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "concept:performance-investigation",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objective pi-attribution: attribute latency along the critical path and name the next measurement.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:sre-observability-010",
+    "dimensions": [
+      "C",
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Open expert case study: turn cumulative curl timings into DNS, connect, TLS, wait and body phases, read the trace along the critical path (proxy wait, service, parallel fx-rates off the path), explain why the dashboard and 1 percent head sampling understate user latency, and choose measurements that discriminate between explanations. The 958 ms attribution sums consistently.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; constructed exhibits; the cause of the DNS and proxy waits is left to the next measurements, as intended."
+  },
+  {
+    "competency": "C-PERF-NETWORK-LATENCY-ANALYSIS",
+    "resource": "question:sre-observability-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Single choice: predict the end-to-end effect of speeding up one of three parallel calls in a trace; the stage then waits for the next slowest.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed question; one trace and one decision."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-010",
+    "dimensions": [
+      "D",
+      "F",
+      "I"
+    ],
+    "teaches": "Uses spans, sampling and client timings together to locate where a slow request spent its time and why server-side views understate it.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Consuming traces, not instrumenting a service; self-assessed."
+  },
+  {
+    "competency": "C-REL-OBSERVABILITY-SIGNALS",
+    "resource": "question:sre-observability-011",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Reads a trace waterfall to estimate the effect of a change on a request with parallel calls.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed question."
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "lesson:performance-capacity-and-headroom",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Utilisation, Little's law, M/M/1 and M/M/c waiting (Erlang C), variability (Kingman, Allen-Cunneen) and timescale; worked example in which cutting quote-api from 10 to 7 instances raises modelled p99 from about 50 to about 89 ms and removes N+1, with a simulation check and sensitivity to service-time variability.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Models, not measurements: Poisson arrivals, exponential service, unlimited queue; bounded queues, timeouts and retries are left out."
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "concept:capacity-and-headroom",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives ch-queueing, ch-headroom and ch-cost.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-PERF-QUEUEING-TAIL-LATENCY",
+    "resource": "question:sysdesign-estimation-016",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "H",
+      "I"
+    ],
+    "teaches": "Open: predict the effect of raising an autoscaling CPU target from 50 to 80 percent on a mixed 5 ms and 200 ms workload with bursts: non-linear waiting, model assumptions, head-of-line blocking, short-interval signals, and what to do before approving.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; a model answer, not a measured load test."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "lesson:performance-capacity-and-headroom",
+    "dimensions": [
+      "A",
+      "B"
+    ],
+    "teaches": "Headroom for N+1, N+2 and zone loss (Z / (Z - 1)), cost per request, tenant and GB at the average rate, which lever moved unit cost (price, utilisation, resources per request), break-even with sensitivity, and a worked example weighing instance cuts against p99 and failure tolerance.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Compute cost only; prices are invented planning assumptions; no real bill, licences, network or people cost."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "concept:capacity-and-headroom",
+    "dimensions": [
+      "A"
+    ],
+    "teaches": "Objectives ch-queueing, ch-headroom and ch-cost.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Summary and objectives only."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sysdesign-estimation-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Numeric: cost of one million requests on a reserved 24-instance fleet, dividing the whole fleet cost by the average rate, not the peak rate.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed numeric item; recognition of the unit-cost definition plus arithmetic, no written trade-off."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sysdesign-estimation-015",
+    "dimensions": [
+      "C",
+      "D",
+      "G",
+      "I"
+    ],
+    "teaches": "Open: size scale-out, a 30 percent CPU optimisation and an N+1 fleet for 40 percent growth under a zone-loss rule, convert the difference to money and a break-even, name assumptions, test sensitivity and recommend.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed; the option 3 sizing relies on the 75 percent rule being applied in normal operation, which the prompt does not state; prices are assumed internal figures."
+  },
+  {
+    "competency": "C-PERF-CAPACITY-COST-TRADEOFFS",
+    "resource": "question:sysdesign-estimation-016",
+    "dimensions": [
+      "D",
+      "G"
+    ],
+    "teaches": "Weighs an instance saving from a higher autoscaling target against measured p99 risk and failover headroom.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Cost is a minor part of the item; self-assessed."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-014",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Unit cost from fleet cost and average request rate.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Closed numeric item."
+  },
+  {
+    "competency": "C-SD-CAPACITY-ESTIMATION",
+    "resource": "question:sysdesign-estimation-015",
+    "dimensions": [
+      "D"
+    ],
+    "teaches": "Sizes a fleet from a forecast peak, a per-instance tested figure and a zone-loss rule.",
+    "mode": "independent",
+    "confidence": "semantic",
+    "limits": "Self-assessed."
+  },
+  {
+    "competency": "C-PERF-PROFILE-CPU-HEAP",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "Optional profile-recency experiment: run a fixed workload with a JFR recording and GC log, read hot methods (self and inclusive), allocation by class and young pauses, choose one change from the recording and re-measure.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Optional and self-assessed, not part of acceptance; one machine, one workload; the recording also covers the fill and warm-up."
+  },
+  {
+    "competency": "C-PERF-GC-BEHAVIOUR-TUNING",
+    "resource": "project:lru-cache/metrics",
+    "dimensions": [
+      "E",
+      "F"
+    ],
+    "teaches": "The same experiment records collection count, total and longest pause and heap after each young pause, and tests whether a change that cuts allocation moves pauses but not time per operation.",
+    "mode": "guided",
+    "confidence": "semantic",
+    "limits": "Optional and self-assessed; it compares before and after one code change, not two heap or region sizes, and no tuning flag is changed."
+  }
+]

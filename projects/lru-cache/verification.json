@@ -2,7 +2,7 @@
   "format": "sba-project-verification",
   "project": "lru-cache",
   "specRev": 1,
-  "ranAt": "2026-12-08T10:20:42.863Z",
+  "ranAt": "2026-12-11T23:08:46.407Z",
   "environment": {
     "os": "Windows_NT 10.0.22000",
     "node": "24.14.0",
@@ -11,7 +11,7 @@
   },
   "runner": "maven",
   "starter": {
-    "fingerprint": "c79a11eed9ca204c965ee9ae6e897bc57979e4e86a2a6b8e0ca581c0d0c7dfa1",
+    "fingerprint": "6f20a543ae92390db1d2cd70236caa9393da918f3c28e0eb3c980da40ab1ea4d",
     "checks": [
       "compiled",
       "tested"
@@ -89,7 +89,7 @@
     ]
   },
   "reference": {
-    "fingerprint": "55e8080dca9387dac31c8950636a0331f60cab43c95070ffa7c95dc84371ef6a",
+    "fingerprint": "fe097434487dd7c6bb4bf293d2da072eae87e30a30d67cd6d43da314fc3dc41a",
     "checks": [
       "compiled",
       "tested",

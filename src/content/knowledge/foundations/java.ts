@@ -22,7 +22,7 @@ export default defineFoundations('java', [
       ],
       note: 'JIT, class initialisation and warm-up are assessed; javac, bytecode and the interpreter-versus-JIT basics have no direct item.',
     },
-    concepts: ['java-compilation-and-class-loading'],
+    concepts: ['java-compilation-and-class-loading', 'performance-investigation'],
   },
   {
     id: 'primitive-and-reference-types',

@@ -1,6 +1,6 @@
 /**
- * Code Lab isolation (Part 5.1, extended in Part 6.1 P6.1.4): learner code runs in workers that the
- * runner document (runner.html) starts. Run in Chromium and Firefox.
+ * Code Lab isolation (Part 5.1, extended in Part 6.1 P6.1.4 and Part 7D P7D.2): learner code runs in
+ * workers that the runner document (runner.html) starts. Run in Chromium and Firefox.
  */
 import { expect, test } from '@playwright/test'
 
@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test'
  * may leave the origin. Runs with the service worker blocked and allowed, because a service
  * worker can change which requests the page sees.
  */
-const PROBE = `
+const PROBE_BODY = `
 import js, json
 r = {}
 def t(name, f):
@@ -49,13 +49,50 @@ def held_fetch():
     m._jsfetch('https://example.org/?probe=held-fetch')
 t('fetch held by pyfetch', held_fetch)
 print('PROBE' + json.dumps(r, sort_keys=True))
+`
 
+/** The probe at the top level of the learner's module. */
+const PROBE = `${PROBE_BODY}
 def top_k(words, k):
     return []
 `
 
-for (const serviceWorkers of ['block', 'allow'] as const) {
-  test(`Code Lab: learner code cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({
+/**
+ * Part 7D: the same probe inside a learner-written test function of a test-writing exercise,
+ * where the exercise's own grader calls it. The grader loads the code afresh for every run, so the
+ * probe runs once per run; every run prints the same blocked results.
+ */
+const PROBE_IN_TEST = `def test_probe():
+${PROBE_BODY.split('\n')
+  .map((line) => (line ? `    ${line}` : line))
+  .join('\n')}
+`
+
+const PLACES = [
+  {
+    name: 'module code',
+    exercise: 'exercise-py-top-k',
+    source: PROBE,
+    summary: 'Example cases: 0 of 2 passed',
+    probes: 1,
+  },
+  {
+    name: 'test function',
+    exercise: 'exercise-py-test-discount-tiers',
+    source: PROBE_IN_TEST,
+    // The probe test passes on the correct implementation and catches no planted fault.
+    summary: 'Example cases: 2 of 3 passed',
+    // One run each for passes_on_correct() and failing_on_correct(), one per planted fault in surviving_faults().
+    probes: 6,
+  },
+] as const
+
+const RUNS = PLACES.flatMap((place) =>
+  (['block', 'allow'] as const).map((serviceWorkers) => ({ place, serviceWorkers })),
+)
+
+for (const { place, serviceWorkers } of RUNS) {
+  test(`Code Lab: learner ${place.name} cannot reach the network or storage (service worker: ${serviceWorkers})`, async ({
     browser,
     baseURL,
   }) => {
@@ -69,14 +106,17 @@ for (const serviceWorkers of ['block', 'allow'] as const) {
         external.push(r.url())
     })
     const page = await context.newPage()
-    await page.goto('./#/code/exercise-py-top-k')
-    await page.getByLabel('Your Python').fill(PROBE)
+    await page.goto(`./#/code/${place.exercise}`)
+    await page.getByLabel('Your Python').fill(place.source)
     await page.getByRole('button', { name: 'Run examples' }).click()
-    await expect(page.getByText('Example cases: 0 of 2 passed')).toBeVisible({ timeout: 90_000 })
+    await expect(page.getByText(place.summary)).toBeVisible({ timeout: 90_000 })
     const text = await page.locator('main').innerText()
-    const result = JSON.parse(/PROBE(\{.*\})/.exec(text)?.[1] ?? '{}') as Record<string, string>
-    expect(Object.keys(result)).toHaveLength(16)
-    expect(Object.entries(result).filter(([, v]) => v !== 'blocked')).toEqual([])
+    const results = [...text.matchAll(/PROBE(\{.*\})/g)].map((m) => JSON.parse(m[1]!) as Record<string, string>)
+    expect(results).toHaveLength(place.probes)
+    for (const result of results) {
+      expect(Object.keys(result)).toHaveLength(16)
+      expect(Object.entries(result).filter(([, v]) => v !== 'blocked')).toEqual([])
+    }
     // Give any request that slipped through time to show up.
     await page.waitForTimeout(1500)
     expect(external).toEqual([])

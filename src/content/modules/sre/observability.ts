@@ -1154,4 +1154,222 @@ export default defineQuestions('sre', 'observability', [
     estimatedSeconds: 120,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07' },
   },
+  {
+    id: 'sre-observability-010',
+    tags: ['tracing', 'latency-attribution', 'curl', 'sampling', 'critical-path'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Where did 958 milliseconds go?',
+    prompt:
+      'Users of a fictional banking app report that opening a monthly statement often takes about a second. The dashboard for the `statements-service` endpoint, built from server spans, shows p99 = 380 ms.\n\nAn engineer reproduces one slow request from a test host with `curl`. The request carries a `traceparent` header with the sampled flag set, and the services use a parent-based sampler, so this request is traced end to end. Otherwise traces are head-sampled at 1 percent. Both exhibits describe the same request. In the trace, times are in milliseconds from the start of the ingress proxy span.\n\nAttribute the 958 ms: where did the time go, and how sure can you be? Explain why the dashboard and the sampled traces understate what users see. Then say which measurements you would take next to decide between the explanations.',
+    exhibits: [
+      {
+        id: 'curl',
+        kind: 'code',
+        language: 'plaintext',
+        title: 'curl -w timings for the request (seconds, each measured from the start)',
+        command: 'curl -s -o /dev/null -w "@timings.txt" https://api.example.test/v1/statements/2026-11',
+        code: code`
+          time_namelookup:    0.312
+          time_connect:       0.334
+          time_appconnect:    0.402
+          time_pretransfer:   0.403
+          time_starttransfer: 0.951
+          time_total:         0.958
+        `,
+      },
+      {
+        id: 'trace',
+        kind: 'trace',
+        title: 'Trace of the same request',
+        spans: [
+          { id: 'ingress', service: 'ingress-proxy', op: 'GET /v1/statements/{month}', startMs: 0, durMs: 541 },
+          { id: 'upstream', parent: 'ingress', service: 'ingress-proxy', op: 'upstream request to statements-service', startMs: 170, durMs: 369 },
+          { id: 'svc', parent: 'upstream', service: 'statements-service', op: 'GET /v1/statements/{month}', startMs: 176, durMs: 358 },
+          { id: 'db', parent: 'svc', service: 'statements-service', op: 'SELECT statement_lines', startMs: 182, durMs: 41 },
+          { id: 'accounts', parent: 'svc', service: 'statements-service', op: 'GET accounts-service /accounts/{id}', startMs: 225, durMs: 88 },
+          { id: 'fx', parent: 'svc', service: 'statements-service', op: 'GET fx-rates /rates', startMs: 225, durMs: 64 },
+          { id: 'render', parent: 'svc', service: 'statements-service', op: 'render statement', startMs: 315, durMs: 215 },
+        ],
+      },
+    ],
+    rubric: [
+      { id: 'client-phases', text: 'Turns the cumulative curl timings into phases: DNS about 312 ms, TCP connect 22 ms, TLS 68 ms, waiting for the first byte 548 ms, body 7 ms; about 400 ms pass before the server receives anything', weight: 3, level: 'must' },
+      { id: 'server-path', text: 'Reads the trace along the critical path: about 170 ms inside the proxy before the upstream request starts, then the service (358 ms) with the query (41), accounts (88, while fx-rates runs in parallel and is off the path) and render (215); the remaining few milliseconds are network and uninstrumented time', weight: 3, level: 'must' },
+      { id: 'visibility', text: 'Explains why server-side views understate user latency: DNS, connection setup and TLS happen before any server span starts, the service dashboard starts at the service span and misses the proxy wait, and 1 percent head sampling is random so slow requests are rarely kept', weight: 2, level: 'must' },
+      { id: 'next', text: 'Proposes measurements that discriminate between explanations: repeat the curl to see whether DNS is a cache miss, check whether clients reuse connections, read the proxy\'s upstream connection and pending-request metrics, and compare proxy and service span percentiles', weight: 2, level: 'must' },
+      { id: 'shares', text: 'States the shares (DNS about a third, proxy wait about a sixth, render about a fifth) and what each candidate fix could save, rather than optimising the largest single span by default', weight: 2, level: 'senior' },
+      { id: 'population', text: 'Notes that one request is one sample: confirms the pattern with client-side timings from real users (for example real-user monitoring or client spans) and with tail sampling that keeps slow traces', weight: 2, level: 'senior' },
+      { id: 'reuse', text: 'Connects the client phases to connection reuse: with keep-alive or HTTP/2 a returning client skips DNS, TCP and TLS, so new-connection rate, DNS caching and TTLs may matter more than server code', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Adds up all span durations and treats the sum as the request time',
+      'Concludes that the service is fast because its p99 is 380 ms',
+      'Starts optimising the render step without accounting for the time outside the service',
+      'Treats a single traced request as the distribution',
+    ],
+    explanation:
+      '**Client side.** curl reports each timing from the start of the operation, so phases are differences: DNS lookup 312 ms, TCP connect 334 − 312 = 22 ms, TLS handshake 402 − 334 = 68 ms, then 548 ms from sending the request (403) until the first byte (951), and 7 ms for the body. About 400 ms, two fifths of the total, are spent before the server sees the request. No server span can show them.\n\n**Server side.** The ingress proxy span (541 ms) fits inside the 548 ms wait; the remaining 7 ms are network in both directions. Within the proxy, the upstream request starts only at 170 ms. That gap is proxy time before forwarding: typically a wait for an upstream connection or a queue in the proxy, but the trace alone does not say which. The service span (358 ms) has a critical path of query (41), accounts (88) and render (215), 344 ms in all, with 14 ms of gaps. fx-rates (64 ms) runs in parallel with accounts and finishes first, so it is not on the critical path; making it faster saves nothing.\n\n**Shares of 958 ms.** DNS about 33 percent, connect and TLS about 9 percent, proxy wait about 18 percent, render about 22 percent, accounts about 9 percent, query about 4 percent.\n\n**Why the dashboard says 380 ms.** It is built from the service span, which starts after DNS, TLS and the proxy wait. Sampling adds a second bias: head sampling decides at random when the trace starts, so slow requests are kept at the same 1 percent as fast ones, and the rare slow trace is easy to miss. Tail sampling can keep slow and failed traces, but it still sees only what the servers record.\n\n**Next measurements.** Repeat the curl a few times: if DNS drops to a few milliseconds, the first lookup was a resolver cache miss, and how often real clients miss (short TTLs, new connections) becomes the question. Check whether clients reuse connections; a client that reconnects pays DNS, TCP and TLS on every request. Read the proxy\'s upstream connection metrics (active against the maximum, pending requests) for the 170 ms gap. Compare the proxy span and service span percentiles over many requests. Get client-side timings from real users to see the distribution rather than one request.',
+    productionImplications:
+      'Server-side latency dashboards measure what servers can see, and users experience more: name resolution, connection and TLS setup, proxies and queues before the first instrumented span. Measure latency at the edge (proxy spans or access logs with upstream timing) as well as in services, collect client-side timings, and alert on the user-facing number. Configure sampling so slow and failed traces are kept, and check connection reuse and DNS caching before tuning service code.',
+    misconceptions: [
+      {
+        claim: 'A trace shows the whole latency the user experienced.',
+        correction: 'A trace starts with the first instrumented span. DNS, TCP and TLS on the client, and any queue before the first span, are outside it.',
+      },
+      {
+        claim: 'The longest span is the one to optimise.',
+        correction: 'Only spans on the critical path add to the end-to-end time. A long span that runs in parallel with a longer one can be shortened without any gain.',
+      },
+    ],
+    modelAnswer:
+      'curl gives cumulative times, so I take differences: about 312 ms of DNS, 22 of TCP, 68 of TLS, then 548 ms waiting for the first byte. So roughly 400 ms pass before the server sees anything, and no server span can show that. In the trace the proxy holds the request for 170 ms before it even calls the service, then the service takes 358 ms along query, accounts and render; fx-rates runs alongside accounts and is off the critical path. The dashboard starts at the service span, so it misses both DNS and the proxy wait, and one percent random sampling rarely keeps a slow trace. This is also one request. Next I would repeat the curl to see whether DNS was a cache miss, check whether clients reuse connections, look at the proxy\'s upstream pool and pending metrics, and get client-side timings from real users.',
+    followUps: [
+      {
+        prompt: 'The repeated curl shows DNS at 2 ms and the proxy gap at 3 ms, but users still report slow statements. What do you look at now?',
+        difficulty: 'expert',
+        keyPoints: [
+          'The test host now has a warm resolver cache and a warm proxy; real users may not',
+          'Client-side timings from real users show how often DNS and connection setup are slow',
+          'Proxy metrics over time show whether the upstream wait appears under load only',
+          'Tail-sampled slow traces show where the server time goes in the bad cases',
+        ],
+        modelAnswer:
+          'A repeat from the same host is warm: its resolver has cached the name and the proxy may have idle connections, so it tells me the slow case is intermittent, not that it is gone. I need the population, so I would look at client-side timings from real users to see how often DNS and connection setup are slow, proxy upstream metrics over time to see if the wait appears at peak load, and tail-sampled slow traces to see where server time goes in exactly the bad requests.',
+      },
+      {
+        prompt: 'Your team proposes raising head sampling from 1 to 20 percent to catch slow requests. What do you think?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Head sampling is still random: slow requests are kept at 20 percent, like fast ones',
+          'Cost grows twentyfold in storage and processing for mostly ordinary traces',
+          'Tail sampling keyed on latency or errors keeps the interesting traces at lower cost',
+          'Neither shows client-side DNS and TLS time',
+        ],
+        modelAnswer:
+          'It helps a little at high cost. Head sampling decides before anyone knows the request will be slow, so a twentyfold increase in traces mostly stores fast, ordinary requests. Tail sampling that keeps traces above a latency threshold or with errors targets exactly the requests we care about, at the price of running a stateful collector. And neither fixes the bigger blind spot here, which is time on the client before the first server span.',
+      },
+    ],
+    prerequisites: ['Spans and traces', 'DNS, TCP and TLS connection setup', 'Latency percentiles'],
+    versions: [{ tech: 'OpenTelemetry', range: '1.x', note: 'Head and tail sampling as described in the OpenTelemetry sampling concepts.' }],
+    references: [
+      { title: 'Everything curl: write-out variables (time_namelookup, time_connect, time_appconnect, time_starttransfer)', url: 'https://everything.curl.dev/usingcurl/verbose/all-variables.html', kind: 'official' },
+      { title: 'OpenTelemetry documentation: Sampling (head and tail sampling)', url: 'https://opentelemetry.io/docs/concepts/sampling/', kind: 'official' },
+      { title: 'OpenTelemetry documentation: Traces (spans, parent span id, timestamps)', url: 'https://opentelemetry.io/docs/concepts/signals/traces/', kind: 'official' },
+      { title: 'W3C Trace Context: the traceparent header and its sampled flag', url: 'https://www.w3.org/TR/trace-context/', kind: 'spec' },
+    ],
+    estimatedSeconds: 720,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model checked the trace arithmetic by re-running exhibit_checks.py, and the claims against the OpenTelemetry and curl write-out documentation; findings applied and re-reviewed. The trace is constructed, not captured from a real system. No human expert review.',
+      fingerprint: 'bb5e88e87157fd06',
+    },
+  },
+  {
+    id: 'sre-observability-011',
+    tags: ['tracing', 'critical-path', 'latency-attribution', 'parallel-calls'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'The effect of a faster span on a request with parallel calls',
+    prompt:
+      'The trace shows a typical `GET /search` request of a fictional catalogue service, 620 ms end to end. `search-service` calls the index, the ads service and the personalization service in parallel and renders the page when all three have answered.\n\nThe team proposes caching index results, which would bring `index.query` down from 400 ms to about 100 ms and change nothing else. What end-to-end latency should they expect for requests like this one?',
+    exhibits: [
+      {
+        id: 'trace',
+        kind: 'trace',
+        title: 'Trace of one GET /search request (ms from the start of the root span)',
+        spans: [
+          { id: 'root', service: 'search-service', op: 'GET /search', startMs: 0, durMs: 620 },
+          { id: 'cache', parent: 'root', service: 'search-service', op: 'cache.get query', startMs: 2, durMs: 10 },
+          { id: 'index', parent: 'root', service: 'search-service', op: 'index.query', startMs: 14, durMs: 400 },
+          { id: 'ads', parent: 'root', service: 'search-service', op: 'ads.fetch', startMs: 14, durMs: 250 },
+          { id: 'perso', parent: 'root', service: 'search-service', op: 'personalization.rank', startMs: 14, durMs: 320 },
+          { id: 'render', parent: 'root', service: 'search-service', op: 'render results', startMs: 416, durMs: 200 },
+        ],
+      },
+    ],
+    options: [
+      {
+        id: 'perso-bound',
+        text: 'About 540 ms: the parallel stage now waits for personalization.rank at 320 ms, so the request saves 80 ms rather than 300.',
+        rationale:
+          'Correct. The parallel stage ends when its slowest call ends. With the index at 100 ms, personalization (320 ms) becomes the slowest, so the stage shrinks from 400 to 320 ms and the request from 620 to 540 ms.',
+      },
+      {
+        id: 'subtract',
+        text: 'About 320 ms: index.query is the longest span, so removing 300 ms from it removes 300 ms from the end-to-end latency of the request.',
+        rationale:
+          'This treats the index call as if it were alone on the critical path. The ads and personalization calls run at the same time and are still there; the stage cannot finish before the slowest of them.',
+      },
+      {
+        id: 'ads-bound',
+        text: 'About 470 ms: once the index is fast, the ads call becomes the slowest part of the parallel stage, so the stage takes 250 ms instead of 400.',
+        rationale:
+          'The ads call (250 ms) is not the next slowest: personalization takes 320 ms. Reading the second-longest span correctly is what the waterfall is for.',
+      },
+      {
+        id: 'unchanged',
+        text: 'About 620 ms: the three calls run in parallel, so making one of them faster cannot change the end-to-end time until all three are faster.',
+        rationale:
+          'A parallel stage lasts as long as its slowest member, and the index is that member. Shortening it does help, until the next slowest call takes over.',
+      },
+      {
+        id: 'sum',
+        text: 'About 460 ms: the child spans add up to 1,180 ms, the cache removes 300 ms of that, about a quarter, so the request gets a quarter faster.',
+        rationale:
+          'Span durations of parallel calls overlap, so their sum is not a latency. The request took 620 ms, which is the critical path, not the total of all spans.',
+      },
+    ],
+    answer: 'perso-bound',
+    explanation:
+      'End-to-end latency is the length of the **critical path**: the chain of work that nothing else overlaps. Here the request runs 2 ms of setup, the cache lookup (10 ms), a 2 ms gap, the parallel stage, a 2 ms gap, rendering (200 ms) and 4 ms to finish: 2 + 10 + 2 + 400 + 2 + 200 + 4 = 620 ms.\n\nThe parallel stage lasts as long as its slowest call. Today that is `index.query` at 400 ms. After the change the three calls take 100, 250 and 320 ms, so the stage takes 320 ms and the request 2 + 10 + 2 + 320 + 2 + 200 + 4 = 540 ms. The saving is 80 ms, not 300: the cache shortens the index call but personalization becomes the new limit.\n\nThe sum of all child spans (10 + 400 + 250 + 320 + 200 = 1,180 ms) is not a latency, because parallel spans overlap. It can be read as work done, which matters for capacity, but not as waiting time.',
+    productionImplications:
+      'Estimate the gain of a latency fix from the critical path before building it: a fix to the longest parallel call saves only the difference to the next-longest. Pairing the cache with a time limit on personalization, or starting rendering of the parts that are ready, may be worth more. After the change, look at the distribution, not one trace: with a cache, index latency becomes bimodal (hits and misses), and misses keep the old critical path.',
+    misconceptions: [
+      {
+        claim: 'Removing X ms from a span removes X ms from the request.',
+        correction: 'Only while that span stays on the critical path. In a parallel stage the next-slowest call caps the gain.',
+      },
+      {
+        claim: 'Adding up span durations gives the time a request spent in each service.',
+        correction: 'Spans of parallel calls overlap. Their sum measures work, not elapsed time.',
+      },
+    ],
+    modelAnswer:
+      'About 540 ms. The three calls run in parallel, so that stage lasts as long as the slowest one. Today that is the index at 400 ms; after caching it is personalization at 320. So the stage shrinks by 80 ms, not 300, and the request goes from 620 to 540. If we want more, personalization is the next target, and I would check cache-miss traces, because those keep the old path.',
+    followUps: [
+      {
+        prompt: 'The cache hit rate turns out to be 70 percent. What happens to p50 and p99 of the request, roughly?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Hits take about 540 ms and misses keep about 620 ms in this simple model',
+          'With 70 percent hits, p50 falls to about 540 ms',
+          'p99 stays at the miss latency, about 620 ms or more, because 30 percent of requests miss',
+          'Cache misses may get slower if the cache adds a lookup to the miss path',
+        ],
+      },
+    ],
+    prerequisites: ['Spans and traces', 'Parallel calls and fan-out'],
+    versions: [],
+    references: [
+      { title: 'OpenTelemetry documentation: Traces (spans, parent span id, timestamps)', url: 'https://opentelemetry.io/docs/concepts/signals/traces/', kind: 'official' },
+      { title: 'Google SRE book, chapter 6: Monitoring Distributed Systems (latency and the tail)', url: 'https://sre.google/sre-book/monitoring-distributed-systems/', kind: 'book' },
+    ],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model checked the trace arithmetic by re-running exhibit_checks.py, and the claims against the OpenTelemetry and curl write-out documentation; findings applied and re-reviewed. The trace is constructed, not captured from a real system. No human expert review.',
+      fingerprint: 'fd8ad1cf6980e622',
+    },
+  },
 ])

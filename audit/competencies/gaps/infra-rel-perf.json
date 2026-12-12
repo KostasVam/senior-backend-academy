@@ -54,7 +54,14 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
+    "delivered": [
+      "lesson:performance-investigation-method",
+      "concept:performance-investigation",
+      "question:java-runtime-019",
+      "question:java-runtime-020"
+    ],
+    "statusNote": "Acceptance met: the lesson states the six method steps, includes the worked bottleneck-shift example (pool 10 to 20, throughput 400 to 610 req/s, limit moved to database CPU, with an incorrect approach) and links sysdesign-scaling-001, java-gc-008 and testing-async-002 as practice, plus testing-async-008 and two new benchmark questions. The second-model review re-ran the exhibit script. Not re-run here: the content validator. Design judgment (G) is practised only through the linked transfer questions, not taught as a decision, so C-PERF-PERF-METHODOLOGY G stays missing.",
     "dependsOn": [],
     "id": "GAP-PERF-METHOD-LESSON",
     "title": "Performance method is taught only inside scattered explanations",
@@ -96,7 +103,13 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
+    "delivered": [
+      "lesson:performance-latency-attribution",
+      "question:sre-observability-010",
+      "question:sre-observability-011"
+    ],
+    "statusNote": "Acceptance met: sre-observability-010 gives a curl -w breakdown and a trace whose span durations and gaps sum consistently to 958 ms (checked here by hand and by the review script), and its rubric covers connection setup versus server time versus proxy queueing, sampling bias and the next discriminating measurement; the lesson adds a worked 850 ms attribution and sre-observability-011 tests the critical path. Limits: the traces are constructed rather than captured, and the review checked the OpenTelemetry and curl claims against documentation only; no human review.",
     "dependsOn": [],
     "id": "GAP-PERF-LATENCY-ATTRIBUTION",
     "title": "Attributing request latency across hops with traces and timings is only touched",
@@ -143,7 +156,15 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "addressed",
+    "delivered": [
+      "lesson:performance-capacity-and-headroom",
+      "concept:capacity-and-headroom",
+      "question:sysdesign-estimation-014",
+      "question:sysdesign-estimation-015",
+      "question:sysdesign-estimation-016"
+    ],
+    "statusNote": "Acceptance met: sysdesign-estimation-015 has a numeric model (7,560 req/s, 51 against 36 against 35 instances, break-even about 9 months) reproduced by the second-model review, a rubric with must, senior and staff levels, and names the assumed inputs; the lesson and 014 add unit cost, 016 the utilisation trade. Limits: compute cost only; prices are invented; the sizing of option 3 depends on the 75 percent rule applying in normal operation, which the prompt leaves implicit; delivered as an open question rather than a separate written exercise; no human review.",
     "dependsOn": [],
     "id": "GAP-PERF-CAPACITY-COST",
     "title": "Cost versus headroom and optimisation is not taught",
@@ -186,7 +207,13 @@
   },
   {
     "phase": "7D",
-    "status": "confirmed",
+    "status": "partially-addressed",
+    "delivered": [
+      "lesson:performance-investigation-method",
+      "question:java-runtime-019",
+      "question:java-runtime-020"
+    ],
+    "statusNote": "The stated acceptance is met: java-runtime-019 gives per-fork scores with means, standard deviations and an A/A run, and its answer covers variance, the number of forks (about 14 needed) and the size of the effect with an interval; the lesson adds a real warm-up and noise worked example. Still missing from the gap: nothing executable. The learner never runs a benchmark or load generator (the lru-cache experiment is a profile, not a benchmark harness), so dimension E stays missing and the gap is not closed.",
     "dependsOn": [],
     "id": "GAP-PERF-BENCHMARK-PRACTICE",
     "title": "Benchmark noise, variance and uncertainty reporting are not taught",

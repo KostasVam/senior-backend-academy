@@ -3,31 +3,31 @@
  "summary": {
   "byKind": {
    "comparison": 14,
-   "concept": 179,
+   "concept": 181,
    "design": 16,
-   "exercise": 29,
+   "exercise": 34,
    "flashcard": 126,
    "incident": 10,
    "interview-scenario": 5,
-   "lesson": 50,
+   "lesson": 54,
    "path": 10,
    "primer": 77,
    "project": 6,
    "project-stage": 41,
-   "question": 813,
+   "question": 820,
    "specialization": 11,
    "track": 1,
    "visualizer": 12
   },
-  "newContent": 1332,
+  "newContent": 1350,
   "aggregators": 27,
   "questions": {
-   "total": 813,
+   "total": 820,
    "byDifficulty": {
-    "advanced": 255,
-    "expert": 74,
+    "advanced": 259,
+    "expert": 76,
     "foundational": 146,
-    "intermediate": 338
+    "intermediate": 339
    },
    "byInteraction": {
     "boolean": 36,
@@ -35,24 +35,24 @@
     "line-select": 61,
     "matching": 70,
     "multi": 98,
-    "numeric": 49,
-    "open": 127,
+    "numeric": 50,
+    "open": 131,
     "ordering": 43,
-    "single": 294
+    "single": 296
    },
    "byFormat": {
-    "case-study": 57,
+    "case-study": 59,
     "compare-approaches": 34,
     "complete-code": 35,
     "complexity": 13,
     "concurrency-issue": 13,
-    "estimation": 40,
+    "estimation": 41,
     "execution-plan": 8,
     "identify-bug": 63,
-    "logs-metrics": 49,
+    "logs-metrics": 51,
     "match-concepts": 64,
     "multiple-choice": 86,
-    "open-ended": 63,
+    "open-ended": 65,
     "order-steps": 43,
     "predict-output": 85,
     "single-choice": 108,
@@ -69,7 +69,7 @@
     "distributed-systems": 45,
     "financial": 21,
     "infrastructure": 40,
-    "java-jvm": 67,
+    "java-jvm": 69,
     "kafka": 41,
     "leadership": 20,
     "networking-api": 42,
@@ -78,20 +78,20 @@
     "redis-caching": 24,
     "security": 42,
     "spring-hibernate": 44,
-    "sre": 30,
-    "system-design": 35,
+    "sre": 32,
+    "system-design": 38,
     "testing": 30
    },
    "byGrading": {
-    "automatic": 686,
-    "self-assessed": 127
+    "automatic": 689,
+    "self-assessed": 131
    },
    "byReview": {
     "draft/second-model": 1,
     "reviewed/docs": 147,
     "reviewed/executed": 119,
-    "reviewed/reasoning": 308,
-    "reviewed/second-model": 228,
+    "reviewed/reasoning": 307,
+    "reviewed/second-model": 236,
     "verified/docs": 5,
     "verified/executed": 2,
     "verified/reasoning": 3
@@ -391,6 +391,14 @@
    "ref": "concept:boolean-logic",
    "kind": "concept",
    "title": "Boolean logic and SQL's three-valued logic",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:capacity-and-headroom",
+   "kind": "concept",
+   "title": "Capacity, headroom and cost per unit of work",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -1135,6 +1143,14 @@
    "ref": "concept:password-storage",
    "kind": "concept",
    "title": "Password storage: slow salted hashes",
+   "grading": "none",
+   "review": "reviewed/second-model",
+   "concepts": []
+  },
+  {
+   "ref": "concept:performance-investigation",
+   "kind": "concept",
+   "title": "Performance investigation and benchmarking method",
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": []
@@ -2048,6 +2064,83 @@
    "rev": 1,
    "concepts": [
     "retries-backoff"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-test-dedupe-faults",
+   "kind": "exercise",
+   "title": "Write the tests: tell correct and faulty implementations apart",
+   "module": "testing",
+   "subtopic": "strategy-design",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "test-case-design",
+    "test-coverage"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-test-discount-tiers",
+   "kind": "exercise",
+   "title": "Write the tests: boundaries of a discount rule",
+   "module": "testing",
+   "subtopic": "strategy-design",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "test-case-design"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-test-ledger-invariant",
+   "kind": "exercise",
+   "title": "Write the tests: a ledger transfer that conserves money",
+   "module": "testing",
+   "subtopic": "strategy-design",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "test-case-design"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-test-retry-fault-injection",
+   "kind": "exercise",
+   "title": "Write a fault-injecting fake and test retries",
+   "module": "testing",
+   "subtopic": "async-reliability",
+   "difficulty": "advanced",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "deterministic-tests",
+    "test-doubles"
+   ]
+  },
+  {
+   "ref": "exercise:exercise-py-test-split-regression",
+   "kind": "exercise",
+   "title": "Write the regression tests for a reported bug",
+   "module": "testing",
+   "subtopic": "strategy-design",
+   "difficulty": "intermediate",
+   "format": "python",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "regression-tests"
    ]
   },
   {
@@ -4196,6 +4289,17 @@
    ]
   },
   {
+   "ref": "lesson:performance-capacity-and-headroom",
+   "kind": "lesson",
+   "title": "Capacity, headroom and cost: utilisation, queueing and unit cost",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "capacity-and-headroom"
+   ]
+  },
+  {
    "ref": "lesson:performance-cpu-profiling",
    "kind": "lesson",
    "title": "CPU profiling: samples, self and total time, flame graphs",
@@ -4204,6 +4308,28 @@
    "review": "reviewed/second-model",
    "concepts": [
     "cpu-profiling"
+   ]
+  },
+  {
+   "ref": "lesson:performance-investigation-method",
+   "kind": "lesson",
+   "title": "Performance investigation: a method, and benchmarks you can trust",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "performance-investigation"
+   ]
+  },
+  {
+   "ref": "lesson:performance-latency-attribution",
+   "kind": "lesson",
+   "title": "Latency attribution: reading a trace waterfall along the critical path",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "performance-investigation"
    ]
   },
   {
@@ -4374,6 +4500,22 @@
    "concepts": [
     "regression-tests",
     "test-case-design"
+   ]
+  },
+  {
+   "ref": "lesson:testing-writing-tests-and-fault-injection",
+   "kind": "lesson",
+   "title": "Writing tests: doubles, deterministic faults and what a suite proves",
+   "difficulty": "3",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "concepts": [
+    "deterministic-tests",
+    "regression-tests",
+    "test-case-design",
+    "test-coverage",
+    "test-doubles",
+    "test-levels"
    ]
   },
   {
@@ -5444,6 +5586,7 @@
    "grading": "none",
    "review": "reviewed/second-model",
    "concepts": [
+    "capacity-and-headroom",
     "requirements-and-nfrs"
    ]
   },
@@ -11701,7 +11844,8 @@
    "review": "reviewed/second-model",
    "rev": 1,
    "concepts": [
-    "garbage-collection"
+    "garbage-collection",
+    "performance-investigation"
    ]
   },
   {
@@ -12334,6 +12478,38 @@
    "rev": 1,
    "concepts": [
     "java-compilation-and-class-loading"
+   ]
+  },
+  {
+   "ref": "question:java-runtime-019",
+   "kind": "question",
+   "title": "A benchmark gate reports a 5 percent regression",
+   "module": "java-jvm",
+   "subtopic": "jvm-runtime",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "performance-investigation"
+   ]
+  },
+  {
+   "ref": "question:java-runtime-020",
+   "kind": "question",
+   "title": "Reviewing the evidence for a faster encoder",
+   "module": "java-jvm",
+   "subtopic": "jvm-runtime",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "performance-investigation"
    ]
   },
   {
@@ -17502,6 +17678,38 @@
    "concepts": []
   },
   {
+   "ref": "question:sre-observability-010",
+   "kind": "question",
+   "title": "Where did 958 milliseconds go?",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "expert",
+   "format": "case-study",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "performance-investigation"
+   ]
+  },
+  {
+   "ref": "question:sre-observability-011",
+   "kind": "question",
+   "title": "The effect of a faster span on a request with parallel calls",
+   "module": "sre",
+   "subtopic": "observability",
+   "difficulty": "advanced",
+   "format": "logs-metrics",
+   "interaction": "single",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "performance-investigation"
+   ]
+  },
+  {
    "ref": "question:sre-targets-001",
    "kind": "question",
    "title": "Error budget consumed by a partial outage",
@@ -17571,7 +17779,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "capacity-and-headroom"
+   ]
   },
   {
    "ref": "question:sre-targets-006",
@@ -17653,9 +17863,11 @@
    "format": "estimation",
    "interaction": "numeric",
    "grading": "automatic",
-   "review": "reviewed/reasoning",
+   "review": "reviewed/second-model",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "capacity-and-headroom"
+   ]
   },
   {
    "ref": "question:sysdesign-estimation-004",
@@ -17701,6 +17913,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "capacity-and-headroom",
     "cascading-failure",
     "latency-throughput",
     "server-thread-pool"
@@ -17816,6 +18029,54 @@
    "rev": 1,
    "concepts": [
     "probability-basics"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-estimation-014",
+   "kind": "question",
+   "title": "Compute cost of one million requests on a reserved fleet",
+   "module": "system-design",
+   "subtopic": "requirements-estimation",
+   "difficulty": "intermediate",
+   "format": "estimation",
+   "interaction": "numeric",
+   "grading": "automatic",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "capacity-and-headroom"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-estimation-015",
+   "kind": "question",
+   "title": "Scale out, optimise or cut the reserve for next year's growth",
+   "module": "system-design",
+   "subtopic": "requirements-estimation",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "capacity-and-headroom"
+   ]
+  },
+  {
+   "ref": "question:sysdesign-estimation-016",
+   "kind": "question",
+   "title": "Raising the autoscaling target on a service with a mixed workload",
+   "module": "system-design",
+   "subtopic": "requirements-estimation",
+   "difficulty": "advanced",
+   "format": "open-ended",
+   "interaction": "open",
+   "grading": "self-assessed",
+   "review": "reviewed/second-model",
+   "rev": 1,
+   "concepts": [
+    "capacity-and-headroom"
    ]
   },
   {
@@ -18000,7 +18261,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "performance-investigation"
+   ]
   },
   {
    "ref": "question:sysdesign-scaling-002",
@@ -18087,6 +18350,7 @@
    "review": "reviewed/reasoning",
    "rev": 1,
    "concepts": [
+    "capacity-and-headroom",
     "latency-throughput"
    ]
   },
@@ -18181,7 +18445,9 @@
    "grading": "self-assessed",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "performance-investigation"
+   ]
   },
   {
    "ref": "question:testing-async-003",
@@ -18274,7 +18540,9 @@
    "grading": "automatic",
    "review": "reviewed/reasoning",
    "rev": 1,
-   "concepts": []
+   "concepts": [
+    "performance-investigation"
+   ]
   },
   {
    "ref": "question:testing-async-009",

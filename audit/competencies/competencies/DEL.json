@@ -361,5 +361,49 @@
       "GAP-DEL-OUTCOME-METRICS"
     ],
     "next": "Add a concept on outcome metrics (lead time, change failure, incident rate, adoption) and gaming, plus a before-and-after exercise."
+  },
+  {
+    "id": "C-DEL-GIT-VERSION-CONTROL",
+    "family": "DEL",
+    "title": "Use the Git commit graph to integrate, undo and recover work safely on shared branches",
+    "description": "Explain history as a graph of immutable commit snapshots with movable branch names; choose merge or rebase by whether the commits are published; choose revert, reset or amend to undo a change; and recover committed work with the reflog. Includes the team practices around it: protected shared branches, short-lived branches and reverting first during an incident.",
+    "observable": "Given a branch situation (private or shared, published or not, plain commit or merge commit), picks and justifies merge versus rebase and revert versus reset versus amend, and says how to get back commits after a mistaken reset or branch deletion.",
+    "boundary": "Rollout and migration planning belong to C-DEL-MIGRATION-ROLLOUT and code review practice to the TEST family. This competency is the version-control tool fluency those rely on; it does not cover CI/CD pipelines (INFRA) or release strategy.",
+    "prerequisites": [],
+    "related": [
+      "C-DEL-MIGRATION-ROLLOUT"
+    ],
+    "importance": "essential",
+    "expectedFrom": "mid",
+    "expectations": {
+      "mid": "Commits, branches, merges and reverts on a team repository without damaging shared history, and resolves ordinary conflicts.",
+      "senior": "States and applies team conventions for rewriting, squashing and protecting branches, repairs other people's history mistakes with revert and the reflog, and keeps branches short-lived.",
+      "lead": "Sets and enforces the branching and merge conventions of a team and unblocks members after history mistakes.",
+      "staff": "Shapes repository and branching standards across teams (for example trunk-based policy or monorepo conventions), where long-lived branches and history rewrites have an organizational cost."
+    },
+    "sources": [
+      "swebok-v4",
+      "sfia-9"
+    ],
+    "concepts": [
+      "git-version-control"
+    ],
+    "coverage": {
+      "A": "taught",
+      "B": "taught",
+      "C": "introduced",
+      "D": "assessed",
+      "E": "missing",
+      "F": "mentioned",
+      "G": "introduced",
+      "H": "missing",
+      "I": "n/a",
+      "J": "external"
+    },
+    "confidence": "inspected",
+    "gaps": [
+      "GAP-DEL-GIT-FLUENCY"
+    ],
+    "next": "Backlog (GAP-DEL-GIT-FLUENCY): conflicts, cherry-pick, bisect and branching-strategy objectives, one open recall task and one transfer scenario; hands-on practice stays external because the Academy does not run Git."
   }
 ]

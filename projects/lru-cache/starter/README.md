@@ -26,7 +26,7 @@ specification. Work through the stages until they pass:
 | core-structure | the index and the recency list; `get`, `put`, `keysFromMostRecent` | `returnsStoredValue` … `putOfExistingKeyMakesItMostRecent` |
 | eviction | eviction and `remove` | `evictsLeastRecentlyUsed` … `indexAndListAgreeAfterRandomOperations`, `DesignRulesTest` |
 | concurrency | `ConcurrentLruCache` | `ConcurrentLruCacheTest` |
-| metrics | `stats()`, the performance experiment | `countsHitsMissesAndEvictions` |
+| metrics | `stats()`, the performance experiment, optionally the profiling experiment | `countsHitsMissesAndEvictions` |
 
 Run one test class with `mvn test -Dtest=LruCacheTest`, or one test with
 `mvn test -Dtest=LruCacheTest#evictsLeastRecentlyUsed`.
@@ -37,7 +37,9 @@ Run one test class with `mvn test -Dtest=LruCacheTest`, or one test with
 - `src/main/java/academy/lru/LruCache.java`: your cache
 - `src/main/java/academy/lru/ConcurrentLruCache.java`: your thread-safe cache
 - `src/test/java/academy/lru/`: the acceptance tests, a simple model the random test compares
-  against (`ModelLru`), and the performance experiment (`RecencyBench`)
+  against (`ModelLru`), the performance experiment (`RecencyBench`) and the bounded workload of
+  the optional profiling experiment (`ProfileWorkload`, added in starter 1.1.0; if your copy
+  started from 1.0.0, copy this one file from the current starter archive)
 
 You may add tests and classes. Changing the given tests changes what they prove.
 

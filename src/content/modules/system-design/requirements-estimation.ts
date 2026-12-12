@@ -189,7 +189,7 @@ export default defineQuestions('system-design', 'requirements-estimation', [
         keyPoints: [
           'Still 24 instances needed after one zone is lost, now spread over three surviving zones: 8 per zone',
           '8 × 4 = 32 instances: 8 above the 24 needed, an overhead of one third instead of one half',
-          'In general the overhead is N / (N − 1) for N zones',
+          'In general the overhead is Z / (Z − 1) for Z zones',
           'More zones mean more cross-zone traffic cost and more complex data replication',
         ],
       },
@@ -213,7 +213,15 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       'Those instances are spread over two zones. How many does that put in each zone?',
     ],
     estimatedSeconds: 180,
-    review: { status: 'reviewed', method: 'reasoning', on: '2026-12-06' },
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'Re-checked by an independent model after a one-line correction (Z / (Z - 1) for Z zones) on 2026-12-12; the rest of the item was unchanged. No human expert review.',
+      fingerprint: '9ba96b35d803db96',
+    },
   },
   {
     id: 'sysdesign-estimation-004',
@@ -903,6 +911,294 @@ export default defineQuestions('system-design', 'requirements-estimation', [
       fingerprint: '0c597b0fc2150611',
       limitations:
         'Expected attempts 1/p = 5 checked by the exact series and a 200,000-run simulation (mean 4.99); 0.8^5 = 0.328 computed; expected time 15 s. Not verified: nothing material.',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-014',
+    tags: ['cost-per-request', 'capacity-estimation', 'unit-cost', 'headroom'],
+    difficulty: 'intermediate',
+    format: 'estimation',
+    interaction: 'numeric',
+    title: 'Compute cost of one million requests on a reserved fleet',
+    prompt:
+      '`report-api` runs **24 instances** around the clock. The fleet is sized for a peak of **3,000 requests per second** with one zone held in reserve, and it is not scaled down at night. Averaged over the month, it serves **1,000 requests per second**.\n\nAssume an internal rate of **0.30 currency units per instance-hour** for compute. This is a planning assumption, not a vendor price. Ignore storage, network and every other cost.\n\nWhat does the compute for **one million requests** cost, in currency units?',
+    unit: 'currency units per million requests',
+    expected: 2,
+    fullWithinPct: 3,
+    partialWithinFactor: 1.5,
+    explanation:
+      'A unit cost is what you pay over a period divided by the work done in the same period. You pay for every instance-hour, busy or idle, so the numerator is the whole fleet and the denominator is the **average** rate.\n\n1. Fleet cost per hour: 24 × 0.30 = 7.20.\n2. Requests per hour at the monthly average: 1,000 × 3,600 = 3,600,000, which is 3.6 million.\n3. Cost per million requests: 7.20 / 3.6 = **2.00**.\n\nThe tempting answer divides by the peak rate: 7.20 / 10.8 = 0.67. That would be the unit cost only if the fleet ran at peak all day. The difference, a factor of three, is the peak-to-average ratio (3,000 / 1,000): the price of a fleet that does not follow the daily cycle. The zone reserve is a further cost, already included in both figures because both divide the cost of all 24 instances. Neither is waste to be removed blindly, but both are numbers to argue about.\n\nThe same method gives cost per tenant or per GB stored: divide the cost of the resources the work uses by the amount of work, and weight by the resources each unit really consumes when units differ.',
+    productionImplications:
+      'Cost per unit of work turns infrastructure spend into a number that product and finance can compare with revenue per unit, and that you can track over time. It moves for three reasons: the price per instance-hour, the average utilisation of what you pay for (peak-to-average ratio, reserves, over-provisioning) and the resources each request consumes (code efficiency). Knowing which of the three moved tells you whether to negotiate, rightsize or optimise. Use the fully loaded fleet, including reserve capacity, or the number will look better than the bill.',
+    misconceptions: [
+      {
+        claim: 'Cost per request should be computed at peak throughput, because that is what the fleet is sized for.',
+        correction:
+          'The fleet is paid for every hour, including quiet ones. Dividing by the peak rate understates the unit cost by the peak-to-average ratio.',
+      },
+      {
+        claim: 'The reserve capacity for a zone failure should be left out of the unit cost because it is idle.',
+        correction:
+          'The reserve is part of what it costs to serve the traffic at the agreed reliability. Leaving it out hides the price of that reliability decision.',
+      },
+    ],
+    modelAnswer:
+      'I pay for the fleet every hour, so I divide the hourly fleet cost by the requests actually served in an hour. Twenty-four instances at 0.30 is 7.20 an hour. At an average of a thousand requests a second the fleet serves 3.6 million an hour, so one million requests cost about two units. If I had used the peak rate I would have got a third of that; the gap is the cost of running a peak-sized fleet all day, and the zone reserve is already in both numbers. That gap is what I would discuss: scaling with the daily cycle, or making each request cheaper.',
+    followUps: [
+      {
+        prompt: 'One tenant sends 15% of the requests, but its requests use three times the CPU of an average request from the others. What share of the compute cost should be attributed to it?',
+        difficulty: 'intermediate',
+        keyPoints: [
+          'Weight by resource use, not by request count: 0.15 × 3 = 0.45 against 0.85 × 1 = 0.85',
+          'Share = 0.45 / 1.30 ≈ 34.6%, not 15%',
+          'This needs per-tenant resource measurement, for example CPU time per request tagged by tenant',
+        ],
+      },
+      {
+        prompt: 'Scaling down at night would bring the average fleet to 18 instances. What happens to the unit cost, and what must stay true for this to be safe?',
+        difficulty: 'advanced',
+        keyPoints: [
+          '18 × 0.30 = 5.40 an hour, so 5.40 / 3.6 = 1.50 per million, 25% lower',
+          'The zone reserve must still exist at every hour for the load of that hour: scale down to the night peak plus reserve, not to the night average',
+          'Scaling up for the morning ramp must start early enough; start-up and warm-up take minutes',
+          'The floor must survive the loss of a zone without waiting for the autoscaler',
+        ],
+      },
+    ],
+    prerequisites: ['Peak versus average load', 'Zone reserve capacity'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 1: Introduction (demand forecasting, provisioning, efficiency and performance)',
+        url: 'https://sre.google/sre-book/introduction/',
+        kind: 'book',
+      },
+    ],
+    hints: ['You pay for the fleet in every hour. How many requests does it serve in an average hour?'],
+    estimatedSeconds: 120,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little\'s law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.',
+      fingerprint: 'bf2a914cd5cf18a2',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-015',
+    tags: ['capacity-planning', 'cost-per-request', 'headroom', 'optimisation', 'forecasting'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Scale out, optimise or cut the reserve for next year\'s growth',
+    prompt:
+      '`search-api` serves a peak of **5,400 requests per second** today on **36 instances**, spread evenly over **3 zones**. Load tests show that one instance sustains **300 requests per second** at the p99 latency target. The team\'s rule: after losing one whole zone at peak, surviving instances run at no more than **75%** of that tested figure. The product forecast is **40% growth** in peak traffic over the next year.\n\nThree proposals are on the table:\n\n1. Scale out and keep the rule.\n2. Spend about **two engineer-months** on a change that profiling suggests will cut CPU per request by **30%**, then size with the same rule.\n3. Keep the code as it is, drop the zone rule, and run enough instances for the peak plus **one spare instance** (N+1).\n\nFor planning, assume **0.40 per instance-hour** (730 hours a month) and **20,000 per engineer-month**. Both are assumed internal figures, not quotes.\n\nCompare the options on cost and on risk, say which inputs are assumptions and how sensitive your answer is to them, and make a recommendation.',
+    rubric: [
+      { id: 'fleet-sizes', text: 'Sizes each option with visible steps: next-year peak 7,560 requests per second; option 1 needs 34 surviving instances, 17 per zone, 51 in total; option 2 needs about 36; option 3 needs 35', weight: 3, level: 'must' },
+      { id: 'cost-breakeven', text: 'Converts the difference into money: 15 instances avoided by option 2 is about 4,380 a month, so 40,000 of engineering breaks even after about 9 months of running, if the gain is real', weight: 3, level: 'must' },
+      { id: 'n-plus-one-risk', text: 'Shows that option 3 does not survive a zone loss: losing a zone of 12 leaves 23 instances at about 329 requests per second each, above the tested 300, so the p99 target breaks and overload can cascade', weight: 3, level: 'must' },
+      { id: 'assumptions', text: 'Names the assumptions: the growth forecast, the 30% CPU saving, that throughput scales with CPU per request only if the service is CPU-bound, that the tested 300 still holds, and that the prices are internal planning figures', weight: 2, level: 'must' },
+      { id: 'sensitivity', text: 'Tests sensitivity: with only a 15% saving option 2 needs 45 instances and breaks even after about 23 months; a forecast that is 10 points off moves the fleet by several instances', weight: 2, level: 'senior' },
+      { id: 'sequencing', text: 'Plans the sequence: the optimisation is not yet shipped, so capacity is added in steps as traffic grows and released after the gain is measured with a load test; does not rely on autoscaling during a zone loss', weight: 2, level: 'senior' },
+      { id: 'queueing', text: 'Explains the latency side of utilisation: option 3 runs at about 72% in normal operation against 49% for option 1, and waiting time grows non-linearly, so the tested figure must come from measurement, not a queueing formula', weight: 2, level: 'senior' },
+      { id: 'beyond-compute', text: 'Looks beyond this fleet: dependencies such as the database must carry the same growth and failover load, the engineers have other uses (opportunity cost), and cost per request is tracked so the decision can be revisited', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Treats the 50% normal-operation utilisation as waste without mentioning the zone-loss requirement it pays for',
+      'Assumes a 30% CPU cut gives exactly 30% more throughput, or any gain at all, without measuring',
+      'Presents the assumed prices or a queueing-model output as facts',
+      'Counts the engineering cost but not the risk that the optimisation slips past the growth',
+      'Relies on autoscaling to replace a lost zone during the incident',
+    ],
+    explanation:
+      'The decision has a numeric core and a judgement around it. Size every option against the same requirement first, then compare cost, then risk.\n\n**Next year\'s peak.** 5,400 × 1.4 = 7,560 requests per second. Today\'s 36 instances carry exactly 5,400 within the rule (24 survivors × 225), so any growth needs either more instances or cheaper requests.\n\n**Option 1, scale out.** Usable capacity per instance is 300 × 0.75 = 225. After a zone loss 7,560 / 225 = 33.6, so 34 survivors, 17 per surviving zone, and 17 × 3 = **51 instances**. That is 15 more than today, 15 × 0.40 × 730 = about 4,380 a month. In normal operation the fleet runs at 7,560 / (51 × 300) ≈ 49%.\n\n**Option 2, optimise.** If the service is CPU-bound, cutting CPU per request by 30% raises throughput per instance by 1 / 0.7, to about 429, not by 30%. Usable is about 321, survivors 7,560 / 321 = 23.5, so 24, 12 per zone, **36 instances**, no change from today. Avoiding 15 instances saves about 4,380 a month, so 2 × 20,000 = 40,000 breaks even after about **9 months**. If the saving is only 15%, the fleet is 45 and break-even moves to about 23 months. If the service is limited by something else, such as a connection pool or a dependency, the CPU saving may buy no throughput at all.\n\n**Option 3, N+1.** 7,560 / 225 = 33.6, so 34 plus one spare, **35 instances**, about 16 fewer than option 1. But 35 over three zones is 12, 12 and 11. Losing a zone of 12 leaves 23 instances at 7,560 / 23 ≈ 329 requests per second, above the tested 300. N+1 protects against one instance failing, not against a zone. It also runs at about 72% in normal operation, where queueing delay is already well up the curve.\n\n**A sound recommendation.** Do option 2, because it pays for itself within a year at the assumed figures and the saving compounds as traffic grows, but do not bet the peak on unshipped work: add instances in steps as traffic grows, as in option 1, and remove them once a load test confirms the new per-instance figure. Reject option 3 unless the business explicitly accepts degraded service, with load shedding, during a zone loss. Every number here rests on stated assumptions: the forecast, the saving, the tested capacity and the prices; the conclusion should be revisited when any of them moves.',
+    productionImplications:
+      'Capacity decisions are cost decisions with a reliability requirement attached. Writing them as "survives the loss of a zone at the forecast peak within the latency target, at this cost per month" makes the trade explicit and lets product and finance take part. Track cost per request and per-instance capacity over time: a code change that slows requests by 10% is a 10% budget increase. Optimisation work competes with features for engineers, so its case is a break-even with a confidence level, not a certainty, and the gain must be confirmed by a load test before capacity is released.',
+    misconceptions: [
+      {
+        claim: 'N+1 instances give the same protection as a zone reserve, at a lower price.',
+        correction:
+          'N+1 covers the loss of one instance. A zone holds a third of a three-zone fleet, so surviving it needs Z / (Z − 1) of the post-failure requirement for Z zones, 3/2 for three zones, which is far more than one spare.',
+      },
+      {
+        claim: 'Optimising the code is always cheaper than buying capacity, because instances cost money every month.',
+        correction:
+          'Engineering time costs money too and has other uses. The saving depends on the gain being real and on the service being limited by what was optimised. Compare a break-even, with its sensitivity, against scaling out.',
+      },
+    ],
+    modelAnswer:
+      'I would size all three against the same rule first. Next year\'s peak is about 7,560 a second. Scaling out needs 34 instances alive after a zone loss, so 17 per zone and 51 in total, fifteen more than today, roughly 4,400 a month at our planning rate. The optimisation, if the service is CPU-bound, lifts an instance from 300 to about 430 a second, which keeps us at 36 instances; at 40,000 of engineering that pays back in about nine months, or about two years if we only get half the saving. N+1 looks cheapest at 35, but losing a zone leaves 23 instances at about 330 a second each, above what we tested, so it does not meet the requirement. I would recommend the optimisation, add capacity in steps meanwhile because the gain is not shipped yet, and give the instances back only after a load test confirms the new figure. I would also say plainly that the forecast, the 30% and the prices are assumptions, and check that the database can take the growth.',
+    followUps: [
+      {
+        prompt: 'The optimisation ships and a load test shows a 15% CPU saving, not 30%. What do you tell the team, and does the decision change?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Per-instance capacity becomes 300 / 0.85 ≈ 353, usable about 265; 29 survivors, 15 per zone, 45 instances',
+          'It avoids 6 instances, about 1,750 a month; break-even moves from about 9 to about 23 months',
+          'The work is done, so its cost is sunk; the question now is only what to do next',
+          'Size the fleet from the measured figure, not the hoped-for one',
+        ],
+        modelAnswer:
+          'The engineering cost is spent, so I would not re-argue it; I would size from the measurement. With 15%, an instance carries about 353 a second, so we need 45 instances instead of 51, a saving of six, about 1,750 a month, which pays back in about two years rather than nine months. I would report that plainly, update the capacity plan to 45, and use what we learnt to judge the next optimisation proposal: we were twice as optimistic as reality.',
+      },
+      {
+        prompt: 'A product manager asks why the company pays for machines that run at half load. How do you explain it in a minute?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'The spare half is the price of surviving the loss of a whole zone at the busiest hour without users noticing',
+          'Latency grows steeply as machines approach full load, so running them hotter makes every request slower at peak',
+          'Offer the trade as a choice with numbers: what dropping the reserve saves per month and what a zone outage would then look like',
+          'Point to the levers that cut cost without cutting the reserve: cheaper requests, more zones, scaling with the daily cycle',
+        ],
+        modelAnswer:
+          'I would say the spare half is insurance we have chosen: if one of our three data centres goes down at the busiest hour, the other two take its traffic and customers do not notice. Running machines hotter also makes every request slower at peak, because waiting time rises steeply near full load. If we want to save that money, I can show what it buys back, about 4,700 a month in this plan, and what a zone outage would then look like, so we can decide together. Meanwhile the cheaper levers are making each request cheaper and scaling down when traffic is low.',
+      },
+    ],
+    prerequisites: ['Zone reserve capacity', 'Utilisation and queueing delay', 'Cost per unit of work'],
+    versions: [],
+    references: [
+      {
+        title: 'Site Reliability Engineering, chapter 1: Introduction (demand forecasting and capacity planning, provisioning, efficiency)',
+        url: 'https://sre.google/sre-book/introduction/',
+        kind: 'book',
+      },
+      {
+        title: 'Site Reliability Engineering, chapter 18: Software Engineering in SRE (intent-based capacity planning, N + 2 redundancy)',
+        url: 'https://sre.google/sre-book/software-engineering-in-sre/',
+        kind: 'book',
+      },
+      {
+        title: 'AWS Builders\' Library: Static stability using Availability Zones',
+        url: 'https://aws.amazon.com/builders-library/static-stability-using-availability-zones/',
+        kind: 'article',
+      },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little\'s law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.',
+      fingerprint: '285238981418b3b9',
+    },
+  },
+  {
+    id: 'sysdesign-estimation-016',
+    tags: ['queueing', 'utilisation', 'variability', 'tail-latency', 'autoscaling'],
+    difficulty: 'advanced',
+    format: 'open-ended',
+    interaction: 'open',
+    title: 'Raising the autoscaling target on a service with a mixed workload',
+    prompt:
+      '`catalog-api` autoscales to keep average CPU at **50%**. To save money, a proposal raises the target to **80%**, which would run 37.5% fewer instances at the same traffic.\n\nEach instance has **8 worker threads** sharing one queue. Of the requests, **95% are lookups** taking about **5 ms**, and **5% are searches** taking about **200 ms**; within each kind the time is nearly constant, and all of it is CPU work. Both kinds use the same pool. A few batch clients send their requests in bursts at the start of each minute. The latency SLO is on the **p99 of lookups**.\n\nPredict what the change does to waiting time and to the lookup p99, and say which modelling assumptions your prediction rests on. Explain how the request mix and the bursts change the picture, and say what you would do before approving, or instead of approving, the proposal.',
+    rubric: [
+      { id: 'curve', text: 'Explains that waiting grows non-linearly with utilisation: in the M/M/1 shape the response time goes from 2 to 5 service times between 50% and 80%, and the wait term ρ / (1 − ρ) goes from 1 to 4, so 30 points of utilisation cost far more than 30% of latency', weight: 3, level: 'must' },
+      { id: 'assumptions', text: 'States the model assumptions (Poisson arrivals, exponential service times, first come first served, unlimited queue, steady load, and CPU utilisation equal to worker utilisation because requests are CPU-bound) and says that the model gives the shape of the curve, not the service\'s real p99', weight: 3, level: 'must' },
+      { id: 'variability', text: 'Recognises that the mix makes service times highly variable (mean about 14.75 ms, coefficient of variation about 2.9 with constant times per kind, higher if each kind also varies), so Kingman or Allen–Cunneen predicts several times more waiting than the exponential model at the same utilisation, and bursty arrivals add to it', weight: 3, level: 'must' },
+      { id: 'measure', text: 'Requires a load test with the real mix and burst pattern that plots lookup p99 against throughput, and sets the target from that curve rather than from a formula or average CPU', weight: 2, level: 'must' },
+      { id: 'head-of-line', text: 'Identifies head-of-line blocking: lookups queue behind 200 ms searches when all workers are busy, so lookup p99 suffers most; proposes separating the classes (own pool or queue, concurrency limit for searches)', weight: 2, level: 'senior' },
+      { id: 'signal', text: 'Points out that a per-minute or longer CPU average hides the bursts at the start of each minute, and suggests scaling or alerting on queue depth, pool wait or concurrency measured at short intervals', weight: 2, level: 'senior' },
+      { id: 'trade', text: 'Frames the decision as a trade with numbers: the instance saving against the measured p99 increase, keeps failover headroom in the plan, and offers intermediate options such as a 65% target after the classes are separated', weight: 2, level: 'senior' },
+      { id: 'policy', text: 'Turns it into a policy: utilisation targets per service derived from SLOs and load tests, revisited when the request mix changes, rather than one fleet-wide CPU number', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Assumes latency rises in proportion to utilisation, so 80% is "only 60% more"',
+      'Presents an M/M/1 or M/M/c figure as the service\'s actual p99',
+      'Ignores the request mix and treats every request as costing the same',
+      'Approves the change because average CPU still has 20 points of headroom',
+      'Forgets that the remaining headroom also has to absorb instance or zone failures',
+    ],
+    explanation:
+      'Answer in three layers: the shape the theory predicts, the assumptions behind it, and what the real workload does to it.\n\n**The curve.** Under the simplest model, M/M/1, the mean response time is S / (1 − ρ): two service times at 50%, five at 80%. The waiting part grows like ρ / (1 − ρ), from 1 to 4. With 8 workers sharing a queue (M/M/8) waiting starts later but rises even more steeply near the top: in a model run with exponential service of the same mean, the mean wait goes from 0.2 ms to 4.2 ms.\n\n**The assumptions.** Poisson arrivals, exponentially distributed and independent service times, first come first served, an unlimited queue and steady load. Reading the autoscaler\'s CPU target as worker utilisation also assumes the requests are CPU-bound; a request that waits on I/O holds a worker at low CPU. None holds exactly here, so these numbers are a statement about shape.\n\n**Variability.** The mix is far more variable than exponential. The mean service time is 0.95 × 5 + 0.05 × 200 = 14.75 ms, and with constant times per kind the coefficient of variation is about 2.9 (squared about 8.3, against 1 for exponential; if each kind were itself exponential it would be about 4.2). Kingman\'s approximation for one server, and its multi-server form by Allen and Cunneen, scale the waiting time by (c_a² + c_s²) / 2, here about 4.6 even with Poisson arrivals. Two-moment approximations are rough for strongly bimodal mixes (Gupta, Harchol-Balter, Dai and Zwart, 2009); here it overestimates the simulated wait at 50% by about 40%, so treat the factor as a warning, not a forecast. A seeded simulation of this mix on 8 workers (Poisson arrivals, recorded in the repository\'s verification notes) gave a mean wait of 0.7 ms at 50% and 17.9 ms at 80%, and a **lookup p99 of about 26 ms at 50% and about 174 ms at 80%**. The bursts at the start of each minute raise c_a and make it worse, and a CPU average over a minute or more does not show them.\n\n**Why lookups suffer.** When all 8 workers are busy, a 5 ms lookup waits behind whatever is running, and a 200 ms search holds a worker 40 times longer. This head-of-line blocking is the main driver of the lookup tail.\n\n**What to do.** Do not approve on the formula. Load-test with the real mix and bursts, plot lookup p99 against throughput, and pick the target from the curve and the SLO, keeping the headroom that failover needs. Cheaper ways to raise utilisation safely: give searches their own pool or a concurrency limit, smooth or rate-limit the batch bursts, and scale on queue depth or pool wait instead of average CPU.',
+    productionImplications:
+      'Utilisation targets are latency decisions. The same 80% can be harmless for a homogeneous workload and ruinous for a mixed one, so a fleet-wide CPU target is too blunt. Mixed workloads benefit from isolation (separate pools, queues or services for slow requests) before any packing. Autoscalers that read one- or five-minute averages react to bursts after the queue has formed; queue depth, pool wait time or in-flight requests measured at second resolution track what the tail sees.',
+    misconceptions: [
+      {
+        claim: 'If average CPU is 80%, there is still 20% headroom, so latency is mostly unaffected.',
+        correction:
+          'Waiting grows non-linearly, and an average over minutes hides seconds at 100%. With variable requests most of the latency budget can be gone well before CPU is saturated.',
+      },
+      {
+        claim: 'Queueing formulas give the latency a service will have at a given utilisation.',
+        correction:
+          'They give the shape under stated assumptions. Real arrival patterns, request mixes, timeouts and retries change the numbers; the target comes from a load test.',
+      },
+      {
+        claim: 'Only the average service time matters for queueing.',
+        correction:
+          'Variability matters as much: at the same mean and utilisation, a workload with a squared coefficient of variation of 8 waits several times longer than an exponential one.',
+      },
+    ],
+    modelAnswer:
+      'I would expect the change to hurt the lookup tail much more than the 30 extra points suggest. Even in the simplest model, M/M/1, response time goes from two to five service times between 50 and 80 percent, because waiting grows like rho over one minus rho. That model assumes random arrivals, exponential service times, first-come-first-served and a steady load, so I use it for the shape only. Here the real workload is worse than the model: one request in twenty takes forty times longer than the rest, which gives a coefficient of variation around three, and Kingman\'s approximation says that multiplies waiting by about four and a half; the bursts every minute add more. Lookups queue behind searches, so their p99 is what breaks; a simulation of this mix put it around 26 milliseconds at 50 percent and about 170 at 80. Before approving, I would load-test with the real mix and bursts and plot lookup p99 against throughput. To save money safely, I would first give searches their own pool or a concurrency limit, smooth the batch bursts and scale on queue depth rather than CPU, and then raise the target as far as the measured curve allows while keeping failover headroom.',
+    followUps: [
+      {
+        prompt: 'The team moves searches to a separate pool of 2 workers per instance and keeps 6 for lookups. What happens to the lookup tail, and what new risk appears?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Lookups no longer queue behind 200 ms searches, so their service-time variability is low and their tail drops sharply',
+          'Searches now have only 2 workers each; their queue can grow, so they need their own limit, timeout and capacity plan',
+          'Partitioned pools lose some pooling benefit: idle search workers cannot help lookups, so per-class utilisation targets must be set',
+          'Verify with a load test; the split ratio follows from the CPU time each class consumes, not from request counts',
+        ],
+        modelAnswer:
+          'Lookups stop waiting behind searches, so their service times become nearly uniform and their tail should fall sharply, which is the point. The cost is that searches now compete for two workers per instance, so their queue can grow during bursts; they need their own concurrency limit, a timeout and an SLO of their own. I also lose some pooling, because an idle search worker cannot help a lookup. I would size the split from the CPU time each class uses and confirm it under load.',
+      },
+      {
+        prompt: 'Which signal would you autoscale on instead of average CPU, and why?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'A signal that saturates first and reacts on the timescale of the queue: queue depth, worker-pool wait time or in-flight requests per instance',
+          'Measured at seconds, not minutes, so bursts are visible',
+          'Keep a CPU or cost guard rail, and a minimum fleet for failover that the autoscaler cannot go below',
+          'Autoscaling follows demand over minutes; it does not replace headroom for bursts shorter than its reaction time',
+        ],
+        modelAnswer:
+          'I would scale on something that reflects queueing directly, such as worker-pool wait time or in-flight requests per instance, sampled every few seconds, because that rises when the lookup tail does and shows the bursts that CPU averages hide. I would keep a minimum fleet sized for failover, and remember that the autoscaler reacts over minutes, so bursts shorter than that still need standing headroom or smoothing at the source.',
+      },
+    ],
+    prerequisites: ['Utilisation and queueing delay', 'Percentile latency', 'Thread pools'],
+    versions: [],
+    references: [
+      {
+        title: 'Kingman\'s formula (approximation for the mean waiting time in a G/G/1 queue)',
+        url: 'https://en.wikipedia.org/wiki/Kingman%27s_formula',
+        kind: 'article',
+      },
+      {
+        title: 'M/G/k queue (two-moment approximation of the mean wait and its limits)',
+        url: 'https://en.wikipedia.org/wiki/M/G/k_queue',
+        kind: 'article',
+      },
+      {
+        title: 'M/M/1 queue (assumptions, mean and distribution of response time)',
+        url: 'https://en.wikipedia.org/wiki/M/M/1_queue',
+        kind: 'article',
+      },
+      {
+        title: 'Performance Modeling and Design of Computer Systems (Harchol-Balter)',
+        kind: 'book',
+        locator: 'Part IV (M/M/1 and M/M/k server farms)',
+      },
+      {
+        title: 'The Tail at Scale (Dean and Barroso, Communications of the ACM, 2013)',
+        url: 'https://research.google/pubs/the-tail-at-scale/',
+        kind: 'paper',
+      },
+    ],
+    estimatedSeconds: 540,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model re-ran capacity_queueing.py and its own Erlang C (M/M/c) calculation, and checked Little\'s law, Kingman and Allen-Cunneen against fetched references; findings applied and re-reviewed. Queueing models are approximations, prices are invented planning assumptions. No human expert review.',
+      fingerprint: '6e05c69fe36ec45f',
     },
   },
 ])

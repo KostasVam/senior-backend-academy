@@ -42,7 +42,7 @@ const T = Date.UTC(2026, 11, 8, 10)
 describe('a new workspace', () => {
   it('records the specification revision and starter version it began with, and passes the persisted schema', () => {
     const ws = startProject(lru, 'independent', T)
-    expect(ws).toMatchObject({ id: 'lru-cache', projectId: 'lru-cache', projectRev: lru.rev, templateVersion: '1.0.0', assistance: 'independent' })
+    expect(ws).toMatchObject({ id: 'lru-cache', projectId: 'lru-cache', projectRev: lru.rev, templateVersion: lru.starter.version, assistance: 'independent' })
     expect(ProjectWorkspaceSchema.safeParse(ws).success).toBe(true)
     expect(workspaceStatus(ws)).toBe('in-progress')
     expect(workspaceStatus(undefined)).toBe('not-started')

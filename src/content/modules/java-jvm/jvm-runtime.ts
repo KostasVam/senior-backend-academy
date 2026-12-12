@@ -1841,4 +1841,227 @@ export default defineQuestions('java-jvm', 'jvm-runtime', [
     estimatedSeconds: 75,
     review: { status: 'reviewed', method: 'docs', on: '2026-12-07', by: 'second-model', checks: ['key', 'distractors', 'explanation', 'references', 'claims', 'versions'], limitations: 'JVMS 17 table 4.1-A (55 is Java 11, 61 is Java 17, a JVM accepts 45 up to its own), the UnsupportedClassVersionError API and the javac --release text read; javac -source 11 versus --release 11 run on JDK 17 (API checked only with --release). Not run: a JDK 17 class file on a real Java 11 JVM (none installed).', fingerprint: 'f58595d6ac3c35c2' },
   },
+  {
+    id: 'java-runtime-019',
+    tags: ['benchmarking', 'jmh', 'variance', 'regression', 'uncertainty'],
+    difficulty: 'advanced',
+    format: 'logs-metrics',
+    interaction: 'single',
+    title: 'A benchmark gate reports a 5 percent regression',
+    prompt:
+      'A CI job benchmarks a JSON encoder with JMH in average-time mode: 5 forks per build, each with its own warm-up and measurement iterations, all on the same CI runner. After a pull request the mean score rose from 43.8 to 46.0 µs/op, about 5 percent, and the gate "fail when more than 3 percent slower" failed the build.\n\nThe table shows the score of each fork. For comparison, the team also re-ran `main` unchanged (an A/A run). Which conclusion is best supported by the data?',
+    exhibits: [
+      {
+        id: 'forks',
+        kind: 'table',
+        title: 'Average time per operation of each fork (µs/op)',
+        columns: ['Build', 'Fork 1', 'Fork 2', 'Fork 3', 'Fork 4', 'Fork 5', 'Mean', 'Sample SD'],
+        rows: [
+          ['main', '41.8', '44.9', '42.3', '47.1', '43.0', '43.82', '2.18'],
+          ['pull request', '46.8', '43.4', '48.3', '45.0', '46.6', '46.02', '1.87'],
+          ['main, re-run unchanged', '45.9', '42.6', '44.1', '46.7', '42.9', '44.44', '1.81'],
+        ],
+        caption: 'Fictional data. Means and sample standard deviations computed by docs/verification/part7d/exhibit_checks.py.',
+      },
+    ],
+    options: [
+      {
+        id: 'undecided',
+        text: 'The difference is not distinguishable from fork-to-fork noise yet: a rough 95% interval for it runs from below zero to about 5 µs. Run more forks of both builds, interleaved.',
+        rationale:
+          'Correct. Forks of the same build differ by up to 5.3 µs, about 12 percent. The 2.2 µs difference has a standard error of about 1.3 µs, so t is about 1.7 and the interval includes zero. More forks narrow it.',
+      },
+      {
+        id: 'threshold',
+        text: 'The regression is real: 5 percent is above the 3 percent threshold, and averaging five forks has already taken the noise out of both means before comparing them.',
+        rationale:
+          'Averaging reduces noise but does not remove it. The mean of five forks with a standard deviation near 2 µs still varies by roughly 0.9 µs, so two means can easily differ by 2 µs by chance.',
+      },
+      {
+        id: 'minimum',
+        text: 'Compare the fastest fork of each build instead, since the minimum is least disturbed: 41.8 against 43.4 µs is still a 3.8 percent regression, so the gate is right.',
+        rationale:
+          'The minimum of five noisy values is itself noisy, and it discards most of the data. It also measures a best case, not the typical cost the gate is meant to protect.',
+      },
+      {
+        id: 'aa-ratio',
+        text: 'The A/A run shows that the noise is 1.4 percent, and 5 percent is more than three times that, so the pull request is slower and the build should stay red.',
+        rationale:
+          'One A/A difference is a single draw of the noise, not its size. The spread inside each row, about 2 µs or 4 to 5 percent per fork, is what the difference has to be compared with.',
+      },
+      {
+        id: 'overlap',
+        text: 'There is no regression: one pull request fork (43.4) is faster than three of the main forks, which shows that the two builds perform the same.',
+        rationale:
+          'Overlap shows that the data cannot separate the builds, not that they are equal. A real 5 percent slowdown is still possible; the conclusion has to be "not shown", followed by a larger sample.',
+      },
+    ],
+    answer: 'undecided',
+    explanation:
+      'A difference between two means only means something next to the variation that produced them.\n\n**The variation.** JVM runs are not deterministic: JIT decisions, memory layout and the machine\'s state differ from one launch to the next, which is why JMH runs several forks. Here forks of the same build differ by up to 5.3 µs, with a sample standard deviation of about 2 µs (4 to 5 percent of the score).\n\n**The difference.** The means differ by 2.2 µs. Its standard error is the square root of 2.18²/5 + 1.87²/5, about 1.29 µs, so the difference is about 1.7 standard errors. With roughly 8 degrees of freedom, a 95 percent interval for the difference is about −0.8 to +5.2 µs. Zero is inside it, so the data are consistent with no change, with a 5 percent regression and with a regression above 10 percent. The A/A run, 1.4 percent away from `main` with no code change, illustrates the same thing from the other side.\n\n**What to do.** Increase the sample where the variance is: more forks rather than more iterations inside one fork. A rough power calculation with a standard deviation of 2 µs says about 14 forks per build are needed to detect 2.2 µs reliably. Run the two builds interleaved on the same machine so that drift affects both, and make the gate compare an interval with the threshold, not two means.',
+    productionImplications:
+      'Benchmark gates that compare two means against a fixed percentage fail randomly, and teams soon learn to re-run until green, which hides real regressions too. A useful gate measures its own noise (A/A runs), uses enough forks to resolve the threshold it enforces, runs baseline and candidate interleaved on dedicated or at least identical hardware, and reports the difference with an interval. When a regression is confirmed, the next step is a profile of both builds, not a guess.',
+    misconceptions: [
+      {
+        claim: 'If the means differ by more than the threshold, the change caused it.',
+        correction: 'Only if the difference is large compared with its own uncertainty. With five noisy forks per build a 5 percent gap can be chance.',
+      },
+      {
+        claim: 'Overlapping runs prove that two builds are equally fast.',
+        correction: 'Overlap means the data cannot tell them apart. Absence of evidence for a difference is not evidence of equality.',
+      },
+    ],
+    modelAnswer:
+      'I would not trust the red build yet. Within each build the forks differ by about 2 µs of standard deviation, roughly 4 to 5 percent, so a 2.2 µs gap between two five-fork means is only about 1.7 standard errors, and a 95 percent interval for it includes zero. The A/A run being 1.4 percent off with no change makes the same point. I would rerun both builds interleaved with many more forks, around 14 each to resolve a difference this size, report the difference with its interval, and only then decide; if it holds, I would profile both builds to find the cause.',
+    followUps: [
+      {
+        prompt: 'Why add forks rather than measurement iterations inside each fork?',
+        difficulty: 'advanced',
+        keyPoints: [
+          'Much of the variance is between JVM launches: JIT decisions, memory layout and profile data differ per fork',
+          'More iterations inside one fork only measure that fork more precisely; the fork-to-fork spread stays',
+          'The JMH run-to-run sample shows this with a state that differs per launch',
+        ],
+      },
+      {
+        prompt: 'How would you redesign the CI gate so it neither fails at random nor misses real regressions?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Measure the noise with regular A/A runs and set the threshold above what the sample size can resolve',
+          'Run baseline and candidate interleaved on the same, quiet hardware',
+          'Compare an interval or a statistical test with the threshold, not two means',
+          'On a confirmed regression, keep the profiles of both builds as evidence',
+        ],
+      },
+    ],
+    prerequisites: ['JMH forks and iterations', 'Standard deviation and standard error', 'JIT warm-up'],
+    versions: [{ tech: 'JMH', range: '1.x', note: 'Forks, warm-up and measurement iterations as in the OpenJDK JMH samples.' }],
+    references: [
+      { title: 'OpenJDK JMH sample 13: run-to-run variance and forks', url: 'https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_13_RunToRun.java', kind: 'official' },
+      { title: 'OpenJDK JMH sample 12: forking', url: 'https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_12_Forking.java', kind: 'official' },
+      { title: 'NIST/SEMATECH e-Handbook of Statistical Methods: two-sample t-test for equal means', url: 'https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm', kind: 'official' },
+    ],
+    estimatedSeconds: 150,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['key', 'distractors', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model reviewed it against the JMH samples, wrk2 and Gil Tene on coordinated omission, the USE method and the SRE book, re-ran the warm-up benchmark on JDK 21 and the exhibit script; its findings were applied and a re-review approved them. One machine, no JMH run. No human expert review.',
+      fingerprint: '01a69da7cdf6605c',
+    },
+  },
+  {
+    id: 'java-runtime-020',
+    tags: ['benchmarking', 'jmh', 'dead-code-elimination', 'warm-up', 'coordinated-omission'],
+    difficulty: 'expert',
+    format: 'case-study',
+    interaction: 'open',
+    title: 'Reviewing the evidence for a faster encoder',
+    prompt:
+      'A team replaced the JSON encoder of a Java 21 order service and wants to announce "a 36 percent faster encoder and 18 percent lower latency". Their evidence is in the exhibit:\n\n1. A hand-written benchmark that runs the old encoder and then the new one in the same JVM, once each.\n2. A load test in which 50 virtual users each send a request, wait for the response, then send the next. It reported mean latency 38 ms before and 31 ms after.\n\nCritique both measurements. Then describe how you would measure the encoder change and its effect on the service, and what you would report.',
+    exhibits: [
+      {
+        id: 'bench',
+        kind: 'code',
+        language: 'java',
+        title: 'EncoderBench.java (excerpt)',
+        code: code`
+          public static void main(String[] args) {
+              Order order = new Order(42, "EUR", 1999);      // the same object every time
+              for (Encoder encoder : List.of(OLD, NEW)) {     // old first, then new
+                  long start = System.nanoTime();
+                  for (int i = 0; i < 1_000_000; i++) {
+                      encoder.encode(order);                  // the result is not used
+                  }
+                  long perOp = (System.nanoTime() - start) / 1_000_000;
+                  System.out.println(encoder.name() + ": " + perOp + " ns/op");
+              }
+          }
+          // output: old: 950 ns/op
+          //         new: 610 ns/op
+        `,
+      },
+    ],
+    rubric: [
+      { id: 'warmup-order', text: 'Explains that the first encoder pays for class loading, interpretation and JIT compilation and that shared code compiled for it helps the second; requires warm-up iterations and separate forks per variant', weight: 3, level: 'must' },
+      { id: 'dead-code', text: 'Spots that the unused result allows dead-code elimination and that a single constant input risks constant folding; consumes the result (return it or use a Blackhole) and reads varied inputs from state', weight: 3, level: 'must' },
+      { id: 'closed-loop', text: 'Identifies the load test as a closed loop that suffers from coordinated omission, and proposes a fixed arrival rate with latency measured from the intended send time', weight: 3, level: 'must' },
+      { id: 'distribution', text: 'Reports percentiles from histograms (for example p50, p99) at a stated rate rather than mean latency, with repeated runs and a measure of spread or an interval', weight: 2, level: 'must' },
+      { id: 'realistic-input', text: 'Uses realistic payloads (sizes and shapes from production) and measures allocation as well as time, because encoder allocation shows up as GC work under load', weight: 2, level: 'senior' },
+      { id: 'share', text: 'Relates the micro result to the request: the encoder\'s share of request time bounds how much end-to-end latency can improve, and a profile shows that share', weight: 2, level: 'senior' },
+      { id: 'one-variable', text: 'Keeps one variable changing between runs (same build except the encoder, same environment and data) and states the uncertainty in the claim', weight: 1, level: 'staff' },
+    ],
+    redFlags: [
+      'Accepts the 36 percent figure because the loop ran a million times',
+      'Reports or compares mean latency only',
+      'Believes more loop iterations in the same JVM remove the order effect',
+      'Treats a closed-loop load test as showing latency at a given throughput',
+    ],
+    explanation:
+      '**The micro-benchmark.** Three problems make 950 against 610 ns/op meaningless.\n\n- **Warm-up and order.** The first encoder runs while classes load, while code is interpreted and while the JIT compiles hot methods; the second reuses much of that work (shared library code is already compiled). Running the variants in the opposite order can flip the result. Each variant needs warm-up iterations that are discarded, and each should run in its own JVM (JMH forks), because profile data from one variant also shapes the code compiled for the other.\n- **Dead code.** `encode` returns a value that is never used. If the JIT can prove the call has no side effect it may remove part or all of it, so the loop measures less than the encoder. Return the result or pass it to a Blackhole.\n- **Constant input.** One object, built from literals, may let the JIT fold or specialise work on values it can prove constant, and it keeps every branch and cache perfectly predicted. Read inputs from state that the compiler cannot treat as constant, and use realistic payloads.\n\nWith JMH this becomes one benchmark method per encoder that returns the encoded bytes, a `@State` holding a set of realistic orders, warm-up and measurement iterations, several forks, and the result reported with its error. Running the GC profiler as well shows bytes allocated per operation.\n\n**The load test.** Fifty looping users form a closed system: when the service slows down, users wait and send less, so the slow periods are under-represented. That is coordinated omission, and it makes the latency look better than what users at a fixed arrival rate would see. A mean also hides the tail. Use an open model (a fixed arrival rate, latency measured from the intended send time), record histograms and compare p50 and p99 at the same target rate, over repeated runs.\n\n**The claim.** The encoder\'s improvement can only reduce request latency by the share of request time spent in encoding. A CPU profile of the service gives that share. A defensible report reads like: "encode time per operation for production-shaped orders fell from X to Y (interval), allocation from A to B; at 2,000 req/s, p99 moved from P to Q across three runs".',
+    productionImplications:
+      'Announced speed-ups that do not survive production erode trust in every later performance claim, and decisions such as cancelling a capacity increase get made on them. Keep benchmarks in the repository with JMH, run them with forks and warm-up, and compare against a stored baseline. For service-level claims, use open-model load tests and production percentiles before and after the release, and say which percentile and which rate a number refers to.',
+    misconceptions: [
+      {
+        claim: 'A loop of a million iterations is long enough to make warm-up negligible.',
+        correction: 'The order effect also comes from what the first variant leaves behind, compiled shared code and profiles, so a long loop does not remove it. Separate JVMs do.',
+      },
+      {
+        claim: 'If a load test ran at the target request rate, its latency numbers can be trusted.',
+        correction: 'A closed-loop generator lowers its rate while the system is slow and records few of the slow requests. The latency must be measured from when each request should have been sent.',
+      },
+    ],
+    modelAnswer:
+      'Neither number supports the claim. The benchmark runs the old encoder first in the same JVM, so it pays for warm-up and JIT compilation that the new one then reuses; it ignores the result, so the JIT may drop work; and it encodes one constant object. I would write a JMH benchmark that returns the encoded bytes, reads realistic orders from state, warms up and runs several forks, and reports time and allocation with an error. The load test is closed loop, so a slowdown reduces the request rate and hides itself, and a mean says nothing about the tail. I would run an open-model test at the target rate, compare p50 and p99 over repeated runs, and use a profile to show how much of a request is encoding, which bounds the latency gain.',
+    followUps: [
+      {
+        prompt: 'How would you convince yourself that the JIT has not optimised away the work you meant to measure?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Consume every result: return it from the benchmark method or pass it to a Blackhole',
+          'Compare with an empty baseline benchmark; a result close to the baseline is suspicious',
+          'Check that the time scales with input size as the algorithm should',
+          'Inspect the hot compiled code with a profiler that shows assembly when doubt remains',
+        ],
+        modelAnswer:
+          'First I make sure every result is consumed, by returning it or passing it to a Blackhole, and the inputs come from non-final state. Then I sanity-check the numbers: compare with an empty baseline benchmark, and check that doubling the payload roughly doubles the time. A score that does not move with the input, or sits near the baseline, means the work has gone. If doubt remains, I look at the hot compiled code with an assembly-level profiler.',
+      },
+      {
+        prompt: 'The JMH result shows the new encoder 30 percent faster, yet production p99 did not change after the release. How can both be true?',
+        difficulty: 'expert',
+        keyPoints: [
+          'Encoding may be a small share of request time; the rest bounds the gain',
+          'p99 is often set by waiting (database, pools, GC pauses, queueing) that the encoder does not affect',
+          'Production payloads may differ from the benchmark inputs',
+          'Check with a profile and with traces of slow requests before and after',
+        ],
+        modelAnswer:
+          'Both are plausible. If encoding is 5 percent of a request, a 30 percent faster encoder saves about 1.5 percent of it, which disappears in normal variation. The tail is usually set by waiting, such as database calls, pool waits, GC pauses or queueing, which the encoder does not touch. The benchmark inputs may also differ from production payloads. I would look at CPU profiles and traces of slow requests from before and after the release to see where the tail time actually goes.',
+      },
+    ],
+    prerequisites: ['JIT compilation and warm-up', 'Latency percentiles', 'Closed and open load models'],
+    versions: [
+      { tech: 'Java', range: '21', note: 'HotSpot tiered compilation; the warm-up effect was reproduced on JDK 21.0.5 in docs/verification/part7d/benchmark-warmup.md.' },
+      { tech: 'JMH', range: '1.x' },
+    ],
+    references: [
+      { title: 'OpenJDK JMH sample 08: dead code', url: 'https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_08_DeadCode.java', kind: 'official' },
+      { title: 'OpenJDK JMH sample 10: constant folding', url: 'https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_10_ConstantFold.java', kind: 'official' },
+      { title: 'OpenJDK JMH sample 12: forking', url: 'https://github.com/openjdk/jmh/blob/master/jmh-samples/src/main/java/org/openjdk/jmh/samples/JMHSample_12_Forking.java', kind: 'official' },
+      { title: 'Gil Tene: wrk2 README, coordinated omission and constant-throughput load', url: 'https://github.com/giltene/wrk2', kind: 'article' },
+      { title: 'Google SRE book, chapter 6: Monitoring Distributed Systems (worrying about your tail)', url: 'https://sre.google/sre-book/monitoring-distributed-systems/', kind: 'book' },
+    ],
+    estimatedSeconds: 600,
+    review: {
+      status: 'reviewed',
+      method: 'docs',
+      on: '2026-12-12',
+      by: 'second-model',
+      checks: ['rubric', 'explanation', 'references', 'claims'],
+      limitations: 'An independent model reviewed it against the JMH samples, wrk2 and Gil Tene on coordinated omission, the USE method and the SRE book, re-ran the warm-up benchmark on JDK 21 and the exhibit script; its findings were applied and a re-review approved them. One machine, no JMH run. No human expert review.',
+      fingerprint: '182bda26576bf3c0',
+    },
+  },
 ])

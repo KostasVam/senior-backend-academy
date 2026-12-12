@@ -37,6 +37,8 @@ still meaningful after Part 7.0.
 
 A suite that always fails is therefore rejected. The negatives verified by `npm run content:exercises` include an empty suite, an indiscriminate suite and a suite missing the decisive boundary.
 
+**Independence.** Tests must be repeatable, because they run several times against each implementation. The grader loads the learner's code in a fresh namespace for every run, so module-level state does not carry over, and it re-checks the correct implementation after the faults. A stateful suite (one that counts its own runs) is a verified negative in every exercise. State kept deliberately elsewhere (`sys.modules`, builtins, attributes on imported modules) can still survive; a suite tuned to the exact case order can pass, which counts as tampering under the threat model above.
+
 **Sandbox.** The tests run in the existing worker with no new capability, and the isolation browser test is extended to probe from inside a test function.
 
 **What is not hidden.**

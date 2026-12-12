@@ -36,6 +36,12 @@ export default defineKnowledge([
         text: 'Derive cases from a rule with equivalence partitions, including invalid inputs, and add boundary values at the smallest step on both sides of each edge.',
         relevance: 'essential',
       },
+      {
+        id: 'tcd-write-suite',
+        level: 3,
+        text: 'Write a test suite for a rule or an invariant that passes on a correct implementation and fails on plausible faulty ones, with assertions on results, on state after failures and on arguments left unchanged.',
+        relevance: 'expected',
+      },
     ],
     related: ['test-levels', 'test-coverage', 'regression-tests'],
     resources: [{ kind: 'primer', id: 'testing/strategy-design' }],
@@ -83,6 +89,24 @@ export default defineKnowledge([
         objective: 'tcd-partitions-boundaries',
         dimensions: ['application', 'troubleshooting'],
       },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-discount-tiers',
+        objective: 'tcd-write-suite',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-ledger-invariant',
+        objective: 'tcd-write-suite',
+        dimensions: ['application'],
+      },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-dedupe-faults',
+        objective: 'tcd-write-suite',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -104,12 +128,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Equivalence partitioning and boundary analysis checked against ISTQB CTFL v4.0.1 4.2.1-4.2.2; given-when-then on the Fowler page; CountDownLatch.await javadoc; fare example run on Python 3.11. Not covered: decision tables, pairwise, state-transition testing. Naming and one-reason-to-fail are practice, not a standard.',
-      fingerprint: '53aec1e90b0a1a3c',
+      limitations: 'Objective and assessment mappings checked by an independent model against the new Code Lab exercises and the lesson; findings applied and re-reviewed. No human review.',
+      fingerprint: '18643399f3319ee4',
     },
   },
   {
@@ -219,6 +242,12 @@ export default defineKnowledge([
         text: 'Choose between state and interaction verification, and explain what a mocked client cannot show that a stub server or real dependency can.',
         relevance: 'essential',
       },
+      {
+        id: 'td-seams',
+        level: 2,
+        text: 'Use a seam, such as a parameter or constructor argument, to substitute a hand-written scriptable fake or spy instead of patching module globals.',
+        relevance: 'expected',
+      },
     ],
     related: ['test-levels', 'deterministic-tests'],
     resources: [
@@ -244,6 +273,12 @@ export default defineKnowledge([
         objective: 'td-verification',
         dimensions: ['recognition', 'troubleshooting'],
       },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-retry-fault-injection',
+        objective: 'td-seams',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -255,18 +290,24 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Role definitions (dummy, stub, fake, spy, mock) and state versus behaviour verification checked on the Fowler article citing Meszaros. Mocked client versus stub server rests on the reviewed integration primer. Substitution by injection or patching is not an objective: no primer teaches it.',
-      fingerprint: 'ee2ceda712579b73',
+      limitations: 'Objective and assessment mappings checked by an independent model against the new Code Lab exercises and the lesson; findings applied and re-reviewed. No human review.',
+      fingerprint: '7addebfab5b29d78',
     },
   },
   {
     id: 'deterministic-tests',
     title: 'Deterministic and independent tests, and flaky tests',
-    aliases: ['flaky tests', 'test isolation', 'controlled clock', 'test order dependence', 'non-deterministic tests'],
+    aliases: [
+      'flaky tests',
+      'test isolation',
+      'controlled clock',
+      'test order dependence',
+      'non-deterministic tests',
+      'fault injection in tests',
+    ],
     domain: 'testing',
     summary:
       'A deterministic test gives the same result on the same code whatever the order, machine or time. Flakiness comes from shared state, order dependence, uncontrolled time, randomness, real networks and unsynchronised asynchronous work; the cure is to control those inputs and wait on conditions.',
@@ -290,8 +331,14 @@ export default defineKnowledge([
         text: 'Diagnose an intermittent integration-test failure from timing evidence in the logs and the ordering of events, rather than lengthening a timeout.',
         relevance: 'advanced',
       },
+      {
+        id: 'det-fault-injection',
+        level: 3,
+        text: 'Test the reaction to timeouts, retries and error propagation with a fake that injects scripted faults and an injected sleep, asserting the call count, the delays and the exception that reaches the caller.',
+        relevance: 'expected',
+      },
     ],
-    related: ['test-doubles', 'test-levels'],
+    related: ['test-doubles', 'test-levels', 'retries-backoff', 'timeouts'],
     resources: [
       { kind: 'primer', id: 'testing/async-reliability' },
       { kind: 'flashcard', id: 'concept-testing-flaky-causes' },
@@ -310,6 +357,12 @@ export default defineKnowledge([
         objective: 'det-flaky-diagnosis',
         dimensions: ['recognition', 'troubleshooting'],
       },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-retry-fault-injection',
+        objective: 'det-fault-injection',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -323,16 +376,20 @@ export default defineKnowledge([
         kind: 'official',
         locator: 'Test Classes and Methods, Method Order',
       },
+      {
+        title: 'Martin Fowler: Eradicating Non-Determinism in Tests',
+        url: 'https://martinfowler.com/articles/nonDeterminism.html',
+        kind: 'article',
+      },
     ],
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Clock injection and Clock.fixed checked against the java.time.Clock docs; order independence against the JUnit 5 guide (unit tests should not rely on order). Flaky-cause list and the Kafka diagnosis rest on the reviewed async primer and item; not re-run. Patching a name in Python is not taught here.',
-      fingerprint: 'dba176774f64271f',
+      limitations: 'Objective and assessment mappings checked by an independent model against the new Code Lab exercises and the lesson; findings applied and re-reviewed. No human review.',
+      fingerprint: '62ffb5712940d2a1',
     },
   },
   {
@@ -372,6 +429,12 @@ export default defineKnowledge([
         objective: 'tcov-limits',
         dimensions: ['recognition', 'mechanism', 'application'],
       },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-dedupe-faults',
+        objective: 'tcov-limits',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -389,12 +452,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Line versus branch checked against JaCoCo counters, coverage.py branch docs and Fowler TestCoverage; coverage.py 7.18 run (86 percent, 3->5 missing); PIT overview and boundary mutator pages read. The surviving-mutant example was reasoned by hand, not run in PIT. MC/DC and path coverage not covered.',
-      fingerprint: '4c6c34886efc7f50',
+      limitations: 'Objective and assessment mappings checked by an independent model against the new Code Lab exercises and the lesson; findings applied and re-reviewed. No human review.',
+      fingerprint: '4bb288705cebbe51',
     },
   },
   {
@@ -511,6 +573,12 @@ export default defineKnowledge([
         objective: 'reg-safety-net',
         dimensions: ['recognition', 'application'],
       },
+      {
+        kind: 'exercise',
+        id: 'exercise-py-test-split-regression',
+        objective: 'reg-reproduce-first',
+        dimensions: ['application'],
+      },
     ],
     readings: [
       {
@@ -527,12 +595,11 @@ export default defineKnowledge([
     review: {
       status: 'reviewed',
       method: 'docs',
-      on: '2026-12-07',
+      on: '2026-12-12',
       by: 'second-model',
       checks: ['claims', 'references'],
-      limitations:
-        'Test-first bug fix and the lowest-level rule checked on Fowler Self Testing Code and the Practical Test Pyramid. Characterization and contract tests rest on the reviewed testing primers; the Feathers chapter was not opened. Choosing between them (reg-safety-net) is judgement.',
-      fingerprint: '82609d7426fb5d16',
+      limitations: 'Objective and assessment mappings checked by an independent model against the new Code Lab exercises and the lesson; findings applied and re-reviewed. No human review.',
+      fingerprint: '1e6972a555d86664',
     },
   },
 ])

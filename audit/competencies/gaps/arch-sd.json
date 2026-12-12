@@ -395,5 +395,78 @@
     "verification": "Content review.",
     "complexity": "small",
     "confidence": "inspected"
+  },
+  {
+    "id": "GAP-ARCH-PATTERN-VOCABULARY",
+    "title": "Design-pattern vocabulary is assessed by many questions but taught only in bullet primers, two of them draft, and the catalogue stops at about a dozen patterns",
+    "types": [
+      "G1",
+      "G11",
+      "G13"
+    ],
+    "competencies": [
+      "C-ARCH-DESIGN-PATTERN-VOCABULARY"
+    ],
+    "roles": [
+      "mid",
+      "senior"
+    ],
+    "existing": "A design-patterns module of 35 questions (creational and structural, behavioural, applied judgement and ten low-level design cases), three primers, six recall flashcards and the concept design-patterns-intent. Patterns covered: Factory Method, Abstract Factory, Builder, Singleton, Adapter, Decorator, Proxy, Facade, Strategy, State, Template Method, Observer, Command, Chain of Responsibility, Specification, Repository, Unit of Work, Identity Map, and Service Locator versus dependency injection.",
+    "missing": [
+      "A",
+      "B",
+      "E",
+      "I"
+    ],
+    "evidence": "Before this audit only 12 of the 35 pattern questions were mapped to any competency, and the vocabulary flashcards were mapped to C-ARCH-SOLID-DESIGN and C-ARCH-HEXAGONAL-LAYERING as indirect support, so the content was under-counted and attributed to the wrong competency. The primers state the intents are working meanings not verified against the Gang of Four book, and two of the three primers and the concept are still draft. The primers are bullet lists; there is no lesson and no worked example. Composite, Bridge, Visitor, Iterator, Memento and Mediator appear only as distractors or incidental words in the items I read, and Prototype, Flyweight, Null Object and Interpreter do not appear at all (checked by word search, not by reading every occurrence). No exercise implements a pattern; the ten low-level design cases are open written designs.",
+    "inspected": [
+      "primer:design-patterns/creational-structural",
+      "primer:design-patterns/behavioral",
+      "primer:design-patterns/applied-judgement",
+      "flashcard:concept-patterns-wrapper-intent",
+      "flashcard:concept-patterns-factory-method-vs-abstract-factory",
+      "flashcard:concept-patterns-state-vs-strategy",
+      "flashcard:concept-patterns-template-method-vs-strategy",
+      "flashcard:concept-patterns-specification",
+      "flashcard:concept-patterns-repository-vs-dao",
+      "concept:design-patterns-intent",
+      "question:patterns-creational-001",
+      "question:patterns-creational-002",
+      "question:patterns-creational-003",
+      "question:patterns-creational-004",
+      "question:patterns-creational-005",
+      "question:patterns-creational-006",
+      "question:patterns-creational-007",
+      "question:patterns-creational-008",
+      "question:patterns-creational-009",
+      "question:patterns-behavioral-001",
+      "question:patterns-behavioral-002",
+      "question:patterns-behavioral-003",
+      "question:patterns-behavioral-004",
+      "question:patterns-behavioral-005",
+      "question:patterns-behavioral-006",
+      "question:patterns-behavioral-007",
+      "question:patterns-behavioral-008",
+      "question:patterns-behavioral-009",
+      "question:patterns-applied-003",
+      "question:patterns-applied-004",
+      "question:patterns-applied-006"
+    ],
+    "priority": "low",
+    "rationale": "The Academy already assesses the common patterns well, with 35 questions and six cards behind the vocabulary, and interview use is mostly covered by Adapter, Decorator, Proxy, Strategy, State, Observer and Repository. What remains is provenance (draft primers whose intents are unverified), the form of teaching (bullets, no worked example) and the breadth of the catalogue. None of that blocks another competency, and over-teaching patterns would cut against the Academy's own advice to use them only when a force calls for them, so the priority is low.",
+    "interventions": [
+      "improve-primer",
+      "extend-concept",
+      "add-recall-assessment"
+    ],
+    "proposal": "Verify the pattern intents in the two draft primers against a primary source and mark them reviewed; extend the primers and the concept with the missing common patterns (Composite, Iterator, Visitor, Bridge) in the same intent-first form; add recall cards for the look-alike pairs not yet covered (Adapter versus Facade, Chain versus Decorator, Command versus Strategy). A worked example comparing two look-alikes on one problem would close dimension B, but the smaller change comes first.",
+    "phase": "backlog",
+    "status": "confirmed",
+    "dependsOn": [],
+    "acceptance": "The three primers and the concept are reviewed against a cited primary source; each added pattern has an intent, a framework example and a look-alike comparison; each added look-alike pair has a recall card; the audit maps the added items.",
+    "verification": "Intents checked against the cited source and recorded in the review limitations; code in new examples compiled on javac 21; content validator and the audit validator.",
+    "complexity": "small",
+    "limitations": "Part 7D does not need this gap as a prerequisite: its optional ports-and-adapters stage (GAP-ARCH-HEXAGONAL-STRUCTURING) uses Adapter and Repository, which are already covered here by creational-001, the wrapper-intent and repository-vs-dao cards and applied-002, so it stays in the backlog. The ten low-level design cases (creational-010 and 011, behavioral-010 to 013, applied-008 to 011) and applied-001, 002, 005 and 007 were seen at prompt and rubric-heading level only and are not counted as inspected here; those that were mapped before keep their mappings and none is added here. Moved mappings: the five pattern flashcards, from C-ARCH-SOLID-DESIGN (four) and C-ARCH-HEXAGONAL-LAYERING (one); applied-001, applied-007 and creational-002 stay with C-ARCH-SOLID-DESIGN because they judge cost and over-application, which that competency owns. The open questions were mapped from their rubric headings and the start of the explanation, not the full text.",
+    "confidence": "sampled"
   }
 ]
