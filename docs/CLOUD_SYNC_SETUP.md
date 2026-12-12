@@ -29,11 +29,15 @@ turned on sync, and checked the stored row in the Supabase dashboard:
 | Data version | 5 |
 | Snapshot size | 77,434 bytes |
 
-**Pending.** Everything else in the production acceptance checklist (step 6):
-- sync across devices, with updates in both directions;
-- local-profile reconciliation on a second device;
-- data isolation from another account;
-- the Code Lab still working with sync on;
+**Further owner checks, reported on 2026-12-12** (owner-operated; recorded as reported):
+- A mobile device signed in and reached cloud revision 2 with one sync conflict. The owner resolved the conflict, then
+  made full progress exports and production schema and public-data backups, stored outside the repository.
+- Synchronization in both directions between the devices verified.
+- Python and SQL Code Lab exercises work with sync on.
+- Only the owner's account exists in Supabase Auth, and new user registration is disabled.
+
+**Pending.**
+- data isolation from another account (needs a second account, and registration is disabled; see step 6);
 - the remaining production security acceptance checks (`docs/PART6_1_REPORT.md`, "Production
   acceptance requirements").
 
@@ -85,6 +89,17 @@ Create a Supabase project and note its project ref (the `<project-ref>` in the U
 database password in your password manager.
 
 ### 2. Apply the schema, from your own machine
+
+**Local signing key prerequisite.** Since Part 8.1, `supabase/config.jsonc` names a local JWT signing key file
+(`signing_keys_path: ./signing_keys.json`). The CLI reads the config before every command, remote ones included, and
+fails without that file. Create it once on your machine:
+
+```sh
+npx supabase gen signing-key --algorithm ES256 --append
+```
+
+The file is only for the local stack: it is gitignored, never committed, never uploaded, and it does not change the
+hosted project's signing keys. Do not copy it into the dashboard, and never run `supabase config push`.
 
 ```sh
 npx supabase login

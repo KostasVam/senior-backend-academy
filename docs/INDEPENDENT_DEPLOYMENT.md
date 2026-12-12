@@ -69,6 +69,17 @@ Follow `docs/CLOUD_SYNC_SETUP.md`, steps 1 to 5. In short:
 
 From your own machine, in your fork:
 
+**Local signing key prerequisite.** Since Part 8.1, `supabase/config.jsonc` names a local JWT signing key file
+(`signing_keys_path: ./signing_keys.json`). The CLI reads the config before every command, remote ones included, and
+fails without that file. Create it once on your machine:
+
+```sh
+npx supabase gen signing-key --algorithm ES256 --append
+```
+
+The file is only for the local stack: it is gitignored, never committed, never uploaded, and it does not change the
+hosted project's signing keys. Do not copy it into the dashboard, and never run `supabase config push`.
+
 ```sh
 npx supabase login
 npx supabase link --project-ref <project-ref>

@@ -67,7 +67,8 @@ back that step.
   sync e2e pass with the migrations applied (`docs/PART8_1_REPORT.md`). No OAuth token exists in production before
   step 3, so nothing else can reach these paths yet.
 
-- **Do:**
+- **Do** (the local `supabase/signing_keys.json` must exist, or every CLI command fails; see
+  `docs/CLOUD_SYNC_SETUP.md`, step 2; it does not touch production keys):
 
   ```sh
   npx supabase db push --remote --dry-run
