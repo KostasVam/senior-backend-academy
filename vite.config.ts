@@ -114,6 +114,8 @@ function thirdPartyNotices(): Plugin {
 export const ENGINE_FILE = /^pyodide\/|\.(wasm|data|tar\.gz|map)$|\.worker-/
 /** Downloadable project archives and their manifests: never precached, never cached by the worker. */
 export const PROJECT_ARTIFACT = /^projects\//
+/** The curriculum catalogue for an external AI coach (P8.0.3): never precached, never imported by the app. */
+export const COACH_FILE = /^coach\//
 
 /**
  * Writes sw.js with the list of files to keep for offline use: everything the build
@@ -131,7 +133,7 @@ function serviceWorker(): Plugin {
       // Project archives are downloaded on request and never stored for offline use (P6.2).
       // The HTML documents are emitted after this hook runs, so they are listed by name.
       const documents = ['index.html', 'runner.html']
-      const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && !documents.includes(file) && !PROJECT_ARTIFACT.test(file))
+      const emitted = Object.keys(bundle).filter((file) => !engine.test(file) && !documents.includes(file) && !PROJECT_ARTIFACT.test(file) && !COACH_FILE.test(file))
       const copied = readdirSync(fileURLToPath(new URL('./public/', import.meta.url)))
       const files = [...documents, ...copied, ...emitted].sort()
       const digest = createHash('sha256').update(files.join('|')).update(read('./build/service-worker.js')).digest('hex').slice(0, 12)
@@ -172,7 +174,8 @@ function contentSecurityPolicyPlugin(): Plugin {
  * The content is evaluated by a separate Vite server, exactly as the content tools do. In
  * development the module is regenerated when a content file changes.
  */
-async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; meta: unknown }> {
+type CoachModule = { coachFiles(content: unknown, appVersion: string): { files: { fileName: string; source: string }[] } }
+async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; meta: unknown; coach: CoachModule }> {
   const server = await createServer({
     configFile: false,
     root: fileURLToPath(new URL('.', import.meta.url)),
@@ -186,8 +189,9 @@ async function loadBuildContent(): Promise<{ raw: { projects: ProjectSpec[] }; m
     await server.ssrLoadModule('/src/zodConfig.ts')
     const repository = (await server.ssrLoadModule('/src/content/repository.ts')) as { loadRawContent(): Promise<{ projects: ProjectSpec[] }> }
     const metaModule = (await server.ssrLoadModule('/src/content/meta.ts')) as { projectMeta(raw: unknown): unknown }
+    const coach = (await server.ssrLoadModule('/src/domain/coach/catalogue/emit.ts')) as CoachModule
     const raw = await repository.loadRawContent()
-    return { raw, meta: metaModule.projectMeta(raw) }
+    return { raw, meta: metaModule.projectMeta(raw), coach }
   } finally {
     await server.close()
   }
@@ -289,11 +293,30 @@ function projectArtifacts(): Plugin {
   }
 }
 
+/**
+ * The curriculum catalogue for an external AI coach (Part 8.0, P8.0.3; docs/CURRICULUM_CATALOGUE.md):
+ * coach/catalogue.json, coach/version.json and one section file per resource, generated from the
+ * content at build time. Emitted under coach/, which the service worker never precaches
+ * (COACH_FILE); nothing in the app imports it.
+ */
+function coachCatalogue(): Plugin {
+  const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8')) as { version: string }
+  return {
+    name: 'coach-catalogue',
+    apply: 'build',
+    async generateBundle() {
+      if (this.environment?.name !== 'client') return
+      const { raw, coach } = await sharedContent()
+      for (const f of coach.coachFiles(raw, pkg.version).files) this.emitFile({ type: 'asset', fileName: f.fileName, source: f.source })
+    },
+  }
+}
+
 // A relative base keeps the hash-routed build working under any GitHub Pages
 // project path (https://<user>.github.io/<repo>/) without hard-coding the repo name.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicyPlugin()],
+  plugins: [react(), tailwindcss(), contentMeta(), projectArtifacts(), coachCatalogue(), pyodideFiles(), collectPackages(), thirdPartyNotices(), serviceWorker(), contentSecurityPolicyPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

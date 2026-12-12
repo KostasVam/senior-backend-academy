@@ -140,3 +140,26 @@ export const RESOURCE_DESCRIPTORS: Record<ResourceKind, ResourceDescriptor> = {
 export function resourceRoute(ref: { kind: ResourceKind; id: string }): string | undefined {
   return RESOURCE_DESCRIPTORS[ref.kind].route?.(ref.id)
 }
+
+/** Pages that are not resources (they produce no evidence and have no descriptor) but can be linked. */
+export const conceptRoute = (id: string): string => `/concepts/${id}`
+export const comparisonRoute = (id: string): string => `/compare/${id}`
+export const pathRoute = (id: string): string => `/paths/${id}`
+export const specializationRoute = (id: string): string => `/specializations/${id}`
+
+/** Everything the curriculum catalogue lists (src/domain/coach/catalogue): resources and the linked pages above. */
+export type CatalogueKind = ResourceKind | 'concept' | 'comparison' | 'path' | 'specialization'
+
+const PAGE_ROUTES: Record<Exclude<CatalogueKind, ResourceKind>, (id: string) => string> = {
+  concept: conceptRoute,
+  comparison: comparisonRoute,
+  path: pathRoute,
+  specialization: specializationRoute,
+}
+
+/** The hash route of any catalogued kind, or undefined when the kind has no page. */
+export function catalogueRoute(kind: CatalogueKind, id: string): string | undefined {
+  return kind in PAGE_ROUTES
+    ? PAGE_ROUTES[kind as keyof typeof PAGE_ROUTES](id)
+    : resourceRoute({ kind: kind as ResourceKind, id })
+}
